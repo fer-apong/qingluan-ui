@@ -1,0 +1,160 @@
+/* ============================================================
+   通用 UI 规范 · 文档共享导航
+   所有规范页面引入这一个文件，导航保持一致。
+   自带样式，不依赖 layout.css（各页依赖不同）。
+   ============================================================ */
+
+.specnav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  /* 玻璃底 —— 走 --surface-glass：浅色近白、深色近 ink-900，
+     写死 rgba(255,255,255,.94) 会让深色模式下导航整条发白。 */
+  background: var(--surface-glass, rgba(255, 255, 255, 0.94));
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--border-subtle, #ededed);
+}
+
+.specnav__inner {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.specnav__brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  color: var(--text-heading, #0a0a0a);
+  text-decoration: none;
+  margin-right: 20px;
+  white-space: nowrap;
+}
+
+.specnav__brand::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--color-primary-500, #0e7c79);
+  flex: none;
+}
+
+.specnav__link {
+  padding: 7px 13px;
+  border-radius: 8px;
+  color: var(--text-secondary, #6b6b6b);
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+
+.specnav__link:hover {
+  background: var(--surface-subtle, #f4f4f4);
+  color: var(--text-heading, #0a0a0a);
+}
+
+.specnav__link.is-active {
+  background: var(--surface-tint, #bae5e2);
+  color: var(--text-on-tint, #006764);
+  font-weight: 600;
+}
+
+.specnav__meta {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-secondary, #6b6b6b);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: nowrap;
+}
+
+/* 归档页提示条 */
+.specnav__archive {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-on-tint, #006764);
+  background: var(--surface-tint, #bae5e2);
+  padding: 4px 10px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+/* 深浅色开关 —— 放在导航最右，紧邻版本号 */
+.specnav__mode {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: var(--space-2, 8px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md, 8px);
+  background: transparent;
+  color: var(--text-secondary, #6b6b6b);
+  cursor: pointer;
+  transition: background-color var(--motion-color, 150ms), color var(--motion-color, 150ms);
+}
+.specnav__mode:hover { background: var(--surface-subtle, #f4f4f4); color: var(--text-heading, #0a0a0a); }
+.specnav__mode:focus-visible { outline: 0; box-shadow: var(--focus-ring, 0 0 0 3px rgba(14,124,121,.14)); }
+.specnav__mode svg { width: 18px; height: 18px; display: block; }
+/* 两个图标按模式互斥显示，避免每次切换都重建 DOM */
+.specnav__mode .i-moon { display: none; }
+[data-theme="dark"] .specnav__mode .i-sun { display: none; }
+[data-theme="dark"] .specnav__mode .i-moon { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .specnav__mode .i-sun { display: none; }
+  :root:not([data-theme="light"]) .specnav__mode .i-moon { display: block; }
+}
+
+/* ============================================================
+   规范页的页面留白
+   ─────────────────────────────────────────────────────────
+   各规范页用 .container 作最外层，而 .container 只有左右内边距
+   （padding-inline），没有上下——内容会直接压在浏览器底边，
+   带边框/背景的区块尤其难看。
+   这里只命中 body 的直接子元素，不影响页面内部的嵌套 .container
+   （如 layout.html 的演示区）。
+   ============================================================ */
+body > .container {
+  padding-block: 0 120px;
+}
+body > .wrap {
+  padding-bottom: 120px;
+}
+
+@media (max-width: 1023px) {
+  body > .container { padding-bottom: 88px; }
+  body > .wrap { padding-bottom: 88px; }
+}
+
+@media (max-width: 767px) {
+  body > .container { padding-bottom: 64px; }
+  body > .wrap { padding-bottom: 64px; }
+}
+
+/* 断点从 820 提到 880：导航加到 10 项（含「深色」）后，整条最少需要
+   867px。820 会让 821–866px 这段视口横向溢出 —— 实测 840px 下溢出 38px。 */
+@media (max-width: 880px) {
+  .specnav__inner { padding-inline: 16px; gap: 2px; height: 52px; font-size: 13px; }
+  .specnav__brand { margin-right: 8px; font-size: 13px; }
+  .specnav__brand span { display: none; }   /* 小屏只留色块 */
+  .specnav__link { padding: 6px 9px; }
+  .specnav__meta, .specnav__archive { display: none; }
+}
+
+@media (max-width: 520px) {
+  .specnav__inner { overflow-x: auto; scrollbar-width: none; }
+  .specnav__inner::-webkit-scrollbar { display: none; }
+}

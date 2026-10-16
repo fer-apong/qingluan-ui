@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字体 · 通用 UI 规范</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="fonts-latin.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="nav.css">
+<style>
+html{-webkit-font-smoothing:antialiased;font-size:16px;overflow-x:hidden}
+body{background:var(--surface-page);color:var(--text-body);font-family:var(--font-sans);line-height:1.75}
+
+.head{padding:52px 0 8px}
+h1{font-size:40px;line-height:1.18;font-weight:600;color:var(--text-heading);letter-spacing:-.015em}
+.lead{color:var(--text-secondary);font-size:16px;line-height:1.75;margin-top:14px;max-width:64ch}
+h2{font-size:23px;line-height:1.3;font-weight:600;color:var(--text-heading);margin-bottom:4px}
+h3{font-size:var(--fs-body);font-weight:600;color:var(--text-heading);margin-bottom:8px}
+.sub{color:var(--text-secondary);font-size:14px;line-height:1.7;margin-top:6px}
+section{margin-top:56px}
+.card{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:24px}
+.mono{font-family:var(--font-mono);font-size:.9em}
+.note{background:var(--surface-tint);border:1px solid var(--color-primary-100);border-radius:12px;padding:17px 20px;margin-top:16px;font-size:var(--fs-ui);line-height:1.75}
+.note b{color:var(--text-heading)}
+code{font-family:var(--font-mono);font-size:var(--fs-sm);background:var(--surface-subtle);padding:2px 6px;border-radius:4px}
+pre{font-family:var(--font-mono);font-size:var(--fs-sm);line-height:1.8;background:var(--surface-subtle);border:1px solid var(--border-subtle);border-radius:12px;padding:16px 18px;overflow-x:auto;margin-top:14px;color:var(--text-body)}
+pre .c{color:var(--text-secondary)}
+pre .k{color:var(--text-brand);font-weight:600}
+
+
+/* 字体栈列表 */
+.stack{margin-top:16px;border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden}
+.stack .row{display:grid;grid-template-columns:28px 1fr 220px;gap:14px;align-items:center;padding:13px 20px;border-bottom:1px solid var(--border-subtle);font-size:14px}
+.stack .row:last-child{border-bottom:0}
+.stack .row .n{font-family:var(--font-mono);font-size:12px;color:var(--text-secondary)}
+.stack .row .f{font-weight:600;color:var(--text-heading);font-family:var(--font-mono);font-size:var(--fs-ui)}
+.stack .row .why{font-size:var(--fs-sm);color:var(--text-secondary);text-align:right}
+.stack .row.hi{background:var(--surface-tint)}
+.stack .row.hi .f,.stack .row.hi .why{color:var(--text-brand)}
+.stack .row.fb .f{color:var(--text-secondary);font-weight:500}
+
+/* 选字机制 */
+.mech{margin-top:16px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:14px;padding:22px;overflow-x:auto}
+.mech .seq{display:flex;gap:3px;flex-wrap:wrap;font-size:26px;line-height:1.5}
+.mech .ch{position:relative;padding:21px 3px 6px;border-radius:5px}
+.mech .ch::before{content:attr(data-src);position:absolute;top:3px;left:50%;transform:translateX(-50%);font-size:var(--fs-xs);font-family:var(--font-mono);white-space:nowrap;opacity:.85;font-weight:600}
+.mech .ch.zh{background:var(--color-primary-100);color:var(--color-primary-900)}
+.mech .ch.zh::before{color:var(--text-brand)}
+.mech .ch.lat{background:var(--color-neutral-200);color:var(--color-neutral-900)}
+.mech .ch.lat::before{color:var(--color-neutral-600)}
+.mech .ch.num{background:var(--surface-subtle);color:var(--text-heading)}
+.mech .ch.num::before{color:var(--text-secondary)}
+.legend{display:flex;gap:18px;margin-top:14px;font-size:var(--fs-sm);color:var(--text-secondary);flex-wrap:wrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* 字号阶梯 —— 每行的字号直接读 token，改了 token 字样自动跟着变，
+   不会出现「文档写 16、实际渲染 15」这种漂移。 */
+.fs{margin-top:16px;border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden;background:var(--surface-card)}
+.fs__group{padding:10px 20px;background:var(--surface-subtle);border-bottom:1px solid var(--border-subtle);font-size:var(--fs-sm);font-weight:600;color:var(--text-heading);letter-spacing:.02em}
+.fs__group span{font-weight:400;color:var(--text-secondary);margin-left:8px}
+.fs__row{display:grid;grid-template-columns:180px 1fr 210px;gap:20px;align-items:baseline;padding:15px 20px;border-bottom:1px solid var(--border-subtle)}
+.fs__row:last-child{border-bottom:0}
+.fs__meta{display:flex;flex-direction:column;gap:3px}
+.fs__meta code{font-family:var(--font-mono);font-size:var(--fs-sm);background:none;padding:0;color:var(--text-brand);font-weight:600}
+.fs__meta span{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-secondary);letter-spacing:.02em}
+.fs__demo{color:var(--text-heading);min-width:0;overflow-wrap:anywhere}
+.fs__demo .lat{color:var(--text-secondary);font-weight:400}
+.fs__use{font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.6;text-align:right}
+.fs__use code{font-size:var(--fs-xs)}
+@media(max-width:900px){
+  .fs__row{grid-template-columns:1fr;gap:6px;padding:14px 18px}
+  .fs__meta{flex-direction:row;align-items:baseline;gap:10px}
+  .fs__use{text-align:left}
+}
+
+/* 字重 —— 同一个字重在两个字号下各看一遍：
+   大字号看笔画形态，小字号看会不会糊。 */
+.wrow{display:flex;flex-direction:column;margin-top:12px}
+.wrow .w{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--border-subtle)}
+.wrow .w:last-child{border-bottom:0}
+.wrow .w .tag{font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--text-secondary)}
+.wrow .w .big{font-size:var(--fs-h4);color:var(--text-heading)}
+.wrow .w .small{font-size:var(--fs-ui);color:var(--text-body);margin-top:4px}
+@media(max-width:700px){ .wrow .w{grid-template-columns:1fr;gap:4px} }
+
+/* 状态卡 */
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:16px}
+.stat .s{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:15px 17px}
+.stat .s .k{font-size:var(--fs-xs);color:var(--text-secondary)}
+.stat .s .v{font-size:22px;font-weight:600;color:var(--text-heading);font-family:var(--font-mono);margin-top:5px;letter-spacing:-.02em}
+.stat .s .d{font-size:11px;color:var(--text-secondary);margin-top:2px}
+
+@media(max-width:900px){
+  .stack .row{grid-template-columns:24px 1fr;gap:10px}
+  .stack .row .why{grid-column:2;text-align:left}
+  .tsrow{grid-template-columns:84px 1fr;gap:12px}
+  .tsrow .spec{display:none}
+}
+</style>
+<script>
+/* 防闪烁：在任何内容绘制前定下深浅色模式。
+   放在 <head> 里同步执行 —— 交给页面底部的外链脚本会让首屏先亮后暗。
+   这里只读一次 localStorage，逻辑最短；切换与「跟随系统」由 theme-live.js 负责。 */
+(function () {
+  try {
+    var m = localStorage.getItem("ui-color-mode");
+    if (m === "dark" || m === "light") document.documentElement.setAttribute("data-theme", m);
+  } catch (e) { /* 隐私模式等，忽略 */ }
+})();
+</script>
+<script src="color-core.browser.js"></script>
+<script src="theme-live.js"></script>
+<script>
+/* 导航上的深浅色开关 —— 接 ThemeLive，不在页面里各写一份。
+   ⚠️ 必须等 DOM 就绪：这段脚本在 <head> 里（紧跟 theme-live.js），
+      此时导航还没解析，直接 querySelector 会拿到 null，
+      开关就成了一个点了没反应的死按钮。 */
+(function () {
+  function init() {
+    var btn = document.querySelector("[data-mode-toggle]");
+    if (!btn || !window.ThemeLive) return;
+    btn.addEventListener("click", function () {
+      var next = window.ThemeLive.toggleMode();
+      btn.setAttribute("aria-label", next === "dark" ? "切换到浅色" : "切换到深色");
+      btn.setAttribute("title", btn.getAttribute("aria-label"));
+    });
+    sync(btn);
+    document.addEventListener("modechange", function () { sync(btn); });
+  }
+  function sync(btn) {
+    var cur = window.ThemeLive.effectiveMode();
+    btn.setAttribute("aria-label", cur === "dark" ? "切换到浅色" : "切换到深色");
+    btn.setAttribute("title", btn.getAttribute("aria-label"));
+    btn.setAttribute("aria-pressed", cur === "dark" ? "true" : "false");
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+
+</head>
+<body>
+
+<nav class="specnav">
+  <div class="specnav__inner">
+    <a class="specnav__brand" href="index.html"><span>通用 UI 规范</span></a>
+    <a class="specnav__link" href="index.html">总览</a>
+    <a class="specnav__link" href="colors.html">颜色</a>
+    <a class="specnav__link" href="layout.html">布局</a>
+    <a class="specnav__link is-active" href="typography.html">字体</a>
+    <a class="specnav__link" href="surfaces.html">表面</a>
+    <a class="specnav__link" href="theme.html">主题</a>
+    <a class="specnav__link" href="dark.html">深色</a>
+    <a class="specnav__link" href="form.html">表单</a>
+    <a class="specnav__link" href="images.html">图片</a>
+    <a class="specnav__link" href="icons.html">图标</a>
+    <span class="specnav__meta">v1.0 · 2026-10-16</span>
+    <button class="specnav__mode" type="button" data-mode-toggle
+            aria-label="切换深浅色" title="切换深浅色">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+           stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+      </svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2Z"/>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<div class="container">
+
+  <div class="head">
+    <h1>字体</h1>
+    <p class="lead">中英双语字体栈。中文用思源黑体、英文用 Geist，全部自托管——因为 <b>Google Fonts 在国内无法直连</b>，而访客全在国内。</p>
+  </div>
+
+  <section>
+    <h2>01 字体栈</h2>
+    <p class="sub">顺序即优先级。写在 <span class="mono">tokens.css</span> 的 <span class="mono">--font-sans</span>，全站引用变量。</p>
+    <div class="stack">
+      <div class="row hi"><span class="n">1</span><span class="f">"Geist"</span><span class="why">拉丁字母 + 数字 · 自托管 68 KB</span></div>
+      <div class="row hi"><span class="n">2</span><span class="f">"PingFang SC"</span><span class="why">中文 · 苹果设备系统自带，0 KB</span></div>
+      <div class="row hi"><span class="n">3</span><span class="f">"Noto Sans SC"</span><span class="why">中文 · Windows / 安卓，自托管</span></div>
+      <div class="row fb"><span class="n">4</span><span class="f">"Microsoft YaHei"</span><span class="why">字体加载失败时兜底</span></div>
+      <div class="row fb"><span class="n">5</span><span class="f">"Helvetica Neue", Arial</span><span class="why">非中文环境兜底</span></div>
+      <div class="row fb"><span class="n">6</span><span class="f">sans-serif</span><span class="why">通用族，必须写</span></div>
+    </div>
+    <pre><span class="k">--font-sans</span>:
+  "Geist", "PingFang SC", "Noto Sans SC",
+  "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+
+<span class="c">/* 英文版页面单独用这条，不含任何中文字体，整站只下载 68 KB */</span>
+<span class="k">--font-sans-en</span>: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;</pre>
+    <div class="note">
+      <b>不要写 <code>-apple-system</code> 在最前。</b>很多人习惯这么写，但那会让苹果设备用 San Francisco（英文界面字体）而不是苹方。本规范想要的是苹方。
+    </div>
+  </section>
+
+  <section>
+    <h2>02 浏览器怎么选字</h2>
+    <p class="sub">这是排顺序的唯一依据：<b>浏览器按每个字符独立挑选字体</b>，不是整段挑一个。从左往右找第一个「包含这个字」的字体。</p>
+    <div class="mech">
+      <div class="seq" id="seq"></div>
+      <div class="legend">
+        <span><i style="background:var(--color-primary-200)"></i>汉字：Geist 没有，往后落给中文字体</span>
+        <span><i style="background:var(--color-neutral-300)"></i>拉丁字母：Geist 覆盖，就用它</span>
+        <span><i style="background:var(--border-default)"></i>数字：跟随拉丁字体</span>
+      </div>
+    </div>
+    <div class="note">
+      <b>这条机制推出两个结论。</b>
+      <br>第一，想让某个字体只负责英文，就把它写在<b>中文字体前面</b>——中文它没有，自然落给后面的中文字体。Geist 就是这样工作的。
+      <br>第二，如果排在前面的字体中英文都覆盖（苹方就是），它会全接手，后面的字体根本不会被加载。所以苹果设备上不会下载思源。
+    </div>
+  </section>
+
+  <section>
+    <h2>03 中文字体：为什么是思源黑体</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>方案</th><th class="num">首次下载</th><th>字重</th><th>授权</th><th>结论</th></tr></thead>
+        <tbody>
+          <tr><td>系统字体栈（雅黑 / 苹方）</td><td class="num ok">0 KB</td><td class="no">Windows 仅 400/700</td><td>随系统</td><td>零成本，但字重受限、跨设备不一致</td></tr>
+          <tr><td>思源黑体整包自托管</td><td class="num no">16.9 MB</td><td class="ok">400–700 可变</td><td class="ok">SIL OFL</td><td>太重，首屏不可接受</td></tr>
+          <tr class="hl"><td>思源黑体分包自托管</td><td class="num">约 800 KB</td><td class="ok">400–700 可变</td><td class="ok">SIL OFL</td><td>按需取包，内容随便变，零维护</td></tr>
+          <tr><td>中文精确子集</td><td class="num ok">156 KB</td><td class="ok">400–700 可变</td><td class="ok">SIL OFL</td><td class="no">只含当前页面的字，接 API 后新字会掉字体</td></tr>
+          <tr><td>Google Fonts CDN</td><td class="num">约 800 KB</td><td class="ok">400–700</td><td class="ok">SIL OFL</td><td class="no">国内直连不通，不可用</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>为什么不用微软雅黑：</b>它只有 Light / Regular / Bold 三档，<b>400 和 700 之间是空的</b>。我们需要的 500 / 600 在 Windows 上会掉档，同一标题在不同电脑上字重都不一样。思源黑体是可变字体，400–700 连续无缺口。
+      <br><br>
+      <b>中文字体的体积几乎只由字形数量决定，没有捷径。</b>实测：533 字 = 156 KB，3870 字 = 1042 KB，6878 字 = 1836 KB。分包方案一个页面约 800 KB，这不是实现问题，是中文的本质成本。
+      <br><br>
+      <b>为什么不做精确子集：</b>156 KB 只含当前页面的字，同事接上 API 后一旦出现新字就会掉回系统字体，同一篇文章里两种字体混排——那比 800 KB 严重得多。
+    </div>
+  </section>
+
+  <section>
+    <h2>04 英文字体：Geist</h2>
+    <p class="sub">Vercel 出品，SIL OFL 可商用，可变字体一个文件覆盖 100–900 全部字重，68 KB。</p>
+    <div class="note">
+      <b>选它的原因：</b>它是免费字体里最接近参考站 Firecrawl 所用商业字体 <b>Suisse Int'l</b> 的一支——cap 高度差 0.015、笔画覆盖率 27.3%（Suisse 为 27.7%），两项都在最小区间。
+      <br><br>
+      选型方法可复用：拿 7 个左右候选与目标商业字体做度量对比（cap 高度、笔画覆盖率），两项差最小的胜出。对比记录留在原项目的文档里，不进本规范。
+    </div>
+  </section>
+
+  <section>
+    <h2>05 字号体系</h2>
+    <p class="sub">阶梯分两段：<b>显示级</b>管标题与营销位，<b>界面级</b>管控件与正文。
+      两段的步进规律不同，所以不能合成一张表。</p>
+
+    <div class="fs">
+      <div class="fs__group">显示级 <span>标题、营销位 —— 步进大，越往上跳得越开</span></div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-display</code><span>56 / 1.15 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-display);line-height:var(--lh-display);font-weight:600;letter-spacing:-.02em">让协作更简单</div>
+        <div class="fs__use">首页主视觉、大数字<br>一屏不超过一处</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-h1</code><span>44 / 1.2 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-h1);line-height:1.2;font-weight:600;letter-spacing:-.01em">产品中心 <span class="lat">Products</span></div>
+        <div class="fs__use">页面主标题<br>每页一个</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-h2</code><span>32 / 1.3 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-h2);line-height:1.3;font-weight:600">笔记本电脑 <span class="lat">Laptop</span></div>
+        <div class="fs__use">区块标题<br>一个区块一个</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-h3</code><span>24 / 1.35 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-h3);line-height:1.35;font-weight:600">专注产品研发</div>
+        <div class="fs__use">卡片组标题、弹窗标题</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-h4</code><span>20 / 1.4 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-h4);line-height:1.4;font-weight:600">型号 A1 · 标准版</div>
+        <div class="fs__use">卡片标题、列表项主文</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-lead</code><span>18 / 1.75 / 400</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-lead);line-height:var(--lh-body)">提供稳定、可查证的产品信息与技术支持。</div>
+        <div class="fs__use">导语、摘要、图文大卡正文</div>
+      </div>
+
+      <div class="fs__group">界面级 <span>控件与正文 —— 只有 4 档，刻意少</span></div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-body</code><span>16 / 1.75 / 400</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-body);line-height:var(--lh-body)">主要从事企业软件产品的筛选、集成与推广，服务超过 200 家企业客户。</div>
+        <div class="fs__use">正文默认<br>大号控件（48px 高：<code>.input--lg</code> <code>.btn--lg</code>）</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-ui</code><span>14 / 1.5 / 400–500</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-ui);line-height:var(--lh-ui)">请输入产品名称或编号 · 立即咨询</div>
+        <div class="fs__use"><b>界面主力</b>：输入框、按钮、下拉、标签页、表格、表单标签、分段控件</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-sm</code><span>12 / 1.6 / 400</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-sm);line-height:1.6;color:var(--text-secondary)">更新于 2026-10-16 · 帮助文字与错误提示</div>
+        <div class="fs__use">帮助文字、错误提示、徽章、元信息、次要说明</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-xs</code><span>10 / 1.5 / 400</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-xs);line-height:1.5;color:var(--text-secondary)">SKU-2026-001 · 0 / 250 / 500 / 750 / 1000</div>
+        <div class="fs__use">刻度数字、图标内文字（<code>.file__icon</code>）、素材来源标注</div>
+      </div>
+    </div>
+
+    <div class="note warn">
+      <b>为什么界面级只有 4 档。</b>相邻 1px 的两档在中文里几乎看不出差别，
+      却会让「这里该用 13 还是 14」变成无谓的选择。这一页早期版本只定义了
+      56→12 一档档降的编辑阶梯，没有 14 和 16 之间那一档，结果组件层各自发明了
+      <b>13.5 和 14.5</b> —— 实测 58 处字号里只有 4 处落在原阶梯上。现在两段分开，
+      组件全部改用 token，不再有刻度外的值。
+    </div>
+
+    <div class="note">
+      <b>行高两个要点。</b>
+      <br><br>
+      <b>① 中文行高必须比英文大。</b>汉字没有升降部（英文的 g、p、y 有下伸），
+      密排时字与字之间没有视觉间隔，1.5 会挤成一片。正文用 <code>--lh-body</code>（1.75）。
+      <br><br>
+      <b>② 控件里的单行文字用 <code>--lh-ui</code>（1.5）。</b>控件高度是固定的，
+      行高按正文的 1.75 算会让文字偏下——1.5 在 40px 高的控件里正好居中。
+    </div>
+
+    <div class="note">
+      <b>不用 300 细体。</b>Windows 上小字号细体渲染会发虚，20px 以下尤其明显。
+      字重只用 400 / 500 / 600 / 700 四档。
+    </div>
+  </section>
+
+  <section>
+    <h2>06 字重与对齐</h2>
+    <p class="sub">思源黑体与 Geist 都是可变字体，四档字重都是真实字形，不是合成加粗。
+      每个字重在<b>两个字号</b>下各看一遍：大字号看笔画形态，小字号看会不会糊。</p>
+    <div class="card">
+      <div class="wrow">
+        <div class="w" style="font-weight:400">
+          <span class="tag">400</span>
+          <span>
+            <span class="big" style="font-weight:400">示例科技 Acme Technology 0123456789</span>
+            <span class="small" style="font-weight:400;display:block">正文与控件默认 · 请输入产品名称或编号 01234</span>
+          </span>
+        </div>
+        <div class="w" style="font-weight:500">
+          <span class="tag">500</span>
+          <span>
+            <span class="big" style="font-weight:500">示例科技 Acme Technology 0123456789</span>
+            <span class="small" style="font-weight:500;display:block">按钮、表格表头、勾选标签 · 立即咨询 01234</span>
+          </span>
+        </div>
+        <div class="w" style="font-weight:600">
+          <span class="tag">600</span>
+          <span>
+            <span class="big" style="font-weight:600">示例科技 Acme Technology 0123456789</span>
+            <span class="small" style="font-weight:600;display:block">标题默认 · 产品中心 01234</span>
+          </span>
+        </div>
+        <div class="w" style="font-weight:700">
+          <span class="tag">700</span>
+          <span>
+            <span class="big" style="font-weight:700">示例科技 Acme Technology 0123456789</span>
+            <span class="small" style="font-weight:700;display:block">强调数字、极少数重点标题 · 仅此两处 01234</span>
+          </span>
+        </div>
+      </div>
+      <p class="sub" style="margin-top:16px">逐行检查中英文在<b>同一行、同一字重</b>下的粗细是否一致。
+        中英文粗细不匹配时，第一眼的感觉是「英文偏轻」——那是拉丁字体的常态，需要单独校准。</p>
+    </div>
+    <div class="note">
+      <b>字重必须成对校准。</b>拉丁字体的 600 和中文的 600 是各自独立设计的，笔画粗细不一定一致。
+      如果发现英文比中文细，可以给英文单独降一档，或用 <code>font-variation-settings</code> 微调
+      （两个字体都是可变的，比固定字重灵活）。
+      <br><br>
+      <b>700 只用在两处</b>：需要抢眼的大数字，和极少数重点标题。到处都是粗体等于没有粗体 ——
+      层级靠字号和颜色就够，字重是最后手段。
+    </div>
+    <div class="note warn">
+      <b>数字要单独检查，而且要用等宽字形。</b>产品编号（SKU-2026-001、A1-2026）会大量出现。
+      默认的数字是比例字形，<code>1</code> 比 <code>0</code> 窄，纵向排列时对不齐 ——
+      表格数字列、分页、计数都要加 <code>font-variant-numeric: tabular-nums</code>
+      （本规范的 <code>td.num</code> 与分页已内置）。
+    </div>
+  </section>
+
+  <section>
+    <h2>07 加载策略</h2>
+    <pre><span class="c">&lt;!-- Geist：预加载，让它和 CSS 并行下载 --&gt;</span>
+&lt;link rel=<span class="k">"preload"</span> as=<span class="k">"font"</span> type=<span class="k">"font/woff2"</span> <span class="k">crossorigin</span>
+      href=<span class="k">"/assets/fonts/latin/Geist-Variable.woff2"</span>&gt;
+
+<span class="c">&lt;!-- 中文字体：不要 preload --&gt;</span>
+&lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"/general/fonts.css"</span>&gt;</pre>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>规则</th><th>做法</th><th>原因</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Geist 预加载</td><td>preload + <code>crossorigin</code></td><td><b>crossorigin 必须写</b>——字体请求按 CORS 处理，漏掉会导致预加载被丢弃、字体下两次</td></tr>
+          <tr><td>中文字体</td><td>不 preload</td><td>分包由 <code>unicode-range</code> 按需下载，预加载会拉低首屏</td></tr>
+          <tr><td>渲染时机</td><td><code>font-display: swap</code></td><td>字体未到位时先用系统字体渲染，避免白屏。中文站首屏文字量大，这一点尤其重要</td></tr>
+          <tr><td>字体名</td><td>必须与字体文件内的名称完全一致</td><td>思源在 CSS 里是 <code>"Noto Sans SC"</code>，不是 <code>"Source Han Sans SC"</code>。写错会静默回退到系统字体，不报错</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>08 生产环境验证</h2>
+    <p class="sub">用正式站会引入的四个文件实测，六项检查全部通过。</p>
+    <div class="stat">
+      <div class="s"><div class="k">英文字体</div><div class="v">Geist ✓</div><div class="d">命中</div></div>
+      <div class="s"><div class="k">中文字体</div><div class="v">思源 ✓</div><div class="d">命中</div></div>
+      <div class="s"><div class="k">拉丁分包</div><div class="v">1 个</div><div class="d">68 KB</div></div>
+      <div class="s"><div class="k">中文分包</div><div class="v">14 个</div><div class="d">本页实测</div></div>
+      <div class="s"><div class="k">字体总下载</div><div class="v">880 KB</div><div class="d">首访，缓存前</div></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>检查项</th><th>期望</th><th>实测</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>Geist 已加载</td><td>是</td><td>是</td><td class="ok">通过</td></tr>
+          <tr><td>思源黑体已加载</td><td>是</td><td>是</td><td class="ok">通过</td></tr>
+          <tr><td>拉丁字体只下 1 个文件</td><td>1 个</td><td>1 个</td><td class="ok">通过</td></tr>
+          <tr><td>Geist 体积</td><td>约 68 KB</td><td>68 KB</td><td class="ok">通过</td></tr>
+          <tr><td>未引入 Suisse（商业字体）</td><td>0 次请求</td><td>0 次</td><td class="ok">通过</td></tr>
+          <tr><td>字体栈首项是 Geist</td><td>Geist</td><td>Geist</td><td class="ok">通过</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>字体栈实测对照（Windows 本机，同一段文字只换顺序）：</b>
+      <br>纯系统字体 <b>0 KB / 0 包</b>（证明系统字体覆盖时不会下载 Web 字体）；苹方优先 1020 KB / 18 包（本机无苹方，降级到思源）；思源优先 1020 KB / 18 包；拉丁优先 995 KB / 17 包。
+      <br><br>
+      苹方在苹果设备上覆盖中英文，所以走在它后面的思源不会加载——苹果设备实际是 0 KB。这一条是从机制推出的，本机是 Windows 无法直接测到。
+    </div>
+  </section>
+
+</div>
+
+<script>
+const SAMPLE = [
+  ["多","zh"],["良","zh"],["农","zh"],["业","zh"],[" ",""],
+  ["D","lat"],["o","lat"],["l","lat"],["a","lat"],["n","lat"],[" ",""],
+  ["3","num"],["7","num"],["-","num"],["9","num"],["4","num"],[" ",""],
+  ["C","lat"],["a","lat"],["r","lat"],["r","lat"],["o","lat"],["t","lat"],
+];
+document.getElementById('seq').innerHTML = SAMPLE.map(([ch, kind]) => {
+  if (ch === " ") return '<span class="ch">&nbsp;</span>';
+  const src = kind === "lat" ? "Geist" : kind === "num" ? "Geist" : "中文字体";
+  return `<span class="ch ${kind}" data-src="${src}">${ch}</span>`;
+}).join('');
+</script>
+</body>
+</html>

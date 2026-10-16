@@ -1,0 +1,52 @@
+/* ============================================================
+   通用 UI 规范 · 基础层
+   ─────────────────────────────────────────────────────────
+   每个页面都要引，并且必须排在 tokens.css 之前。
+   顺序：base.css → fonts.css → tokens.css → layout.css → components*.css
+
+   为什么单独抽一层
+   这套样式是按 border-box 写的 —— 容器和所有组件都是「宽度 100% + 内边距」，
+   没有 border-box，内边距会加到宽度外面，页面立刻横向溢出。
+   漏引这层的后果不是「稍微错位」：body 会带上浏览器默认的 8px 外边距，
+   容器左右各多出一份内边距，通栏区块不再通栏、页面横向溢出，
+   字体也走不到约定的字体栈上。抽成共享文件后，新建页面不会再漏。
+
+   这一层只做三件事：盒模型、元素默认边距清零、body 基线。
+   字号、字重、颜色、焦点环一律由组件决定，这里不设。
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 元素默认边距清零 —— 间距一律由组件自己给，
+   否则同一套组件在不同浏览器里会因为默认值不同而错位 */
+* {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;   /* 横屏时 iOS 不擅自放大字号 */
+}
+
+body {
+  font-family: var(--font-sans);
+  /* 正文基准走 token，不要在这里写死 —— 曾经写成 15px/1.65，
+     而「字体」规范里写的正文是 16/1.75，两边对不上。
+     所有页面的默认正文都继承这里，写错一次全站都错。 */
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-body);
+  background: var(--surface-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 表单控件默认不继承字体（浏览器行为），这里统一继承 */
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}

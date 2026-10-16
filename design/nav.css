@@ -1,0 +1,127 @@
+/* ============================================================
+   北京多良 · UI 规范文档 · 共享导航
+   所有规范页面引入这一个文件，导航保持一致。
+   自带样式，不依赖 layout.css（各页依赖不同）。
+   ============================================================ */
+
+.specnav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--border-subtle, #ededed);
+}
+
+.specnav__inner {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.specnav__brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  color: var(--text-heading, #0a0a0a);
+  text-decoration: none;
+  margin-right: 20px;
+  white-space: nowrap;
+}
+
+.specnav__brand::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--color-primary-500, #ec7000);
+  flex: none;
+}
+
+.specnav__link {
+  padding: 7px 13px;
+  border-radius: 8px;
+  color: var(--text-secondary, #6b6b6b);
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+
+.specnav__link:hover {
+  background: var(--surface-subtle, #f4f4f4);
+  color: var(--text-heading, #0a0a0a);
+}
+
+.specnav__link.is-active {
+  background: var(--color-primary-100, #ffead6);
+  color: var(--color-primary-700, #994900);
+  font-weight: 600;
+}
+
+.specnav__meta {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-secondary, #6b6b6b);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: nowrap;
+}
+
+/* 归档页提示条 */
+.specnav__archive {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-primary-700, #994900);
+  background: var(--color-primary-100, #ffead6);
+  padding: 4px 10px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   规范页的页面留白
+   ─────────────────────────────────────────────────────────
+   各规范页用 .container 作最外层，而 .container 只有左右内边距
+   （padding-inline），没有上下——内容会直接压在浏览器底边，
+   带边框/背景的区块尤其难看。
+   这里只命中 body 的直接子元素，不影响页面内部的嵌套 .container
+   （如 layout.html 的演示区）。
+   ============================================================ */
+body > .container {
+  padding-block: 0 120px;
+}
+body > .wrap {
+  padding-bottom: 120px;
+}
+
+@media (max-width: 1023px) {
+  body > .container { padding-bottom: 88px; }
+  body > .wrap { padding-bottom: 88px; }
+}
+
+@media (max-width: 767px) {
+  body > .container { padding-bottom: 64px; }
+  body > .wrap { padding-bottom: 64px; }
+}
+
+@media (max-width: 820px) {
+  .specnav__inner { padding-inline: 16px; gap: 2px; height: 52px; font-size: 13px; }
+  .specnav__brand { margin-right: 8px; font-size: 13px; }
+  .specnav__brand span { display: none; }   /* 小屏只留色块 */
+  .specnav__link { padding: 6px 9px; }
+  .specnav__meta, .specnav__archive { display: none; }
+}
+
+@media (max-width: 520px) {
+  .specnav__inner { overflow-x: auto; scrollbar-width: none; }
+  .specnav__inner::-webkit-scrollbar { display: none; }
+}

@@ -1,0 +1,17 @@
+const http = require("http"), fs = require("fs"), path = require("path");
+const ROOT = path.resolve(__dirname, "..");
+const TYPES = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".svg":"image/svg+xml", ".webp":"image/webp" };
+http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split("?")[0]);
+  // 根地址重定向到真实文件路径，而不是直接回内容 ——
+  // 直接回内容时浏览器地址仍是 "/"，页面里的相对路径（base.css 等）
+  // 会解析到根目录而 404，整页失去样式。
+  if (p === "/") { res.writeHead(302, { Location: "/general/index.html" }); return res.end(); }
+  if (p === "/general" || p === "/general/") p = "/general/index.html";
+  const file = path.join(ROOT, p);
+  if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    res.writeHead(404, {"Content-Type":"text/plain; charset=utf-8"}); return res.end("404 " + p);
+  }
+  res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-store" });
+  fs.createReadStream(file).pipe(res);
+}).listen(5189, "127.0.0.1", () => console.log("serving http://127.0.0.1:5189/"));

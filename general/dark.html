@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>深色模式 · 通用 UI 规范</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="fonts-latin.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="nav.css">
+<style>
+html{-webkit-font-smoothing:antialiased;font-size:16px;overflow-x:hidden}
+body{background:var(--surface-page);color:var(--text-body);font-family:var(--font-sans);line-height:1.75}
+
+.head{padding:52px 0 8px}
+h1{font-size:40px;line-height:1.18;font-weight:600;color:var(--text-heading);letter-spacing:-.015em}
+.lead{color:var(--text-secondary);font-size:16px;line-height:1.75;margin-top:14px;max-width:66ch}
+h2{font-size:23px;line-height:1.3;font-weight:600;color:var(--text-heading);margin-bottom:4px}
+h3{font-size:15.5px;font-weight:600;color:var(--text-heading);margin-bottom:8px;margin-top:4px}
+.sub{color:var(--text-secondary);font-size:14px;line-height:1.7;margin-top:6px}
+section{margin-top:56px}
+.card{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:24px}
+.mono{font-family:var(--font-mono);font-size:.9em}
+.note{background:var(--surface-tint);border:1px solid var(--color-primary-200);border-radius:12px;padding:17px 20px;margin-top:16px;font-size:13.5px;line-height:1.75}
+.note b{color:var(--text-heading)}
+.warn{background:var(--color-warning-bg);border:1px solid var(--color-warning-main);border-left:3px solid var(--color-warning-main);color:var(--color-warning-text)}
+.warn b{color:inherit}
+.ok-note{background:var(--color-success-bg);border:1px solid var(--color-success-main);border-left:3px solid var(--color-success-main);color:var(--color-success-text)}
+.ok-note b{color:inherit}
+code{font-family:var(--font-mono);font-size:12.5px;background:var(--surface-subtle);padding:2px 6px;border-radius:4px}
+pre{font-family:var(--font-mono);font-size:12.5px;line-height:1.8;background:var(--surface-subtle);border:1px solid var(--border-subtle);border-radius:12px;padding:16px 18px;overflow-x:auto;margin-top:14px;color:var(--text-body)}
+pre .c{color:var(--text-secondary)}
+pre .k{color:var(--text-brand);font-weight:600}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:14px}
+th,td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--border-subtle);vertical-align:top}
+th{font-weight:600;color:var(--text-heading);font-size:12px;background:var(--surface-subtle);white-space:nowrap}
+td:first-child{color:var(--text-secondary)}
+td.mono,th.mono{font-family:var(--font-mono);font-size:12.5px}
+tr.hl td{background:var(--surface-tint);color:var(--text-heading);font-weight:500}
+tr.hl td:first-child{color:var(--text-on-tint);font-weight:600}
+.tablewrap{overflow-x:auto}
+.tablewrap table{min-width:620px}
+.ok{color:var(--color-success-text);font-weight:600}
+.no{color:var(--color-error-text);font-weight:600}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:6px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
+
+/* 深浅对比演示：两块并排，各自带着自己的底色，不受当前模式影响 ——
+   它们展示的就是两套取值本身。 */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.pane{border-radius:var(--radius-card);overflow:hidden;border:1px solid var(--border-subtle)}
+.pane__body{padding:22px}
+.pane__tag{font-size:11px;font-family:var(--font-mono);letter-spacing:.04em;font-weight:600;padding:7px 14px;display:block}
+.pane .t{font-size:15px;font-weight:600;margin-bottom:6px}
+.pane .d{font-size:12.5px;line-height:1.65}
+@media (max-width:780px){ .pair{grid-template-columns:1fr} }
+
+/* 阶梯条：三档 ink 并排 */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border-radius:var(--radius-media);overflow:hidden;margin-top:16px;border:1px solid var(--border-subtle)}
+.steps div{padding:22px 16px 16px;min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.steps .n{font-size:11px;font-family:var(--font-mono);font-weight:600}
+.steps .v{font-size:10.5px;font-family:var(--font-mono);opacity:.8}
+.steps .r{font-size:11px;opacity:.85;margin-top:6px}
+
+/* 模式开关演示 */
+.modebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding:16px 20px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:14px}
+.modebar .lb{font-size:12.5px;color:var(--text-secondary);margin-right:4px}
+.mbtn{font:inherit;font-size:13px;font-weight:500;border:0;cursor:pointer;padding:8px 15px;border-radius:99px;background:var(--surface-subtle);color:var(--text-body);transition:background-color var(--motion-color), color var(--motion-color)}
+.mbtn:hover{background:var(--border-subtle)}
+.mbtn.on{background:var(--action-primary);color:var(--text-on-primary)}
+.modebar .cur{margin-left:auto;font-size:12px;font-family:var(--font-mono);color:var(--text-secondary)}
+
+/* 组件差异对照 */
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:16px}
+.cmpbox{border-radius:var(--radius-media);padding:20px;border:1px solid var(--border-subtle)}
+.foot{font-size:11.5px;color:var(--text-secondary);margin-top:8px;line-height:1.6}
+</style>
+<script>
+/* 防闪烁：在任何内容绘制前定下深浅色模式。 */
+(function () {
+  try {
+    var m = localStorage.getItem("ui-color-mode");
+    if (m === "dark" || m === "light") document.documentElement.setAttribute("data-theme", m);
+  } catch (e) { /* 隐私模式等，忽略 */ }
+})();
+</script>
+<script src="color-core.browser.js"></script>
+<script src="theme-live.js"></script>
+</head>
+<body>
+
+<nav class="specnav">
+  <div class="specnav__inner">
+    <a class="specnav__brand" href="index.html"><span>通用 UI 规范</span></a>
+    <a class="specnav__link" href="index.html">总览</a>
+    <a class="specnav__link" href="colors.html">颜色</a>
+    <a class="specnav__link" href="layout.html">布局</a>
+    <a class="specnav__link" href="typography.html">字体</a>
+    <a class="specnav__link" href="surfaces.html">表面</a>
+    <a class="specnav__link" href="theme.html">主题</a>
+    <a class="specnav__link is-active" href="dark.html">深色</a>
+    <a class="specnav__link" href="form.html">表单</a>
+    <a class="specnav__link" href="images.html">图片</a>
+    <a class="specnav__link" href="icons.html">图标</a>
+    <span class="specnav__meta">v1.0 · 2026-10-16</span>
+    <button class="specnav__mode" type="button" data-mode-toggle
+            aria-label="切换深浅色" title="切换深浅色">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+           stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+      </svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2Z"/>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<div class="container">
+
+  <div class="head">
+    <h1>深色模式</h1>
+    <p class="lead">一套跟着主色走的深色方案。它不是「把颜色反过来」，而是把每个角色重新分配一遍 ——
+      页面底、卡片、文字、边框、品牌色都要换取值。本页所有数值由 <span class="mono">color-core.mjs</span> 算出，
+      换主色后自动重算，不是手写的存档表。</p>
+  </div>
+
+  <section>
+    <h2>01 先决定要不要做</h2>
+    <p class="sub">深色模式不是「现代网站都该有」。它会让每个组件的取值翻倍、每个对比度测两遍。先判断值不值。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>判据</th><th>该做</th><th>不该做</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>使用场景</td><td>夜间、户外、长时间盯屏（阅读、监控、开发工具）</td><td>办公场景的 B 端信息页，用户白天看</td></tr>
+          <tr><td>用户预期</td><td>系统已设深色、或用户会主动找深色开关</td><td>用户从不提，也没人在系统里开深色</td></tr>
+          <tr><td>内容形态</td><td>文字与图形为主，图片是配图</td><td>图片是主体（商品图、作品集）—— 深色会让商品显脏</td></tr>
+          <tr><td>参考站</td><td>同行业头部都做了，且做得不错</td><td>同行业都不做，做了反而显得不专业</td></tr>
+          <tr><td>维护意愿</td><td>愿意为它多测一轮、多维护一套校验</td><td>只是「听说要有」—— 半套深色比没有更糟</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>成本是实打实的双倍，但本规范把它压成了一份。</b>因为配色只有两层（主色色阶 + 中性灰阶）且语义层分得干净，
+      深色模式只需要覆盖语义变量 —— 组件代码一行都不用改。如果当初把颜色写死在组件里，
+      这一页的内容量会是现在的很多倍。
+    </div>
+  </section>
+
+  <section>
+    <h2>02 不是把颜色反过来</h2>
+    <p class="sub">最容易踩的坑：把浅色的文字色直接放到深色底上。结果不是「对比弱一点」，是完全看不见。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>角色</th><th class="mono">浅色取值</th><th class="mono">压深底（ink-900）</th><th>结论</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>正文</td><td class="mono">#262626</td><td class="mono no">1.23:1</td><td class="no">等于黑底黑字，完全不可读</td></tr>
+          <tr><td>标题</td><td class="mono">#0a0a0a</td><td class="mono no">1.06:1</td><td class="no">同上</td></tr>
+          <tr><td>次要文字</td><td class="mono">#6b6b6b</td><td class="mono no">1.87:1</td><td class="no">勉强能看出有字，读不出来</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note warn">
+      <b>深色模式要「重新取值」，不是「做减法」。</b>每个角色都要在新底色上重新验一遍对比度 ——
+      这正是它成本翻倍的原因，也是它不能被自动化「反色」生成的原因。
+    </div>
+  </section>
+
+  <section>
+    <h2>03 表面：三档 ink 阶梯</h2>
+    <p class="sub">深色模式没有「比页面更暗」的东西，所以层级只能靠「比页面更亮」来表达。<span class="mono">ink</span> 三档正好就是现成的阶梯。</p>
+    <div class="steps" id="inkSteps"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>语义 token</th><th class="mono">浅色取值</th><th class="mono">深色取值</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>--surface-page</td><td class="mono">neutral-50</td><td class="mono" data-fill="dark:var:--surface-page">—</td><td>页面底，最深的一档</td></tr>
+          <tr class="hl"><td>--surface-card</td><td class="mono">neutral-0</td><td class="mono" data-fill="dark:var:--surface-card">—</td><td>卡片、浮层 —— 靠「更亮」浮起</td></tr>
+          <tr><td>--surface-subtle</td><td class="mono">neutral-100</td><td class="mono" data-fill="dark:var:--surface-subtle">—</td><td>表头、内嵌块、次级表面</td></tr>
+          <tr><td>--surface-tint</td><td class="mono">primary-50</td><td class="mono" data-fill="dark:var:--surface-tint">—</td><td>高亮浅底；深色下并入次级表面</td></tr>
+          <tr><td>--surface-dark</td><td class="mono">ink-800</td><td class="mono" data-fill="dark:var:--surface-dark">—</td><td><b>值不变，关系反转</b>（见下）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note warn">
+      <b>--surface-dark 的语义会反转，这是深色模式最容易忽略的一处。</b>
+      浅色模式里它的定义是「比页面更暗的表面」（页脚、深色区块）。深色模式下页面本身就是暗的，
+      没有更暗的东西 —— 同一个值 <span class="mono">ink-800</span> 从「远暗于页面」变成了「略亮于页面」，
+      角色从「深色区块」变成了「抬升区块」。
+      <br><br>
+      <b>所以不要给它换一个新的更黑的值。</b>换掉之后它就又变成「比页面暗」，层级反而丢了。
+    </div>
+  </section>
+
+  <section>
+    <h2>04 阴影失效，层级改由亮度差表达</h2>
+    <p class="sub">浅色模式靠阴影让卡片浮起；深色模式下暗底 + 暗影，阴影几乎看不见。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>用法</th><th>浅色模式</th><th>深色模式</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>卡片浮起</td><td>无阴影或 <span class="mono">shadow-card</span></td><td><b>抬升底色</b>（card 比 page 亮）</td></tr>
+          <tr><td>下拉 / 气泡</td><td><span class="mono">shadow-pop</span></td><td>底色抬升 <b>+ 更重的阴影</b>（两者都要）</td></tr>
+          <tr><td>弹窗</td><td><span class="mono">shadow-modal</span></td><td>底色抬升 + 加重阴影 + 遮罩加深</td></tr>
+          <tr><td>边框</td><td>1px 中性灰</td><td><b>半透明白</b> <span class="mono">rgba(255,255,255,.10/.18/.28)</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>深色模式下边框必须用半透明白，不能沿用中性灰。</b>深底上再放一个深灰边框等于隐形 ——
+      边框的作用是「比底色更明显」，在深色模式下这意味着「更亮」。
+      <br><br>
+      <b>浮层仍然需要阴影。</b>「阴影失效」说的是它不再能单独表达层级，不是可以删掉 ——
+      弹窗压在内容上时，那圈暗影仍然是「这里是另一层」的关键提示。
+    </div>
+  </section>
+
+  <section>
+    <h2>05 文字：复用中性灰的亮端</h2>
+    <p class="sub">不需要为深色模式新造文字色 —— 中性灰阶的亮端反过来用就是。实测压卡片全部达标。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>角色</th><th class="mono">浅色取值</th><th class="mono">深色取值</th><th class="mono">压卡片</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>标题</td><td class="mono">neutral-900</td><td class="mono" data-fill="dark:var:--text-heading">—</td><td class="mono ok" data-fill="dark:contrast:--text-heading|--surface-card">—</td><td>不用纯白（见下）</td></tr>
+          <tr class="hl"><td>正文</td><td class="mono">neutral-800</td><td class="mono" data-fill="dark:var:--text-body">—</td><td class="mono ok" data-fill="dark:contrast:--text-body|--surface-card">—</td><td>默认文字</td></tr>
+          <tr><td>次要文字</td><td class="mono">neutral-600</td><td class="mono" data-fill="dark:var:--text-secondary">—</td><td class="mono ok" data-fill="dark:contrast:--text-secondary|--surface-card">—</td><td>日期、单位、注释</td></tr>
+          <tr><td>弱化 / 占位</td><td class="mono">neutral-500</td><td class="mono" data-fill="dark:var:--text-muted">—</td><td class="mono" data-fill="dark:contrast:--text-muted|--surface-card">—</td><td>占位符、禁用态</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note warn">
+      <b>不要用纯白当正文。</b>纯白压在近黑上对散光用户会「发光」—— 字周围出现光晕、长时间阅读眼睛发酸。
+      用 <span class="mono">neutral-100</span> 一类的近白（亮度 90% 左右）既清楚又不刺眼。
+    </div>
+    <div class="note">
+      <b>关于给文字染品牌色。</b>可以给深色文字加极低彩度的品牌色相（<span class="mono">C≈0.004</span>），
+      观感上会更统一。<b>但本规范默认不染</b> —— 文字承载的是可读性硬指标，
+      让它随品牌漂移意味着每套主题都要重新验一遍对比度，而收益只是一点点观感。
+      品牌色相已经由 ink 表面承载了，文字上再加一层就过了。
+    </div>
+  </section>
+
+  <section>
+    <h2>06 品牌色：要提亮，不是变暗</h2>
+    <p class="sub">深色底上，品牌色不能沿用浅色模式的 500 档 —— 它太暗，会和背景糊在一起。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>候选</th><th class="mono">取值</th><th class="mono">压卡片</th><th>结论</th></tr></thead>
+        <tbody>
+          <tr><td>--color-primary-900</td><td class="mono" data-fill="var:--color-primary-900">—</td><td class="mono no">≈1:1</td><td class="no">和底色分不开，不能用来表达品牌</td></tr>
+          <tr><td>--color-primary-500</td><td class="mono" data-fill="var:--color-primary-500">—</td><td class="mono" data-fill="contrast:--color-primary-500|--color-ink-800">—</td><td>偏暗，作为文字不可读</td></tr>
+          <tr class="hl"><td>--color-primary-400</td><td class="mono" data-fill="dark:var:--border-brand">—</td><td class="mono ok" data-fill="dark:contrast:--border-brand|--surface-card">—</td><td><b>深色模式的动作色与强调边框</b></td></tr>
+          <tr class="hl"><td>--color-primary-300</td><td class="mono" data-fill="dark:var:--text-brand">—</td><td class="mono ok" data-fill="dark:contrast:--text-brand|--surface-card">—</td><td><b>品牌文字 / 链接</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note warn">
+      <b>页面底不要用 primary-900，用 ink-900。</b>三条依据，都有实测：
+      <br><br>
+      <b>① 彩度会被色域裁剪。</b>primary-900 是「品牌色，深到不能再深」的位置，各主色下它的彩度全部撞在 sRGB 边界上
+      （青 0.062→0.045、橙 0.125→0.084、蓝 0.134→0.108）。用在小色块上没问题，
+      铺满整屏就会变成整屏的深饱和色，同时让提亮后的品牌色失去对比。ink 的彩度只取可达上限的 55%，刻意留有余量。
+      <br><br>
+      <b>② 明度随品牌漂移。</b>primary-900 的明度在 0.26–0.32 之间（暖橙最浅、青色最深）。
+      客户换个主色，整个深色模式的底色跟着变浅 —— 深色模式的骨架不该是品牌色的副作用。
+      ink-900 恒为 L=0.179。
+      <br><br>
+      <b>③ ink-900 的位置是被验证过的。</b>它的相对亮度 0.0060 与 Material 的深色面 <span class="mono">#121212</span> 几乎完全相同。
+    </div>
+    <div class="note">
+      <b>哪一档由对比度决定，不是写死的。</b>深色品牌色（紫、深蓝）的 400 档压卡片可能不到 3:1，
+      300 档当文字也可能不到 4.5:1 —— 实测紫色品牌下 400 档只有 2.77:1。所以
+      <span class="mono">buildDarkVars()</span> 是往「更亮」的方向逐档找，找到够亮的那一档为止。
+    </div>
+  </section>
+
+  <section>
+    <h2>07 按钮上的文字必须翻转</h2>
+    <p class="sub">这是深色模式最经典的错误：主色提亮之后，白字就压不住了，但很多人照搬了浅色模式的「白字按钮」。</p>
+    <div class="pair">
+      <div class="pane" style="background:var(--color-neutral-0);border-color:var(--color-neutral-200)">
+        <span class="pane__tag" style="background:var(--color-neutral-100);color:var(--color-neutral-600)">浅色模式</span>
+        <div class="pane__body" style="color:var(--color-neutral-800)">
+          <div class="t" style="color:var(--color-neutral-900)">主按钮</div>
+          <button type="button" style="font:inherit;font-size:14.5px;font-weight:500;border:0;cursor:default;border-radius:9px;padding:10px 18px;background:var(--action-primary);color:var(--text-on-primary);box-shadow:var(--shadow-button)">立即咨询</button>
+          <div class="d" style="margin-top:12px;color:var(--color-neutral-600)">
+            底色 <span class="mono" data-fill="var:--action-primary" style="color:var(--color-neutral-900)">—</span> ·
+            文字 <span class="mono" data-fill="var:--text-on-primary" style="color:var(--color-neutral-900)">—</span><br>
+            对比 <b data-fill="contrast:--action-primary|--text-on-primary" style="color:var(--color-neutral-900)">—</b>
+          </div>
+        </div>
+      </div>
+      <div class="pane" style="background:var(--color-ink-900);border-color:transparent">
+        <span class="pane__tag" style="background:var(--color-ink-700);color:#f4f4f4">深色模式</span>
+        <div class="pane__body" style="color:var(--color-neutral-300)">
+          <div class="t" style="color:var(--color-neutral-100)">主按钮</div>
+          <button type="button" id="darkBtnDemo" style="font:inherit;font-size:14.5px;font-weight:500;border:0;cursor:default;border-radius:9px;padding:10px 18px">立即咨询</button>
+          <div class="d" style="margin-top:12px;color:var(--color-neutral-400)">
+            底色 <span class="mono" data-fill="dark:var:--action-primary" style="color:var(--color-neutral-100)">—</span> ·
+            文字 <span class="mono" data-fill="dark:var:--text-on-primary" style="color:var(--color-neutral-100)">—</span><br>
+            对比 <b data-fill="dark:contrast:--action-primary|--text-on-primary" style="color:var(--color-neutral-100)">—</b>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="note warn">
+      <b>翻转规则与浅色模式不一样，别照抄。</b>
+      <br><br>
+      浅色模式白字不够时，做法是把底色<b>加深</b>一档（越深，白字越清楚）——橙色主色就是这么处理的。
+      <br>
+      深色模式往亮的方向走只会让白字<b>更糟</b>，所以只能翻转文字色：
+      白字压动作色 ≥4.35:1 就用白字，否则改深字。实测各主色下翻转后的对比度都在 4.5–6.6:1。
+      <br><br>
+      <b>这不是新发明。</b>归档里当年手调的深色主色 <span class="mono">#f98941</span> 上白字只有 2.42:1，
+      处理方式就是改深字 <span class="mono">#161210</span>（7.7:1）。现在是把这个判断交给算法。
+    </div>
+  </section>
+
+  <section>
+    <h2>08 语义色必须手调</h2>
+    <p class="sub">浅色模式的语义色（底色浅、文字深）在深色下完全用不了。但它们<b>不能从主色推导</b> —— 色相是约定。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>角色</th><th class="mono">深色 main / text</th><th class="mono">深色 bg</th><th class="mono">文字压底</th></tr></thead>
+        <tbody id="semanticRows"></tbody>
+      </table>
+    </div>
+    <div class="note ok-note">
+      <b>深色模式下语义色不再需要「底 + 字」两级。</b>浅色模式要 bg + text 是因为亮底上必须用深字；
+      深底上直接用亮色当文字就够清楚，所以 <span class="mono">--color-*-text</span> 与
+      <span class="mono">--color-*-main</span> 取值相同。bg 仍然保留，用于标签、Toast 这类需要色块的场合。
+    </div>
+    <div class="note warn">
+      <b>为什么必须手调，不能让算法「提亮一下」。</b>语义色的职责是「跳出来」而不是「融进去」——
+      绿色必须是绿的、红色必须是红的。让它们跟随主色或自动推导，早晚会出现「错误色是紫色」这类读不出含义的结果。
+      深色模式下这四个色号是实测选定的（压各自底色均 ≥6:1），不是算出来的。
+    </div>
+  </section>
+
+  <section>
+    <h2>09 组件逐项差异</h2>
+    <p class="sub">大部分组件不需要改 —— 它们引用语义变量，换一组值就换了主题。以下是少数需要留意的。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>组件</th><th>深色下要留意什么</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>输入框</td><td>底色用 <span class="mono">surface-card</span> 而不是 page，否则和页面糊在一起；边框从「更深的灰」换成半透明白</td></tr>
+          <tr><td>开关 / 复选勾</td><td>滑块与勾的白色要换成 <span class="mono">--text-on-primary</span>（主色提亮后可能是深色）</td></tr>
+          <tr><td>滑块</td><td>轨道与滑块的描边走 <span class="mono">--action-primary</span>，自动跟随提亮档</td></tr>
+          <tr><td>骨架屏</td><td>底色用 <span class="mono">surface-subtle</span>；闪烁动画的对比要减弱，深底上过亮的闪烁很刺眼</td></tr>
+          <tr><td>Toast / 提示块</td><td>沿用语义色的 bg，文字改用亮色档</td></tr>
+          <tr><td>表格行高亮</td><td><span class="mono">surface-tint</span> 在深色下并入次级表面 —— 高亮效果变弱，必要时改底色</td></tr>
+          <tr><td>次级按钮</td><td>用半透明白覆盖层（<span class="mono">rgba(255,255,255,.08)</span>），不要用 ink 阶，否则和卡片撞色</td></tr>
+          <tr><td>聚焦态</td><td>焦点环走提亮档；深底上 14% 透明度会偏弱，必要时提高不透明度</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>10 图片与媒体</h2>
+    <p class="sub">图片本身不变，但它在深色面上的观感会变 —— 尤其是白底图。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>情况</th><th>问题</th><th>处理</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>白底商品图 / 截图</td><td>在深色面上变成一块块「白框」，比周围亮得多，视觉很扎眼</td><td>容器加 1px 半透明白描边，或整图轻微调暗（<span class="mono">filter: brightness(.92)</span>）</td></tr>
+          <tr><td>透明底 PNG / SVG</td><td>深色线条的图在深底上看不见</td><td>准备深色版素材，或用 <span class="mono">currentColor</span> 的 SVG（本规范图标已如此）</td></tr>
+          <tr><td>logo</td><td>多数 logo 是深色，深底上消失</td><td>备一份反白版；<span class="mono">img</span> 无法改色，必须换文件</td></tr>
+          <tr><td>hero 图片上的文字</td><td>遮罩按浅色场景调的，深色下可能不够</td><td>遮罩独立于模式，不要叠加两层暗化</td></tr>
+          <tr><td>图片加载失败占位</td><td>占位底色走语义变量，自动适配</td><td>无需处理</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>不要给所有图片加统一的调暗滤镜。</b>那会连带着把商品颜色弄脏 —— 用户是来看商品的。
+      只在「白底图」这一类上做针对性处理，而且优先用描边而不是滤镜。
+    </div>
+  </section>
+
+  <section>
+    <h2>11 实现方式</h2>
+    <p class="sub">三种方案。本规范默认「跟随系统 + 允许手动覆盖」，兼顾零操作与用户自主。<b>下面是活的，点一下就能看到整站切换。</b></p>
+    <div class="modebar" id="modeBar">
+      <span class="lb">显示模式</span>
+      <button class="mbtn" type="button" data-mode="auto">跟随系统</button>
+      <button class="mbtn" type="button" data-mode="light">浅色</button>
+      <button class="mbtn" type="button" data-mode="dark">深色</button>
+      <span class="cur" id="modeCur">当前：—</span>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>方案</th><th>写法</th><th>适用</th></tr></thead>
+        <tbody>
+          <tr><td>跟随系统</td><td class="mono">@media (prefers-color-scheme: dark)</td><td>零交互，用户不用手动切</td></tr>
+          <tr><td>手动切换</td><td class="mono">[data-theme="dark"]</td><td>用户可自选，需要存偏好</td></tr>
+          <tr class="hl"><td>两者结合</td><td>媒体查询做默认，手动覆盖</td><td><b>本规范采用</b>：默认跟系统，手动选择后记住</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:26px">关键实现点</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>要点</th><th>做法</th><th>为什么</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>防闪烁</td><td>在 <span class="mono">&lt;head&gt;</span> 里同步执行一小段脚本写入 <span class="mono">data-theme</span></td><td>交给页面底部的外链脚本会让首屏先亮后暗，闪一下比不做还糟</td></tr>
+          <tr class="hl"><td>手动选浅色要能压过系统</td><td class="mono">@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { … } }</td><td>否则系统设为深色时用户无法强制浅色</td></tr>
+          <tr><td>只覆盖语义变量</td><td>不要新造 <span class="mono">--color-dark-*</span></td><td>组件引用的是语义层，换值即可 —— 组件代码零改动</td></tr>
+          <tr><td>过渡守卫</td><td>切换前加 <span class="mono">.theme-switching</span>，同步重排后移除</td><td>属性带 transition 且值来自会变的变量时会卡在旧值</td></tr>
+          <tr><td>跟随系统要监听变化</td><td class="mono">matchMedia(...).addEventListener("change")</td><td>用户在系统里切换时，页面应当即时跟上</td></tr>
+          <tr><td>meta 也要同步</td><td class="mono">&lt;meta name="color-scheme" content="light dark"&gt;</td><td>让浏览器原生控件（滚动条、表单）也切到深色</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><span class="c">/* 生成产物里的结构 —— 同一份变量输出两次 */</span>
+<span class="k">[data-theme="dark"]</span> { …深色变量… }
+
+<span class="k">@media</span> (prefers-color-scheme: dark) {
+  <span class="k">:root:not([data-theme="light"])</span> { …深色变量… }
+}
+
+<span class="c">/* 页面变量全部走语义层，组件一行都不用改 */</span>
+<span class="k">.card</span> { background: var(--surface-card); }
+<span class="k">.btn--primary</span> { background: var(--action-primary); color: var(--text-on-primary); }</pre>
+  </section>
+
+  <section>
+    <h2>12 完整取值</h2>
+    <p class="sub">下表由 <span class="mono">color-core.mjs</span> 实时算出，换主色后立即重算 —— 不是手写的存档值。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>角色</th><th class="mono">深色取值</th><th class="mono">压页面</th><th class="mono">压卡片</th><th class="mono">浅色取值</th></tr></thead>
+        <tbody id="fullTable"></tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>本页能并排展示两套取值，靠的是 <span class="mono">data-fill</span> 的 <span class="mono">dark:</span> 前缀。</b>
+      不带前缀读当前模式的计算值，带前缀固定读深色方案 —— 所以在浅色模式下打开本页，右侧「深色取值」列依然是准的。
+    </div>
+  </section>
+
+  <section>
+    <h2>13 验收清单与常见错误</h2>
+
+    <h3>验收清单</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>检查项</th><th>要求</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>正文</td><td>压页面与卡片均 ≥4.5:1</td></tr>
+          <tr class="hl"><td>次要文字</td><td>压卡片 ≥4.5:1（<b>最容易漏的一项</b>——只验页面会漏掉卡片）</td></tr>
+          <tr><td>标题</td><td>压卡片 ≥7:1</td></tr>
+          <tr><td>品牌文字 / 链接</td><td>压卡片 ≥4.5:1</td></tr>
+          <tr><td>实心主色上的文字</td><td>≥4.35:1（翻转后的结果）</td></tr>
+          <tr><td>动作色与卡片</td><td>≥3:1（非文本对比，按钮要能看出是个按钮）</td></tr>
+          <tr><td>强调边框 / 焦点环</td><td>压卡片 ≥3:1</td></tr>
+          <tr><td>语义色</td><td>文字压各自底色 ≥4.5:1</td></tr>
+          <tr><td>ink 三档</td><td>明度严格递减，相邻可辨</td></tr>
+          <tr><td>图片与 logo</td><td>白底图有描边处理、深色 logo 有反白版</td></tr>
+          <tr><td>原生控件</td><td>已设 <span class="mono">color-scheme</span>，滚动条与表单跟着变</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:26px">常见错误</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>错误</th><th>后果</th><th>正确做法</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>把颜色反过来</td><td>正文变 1.23:1，完全看不见</td><td>每个角色重新取值</td></tr>
+          <tr class="hl"><td>照搬白字按钮</td><td>主色提亮后白字只有 2.4:1</td><td>按对比度翻转文字色</td></tr>
+          <tr><td>用纯黑当页面底</td><td>纯黑 + 亮字，散光用户会看到拖影</td><td>用 ink-900（亮度与 Material 深色面相同）</td></tr>
+          <tr><td>用 primary-900 当页面底</td><td>整屏深饱和色，提亮档失去对比</td><td>用 ink-900</td></tr>
+          <tr><td>拿阴影当唯一层级</td><td>深底上阴影几乎看不见，层级消失</td><td>靠亮度差表达，阴影只留给浮层</td></tr>
+          <tr><td>边框沿用中性灰</td><td>深底 + 深灰边框 = 隐形</td><td>换半透明白</td></tr>
+          <tr><td>浅色/深色各维护一套组件样式</td><td>两套迟早分叉，改一处漏一处</td><td>只覆盖语义变量，组件不动</td></tr>
+          <tr><td>用 JS 在页面底部切模式</td><td>首屏先亮后暗，闪一下</td><td>在 <span class="mono">&lt;head&gt;</span> 里同步定下</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   深色页 —— 演示与数据渲染
+   ============================================================ */
+(function () {
+  "use strict";
+  var CC = window.ColorCore;
+  var TL = window.ThemeLive;
+  if (!CC || !TL) return;
+
+  /* ---------- 01 节：模式演示条 ---------- */
+  function buildModeBar() {
+    var bar = document.getElementById("modeBar");
+    if (!bar) return;
+    var LB = { auto: "跟随系统", light: "浅色", dark: "深色" };
+    bar.querySelectorAll(".mbtn").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-mode") === TL.mode());
+    });
+    var cur = document.getElementById("modeCur");
+    if (cur) {
+      cur.textContent = "当前：" + LB[TL.mode()] +
+        "（实际显示 " + (TL.effectiveMode() === "dark" ? "深色" : "浅色") + "）";
+    }
+  }
+
+  /* ---------- 03 节：ink 阶梯 ----------
+     ⚠️ ink 取值读 d.resolved.ink，不要读 d.vars ——
+        ink 在深浅两模式下相同，所以它不在深色覆盖表里（覆盖表只放
+        「两个模式取值不同」的变量）。从 vars 里取会拿到 undefined。 */
+  function renderInk() {
+    var el = document.getElementById("inkSteps");
+    if (!el) return;
+    var d = TL.resolvedDark();
+    if (!d || !d.resolved) return;
+    var ink = d.resolved.ink;
+    var ROLES = { 700: "深色区块 / 深色卡片", 800: "页脚 / 大面积深色", 900: "页面底 / 最深底" };
+    el.innerHTML = [700, 800, 900].map(function (s) {
+      var hex = ink[s];
+      var on = CC.contrast(hex, "#ffffff") >= 3 ? "#ffffff" : "#0a0a0a";
+      return '<div style="background:' + hex + ';color:' + on + '">' +
+        '<span class="n">ink-' + s + '</span>' +
+        '<span class="v">' + hex + '</span>' +
+        '<span class="v">白字 ' + CC.contrast(hex, "#ffffff") + ':1</span>' +
+        '<span class="r">' + ROLES[s] + "</span></div>";
+    }).join("");
+  }
+
+  /* ---------- 08 节：语义色表 ---------- */
+  function renderSemantic() {
+    var el = document.getElementById("semanticRows");
+    if (!el) return;
+    var d = TL.resolvedDark();
+    if (!d) return;
+    var ROLES = [["success", "成功"], ["warning", "警告"], ["error", "错误"], ["info", "信息"]];
+    el.innerHTML = ROLES.map(function (r) {
+      var main = d.vars["--color-" + r[0] + "-main"];
+      var bg = d.vars["--color-" + r[0] + "-bg"];
+      var cr = CC.contrast(main, bg);
+      return "<tr><td>" + r[1] + "</td>" +
+        '<td class="mono"><span class="swatch" style="background:' + main + '"></span>' + main + "</td>" +
+        '<td class="mono"><span class="swatch" style="background:' + bg + '"></span>' + bg + "</td>" +
+        '<td class="mono ' + (cr >= 4.5 ? "ok" : "no") + '">' + cr + ":1</td></tr>";
+    }).join("");
+  }
+
+  /* ---------- 12 节：完整取值表 ---------- */
+  var FULL = [
+    ["页面底", "--surface-page", "--color-neutral-50", "—"],
+    ["卡片 / 浮层", "--surface-card", "--color-neutral-0", "—"],
+    ["次级表面", "--surface-subtle", "--color-neutral-100", "—"],
+    ["高亮浅底", "--surface-tint", "--color-primary-50", "—"],
+    ["标题", "--text-heading", "--color-neutral-900", "--surface-card"],
+    ["正文", "--text-body", "--color-neutral-800", "--surface-card"],
+    ["次要文字", "--text-secondary", "--color-neutral-600", "--surface-card"],
+    ["弱化文字", "--text-muted", "--color-neutral-500", "--surface-card"],
+    ["品牌文字 / 链接", "--text-brand", "--color-primary-700", "--surface-card"],
+    ["主色（动作色）", "--action-primary", "--color-primary-500", "--surface-card"],
+    ["实心面上的文字", "--text-on-primary", "--color-neutral-0", "--action-primary"],
+    ["强调边框 / 焦点环", "--border-brand", "--color-primary-500", "--surface-card"],
+  ];
+
+  function renderFull() {
+    var el = document.getElementById("fullTable");
+    if (!el) return;
+    var d = TL.resolvedDark();
+    if (!d) return;
+    var page = d.vars["--surface-page"], card = d.vars["--surface-card"];
+
+    el.innerHTML = FULL.map(function (row) {
+      var name = row[0], v = row[1], lightVar = row[2], against = row[3];
+      var dark = d.vars[v] || "";
+      var light = getComputedStyle(document.documentElement).getPropertyValue(lightVar).trim();
+      var aPage = dark.charAt(0) === "#" ? CC.contrast(dark, page) : null;
+      var aCard = dark.charAt(0) === "#" ? CC.contrast(dark, card) : null;
+      // 「实心面上的文字」这一行要反过来验：文字压动作色
+      if (against === "--action-primary") {
+        aPage = CC.contrast(dark, d.vars["--action-primary"]);
+        aCard = null;
+      }
+      var cell = function (v) {
+        if (v === null) return '<td class="mono">—</td>';
+        return '<td class="mono ' + (v >= 4.5 ? "ok" : v >= 3 ? "" : "no") + '">' + v + ":1</td>";
+      };
+      var swatch = dark.charAt(0) === "#"
+        ? '<span class="swatch" style="background:' + dark + '"></span>'
+        : "";
+      return "<tr>" +
+        "<td>" + name + "</td>" +
+        '<td class="mono">' + swatch + dark + "</td>" +
+        cell(against === "--action-primary" ? aPage : aPage) +
+        cell(against === "--action-primary" ? null : aCard) +
+        '<td class="mono">' + light + "</td></tr>";
+    }).join("");
+  }
+
+  /* ---------- 07 节：深色按钮演示（固定用深色方案，不受当前模式影响） ---------- */
+  function renderDarkButton() {
+    var b = document.getElementById("darkBtnDemo");
+    if (!b) return;
+    var d = TL.resolvedDark();
+    if (!d) return;
+    b.style.background = d.vars["--action-primary"];
+    b.style.color = d.vars["--text-on-primary"];
+  }
+
+  function renderAll() {
+    buildModeBar();
+    renderInk();
+    renderSemantic();
+    renderFull();
+    renderDarkButton();
+    TL.fill();
+  }
+
+  document.querySelectorAll(".mbtn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var m = b.getAttribute("data-mode");
+      TL.setMode(m === "auto" ? "auto" : m, { persist: true });
+      renderAll();
+    });
+  });
+  document.addEventListener("modechange", renderAll);
+  document.addEventListener("themechange", renderAll);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderAll);
+  else renderAll();
+  addEventListener("load", renderAll);
+})();
+</script>
+<script>
+/* 导航上的深浅色开关 —— 接 ThemeLive，不在页面里各写一份。
+   ⚠️ 必须等 DOM 就绪：这段脚本在 <head> 里（紧跟 theme-live.js），
+      此时导航还没解析，直接 querySelector 会拿到 null，
+      开关就成了一个点了没反应的死按钮。 */
+(function () {
+  function init() {
+    var btn = document.querySelector("[data-mode-toggle]");
+    if (!btn || !window.ThemeLive) return;
+    btn.addEventListener("click", function () {
+      var next = window.ThemeLive.toggleMode();
+      btn.setAttribute("aria-label", next === "dark" ? "切换到浅色" : "切换到深色");
+      btn.setAttribute("title", btn.getAttribute("aria-label"));
+    });
+    sync(btn);
+    document.addEventListener("modechange", function () { sync(btn); });
+  }
+  function sync(btn) {
+    var cur = window.ThemeLive.effectiveMode();
+    btn.setAttribute("aria-label", cur === "dark" ? "切换到浅色" : "切换到深色");
+    btn.setAttribute("title", btn.getAttribute("aria-label"));
+    btn.setAttribute("aria-pressed", cur === "dark" ? "true" : "false");
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>

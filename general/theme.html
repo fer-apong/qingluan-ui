@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主题 · 通用 UI 规范</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="fonts-latin.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="nav.css">
+<style>
+html{-webkit-font-smoothing:antialiased;font-size:16px;overflow-x:hidden}
+body{background:var(--surface-page);color:var(--text-body);font-family:var(--font-sans);line-height:1.75}
+
+.head{padding:52px 0 8px}
+h1{font-size:40px;line-height:1.18;font-weight:600;color:var(--text-heading);letter-spacing:-.015em}
+.lead{color:var(--text-secondary);font-size:16px;line-height:1.75;margin-top:14px;max-width:66ch}
+h2{font-size:23px;line-height:1.3;font-weight:600;color:var(--text-heading);margin-bottom:4px}
+h3{font-size:15.5px;font-weight:600;color:var(--text-heading);margin-bottom:8px}
+.sub{color:var(--text-secondary);font-size:14px;line-height:1.7;margin-top:6px}
+section{margin-top:56px}
+.card{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:24px}
+.mono{font-family:var(--font-mono);font-size:.9em}
+.note{background:var(--surface-tint);border:1px solid var(--color-primary-100);border-radius:12px;padding:17px 20px;margin-top:16px;font-size:13.5px;line-height:1.75}
+.note b{color:var(--text-heading)}
+.warn{background:#fff8f0;border:1px solid var(--color-primary-200);border-left:3px solid var(--border-brand)}
+code{font-family:var(--font-mono);font-size:12.5px;background:var(--surface-subtle);padding:2px 6px;border-radius:4px}
+pre{font-family:var(--font-mono);font-size:12.5px;line-height:1.8;background:var(--surface-subtle);border:1px solid var(--border-subtle);border-radius:12px;padding:16px 18px;overflow-x:auto;margin-top:14px;color:var(--text-body)}
+pre .c{color:var(--text-secondary)}
+pre .k{color:var(--text-brand);font-weight:600}
+
+/* 本页表格是紧凑变体：内边距 12px（默认 13px）、所有列不换行。
+   基样式来自 components.css，这里只覆盖差异部分。 */
+table th,table td{padding:10px 12px;white-space:nowrap}
+th{font-weight:600;color:var(--text-heading);font-size:12px;background:var(--surface-subtle)}
+td:first-child{color:var(--text-secondary)}
+td.mono{font-family:var(--font-mono);font-size:12.5px}
+.tablewrap{overflow-x:auto}
+
+/* 主题切换 */
+.themebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;padding:16px 20px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:14px}
+.themebar .lb{font-size:12.5px;color:var(--text-secondary);margin-right:4px}
+.tbtn{display:flex;align-items:center;gap:8px;font:inherit;font-size:13px;font-weight:500;border:0;cursor:pointer;padding:7px 14px 7px 9px;border-radius:99px;background:var(--surface-subtle);color:var(--text-body);transition:background-color var(--motion-color), color var(--motion-color)}
+.tbtn:hover{background:var(--border-subtle)}
+.tbtn.on{box-shadow:0 0 0 2px var(--color-primary-500)}
+.tbtn i{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.themebar .cur{margin-left:auto;font-size:12px;font-family:var(--font-mono);color:var(--text-secondary)}
+.themebar .cur b{color:var(--text-heading)}
+
+/* 色阶条 */
+.scale{display:grid;grid-template-columns:repeat(10,1fr);border-radius:10px;overflow:hidden;margin-top:14px;border:1px solid var(--border-subtle)}
+.scale div{height:76px;display:flex;flex-direction:column;justify-content:flex-end;padding:7px 6px;gap:1px}
+.scale .l{font-size:10px;font-weight:600;opacity:.9}
+.scale .h{font-family:var(--font-mono);font-size:9px;opacity:.72;letter-spacing:-.02em}
+
+/* 组件预览 */
+.preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:18px}
+.pv{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:22px}
+.pv .pl{font-size:11.5px;font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:14px}
+.badge{display:inline-block;background:var(--color-primary-100);color:var(--text-on-tint);font-size:12px;font-weight:600;padding:3px 9px;border-radius:var(--radius-badge)}
+.tagline{display:inline-block;background:var(--surface-subtle);color:var(--text-secondary);font-size:12px;padding:3px 10px;border-radius:99px;box-shadow:var(--ring)}
+.link{color:var(--text-brand);font-weight:500;text-decoration:none}
+.pcard{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);overflow:hidden}
+.pcard .im{height:104px;background:var(--color-primary-100);display:flex;align-items:center;justify-content:center;color:var(--text-brand);font-size:13px;font-weight:600}
+.pcard .bd{padding:16px}
+.pcard .t{font-size:15px;font-weight:600;color:var(--text-heading)}
+.pcard .d{font-size:12.5px;color:var(--text-secondary);margin-top:5px}
+.dark{background:var(--color-ink-800);border-radius:var(--radius-card);padding:22px;color:#fff}
+.dark .t{font-weight:600;font-size:15px;margin-bottom:6px}
+.dark .d{font-size:13px;color:rgba(255,255,255,.68)}
+.focusdemo{display:inline-block;padding:10px 14px;border-radius:var(--radius-input);border:1px solid var(--color-primary-500);box-shadow:var(--focus-ring);background:var(--surface-card);font-size:14px;color:var(--text-muted)}
+
+/* 流程 */
+.flow{display:flex;gap:0;flex-wrap:wrap;margin-top:18px;border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden}
+.flow .st{flex:1;min-width:190px;padding:18px 20px;background:var(--surface-card);border-right:1px solid var(--border-subtle)}
+.flow .st:last-child{border-right:0}
+.flow .st .n{width:22px;height:22px;border-radius:50%;background:var(--color-primary-100);color:var(--text-brand);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono)}
+.flow .st .t{font-size:14px;font-weight:600;color:var(--text-heading);margin-top:10px}
+.flow .st .d{font-size:12.5px;color:var(--text-secondary);margin-top:5px;line-height:1.65}
+.flow .st code{font-size:11.5px;display:inline-block;margin-top:8px}
+
+/* ── 主题切换守卫 ──────────────────────────────────────────
+   切换主色时临时关闭全部过渡。
+   原因：属性值来自「会变的 CSS 变量」时，过渡会卡在旧值不更新
+   （实测：切到绿色主题，按钮背景仍是橙色）。
+   而且换主题本来就该瞬时生效，不该让整页元素各自渐变。
+   详见本页第 06 节。
+   ─────────────────────────────────────────────────────── */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+@media(max-width:900px){
+  .scale div{height:62px}
+  .scale .h{display:none}
+}
+</style>
+<script>
+/* 防闪烁：在任何内容绘制前定下深浅色模式。
+   放在 <head> 里同步执行 —— 交给页面底部的外链脚本会让首屏先亮后暗。
+   这里只读一次 localStorage，逻辑最短；切换与「跟随系统」由 theme-live.js 负责。 */
+(function () {
+  try {
+    var m = localStorage.getItem("ui-color-mode");
+    if (m === "dark" || m === "light") document.documentElement.setAttribute("data-theme", m);
+  } catch (e) { /* 隐私模式等，忽略 */ }
+})();
+</script>
+<script src="color-core.browser.js"></script>
+<script src="theme-live.js"></script>
+<script>
+/* 导航上的深浅色开关 —— 接 ThemeLive，不在页面里各写一份。
+   ⚠️ 必须等 DOM 就绪：这段脚本在 <head> 里（紧跟 theme-live.js），
+      此时导航还没解析，直接 querySelector 会拿到 null，
+      开关就成了一个点了没反应的死按钮。 */
+(function () {
+  function init() {
+    var btn = document.querySelector("[data-mode-toggle]");
+    if (!btn || !window.ThemeLive) return;
+    btn.addEventListener("click", function () {
+      var next = window.ThemeLive.toggleMode();
+      btn.setAttribute("aria-label", next === "dark" ? "切换到浅色" : "切换到深色");
+      btn.setAttribute("title", btn.getAttribute("aria-label"));
+    });
+    sync(btn);
+    document.addEventListener("modechange", function () { sync(btn); });
+  }
+  function sync(btn) {
+    var cur = window.ThemeLive.effectiveMode();
+    btn.setAttribute("aria-label", cur === "dark" ? "切换到浅色" : "切换到深色");
+    btn.setAttribute("title", btn.getAttribute("aria-label"));
+    btn.setAttribute("aria-pressed", cur === "dark" ? "true" : "false");
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+
+</head>
+<body>
+
+<nav class="specnav">
+  <div class="specnav__inner">
+    <a class="specnav__brand" href="index.html"><span>通用 UI 规范</span></a>
+    <a class="specnav__link" href="index.html">总览</a>
+    <a class="specnav__link" href="colors.html">颜色</a>
+    <a class="specnav__link" href="layout.html">布局</a>
+    <a class="specnav__link" href="typography.html">字体</a>
+    <a class="specnav__link" href="surfaces.html">表面</a>
+    <a class="specnav__link is-active" href="theme.html">主题</a>
+    <a class="specnav__link" href="dark.html">深色</a>
+    <a class="specnav__link" href="form.html">表单</a>
+    <a class="specnav__link" href="images.html">图片</a>
+    <a class="specnav__link" href="icons.html">图标</a>
+    <span class="specnav__meta">v1.0 · 2026-10-16</span>
+    <button class="specnav__mode" type="button" data-mode-toggle
+            aria-label="切换深浅色" title="切换深浅色">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+           stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+      </svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2Z"/>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<div class="container">
+
+  <div class="head">
+    <h1>主色可配置</h1>
+    <p class="lead">主色是一个设定值。改一行配置，整套色阶自动重算——主色阶、品牌暗面、实心面上的文字色全部跟着变。灰阶写死不动。</p>
+  </div>
+
+  <section>
+    <h2>01 切换试试</h2>
+    <p class="sub">点下面的色块切换主色，页面上所有用到品牌色的地方会实时跟着变；所选主色会记住，切到<b>「颜色」页</b>还能直接输入任意色值或用拾色器取色。这不是预设开关，是<b>同一套推导规则</b>在不同输入下的结果。</p>
+    <div class="themebar">
+      <span class="lb">主色</span>
+      <button class="tbtn" data-hex="#0E7C79"><i style="background:#0E7C79"></i>试验田青</button>
+      <button class="tbtn" data-hex="#2E7D32"><i style="background:#2E7D32"></i>作物绿</button>
+      <button class="tbtn" data-hex="#1B62D6"><i style="background:#1B62D6"></i>科技蓝</button>
+      <button class="tbtn" data-hex="#C0392B"><i style="background:#C0392B"></i>丰收红</button>
+      <button class="tbtn" data-hex="#EC7000"><i style="background:#EC7000"></i>琥珀橙</button>
+      <button class="tbtn" data-reset="1"><i style="background:linear-gradient(135deg,#d9d9d9 50%,#ffffff 50%)"></i>默认</button>
+      <span class="cur">当前：<b id="curHex">#0E7C79</b></span>
+    </div>
+
+    <div class="preview">
+      <div class="pv">
+        <div class="pl">按钮 / BADGE</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn--primary">立即咨询</button>
+          <button class="btn btn--secondary">了解更多</button>
+          <button class="btn btn--outline">查看产品</button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <span class="badge">主推产品</span>
+          <span class="tagline">产品追溯</span>
+        </div>
+        <div style="margin-top:14px"><a href="#" class="link" onclick="return false">查看全部产品 →</a></div>
+      </div>
+
+      <div class="pv">
+        <div class="pl">卡片 CARD</div>
+        <div class="pcard">
+          <div class="im">产品图片</div>
+          <div class="bd">
+            <div class="t">专注产品研发</div>
+            <div class="d">型号 A1 · 标准版 · 升级版</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv">
+        <div class="pl">深色面 / 焦点态</div>
+        <div class="dark">
+          <div class="t">品牌暗面</div>
+          <div class="d">同色相深色，随主色一起变</div>
+        </div>
+        <div style="margin-top:14px"><span class="focusdemo">聚焦状态</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>02 当前主色阶</h2>
+    <p class="sub">十个色值全部由主色推导。500 档永远精确等于你配置的主色。</p>
+    <div class="scale" id="scale"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>档位</th><th>色值</th><th>白字对比</th><th>用途</th></tr></thead>
+        <tbody id="scaleTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>03 配色只有两层</h2>
+    <div class="note" style="margin-top:16px">
+      <b>本规范不设副色。</b>配色是 <b>主色色阶 + 中性灰阶 + 语义色</b>，没有第三个品牌色。
+      <br><br>
+      历史上实现过六种副色推导模式（互补 / 三分 / 同色相降彩度 / 分裂互补 / 自动避浑浊区 / 固定值），
+      实测结论是<b>没有任何一个固定角度对所有主色都给出好看的副色</b>，于是又引入避让算法 ——
+      这套复杂度换来的，只是一个「不知道该往哪用」的第三色。
+      <br><br>
+      <b>已全部移除。</b>需要第二品牌色时，单独定义一组有明确语义的强调色，
+      与语义色同级：色值写死、不参与主色推导、按用途命名。完整理由见
+      <a href="colors.html" style="color:var(--text-brand);font-weight:600">「颜色」页第 03 节</a>。
+    </div>
+  </section>
+
+  <section>
+    <h2>04 推导规则</h2>
+    <p class="sub">理解了这几条，就知道换个主色会发生什么。</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>部分</th><th>怎么来的</th><th>是否随主色变</th></tr></thead>
+        <tbody>
+          <tr><td>主色阶 50–900</td><td>主色落在 500；往上向近白插值并降饱和，往下向近黑插值并略收饱和</td><td>变</td></tr>
+          <tr><td>品牌暗面 ink 700–900</td><td>固定明度 0.42 / 0.30 / 0.18，彩度取该明度下可达上限的 55%</td><td>变</td></tr>
+          <tr><td>实心面上的文字色</td><td>白字压 500 达 3:1 用白字，否则翻成深色</td><td>变</td></tr>
+          <tr><td>动作色 / 品牌文字 / 焦点环</td><td>按对比度底线自动选到合适的档位</td><td>变</td></tr>
+          <tr><td>中性灰阶 0–900</td><td>固定值，不含品牌信息</td><td><b>不变</b></td></tr>
+          <tr><td>边框 / 圆角 / 阴影 / 间距</td><td>固定刻度</td><td><b>不变</b></td></tr>
+          <tr><td>字体栈</td><td>固定</td><td><b>不变</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>为什么用 OKLCH 而不是 HSL。</b>HSL 调明度时色相会漂移——同一个色相在深浅两端的观感并不一致；而且不同色相在同一 L 值下的感知亮度差很多（黄色的 50% 亮度看起来远亮于蓝色的 50%）。OKLCH 是感知均匀的，所以换任何主色，色阶的明暗过渡都不会崩。
+      <br><br>
+      <b>色阶越界怎么办。</b>有些主色（比如很亮的黄）在高饱和下超出 sRGB 色域，直接输出会在不同屏幕上显示不一致。生成器会自动二分降低饱和度直到回到色域内，保证输出的每个色值都是安全的。
+      <br><br>
+      <b>暗端不是写死的。</b>主色偏亮时，它下方给色阶留的空间多、上方少。所以 900 档的明度是按主色明度反算出来的，让深浅两段的步进尽量相等，再限制在 0.14–0.32 之间。<b>实测常规色相下步进比接近 1.0</b>（完全均匀）。
+    </div>
+  </section>
+
+  <section>
+    <h2>05 怎么用</h2>
+    <p class="sub">三步。生成器不需要装任何依赖，用 Node 直接跑。</p>
+    <div class="flow">
+      <div class="st">
+        <div class="n">1</div>
+        <div class="t">改配置</div>
+        <div class="d">把主色换成客户要的值。可以先在「颜色」页用拾色器试到满意再填。</div>
+        <code>general/theme.config.json</code>
+      </div>
+      <div class="st">
+        <div class="n">2</div>
+        <div class="t">跑生成器</div>
+        <div class="d">自动推导色阶与自适应结论、写出 CSS，并跑九项校验。不通过会说明原因和怎么改。</div>
+        <code>node general/build-theme.mjs</code>
+      </div>
+      <div class="st">
+        <div class="n">3</div>
+        <div class="t">完成</div>
+        <div class="d">tokens.css 已经引入生成结果，页面自动生效，不需要改任何样式代码。</div>
+        <code>general/tokens.generated.css</code>
+      </div>
+    </div>
+
+    <pre><span class="c">// general/theme.config.json —— 全部可配项就这两个字段</span>
+{
+  <span class="k">"primary"</span>: <span class="k">"#0E7C79"</span>,
+  <span class="k">"note"</span>: <span class="k">"通用默认主题"</span>
+}
+
+<span class="c">// 灰阶、语义色、边框、圆角、间距都是固定刻度，不在这里配。
+// 文字色 / 动作档位 / 焦点环由主色自动算出，也不需要填。</span></pre>
+
+    <div class="note">
+      <b>接入 Vite 项目时</b>，把生成器挂到 <code>prebuild</code> 和 <code>predev</code> 脚本上即可，构建前自动生成：
+      <br>
+      <code>"scripts": { "prebuild": "node general/build-theme.mjs", "predev": "node general/build-theme.mjs" }</code>
+    </div>
+  </section>
+
+  <section>
+    <h2>06 一个必须知道的陷阱</h2>
+    <p class="sub">主色做成可配置之后，会遇到一个平时碰不到、碰到又极难排查的问题。</p>
+
+    <div class="note warn">
+      <b>属性带过渡、值又来自会变的 CSS 变量时，这个属性会卡在旧值。</b>
+      <br><br>
+      实测：切到绿色主题，其他都变了，<b>按钮背景却还是橙色</b>。清掉过渡后立刻正常。最小化复现（三个同样的色块，只有过渡设置不同）：
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>写法</th><th>切主题后背景色</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">无 transition</td><td class="mono">rgb(46, 125, 50)</td><td class="ok">跟随 ✓</td></tr>
+          <tr><td class="mono">transition: background-color .15s</td><td class="mono">rgb(236, 112, 0)</td><td class="no">卡在旧值 ✗</td></tr>
+          <tr><td class="mono">transition: all .15s</td><td class="mono">rgb(236, 112, 0)</td><td class="no">卡在旧值 ✗</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>影响范围比想象中大。</b>不只是 box-shadow——<b>任何列进 transition 的属性</b>，只要它的值来自正在变化的 CSS 变量，都会卡住：背景色、文字色、边框色、阴影、焦点环，全都一样。
+      <br><br>
+      <b>为什么之前没发现。</b>hover 时颜色会正常过渡，因为那是「声明变了」（从 <code>var(--a)</code> 换成 <code>var(--b)</code>）。出问题是「声明没变、变量本身变了」——只有换主题才会触发。
+    </div>
+
+    <div class="note">
+      <b>解法：切换主题时临时关闭过渡。</b>本页就是这么做的——切换的瞬间给根元素加一个类，两帧后移除：
+    </div>
+    <pre><span class="k">.theme-switching</span>,
+<span class="k">.theme-switching</span> *,
+<span class="k">.theme-switching</span> *::before,
+<span class="k">.theme-switching</span> *::after {
+  transition: none !important;
+}</pre>
+    <pre><span class="k">document</span>.documentElement.classList.add(<span class="k">'theme-switching'</span>);
+<span class="c">// …在这里切换主题…</span>
+void document.documentElement.offsetHeight;   <span class="c">// 同步强制重排，让新色值在过渡关闭状态下生效</span>
+document.documentElement.classList.remove(<span class="k">'theme-switching'</span>);</pre>
+    <div class="note">
+      <b>不要用 requestAnimationFrame 来移除这个类。</b>标签页切到后台时 rAF 不触发，守卫类会一直挂着，<b>整个页面永久失去过渡效果</b>。同步强制重排没有这个问题。
+    </div>
+    <div class="note">
+      这样做还有额外好处：<b>换主题本来就该瞬时生效</b>，不该让页面上每个元素各自渐变，看着像页面在闪烁。hover 的过渡效果完全保留，因为那是另一回事。
+      <br><br>
+      <b>正式项目里不会遇到。</b>主色是构建时写死进 CSS 的，运行时变量不变，也就没有这个问题。只有做运行时换肤（例如这个演示页，或将来要加明暗模式切换）才需要加守卫。
+    </div>
+  </section>
+
+  <section>
+    <h2>07 校验机制</h2>
+    <p class="sub">生成器会在写文件前跑二十项检查（含九项深色专属）。任一项不过就退出并说明原因，不会悄悄产出一个不可用的色板。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>检查项</th><th>为什么</th></tr></thead>
+        <tbody>
+          <tr><td>500 档等于配置的主色</td><td>客户给的值必须原样落地，不能被推导过程改掉</td></tr>
+          <tr><td>白字压 500 ≥3:1</td><td>主色当按钮底时白字要看得清（大字号标准）</td></tr>
+          <tr><td>白字压 600 ≥4.35:1</td><td>小号文字用 600 档时的可读性底线</td></tr>
+          <tr><td>700 档作正文色 ≥4.5:1</td><td>橙色文字在浅底上的达标线</td></tr>
+          <tr><td>900 档作深色底 ≥7:1</td><td>深色区块上的白字要够清晰</td></tr>
+          <tr><td>白字压品牌暗面 ≥7:1</td><td>页脚等深色区域的可读性</td></tr>
+          <tr><td>色阶明度步进比 ≤1.8</td><td>避免某两档之间出现肉眼可见的跳变</td></tr>
+          <tr><td>中性灰阶 / 文字色与 tokens.css 一致</td><td>固定刻度同时存在于两处，分叉不会报错、只会让 tokens.json 停在旧值</td></tr>
+          <tr><td>深色：正文 / 次要文字 / 标题 / 品牌文字 / 边框</td><td>九项深色专属校验，见「深色」页第 13 节</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <b>主色太亮时会发生什么。</b>拿 <span class="mono">#FFC107</span>（亮黄）试，脚本会报：
+      <br><br>
+      <span class="mono">✗ 700 档作正文色达标　✗ 色阶明度步进比 ≤1.8</span><br>
+      <span class="mono">⚠️ 主色 #FFC107 偏亮：白字压 500 只有 1.63:1，未达大字号 3:1。</span><br>
+      <span class="mono">　 处理方式：文字改用 600 档，或用深色文字，或把主色加深一档。</span>
+      <br><br>
+      这是<b>正确的失败</b>——亮黄做主色配白字本来就不可读，任何方案都救不了。脚本选择明确说出来，而不是生成一套看着能用、实际读不清的色板。
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   主题页演示 —— 复用全站同一套运行时
+   ─────────────────────────────────────────────────────────
+   这里不再自己算颜色：预设按钮调 ThemeLive.apply()，
+   色阶表用 ColorCore 现算。与生成器、与「颜色」页完全同源。
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var CC = window.ColorCore;
+  var USE = {
+    50: "浅底 / 高亮区块", 100: "徽章底 / 悬停浅底", 200: "浅色描边 / 图表",
+    300: "装饰线 / 图标", 400: "次级强调", 500: "主按钮 / 品牌标识",
+    600: "悬停 / 小号文字", 700: "品牌文字 / 链接", 800: "深色文字", 900: "深色底",
+  };
+
+  function render() {
+    var r = window.ThemeLive.resolved();
+    if (!r) return;
+
+    document.getElementById("scale").innerHTML = CC.STEPS.map(function (s) {
+      var hex = r.primary[s];
+      var col = CC.contrast(hex, "#ffffff") >= 3 ? "#ffffff" : "#0a0a0a";
+      return '<div style="background:' + hex + ";color:" + col + '">' +
+        '<span class="l">' + s + (s === 500 ? " 基准" : "") + "</span>" +
+        '<span class="h">' + hex + "</span></div>";
+    }).join("");
+
+    document.getElementById("scaleTable").innerHTML = CC.STEPS.map(function (s) {
+      var hex = r.primary[s];
+      var cr = CC.contrast(hex, "#ffffff");
+      var style = cr >= 4.5 ? "color:#2f7d4f;font-weight:600"
+        : cr >= 3 ? "color:#8a6d00;font-weight:600"
+        : "color:var(--color-error-text);font-weight:600";
+      return "<tr" + (s === 500 ? ' class="ours"' : "") + ">" +
+        '<td class="mono">' + s + (s === 500 ? " ★" : "") + "</td>" +
+        '<td class="mono">' + hex + "</td>" +
+        '<td class="mono" style="' + style + '">' + cr + ":1</td>" +
+        "<td>" + USE[s] + "</td></tr>";
+    }).join("");
+
+    document.getElementById("curHex").textContent = r.hex;
+
+    // 按钮高亮：与当前主色相同的那个亮起
+    document.querySelectorAll(".tbtn").forEach(function (b) {
+      var want = b.getAttribute("data-hex");
+      b.classList.toggle("on", !!want && CC.normalizeHex(want) === r.hex);
+    });
+    window.ThemeLive.fill();
+  }
+
+  document.querySelectorAll(".tbtn").forEach(function (b) {
+    b.onclick = function () {
+      if (b.hasAttribute("data-reset")) {
+        window.ThemeLive.reset();
+      } else {
+        // 复用运行时：内部已经带了过渡守卫（见本页第 06 节）
+        window.ThemeLive.apply(b.getAttribute("data-hex"), { persist: true });
+      }
+      render();
+    };
+  });
+
+  document.addEventListener("themechange", render);
+  addEventListener("load", function () {
+    render();
+    if (document.fonts) document.fonts.ready.then(render);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

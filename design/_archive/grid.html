@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>北京多良 · 容器与栅格</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{
+  background:var(--surface-page);color:var(--text-body);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+/* ============ 容器 ============ */
+.container{width:100%;max-width:1280px;margin-inline:auto;padding-inline:24px}
+.container--narrow{max-width:720px}
+.container--wide{max-width:1440px}
+
+.wrap{max-width:1280px;margin:0 auto;padding:56px 24px 120px}
+h1{font-size:40px;line-height:1.2;font-weight:600;color:var(--text-heading);letter-spacing:-.01em}
+h2{font-size:24px;line-height:1.3;font-weight:600;color:var(--text-heading);margin-bottom:4px}
+h3{font-size:16px;line-height:1.4;font-weight:600;color:var(--text-heading)}
+.sub{color:var(--text-secondary);font-size:14px;line-height:1.7;margin-top:6px}
+.lead{color:var(--text-secondary);font-size:16px;line-height:1.75;margin-top:16px;max-width:64ch}
+section{margin-top:72px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.card{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:28px}
+
+/* ============ 对比表 ============ */
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--border-subtle)}
+th{font-weight:600;color:var(--text-heading);font-size:12.5px;letter-spacing:.03em;background:var(--surface-subtle)}
+th:first-child{border-top-left-radius:10px}
+th:last-child{border-top-right-radius:10px}
+td:first-child{color:var(--text-secondary)}
+tr.ours td{background:var(--surface-tint);font-weight:500;color:var(--text-heading)}
+tr.ours td:first-child{color:var(--color-primary-700)}
+td b{font-weight:600;color:var(--text-heading)}
+
+/* ============ 栅格可视化 ============ */
+.gbox{margin-top:16px}
+.gcap{padding:10px 0;font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;border-bottom:1px solid var(--border-subtle);margin-bottom:20px}
+.gcap b{color:var(--text-heading);font-weight:500}
+.g12{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+.g12 span{height:56px;border-radius:6px;background:var(--color-primary-100);border:1px solid var(--color-primary-200)}
+.g8{display:grid;grid-template-columns:repeat(8,1fr);gap:20px}
+.g8 span{height:48px;border-radius:6px;background:var(--color-secondary-100);border:1px solid var(--color-secondary-200)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.g4 span{height:44px;border-radius:6px;background:var(--surface-subtle);border:1px solid var(--border-subtle)}
+
+/* 实际布局演示 —— 不加额外内边距，宽度即最终宽度 */
+.demo{padding:0}
+.demo .cell{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:14px;min-height:88px;display:flex;flex-direction:column;justify-content:space-between}
+.demo .cell .t{font-size:13.5px;font-weight:500;color:var(--text-heading)}
+.demo .cell .m{font-size:11.5px;color:var(--text-secondary);font-family:ui-monospace,Menlo,Consolas,monospace;margin-top:8px}
+.lay4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.lay3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.lay2{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.lay6{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.lay6 .cell{padding:10px;min-height:70px}
+.lay6 .cell .t{font-size:12.5px}
+.mini{font-size:11px;color:var(--text-secondary);font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center;margin-top:10px}
+
+/* 节奏 */
+.rhythm{display:flex;flex-direction:column;gap:0;margin-top:16px;border-radius:12px;overflow:hidden;border:1px solid var(--border-subtle)}
+.rhythm .band{display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--surface-card);border-bottom:1px solid var(--border-subtle)}
+.rhythm .band:last-child{border-bottom:0}
+.rhythm .band .n{font-size:13px;color:var(--text-heading);font-weight:500}
+.rhythm .band .v{font-size:12px;color:var(--text-secondary);font-family:ui-monospace,Menlo,Consolas,monospace}
+
+/* 字号 */
+.tscale{margin-top:8px}
+.tsrow{display:grid;grid-template-columns:88px 1fr 128px;gap:20px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--border-subtle)}
+.tsrow:last-child{border-bottom:0}
+.tsrow .lab{font-size:11.5px;color:var(--text-secondary);font-family:ui-monospace,Menlo,Consolas,monospace}
+.tsrow .spec{font-size:11.5px;color:var(--text-secondary);font-family:ui-monospace,Menlo,Consolas,monospace;text-align:right}
+
+/* 断点 */
+.bps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.bp{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:18px}
+.bp .r{font-size:12px;color:var(--color-primary-700);font-weight:600;font-family:ui-monospace,Menlo,Consolas,monospace}
+.bp .n{font-size:15px;font-weight:600;color:var(--text-heading);margin-top:8px}
+.bp .d{font-size:12.5px;color:var(--text-secondary);line-height:1.65;margin-top:6px}
+.bp .v{font-size:11.5px;color:var(--text-secondary);font-family:ui-monospace,Menlo,Consolas,monospace;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle)}
+
+/* 头部壳 */
+.shell{border-radius:12px;overflow:hidden;border:1px solid var(--border-subtle);margin-top:16px}
+.shell .u{background:var(--surface-card);height:40px;display:flex;align-items:center;justify-content:flex-end;gap:20px;padding:0 24px;font-size:12.5px;color:var(--text-secondary);border-bottom:1px solid var(--border-subtle)}
+.shell .m{background:var(--surface-card);height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--border-subtle)}
+.shell .logo{font-size:17px;font-weight:600;color:var(--text-heading)}
+.shell .nav{background:var(--surface-card);height:52px;display:flex;align-items:center;gap:30px;padding:0 24px;font-size:14.5px;color:var(--text-heading)}
+.shell .nav .last{margin-left:auto;color:var(--color-primary-700);font-weight:600}
+@media(max-width:900px){
+  h1{font-size:30px}
+  .lay4,.lay3{grid-template-columns:repeat(2,1fr)}
+  .bps{grid-template-columns:repeat(2,1fr)}
+  .tsrow{grid-template-columns:72px 1fr;gap:12px}
+  .tsrow .spec{display:none}
+}
+</style>
+</head>
+<body>
+
+<div style="background:#fff8f0;border-bottom:1px solid var(--color-primary-200,#ffd4ad);padding:14px 24px;font-size:13.5px;line-height:1.7;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+  <div style="max-width:1280px;margin:0 auto;color:#4a4a4a">
+    <b style="color:#994900">此页已归档。</b>内容已合并进
+    <a href="../layout.html" style="color:#994900;font-weight:600">布局规范</a>，
+    并已更新为定稿数值。本页仅作历史记录保留，<b>不要据此实现</b>。
+  </div>
+</div>
+
+<div class="wrap">
+
+  <h1>容器与栅格</h1>
+  <p class="lead">两个参考站的容器策略完全不同：Firecrawl 窄而精致（1112px 定宽），瑞克斯旺宽而传统（1320px）。多良取中间值 1280px，兼顾中文阅读宽度和现代感。</p>
+
+  <section>
+    <h2>01 容器实测对比</h2>
+    <p class="sub">下面数字全部来自浏览器实测，不是估计。</p>
+    <table>
+      <thead><tr><th>项目</th><th>Firecrawl</th><th>瑞克斯旺</th><th>多良（本方案）</th></tr></thead>
+      <tbody>
+        <tr><td>主容器宽度</td><td>1112px 定宽</td><td>1320px</td><td class="ours">1280px</td></tr>
+        <tr><td>容器内边距</td><td>0（用发丝线做边）</td><td>16px</td><td class="ours">24px</td></tr>
+        <tr><td>实际内容宽</td><td>1112px</td><td>1288px</td><td class="ours">1232px</td></tr>
+        <tr><td>1440 视口两侧留白</td><td>164px</td><td>60px</td><td class="ours">80px</td></tr>
+        <tr><td>1920 视口两侧留白</td><td>404px</td><td>292px</td><td class="ours">320px</td></tr>
+        <tr><td>窄容器（正文）</td><td>820 / 704 / 552</td><td>856px</td><td class="ours">720px</td></tr>
+        <tr><td>列间距</td><td>16px</td><td>20–32px</td><td class="ours">24px</td></tr>
+        <tr><td>区块上下留白</td><td>143px</td><td>64–96px</td><td class="ours">120px</td></tr>
+        <tr><td>正文行高</td><td>1.5</td><td>1.2</td><td class="ours">1.75</td></tr>
+      </tbody>
+    </table>
+    <p class="sub" style="margin-top:14px;color:var(--text-secondary)">
+      <b style="color:var(--text-heading)">关键差异：</b>Firecrawl 的 1112px 是为英文校准的。拉丁字母平均占宽约 0.5em，中文是方块字、每字固定 1em，同样字号下中文行能容纳的信息单元只有一半，所以中文站容器通常更宽。瑞克斯旺的 1320px 又走到另一个极端——1440 屏幕上只剩 60px 边距，几乎顶边。1280px 是两者的平衡点：1440 屏留 80px，产品卡 290px。
+    </p>
+  </section>
+
+  <section>
+    <h2>02 栅格系统</h2>
+    <p class="sub">12 列基础栅格。所有布局都由它派生，不另建体系。跟随断点从 4 列 → 8 列 → 12 列。</p>
+
+    <div class="gbox">
+      <div class="gcap"><span>桌面 ≥1024px · <b>12 列</b></span><span>列间距 24px · 单列 80.7px</span></div>
+      <div class="g12"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="gbox">
+      <div class="gcap"><span>平板 768–1023px · <b>8 列</b></span><span>列间距 20px</span></div>
+      <div class="g8"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="gbox">
+      <div class="gcap"><span>手机 &lt;768px · <b>4 列</b></span><span>列间距 16px</span></div>
+      <div class="g4"><span></span><span></span><span></span><span></span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>03 常用布局</h2>
+    <p class="sub">多良首页实际会用到的四种排布，都是在上面 12 栅格上跨列得到的。</p>
+
+    <div class="gbox">
+      <div class="gcap"><span><b>产品品类</b> — 4 列 × 2 行（8 个品类）</span><span>每列跨 3 · 卡片 290px</span></div>
+      <div class="demo">
+        <div class="lay4">
+          <div class="cell"><span class="t">胡萝卜</span><span class="m">span 3</span></div>
+          <div class="cell"><span class="t">西瓜</span><span class="m">span 3</span></div>
+          <div class="cell"><span class="t">大葱</span><span class="m">span 3</span></div>
+          <div class="cell"><span class="t">白萝卜</span><span class="m">span 3</span></div>
+        </div>
+        <div class="lay4" style="margin-top:24px">
+          <div class="cell"><span class="t">白菜</span><span class="m">span 3</span></div>
+          <div class="cell"><span class="t">茄子</span><span class="m">span 3</span></div>
+          <div class="cell"><span class="t">洋葱</span><span class="m">span 3</span></div>
+          <div class="cell"><span class="t">其他</span><span class="m">span 3</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gbox">
+      <div class="gcap"><span><b>新闻动态</b> — 3 列</span><span>每列跨 4 · 卡片 394.7px</span></div>
+      <div class="demo">
+        <div class="lay3">
+          <div class="cell" style="min-height:120px"><span class="t">新闻标题占位</span><span class="m">span 4</span></div>
+          <div class="cell" style="min-height:120px"><span class="t">新闻标题占位</span><span class="m">span 4</span></div>
+          <div class="cell" style="min-height:120px"><span class="t">新闻标题占位</span><span class="m">span 4</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gbox">
+      <div class="gcap"><span><b>图文大卡</b> — 左右对分</span><span>每列跨 6 · 各 604px</span></div>
+      <div class="demo">
+        <div class="lay2">
+          <div class="cell" style="min-height:150px;background:var(--surface-tint);border-color:var(--color-primary-100)">
+            <span class="t">文字面板</span><span class="m">span 6</span></div>
+          <div class="cell" style="min-height:150px"><span class="t">图片</span><span class="m">span 6</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gbox">
+      <div class="gcap"><span><b>窄文本容器</b> — 正文段落</span><span>720px · 中文 40 字/行</span></div>
+      <div class="demo">
+        <div style="max-width:720px;margin:0 auto;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:20px">
+          <p style="font-size:16px;line-height:1.75;color:var(--text-body)">
+            多良农业主要从事国内外优秀蔬菜品种的筛选、推广工作。作为一家专业的蔬菜种子经营企业，我们拥有多位行业内资深产品专家，在胡萝卜、西瓜、白萝卜、大葱等项目上深耕多年。
+          </p>
+          <p class="mini" style="text-align:left;margin-top:12px">max-width 720px</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="gbox">
+      <div class="gcap"><span><b>品类横排</b> — 6 列（对比瑞克斯旺）</span><span>列间距 16px · 卡片 192px</span></div>
+      <div class="demo">
+        <div class="lay6">
+          <div class="cell"><span class="t">胡萝卜</span></div>
+          <div class="cell"><span class="t">西瓜</span></div>
+          <div class="cell"><span class="t">大葱</span></div>
+          <div class="cell"><span class="t">白萝卜</span></div>
+          <div class="cell"><span class="t">白菜</span></div>
+          <div class="cell"><span class="t">茄子</span></div>
+        </div>
+        <p class="mini">瑞克斯旺品类区用 6 列（164px）。多良品类图片偏方，192px 更合适；但 8 个品类除不尽 6，所以主推 4 列方案。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>04 断点</h2>
+    <p class="sub">四个断点，跟 Tailwind 默认对齐，便于同事接手。</p>
+    <div class="bps">
+      <div class="bp">
+        <div class="r">≥ 1280px</div>
+        <div class="n">宽屏桌面</div>
+        <div class="d">容器封顶 1280px，两侧自动留白。产品 4 列，新闻 3 列。</div>
+        <div class="v">container 1280</div>
+      </div>
+      <div class="bp">
+        <div class="r">1024–1279</div>
+        <div class="n">笔记本</div>
+        <div class="d">容器撑满减去 48px 边距。布局不变，间距略收。</div>
+        <div class="v">12 col · gap 24</div>
+      </div>
+      <div class="bp">
+        <div class="r">768–1023</div>
+        <div class="n">平板</div>
+        <div class="d">产品降为 2 列，新闻 2 列，图文大卡保持对分。</div>
+        <div class="v">8 col · gap 20</div>
+      </div>
+      <div class="bp">
+        <div class="r">&lt; 768px</div>
+        <div class="n">手机</div>
+        <div class="d">单列为主，产品 2 列，导航收进汉堡菜单。</div>
+        <div class="v">4 col · gap 16</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>05 垂直节奏</h2>
+    <p class="sub">区块之间的呼吸感。Firecrawl 用 143px 撑开，瑞克斯旺用 64–96px。多良取 120px。</p>
+    <div class="rhythm">
+      <div class="band" style="height:120px"><span class="n">区块上下留白 · 桌面</span><span class="v">120px</span></div>
+      <div class="band" style="height:80px"><span class="n">区块上下留白 · 平板</span><span class="v">80px</span></div>
+      <div class="band" style="height:56px"><span class="n">区块上下留白 · 手机</span><span class="v">56px</span></div>
+      <div class="band" style="height:48px"><span class="n">区块内标题到正文</span><span class="v">16–24px</span></div>
+      <div class="band" style="height:36px"><span class="n">卡片内边距</span><span class="v">20–24px</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>06 页面头部壳</h2>
+    <p class="sub">按你定的两层结构：右上角工具条 40px，主栏 76px，主导航条 52px。合计 168px，滚动后主导航吸顶。</p>
+    <div class="shell">
+      <div class="u">
+        <span>公司介绍</span><span>组织架构</span><span>企业文化</span><span>历年团建</span><span>大事记</span><span>多良风采</span><span>加入我们</span><span style="color:var(--text-heading)">中文 / EN</span>
+      </div>
+      <div class="m">
+        <span class="logo">北京多良农业科技有限公司</span>
+        <span style="font-size:13px;color:var(--text-secondary)">搜索框 / 联系方式</span>
+      </div>
+      <div class="nav">
+        <span>产品中心</span><span>新闻动态</span><span>联系我们</span>
+        <span class="last">产品追溯</span>
+      </div>
+    </div>
+    <p class="mini" style="text-align:left;max-width:720px;margin:14px auto 0">
+      产品追溯用主色 700 加重，与其他项区分——按你的要求。
+    </p>
+  </section>
+
+  <section>
+    <h2>07 字号体系</h2>
+    <p class="sub">中文字号有两个和英文不同的地方：行高必须更大（方块字没有升降部，1.5 会挤），且不用 300 细体（Windows 上小于 20px 会糊）。</p>
+    <div class="card tscale">
+      <div class="tsrow">
+        <span class="lab">显示 / Display</span>
+        <span style="font-size:56px;line-height:1.15;font-weight:600;color:var(--text-heading);letter-spacing:-.02em">共享健康未来</span>
+        <span class="spec">56 / 1.15 / 600</span>
+      </div>
+      <div class="tsrow">
+        <span class="lab">H1</span>
+        <span style="font-size:44px;line-height:1.2;font-weight:600;color:var(--text-heading);letter-spacing:-.01em">产品中心</span>
+        <span class="spec">44 / 1.2 / 600</span>
+      </div>
+      <div class="tsrow">
+        <span class="lab">H2</span>
+        <span style="font-size:32px;line-height:1.3;font-weight:600;color:var(--text-heading)">产品品类</span>
+        <span class="spec">32 / 1.3 / 600</span>
+      </div>
+      <div class="tsrow">
+        <span class="lab">H3</span>
+        <span style="font-size:24px;line-height:1.35;font-weight:600;color:var(--text-heading)">深耕胡萝卜育种</span>
+        <span class="spec">24 / 1.35 / 600</span>
+      </div>
+      <div class="tsrow">
+        <span class="lab">H4</span>
+        <span style="font-size:20px;line-height:1.4;font-weight:600;color:var(--text-heading)">丰田100</span>
+        <span class="spec">20 / 1.4 / 600</span>
+      </div>
+      <div class="tsrow">
+        <span class="lab">正文大</span>
+        <span style="font-size:18px;line-height:1.75;color:var(--text-body)">适合导语、摘要段落使用</span>
+        <span class="spec">18 / 1.75 / 400</span>
+      </div>
+      <div class="tsrow">
+        <span class="lab">正文</span>
+        <span style="font-size:16px;line-height:1.75;color:var(--text-body)">默认正文，中文约 40 字一行最舒适</span>
+        <span class="spec">16 / 1.75 / 400</span>
+      </div>
+      <div class="tsrow">
+        <span class="lab">小字</span>
+        <span style="font-size:14px;line-height:1.7;color:var(--text-secondary)">辅助说明、卡片元信息、日期</span>
+        <span class="spec">14 / 1.7 / 400</span>
+      </div>
+      <div class="tsrow">
+        <span class="lab">标签</span>
+        <span style="font-size:12px;line-height:1.5;font-weight:500;color:var(--text-secondary);letter-spacing:.02em">消息 · 2026-09-24</span>
+        <span class="spec">12 / 1.5 / 500</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

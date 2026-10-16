@@ -1,0 +1,57 @@
+/* ============================================================
+ * 自动生成 —— 请勿手工编辑
+ * ─────────────────────────────────────────────────────────
+ * 由 design/build-theme.mjs 从 design/theme.config.json 生成。
+ * 改主色请编辑配置文件后重新运行：
+ *     node design/build-theme.mjs
+ *
+ * 主色来源：#EC7000  （垦丰品牌橙向参考站暖橙方向位移 2°）
+ * 生成时间：2026-10-01
+ * 色彩空间：OKLCH（感知均匀），越界自动降饱和
+ * ============================================================ */
+
+:root {
+  /* ---------- 主色阶 ---------- */
+  --color-primary-50: #fff7f2;
+  --color-primary-100: #ffddca;
+  --color-primary-200: #ffc2a0;
+  --color-primary-300: #ffa571;
+  --color-primary-400: #f88a44;
+  --color-primary-500: #ec7000;
+  --color-primary-600: #c35b00;
+  --color-primary-700: #9c4800;
+  --color-primary-800: #773500;
+  --color-primary-900: #532300;
+
+  /* ---------- 副色阶 ----------
+   * 已关闭——副色不参与本项目配色（主色 + 灰阶 + 语义色三层已够用）。
+   * 下列变量为兼容旧引用而保留，全部指向中性灰，不是品牌色。
+   * 启用方式：把 theme.config.json 的 secondary.enabled 改为 true 后重新生成。
+   */
+  --color-secondary-50: #f9f9f9;
+  --color-secondary-100: #f4f4f4;
+  --color-secondary-200: #ededed;
+  --color-secondary-300: #d9d9d9;
+  --color-secondary-400: #c2c2c2;
+  --color-secondary-500: #999999;
+  --color-secondary-600: #6b6b6b;
+  --color-secondary-700: #4a4a4a;
+  --color-secondary-800: #262626;
+  --color-secondary-900: #0a0a0a;
+
+  /* ---------- 品牌暗面 ----------
+   * 同色相深色，替代纯黑。纯黑配品牌色有割裂感，同源深色不会
+   */
+  --color-ink-700: #3f3631;
+  --color-ink-800: #2b221d;
+  --color-ink-900: #1c140f;
+
+  /* ---------- RGB 分量 ----------
+   * 供需要透明度的场景使用，例如阴影、焦点环、遮罩：
+   *     box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.14);
+   * 这样半透明色也会跟着主色变，不会留下旧主色的残影
+   */
+  --color-primary-rgb: 236 112 0;
+  --color-secondary-rgb: 153 153 153;
+  --color-ink-800-rgb: 43 34 29;
+}

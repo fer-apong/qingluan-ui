@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>语义色联动测试</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f9f9f9;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:32px 28px 60px;color:#262626;font-size:14px;line-height:1.6}
+h1{font-size:25px;font-weight:600;color:#0a0a0a}
+h2{font-size:17px;font-weight:600;color:#0a0a0a;margin:30px 0 4px}
+p{color:#6b6b6b;font-size:13.5px;line-height:1.7;max-width:84ch;margin-top:8px}
+.prow{background:#fff;border:1px solid #ededed;border-radius:14px;padding:18px 20px;margin-top:16px;display:grid;grid-template-columns:230px 1fr auto;gap:20px;align-items:center}
+.phead{display:flex;gap:10px;align-items:flex-start}
+.pdot{width:18px;height:18px;border-radius:5px;flex:none;margin-top:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.phead b{font-size:14px;color:#0a0a0a;font-weight:600;display:block}
+.phead i{font-style:normal;font-size:11px;font-family:ui-monospace,Menlo,monospace;color:#999}
+.sems{display:flex;gap:12px;flex-wrap:wrap}
+.sem{border:1px solid #f0f0f0;border-radius:9px;padding:9px;width:132px}
+.sbadge{font-size:12px;font-weight:600;padding:4px 9px;border-radius:6px;text-align:center}
+.srow{display:flex;align-items:center;gap:6px;margin-top:8px}
+.dot{width:12px;height:12px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.srow em{font-style:normal;font-size:10.5px;font-family:ui-monospace,Menlo,monospace;color:#6b6b6b}
+.snote{font-size:9.5px;color:#999;margin-top:4px;font-family:ui-monospace,Menlo,monospace}
+.snote b{color:#994900}
+.btn{border:0;font:inherit;font-size:13.5px;font-weight:500;padding:9px 18px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.muddy{background:#fff8f0;border:1px solid #ffd4ad;border-left:3px solid #ec7000;border-radius:10px;padding:15px 18px;margin-top:16px;font-size:13.5px;line-height:1.75}
+</style></head><body>
+<h1>语义色 × 不同主色</h1>
+<p>语义色<b>不随主色变</b>，固定明度 0.56、彩度 0.145，只按角色固定色相。下面是它和四种主色并排的样子——包括低彩度和高彩度的极端情况。</p>
+<h2>观感检查</h2>
+<div class="prow">
+    <div class="phead"><span class="pdot" style="background:#EC7000"></span><div><b>琥珀橙 #EC7000</b><i>L=0.68 C=0.179 H=50°</i></div></div>
+    <div class="sems"><div class="sem">
+      <div class="sbadge" style="background:#e3f8e6;color:#005e28">成功</div>
+      <div class="srow"><span class="dot" style="background:#198b43"></span><em>#198b43</em></div>
+      <div class="snote">色相 150°</div>
+    </div><div class="sem">
+      <div class="sbadge" style="background:#fdefda;color:#664700">警告</div>
+      <div class="srow"><span class="dot" style="background:#986b00"></span><em>#986b00</em></div>
+      <div class="snote">色相 80° · <b>在浑浊区</b></div>
+    </div><div class="sem">
+      <div class="sbadge" style="background:#ffecea;color:#832a25">错误</div>
+      <div class="srow"><span class="dot" style="background:#ba4c43"></span><em>#ba4c43</em></div>
+      <div class="snote">色相 27° · <b>在浑浊区</b></div>
+    </div><div class="sem">
+      <div class="sbadge" style="background:#e8f2ff;color:#124c8e">信息</div>
+      <div class="srow"><span class="dot" style="background:#3075c7"></span><em>#3075c7</em></div>
+      <div class="snote">色相 255°</div>
+    </div></div>
+    <button class="btn" style="background:#EC7000;color:#fff">立即咨询</button>
+  </div><div class="prow">
+    <div class="phead"><span class="pdot" style="background:#1B2A4A"></span><div><b>哑光藏青 #1B2A4A</b><i>L=0.29 C=0.062 H=264°</i></div></div>
+    <div class="sems"><div class="sem">
+      <div class="sbadge" style="background:#e3f8e6;color:#005e28">成功</div>
+      <div class="srow"><span class="dot" style="background:#198b43"></span><em>#198b43</em></div>
+      <div class="snote">色相 150°</div>
+    </div><div class="sem">
+      <div class="sbadge" style="background:#fdefda;color:#664700">警告</div>
+      <div class="srow"><span class="dot" style="background:#986b00"></span><em>#986b00</em></div>
+      <div class="snote">色相 80° · <b>在浑浊区</b></div>
+    </div><div class="sem">
+      <div class="sbadge" style="background:#ffecea;color:#832a25">错误</div>
+      <div class="srow"><span class="dot" style="background:#ba4c43"></span><em>#ba4c43</em></div>
+      <div class="snote">色相 27° · <b>在浑浊区</b></div>
+    </div><div class="sem">
+      <div class="sbadge" style="background:#e8f2ff;color:#124c8e">信息</div>
+      <div class="srow"><span class="dot" style="background:#3075c7"></span><em>#3075c7</em></div>
+      <div class="snote">色相 255°</div>
+    </div></div>
+    <button class="btn" style="background:#1B2A4A;color:#fff">立即咨询</button>
+  </div><div class="prow">
+    <div class="phead"><span class="pdot" style="background:#7C2BB5"></span><div><b>浓烈紫 #7C2BB5</b><i>L=0.48 C=0.205 H=307°</i></div></div>
+    <div class="sems"><div class="sem">
+      <div class="sbadge" style="background:#e3f8e6;color:#005e28">成功</div>
+      <div class="srow"><span class="dot" style="background:#198b43"></span><em>#198b43</em></div>
+      <div class="snote">色相 150°</div>
+    </div><div class="sem">
+      <div class="sbadge" style="background:#fdefda;color:#664700">警告</div>
+      <div class="srow"><span class="dot" style="background:#986b00"></span><em>#986b00</em></div>
+      <div class="snote">色相 80° · <b>在浑浊区</b></div>
+    </div><div class="sem">
+      <div class="sbadge" style="background:#ffecea;color:#832a25">错误</div>
+      <div class="srow"><span class="dot" style="background:#ba4c43"></span><em>#ba4c43</em></div>
+      <div class="snote">色相 27° · <b>在浑浊区</b></div>
+    </div><div class="sem">
+      <div class="sbadge" style="background:#e8f2ff;color:#124c8e">信息</div>
+      <div class="srow"><span class="dot" style="background:#3075c7"></span><em>#3075c7</em></div>
+      <div class="snote">色相 255°</div>
+    </div></div>
+    <button class="btn" style="background:#7C2BB5;color:#fff">立即咨询</button>
+  </div><div class="prow">
+    <div class="phead"><span class="pdot" style="background:#8FA88B"></span><div><b>柔和豆绿 #8FA88B</b><i>L=0.70 C=0.050 H=141°</i></div></div>
+    <div class="sems"><div class="sem">
+      <div class="sbadge" style="background:#e3f8e6;color:#005e28">成功</div>
+      <div class="srow"><span class="dot" style="background:#198b43"></span><em>#198b43</em></div>
+      <div class="snote">色相 150°</div>
+    </div><div class="sem">
+      <div class="sbadge" style="background:#fdefda;color:#664700">警告</div>
+      <div class="srow"><span class="dot" style="background:#986b00"></span><em>#986b00</em></div>
+      <div class="snote">色相 80° · <b>在浑浊区</b></div>
+    </div><div class="sem">
+      <div class="sbadge" style="background:#ffecea;color:#832a25">错误</div>
+      <div class="srow"><span class="dot" style="background:#ba4c43"></span><em>#ba4c43</em></div>
+      <div class="snote">色相 27° · <b>在浑浊区</b></div>
+    </div><div class="sem">
+      <div class="sbadge" style="background:#e8f2ff;color:#124c8e">信息</div>
+      <div class="srow"><span class="dot" style="background:#3075c7"></span><em>#3075c7</em></div>
+      <div class="snote">色相 255°</div>
+    </div></div>
+    <button class="btn" style="background:#8FA88B;color:#fff">立即咨询</button>
+  </div>
+<div class="muddy">
+  <b>注意 error（27°）和 warning（80°）都落在浑浊区 [0°,130°] 内。</b>
+  这正是它们<b>必须保持高彩度</b>的原因——一旦降低彩度就会变成褐色（实测：#bd3d37 → #896661），
+  用户认不出这是状态色。而「跟随主色降低彩度」这个思路，恰好会踩中这一点。
+</div>
+</body></html>

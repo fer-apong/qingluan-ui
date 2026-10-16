@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图片 · 北京多良 UI 规范</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="fonts-latin.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="nav.css">
+<style>
+html{-webkit-font-smoothing:antialiased;font-size:16px;overflow-x:hidden}
+body{background:var(--surface-page);color:var(--text-body);font-family:var(--font-sans);line-height:1.75}
+
+.head{padding:52px 0 8px}
+h1{font-size:40px;line-height:1.18;font-weight:600;color:var(--text-heading);letter-spacing:-.015em}
+.lead{color:var(--text-secondary);font-size:16px;line-height:1.75;margin-top:14px;max-width:66ch}
+h2{font-size:23px;line-height:1.3;font-weight:600;color:var(--text-heading);margin-bottom:4px}
+h3{font-size:15.5px;font-weight:600;color:var(--text-heading);margin-bottom:10px;margin-top:4px}
+.sub{color:var(--text-secondary);font-size:14px;line-height:1.7;margin-top:6px}
+section{margin-top:56px}
+.mono{font-family:var(--font-mono);font-size:.9em}
+.note{background:var(--surface-tint);border:1px solid var(--color-primary-100);border-radius:12px;padding:17px 20px;margin-top:16px;font-size:13.5px;line-height:1.75}
+.note b{color:var(--text-heading)}
+.warn{background:#fff8f0;border:1px solid var(--color-primary-200);border-left:3px solid var(--color-primary-500)}
+code{font-family:var(--font-mono);font-size:12.5px;background:var(--surface-subtle);padding:2px 6px;border-radius:4px}
+pre{font-family:var(--font-mono);font-size:12.5px;line-height:1.8;background:var(--surface-subtle);border:1px solid var(--border-subtle);border-radius:12px;padding:16px 18px;overflow-x:auto;margin-top:14px;color:var(--text-body)}
+pre .c{color:var(--text-secondary)}
+pre .k{color:var(--color-primary-700);font-weight:600}
+
+.demo{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:26px;margin-top:16px}
+.demo--plain{background:var(--surface-page)}
+.demo__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;align-items:start}
+.demo__item{display:flex;flex-direction:column;gap:8px;min-width:0}
+.demo__lab{font-size:11.5px;font-family:var(--font-mono);color:var(--text-secondary);letter-spacing:.02em}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:14px}
+th,td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--border-subtle)}
+th{font-weight:600;color:var(--text-heading);font-size:12px;background:var(--surface-subtle);white-space:nowrap}
+td:first-child{color:var(--text-secondary);white-space:nowrap}
+td.num{font-family:var(--font-mono);text-align:right}
+tr.hl td{background:var(--surface-tint);color:var(--text-heading);font-weight:500}
+tr.hl td:first-child{color:var(--color-primary-700);font-weight:600}
+.tablewrap{overflow-x:auto}
+.tablewrap table{min-width:640px}
+
+.ok{color:#2f7d4f;font-weight:600}
+.no{color:var(--color-primary-700);font-weight:600}
+
+/* 比例示意：把不同比例框叠在一起看 */
+.ratios{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.ratios .item{display:flex;flex-direction:column;gap:7px;align-items:center}
+.ratios .box{
+  border:2px solid var(--color-primary-400);
+  background:var(--color-primary-50);
+  border-radius:var(--radius-sm);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:600;color:var(--color-primary-700);
+  font-family:var(--font-mono);
+}
+.ratios .lab{font-size:11.5px;color:var(--text-secondary);font-family:var(--font-mono)}
+
+/* 裁剪对比 */
+.crop-demo{position:relative;overflow:hidden;border-radius:var(--radius-media);background:var(--surface-subtle)}
+.crop-demo .marker{
+  position:absolute;left:50%;top:33%;width:100%;height:1px;
+  background:repeating-linear-gradient(90deg,var(--color-primary-500) 0 6px,transparent 6px 12px);
+  transform:translateX(-50%);
+}
+</style>
+</head>
+<body>
+
+<nav class="specnav">
+  <div class="specnav__inner">
+    <a class="specnav__brand" href="index.html"><span>北京多良 · UI 规范</span></a>
+    <a class="specnav__link" href="index.html">总览</a>
+    <a class="specnav__link" href="colors.html">颜色</a>
+    <a class="specnav__link" href="layout.html">布局</a>
+    <a class="specnav__link" href="typography.html">字体</a>
+    <a class="specnav__link" href="surfaces.html">表面</a>
+    <a class="specnav__link" href="form.html">表单</a>
+    <a class="specnav__link" href="theme.html">主题</a>
+    <a class="specnav__link is-active" href="images.html">图片</a>
+    <a class="specnav__link" href="icons.html">图标</a>
+    <span class="specnav__meta">v1.0 · 2026-10-02</span>
+  </div>
+</nav>
+
+<div class="container">
+
+  <div class="head">
+    <h1>图片</h1>
+    <p class="lead">种子站的图片是核心资产——品种长相、田间表现、包装成品，用户就是靠图判断的。<b>核心原则：比例由容器定，图片填满</b>。容器锁死比例，图片用 <code>object-fit: cover</code> 填充，换任何源图版面都不会变形。</p>
+  </div>
+
+  <section>
+    <h2>01 三个比例，hero 除外</h2>
+    <p class="sub">比例定的越少，视觉越统一。<b>除 hero 外</b>，所有图片位置从这三个里选，不按「这张图好看」临时决定。<span class="mono">hero 不适用固定比例，原因见下一节。</span></p>
+
+    <div class="demo">
+      <div class="ratios">
+        <div class="item">
+          <div class="box" style="width:104px;height:104px">1:1</div>
+          <span class="lab">品类 / 缩略图</span>
+        </div>
+        <div class="item">
+          <div class="box" style="width:130px;height:87px">3:2</div>
+          <span class="lab">新闻 / 内容卡</span>
+        </div>
+        <div class="item">
+          <div class="box" style="width:120px;height:90px">4:3</div>
+          <span class="lab">品种详情 / 图文大卡</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>比例</th><th>类名</th><th>用在哪</th><th>为什么</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="mono">1:1</td><td class="mono">.img-frame--1x1</td><td>产品品类、品种头像、上传缩略图</td><td>参考站实测：品类图 15 处全是 164×164。<b>方形对果实类主体最友好</b>，不用纠结横竖构图</td></tr>
+          <tr class="hl"><td class="mono">3:2</td><td class="mono">.img-frame--3x2</td><td>新闻卡、企业动态、团队合照</td><td>接近单反原始比例，横幅场景自然，比 16:9 更有分量</td></tr>
+          <tr class="hl"><td class="mono">4:3</td><td class="mono">.img-frame--4x3</td><td>品种详情主图、图文大卡</td><td>比 3:2 高一点，能容纳「植株 + 果实」的完整画面</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>为什么品类用方形而不是横图。</b>多良的主打作物（胡萝卜、白萝卜、大葱）都是<b>竖长条</b>，西瓜、白菜是<b>圆球</b>。横构图会把竖长的萝卜裁掉一半，或者留大片空白；方形两种都装得下。参考站用 1:1 也是这个原因。
+      <br><br>
+      <b>为什么不加 21:9 之类的宽幅。</b>每多一个比例，就要多准备一套裁图、多一次「这张该用哪个」的判断。三个够用了。
+      <br><br>
+      <b>hero 是唯一的例外。</b>它的比例要跟着视口高度变（手机竖屏 0.77:1 到桌面 2.83:1，跨度接近 4 倍），固定比例反而会出错。详见下一节。
+    </div>
+  </section>
+
+  <section>
+    <h2>02 hero：尺寸、响应式与层级</h2>
+    <p class="sub">hero 是唯一需要特殊处理的图片位置——其他图片等比缩放就行。<b>它同时涉及四件事</b>：比例无法固定、高度怎么定、怎么按设备出图、内外页的层级差异。</p>
+
+    <h3 style="margin-top:22px">为什么不能只用固定比例</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>设备</th><th class="num">可用高</th><th class="num">16:9 图片高</th><th class="num">占可用高</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>手机竖 390×844</td><td class="num">724</td><td class="num">219</td><td class="num no">30%</td><td class="no">太矮，撑不起首屏</td></tr>
+          <tr><td>手机横 844×390</td><td class="num">300</td><td class="num no">475</td><td class="num no">158%</td><td class="no">超高，标题被挤出屏幕</td></tr>
+          <tr><td>平板竖 768×1024</td><td class="num">894</td><td class="num">432</td><td class="num no">48%</td><td class="no">偏矮，下方大片空白</td></tr>
+          <tr><td>平板横 1024×768</td><td class="num">678</td><td class="num">576</td><td class="num ok">85%</td><td class="ok">合适</td></tr>
+          <tr><td>笔记本 1440×900</td><td class="num">800</td><td class="num no">810</td><td class="num no">101%</td><td class="no">超高，必须裁</td></tr>
+          <tr><td>桌面 1920×1080</td><td class="num">970</td><td class="num no">1080</td><td class="num no">111%</td><td class="no">超高</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <b>看到问题了吗：16:9 在手机竖屏只有 219px 高（太矮），在手机横屏却有 475px（比可用高还高）。</b>同一个比例不可能同时适配。
+      <br><br>
+      这是<b>所有「固定比例 hero」方案的通病</b>，不是多良特有的。解决方式不是找「更对的比例」，而是<b>换思路</b>。
+    </div>
+
+    <h3 style="margin-top:28px">方案：高度跟随视口，比例自由</h3>
+    <p class="sub">hero 用<b>视口高度</b>定高，而不是用比例定高。这样任何设备上它都占满大半个屏幕，比例自然变化。</p>
+
+    <pre><span class="k">.hero</span> {
+  <span class="c">/* 用 svh 而不是 vh —— vh 在移动端会被地址栏算进去，</span>
+  <span class="c">   导致滚动时 hero 高度突跳。svh 是「小视口高度」，稳定。</span>
+  <span class="c">   旧浏览器回退到 vh。 */</span>
+  height: 70vh;
+  height: 70svh;
+  min-height: 420px;      <span class="c">/* 手机横屏时可用高只有 300，70% 太矮 */</span>
+  max-height: 760px;      <span class="c">/* 大屏上限，避免 4K 屏上首屏过高 */</span>
+  position: relative;
+  overflow: hidden;
+}
+
+<span class="k">.hero</span> img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;      <span class="c">/* 比例自由，靠裁切适配 */</span>
+  object-position: 50% 50%; <span class="c">/* hero 用居中，不用 33% */</span>
+}</pre>
+
+    <div class="note">
+      <b>hero 的焦点用居中而不是 33%。</b>前面第 03 节说默认偏上，那是给<b>卡片</b>的规则——卡片矮，主体偏上才不会被裁。hero 是满屏大图，用居中构图最稳，偏上反而会把天空/背景留太多。
+    </div>
+
+    <h3 style="margin-top:28px">各设备实际表现</h3>
+    <div class="sims">
+      <div>
+        <div class="viewport-sim">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div class="stage" style="height:130px">
+            <div class="scrim"></div>
+            <div class="txt"><div class="t">深耕胡萝卜育种</div><div class="d">适合春秋露地栽培</div></div>
+          </div>
+          <div class="meta">手机竖 390×844 · hero 507px · 比例 0.77</div>
+        </div>
+      </div>
+      <div>
+        <div class="viewport-sim">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div class="stage" style="height:96px">
+            <div class="scrim"></div>
+            <div class="txt"><div class="t">深耕胡萝卜育种</div><div class="d">适合春秋露地栽培</div></div>
+          </div>
+          <div class="meta">手机横 844×390 · hero 420px（触底）· 比例 2.0</div>
+        </div>
+      </div>
+      <div>
+        <div class="viewport-sim">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div class="stage" style="height:112px">
+            <div class="scrim"></div>
+            <div class="txt"><div class="t">深耕胡萝卜育种</div><div class="d">适合春秋露地栽培</div></div>
+          </div>
+          <div class="meta">平板竖 768×1024 · hero 626px · 比例 1.23</div>
+        </div>
+      </div>
+      <div>
+        <div class="viewport-sim">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div class="stage" style="height:104px">
+            <div class="scrim"></div>
+            <div class="txt"><div class="t">深耕胡萝卜育种</div><div class="d">适合春秋露地栽培</div></div>
+          </div>
+          <div class="meta">平板横 1024×768 · hero 475px · 比例 2.16</div>
+        </div>
+      </div>
+      <div>
+        <div class="viewport-sim">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div class="stage" style="height:88px">
+            <div class="scrim"></div>
+            <div class="txt"><div class="t">深耕胡萝卜育种</div><div class="d">适合春秋露地栽培</div></div>
+          </div>
+          <div class="meta">桌面 1920×1080 · hero 679px · 比例 2.83</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note warn" style="margin-top:20px">
+      <b>这带来一个关键结论：hero 不能用四个固定比例里的任何一个。</b>
+      <br><br>
+      它的比例从 <b>0.77:1</b>（手机竖屏）一路变到 <b>2.83:1</b>（桌面），跨度接近 4 倍。所以 hero 的源图要<b>足够大且构图居中</b>，让任何比例裁切都不出问题：
+      <br><br>
+      · 源图 <b>3840×2160</b>，主体在中间 50% 区域内
+      · 上下左右都要留「可裁掉的余量」——手机竖屏会裁掉左右，桌面会裁掉上下
+      · <b>重要元素不要贴边</b>，尤其是文字（文字要用 HTML 叠在上面，不要烧进图片里）
+    </div>
+
+    <h3 style="margin-top:28px">其他图片的多端规则</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>位置</th><th>桌面</th><th>平板</th><th>手机</th><th>源图是否要换</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>hero</td><td>70svh</td><td>同</td><td>同（min 420px）</td><td class="no">要同一张，构图居中</td></tr>
+          <tr><td>产品品类卡</td><td>4 列 290px</td><td>3 列</td><td>2 列 155px</td><td class="ok">不用，1:1 等比缩放</td></tr>
+          <tr><td>新闻卡</td><td>3 列 395px</td><td>2 列</td><td>1 列满宽</td><td class="ok">不用，3:2 比例不变</td></tr>
+          <tr><td>图文大卡</td><td>左右对分 604px</td><td>保持对分</td><td class="no">改为上下堆叠</td><td class="no">手机端比例要变，见下</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>图文大卡在手机端要从 4:3 改成 16:9。</b>桌面时它是半幅（604px 宽），4:3 高度合适；手机端变成满宽堆叠后，4:3 会占掉大半个屏幕，把文字挤到看不见。改成 16:9 更合理。
+      <br><br>
+      实现上用两个 <code>.img-frame</code> 比例类配合媒体查询：
+    </div>
+
+    <pre><span class="c">/* 图文大卡的图片 */</span>
+<span class="k">.split-card</span> .img-frame { aspect-ratio: 4 / 3; }
+@media (max-width: 767px) {
+  <span class="k">.split-card</span> .img-frame { aspect-ratio: 16 / 9; }
+}
+
+<span class="c">/* ⚠️ 手机端切比例会改变可见区域，所以这张图也要「构图居中」 */</span></pre>
+
+    <h3 style="margin-top:36px">响应式出图：不要让手机下载 3840px 原图</h3>
+    <p class="sub">hero 源图 3840×2160 是 8.29 MP。<b>手机按这个尺寸下发，浪费是 10 倍</b>——不是 5 倍（下载体积与像素面积成正比，不是与宽度成正比）。</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>设备</th><th class="num">需要的源图</th><th class="num">像素量</th><th class="num">按 3840 下发的浪费</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>手机竖 390</td><td class="num">800×1000</td><td class="num">0.80 MP</td><td class="num no">10.4×</td></tr>
+          <tr><td>平板竖 768</td><td class="num">1600×1200</td><td class="num">1.92 MP</td><td class="num no">4.3×</td></tr>
+          <tr><td>笔记本 1440</td><td class="num">2900×1100</td><td class="num">3.19 MP</td><td class="num">2.6×</td></tr>
+          <tr class="hl"><td>桌面 1920</td><td class="num">3840×1300</td><td class="num">4.99 MP</td><td class="num ok">1.7×</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>两种做法，成本不同，建议先用第一种。</b>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>方式</th><th>要准备什么</th><th>节省效果</th><th>建议</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="mono">srcset</td><td>同一张图导出 3 个分辨率</td><td>浏览器按视口宽度自选</td><td class="ok">先用这个，成本低</td></tr>
+          <tr><td class="mono">&lt;picture&gt;</td><td>按断点分别裁切，各一套构图</td><td>手机上构图更合适</td><td>追求极致时再做</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><span class="c">&lt;!-- 方案 A：srcset，只需导多个分辨率，不用重新裁图 --&gt;</span>
+&lt;img src=<span class="k">"hero-1920.webp"</span>
+     srcset=<span class="k">"hero-800.webp 800w, hero-1280.webp 1280w, hero-1920.webp 1920w, hero-3840.webp 3840w"</span>
+     sizes=<span class="k">"100vw"</span>
+     alt=<span class="k">"…"</span> width=<span class="k">"3840"</span> height=<span class="k">"2160"</span>
+     loading=<span class="k">"eager"</span> fetchpriority=<span class="k">"high"</span> decoding=<span class="k">"async"</span>&gt;
+
+<span class="c">&lt;!-- 方案 B：picture，按断点给不同构图的裁切版 --&gt;</span>
+&lt;picture&gt;
+  &lt;source media=<span class="k">"(max-width: 767px)"</span> srcset=<span class="k">"hero-mobile.webp"</span>&gt;
+  &lt;source media=<span class="k">"(max-width: 1279px)"</span> srcset=<span class="k">"hero-tablet.webp"</span>&gt;
+  &lt;img src=<span class="k">"hero.webp"</span> alt=<span class="k">"…"</span> width=<span class="k">"3840"</span> height=<span class="k">"2160"</span>
+       loading=<span class="k">"eager"</span> fetchpriority=<span class="k">"high"</span> decoding=<span class="k">"async"</span>&gt;
+&lt;/picture&gt;</pre>
+
+    <div class="note warn">
+      <b>只有 hero 需要这么做。</b>品类卡、新闻卡等比缩放就够——它们在手机上本来就缩小到 1–2 列，图不大。给每张卡片都做多分辨率是过度工程。
+    </div>
+
+    <h3 style="margin-top:36px">页面层级：首页 hero ≠ 内页 hero</h3>
+    <p class="sub">这是设计策略，不是尺寸问题。<b>首页要冲击力，内页要信息效率</b>——内页用户已经进来了，他要找东西，不需要再被「震撼」一次。</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>层级</th><th>用在哪</th><th class="num">高度</th><th>图片的角色</th><th>放什么内容</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td><b>L1 首页 hero</b></td><td>首页</td><td class="num">70svh<br><span class="mono" style="font-size:11px">420–760px</span></td><td>主视觉，占满首屏，承载品牌冲击力</td><td>大标题 + 三条要点 + 主行动按钮</td></tr>
+          <tr class="hl"><td><b>L2 栏目头</b></td><td>产品列表、新闻列表、关于我们、联系我们</td><td class="num">280px<br><span class="mono" style="font-size:11px">220–320px</span></td><td>背景氛围，<b>压暗后作底</b>，不抢内容</td><td>栏目名 + 一句话说明 + 面包屑</td></tr>
+          <tr><td><b>L3 无头</b></td><td>详情页、文章页</td><td class="num">—</td><td>无 hero，直接进内容</td><td>标题 + 元信息 + 正文</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <b>内页 hero 的高度必须明显小于首页</b>，否则「层级」就没了——用户会觉得每次点击都在重新加载首页，永远进不到内容。
+      <br><br>
+      <b>280px 这个值的依据：</b>内页用户的目标是内容，hero 只承担「我在哪、这里有什么」的作用。<b>它应该在滚动的第一屏内就露进内容</b>，而不是把内容挤下去。280px 加上 168px 的导航壳，首屏 900px 里还能看到 450px 以上的内容。
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>项</th><th>L1 首页 hero</th><th>L2 栏目头</th></tr></thead>
+        <tbody>
+          <tr><td>高度</td><td class="mono">70svh</td><td class="mono">280 / 220 / 180px</td></tr>
+          <tr><td>图片</td><td>主体清晰，构图居中</td><td>整体压暗，作背景</td></tr>
+          <tr><td>遮罩</td><td class="mono">to top，.68 → 0</td><td class="mono">整体 55% 黑，均匀</td></tr>
+          <tr><td>标题字号</td><td class="mono">44–56px</td><td class="mono">28–32px</td></tr>
+          <tr><td>行动按钮</td><td>有（主按钮）</td><td>无</td></tr>
+          <tr><td>面包屑</td><td>无</td><td>有</td></tr>
+          <tr><td>图片动效</td><td>可以有视差</td><td>静态</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><span class="c">/* L2 栏目头 —— 比首页 hero 矮得多，图片只作背景 */</span>
+<span class="k">.page-head</span> {
+  position: relative;
+  height: 280px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: var(--space-8);
+}
+<span class="k">.page-head</span> img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+<span class="c">/* 均匀压暗 —— 不是渐变。栏目头文字少，只需整体降亮度保证可读 */</span>
+<span class="k">.page-head</span>::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 10, .55);
+}
+<span class="k">.page-head</span> .container { position: relative; z-index: 1; }
+
+@media (max-width: 1023px) { <span class="k">.page-head</span> { height: 220px; } }
+@media (max-width: 767px)  { <span class="k">.page-head</span> { height: 180px; } }</pre>
+
+    <div class="note">
+      <b>栏目头用「均匀压暗」而不是渐变。</b>首页 hero 的渐变是为了让底部文字压在大图上可读；栏目头文字居中偏下、内容少，均匀压暗更简单，也不会出现「上亮下暗」的割裂感。
+      <br><br>
+      <b>没有合适图片的栏目用纯色头。</b>不是每个栏目都能找到匹配的图——「招聘信息」「联系我们」这类用品牌暗面 <code>--surface-dark</code> 做底就够了，<b>不要为了凑图而放一张不相干的照片</b>。
+    </div>
+  </section>
+
+  <section>
+    <h2>03 源图尺寸</h2>
+    <p class="sub">按 <b>容器宽度 × 2</b> 准备，这是视网膜屏不发虚的底线。低于这个值在高分屏上会明显模糊。</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>用在哪</th><th class="num">显示宽</th><th class="num">@1x</th><th class="num">@2x（源图最小）</th><th class="num">建议源图</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>hero 全屏大图</td><td class="num">1920</td><td class="num">1920×1080</td><td class="num">3840×2160</td><td class="num">3840×2160</td></tr>
+          <tr><td>图文大卡 / 详情主图</td><td class="num">720</td><td class="num">720×540</td><td class="num">1440×1080</td><td class="num">1600×1200</td></tr>
+          <tr><td>新闻卡</td><td class="num">395</td><td class="num">395×263</td><td class="num">790×526</td><td class="num">800×533</td></tr>
+          <tr class="hl"><td>品类卡（1440 视口）</td><td class="num">290</td><td class="num">290×290</td><td class="num">580×580</td><td class="num">600×600</td></tr>
+          <tr><td>品类卡（2560 视口）</td><td class="num">370</td><td class="num">370×370</td><td class="num">740×740</td><td class="num">800×800</td></tr>
+          <tr><td>上传缩略图</td><td class="num">84</td><td class="num">84×84</td><td class="num">168×168</td><td class="num">400×400</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <b>品类图统一按 800×800 准备。</b>用 600×600 在 1440 屏上够，但 2560 屏的品类卡会到 370px 宽，2x 需要 740px——不够。既然只差一档，直接上 800 省得准备两套。
+      <br><br>
+      <b>hero 是唯一的大图。</b>3840×2160 一张 WebP 约 300–500 KB，比「先加载小的再换大的」体验好。不要为了省这点体积牺牲首屏观感——但也不能更大，再大就该做响应式 srcset 了。
+    </div>
+  </section>
+
+  <section>
+    <h2>04 裁剪与焦点</h2>
+    <p class="sub">比例定了之后，源图往里填。填不满就用 <code>object-fit: cover</code> 裁，裁哪一边由 <code>object-position</code> 决定。</p>
+
+    <div class="demo">
+      <p class="sub" style="margin:0 0 16px">下面三张用的是<b>同一张竖长源图</b>（上中下各有标记），只有 <code>object-position</code> 不同。<span class="mono">虚线标出裁剪位置</span>。</p>
+      <div class="demo__grid">
+        <div class="demo__item">
+          <span class="demo__lab">默认 · 50% 33%（偏上）</span>
+          <div class="img-frame img-frame--4x3 crop-demo">
+            <span class="marker"></span>
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1500'%3E%3Crect width='400' height='1500' fill='%23eef3ea'/%3E%3Ccircle cx='200' cy='550' r='70' fill='%23f08c3a'/%3E%3Ctext x='200' y='565' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E6%9E%9C%3C/text%3E%3Cellipse cx='200' cy='750' rx='80' ry='50' fill='%235a9d4a'/%3E%3Ctext x='200' y='765' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E5%8F%B6%3C/text%3E%3Crect x='145' y='1030' width='110' height='140' rx='26' fill='%238a5a2b'/%3E%3Ctext x='200' y='1115' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E6%A0%B9%3C/text%3E%3C/svg%3E" alt="裁剪演示：焦点偏上，露出果实" width="400" height="1500">
+          </div>
+          <span class="field__hint">看到<b>果实</b>。种子的果实、植株顶端多在这个位置。</span>
+        </div>
+        <div class="demo__item">
+          <span class="demo__lab">.img-frame--center · 50% 50%</span>
+          <div class="img-frame img-frame--4x3 img-frame--center">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1500'%3E%3Crect width='400' height='1500' fill='%23eef3ea'/%3E%3Ccircle cx='200' cy='550' r='70' fill='%23f08c3a'/%3E%3Ctext x='200' y='565' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E6%9E%9C%3C/text%3E%3Cellipse cx='200' cy='750' rx='80' ry='50' fill='%235a9d4a'/%3E%3Ctext x='200' y='765' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E5%8F%B6%3C/text%3E%3Crect x='145' y='1030' width='110' height='140' rx='26' fill='%238a5a2b'/%3E%3Ctext x='200' y='1115' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E6%A0%B9%3C/text%3E%3C/svg%3E" alt="裁剪演示：焦点居中，露出叶片" width="400" height="1500">
+          </div>
+          <span class="field__hint">看到<b>叶片</b>。主体居中时用，如单株特写。</span>
+        </div>
+        <div class="demo__item">
+          <span class="demo__lab">.img-frame--bottom · 50% 80%</span>
+          <div class="img-frame img-frame--4x3 img-frame--bottom">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1500'%3E%3Crect width='400' height='1500' fill='%23eef3ea'/%3E%3Ccircle cx='200' cy='550' r='70' fill='%23f08c3a'/%3E%3Ctext x='200' y='565' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E6%9E%9C%3C/text%3E%3Cellipse cx='200' cy='750' rx='80' ry='50' fill='%235a9d4a'/%3E%3Ctext x='200' y='765' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E5%8F%B6%3C/text%3E%3Crect x='145' y='1030' width='110' height='140' rx='26' fill='%238a5a2b'/%3E%3Ctext x='200' y='1115' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E6%A0%B9%3C/text%3E%3C/svg%3E" alt="裁剪演示：焦点偏下，露出根部" width="400" height="1500">
+          </div>
+          <span class="field__hint">看到<b>根部</b>。主体在下方时用，如根部特写。</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="note">
+      <b>为什么默认是 33% 而不是 50%。</b>实测参考站和大量商品图的构图惯例：<b>主体略偏上</b>。按 50% 居中裁，顶部常常会切掉果实。33% 是在「不切主体」和「不露太多地面」之间的平衡点。
+      <br><br>
+      <b>换图不换焦点。</b>同一个位置的所有图片应该用同一个焦点设置——否则卡片之间会出现「有的图主体在上、有的在下」，看着不齐。
+    </div>
+
+    <pre><span class="c">&lt;!-- 标准写法 --&gt;</span>
+&lt;div class=<span class="k">"img-frame img-frame--1x1"</span>&gt;
+  &lt;img src=<span class="k">"carrot.webp"</span> alt=<span class="k">"胡萝卜 丰田100 田间表现"</span>
+       width=<span class="k">"800"</span> height=<span class="k">"800"</span> loading=<span class="k">"lazy"</span> decoding=<span class="k">"async"</span>&gt;
+&lt;/div&gt;</pre>
+    <div class="note warn">
+      <b><code>width</code> 和 <code>height</code> 属性必须写</b>，值是源图的实际像素。浏览器靠这两个值在图片加载前就预留出空间，<b>否则图片一加载完，整页内容会往下跳</b>（CLS 布局偏移，影响 Core Web Vitals 评分）。
+      <br><br>
+      视觉尺寸由外层 <code>.img-frame</code> 的比例控制，<code>width/height</code> 属性只用于占位，不会被渲染成实际大小。
+    </div>
+  </section>
+
+  <section>
+    <h2>05 格式与体积</h2>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>格式</th><th>用在哪</th><th>体积目标</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="mono">WebP</td><td>所有照片</td><td class="ok">首选</td><td>兼容性 97%+，同画质比 JPEG 小 25–35%</td></tr>
+          <tr><td class="mono">AVIF</td><td>hero、大图（可选）</td><td class="ok">更小</td><td>比 WebP 再小 20–30%，但编码慢、老设备支持差。<b>作为增强而非唯一格式</b></td></tr>
+          <tr><td class="mono">JPEG</td><td>WebP 的降级</td><td>—</td><td>只在 <code>&lt;picture&gt;</code> 里作为最后兜底</td></tr>
+          <tr><td class="mono">PNG</td><td>截图、图表、需透明</td><td class="no">避免用于照片</td><td>照片存 PNG 体积会大 5–10 倍</td></tr>
+          <tr><td class="mono">SVG</td><td>logo、图标、示意</td><td class="ok">最小</td><td>矢量不失真，本项目图标都用它</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>位置</th><th class="num">尺寸</th><th class="num">WebP 体积上限</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>hero</td><td class="num">3840×2160</td><td class="num">600 KB</td><td>唯一值得放宽的位置，其余都要卡紧</td></tr>
+          <tr><td>图文大卡 / 详情</td><td class="num">1600×1200</td><td class="num">200 KB</td><td>—</td></tr>
+          <tr><td>新闻卡</td><td class="num">800×533</td><td class="num">90 KB</td><td>列表页一屏可能 6–9 张，单张必须小</td></tr>
+          <tr><td>品类卡</td><td class="num">800×800</td><td class="num">80 KB</td><td>首屏出现 4–8 张，是体积大头</td></tr>
+          <tr><td>缩略图</td><td class="num">400×400</td><td class="num">30 KB</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>压缩质量建议 75–82。</b>低于 70 在渐变区域会出现色带（天空、土壤这类大面积平滑过渡最容易看出），高于 85 体积涨得快但肉眼几乎没差别。
+      <br><br>
+      <b>一屏图片总预算控制在 1.5 MB 以内。</b>品类区 8 张 × 80 KB = 640 KB，已经是不小的开销。这也是为什么品类图卡在 800×800 而不是更大。
+    </div>
+  </section>
+
+  <section>
+    <h2>06 加载策略</h2>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>位置</th><th>loading</th><th>decoding</th><th>fetchpriority</th><th>原因</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>hero 大图</td><td class="no">eager</td><td class="mono">async</td><td class="mono">high</td><td>首屏第一眼，必须最快</td></tr>
+          <tr><td>首屏品类卡（前 4 张）</td><td class="no">eager</td><td class="mono">async</td><td>—</td><td>首屏可见，懒加载反而会闪</td></tr>
+          <tr class="hl"><td>首屏以下所有图片</td><td class="ok">lazy</td><td class="mono">async</td><td>—</td><td>参考站实测 46/48 张都用了 lazy</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><span class="c">&lt;!-- hero --&gt;</span>
+&lt;img src=<span class="k">"hero.webp"</span> alt=<span class="k">"…"</span> width=<span class="k">"3840"</span> height=<span class="k">"2160"</span>
+     loading=<span class="k">"eager"</span> fetchpriority=<span class="k">"high"</span> decoding=<span class="k">"async"</span>&gt;
+
+<span class="c">&lt;!-- 首屏以下 --&gt;</span>
+&lt;img src=<span class="k">"card.webp"</span> alt=<span class="k">"…"</span> width=<span class="k">"800"</span> height=<span class="k">"800"</span>
+     loading=<span class="k">"lazy"</span> decoding=<span class="k">"async"</span>&gt;</pre>
+
+    <div class="note">
+      <b><code>decoding="async"</code> 全都加。</b>它让图片解码不阻塞主线程，滚动时更流畅。参考站 65 张图全加了。
+      <br><br>
+      <b>首屏图不要用 lazy。</b>懒加载有延迟，首屏图会「先白后现」，比不懒加载还难看。判断标准是「不滚动能不能看到」。
+    </div>
+  </section>
+
+  <section>
+    <h2>07 失败降级与占位</h2>
+    <p class="sub">断图在种子站上很致命——用户会以为品种资料缺失。要有设计过的降级，而不是浏览器默认的碎图图标。</p>
+
+    <div class="demo">
+      <div class="demo__grid">
+        <div class="demo__item">
+          <span class="demo__lab">加载中 · 骨架</span>
+          <div class="img-frame img-frame--1x1 img-frame--loading"></div>
+        </div>
+        <div class="demo__item">
+          <span class="demo__lab">加载失败 · 降级（图标 + 文字）</span>
+          <div class="img-frame img-frame--1x1 img-frame--fallback"></div>
+        </div>
+        <div class="demo__item">
+          <span class="demo__lab">正常</span>
+          <div class="img-frame img-frame--1x1">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect width='400' height='400' fill='%23ffd4ad'/%3E%3Ccircle cx='200' cy='200' r='86' fill='%23f08c3a'/%3E%3C/svg%3E" alt="示例图片">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <pre><span class="c">// 加载失败时切换到降级样式</span>
+img.<span class="k">addEventListener</span>(<span class="k">'error'</span>, () =&gt; {
+  img.parentElement.classList.add(<span class="k">'img-frame--fallback'</span>);
+  img.remove();
+});</pre>
+
+    <div class="note">
+      <b>降级要同时给图标和文字。</b>纯文字太单薄，纯图标用户可能不理解。图标用 <code>i-image-off</code> 的图形（斜线划掉的图片），配「图片暂不可用」——<b>图标识形态、文字给解释</b>。
+      <br><br>
+      <b>降级文案不要写「图片加载失败」。</b>那是给开发者看的。用户看到「图片暂不可用」就知道是暂时问题，不会怀疑品种资料缺失。
+      <br><br>
+      <b>容器先给底色。</b><code>.img-frame</code> 自带 <code>background: --surface-subtle</code>，所以图片没到位时是灰底而不是白块——白块在浅色页面上会显得像空洞。
+    </div>
+  </section>
+
+  <section>
+    <h2>08 Alt 文本</h2>
+    <p class="sub">这不只是无障碍要求——图片加载失败时它就是替代内容，搜索引擎也靠它理解图片。</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>场景</th><th>怎么写</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>品种图（有上下文）</td><td>品种名 + 特征</td><td class="mono">胡萝卜 丰田100 田间表现</td></tr>
+          <tr><td>品类图（文字已写明品类）</td><td>空 alt</td><td class="mono">alt=""</td></tr>
+          <tr><td>装饰性图片</td><td>空 alt</td><td class="mono">alt=""</td></tr>
+          <tr><td>新闻配图</td><td>描述画面，不是标题</td><td class="mono">展会展位现场，参观者在查看品种样品</td></tr>
+          <tr><td>公司照片</td><td>谁 + 在做什么</td><td class="mono">多良团队在试验田观察品种长势</td></tr>
+          <tr><td>logo</td><td>公司全称</td><td class="mono">北京多良农业科技有限公司</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <b>不要重复旁边已有的文字。</b>品类卡上已经有「胡萝卜」三个字，图片 alt 再写一遍，读屏软件会念两次。这种情况用 <code>alt=""</code>——它告诉读屏软件「这张图是装饰，跳过」，而不是「这张图没有说明」。
+      <br><br>
+      <b>也不要写「图片」「照片」开头。</b>读屏软件已经会说「图像」，再说一遍是冗余。
+      <br><br>
+      <b>不要堆关键词。</b>「胡萝卜 胡萝卜种子 胡萝卜品种 胡萝卜批发」这种是 SEO 作弊，会被搜索引擎降权。
+    </div>
+  </section>
+
+  <section>
+    <h2>09 素材来源与溯源</h2>
+    <p class="sub">本项目没有摄影素材，首页大图和产品图都要外采或生成。<b>每个素材必须记录来源</b>，否则交付时说不清版权。</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>来源</th><th>可用性</th><th>要求</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>自有实拍</td><td class="ok">最优</td><td>客户提供或后续补拍，需确认肖像权（有人物时）</td></tr>
+          <tr><td>免版权图库<br><span class="mono">Unsplash / Pexels</span></td><td class="ok">可商用</td><td><b>必须记录原始链接和作者</b>，交付时附清单</td></tr>
+          <tr><td>付费图库</td><td class="ok">可商用</td><td>保存授权凭证，注意授权范围（是否限站点、是否限期限）</td></tr>
+          <tr class="no"><td>搜索引擎直接下载</td><td class="no">不可用</td><td>版权不明，有法律风险</td></tr>
+          <tr><td>竞品官网</td><td class="no">不可用</td><td>同上，且涉及不正当竞争</td></tr>
+          <tr><td>AI 生成</td><td>谨慎</td><td>须确认生成工具的商用条款，<b>且不能用于品种特征图</b>——AI 画不出真实的品种长相，会误导客户</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <b>品种图不能用 AI 生成或图库替代。</b>这是最需要说清楚的一条：<b>客户是来认品种的</b>。如果「丰田100」的图片是从图库里找的一根胡萝卜，客户按图种植后发现和图片不符，那是实质性的商业误导，比版权问题更严重。
+      <br><br>
+      品种图必须来自：客户实拍、育种商官方图、试验田实拍。没有就先放占位图并标注「待替换」，<b>不要拿别的图凑数</b>。
+      <br><br>
+      hero 大图、公司环境、团队照这类「氛围图」可以外采——它们不承载品种信息。
+    </div>
+
+    <div class="note">
+      <b>素材清单格式。</b>交付时提供一张表，每个文件一行：
+      <br><br>
+      <code>文件名 | 用在哪 | 来源链接 | 授权类型 | 是否需要替换</code>
+      <br><br>
+      页面里的 <code>.img-credit</code> 类用于在设计文档中就地标注，这个标记<b>不进正式站</b>——正式站上出现「源 Unsplash」很奇怪。
+    </div>
+  </section>
+
+  <section>
+    <h2>10 社交分享图</h2>
+    <p class="sub">品种和新闻链接会被分享到微信、朋友圈、行业群。<b>分享出去长什么样，取决于 <code>og:image</code></b>——这不是可选项，是品牌露出的一部分。</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>项</th><th>值</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>尺寸</td><td class="mono">1200×630</td><td>约 1.91:1。<b>微信、QQ、微博、Facebook 通用</b></td></tr>
+          <tr><td>格式</td><td class="mono">JPEG 或 PNG</td><td>不用 WebP——部分平台的抓取程序不认</td></tr>
+          <tr><td>体积</td><td>≤ 300 KB</td><td>部分平台超过就抓不到</td></tr>
+          <tr class="hl"><td>内容</td><td>品种主图 + 品种名</td><td><b>文字要够大</b>——缩略图在聊天列表里只有指甲盖大小</td></tr>
+          <tr><td>安全区</td><td>主体居中 70% 内</td><td>不同平台裁切比例略有差异，边缘可能被切</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre>&lt;meta property=<span class="k">"og:title"</span> content=<span class="k">"深耕胡萝卜育种 — 北京多良农业"</span>&gt;
+&lt;meta property=<span class="k">"og:description"</span> content=<span class="k">"丰田100 · 圣保罗 · 一丰景红，适合春秋露地栽培"</span>&gt;
+&lt;meta property=<span class="k">"og:image"</span> content=<span class="k">"https://example.com/og/carrot.jpg"</span>&gt;
+&lt;meta property=<span class="k">"og:image:width"</span> content=<span class="k">"1200"</span>&gt;
+&lt;meta property=<span class="k">"og:image:height"</span> content=<span class="k">"630"</span>&gt;
+&lt;meta property=<span class="k">"og:type"</span> content=<span class="k">"website"</span>&gt;</pre>
+
+    <div class="note warn">
+      <b>微信的分享图有缓存。</b>同一张图如果内容更新了，微信仍会显示旧图——需要改文件名或加版本参数强制刷新。所以<b>分享图文件名带上日期</b>（如 <code>carrot-20261002.jpg</code>）比固定名字好。
+      <br><br>
+      <b>每个品种详情页、每篇新闻都要有自己的分享图</b>，不能用全站统一的一张。分享出去的是一张通用 logo 图，在群里会被直接忽略。
+    </div>
+  </section>
+
+  <section>
+    <h2>11 检查清单</h2>
+    <p class="sub">交付图片前逐项过一遍。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>检查项</th><th>要求</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>尺寸足够</td><td>宽度 ≥ 显示宽 × 2。hero ≥ 3840，品类 ≥ 800，新闻 ≥ 800</td></tr>
+          <tr class="hl"><td>比例正确</td><td>从四个比例里选，且与容器一致</td></tr>
+          <tr><td>格式</td><td>照片用 WebP，logo/图标用 SVG，不用 PNG 存照片</td></tr>
+          <tr><td>体积</td><td>不超上限（hero 600 KB / 品类 80 KB / 新闻 90 KB）</td></tr>
+          <tr><td>宽高属性</td><td><code>width</code> 和 <code>height</code> 都写了（防布局跳动）</td></tr>
+          <tr><td>加载属性</td><td>首屏 <code>eager</code>、以下 <code>lazy</code>，全部加 <code>decoding="async"</code></td></tr>
+          <tr><td>alt 文本</td><td>按第 07 节的规则写，装饰性图为空</td></tr>
+          <tr><td>降级</td><td>绑定了 error 事件，失败时切到 <code>--fallback</code></td></tr>
+          <tr class="hl"><td>来源已记录</td><td>外采素材已登记到清单，品种图已确认真实性</td></tr>
+          <tr><td>hero 响应式</td><td>用 <code>srcset</code> 或 <code>&lt;picture&gt;</code> 提供多个分辨率，不让手机下载 3840px 原图</td></tr>
+          <tr><td>分享图</td><td>每个品种页 / 新闻页配了 1200×630 的 <code>og:image</code>，不共用全站图</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
