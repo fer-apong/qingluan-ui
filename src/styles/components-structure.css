@@ -95,6 +95,11 @@
   height: 64px;
 }
 
+/* 单行式：导航紧跟品牌、操作区推到最右。
+   gap 只给相邻元素，导航和操作区之间需要留白隔开。 */
+.site-header__inner > .site-nav { margin-left: var(--space-2); min-width: 0; }
+.site-header__inner > .site-header__actions { margin-left: auto; }
+
 /* 三层式的工具条 */
 .site-header__utility {
   display: flex;
@@ -290,11 +295,16 @@
    ============================================================ */
 
 .prose {
+  /* 默认按正文宽度约束；.prose--narrow 显式声明同一件事，
+     语义上更清楚（有些项目会关掉默认约束改用全宽） */
   max-width: var(--container-text, 720px);
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   color: var(--text-body);
 }
+
+.prose--narrow { max-width: var(--container-text, 720px); }
+.prose--full { max-width: none; }
 
 .prose > * + * { margin-top: var(--space-4); }
 

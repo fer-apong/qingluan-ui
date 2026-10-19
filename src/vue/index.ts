@@ -17,6 +17,7 @@ export { default as UiPopover } from "./components/UiPopover.vue";
 export { default as UiSiteHeader } from "./components/UiSiteHeader.vue";
 export { default as UiPageHead } from "./components/UiPageHead.vue";
 export { default as UiCard } from "./components/UiCard.vue";
+export { default as UiProse } from "./components/UiProse.vue";
 export { default as UiToast } from "./components/UiToast.vue";
 export { default as UiTabs } from "./components/UiTabs.vue";
 export type { TabItem } from "./components/UiTabs.vue";

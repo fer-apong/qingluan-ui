@@ -102,3 +102,33 @@
 - 精选集 400 个图标，原始 170 KB / gzip 47 KB；全量 10,025 个为 6.9 MB，不发布
 - 品牌 logo 与界面图标分两套 sprite：前者 fill 填充、后者 stroke 描边，混在一起会互相破坏
 - 运行时不依赖 `api.iconify.design`，全部为本地文件
+
+## [1.2.0] - 2026-10-19
+
+规范站开始用自己的组件，导航从 11 份重复实现收归一处。
+
+### 新增
+
+- `UiProse`：长文本排版容器，带 `narrow` / `full` 宽度开关
+- `UiSiteHeader` 新增 `sticky` 属性：单行式时整个页头吸顶
+- `general/src/docs/DocsHeader.vue`：规范站导航，含 11 项链接、当前页高亮、版本号、深浅色开关
+- `general/src/docs/main.ts`：文档外壳入口，只挂载导航，正文保持静态
+- `general/vite.docs.config.ts`：把文档外壳预打包成自包含 bundle
+
+### 变更
+
+- 11 个页面的 60 行静态导航 + 30 行内联脚本，替换为一行挂载点 `<div id="docs-header">`
+- `nav.css` 从「整套 .specnav 独立导航」改为「文档站特有的少量补充」
+- 导航改用 `site-nav--docs` 变体，与产品导航同一套结构
+- 版本号、当前页高亮改为单一数据源（`DocsHeader.vue`）
+
+### 修复
+
+- 挂载点的 div 会成为 sticky 的包含块，导致吸顶完全失效；用 `display: contents` 消除包裹盒
+- 预打包未定义 `process.env.NODE_ENV`，浏览器里抛 `process is not defined` 导致整包不执行
+- 单行式页头的导航与品牌间距、操作区未右对齐
+
+### 说明
+
+- 文档外壳预打包为 `general/dist/docs-header.js`（102 KB / gzip 32 KB），不引入 dev server
+- 改导航后需跑 `npm run build:docs-header`；开发时用 `npm run watch:docs-header`

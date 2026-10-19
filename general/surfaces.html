@@ -44,79 +44,11 @@
 .dashbox{border:1px dashed var(--color-neutral-300);border-radius:var(--radius-card);padding:22px;text-align:center;color:var(--text-secondary);font-size:var(--fs-ui);background:var(--surface-card)}
 
 </style>
-<script>
-/* 防闪烁：在任何内容绘制前定下深浅色模式。
-   放在 <head> 里同步执行 —— 交给页面底部的外链脚本会让首屏先亮后暗。
-   这里只读一次 localStorage，逻辑最短；切换与「跟随系统」由 theme-live.js 负责。 */
-(function () {
-  try {
-    var m = localStorage.getItem("ui-color-mode");
-    if (m === "dark" || m === "light") document.documentElement.setAttribute("data-theme", m);
-  } catch (e) { /* 隐私模式等，忽略 */ }
-})();
-</script>
-<script src="color-core.browser.js"></script>
-<script src="theme-live.js"></script>
-<script>
-/* 导航上的深浅色开关 —— 接 ThemeLive，不在页面里各写一份。
-   ⚠️ 必须等 DOM 就绪：这段脚本在 <head> 里（紧跟 theme-live.js），
-      此时导航还没解析，直接 querySelector 会拿到 null，
-      开关就成了一个点了没反应的死按钮。 */
-(function () {
-  function init() {
-    var btn = document.querySelector("[data-mode-toggle]");
-    if (!btn || !window.ThemeLive) return;
-    btn.addEventListener("click", function () {
-      var next = window.ThemeLive.toggleMode();
-      btn.setAttribute("aria-label", next === "dark" ? "切换到浅色" : "切换到深色");
-      btn.setAttribute("title", btn.getAttribute("aria-label"));
-    });
-    sync(btn);
-    document.addEventListener("modechange", function () { sync(btn); });
-  }
-  function sync(btn) {
-    var cur = window.ThemeLive.effectiveMode();
-    btn.setAttribute("aria-label", cur === "dark" ? "切换到浅色" : "切换到深色");
-    btn.setAttribute("title", btn.getAttribute("aria-label"));
-    btn.setAttribute("aria-pressed", cur === "dark" ? "true" : "false");
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
-})();
-</script>
-
 </head>
 <body>
 
-<nav class="specnav">
-  <div class="specnav__inner">
-    <a class="specnav__brand" href="index.html"><span>通用 UI 规范</span></a>
-    <a class="specnav__link" href="index.html">总览</a>
-    <a class="specnav__link" href="colors.html">颜色</a>
-    <a class="specnav__link" href="layout.html">布局</a>
-    <a class="specnav__link" href="typography.html">字体</a>
-    <a class="specnav__link is-active" href="surfaces.html">表面</a>
-    <a class="specnav__link" href="theme.html">主题</a>
-    <a class="specnav__link" href="dark.html">深色</a>
-    <a class="specnav__link" href="form.html">表单</a>
-    <a class="specnav__link" href="images.html">图片</a>
-    <a class="specnav__link" href="icons.html">图标</a>
-    <a class="specnav__link" href="patterns.html">实现</a>
-    <span class="specnav__meta">v1.0 · 2026-10-17</span>
-    <button class="specnav__mode" type="button" data-mode-toggle
-            aria-label="切换深浅色" title="切换深浅色">
-      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-           stroke-linecap="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="4.2"/>
-        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
-      </svg>
-      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2Z"/>
-      </svg>
-    </button>
-  </div>
-</nav>
+<div id="docs-header"></div>
+
 
 <div class="container">
 
@@ -434,5 +366,6 @@
   </section>
 
 </div>
+<script type="module" src="./dist/docs-header.js"></script>
 </body>
 </html>

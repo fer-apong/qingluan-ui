@@ -1,5 +1,8 @@
 <template>
-  <header class="site-header" :class="{ 'site-header--overlay': overlay }">
+  <header
+    class="site-header"
+    :class="{ 'site-header--overlay': overlay, 'u-sticky': sticky && layout === 'single' }"
+  >
     <!-- 三层式：工具条 -->
     <div v-if="$slots.utility" class="site-header__utility">
       <div class="container">
@@ -69,8 +72,10 @@ withDefaults(
     layout?: "single" | "two" | "three";
     /** 页头是否浮在 hero 上（玻璃效果） */
     overlay?: boolean;
-    /** 主导航是否吸顶 */
+    /** 主导航是否吸顶（两/三层式时给导航行加） */
     stickyNav?: boolean;
+    /** 整个页头是否吸顶（单行式时用） */
+    sticky?: boolean;
     /** 导航变体：docs 为横向滚动的文档目录 */
     navVariant?: "default" | "docs";
     /** 导航的可访问名称 */
@@ -80,6 +85,7 @@ withDefaults(
     layout: "single",
     overlay: false,
     stickyNav: false,
+    sticky: false,
     navVariant: "default",
     navLabel: "主导航",
   },
