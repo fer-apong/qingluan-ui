@@ -4,51 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>图片 · 通用 UI 规范</title>
-<link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="fonts-latin.css">
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="layout.css">
-<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
 <link rel="stylesheet" href="nav.css">
 <style>
-html{-webkit-font-smoothing:antialiased;font-size:16px;overflow-x:hidden}
-body{background:var(--surface-page);color:var(--text-body);font-family:var(--font-sans);line-height:1.75}
 
-.head{padding:52px 0 8px}
-h1{font-size:40px;line-height:1.18;font-weight:600;color:var(--text-heading);letter-spacing:-.015em}
-.lead{color:var(--text-secondary);font-size:16px;line-height:1.75;margin-top:14px;max-width:66ch}
-h2{font-size:23px;line-height:1.3;font-weight:600;color:var(--text-heading);margin-bottom:4px}
-h3{font-size:15.5px;font-weight:600;color:var(--text-heading);margin-bottom:10px;margin-top:4px}
-.sub{color:var(--text-secondary);font-size:14px;line-height:1.7;margin-top:6px}
-section{margin-top:56px}
-.mono{font-family:var(--font-mono);font-size:.9em}
-.note{background:var(--surface-tint);border:1px solid var(--color-primary-100);border-radius:12px;padding:17px 20px;margin-top:16px;font-size:13.5px;line-height:1.75}
-.note b{color:var(--text-heading)}
-.warn{background:#fff8f0;border:1px solid var(--color-primary-200);border-left:3px solid var(--border-brand)}
-code{font-family:var(--font-mono);font-size:12.5px;background:var(--surface-subtle);padding:2px 6px;border-radius:4px}
-pre{font-family:var(--font-mono);font-size:12.5px;line-height:1.8;background:var(--surface-subtle);border:1px solid var(--border-subtle);border-radius:12px;padding:16px 18px;overflow-x:auto;margin-top:14px;color:var(--text-body)}
-pre .c{color:var(--text-secondary)}
-pre .k{color:var(--text-brand);font-weight:600}
+
 
 .demo{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:26px;margin-top:16px}
 .demo--plain{background:var(--surface-page)}
 .demo__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;align-items:start}
 .demo__item{display:flex;flex-direction:column;gap:8px;min-width:0}
-.demo__lab{font-size:11.5px;font-family:var(--font-mono);color:var(--text-secondary);letter-spacing:.02em}
+.demo__lab{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);letter-spacing:.02em}
 
-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:14px}
-th,td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--border-subtle)}
-th{font-weight:600;color:var(--text-heading);font-size:12px;background:var(--surface-subtle);white-space:nowrap}
 td:first-child{color:var(--text-secondary);white-space:nowrap}
-td.num{font-family:var(--font-mono);text-align:right}
-tr.hl td{background:var(--surface-tint);color:var(--text-heading);font-weight:500}
-tr.hl td:first-child{color:var(--text-brand);font-weight:600}
-.tablewrap{overflow-x:auto}
-.tablewrap table{min-width:640px}
 
-.ok{color:#2f7d4f;font-weight:600}
-.no{color:var(--text-brand);font-weight:600}
 
 /* 比例示意：把不同比例框叠在一起看 */
 .ratios{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
@@ -58,10 +28,10 @@ tr.hl td:first-child{color:var(--text-brand);font-weight:600}
   background:var(--color-primary-50);
   border-radius:var(--radius-sm);
   display:flex;align-items:center;justify-content:center;
-  font-size:11px;font-weight:600;color:var(--text-brand);
+  font-size:var(--fs-sm);font-weight:600;color:var(--text-brand);
   font-family:var(--font-mono);
 }
-.ratios .lab{font-size:11.5px;color:var(--text-secondary);font-family:var(--font-mono)}
+.ratios .lab{font-size:var(--fs-sm);color:var(--text-secondary);font-family:var(--font-mono)}
 
 /* 裁剪对比 */
 .crop-demo{position:relative;overflow:hidden;border-radius:var(--radius-media);background:var(--surface-subtle)}
@@ -70,6 +40,7 @@ tr.hl td:first-child{color:var(--text-brand);font-weight:600}
   background:repeating-linear-gradient(90deg,var(--color-primary-500) 0 6px,transparent 6px 12px);
   transform:translateX(-50%);
 }
+
 </style>
 <script>
 /* 防闪烁：在任何内容绘制前定下深浅色模式。
@@ -128,7 +99,8 @@ tr.hl td:first-child{color:var(--text-brand);font-weight:600}
     <a class="specnav__link" href="form.html">表单</a>
     <a class="specnav__link is-active" href="images.html">图片</a>
     <a class="specnav__link" href="icons.html">图标</a>
-    <span class="specnav__meta">v1.0 · 2026-10-16</span>
+    <a class="specnav__link" href="patterns.html">实现</a>
+    <span class="specnav__meta">v1.0 · 2026-10-17</span>
     <button class="specnav__mode" type="button" data-mode-toggle
             aria-label="切换深浅色" title="切换深浅色">
       <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -242,7 +214,7 @@ tr.hl td:first-child{color:var(--text-brand);font-weight:600}
 }</pre>
 
     <div class="note">
-      <b>hero 的焦点用居中而不是 33%。</b>前面第 03 节说默认偏上，那是给<b>卡片</b>的规则——卡片矮，主体偏上才不会被裁。hero 是满屏大图，用居中构图最稳，偏上反而会把天空/背景留太多。
+      <b>hero 的焦点用居中而不是 33%。</b>前面第 04 节说默认偏上，那是给<b>卡片</b>的规则——卡片矮，主体偏上才不会被裁。hero 是满屏大图，用居中构图最稳，偏上反而会把天空/背景留太多。
     </div>
 
     <h3 style="margin-top:28px">各设备实际表现</h3>
@@ -391,8 +363,8 @@ tr.hl td:first-child{color:var(--text-brand);font-weight:600}
       <table>
         <thead><tr><th>层级</th><th>用在哪</th><th class="num">高度</th><th>图片的角色</th><th>放什么内容</th></tr></thead>
         <tbody>
-          <tr class="hl"><td><b>L1 首页 hero</b></td><td>首页</td><td class="num">70svh<br><span class="mono" style="font-size:11px">420–760px</span></td><td>主视觉，占满首屏，承载品牌冲击力</td><td>大标题 + 三条要点 + 主行动按钮</td></tr>
-          <tr class="hl"><td><b>L2 栏目头</b></td><td>产品列表、新闻列表、关于我们、联系我们</td><td class="num">280px<br><span class="mono" style="font-size:11px">220–320px</span></td><td>背景氛围，<b>压暗后作底</b>，不抢内容</td><td>栏目名 + 一句话说明 + 面包屑</td></tr>
+          <tr class="hl"><td><b>L1 首页 hero</b></td><td>首页</td><td class="num">70svh<br><span class="mono" style="font-size:var(--fs-sm)">420–760px</span></td><td>主视觉，占满首屏，承载品牌冲击力</td><td>大标题 + 三条要点 + 主行动按钮</td></tr>
+          <tr class="hl"><td><b>L2 栏目头</b></td><td>产品列表、新闻列表、关于我们、联系我们</td><td class="num">280px<br><span class="mono" style="font-size:var(--fs-sm)">220–320px</span></td><td>背景氛围，<b>压暗后作底</b>，不抢内容</td><td>栏目名 + 一句话说明 + 面包屑</td></tr>
           <tr><td><b>L3 无头</b></td><td>详情页、文章页</td><td class="num">—</td><td>无 hero，直接进内容</td><td>标题 + 元信息 + 正文</td></tr>
         </tbody>
       </table>
@@ -696,7 +668,49 @@ img.<span class="k">addEventListener</span>(<span class="k">'error'</span>, () =
   </section>
 
   <section>
-    <h2>10 社交分享图</h2>
+    <h2>10 压暗：烘焙进图片，不要在 CSS 里打补丁</h2>
+    <p class="sub">hero 图需要在顶部压暗才能压住白字（见第 02 节）。这个压暗<b>必须做在图片本身</b>，不是叠一层 CSS 渐变。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>做法</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k">✓ 导出时叠渐变，再重压 WebP</td><td>任何图进来都走同一条路，样式里零特例，换图不失效</td></tr>
+          <tr class="no"><td class="k">✗ 在 CSS 里为某张图加专用渐变</td><td>换图即失效，代码里越积越多「只为某张图服务」的特判</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre><span class="c"># 用 ImageMagick 在导出时烘焙压暗</span>
+<span class="c"># 顶部压到 55% 不透明度，向下逐渐衰减</span>
+magick input.jpg -alpha set \
+  -fill <span class="k">"rgba(42,35,29,0.55)"</span> -draw <span class="k">"rectangle 0,0 9999,H*0.5"</span> \
+  -channel A -blur 0x40 +channel \
+  -quality <span class="k">80</span> output.webp</pre>
+    <div class="note">
+      <b>烘焙的好处是体积几乎不变。</b>压暗落在本来就平滑的区域，重压成 WebP（质量 80）后体积和原图基本一致。
+      <br><br>
+      <b>不要靠 CSS 的 <code>linear-gradient</code> 覆盖来做这件事。</b>覆盖层会挡住图片本身的细节，
+      而且每换一张图都要重调一次参数 —— 这正是「补丁」的定义。
+    </div>
+  </section>
+
+  <section>
+    <h2>11 压字玻璃：不透明度要算出来</h2>
+    <p class="sub">文字压在模糊玻璃上时，玻璃的不透明度不能凭手感定，要按对比度反推。<b>完整方法、可视化对照与实测数据见「实现」页第 06 节。</b></p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>要点</th><th>做法</th></tr></thead>
+        <tbody>
+          <tr><td class="k">取最差的一条</td><td>逐条文字算对比度取最小值，不是取平均 —— 小字最容易不达标</td></tr>
+          <tr class="hl"><td class="k">取最低达标值</td><td>找到「所有文字都通过」的最低不透明度，不要再往上加</td></tr>
+          <tr><td class="k">同步量达标面积</td><td>最差的一条若只有 59% 的图达标，说明这张图不适合压字，该换图</td></tr>
+          <tr><td class="k">图顶部必须是暗的</td><td>这是选图硬标准：图片顶部一亮就撑不住，换任何裁切位置都不行</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>12 社交分享图</h2>
     <p class="sub">产品和新闻链接会被分享到微信、朋友圈、行业群。<b>分享出去长什么样，取决于 <code>og:image</code></b>——这不是可选项，是品牌露出的一部分。</p>
 
     <div class="tablewrap">
@@ -727,7 +741,7 @@ img.<span class="k">addEventListener</span>(<span class="k">'error'</span>, () =
   </section>
 
   <section>
-    <h2>11 检查清单</h2>
+    <h2>13 检查清单</h2>
     <p class="sub">交付图片前逐项过一遍。</p>
     <div class="tablewrap">
       <table>
@@ -739,7 +753,7 @@ img.<span class="k">addEventListener</span>(<span class="k">'error'</span>, () =
           <tr><td>体积</td><td>不超上限（hero 600 KB / 品类 80 KB / 新闻 90 KB）</td></tr>
           <tr><td>宽高属性</td><td><code>width</code> 和 <code>height</code> 都写了（防布局跳动）</td></tr>
           <tr><td>加载属性</td><td>首屏 <code>eager</code>、以下 <code>lazy</code>，全部加 <code>decoding="async"</code></td></tr>
-          <tr><td>alt 文本</td><td>按第 07 节的规则写，装饰性图为空</td></tr>
+          <tr><td>alt 文本</td><td>按第 08 节的规则写，装饰性图为空</td></tr>
           <tr><td>降级</td><td>绑定了 error 事件，失败时切到 <code>--fallback</code></td></tr>
           <tr class="hl"><td>来源已记录</td><td>外采素材已登记到清单，产品图已确认真实性</td></tr>
           <tr><td>hero 响应式</td><td>用 <code>srcset</code> 或 <code>&lt;picture&gt;</code> 提供多个分辨率，不让手机下载 3840px 原图</td></tr>

@@ -1,0 +1,50 @@
+/* ============================================================
+   通用 UI 规范 · 样式唯一入口
+   ─────────────────────────────────────────────────────────
+   正式项目只引入这一个文件：
+
+     import 'ui-standards/styles'
+
+   下面的 @import 顺序不可调换，理由见 ARCHITECTURE.md §4：
+
+     base    → 盒模型、元素默认边距清零、body 基线
+     fonts   → 中文 @font-face（101 分包，按 unicode-range 按需下载）
+     latin   → 英文 @font-face（Geist 单文件）
+     tokens  → 变量定义（颜色 / 字号 / 间距 / 圆角 / 阴影 / 边框 / 层叠）
+     layout  → 容器 / 栅格 / 断点 / 垂直节奏
+     components → 表单 / 按钮 / 表格 / 图片 / 图标
+     utilities  → 行为工具类（吸附 / 滚动 / 裁切 / 读屏）
+
+   注意：CSS 的 @import 必须写在文件最前面，且会串行加载。
+   生产构建时建议由打包工具（Vite / PostCSS）合并成单文件。
+
+   ⚠️ 为什么这一层要声明 @layer：
+   曾经两次踩到同类问题 —— `.demo .bar` 的两类选择器把 `.container`
+   的内边距覆盖成 0；`margin: 0` 把 `.container` 的
+   `margin-inline: auto` 一起清掉。根因都是「层与层之间没有显式先后」，
+   只能靠选择器权重互相博弈。
+
+   声明了 layer 之后，顺序由这里决定，不再取决于谁的选择器更具体：
+
+     reset      盒模型与默认清除
+     tokens     变量定义（不产生视觉）
+     layout     容器、栅格、断点
+     components 组件
+     utilities  行为工具类
+     overrides  使用方的覆盖层（最后，天然赢过前面所有层）
+
+   使用方写项目样式时放进 `@layer overrides { … }` 即可稳定覆盖规范，
+   不需要堆 !important 或加权重选择器。
+   ============================================================ */
+
+@layer reset, tokens, layout, components, utilities, overrides;
+
+@import url("base.css") layer(reset);
+@import url("fonts.css");
+@import url("fonts-latin.css");
+@import url("tokens.css") layer(tokens);
+@import url("layout.css") layer(layout);
+@import url("components.css") layer(components);
+@import url("components-overlay.css") layer(components);
+@import url("components-structure.css") layer(components);
+@import url("utilities.css") layer(utilities);

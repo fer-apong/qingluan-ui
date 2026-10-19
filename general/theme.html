@@ -4,83 +4,60 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>主题 · 通用 UI 规范</title>
-<link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="fonts-latin.css">
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="layout.css">
-<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
 <link rel="stylesheet" href="nav.css">
 <style>
-html{-webkit-font-smoothing:antialiased;font-size:16px;overflow-x:hidden}
-body{background:var(--surface-page);color:var(--text-body);font-family:var(--font-sans);line-height:1.75}
 
-.head{padding:52px 0 8px}
-h1{font-size:40px;line-height:1.18;font-weight:600;color:var(--text-heading);letter-spacing:-.015em}
-.lead{color:var(--text-secondary);font-size:16px;line-height:1.75;margin-top:14px;max-width:66ch}
-h2{font-size:23px;line-height:1.3;font-weight:600;color:var(--text-heading);margin-bottom:4px}
-h3{font-size:15.5px;font-weight:600;color:var(--text-heading);margin-bottom:8px}
-.sub{color:var(--text-secondary);font-size:14px;line-height:1.7;margin-top:6px}
-section{margin-top:56px}
-.card{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:24px}
-.mono{font-family:var(--font-mono);font-size:.9em}
-.note{background:var(--surface-tint);border:1px solid var(--color-primary-100);border-radius:12px;padding:17px 20px;margin-top:16px;font-size:13.5px;line-height:1.75}
-.note b{color:var(--text-heading)}
-.warn{background:#fff8f0;border:1px solid var(--color-primary-200);border-left:3px solid var(--border-brand)}
-code{font-family:var(--font-mono);font-size:12.5px;background:var(--surface-subtle);padding:2px 6px;border-radius:4px}
-pre{font-family:var(--font-mono);font-size:12.5px;line-height:1.8;background:var(--surface-subtle);border:1px solid var(--border-subtle);border-radius:12px;padding:16px 18px;overflow-x:auto;margin-top:14px;color:var(--text-body)}
-pre .c{color:var(--text-secondary)}
-pre .k{color:var(--text-brand);font-weight:600}
+
 
 /* 本页表格是紧凑变体：内边距 12px（默认 13px）、所有列不换行。
    基样式来自 components.css，这里只覆盖差异部分。 */
 table th,table td{padding:10px 12px;white-space:nowrap}
-th{font-weight:600;color:var(--text-heading);font-size:12px;background:var(--surface-subtle)}
 td:first-child{color:var(--text-secondary)}
-td.mono{font-family:var(--font-mono);font-size:12.5px}
-.tablewrap{overflow-x:auto}
+td.mono{font-family:var(--font-mono);font-size:var(--fs-sm)}
 
 /* 主题切换 */
 .themebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;padding:16px 20px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:14px}
-.themebar .lb{font-size:12.5px;color:var(--text-secondary);margin-right:4px}
-.tbtn{display:flex;align-items:center;gap:8px;font:inherit;font-size:13px;font-weight:500;border:0;cursor:pointer;padding:7px 14px 7px 9px;border-radius:99px;background:var(--surface-subtle);color:var(--text-body);transition:background-color var(--motion-color), color var(--motion-color)}
+.themebar .lb{font-size:var(--fs-sm);color:var(--text-secondary);margin-right:4px}
+.tbtn{display:flex;align-items:center;gap:8px;font:inherit;font-size:var(--fs-ui);font-weight:500;border:0;cursor:pointer;padding:7px 14px 7px 9px;border-radius:99px;background:var(--surface-subtle);color:var(--text-body);transition:background-color var(--motion-color), color var(--motion-color)}
 .tbtn:hover{background:var(--border-subtle)}
 .tbtn.on{box-shadow:0 0 0 2px var(--color-primary-500)}
 .tbtn i{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
-.themebar .cur{margin-left:auto;font-size:12px;font-family:var(--font-mono);color:var(--text-secondary)}
+.themebar .cur{margin-left:auto;font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary)}
 .themebar .cur b{color:var(--text-heading)}
 
 /* 色阶条 */
 .scale{display:grid;grid-template-columns:repeat(10,1fr);border-radius:10px;overflow:hidden;margin-top:14px;border:1px solid var(--border-subtle)}
 .scale div{height:76px;display:flex;flex-direction:column;justify-content:flex-end;padding:7px 6px;gap:1px}
-.scale .l{font-size:10px;font-weight:600;opacity:.9}
-.scale .h{font-family:var(--font-mono);font-size:9px;opacity:.72;letter-spacing:-.02em}
+.scale .l{font-size:var(--fs-xs);font-weight:600;opacity:.9}
+.scale .h{font-family:var(--font-mono);font-size:var(--fs-xs);opacity:.72;letter-spacing:-.02em}
 
 /* 组件预览 */
 .preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:18px}
 .pv{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:22px}
-.pv .pl{font-size:11.5px;font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:14px}
-.badge{display:inline-block;background:var(--color-primary-100);color:var(--text-on-tint);font-size:12px;font-weight:600;padding:3px 9px;border-radius:var(--radius-badge)}
-.tagline{display:inline-block;background:var(--surface-subtle);color:var(--text-secondary);font-size:12px;padding:3px 10px;border-radius:99px;box-shadow:var(--ring)}
+.pv .pl{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:14px}
+.badge{display:inline-block;background:var(--color-primary-100);color:var(--text-on-tint);font-size:var(--fs-sm);font-weight:600;padding:3px 9px;border-radius:var(--radius-badge)}
+.tagline{display:inline-block;background:var(--surface-subtle);color:var(--text-secondary);font-size:var(--fs-sm);padding:3px 10px;border-radius:99px;box-shadow:var(--ring)}
 .link{color:var(--text-brand);font-weight:500;text-decoration:none}
 .pcard{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);overflow:hidden}
-.pcard .im{height:104px;background:var(--color-primary-100);display:flex;align-items:center;justify-content:center;color:var(--text-brand);font-size:13px;font-weight:600}
+.pcard .im{height:104px;background:var(--color-primary-100);display:flex;align-items:center;justify-content:center;color:var(--text-brand);font-size:var(--fs-ui);font-weight:600}
 .pcard .bd{padding:16px}
-.pcard .t{font-size:15px;font-weight:600;color:var(--text-heading)}
-.pcard .d{font-size:12.5px;color:var(--text-secondary);margin-top:5px}
+.pcard .t{font-size:var(--fs-ui);font-weight:600;color:var(--text-heading)}
+.pcard .d{font-size:var(--fs-sm);color:var(--text-secondary);margin-top:5px}
 .dark{background:var(--color-ink-800);border-radius:var(--radius-card);padding:22px;color:#fff}
-.dark .t{font-weight:600;font-size:15px;margin-bottom:6px}
-.dark .d{font-size:13px;color:rgba(255,255,255,.68)}
-.focusdemo{display:inline-block;padding:10px 14px;border-radius:var(--radius-input);border:1px solid var(--color-primary-500);box-shadow:var(--focus-ring);background:var(--surface-card);font-size:14px;color:var(--text-muted)}
+.dark .t{font-weight:600;font-size:var(--fs-ui);margin-bottom:6px}
+.dark .d{font-size:var(--fs-ui);color:rgba(255,255,255,.68)}
+.focusdemo{display:inline-block;padding:10px 14px;border-radius:var(--radius-input);border:1px solid var(--color-primary-500);box-shadow:var(--focus-ring);background:var(--surface-card);font-size:var(--fs-ui);color:var(--text-muted)}
 
 /* 流程 */
 .flow{display:flex;gap:0;flex-wrap:wrap;margin-top:18px;border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden}
 .flow .st{flex:1;min-width:190px;padding:18px 20px;background:var(--surface-card);border-right:1px solid var(--border-subtle)}
 .flow .st:last-child{border-right:0}
-.flow .st .n{width:22px;height:22px;border-radius:50%;background:var(--color-primary-100);color:var(--text-brand);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono)}
-.flow .st .t{font-size:14px;font-weight:600;color:var(--text-heading);margin-top:10px}
-.flow .st .d{font-size:12.5px;color:var(--text-secondary);margin-top:5px;line-height:1.65}
-.flow .st code{font-size:11.5px;display:inline-block;margin-top:8px}
+.flow .st .n{width:22px;height:22px;border-radius:50%;background:var(--color-primary-100);color:var(--text-brand);font-size:var(--fs-sm);font-weight:700;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono)}
+.flow .st .t{font-size:var(--fs-ui);font-weight:600;color:var(--text-heading);margin-top:10px}
+.flow .st .d{font-size:var(--fs-sm);color:var(--text-secondary);margin-top:5px;line-height:1.65}
+.flow .st code{font-size:var(--fs-sm);display:inline-block;margin-top:8px}
 
 /* ── 主题切换守卫 ──────────────────────────────────────────
    切换主色时临时关闭全部过渡。
@@ -100,6 +77,7 @@ td.mono{font-family:var(--font-mono);font-size:12.5px}
   .scale div{height:62px}
   .scale .h{display:none}
 }
+
 </style>
 <script>
 /* 防闪烁：在任何内容绘制前定下深浅色模式。
@@ -158,7 +136,8 @@ td.mono{font-family:var(--font-mono);font-size:12.5px}
     <a class="specnav__link" href="form.html">表单</a>
     <a class="specnav__link" href="images.html">图片</a>
     <a class="specnav__link" href="icons.html">图标</a>
-    <span class="specnav__meta">v1.0 · 2026-10-16</span>
+    <a class="specnav__link" href="patterns.html">实现</a>
+    <span class="specnav__meta">v1.0 · 2026-10-17</span>
     <button class="specnav__mode" type="button" data-mode-toggle
             aria-label="切换深浅色" title="切换深浅色">
       <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -442,8 +421,8 @@ document.documentElement.classList.remove(<span class="k">'theme-switching'</spa
     document.getElementById("scaleTable").innerHTML = CC.STEPS.map(function (s) {
       var hex = r.primary[s];
       var cr = CC.contrast(hex, "#ffffff");
-      var style = cr >= 4.5 ? "color:#2f7d4f;font-weight:600"
-        : cr >= 3 ? "color:#8a6d00;font-weight:600"
+      var style = cr >= 4.5 ? "color:var(--color-success-text);font-weight:600"
+        : cr >= 3 ? "color:var(--color-warning-text);font-weight:600"
         : "color:var(--color-error-text);font-weight:600";
       return "<tr" + (s === 500 ? ' class="ours"' : "") + ">" +
         '<td class="mono">' + s + (s === 500 ? " ★" : "") + "</td>" +

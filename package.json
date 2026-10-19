@@ -1,0 +1,78 @@
+{
+  "name": "ui-standards",
+  "version": "1.0.0",
+  "description": "带强观点的通用 UI 设计系统：令牌、布局、组件样式与 Vue 3 组件。",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": false,
+  "files": [
+    "dist",
+    "src/styles/**/*.css",
+    "src/styles/theme.config.json",
+    "src/styles/tokens.json",
+    "assets/fonts/**/*",
+    "ARCHITECTURE.md",
+    "README.md"
+  ],
+  "exports": {
+    "./styles": "./src/styles/index.css",
+    "./styles/*": "./src/styles/*",
+    "./tokens.json": "./src/styles/tokens.json",
+    "./theme.config.json": "./src/styles/theme.config.json",
+    "./fonts/*": "./assets/fonts/*",
+    ".": {
+      "types": "./dist/vue/index.d.ts",
+      "import": "./dist/ui-standards.js",
+      "require": "./dist/ui-standards.cjs"
+    }
+  },
+  "scripts": {
+    "serve": "node general/serve.cjs",
+    "build:theme": "node general/build-theme.mjs",
+    "check": "node general/check-structure.mjs",
+    "build": "vue-tsc --noEmit && vite build",
+    "build:types": "vue-tsc --declaration --emitDeclarationOnly",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "dev:docs": "vite --config general/vite.config.ts",
+    "build:docs": "vite build --config general/vite.config.ts"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "peerDependencies": {
+    "vue": ">=3.5.44"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "design-system",
+    "ui",
+    "css",
+    "vue",
+    "tokens"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitee.com/D_apong/ui-design-standards.git"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.10",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.4",
+    "vue": "^3.5.44",
+    "vue-tsc": "^3.3.13",
+    "@vue/test-utils": "^2.4.6",
+    "happy-dom": "^20.0.0",
+    "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "@floating-ui/vue": "^2.0.1"
+  },
+  "main": "./dist/ui-standards.cjs",
+  "module": "./dist/ui-standards.js",
+  "types": "./dist/vue/index.d.ts"
+}

@@ -4,41 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>表面 · 通用 UI 规范</title>
-<link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="fonts-latin.css">
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="layout.css">
-<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
 <link rel="stylesheet" href="nav.css">
 <style>
-html{-webkit-font-smoothing:antialiased;font-size:16px;overflow-x:hidden}
-body{background:var(--surface-page);color:var(--text-body);font-family:var(--font-sans);line-height:1.75}
 
-.head{padding:52px 0 8px}
-h1{font-size:40px;line-height:1.18;font-weight:600;color:var(--text-heading);letter-spacing:-.015em}
-.lead{color:var(--text-secondary);font-size:16px;line-height:1.75;margin-top:14px;max-width:64ch}
-h2{font-size:23px;line-height:1.3;font-weight:600;color:var(--text-heading);margin-bottom:4px}
-h3{font-size:15.5px;font-weight:600;color:var(--text-heading);margin-bottom:8px}
-.sub{color:var(--text-secondary);font-size:14px;line-height:1.7;margin-top:6px}
-section{margin-top:56px}
-.card{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:24px}
-.mono{font-family:var(--font-mono);font-size:.9em}
-.note{background:var(--surface-tint);border:1px solid var(--color-primary-100);border-radius:12px;padding:17px 20px;margin-top:16px;font-size:13.5px;line-height:1.75}
-.note b{color:var(--text-heading)}
-.warn{background:#fff8f0;border:1px solid var(--color-primary-200);border-left:3px solid var(--border-brand)}
-code{font-family:var(--font-mono);font-size:12.5px;background:var(--surface-subtle);padding:2px 6px;border-radius:4px}
-pre{font-family:var(--font-mono);font-size:12.5px;line-height:1.8;background:var(--surface-subtle);border:1px solid var(--border-subtle);border-radius:12px;padding:16px 18px;overflow-x:auto;margin-top:14px;color:var(--text-body)}
-pre .c{color:var(--text-secondary)}
-pre .k{color:var(--text-brand);font-weight:600}
+
 
 
 /* 可视化行 */
 .vrow{display:grid;grid-template-columns:150px 1fr 190px;gap:20px;align-items:center;padding:15px 0;border-bottom:1px solid var(--border-subtle)}
 .vrow:last-child{border-bottom:0}
-.vrow .lb{font-size:12px;font-family:var(--font-mono);color:var(--text-secondary)}
+.vrow .lb{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary)}
 .vrow .dm{min-height:44px;display:flex;align-items:center}
-.vrow .sp{font-size:11.5px;font-family:var(--font-mono);color:var(--text-secondary);text-align:right}
+.vrow .sp{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);text-align:right}
 @media(max-width:900px){
   .vrow{grid-template-columns:1fr;gap:8px;padding:14px 0}
   .vrow .sp{text-align:left}
@@ -53,16 +32,17 @@ pre .k{color:var(--text-brand);font-weight:600}
 /* 组装示例 */
 .recipes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:18px}
 .recipe{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:22px}
-.recipe .rl{font-size:11.5px;font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:14px}
-.recipe .rd{font-size:12px;color:var(--text-secondary);line-height:1.7;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle)}
+.recipe .rl{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:14px}
+.recipe .rd{font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.7;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle)}
 
 /* 组件 */
-.badge{display:inline-block;background:var(--color-primary-100);color:var(--text-on-tint);font-size:12px;font-weight:600;padding:3px 9px;border-radius:var(--radius-badge)}
-.tagline{display:inline-block;background:var(--surface-subtle);color:var(--text-secondary);font-size:12px;padding:3px 10px;border-radius:var(--radius-pill);box-shadow:var(--ring)}
+.badge{display:inline-block;background:var(--color-primary-100);color:var(--text-on-tint);font-size:var(--fs-sm);font-weight:600;padding:3px 9px;border-radius:var(--radius-badge)}
+.tagline{display:inline-block;background:var(--surface-subtle);color:var(--text-secondary);font-size:var(--fs-sm);padding:3px 10px;border-radius:var(--radius-pill);box-shadow:var(--ring)}
 .darkcard{background:var(--color-ink-800);border-radius:var(--radius-card);padding:22px;color:#fff;box-shadow:var(--ring-dark)}
-.darkcard .t{font-weight:600;font-size:15px;margin-bottom:6px}
-.darkcard .d{font-size:13px;color:rgba(255,255,255,.68)}
-.dashbox{border:1px dashed var(--color-neutral-300);border-radius:var(--radius-card);padding:22px;text-align:center;color:var(--text-secondary);font-size:13.5px;background:var(--surface-card)}
+.darkcard .t{font-weight:600;font-size:var(--fs-ui);margin-bottom:6px}
+.darkcard .d{font-size:var(--fs-ui);color:rgba(255,255,255,.68)}
+.dashbox{border:1px dashed var(--color-neutral-300);border-radius:var(--radius-card);padding:22px;text-align:center;color:var(--text-secondary);font-size:var(--fs-ui);background:var(--surface-card)}
+
 </style>
 <script>
 /* 防闪烁：在任何内容绘制前定下深浅色模式。
@@ -121,7 +101,8 @@ pre .k{color:var(--text-brand);font-weight:600}
     <a class="specnav__link" href="form.html">表单</a>
     <a class="specnav__link" href="images.html">图片</a>
     <a class="specnav__link" href="icons.html">图标</a>
-    <span class="specnav__meta">v1.0 · 2026-10-16</span>
+    <a class="specnav__link" href="patterns.html">实现</a>
+    <span class="specnav__meta">v1.0 · 2026-10-17</span>
     <button class="specnav__mode" type="button" data-mode-toggle
             aria-label="切换深浅色" title="切换深浅色">
       <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -270,12 +251,12 @@ pre .k{color:var(--text-brand);font-weight:600}
     <div class="card" style="background:var(--surface-page)">
       <div class="vrow">
         <span class="lb">shadow-xs</span>
-        <span class="dm"><span style="display:block;width:100%;height:52px;background:#fff;border-radius:8px;box-shadow:var(--shadow-xs)"></span></span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;background:var(--surface-card);border-radius:8px;box-shadow:var(--shadow-xs)"></span></span>
         <span class="sp">输入框、内嵌块</span>
       </div>
       <div class="vrow">
         <span class="lb">shadow-card</span>
-        <span class="dm"><span style="display:block;width:100%;height:52px;background:#fff;border-radius:12px;box-shadow:var(--shadow-card)"></span></span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;background:var(--surface-card);border-radius:12px;box-shadow:var(--shadow-card)"></span></span>
         <span class="sp">卡片悬浮</span>
       </div>
       <div class="vrow">
@@ -285,17 +266,17 @@ pre .k{color:var(--text-brand);font-weight:600}
       </div>
       <div class="vrow">
         <span class="lb">shadow-pop</span>
-        <span class="dm"><span style="display:block;width:100%;height:52px;background:#fff;border-radius:12px;box-shadow:var(--shadow-pop)"></span></span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;background:var(--surface-card);border-radius:12px;box-shadow:var(--shadow-pop)"></span></span>
         <span class="sp">下拉、气泡、悬浮卡</span>
       </div>
       <div class="vrow">
         <span class="lb">shadow-modal</span>
-        <span class="dm"><span style="display:block;width:100%;height:52px;background:#fff;border-radius:12px;box-shadow:var(--shadow-modal)"></span></span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;background:var(--surface-card);border-radius:12px;box-shadow:var(--shadow-modal)"></span></span>
         <span class="sp">弹窗</span>
       </div>
       <div class="vrow">
         <span class="lb">--ring</span>
-        <span class="dm"><span style="display:block;width:100%;height:52px;background:#fff;border-radius:12px;box-shadow:var(--ring)"></span></span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;background:var(--surface-card);border-radius:12px;box-shadow:var(--ring)"></span></span>
         <span class="sp">1px 环，代替边框</span>
       </div>
     </div>
@@ -358,9 +339,9 @@ pre .k{color:var(--text-brand);font-weight:600}
       <div class="recipe">
         <div class="rl">卡片 CARD</div>
         <div style="background:var(--surface-page);border-radius:16px;padding:22px">
-          <div style="background:#fff;border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:var(--space-card)">
-            <div style="font-size:15px;font-weight:600;color:var(--text-heading)">专注产品研发</div>
-            <div style="font-size:13px;color:var(--text-secondary);margin-top:var(--space-2);line-height:1.7">型号 A1 · 标准版 · 升级版</div>
+          <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:var(--space-card)">
+            <div style="font-size:var(--fs-ui);font-weight:600;color:var(--text-heading)">专注产品研发</div>
+            <div style="font-size:var(--fs-ui);color:var(--text-secondary);margin-top:var(--space-2);line-height:1.7">型号 A1 · 标准版 · 升级版</div>
           </div>
         </div>
         <div class="rd">圆角 16 · 边框 1px #EDEDED · 内边距 24 · 默认无阴影</div>
@@ -369,9 +350,9 @@ pre .k{color:var(--text-brand);font-weight:600}
       <div class="recipe">
         <div class="rl">卡片 · 悬浮态</div>
         <div style="background:var(--surface-page);border-radius:16px;padding:22px">
-          <div style="background:#fff;border-radius:var(--radius-card);padding:var(--space-card);box-shadow:var(--shadow-card)">
-            <div style="font-size:15px;font-weight:600;color:var(--text-heading)">专注产品研发</div>
-            <div style="font-size:13px;color:var(--text-secondary);margin-top:var(--space-2);line-height:1.7">型号 A1 · 标准版 · 升级版</div>
+          <div style="background:var(--surface-card);border-radius:var(--radius-card);padding:var(--space-card);box-shadow:var(--shadow-card)">
+            <div style="font-size:var(--fs-ui);font-weight:600;color:var(--text-heading)">专注产品研发</div>
+            <div style="font-size:var(--fs-ui);color:var(--text-secondary);margin-top:var(--space-2);line-height:1.7">型号 A1 · 标准版 · 升级版</div>
           </div>
         </div>
         <div class="rd">去掉边框、改用 shadow-card。<b>不要在已有边框上再加阴影</b>，会显脏</div>

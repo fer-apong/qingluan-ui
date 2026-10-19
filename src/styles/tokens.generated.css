@@ -1,0 +1,196 @@
+/* ============================================================
+ * 自动生成 —— 请勿手工编辑
+ * ─────────────────────────────────────────────────────────
+ * 由 general/build-theme.mjs 从 general/theme.config.json 生成。
+ * 改主色请编辑配置文件后重新运行：
+ *     node general/build-theme.mjs
+ *
+ * 主色来源：#0E7C79  （通用默认主题：青绿。换项目时把这里改成自己的主色）
+ * 生成时间：2026-10-19
+ * 色彩空间：OKLCH（感知均匀），越界自动降饱和
+ *
+ * 本文件不只输出色阶 —— 实心面上的文字色、动作色档位、
+ * 焦点环与品牌文字色都是「按主色算出来的」，见文件末尾的自适应层。
+ * ============================================================ */
+
+:root {
+  /* ---------- 主色阶 ---------- */
+  --color-primary-50: #e4fffd;
+  --color-primary-100: #bae5e2;
+  --color-primary-200: #94cac7;
+  --color-primary-300: #6fafac;
+  --color-primary-400: #479592;
+  --color-primary-500: #0e7c79;
+  --color-primary-600: #006764;
+  --color-primary-700: #005250;
+  --color-primary-800: #003e3c;
+  --color-primary-900: #002b29;
+
+  /* ---------- 品牌暗面 ----------
+   * 同色相深色，替代纯黑。纯黑配品牌色有割裂感，同源深色不会
+   */
+  --color-ink-700: #325452;
+  --color-ink-800: #1c3231;
+  --color-ink-900: #081413;
+
+  /* ---------- RGB 分量 ----------
+   * 供需要透明度的场景使用，例如阴影、焦点环、遮罩：
+   *     box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.14);
+   * 这样半透明色也会跟着主色变，不会留下旧主色的残影
+   */
+  --color-primary-rgb: 14 124 121;
+  --color-ink-800-rgb: 28 50 49;
+  --color-action-rgb: 14 124 121;
+  --color-focus-rgb: 14 124 121;
+
+  /* ============================================================
+     自适应层 —— 由主色算出的「用什么字、用哪一档」
+     ─────────────────────────────────────────────────────────
+     换主色只需要改配置：这一层会跟着重算，组件代码不用动。
+     判定逻辑在 color-core.mjs 的 resolveBrand()，浏览器预览调的是
+     同一个函数，所以预览和这里的值必然一致。
+     ============================================================ */
+
+  /* 实心主色面上的文字 / 图标色。
+     白字压 500 达 3:1 用白字，否则翻成深色——避免亮黄、亮青这类
+     主色把按钮文字糊成看不清的白。 */
+  --text-on-primary: #ffffff;
+
+  /* 实心动作色：base/hover/active 三档。
+     白字压 500 不足 4.5:1（小号文字底线）时自动升到 600，
+     使按钮文字在 14–15px 下也达标。当前为 500 档。 */
+  --action-primary: #0e7c79;
+  --action-primary-hover: #006764;
+  --action-primary-active: #005250;
+
+  /* 品牌文字 / 链接色：站白底上 ≥4.5:1，当前为 600 档。 */
+  --text-brand: #006764;
+
+  /* 浅底（primary-100）上的文字色：与浅底 ≥4.5:1，当前为 600 档。 */
+  --text-on-tint: #006764;
+
+  /* 焦点环 / 选中 / 强调边框：压白底 ≥3:1。主色偏亮时会自动用更深的一档，
+     否则焦点环会在浅色主色下消失——焦点可见是无障碍硬要求。 */
+  --border-brand: #0e7c79;
+}
+
+/* ---------- 手动切换 ---------- */
+[data-theme="dark"] {
+/* ============================================================
+ * 深色模式
+ * ─────────────────────────────────────────────────────────
+ * 不是「把颜色反过来」—— 浅色文字直接放深底会看不见（正文 1.23:1）。
+ * 每个角色都重新取值，推导逻辑见 color-core.mjs 的 buildDarkVars()。
+ *
+ * 页面底用 ink-900 而不是 primary-900：primary-900 的彩度在各主色下
+ * 全部被 sRGB 色域裁剪，铺满整屏会变成整屏深饱和色；且它的明度随
+ * 品牌漂移（0.259–0.320），深色模式的底色不该是品牌色的副作用。
+ * ink-900 恒为 L=0.179，相对亮度与 Material 深色面 #121212 相同。
+ * ============================================================ */
+  --surface-page: #081413;
+  --surface-card: #1c3231;
+  --surface-subtle: #325452;
+  --surface-tint: #325452;
+  --surface-tint-2: #325452;
+  --surface-dark: #1c3231;
+  --surface-glass: rgba(8, 20, 19, 0.92);
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-default: rgba(255, 255, 255, 0.18);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --ring: 0 0 0 1px rgba(255, 255, 255, 0.10);
+  --text-heading: #f4f4f4;
+  --text-body: #d9d9d9;
+  --text-secondary: #c2c2c2;
+  --text-muted: #949494;
+  --text-inverse: #0a0a0a;
+  --text-inverse-muted: rgba(10, 10, 10, 0.68);
+  --action-neutral: rgba(255, 255, 255, 0.08);
+  --action-neutral-hover: rgba(255, 255, 255, 0.14);
+  --action-primary: #479592;
+  --action-primary-hover: #6fafac;
+  --action-primary-active: #94cac7;
+  --text-on-primary: #0a0a0a;
+  --text-brand: #6fafac;
+  --text-on-tint: #f4f4f4;
+  --border-brand: #479592;
+  --color-action-rgb: 71 149 146;
+  --color-focus-rgb: 71 149 146;
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.30), 0 4px 12px rgba(0, 0, 0, 0.32);
+  --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.50), 0 2px 6px rgba(0, 0, 0, 0.36);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.66), 0 8px 24px rgba(0, 0, 0, 0.44);
+  --color-success-bg: #152318;
+  --color-success-main: #79d390;
+  --color-success-text: #79d390;
+  --color-warning-bg: #271e0e;
+  --color-warning-main: #f3b94c;
+  --color-warning-text: #f3b94c;
+  --color-error-bg: #2c1a17;
+  --color-error-main: #feaca4;
+  --color-error-text: #feaca4;
+  --color-info-bg: #15202d;
+  --color-info-main: #92c2ff;
+  --color-info-text: #92c2ff;
+}
+
+/* ---------- 跟随系统（手动选浅色时被压过） ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  /* ============================================================
+   * 深色模式
+   * ─────────────────────────────────────────────────────────
+   * 不是「把颜色反过来」—— 浅色文字直接放深底会看不见（正文 1.23:1）。
+   * 每个角色都重新取值，推导逻辑见 color-core.mjs 的 buildDarkVars()。
+   *
+   * 页面底用 ink-900 而不是 primary-900：primary-900 的彩度在各主色下
+   * 全部被 sRGB 色域裁剪，铺满整屏会变成整屏深饱和色；且它的明度随
+   * 品牌漂移（0.259–0.320），深色模式的底色不该是品牌色的副作用。
+   * ink-900 恒为 L=0.179，相对亮度与 Material 深色面 #121212 相同。
+   * ============================================================ */
+    --surface-page: #081413;
+    --surface-card: #1c3231;
+    --surface-subtle: #325452;
+    --surface-tint: #325452;
+    --surface-tint-2: #325452;
+    --surface-dark: #1c3231;
+    --surface-glass: rgba(8, 20, 19, 0.92);
+    --border-subtle: rgba(255, 255, 255, 0.10);
+    --border-default: rgba(255, 255, 255, 0.18);
+    --border-strong: rgba(255, 255, 255, 0.28);
+    --ring: 0 0 0 1px rgba(255, 255, 255, 0.10);
+    --text-heading: #f4f4f4;
+    --text-body: #d9d9d9;
+    --text-secondary: #c2c2c2;
+    --text-muted: #949494;
+    --text-inverse: #0a0a0a;
+    --text-inverse-muted: rgba(10, 10, 10, 0.68);
+    --action-neutral: rgba(255, 255, 255, 0.08);
+    --action-neutral-hover: rgba(255, 255, 255, 0.14);
+    --action-primary: #479592;
+    --action-primary-hover: #6fafac;
+    --action-primary-active: #94cac7;
+    --text-on-primary: #0a0a0a;
+    --text-brand: #6fafac;
+    --text-on-tint: #f4f4f4;
+    --border-brand: #479592;
+    --color-action-rgb: 71 149 146;
+    --color-focus-rgb: 71 149 146;
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.30);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.30), 0 4px 12px rgba(0, 0, 0, 0.32);
+    --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.50), 0 2px 6px rgba(0, 0, 0, 0.36);
+    --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.66), 0 8px 24px rgba(0, 0, 0, 0.44);
+    --color-success-bg: #152318;
+    --color-success-main: #79d390;
+    --color-success-text: #79d390;
+    --color-warning-bg: #271e0e;
+    --color-warning-main: #f3b94c;
+    --color-warning-text: #f3b94c;
+    --color-error-bg: #2c1a17;
+    --color-error-main: #feaca4;
+    --color-error-text: #feaca4;
+    --color-info-bg: #15202d;
+    --color-info-main: #92c2ff;
+    --color-info-text: #92c2ff;
+  
+  }
+}

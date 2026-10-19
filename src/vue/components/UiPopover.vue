@@ -1,0 +1,220 @@
+<template>
+  <!-- 触发器：所有透传属性（class、aria-* 等）落到这个按钮上 -->
+  <button
+    ref="triggerEl"
+    type="button"
+    :aria-expanded="open"
+    :aria-haspopup="role === 'menu' ? 'menu' : 'dialog'"
+    :aria-controls="panelId"
+    @click="toggle"
+    @keydown.down.prevent="onArrowDown"
+  >
+    <slot name="trigger" />
+  </button>
+
+  <Teleport to="body">
+    <div
+      v-if="open"
+      :id="panelId"
+      ref="floatingEl"
+      :class="role === 'menu' ? 'dropdown__panel' : 'popover'"
+      :role="role === 'menu' ? 'menu' : undefined"
+      :style="floatingStyles"
+      tabindex="-1"
+      @keydown="onPanelKeydown"
+      @click="handlePanelClick"
+    >
+      <slot />
+    </div>
+  </Teleport>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, ref, useId, watch } from "vue";
+import { autoUpdate, flip, offset, shift, size, useFloating } from "@floating-ui/vue";
+import { useDismiss } from "../composables/useDismiss";
+
+/* ============================================================
+   UiPopover —— 通用浮层（下拉、气泡、菜单）
+   ─────────────────────────────────────────────────────────
+   定位交给 @floating-ui/vue。它解决的是我们文档里记录过的坑：
+   导航贴视口下缘时向下展开会跑出屏幕。
+
+   中间件：
+     offset  间距
+     flip    空间不足时翻到另一侧
+     shift   横向超出视口时往里推
+     size    可用空间不足时压 max-height（而非溢出）
+
+   ⚠️ placement 默认 auto —— 由 flip 决定实际方向。
+      写死 'bottom' 只是「首选底部」，flip 仍会在放不下时改向。
+      想要完全不翻转就传 flip: false。
+
+   无障碍：
+     role="menu" 时，宿主必须用 .dropdown__item 并配合方向键。
+     这里只做「↑↓ 在 [role=menuitem] 之间移动 + Home/End」，
+      不实现子菜单 —— 子菜单的键盘语义复杂，需要时单独做。
+
+   SSR：Teleport 目标在挂载后才解析；浮层 v-if 控制，
+       服务端不会渲染面板内容。
+   ============================================================ */
+
+type Placement =
+  | "auto"
+  | "top"
+  | "bottom"
+  | "left"
+  | "right"
+  | "top-start"
+  | "top-end"
+  | "bottom-start"
+  | "bottom-end"
+  | "left-start"
+  | "left-end"
+  | "right-start"
+  | "right-end";
+
+const props = withDefaults(
+  defineProps<{
+    /** 首选方向。默认 auto（交给 flip 与 shift 决定） */
+    placement?: Placement;
+    /** 与触发器的间距（px） */
+    offset?: number;
+    /** 是否允许翻转到另一侧，默认 true */
+    flip?: boolean;
+    /** 是否在横向越界时平移，默认 true */
+    shift?: boolean;
+    /** 面板最大高度（px），默认 320 */
+    maxHeight?: number;
+    /** 面板语义：menu 会带 role="menu" 与方向键导航 */
+    role?: "menu" | "dialog" | "none";
+    /** 受控打开状态（可选）。不传则组件自管 */
+    modelValue?: boolean;
+  }>(),
+  {
+    placement: "auto",
+    offset: 8,
+    flip: true,
+    shift: true,
+    maxHeight: 320,
+    role: "none",
+    modelValue: undefined,
+  },
+);
+
+const emit = defineEmits<{
+  "update:modelValue": [value: boolean];
+}>();
+
+const triggerEl = ref<HTMLElement | null>(null);
+const floatingEl = ref<HTMLElement | null>(null);
+const panelId = useId();
+const internalOpen = ref(false);
+
+const open = computed(() => props.modelValue ?? internalOpen.value);
+
+function setOpen(value: boolean): void {
+  internalOpen.value = value;
+  emit("update:modelValue", value);
+}
+
+function toggle(): void {
+  setOpen(!open.value);
+}
+
+/** floating-ui 的 placement 不接受 "auto"，映射成 preferred + flip */
+const floatingPlacement = computed(() =>
+  props.placement === "auto" ? "bottom" : props.placement,
+);
+
+const { floatingStyles } = useFloating(triggerEl, floatingEl, {
+  placement: floatingPlacement,
+  whileElementsMounted: autoUpdate,
+  middleware: [
+    offset(props.offset),
+    props.flip ? flip({ padding: 8 }) : null,
+    props.shift ? shift({ padding: 8 }) : null,
+    size({
+      padding: 8,
+      apply({ availableHeight, elements }) {
+        Object.assign(elements.floating.style, {
+          maxHeight: `${Math.min(availableHeight, props.maxHeight)}px`,
+          overflowY: "auto",
+        });
+      },
+    }),
+  ].filter((m): m is NonNullable<typeof m> => m !== null),
+});
+
+useDismiss({
+  reference: triggerEl,
+  floating: floatingEl,
+  onDismiss: () => setOpen(false),
+  escape: true,
+  outside: true,
+});
+
+/** 打开后把焦点移入面板（菜单必须；普通气泡也顺手） */
+watch(open, async (value) => {
+  if (!value) return;
+  await nextTick();
+  if (props.role === "menu") {
+    focusItem(0);
+  } else {
+    floatingEl.value?.focus();
+  }
+});
+
+function items(): HTMLElement[] {
+  const root = floatingEl.value;
+  if (!root) return [];
+  return Array.from(root.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])'));
+}
+
+function focusItem(index: number): void {
+  const list = items();
+  if (list.length === 0) return;
+  const clamped = ((index % list.length) + list.length) % list.length;
+  list[clamped]?.focus();
+}
+
+function onArrowDown(): void {
+  setOpen(true);
+}
+
+function onPanelKeydown(event: KeyboardEvent): void {
+  if (props.role !== "menu") return;
+  const list = items();
+  if (list.length === 0) return;
+  const current = list.indexOf(document.activeElement as HTMLElement);
+
+  switch (event.key) {
+    case "ArrowDown":
+      event.preventDefault();
+      focusItem(current + 1);
+      break;
+    case "ArrowUp":
+      event.preventDefault();
+      focusItem(current - 1);
+      break;
+    case "Home":
+      event.preventDefault();
+      focusItem(0);
+      break;
+    case "End":
+      event.preventDefault();
+      focusItem(list.length - 1);
+      break;
+    default:
+      break;
+  }
+}
+
+/** 点击菜单项后关闭（菜单项的 click 事件冒泡到这里） */
+function handlePanelClick(event: MouseEvent): void {
+  const target = (event.target as HTMLElement | null)?.closest('[role="menuitem"]');
+  if (target) setOpen(false);
+}
+
+defineExpose({ open, close: () => setOpen(false) });
+</script>

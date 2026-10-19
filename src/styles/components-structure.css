@@ -1,0 +1,421 @@
+/* ============================================================
+   页面结构组件
+   ─────────────────────────────────────────────────────────
+   这一批是规范页里已经讲清楚、但没有落成可复用代码的部分：
+   页头、导航、页面标题区、卡片、长文排版。
+
+   命名区分（ARCHITECTURE.md §5）：
+     site-header  产品级页头：logo + 主导航 + 操作区
+     page-head    页面标题区：h1 + 导语
+   ============================================================ */
+
+/* ============================================================
+   PageHead —— 页面标题区
+   ============================================================ */
+
+.page-head {
+  padding: var(--space-12) 0 var(--space-2);
+}
+
+.page-head__title {
+  font-size: var(--fs-h1);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-heading);
+}
+
+.page-head__lead {
+  max-width: 64ch;
+  margin-top: var(--space-3);
+  font-size: var(--fs-lead);
+  line-height: var(--lh-body);
+  color: var(--text-secondary);
+}
+
+.page-head__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.page-head__meta b {
+  color: var(--text-heading);
+  font-weight: 600;
+}
+
+/* 内页的紧凑头部：上方留白减半 */
+.page-head--compact { padding-top: var(--space-8); }
+
+@media (max-width: 767px) {
+  .page-head { padding-top: var(--space-8); }
+  .page-head__title { font-size: var(--fs-h2); }
+  .page-head__lead { font-size: var(--fs-body); }
+  .page-head--compact { padding-top: var(--space-6); }
+}
+
+/* ============================================================
+   SiteHeader —— 产品页头
+   ─────────────────────────────────────────────────────────
+   三种形态（layout 规范 §09）：
+     单行式    logo + 主导航 + 操作区，一行放下
+     两行式    品牌行 + 主导航行
+     三层式    工具条 + 品牌行 + 主导航行
+
+   ⚠️ 页头用 position: relative，不用 fixed。
+      需求是「页头随页面滚走、只留主导航吸顶」——
+      fixed 的层永远停在视口上，做不到「滚走」。
+      主导航单独用 .site-header__nav + u-sticky。
+   ============================================================ */
+
+.site-header {
+  position: relative;
+  z-index: var(--z-sticky);
+  background: var(--surface-glass, var(--surface-card));
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+/* 浮在 hero 上时（玻璃效果）：页头 absolute，背景透明 */
+.site-header--overlay {
+  position: absolute;
+  inset: 0 0 auto;
+  background: transparent;
+  border-bottom: 0;
+  color: #fff;
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 64px;
+}
+
+/* 三层式的工具条 */
+.site-header__utility {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  height: 40px;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+/* 两行式 / 三层式的品牌行 */
+.site-header__brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: 76px;
+}
+
+.site-header__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-heading);
+  text-decoration: none;
+  white-space: nowrap;
+  /* 长中文会把相邻元素顶出去，必须允许收缩 */
+  min-width: 0;
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+
+/* 主导航（吸顶的那一层） */
+.site-header__nav {
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+@media (max-width: 767px) {
+  .site-header__inner { height: 56px; }
+  .site-header__brand-row { height: 60px; }
+  .site-header__utility { display: none; }
+}
+
+/* ============================================================
+   SiteNav —— 主导航
+   ─────────────────────────────────────────────────────────
+   变体：
+     .site-nav            产品主导航（窄屏收进抽屉）
+     .site-nav--docs      文档目录（窄屏横向滚动，无二级菜单）
+
+   ⚠️ site-nav--docs 是变体，不是另一套实现：同一结构、
+      同一令牌，只改「窄屏溢出策略」与「无二级菜单」两项。
+   ============================================================ */
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.site-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: var(--fs-ui);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+
+.site-nav__link:hover {
+  background: var(--surface-subtle);
+  color: var(--text-heading);
+}
+
+.site-nav__link.is-active {
+  background: var(--surface-tint);
+  color: var(--text-on-tint);
+  font-weight: 600;
+}
+
+.site-nav__link:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+/* 文档变体：窄屏横向滚动。
+   11 项全宽需 937px（实测），窄屏靠滚动而不是抽屉 ——
+   11 个平级链接塞进抽屉反而更难找。 */
+.site-nav--docs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.site-nav--docs::-webkit-scrollbar { display: none; }
+
+@media (max-width: 767px), (pointer: coarse) {
+  .site-nav__link { min-height: 44px; }
+}
+
+/* ============================================================
+   Card —— 内容卡片
+   ─────────────────────────────────────────────────────────
+   surfaces 规范 §05 的「卡片 CARD」配方：
+     圆角 16 · 边框 1px --border-subtle · 内边距 24 · 默认无阴影
+   hover 态去掉边框改用 shadow-card —— 不要在边框上再叠阴影。
+   ============================================================ */
+
+.card {
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.card--pad { padding: var(--space-card); }
+
+.card--interactive {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow var(--motion-move), transform var(--motion-move);
+}
+
+.card--interactive:hover {
+  box-shadow: var(--shadow-card);
+  transform: translateY(-2px);
+}
+
+.card--interactive:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.card--flat { background: transparent; border-color: transparent; }
+
+.card__media {
+  overflow: hidden;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  aspect-ratio: 16 / 9;
+}
+
+.card__media > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card__body { padding: var(--space-card); }
+
+.card__title {
+  font-size: var(--fs-h4);
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.card__text {
+  margin-top: var(--space-2);
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.card__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-card) var(--space-card);
+}
+
+/* ============================================================
+   Prose —— 长文本排版
+   ─────────────────────────────────────────────────────────
+   帮助中心、博客、后台说明页用。
+   与 docs.css 的区别：docs.css 是规范站外壳，prose 是发布资产。
+
+   行宽 720px（中文约 40 字/行），行高 1.75。
+   ============================================================ */
+
+.prose {
+  max-width: var(--container-text, 720px);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-body);
+}
+
+.prose > * + * { margin-top: var(--space-4); }
+
+.prose h2 {
+  margin-top: var(--space-10);
+  font-size: var(--fs-h3);
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.prose h3 {
+  margin-top: var(--space-8);
+  font-size: var(--fs-h4);
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.prose h4 {
+  margin-top: var(--space-6);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.prose > h2:first-child,
+.prose > h3:first-child,
+.prose > h4:first-child { margin-top: 0; }
+
+.prose ul,
+.prose ol {
+  padding-left: var(--space-5);
+}
+
+.prose li + li { margin-top: var(--space-1); }
+
+.prose a {
+  color: var(--text-brand);
+  text-underline-offset: 3px;
+}
+
+.prose a:hover { text-decoration-thickness: 2px; }
+
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--border-default);
+  color: var(--text-secondary);
+}
+
+.prose code {
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.prose pre {
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface-subtle);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+}
+
+.prose pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-xl);
+}
+
+.prose hr {
+  margin-block: var(--space-8);
+  border: 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-ui);
+}
+
+.prose th,
+.prose td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  text-align: left;
+}
+
+.prose th {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-heading);
+  background: var(--surface-subtle);
+}
+
+/* 提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义 */
+.prose .note {
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--color-primary-100);
+  border-radius: var(--radius-xl);
+  background: var(--surface-tint);
+  font-size: var(--fs-ui);
+}
+
+.prose .note--warn {
+  border-color: var(--color-warning-main);
+  border-left: 3px solid var(--color-warning-main);
+  background: var(--color-warning-bg);
+}
+
+.prose .note b { color: var(--text-heading); }
+.prose .note--warn b { color: var(--color-warning-text); }

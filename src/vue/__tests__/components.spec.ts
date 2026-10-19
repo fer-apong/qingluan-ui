@@ -1,0 +1,231 @@
+import { describe, expect, it, vi, afterEach } from "vitest";
+import { defineComponent, h, nextTick, ref } from "vue";
+import { mount, type VueWrapper } from "@vue/test-utils";
+import UiModal from "../components/UiModal.vue";
+import UiPopover from "../components/UiPopover.vue";
+import { useToast, __resetToasts } from "../composables/useToast";
+
+/* ============================================================
+   组件测试的清理约定
+   ─────────────────────────────────────────────────────────
+   ⚠️ 必须 unmount()，不能只用 document.body.innerHTML = ""。
+   组件如果还活着，Teleport 的锚点被移走后，下一次响应式更新
+   会尝试向 null 插入节点 —— 表现为「Unhandled Rejection」，
+   而且事件监听不会解除，跨用例互相干扰。
+
+   这里用 afterEach 统一收集并卸载。
+   ============================================================ */
+
+const mounted: VueWrapper[] = [];
+
+function track<T extends VueWrapper>(wrapper: T): T {
+  mounted.push(wrapper);
+  return wrapper;
+}
+
+/* happy-dom 没有实现 <dialog> 的 showModal/close，补一个最小实现。
+   真实浏览器里这两个方法是原生的，组件依赖的是标准行为。 */
+function polyfillDialog() {
+  const proto = HTMLDialogElement.prototype as HTMLDialogElement & {
+    showModal?: () => void;
+    close?: () => void;
+  };
+  if (!proto.showModal) {
+    proto.showModal = function showModal(this: HTMLDialogElement) {
+      this.open = true;
+    };
+    proto.close = function close(this: HTMLDialogElement) {
+      this.open = false;
+    };
+  }
+}
+
+function stubRaf() {
+  vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+    cb(0);
+    return 0;
+  });
+}
+
+afterEach(() => {
+  while (mounted.length > 0) mounted.pop()?.unmount();
+  document.body.innerHTML = "";
+  vi.unstubAllGlobals();
+});
+
+describe("UiModal", () => {
+  it("open 为 true 时调用 showModal 并渲染到 body", async () => {
+    polyfillDialog();
+    const open = ref(false);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            UiModal,
+            { open: open.value, title: "标题", "onUpdate:open": (v: boolean) => (open.value = v) },
+            { default: () => "正文内容" },
+          );
+      },
+    });
+    track(mount(Host, { attachTo: document.body }));
+
+    open.value = true;
+    await nextTick();
+    await nextTick();
+    await nextTick();
+
+    const dialog = document.body.querySelector("dialog.modal");
+    expect(dialog).not.toBeNull();
+    expect(dialog!.open).toBe(true);
+    expect(dialog!.textContent).toContain("正文内容");
+  });
+
+  it("标题通过 aria-labelledby 关联", async () => {
+    polyfillDialog();
+    track(
+      mount(UiModal, {
+        props: { open: true, title: "确认删除" },
+        attachTo: document.body,
+      }),
+    );
+    await nextTick();
+    await nextTick();
+
+    const dialog = document.body.querySelector("dialog.modal")!;
+    const labelledBy = dialog.getAttribute("aria-labelledby");
+    expect(labelledBy).toBeTruthy();
+    const titleEl = document.getElementById(labelledBy!);
+    expect(titleEl?.textContent).toContain("确认删除");
+  });
+
+  it("关闭按钮触发 update:open", async () => {
+    polyfillDialog();
+    const wrapper = track(
+      mount(UiModal, {
+        props: { open: true, title: "标题" },
+        attachTo: document.body,
+      }),
+    );
+    await nextTick();
+    await nextTick();
+
+    const closeBtn = document.body.querySelector<HTMLButtonElement>(".modal .icon-btn");
+    expect(closeBtn).not.toBeNull();
+    closeBtn!.click();
+    await nextTick();
+
+    expect(wrapper.emitted("update:open")).toBeTruthy();
+    expect(wrapper.emitted("update:open")![0]).toEqual([false]);
+  });
+});
+
+describe("UiPopover", () => {
+  it("点击触发器展开面板并设置 aria-expanded", async () => {
+    stubRaf();
+    const wrapper = track(
+      mount(UiPopover, {
+        props: { role: "menu" },
+        slots: {
+          trigger: () => "打开菜单",
+          default: () => h("div", { role: "menuitem", tabindex: "-1" }, "项目一"),
+        },
+        attachTo: document.body,
+      }),
+    );
+
+    const trigger = wrapper.get("button");
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+    expect(trigger.attributes("aria-haspopup")).toBe("menu");
+
+    await trigger.trigger("click");
+    await nextTick();
+    await nextTick();
+
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    expect(document.body.querySelector('[role="menu"]')).not.toBeNull();
+  });
+
+  it("按 Esc 关闭", async () => {
+    stubRaf();
+    const wrapper = track(
+      mount(UiPopover, {
+        props: { role: "menu" },
+        slots: {
+          trigger: () => "打开",
+          default: () => h("div", { role: "menuitem", tabindex: "-1" }, "项目"),
+        },
+        attachTo: document.body,
+      }),
+    );
+
+    await wrapper.get("button").trigger("click");
+    await nextTick();
+    await nextTick();
+    expect(wrapper.get("button").attributes("aria-expanded")).toBe("true");
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await nextTick();
+    await nextTick();
+
+    expect(wrapper.get("button").attributes("aria-expanded")).toBe("false");
+  });
+
+  it("点击外部关闭", async () => {
+    stubRaf();
+    const wrapper = track(
+      mount(UiPopover, {
+        props: { role: "menu" },
+        slots: {
+          trigger: () => "打开",
+          default: () => h("div", { role: "menuitem", tabindex: "-1" }, "项目"),
+        },
+        attachTo: document.body,
+      }),
+    );
+
+    await wrapper.get("button").trigger("click");
+    await nextTick();
+    await nextTick();
+
+    const outside = document.createElement("div");
+    document.body.appendChild(outside);
+    outside.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await nextTick();
+    await nextTick();
+
+    expect(wrapper.get("button").attributes("aria-expanded")).toBe("false");
+  });
+});
+
+describe("useToast", () => {
+  afterEach(() => {
+    __resetToasts();
+  });
+
+  it("推入后可读到内容", () => {
+    const toast = useToast();
+    toast.success("已保存");
+    expect(toast.items.value).toHaveLength(1);
+    expect(toast.items.value[0]?.message).toBe("已保存");
+    expect(toast.items.value[0]?.tone).toBe("success");
+  });
+
+  it("超过 3 条时移除最早的", () => {
+    const toast = useToast();
+    toast.info("一");
+    toast.info("二");
+    toast.info("三");
+    toast.info("四");
+    expect(toast.items.value).toHaveLength(3);
+    expect(toast.items.value[0]?.message).toBe("二");
+    expect(toast.items.value[2]?.message).toBe("四");
+  });
+
+  it("dismiss 可以移除指定项", () => {
+    const toast = useToast();
+    const id = toast.show("临时");
+    expect(toast.items.value).toHaveLength(1);
+    toast.dismiss(id);
+    expect(toast.items.value).toHaveLength(0);
+  });
+});

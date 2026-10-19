@@ -27,11 +27,15 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
-const CONFIG = path.join(__dirname, "theme.config.json");
+/* 规范资产在 src/styles，文档站在 general。
+   生成器留在文档站这边（它属于维护工具，不随包发布），
+   但输出写进 src/styles —— 那是新项目会复制/安装的目录。 */
+const STYLES = path.join(ROOT, "src", "styles");
+const CONFIG = path.join(STYLES, "theme.config.json");
 const CORE = path.join(__dirname, "color-core.mjs");
-const OUT_TOKENS = path.join(__dirname, "tokens.generated.css");
+const OUT_TOKENS = path.join(STYLES, "tokens.generated.css");
 const OUT_BROWSER_CORE = path.join(__dirname, "color-core.browser.js");
-const OUT_JSON = path.join(__dirname, "tokens.json");
+const OUT_JSON = path.join(STYLES, "tokens.json");
 
 /* ============================================================
    读取配置
@@ -88,7 +92,7 @@ function readCssRootVars(file) {
   return out;
 }
 
-const cssVars = readCssRootVars(path.join(__dirname, "tokens.css"));
+const cssVars = readCssRootVars(path.join(STYLES, "tokens.css"));
 const scaleMismatches = [];
 for (const [step, want] of Object.entries(NEUTRAL_SCALE)) {
   const got = cssVars[`color-neutral-${step}`];

@@ -1,0 +1,352 @@
+# 架构约定
+
+这份文档定义本项目的边界、目录、命名和硬约束。**改代码之前先读它；想偏离其中任何一条，先改这份文档并说明理由。**
+
+版本：v1 · 2026-10-19
+
+---
+
+## 1. 定位：设计系统，不是 UI 框架
+
+| | Bootstrap | 本项目 |
+|---|---|---|
+| 本质 | 通用组件库 | 带强观点的设计系统 |
+| 换项目 | 换主题变量 | 换主色，可能换字体/图标 |
+| 防错来源 | 类名多、组合灵活 | 约束少而硬 |
+| 偏离成本 | 低 | 需要改规范并留记录 |
+
+**不做的事：**
+
+- 不提供视觉工具类（`p-4`、`mt-3`、`text-center`）。间距只能用 4px 刻度和语义别名，开放任意工具类会让刻度和字号阶梯失效。
+- 不追求组件数量。组件多的代价是 API 表面大、维护成本高、风格容易漂移。
+- 不兼容 Vue 2（2023-12 EOL）。
+
+---
+
+## 2. 两条轴：资产轴与文档轴
+
+这两条轴**不要强行对齐**，否则会长期混乱。
+
+### 资产轴（新项目复制/安装什么）
+
+| 层 | 内容 | 是否发布 |
+|---|---|---|
+| `src/styles/` | **Foundation**：base、tokens、layout、components、fonts | ✓ |
+| `src/vue/` | **组件与行为**：Vue 3 组件 + composables | ✓ |
+| `assets/fonts/` | 字体文件 | ✓ |
+| `general/` | **规范站**：HTML 页面、文档排版、演示样式、本地服务 | ✗ |
+
+### 文档轴（规范站按什么顺序讲）
+
+| 区 | 内容 |
+|---|---|
+| **基础** | 选了什么、为什么、硬约束、令牌表 |
+| **应用** | 同一套选型在不同场景怎么落地 |
+| **组件** | 契约、变体、API、无障碍、演示 |
+| **模式** | 页面级组合（页头 + hero + 列表 + 页脚） |
+| **参考** | 速查表、z-index 表、字号表 |
+
+> 文档轴里的「应用」**不叫 prose**。`prose` 是资产名（长文本排版 `.prose`），两者同名会长期混淆。
+
+### 防漂移规则
+
+**数值只在 Foundation 出现一次。** 应用页只引用 `var(--token)` 并展示渲染结果，不复述数字。
+
+这条来自真实教训：文档曾写 h1 40px，而规范定义 `--fs-h1: 44px`，两边悄悄分叉，11 个页面全部偏小。
+
+---
+
+## 3. 目录结构
+
+```
+/
+├─ package.json            本包即发布物（git 依赖安装的就是仓库根）
+├─ ARCHITECTURE.md         本文件
+├─ README.md               使用入口
+│
+├─ src/                    ← 发布会带上的一切
+│  ├─ styles/              Foundation CSS
+│  │  ├─ index.css         唯一入口（@import 其余文件）
+│  │  ├─ base.css
+│  │  ├─ tokens.css
+│  │  ├─ tokens.generated.css   生成产物，勿手改
+│  │  ├─ layout.css
+│  │  ├─ components.css
+│  │  ├─ fonts.css
+│  │  ├─ fonts-latin.css
+│  │  ├─ theme.config.json      换主色改这里
+│  │  └─ tokens.json           生成产物，供设计工具读取
+│  ├─ vue/                 Vue 3 组件与 composables（阶段 2+）
+│  └─ types/               公共类型
+│
+├─ general/                ← 规范站，不发布
+│  ├─ *.html               11 个规范页
+│  ├─ demo/                每页专属的演示样式（不含规范样式）
+│  ├─ docs.css             文档排版（标题阶梯、提示块、代码块）
+│  ├─ nav.css              文档导航外壳
+│  ├─ color-core.browser.js  生成产物（页面实时计算用）
+│  ├─ theme-live.js        文档站的换色/深浅色运行时
+│  ├─ icons.svg            图标 sprite（资产，但暂与文档页同目录）
+│  ├─ build-theme.mjs      色阶生成器
+│  ├─ check-structure.mjs  HTML 结构校验
+│  ├─ color-core.mjs       色彩数学（生成器与页面共用）
+│  ├─ config-spec.md       后台配置规格
+│  └─ serve*.{cjs,vbs}     本地预览服务
+│
+└─ assets/fonts/           字体（发布）
+   ├─ latin/Geist-Variable.woff2
+   └─ noto-sans-sc/*.woff2  101 个分包
+```
+
+**`general/` 这个名字是历史遗留。** 阶段 6 接入 Vite MPA 时改名为 `docs/`。在那之前不改，避免破坏正在使用的本地地址。
+
+---
+
+## 4. CSS 分层与引入顺序
+
+### 引入顺序（不可调换）
+
+```
+base → fonts → fonts-latin → tokens → layout → components
+→ docs（仅文档站）→ demo/<page>（仅文档站）
+```
+
+`src/styles/index.css` 已经按此顺序 @import 前六个。**正式项目只需引入这一个文件。**
+
+### `@layer` 分层（阶段 3 引入）
+
+引入 CSS Cascade Layers 后，顺序成为显式声明，不再依赖引入顺序：
+
+```css
+@layer reset, tokens, layout, components, utilities, overrides;
+```
+
+- `reset` — 盒模型、默认边距
+- `tokens` — 变量定义
+- `layout` — 容器、栅格、断点
+- `components` — 组件
+- `utilities` — 行为工具类（见 §6）
+- `overrides` — 使用方的覆盖层
+
+**为什么必须做**：已经踩过两次同类问题——`.demo .bar` 的两类选择器把 `.container` 的内边距覆盖成 0；`margin: 0` 把 `.container` 的 `margin-inline: auto` 一起清掉。根本原因是层与层之间没有显式先后，只能靠选择器权重互相博弈。
+
+### 文档站样式的边界
+
+`general/docs.css` 与 `general/demo/*.css` **不属于规范**，正式项目不引入。
+
+- `docs.css`：文档排版（h1–h4、`.lead`、`.sub`、`.note`、代码块）
+- `demo/*.css`：演示件（色板、栅格可视化、层级示意图）
+
+`prose`（长文本排版）是**独立资产**，与 `docs.css` 不同：它服务于帮助中心、博客、后台说明页，属于发布内容。阶段 5 落地为 `src/styles/prose.css`。
+
+---
+
+## 5. 命名约定
+
+### 结构层级
+
+| 名称 | 含义 | 例子 |
+|---|---|---|
+| `site-header` | 产品级页头：logo + 主导航 + 操作区 | `site-header`, `site-header__inner` |
+| `site-nav` | 主导航 | `site-nav`, `site-nav__link`, `site-nav--docs` |
+| `page-head` | 页面标题区：h1 + 导语 | `page-head`, `page-head__title` |
+| `hero` | 大图首屏 | `hero`, `hero__media`, `hero__content` |
+| `card` | 内容卡片 | `card`, `card__media`, `card__body` |
+| `prose` | 长文本容器 | `prose`, `prose > h2` |
+
+**`site-header` 与 `page-head` 必须分清。** 前者是全站顶部（产品导航），后者是一页的标题区。文档站里现在的 `.head` 指的是后者。
+
+### 修饰符与状态
+
+- 修饰符：`--`（`btn--primary`、`site-nav--docs`）
+- 状态：`is-` / `has-`（`is-active`、`is-on`、`is-stuck`）
+- 行为工具类：`u-`（`u-sticky`、`u-scroll-x`）
+- 文档/演示专用：不得进入 `src/`；命名加页面前缀（`demo__grid`、`scale--theme`）
+
+### 禁止
+
+- 裸的 `on` / `active` / `open`（太容易撞）
+- 两个字母以下的类名（`.sw`、`.t`、`.d` 已经撞过一次）
+- 组件名与 HTML 元素同形（`.table`、`.input` 只允许作为规范组件本身）
+
+---
+
+## 6. 行为层（吸附 / 滚动 / 固定）
+
+独立成一个可组合的层，**只收行为，不收视觉**。
+
+```html
+<header class="site-header u-sticky">…</header>
+<div class="tablewrap u-scroll-x">…</div>
+```
+
+允许的工具类：
+
+| 类 | 作用 |
+|---|---|
+| `u-sticky` | 吸顶（含 `--sticky-offset` 支持） |
+| `u-fixed` | 仅用于全屏浮层/调试，**不用于页头** |
+| `u-scroll-x` | 横向滚动容器 |
+| `u-scroll-snap` | 滚动吸附 |
+| `u-overscroll-contain` | 阻止滚动穿透 |
+| `u-truncate` | 单行省略 |
+| `u-sr-only` | 仅读屏可见 |
+| `u-no-scroll` | 锁定页面滚动（配合弹层） |
+
+**不接受** `u-p-*` / `u-mt-*` / `u-text-*` 这类视觉工具类。
+
+### 两个已知陷阱
+
+1. **`position: sticky` 在 `overflow: hidden/auto/scroll` 的祖先里会失效。** 行为层附带开发期诊断：检测到失效时在控制台警告，并指出是哪个祖先。
+2. **「吸顶后变样式」纯 CSS 做不到**（没有 `:stuck` 选择器），必须用 JS 写 `data-stuck`。所以行为层包含 JS。
+
+---
+
+## 7. JavaScript 与组件
+
+### 技术栈
+
+| 项 | 决定 |
+|---|---|
+| 框架 | Vue 3，**≥ 3.5.44** |
+| 语言 | **TypeScript** |
+| API 风格 | `<script setup>` + Composition API |
+| 构建 | Vite，产出 ESM + `.d.ts` |
+| 定位引擎 | `@floating-ui/vue@2.0.1`（MIT，内部依赖，不对外暴露） |
+| 交付 | git 依赖，版本打 tag |
+
+### 样式不允许 scoped
+
+组件**不使用** `<style scoped>`。所有样式来自 `src/styles/` 的全局 CSS，组件只负责结构、状态和行为。
+
+原因：scoped 会生成不可预测的哈希属性、把样式打散到几十个文件、让使用方无法覆盖。设计系统的类名必须是可预测、可覆盖的。
+
+### SSR 硬规则
+
+| 规则 | 后果 |
+|---|---|
+| `setup` 顶层不碰 `window` / `document` / `localStorage` | SSR 直接崩 |
+| 副作用一律放 `onMounted` | 同上 |
+| ID 用 `useId()`（Vue 3.5+） | SSR 水合时 `aria-controls` 错位 |
+| 组件内不 import CSS | CSS 被打进 JS，SSR 重复注入/闪烁 |
+| 渲染期禁用随机数与当前时间 | 水合不匹配 |
+| 浮层用 `Teleport`，目标在挂载后解析 | SSR 期间 `body` 不存在 |
+| 深色模式用 `<head>` 内联同步脚本 | 首屏亮→暗闪烁 |
+
+**组件必须框架无关。** 不依赖 Nuxt、不依赖任何 SSR 框架的运行时，需要时再包一层适配。
+
+### JS API 形态
+
+声明式优先，程序化兜底，两者映射同一份配置：
+
+```html
+<div data-ui="popover"
+     data-placement="auto"
+     data-offset="8"
+     data-trigger="click">…</div>
+```
+
+```ts
+const popover = usePopover(referenceEl, floatingEl, {
+  placement: 'auto',
+  offset: 8,
+})
+```
+
+- `placement` 取值：`auto | top | bottom | left | right | top-start | top-end | bottom-start | bottom-end | left-start | left-end | right-start | right-end`
+- **`auto` 必须是默认值**：按可用空间自动翻转与移位。手写固定方向解决不了「导航贴视口下缘时菜单跑出屏幕」。
+
+### Floating UI 的使用约束
+
+- 只作为内部定位原语，**不暴露 `computePosition` 给使用方**。对外只有组件与 composables。
+- 必须预打包为自包含文件，不能让使用方装 npm 依赖。
+- 保留 MIT 版权声明。
+- 版本钉死当前 `1.8.0`；升级需改本文档并跑边界测试。
+- 体积实测：`@floating-ui/dom` + `@floating-ui/core` 合并 **22,242 B 原始 / 8,399 B gzip**。
+- 它只解决定位；**焦点管理、`aria`、键盘交互、滚动锁仍需自己实现**。
+
+---
+
+## 8. 导航规范
+
+| 变体 | 用途 | 窄屏行为 | 二级菜单 |
+|---|---|---|---|
+| `site-nav` | 产品主导航 | 收进汉堡抽屉 | 支持 |
+| `site-nav--two-row` | 品牌行 + 导航行 | 抽屉 | 支持 |
+| `site-nav--three-row` | 工具条 + 品牌行 + 导航行 | 抽屉 | 支持 |
+| `site-nav--docs` | 规范站文档目录 | **横向滚动** | 不支持 |
+
+`site-nav--docs` 是**变体**，不是另一套实现：同一结构、同一令牌，只改「窄屏溢出策略」与「无二级菜单」两项。
+
+**阈值记录**：当前 11 项，全宽需 937px（含 15px 滚动条则视口需 ≥952px）。页面增加到 **15 项以上**时，横向滚动会难以使用，届时需重新评估是否引入分组。
+
+---
+
+## 9. 浏览器基线
+
+**Baseline 2024**：Chromium 111+ / Safari 16.4+ / Firefox 121+。
+
+这决定：
+
+- 可用：`@layer`、`:has()`、container queries、`svh`/`dvh`、`color-mix()`、`text-wrap: balance`、`<dialog>`
+- **不可依赖**：CSS anchor positioning（Safari 26+ 才支持，Firefox 仍不完整）
+- Popover API：可用，但需同时提供 `Floating UI` 兜底定位与焦点管理
+
+---
+
+## 10. 版本与发布
+
+### 单包结构
+
+npm **不支持**从 git 仓库的子目录安装（只有 `#<commit-ish>` / `#semver:<semver>`），所以不能做 workspaces 多包。仓库根就是被安装的包。
+
+```json
+"dependencies": {
+  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v1.0.0"
+}
+```
+
+```ts
+import 'ui-standards/styles'
+import 'ui-standards/styles/tokens.css'
+```
+
+### 版本策略
+
+- 语义化版本；发布打 tag（`v1.0.0`）
+- 破坏性变更：组件 API 改名、令牌改名、移除类
+- `tokens.generated.css` 与 `color-core.browser.js` 是生成产物，**改动必须来自配置或生成器**
+
+### 已知代价
+
+- 每次 `npm i` 会重新克隆整个仓库（含 4.6 MB 字体与文档站），仓库随文档变重
+- 需要 SSH key；CI 需配置部署密钥
+
+---
+
+## 11. 实施顺序
+
+| 阶段 | 内容 | 验收 |
+|---|---|---|
+| 0 | 本文档 | 无代码 |
+| 1 | 目录拆分：`src/styles` 与 `general/` 分离 | **像素级零变化** |
+| 2 | 工具链骨架：Vite + TS + `vue-tsc`，一个空组件跑通 | ✅ 已完成 |
+| 3 | Foundation 补硬约束：`--z-*`、`@layer`、sticky 偏移 | ✅ 已完成 |
+| 4 | 行为层：`u-*` + `useSticky` / `useFocusTrap` / `useDismiss` / `useScrollLock` | ✅ 已完成 |
+| 5 | P0 组件：Modal、Drawer、Dropdown、Popover、Tabs、Toast、Card、PageHead、SiteHeader、Prose | ✅ 已完成 |
+| 6 | 文档站接入 Vite MPA | ✅ MPA 构建已就绪，11 页全部通过；逐页迁移 Vue 待后续 |
+| 7 | 新项目模板 | ✅ `starter/` 实测可运行 |
+| 8 | 发布 tag / changelog | ✅ `1.0.0` + CHANGELOG；下载页待后续 |
+
+**阶段 2 必须在组件之前。** 如果类型导出或 SSR 打包配置有误，写得越多返工越大。
+
+---
+
+## 12. 待定
+
+| 项 | 需要决定 | 影响 |
+|---|---|---|
+| 图标包是否发布 | 41 个 sprite 目前只在文档站用 | 影响 `src/` 是否包含 icons |
+| 字体是否默认全带 | 4.6 MB 中文分包，或提供「仅拉丁」轻量包 | 影响下载体积与接入体验 |
+| `prose` 是否并入 `components` | 目前定为独立资产 | 影响目录与文档分区 |
+| 组件 API 冻结时机 | 建议文档站内部使用一轮后再对外 | 影响首个正式版本号 |

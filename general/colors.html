@@ -4,13 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>颜色 · 通用 UI 规范</title>
-<link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="fonts-latin.css">
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
 <link rel="stylesheet" href="nav.css">
 <style>
+
 /* 本页用短变量名渲染色板，值全部指向 tokens.css —— 那里是唯一来源 */
 :root{
   --p-50:var(--color-primary-50);   --p-100:var(--color-primary-100); --p-200:var(--color-primary-200);
@@ -23,40 +21,28 @@
   --n-800:var(--color-neutral-800); --n-900:var(--color-neutral-900);
   --ink-700:var(--color-ink-700); --ink-800:var(--color-ink-800); --ink-900:var(--color-ink-900);
 }
-body{
-  background:var(--surface-page); color:var(--text-body);
-  font-family:var(--font-sans);
-  /* 字号与行高走 token 继承，不要在这里再写死一份 */
-  -webkit-font-smoothing:antialiased;
-}
-.wrap{max-width:1120px;margin:0 auto;padding:56px 32px 96px}
-h1{font-size:34px;font-weight:600;letter-spacing:-.02em;color:var(--text-heading);line-height:1.25}
-h2{font-size:19px;font-weight:600;color:var(--text-heading);letter-spacing:-.01em;margin-bottom:4px}
-.sub{color:var(--text-secondary);font-size:13.5px;margin-top:6px}
-.lead{color:var(--text-secondary);margin-top:14px;max-width:64ch}
-section{margin-top:60px}
-.card{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:28px;margin-top:18px}
-.mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:12px;letter-spacing:-.01em}
+/* body 的字体 / 字号 / 行高 / 颜色 / 背景均已由 base.css 统一设置，
+   这里不再重复声明。 */
+
 /* 表格 —— 与 layout / typography / surfaces 保持一致 */
-tr.ours td{background:var(--p-50)}
-tr.ours td:first-child{color:var(--p-700);font-weight:600}
-.no{color:var(--p-700);font-weight:600}
+tr.ours td{background:var(--surface-tint)}
+tr.ours td:first-child{color:var(--text-on-tint);font-weight:600}
 
 /* 色阶 */
 .scale{display:grid;grid-template-columns:repeat(10,1fr);border-radius:12px;overflow:hidden;margin-top:20px;border:1px solid var(--border-subtle)}
 .scale div{height:96px;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 7px;gap:1px}
-.scale .lbl{font-size:10.5px;font-weight:600;opacity:.9}
-.scale .hex{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9.5px;opacity:.72}
+.scale .lbl{font-size:var(--fs-xs);font-weight:600;opacity:.9}
+.scale .hex{font-family:var(--font-mono);font-size:var(--fs-xs);opacity:.72}
 
 /* A/B 对比 */
 .ab{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
 .abitem{border-radius:12px;overflow:hidden;border:1px solid var(--border-subtle)}
 .abitem .top{padding:26px 22px;color:#fff}
-.abitem .top .name{font-size:12px;opacity:.85;letter-spacing:.02em}
-.abitem .top .big{font-size:27px;font-weight:600;margin-top:6px;letter-spacing:-.02em}
-.abitem .meta{padding:12px 22px;background:var(--surface-card);font-size:12px;color:var(--text-secondary)}
+.abitem .top .name{font-size:var(--fs-sm);opacity:.85;letter-spacing:.02em}
+.abitem .top .big{font-size:var(--fs-h3);font-weight:600;margin-top:6px;letter-spacing:-.02em}
+.abitem .meta{padding:12px 22px;background:var(--surface-card);font-size:var(--fs-sm);color:var(--text-secondary)}
 .abitem .meta b{color:var(--text-body);font-weight:500}
-.pin{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.pin{display:inline-block;font-size:var(--fs-xs);font-weight:600;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
 
 /* 文字色 */
 .txtrow{display:grid;grid-template-columns:52px 1fr 92px 78px;gap:16px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border-subtle)}
@@ -70,49 +56,53 @@ tr.ours td:first-child{color:var(--p-700);font-weight:600}
 .txtrow:last-child{border-bottom:0}
 /* 文字色样本的底板：始终浅色 —— 样本展示的是浅色模式的取色，
    底板跟着深色模式变会让「#0a0a0a 标题」压在深底上，读不出来。 */
-.txtrow .lx{background:var(--color-neutral-0);border:1px solid var(--color-neutral-200);border-radius:8px;padding:8px 10px;font-size:14px}
-.txtrow .lv{font-size:11px;color:var(--text-muted)}
-.cr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;text-align:right}
-.pass{color:#2f7d4f}.warn{color:var(--p-700)}
+.txtrow .lx{background:var(--color-neutral-0);border:1px solid var(--color-neutral-200);border-radius:8px;padding:8px 10px;font-size:var(--fs-ui)}
+.txtrow .lv{font-size:var(--fs-sm);color:var(--text-muted)}
+.cr{font-family:var(--font-mono);font-size:var(--fs-sm);text-align:right}
+.pass{color:var(--color-success-text)}
+/* 对比度判定文字：用语义 token，写死品牌深档在深色底上只有 2:1 */
+.cr.warn{color:var(--color-warning-text)}
+.note.warn{background:var(--color-warning-bg);border-color:var(--color-warning-main);border-left:3px solid var(--color-warning-main)}
+.note.warn b{color:var(--color-warning-text)}
 
 /* 组件 */
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.lab{font-size:11.5px;font-weight:600;color:var(--text-muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:14px}
-.badge{display:inline-block;background:var(--p-100);color:var(--text-on-tint);font-size:12px;font-weight:600;padding:3px 9px;border-radius:6px}
-.pill{display:inline-block;background:var(--surface-subtle);color:var(--text-body);font-size:13.5px;font-weight:500;padding:6px 14px;border-radius:99px}
-.tintcard{background:var(--p-50);border:1px solid var(--p-100);border-radius:12px;padding:20px}
+.lab{font-size:var(--fs-sm);font-weight:600;color:var(--text-muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:14px}
+.badge{display:inline-block;background:var(--p-100);color:var(--text-on-tint);font-size:var(--fs-sm);font-weight:600;padding:3px 9px;border-radius:6px}
+.pill{display:inline-block;background:var(--surface-subtle);color:var(--text-body);font-size:var(--fs-ui);font-weight:500;padding:6px 14px;border-radius:99px}
+.tintcard{background:var(--surface-tint);border:1px solid var(--color-primary-200);border-radius:12px;padding:20px}
 .dark{background:var(--ink-800);border-radius:12px;padding:24px;color:#fff}
-.dark h3{font-size:17px;font-weight:600;margin-bottom:8px}
-.dark p{color:rgba(255,255,255,.68);font-size:13.5px}
+.dark h3{font-size:var(--fs-h4);font-weight:600;margin-bottom:8px;color:#fff}
+.dark p{color:rgba(255,255,255,.68);font-size:var(--fs-ui)}
 .swatchrow{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
 .chip{width:88px;border-radius:9px;overflow:hidden;border:1px solid var(--border-subtle);background:var(--surface-card)}
 .chip .c{height:52px}
-.chip .t{padding:6px 8px;font-size:10px;color:var(--text-secondary);font-family:ui-monospace,Menlo,Consolas,monospace}
+.chip .t{padding:6px 8px;font-size:var(--fs-xs);color:var(--text-secondary);font-family:var(--font-mono)}
 
 /* 规则表 */
 .rules{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
 .rule{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:16px 18px}
-.rule .h{font-size:13px;font-weight:600;color:var(--text-heading);margin-bottom:6px}
-.rule .b{font-size:13px;color:var(--text-secondary);line-height:1.6}
+.rule .h{font-size:var(--fs-ui);font-weight:600;color:var(--text-heading);margin-bottom:6px}
+.rule .b{font-size:var(--fs-ui);color:var(--text-secondary);line-height:1.6}
 .rule.yes{border-left:3px solid var(--border-brand)}
 .rule.no{border-left:3px solid var(--border-default)}
 
 /* ---------- 设定主色 ---------- */
 .picker{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin-top:18px;padding:20px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:14px}
 .picker__field{display:flex;align-items:center;gap:10px}
-.picker__label{font-size:12.5px;color:var(--text-secondary)}
-.picker__hex{width:132px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;letter-spacing:.02em;text-transform:lowercase}
+.picker__label{font-size:var(--fs-sm);color:var(--text-secondary)}
+.picker__hex{width:132px;font-family:var(--font-mono);font-size:var(--fs-ui);letter-spacing:.02em;text-transform:lowercase}
 /* 原生拾色器：各平台外观差异大，把它压成一块可点的色板 */
 .picker__swatch{width:44px;height:40px;padding:0;border:1px solid var(--border-default);border-radius:9px;background:var(--surface-card);cursor:pointer;appearance:none;-webkit-appearance:none}
 .picker__swatch::-webkit-color-swatch-wrapper{padding:3px}
 .picker__swatch::-webkit-color-swatch{border:0;border-radius:6px}
 .picker__swatch::-moz-color-swatch{border:0;border-radius:6px}
 .picker__actions{display:flex;gap:10px}
-.picker__hint{flex-basis:100%;font-size:12.5px;color:var(--text-secondary);line-height:1.6}
-.picker__hint code{font-size:11.5px}
+.picker__hint{flex-basis:100%;font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.6}
+.picker__hint code{font-size:var(--fs-sm)}
 
 /* 校验结论 */
-.verdict{margin-top:14px;padding:16px 20px;border-radius:12px;font-size:13.5px;line-height:1.7;border:1px solid var(--border-subtle);background:var(--surface-card)}
+.verdict{margin-top:14px;padding:16px 20px;border-radius:12px;font-size:var(--fs-ui);line-height:1.7;border:1px solid var(--border-subtle);background:var(--surface-card)}
 .verdict.is-ok{border-color:var(--color-success-main);background:var(--color-success-bg);color:var(--color-success-text)}
 .verdict.is-warn{border-color:var(--color-warning-main);background:var(--color-warning-bg);color:var(--color-warning-text)}
 .verdict.is-fail{border-color:var(--color-error-main);background:var(--color-error-bg);color:var(--color-error-text)}
@@ -124,14 +114,15 @@ tr.ours td:first-child{color:var(--p-700);font-weight:600}
 .autocards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:16px}
 .autocard{border:1px solid var(--border-subtle);border-radius:12px;overflow:hidden;background:var(--surface-card)}
 .autocard__demo{padding:22px;display:flex;flex-direction:column;gap:6px;justify-content:center;min-height:104px}
-.autocard__demo .t{font-size:15px;font-weight:600}
-.autocard__demo .d{font-size:12.5px;opacity:.82}
-.autocard__meta{padding:11px 16px;border-top:1px solid var(--border-subtle);font-size:12px;color:var(--text-secondary);line-height:1.6}
+.autocard__demo .t{font-size:var(--fs-ui);font-weight:600}
+.autocard__demo .d{font-size:var(--fs-sm);opacity:.82}
+.autocard__meta{padding:11px 16px;border-top:1px solid var(--border-subtle);font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.6}
 .autocard__meta b{color:var(--text-body);font-weight:600}
-.autocard__meta .k{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px}
-.focusdemo2{display:inline-block;padding:9px 13px;border-radius:8px;border:1px solid var(--border-brand);box-shadow:var(--focus-ring);background:var(--surface-card);font-size:13.5px;color:var(--text-secondary)}
-.solidbtn{font:inherit;font-size:14.5px;font-weight:500;border:0;cursor:pointer;border-radius:9px;padding:10px 18px;background:var(--action-primary);color:var(--text-on-primary);box-shadow:var(--shadow-button)}
+.autocard__meta .k{font-family:var(--font-mono);font-size:var(--fs-sm)}
+.focusdemo2{display:inline-block;padding:9px 13px;border-radius:8px;border:1px solid var(--border-brand);box-shadow:var(--focus-ring);background:var(--surface-card);font-size:var(--fs-ui);color:var(--text-secondary)}
+.solidbtn{font:inherit;font-size:var(--fs-ui);font-weight:500;border:0;cursor:pointer;border-radius:9px;padding:10px 18px;background:var(--action-primary);color:var(--text-on-primary);box-shadow:var(--shadow-button)}
 .solidbtn:hover{background:var(--action-primary-hover)}
+
 </style>
 <script>
 /* 防闪烁：在任何内容绘制前定下深浅色模式。
@@ -190,7 +181,8 @@ tr.ours td:first-child{color:var(--p-700);font-weight:600}
     <a class="specnav__link" href="form.html">表单</a>
     <a class="specnav__link" href="images.html">图片</a>
     <a class="specnav__link" href="icons.html">图标</a>
-    <span class="specnav__meta">v1.0 · 2026-10-16</span>
+    <a class="specnav__link" href="patterns.html">实现</a>
+    <span class="specnav__meta">v1.0 · 2026-10-17</span>
     <button class="specnav__mode" type="button" data-mode-toggle
             aria-label="切换深浅色" title="切换深浅色">
       <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -206,7 +198,7 @@ tr.ours td:first-child{color:var(--p-700);font-weight:600}
   </div>
 </nav>
 
-<div class="wrap">
+<div class="container">
 
   <h1>颜色系统</h1>
   <p class="lead">默认主色 <span class="mono" data-fill="var:--color-primary-500">#0e7c79</span>，只是一套起点值、不是品牌绑定。在下面直接输入色值或用拾色器取色，<b>整页色阶、对比度判定与自适应结论会立即重算</b>；确定后把它写进 <span class="mono">theme.config.json</span> 再跑一次生成器，就固化进产物。</p>
@@ -224,7 +216,7 @@ tr.ours td:first-child{color:var(--p-700);font-weight:600}
       </div>
       <div class="picker__actions">
         <button class="solidbtn" id="applyBtn" type="button">应用</button>
-        <button class="btn-neutral" id="resetBtn" type="button" style="font:inherit;font-size:14.5px;font-weight:500;border:0;cursor:pointer;border-radius:9px;padding:10px 18px;background:var(--surface-subtle);color:var(--text-body)">恢复默认</button>
+        <button class="btn-neutral" id="resetBtn" type="button" style="font:inherit;font-size:var(--fs-ui);font-weight:500;border:0;cursor:pointer;border-radius:9px;padding:10px 18px;background:var(--surface-subtle);color:var(--text-body)">恢复默认</button>
       </div>
       <p class="picker__hint" id="pickerHint">
         支持六位与三位简写（<code>#0e7c79</code> / <code>#0e7</code>），三位简写按「红绿蓝各一位」展开。
@@ -235,7 +227,7 @@ tr.ours td:first-child{color:var(--p-700);font-weight:600}
 
     <div class="verdict" id="verdict" role="status" aria-live="polite"></div>
 
-    <h3 style="margin-top:28px;font-size:15.5px;font-weight:600;color:var(--text-heading)">文字色是算出来的，不是挑出来的</h3>
+    <h3 style="margin-top:28px;font-size:var(--fs-body);font-weight:600;color:var(--text-heading)">文字色是算出来的，不是挑出来的</h3>
     <p class="sub">主色深浅一变，压在上面的字就该跟着换。规则是<b>白色优先、以 3:1 为翻转线</b>：
       白字压 500 达 3:1 就用白字（小号文字另需 4.5:1，会把底色自动升一档）；不到 3:1 才翻成深色
       <span class="mono">#0a0a0a</span>。不用「谁对比度高就用谁」——橙、红、深蓝的黑字对比度本来就高于白字，
@@ -268,7 +260,7 @@ tr.ours td:first-child{color:var(--p-700);font-weight:600}
       <div class="autocard">
         <div class="autocard__demo" style="background:var(--surface-card);gap:12px">
           <span class="focusdemo2">聚焦态</span>
-          <span class="d" style="font-size:12px;color:var(--text-secondary)">焦点环与选中边框压白底要 ≥3:1，否则浅色主色下焦点会消失</span>
+          <span class="d" style="font-size:var(--fs-sm);color:var(--text-secondary)">焦点环与选中边框压白底要 ≥3:1，否则浅色主色下焦点会消失</span>
         </div>
         <div class="autocard__meta">
           边框色 <span class="k" data-fill="var:--border-brand">—</span>（<span data-fill="step:--border-brand">—</span>）·
@@ -360,38 +352,38 @@ tr.ours td:first-child{color:var(--p-700);font-weight:600}
     <div class="card">
       <div class="txtrow">
         <span class="lv">标题</span>
-        <span class="lx" style="color:var(--color-neutral-900);font-size:22px;font-weight:600">公司简介</span>
-        <span class="mono" style="font-size:11.5px">#0a0a0a</span>
+        <span class="lx" style="color:var(--color-neutral-900);font-size:var(--fs-h4);font-weight:600">公司简介</span>
+        <span class="mono" style="font-size:var(--fs-sm)">#0a0a0a</span>
         <span class="cr pass">18.8:1</span>
       </div>
       <div class="txtrow">
         <span class="lv">正文</span>
         <span class="lx" style="color:var(--color-neutral-800)">主要从事企业软件产品的筛选、集成与推广。</span>
-        <span class="mono" style="font-size:11.5px">#262626</span>
+        <span class="mono" style="font-size:var(--fs-sm)">#262626</span>
         <span class="cr pass">14.4:1</span>
       </div>
       <div class="txtrow">
         <span class="lv">次要</span>
         <span class="lx" style="color:var(--color-neutral-600)">覆盖笔记本电脑、显示器、外设等品类</span>
-        <span class="mono" style="font-size:11.5px">#6b6b6b</span>
+        <span class="mono" style="font-size:var(--fs-sm)">#6b6b6b</span>
         <span class="cr pass">5.3:1</span>
       </div>
       <div class="txtrow">
         <span class="lv">弱化</span>
         <span class="lx" style="color:var(--color-neutral-500)">请输入产品名称或编号</span>
-        <span class="mono" style="font-size:11.5px" data-fill="var:--color-neutral-500">#949494</span>
+        <span class="mono" style="font-size:var(--fs-sm)" data-fill="var:--color-neutral-500">#949494</span>
         <span class="cr warn">3.03:1</span>
       </div>
       <div class="txtrow">
         <span class="lv">品牌</span>
         <span class="lx" style="color:var(--text-brand);font-weight:500">查看全部产品 →</span>
-        <span class="mono" style="font-size:11.5px" data-fill="var:--text-brand">—</span>
+        <span class="mono" style="font-size:var(--fs-sm)" data-fill="var:--text-brand">—</span>
         <span class="cr pass" data-fill="contrast:--text-brand|--color-neutral-0">—</span>
       </div>
       <div class="txtrow">
         <span class="lv">反白</span>
         <span class="lx" style="background:var(--ink-800);color:#fff">品质 · 品德 · 品牌</span>
-        <span class="mono" style="font-size:11.5px">#ffffff on ink</span>
+        <span class="mono" style="font-size:var(--fs-sm)">#ffffff on ink</span>
         <span class="cr pass">15.5:1</span>
       </div>
     </div>
@@ -404,50 +396,50 @@ tr.ours td:first-child{color:var(--p-700);font-weight:600}
     <div class="card" style="margin-top:18px">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
         <div>
-          <div style="font-size:12px;font-family:ui-monospace,Menlo,monospace;color:var(--text-secondary);margin-bottom:8px">成功 · SUCCESS · 色相 150°</div>
+          <div style="font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:8px">成功 · SUCCESS · 色相 150°</div>
           <div style="background:var(--color-success-bg);border-radius:10px;padding:14px">
-            <div style="color:var(--color-success-text);font-weight:600;font-size:14px">产品资料已提交</div>
-            <div style="color:var(--color-success-text);font-size:12.5px;margin-top:4px;opacity:.85">3 个工作日内回复</div>
+            <div style="color:var(--color-success-text);font-weight:600;font-size:var(--fs-ui)">产品资料已提交</div>
+            <div style="color:var(--color-success-text);font-size:var(--fs-sm);margin-top:4px;opacity:.85">3 个工作日内回复</div>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
-            <span style="background:var(--color-success-main);color:#fff;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
-            <span class="mono" style="font-size:11px;color:var(--text-secondary)">main 上白字 4.36:1</span>
+            <span style="background:var(--color-success-main);color:#fff;font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
+            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">main 上白字 4.36:1</span>
           </div>
         </div>
 
         <div>
-          <div style="font-size:12px;font-family:ui-monospace,Menlo,monospace;color:var(--text-secondary);margin-bottom:8px">警告 · WARNING · 色相 80°</div>
+          <div style="font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:8px">警告 · WARNING · 色相 80°</div>
           <div style="background:var(--color-warning-bg);border-radius:10px;padding:14px">
-            <div style="color:var(--color-warning-text);font-weight:600;font-size:14px">库存不足 200 袋</div>
-            <div style="color:var(--color-warning-text);font-size:12.5px;margin-top:4px;opacity:.85">建议提前下单</div>
+            <div style="color:var(--color-warning-text);font-weight:600;font-size:var(--fs-ui)">库存不足 200 袋</div>
+            <div style="color:var(--color-warning-text);font-size:var(--fs-sm);margin-top:4px;opacity:.85">建议提前下单</div>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
-            <span style="background:var(--color-warning-main);color:#fff;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
-            <span class="mono" style="font-size:11px;color:var(--text-secondary)">main 上白字 3.70:1</span>
+            <span style="background:var(--color-warning-main);color:#fff;font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
+            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">main 上白字 3.70:1</span>
           </div>
         </div>
 
         <div>
-          <div style="font-size:12px;font-family:ui-monospace,Menlo,monospace;color:var(--text-secondary);margin-bottom:8px">错误 · ERROR · 色相 27°</div>
+          <div style="font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:8px">错误 · ERROR · 色相 27°</div>
           <div style="background:var(--color-error-bg);border-radius:10px;padding:14px">
-            <div style="color:var(--color-error-text);font-weight:600;font-size:14px">追溯码无效</div>
-            <div style="color:var(--color-error-text);font-size:12.5px;margin-top:4px;opacity:.85">请核对后重新输入</div>
+            <div style="color:var(--color-error-text);font-weight:600;font-size:var(--fs-ui)">追溯码无效</div>
+            <div style="color:var(--color-error-text);font-size:var(--fs-sm);margin-top:4px;opacity:.85">请核对后重新输入</div>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
-            <span style="background:var(--color-error-main);color:#fff;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
-            <span class="mono" style="font-size:11px;color:var(--text-secondary)">main 上白字 5.40:1</span>
+            <span style="background:var(--color-error-main);color:#fff;font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
+            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">main 上白字 5.40:1</span>
           </div>
         </div>
 
         <div>
-          <div style="font-size:12px;font-family:ui-monospace,Menlo,monospace;color:var(--text-secondary);margin-bottom:8px">信息 · INFO · 色相 255°</div>
+          <div style="font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:8px">信息 · INFO · 色相 255°</div>
           <div style="background:var(--color-info-bg);border-radius:10px;padding:14px">
-            <div style="color:var(--color-info-text);font-weight:600;font-size:14px">2026 秋季新品已上架</div>
-            <div style="color:var(--color-info-text);font-size:12.5px;margin-top:4px;opacity:.85">查看完整产品清单</div>
+            <div style="color:var(--color-info-text);font-weight:600;font-size:var(--fs-ui)">2026 秋季新品已上架</div>
+            <div style="color:var(--color-info-text);font-size:var(--fs-sm);margin-top:4px;opacity:.85">查看完整产品清单</div>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
-            <span style="background:var(--color-info-main);color:#fff;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
-            <span class="mono" style="font-size:11px;color:var(--text-secondary)">main 上白字 4.88:1</span>
+            <span style="background:var(--color-info-main);color:#fff;font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
+            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">main 上白字 4.88:1</span>
           </div>
         </div>
       </div>
@@ -548,8 +540,8 @@ tr.ours td:first-child{color:var(--p-700);font-weight:600}
           <input class="input" placeholder="请输入产品名称或编号">
           <div class="lab" style="margin-top:22px">浅底高亮块</div>
           <div class="tintcard">
-            <div style="font-weight:600;color:var(--text-heading);font-size:14.5px">标准装 · 主推</div>
-            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px">适合规模化种植，供应稳定</div>
+            <div style="font-weight:600;color:var(--text-on-tint);font-size:var(--fs-ui)">标准装 · 主推</div>
+            <div style="font-size:var(--fs-ui);color:var(--text-body);margin-top:4px">适合规模化种植，供应稳定</div>
           </div>
         </div>
       </div>
@@ -716,7 +708,7 @@ tr.ours td:first-child{color:var(--p-700);font-weight:600}
       "<ul>" + items.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>" +
       (level === "fail"
         ? '<div style="margin-top:8px">最近的可用色：<b id="suggestHex">' + (CC.suggestUsable(r.hex) || "—") + "</b>　" +
-          '<button type="button" id="useSuggest" style="font:inherit;font-size:12.5px;font-weight:600;border:0;background:transparent;text-decoration:underline;cursor:pointer;color:inherit">用它</button></div>'
+          '<button type="button" id="useSuggest" style="font:inherit;font-size:var(--fs-sm);font-weight:600;border:0;background:transparent;text-decoration:underline;cursor:pointer;color:inherit">用它</button></div>'
         : "");
 
     var btn = document.getElementById("useSuggest");
@@ -742,8 +734,8 @@ tr.ours td:first-child{color:var(--p-700);font-weight:600}
     tableEl.innerHTML = CC.STEPS.map(function (s) {
       var hex = r.primary[s];
       var cr = CC.contrast(hex, "#ffffff");
-      var style = cr >= 4.5 ? "color:#2f7d4f;font-weight:600"
-        : cr >= 3 ? "color:#8a6d00;font-weight:600"
+      var style = cr >= 4.5 ? "color:var(--color-success-text);font-weight:600"
+        : cr >= 3 ? "color:var(--color-warning-text);font-weight:600"
         : "color:var(--color-error-text);font-weight:600";
       return "<tr" + (s === 500 ? ' class="ours"' : "") + ">" +
         '<td class="mono">' + s + (s === 500 ? " ★" : "") + "</td>" +

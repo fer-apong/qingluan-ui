@@ -4,14 +4,22 @@
 
 ## 怎么看
 
-启动本地服务器后打开根地址：
+**双击 `general/serve.vbs`** —— 后台启动服务并自动打开浏览器，**不会弹命令行窗口**。
+再双击一次只是打开浏览器，不会重复起进程；要停服务就双击 `general/serve-stop.vbs`。
+
+也可以在终端里跑，这时会占用当前窗口：
 
 ```bash
-node general/serve.cjs
-# → http://127.0.0.1:5189/
+node general/serve.cjs     # 前台运行，Ctrl+C 停止
+wscript general/serve.vbs  # 无窗口启动（脚本立即退出，服务留在后台）
+wscript general/serve-stop.vbs   # 停止后台服务
 ```
 
+→ http://127.0.0.1:5189/
+
 `/` 会指向 `general/index.html`（规范总览）。也可以直接双击 HTML 文件打开，样式和字体都是相对路径，不依赖服务器；唯一的例外是 `icons.svg`（外部 sprite 在 `file://` 协议下会被 CORS 拦截，详见「图标」页）。
+
+> 两个 `.vbs` 必须保持**纯 ASCII**：VBScript 按 ANSI 解析 `.vbs`，文件里只要有 UTF-8 中文就会在随机行报「缺少语句」。中文说明写在这里，不要写回脚本。
 
 ## 结构
 
@@ -25,37 +33,67 @@ node general/serve.cjs
 | `theme.html` | **主题**：主色可配置机制、推导规则、校验、换色演示 | 规范 |
 | `dark.html` | **深色模式**：跟着主色走的深色方案，含 13 节映射规则、组件差异与验收清单 | 规范 |
 | `form.html` | **表单与交互**：输入框、选择器、按钮、日期、级联、上传、步进器、滑块、反馈 | 规范 |
-| `images.html` | **图片**：比例、多端适配、源图尺寸、裁剪焦点、格式体积、响应式、分享图、素材溯源 | 规范 |
-| `icons.html` | **图标**：41 个图标的 sprite、规格、用法、无障碍、新增流程 | 规范 |
+| `images.html` | **图片**：比例、多端适配、源图尺寸、裁剪焦点、格式体积、响应式、压暗烘焙、分享图、素材溯源 | 规范 |
+| `icons.html` | **图标与插画**：41 个图标的 sprite、规格、用法、无障碍、新增流程；插画另成一套规格 | 规范 |
+| `patterns.html` | **实现要点**：层叠顺序、定位、flex 溢出、浮层、动效、玻璃对比度、触摸命中区、吸顶 —— 全是「不报错但会坏」的坑 | 规范 |
 | `config-spec.md` | **UI 配置规格**：给后台用，定义可配置项、取值范围、校验规则 | 规范 |
 | `color-core.mjs` | **色彩数学**：色阶推导、对比度判定、自适应结论。生成器与页面共用的唯一实现 | 资产 |
 | `color-core.browser.js` | 上一份的浏览器版，由生成器自动转换，勿手改 | 生成 |
 | `tokens.json` | 主色与全部派生值的原始数值，供设计工具/代码生成读取 | 生成 |
 | `check-structure.mjs` | **结构校验**：检查 HTML 容器配对与嵌套，改完页面跑一次 | 工具 |
+| `docs.css` | **文档页样式**：标题阶梯、正文、提示块、代码块。全部引用 token，正式站不需要 | 文档层 |
 
-被泛化前的项目特定版本（含决策记录页与首页原型）保留在 `design/`，仅有历史价值，**不要据此实现**。本目录是唯一现行版本。
+本目录是**唯一现行版本**。早期针对具体项目的版本已移除，其中可跨项目复用的经验已提炼进
+`patterns.html`（工程陷阱）与各规范页的相应小节，不再保留历史页面。
+
+## 规范页自己也要守规范
+
+规范页是这套标准的门面：**页面本身的布局、字号、颜色、组件都应来自 tokens 与 components**，
+不能另写一套。这条曾经破过，具体表现是：
+
+- 11 个页面各写一份 `h1` / `h2` / `.lead` / `.note` / `code` / `pre`；
+- 数值漂移出多个版本：`h1` 有 34 / 40 / 46 三种，`h2` 有 19 / 22 / 23 三种，
+  而规范自己的阶梯是 **44 / 32 / 24 / 20**；
+- 除 `typography.html` 外，没有任何一页把字号写成 `var(--fs-*)`；
+- 181 处硬编码字号里，出现 15.5 / 14.5 / 13.5 / 12.5 / 11.5 / 10.5 等阶梯外的值。
+
+现在公共部分收进 `docs.css`，只保留页面专属的演示样式。维护时记住三条：
+
+1. **文档排版改 `docs.css`，不要在页面里加 `h1{...}` 之类的覆盖。** 覆盖会悄悄赢过公共规则，
+   下一轮又演化成多个版本。
+2. **字号只能取 `--fs-*`**：显示级 56 / 44 / 32 / 24 / 20 / 18，界面级 16 / 14 / 12 / 10。
+   需要「比某档再小一点」时，说明选错了档位，不要新造 13.5px。
+3. **相对字号（`em` / `%`）同样要收敛。** 例如 `.mono` 原本写 `0.9em`，
+   在 14 / 16 / 12px 的父级里分别算出 12.6 / 14.4 / 10.8px —— 同一个类三个字号，等于没有规范。
+   现在统一用 `--fs-sm`，`<small>` 同理。
+
+引用顺序（11 个页面已统一）：
+
+```html
+base.css → fonts.css → fonts-latin.css → tokens.css
+→ layout.css → components.css → docs.css → nav.css
+```
 
 ## 新项目接入（三步）
 
 1. **取资产**：把 `general/` 需要的文件与 `assets/fonts/` 复制进新项目。
 2. **选主色**：打开「颜色」页直接用拾色器试 —— 色阶、文字色判定、对比度全部实时重算，
-   不满意就换，直到看着对。选定后改 `theme.config.json` 的 `primary` 固化：
+   不满意就换，直到看着对。选定后改 `src/styles/theme.config.json` 的 `primary` 固化：
 
    ```bash
    node general/build-theme.mjs
    # 自动推导色阶 + 九项校验；主色不可用时说明原因并以非零码退出、不写任何文件
    ```
 
-3. **页面引用五件套**（顺序不能改）：
+3. **页面只需一个入口**：
 
    ```html
-   <link rel="stylesheet" href="base.css">          <!-- 盒模型 + 边距清零 + body 基线 -->
-   <link rel="stylesheet" href="fonts.css">         <!-- 中文：思源黑体 101 分包 -->
-   <link rel="stylesheet" href="fonts-latin.css">   <!-- 英文：Geist 单文件 -->
-   <link rel="stylesheet" href="tokens.css">        <!-- 颜色 + 字体栈变量 -->
-   <link rel="stylesheet" href="layout.css">        <!-- 容器 + 栅格 + 节奏 -->
-   <link rel="stylesheet" href="components.css">    <!-- 表单 / 表格 / 图片 / 图标 -->
+   <link rel="stylesheet" href="../src/styles/index.css">
    ```
+
+   `index.css` 已按固定顺序 @import 六层（base → fonts → fonts-latin → tokens → layout → components），
+   顺序不可调换。规范文档页另外引入 `docs.css`（长文排版）与 `nav.css`（文档导航），
+   这两个**正式站不需要**。
 
    接入 Vite 时把生成器挂到构建钩子上即可：`"prebuild": "node general/build-theme.mjs"`。
 
@@ -63,16 +101,16 @@ node general/serve.cjs
 
 | 类型 | 项 | 换项目时 |
 |---|---|---|
-| **配置值** | 主色、品牌暗面、实心面上的文字色、动作色档位、品牌文字色、焦点环色 —— 后四项**由主色自动算出**，不用手填 | 改 `theme.config.json` 的 `primary`，或直接替换站名与示例文案 |
+| **配置值** | 主色、品牌暗面、实心面上的文字色、动作色档位、品牌文字色、焦点环色 —— 后四项**由主色自动算出**，不用手填 | 改 `src/styles/theme.config.json` 的 `primary`，或直接替换站名与示例文案 |
 | **可换但保持结构** | 字体（默认 Geist + 思源 + 苹方栈）、图标集（默认 41 个手绘 sprite） | 整批替换，不要混用风格 |
 | **固定刻度** | 中性灰阶、语义色（色相写死）、边框、圆角、阴影、间距、动效时长、断点 | 不要逐项目改，它们是系统一致性的基础 |
 | **自动推导** | 深色模式的全部取值（表面 / 文字 / 品牌位 / 动作色 / 文字色翻转） | 不用填，换主色时自动重算 |
 
 ## 维护约定
 
-- **改值先改 `tokens.css` / `layout.css` / `theme.config.json`**，再回头更新文档页。文档与生成结果不一致时，以生成器输出为准，并同步修正文档。
+- **改值先改 `src/styles/tokens.css` / `src/styles/layout.css` / `src/styles/theme.config.json`**，再回头更新文档页。文档与生成结果不一致时，以生成器输出为准，并同步修正文档。
 - 文档页里的数值都是浏览器实测，改完要重新测量再写回去。
-- **不要手工编辑 `tokens.generated.css`**，它由 `build-theme.mjs` 覆盖写入。改主色改 `theme.config.json` 后重新生成。
+- **不要手工编辑 `src/styles/tokens.generated.css`**，它由 `build-theme.mjs` 覆盖写入。改主色改 `src/styles/theme.config.json` 后重新生成。
 - 新增规范页时从 `index.html` 复制导航结构，并同步更新其余页面的导航链接与版本号。
 - 版本号统一为 `v1.0 · 2026-10-12`，改版时一起更新。
 - 语义色（成功/警告/错误/信息）色相固定，不参与主色推导，也不建议开放给后台配置。
@@ -80,7 +118,7 @@ node general/serve.cjs
 
 ## 最容易做错的几条（速览）
 
-完整清单见 `index.html` 的「核心决策速查」，这里只放最高频的六条：
+完整清单见 `index.html` 的「核心决策速查」，这里只放最高频的几条：
 
 1. **宽度用 `clamp()`，媒体查询只换结构。**两者口径不同：媒体查询按含滚动条的长度判定，`clamp` 的百分比按不含滚动条的可用宽计算 —— 差一个滚动条宽度，混用会在断点边界错位。
 2. **字体栈不要写 `-apple-system` 在最前**，会让苹果设备用 SF 而非苹方。
@@ -92,19 +130,19 @@ node general/serve.cjs
    小号文字落在实心面上时用 `--action-primary`（不足 4.5:1 时会自动升档），不要直接用 `--color-primary-500`。
 8. **深色模式的页面底用 `ink-900`，不要用 `primary-900`**。后者彩度撞色域边界、明度随品牌漂移，铺满整屏会变成整屏深饱和色。
 9. **深色模式下按钮文字按对比度翻转**（白字不足 4.35:1 就改深字），与浅色模式「加深底色」的做法相反 —— 别照抄。
+10. **层叠顺序只用四档**：100 / 110 / 120 / 130，不要写 `z-index: 9999`。页头要滚走用 `absolute` 不用 `fixed`。
+11. **`backdrop-filter` 会创建包含块**，里面的 `fixed` 铺不满视口。**绝对定位按 padding box 定位**，容器有内边距时浮层会对不齐。
+12. **横向溢出时不要 `justify-content: flex-end`**（最前几项永久不可达）；按钮当卡片用要显式 `width:100%`。
+13. **减少动效时自动轮播必须用 JS 停掉**，只靠 CSS 遮不住定时器。
 
-更多细节见各规范页顶部的说明与 `index.html`。
-
-## 与 `design/` 的关系
-
-`design/` 是泛化前的项目版本，保留作参考与决策记录（参考站实测、字体选型对比等决策记录都在那里）。`general/` 从它提炼而来，两者的资产文件（base / fonts / tokens / layout / components / 生成器）结构一致；同步修改时以 `general/` 为准，只把结论性修正回填到 `design/` 的文档注释里，不再维护它的页面。
+更多细节见各规范页顶部的说明与 `index.html`；跨页面、跨项目的工程陷阱集中在「实现要点」页。
 
 ## 改主色的两条路径
 
 | 场景 | 怎么做 | 结果 |
 |---|---|---|
 | **预览 / 选色** | 打开「颜色」页，输入色值或用拾色器取色 | 全站规范页实时跟着变（记在本机浏览器里），不写文件 |
-| **落地到项目** | 改 `theme.config.json` 的 `primary`，跑 `node general/build-theme.mjs` | 固化进 `tokens.generated.css`，构建时确定，运行时零开销 |
+| **落地到项目** | 改 `src/styles/theme.config.json` 的 `primary`，跑 `node general/build-theme.mjs` | 固化进 `src/styles/tokens.generated.css`，构建时确定，运行时零开销 |
 
 临时试色不想留痕时用 URL 参数：`colors.html?primary=%230e7c79`。
 

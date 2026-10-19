@@ -1,7 +1,7 @@
 const http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 const TYPES = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".svg":"image/svg+xml", ".webp":"image/webp" };
-http.createServer((req, res) => {
+const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split("?")[0]);
   // 根地址重定向到真实文件路径，而不是直接回内容 ——
   // 直接回内容时浏览器地址仍是 "/"，页面里的相对路径（base.css 等）
@@ -14,4 +14,16 @@ http.createServer((req, res) => {
   }
   res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-store" });
   fs.createReadStream(file).pipe(res);
-}).listen(5189, "127.0.0.1", () => console.log("serving http://127.0.0.1:5189/"));
+});
+
+// 端口已被占用时安静退出：多半是已经开着一个预览服务。
+// 直接抛 EADDRINUSE 会在控制台刷一整屏堆栈，看起来像坏了。
+server.on("error", (err) => {
+  if (err.code === "EADDRINUSE") {
+    console.log("预览服务已在运行：http://127.0.0.1:5189/");
+    process.exit(0);
+  }
+  throw err;
+});
+
+server.listen(5189, "127.0.0.1", () => console.log("serving http://127.0.0.1:5189/"));

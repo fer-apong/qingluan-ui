@@ -1,0 +1,207 @@
+/* ============================================================
+   通用 UI 规范 · 文档页样式
+   ─────────────────────────────────────────────────────────
+   只服务「规范文档」本身，正式站不需要引用。
+
+   为什么单独抽一层
+   这 11 个页面原本各写一份 h1 / h2 / .lead / .note / code / pre，
+   数值还漂移出多个版本（h1 有 34/40/46 三种，h2 有 19/22/23 三种）。
+   「规范页自己不用规范」比规范写错更难发现：看页面觉得挺整齐，
+   但每一页的标题都比规范定义的阶梯小一档。
+
+   这一层只做文档排版，不定义任何新的设计值：
+   字号取 tokens.css 的 --fs-*，间距取 --space-*，圆角取 --radius-*。
+   改 tokens 时文档跟着变，不会再出现「文档写 16、实际渲染 15」。
+
+   引入顺序（在 components.css 之后、nav.css 之前）：
+     base → fonts → fonts-latin → tokens → layout
+     → components → docs → nav
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   页面基线
+   base.css 已经设过 body 的字体 / 字号 / 行高 / 颜色 / 背景，
+   这里不再重复 —— 重复写会掩盖 token 改动，正是要消除的问题。
+
+   overflow-x: hidden 是文档页的安全网：演示区里有刻意超出容器的
+   元素（横向滚动条、宽表格）。这是展示需要，不是布局错误。
+   ------------------------------------------------------------ */
+html {
+  /* 不设 -webkit-font-smoothing：它会让 macOS 上的中文整体发灰。
+     详见 base.css 与「字体」页第 02 节的实测说明。 */
+  overflow-x: hidden;
+}
+
+/* ------------------------------------------------------------
+   标题层级 —— 严格对应「字体」页的显示级阶梯
+   h1 = --fs-h1 44  页面标题，每页一个
+   h2 = --fs-h2 32  区块标题，一个 section 一个
+   h3 = --fs-h3 24  区块内的小节
+   卡片标题要更小时用 --fs-h4 20，不要再自造 15.5 这种值。
+   ------------------------------------------------------------ */
+h1 {
+  font-size: var(--fs-h1);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-heading);
+}
+
+h2 {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-heading);
+  margin-bottom: var(--space-1);
+}
+
+h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--text-heading);
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-2);
+}
+
+h4 {
+  font-size: var(--fs-h4);
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--text-heading);
+  margin-bottom: var(--space-1);
+}
+
+/* ------------------------------------------------------------
+   页面头部与区块节奏
+   ------------------------------------------------------------ */
+.head {
+  padding: var(--space-12) 0 var(--space-2);
+}
+
+.lead {
+  max-width: 64ch;
+  margin-top: var(--space-3);
+  font-size: var(--fs-lead);
+  line-height: var(--lh-body);
+  color: var(--text-secondary);
+}
+
+/* 区块说明文字：比正文小一档，用界面级主力字号 */
+.sub {
+  margin-top: var(--space-1);
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+section {
+  margin-top: var(--space-14);
+}
+
+/* ------------------------------------------------------------
+   卡片与提示块
+   ------------------------------------------------------------ */
+.card {
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: var(--space-card);
+}
+
+.note {
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface-tint);
+  border: var(--border-width) solid var(--color-primary-100);
+  border-radius: var(--radius-xl);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-body);
+}
+
+.note b {
+  color: var(--text-heading);
+}
+
+/* 提醒块：语义色，不随主色走。
+   深色模式下必须是深底亮字 —— 早先写死 #fff8f0 的结果是浅底配浅字。 */
+.warn {
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning-main);
+  border-left: 3px solid var(--color-warning-main);
+}
+
+.warn b {
+  color: var(--color-warning-text);
+}
+
+/* ------------------------------------------------------------
+   代码
+   ------------------------------------------------------------ */
+code {
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+pre {
+  margin-top: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface-subtle);
+  color: var(--text-body);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+  overflow-x: auto;
+}
+
+pre .c { color: var(--text-secondary); }
+pre .k { color: var(--text-brand); font-weight: 600; }
+/* 错误示例：✗ 那条要醒目，用错误色 */
+pre .x { color: var(--color-error-main); font-weight: 600; }
+
+/* 行内等宽：用在正文里指代变量名 / 文件名 */
+.mono {
+  font-family: var(--font-mono);
+  /* 固定到 --fs-sm，不用 0.9em：
+     相对字号会跟着父级漂移（14px→12.6、16px→14.4、12px→10.8），
+     同一个类在不同上下文里得到三个不同字号，等于没有规范。 */
+  font-size: var(--fs-sm);
+}
+
+/* 浏览器默认把 <small> 缩到 0.833em（14px→11.67px）。
+   这里也收到 --fs-sm，避免出现阶梯外的值。 */
+small {
+  font-size: var(--fs-sm);
+}
+
+/* ------------------------------------------------------------
+   表格里「中性偏好」的判定值
+   .ok / .no 已在 components.css 定义；.mid 是「可接受但有保留」，
+   用警告色。之前这个类在多个表格里用了却没人定义，一直是正文色。
+   ------------------------------------------------------------ */
+td.mid,
+span.mid {
+  color: var(--color-warning-text);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------
+   窄屏
+   标题阶梯整体降一档：44px 在手机上会占满整行、断行难看。
+   这里只换字号，间距交给 token。
+   ------------------------------------------------------------ */
+@media (max-width: 767px) {
+  h1 { font-size: var(--fs-h2); }
+  h2 { font-size: var(--fs-h3); }
+  h3 { font-size: var(--fs-h4); }
+
+  .head { padding-top: var(--space-8); }
+
+  .lead { font-size: var(--fs-body); }
+}

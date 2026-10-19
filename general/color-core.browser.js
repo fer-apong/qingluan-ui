@@ -551,15 +551,17 @@ function buildThemeVars(primaryHex) {
    ============================================================ */
 
 /* 深色语义色 —— 色相固定，与浅色模式同一套约定。
-   main 用的是归档里当年实测的亮色（四色压 ink-900 均 ≥7:1）；
+   main 用的是归档里当年实测的亮色，并已按「深色三档表面」重新校验：
+   page(#081413) / card(#1c3231) / tint(#325452) 全部 ≥4.5:1。
+   success / error / info 在原亮色上压 tint 只有 3.1–4.1:1，因此各提亮一档；
    bg 是同色相的深色底（L=0.24 / C=0.030），main 压 bg 均 ≥6:1。
    深色模式下语义色不再需要「底 + 字」两级 —— 亮色本身就能当文字，
    所以 text 直接等于 main。 */
 const DARK_SEMANTIC = {
-  success: { bg: "#152318", main: "#61cb7c" },
+  success: { bg: "#152318", main: "#79d390" },
   warning: { bg: "#271e0e", main: "#f3b94c" },
-  error:   { bg: "#2c1a17", main: "#fd7468" },
-  info:    { bg: "#15202d", main: "#6dadff" },
+  error:   { bg: "#2c1a17", main: "#feaca4" },
+  info:    { bg: "#15202d", main: "#92c2ff" },
 };
 
 const DARK_SURFACE = { page: 900, card: 800, subtle: 700 };

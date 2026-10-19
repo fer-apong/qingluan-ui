@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 14px;
+  font-size: var(--fs-ui);
 }
 
 .specnav__brand {
@@ -71,16 +71,16 @@
 
 .specnav__meta {
   margin-left: auto;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--text-secondary, #6b6b6b);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   white-space: nowrap;
 }
 
 /* 归档页提示条 */
 .specnav__archive {
   margin-left: auto;
-  font-size: 11.5px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-on-tint, #006764);
   background: var(--surface-tint, #bae5e2);
@@ -144,17 +144,22 @@ body > .wrap {
   body > .wrap { padding-bottom: 64px; }
 }
 
-/* 断点从 820 提到 880：导航加到 10 项（含「深色」）后，整条最少需要
-   867px。820 会让 821–866px 这段视口横向溢出 —— 实测 840px 下溢出 38px。 */
-@media (max-width: 880px) {
-  .specnav__inner { padding-inline: 16px; gap: 2px; height: 52px; font-size: 13px; }
-  .specnav__brand { margin-right: 8px; font-size: 13px; }
+/* 断点从 880 提到 980：导航加到 11 项（含「实现」）后，整条最少需要
+   937px（实测：内容 833 + 间距 4×13 + 两侧内边距 48）。加上滚动条
+   15px，视口要 952px 以上才放得下 —— 880 会让 881–951px 这段横向溢出。
+   980 留出约 28px 余量，避免边界抖动。
+   量法：在宽屏下累加 .specnav__inner 每个子项的 getBoundingClientRect().width。 */
+@media (max-width: 980px) {
+  .specnav__inner { padding-inline: 16px; gap: 2px; height: 52px; font-size: var(--fs-sm); }
+  .specnav__brand { margin-right: 8px; font-size: var(--fs-sm); }
   .specnav__brand span { display: none; }   /* 小屏只留色块 */
   .specnav__link { padding: 6px 9px; }
   .specnav__meta, .specnav__archive { display: none; }
 }
 
-@media (max-width: 520px) {
+/* 紧凑模式自身也要 581px（实测：色块 9 + 11 项 ×44 + 开关 32 + 间距 24
+   + 内边距 32）。520 时这一段会在 521–596px 之间溢出，所以提到 620。 */
+@media (max-width: 620px) {
   .specnav__inner { overflow-x: auto; scrollbar-width: none; }
   .specnav__inner::-webkit-scrollbar { display: none; }
 }
