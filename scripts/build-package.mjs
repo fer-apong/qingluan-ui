@@ -1,0 +1,280 @@
+#!/usr/bin/env node
+/* ============================================================
+   发布打包
+   ─────────────────────────────────────────────────────────
+   产出 dist-package/ 目录，内含新项目需要的一切：
+     dist-package/
+       styles/             Foundation CSS + 生成产物
+       icons/              图标 sprite
+       fonts/              字体
+       vue/                组件源码（TS + Vue）
+       types/              类型声明
+       README.md           接入说明
+       MANIFEST.md         文件清单
+       VERSION             版本号
+
+   为什么不用 npm pack：
+   npm pack 产出的是 .tgz，下载页要提供「解压即用」的目录结构。
+   而且要排除 docs/、node_modules/、dist/ 这些无关内容。
+
+   用法：
+     node scripts/build-package.mjs
+   ============================================================ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const OUT = path.join(ROOT, "dist-package");
+
+const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+
+/* ---------- 工具 ---------- */
+
+function rmrf(dir) {
+  if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true });
+}
+
+function copyDir(from, to, filter) {
+  if (!fs.existsSync(from)) return 0;
+  fs.mkdirSync(to, { recursive: true });
+  let count = 0;
+  for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
+    const src = path.join(from, entry.name);
+    const dst = path.join(to, entry.name);
+    if (entry.isDirectory()) {
+      count += copyDir(src, dst, filter);
+    } else {
+      if (filter && !filter(entry.name, src)) continue;
+      fs.copyFileSync(src, dst);
+      count++;
+    }
+  }
+  return count;
+}
+
+function size(dir) {
+  let total = 0;
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else total += fs.statSync(p).size;
+    }
+  };
+  if (fs.existsSync(dir)) walk(dir);
+  return total;
+}
+
+const kb = (n) => (n / 1024).toFixed(1) + " KB";
+
+/* ---------- 1. 构建前置：确保 tokens 是最新的 ---------- */
+
+console.log("1/5 检查生成产物");
+const generated = path.join(ROOT, "src", "styles", "tokens.generated.css");
+const config = path.join(ROOT, "src", "styles", "theme.config.json");
+if (!fs.existsSync(generated)) {
+  console.error("✗ tokens.generated.css 不存在，先跑 node docs/build-theme.mjs");
+  process.exit(1);
+}
+if (fs.statSync(config).mtimeMs > fs.statSync(generated).mtimeMs) {
+  console.warn("⚠ theme.config.json 比 tokens.generated.css 新 —— 先跑一次生成器");
+}
+
+/* ---------- 2. 清空输出目录 ---------- */
+
+console.log("2/5 准备输出目录");
+rmrf(OUT);
+fs.mkdirSync(OUT, { recursive: true });
+
+/* ---------- 3. 复制资产 ---------- */
+
+console.log("3/5 复制资产");
+
+const styleCount = copyDir(
+  path.join(ROOT, "src", "styles"),
+  path.join(OUT, "styles"),
+  (name) => name.endsWith(".css") || name.endsWith(".json"),
+);
+
+const iconCount = copyDir(path.join(ROOT, "src", "icons"), path.join(OUT, "icons"));
+
+const fontCount = copyDir(path.join(ROOT, "assets", "fonts"), path.join(OUT, "fonts"));
+
+const vueCount = copyDir(
+  path.join(ROOT, "src", "vue"),
+  path.join(OUT, "vue"),
+  (name) => !name.endsWith(".spec.ts"),
+);
+
+const typeCount = copyDir(path.join(ROOT, "src", "types"), path.join(OUT, "types"));
+
+/* ---------- 4. 写说明文件 ---------- */
+
+console.log("4/5 写说明文件");
+
+fs.writeFileSync(path.join(OUT, "VERSION"), `${pkg.version}\n`);
+
+fs.writeFileSync(
+  path.join(OUT, "README.md"),
+  `# 通用 UI 规范 · ${pkg.version}
+
+解压后即可使用的设计系统资产。**不依赖构建工具，也不需要联网。**
+
+## 快速接入
+
+### 1. 引样式
+
+\`\`\`html
+<link rel="stylesheet" href="./styles/index.css">
+\`\`\`
+
+或者用打包工具：
+
+\`\`\`js
+import './styles/index.css'
+\`\`\`
+
+**页面引用顺序不可调换**：\`index.css\` 内部已按
+base → fonts → fonts-latin → tokens → layout → components → utilities
+的固定顺序 @import。
+
+### 2. 换主色
+
+改 \`styles/theme.config.json\` 的 \`primary\`，然后回到仓库根跑：
+
+\`\`\`bash
+node docs/build-theme.mjs
+\`\`\`
+
+生成器会重算整套色阶并做 11 项校验。**不要手工编辑 \`tokens.generated.css\`。**
+
+### 3. 用组件（Vue 3）
+
+\`\`\`js
+import { UiModal, UiToast, useToast, provideIconSprite } from './vue'
+
+// 在根组件 setup 里设一次图标路径
+provideIconSprite('./icons')
+\`\`\`
+
+组件是 \`.ts\` / \`.vue\` 源码，需要 TypeScript + Vue 3.5+。
+
+### 4. 用图标（纯 HTML）
+
+\`\`\`html
+<svg class="icon icon--20" aria-hidden="true">
+  <use href="./icons/tabler.svg#i-search"></use>
+</svg>
+\`\`\`
+
+品牌 logo 用 \`brands.svg#i-brand-github\`，并加 \`icon--filled\` 类。
+
+## 目录
+
+| 目录 | 内容 | 体积 |
+|---|---|---|
+| \`styles/\` | Foundation CSS + 令牌 | ${kb(size(path.join(OUT, "styles")))} |
+| \`icons/\` | Tabler 329 + Simple Icons 71 | ${kb(size(path.join(OUT, "icons")))} |
+| \`fonts/\` | 思源黑体 101 分包 + Geist | ${kb(size(path.join(OUT, "fonts")))} |
+| \`vue/\` | 18 个组件 + 6 个 composable | ${kb(size(path.join(OUT, "vue")))} |
+| \`types/\` | 类型声明 | ${kb(size(path.join(OUT, "types")))} |
+
+## 只想要拉丁字体
+
+\`styles/latin.css\` 与 \`index.css\` 相同，但不含中文字体（省 4.6 MB）。
+纯英文站或内部后台可以用它。面向公众的中文站不要用 —— 会掉到系统字体。
+
+## 授权
+
+- 字体：思源黑体 / Geist，均为 SIL OFL
+- 图标：Tabler（MIT）、Simple Icons（CC0）
+- 保留 \`icons/tabler.svg\` 顶部的版权注释
+`,
+);
+
+fs.writeFileSync(
+  path.join(OUT, "MANIFEST.md"),
+  `# 文件清单
+
+生成时间：${new Date().toISOString()}
+版本：${pkg.version}
+
+## 统计
+
+| 类别 | 文件数 | 体积 |
+|---|---|---|
+| styles | ${styleCount} | ${kb(size(path.join(OUT, "styles")))} |
+| icons | ${iconCount} | ${kb(size(path.join(OUT, "icons")))} |
+| fonts | ${fontCount} | ${kb(size(path.join(OUT, "fonts")))} |
+| vue | ${vueCount} | ${kb(size(path.join(OUT, "vue")))} |
+| types | ${typeCount} | ${kb(size(path.join(OUT, "types")))} |
+| **合计** | **${styleCount + iconCount + fontCount + vueCount + typeCount}** | **${kb(size(OUT))}** |
+
+## styles
+
+${fs
+  .readdirSync(path.join(OUT, "styles"))
+  .sort()
+  .map((f) => `- \`${f}\``)
+  .join("\n")}
+
+## 图标
+
+- \`tabler.svg\`：Tabler Icons，MIT，需保留版权注释
+- \`brands.svg\`：Simple Icons，CC0
+- \`manifest.json\`：完整图标名清单与分类
+
+## 字体
+
+- \`noto-sans-sc/\`：思源黑体 101 个 unicode-range 分包，按需下载
+- \`latin/Geist-Variable.woff2\`：英文可变字体，单文件 68 KB
+`,
+);
+
+/* ---------- 5. 报告 ---------- */
+
+/* ---------- 5. 压缩成 zip（下载页直接链接它） ---------- */
+
+console.log("5/6 压缩");
+const zipPath = path.join(ROOT, "dist-package.zip");
+if (fs.existsSync(zipPath)) fs.rmSync(zipPath);
+
+try {
+  const { execFileSync } = await import("node:child_process");
+  if (process.platform === "win32") {
+    /*
+     * PowerShell 的 Compress-Archive 在所有 Windows 上都可用，
+     * 不依赖外部 zip 工具。注意 -Path 要指向目录内容（\*），
+     * 否则解压后会多一层 dist-package/ 目录。
+     */
+    execFileSync(
+      "powershell",
+      [
+        "-NoProfile",
+        "-Command",
+        `Compress-Archive -Path '${OUT}\\*' -DestinationPath '${zipPath}' -CompressionLevel Optimal -Force`,
+      ],
+      { stdio: "pipe" },
+    );
+  } else {
+    execFileSync("zip", ["-qr", zipPath, "."], { cwd: OUT, stdio: "pipe" });
+  }
+  console.log(`  dist-package.zip  ${kb(fs.statSync(zipPath).size)}`);
+} catch (e) {
+  console.warn("  ⚠ 压缩失败：" + String(e).slice(0, 120));
+  console.warn("    目录已生成，可手动压缩 dist-package/");
+}
+
+/* ---------- 6. 报告 ---------- */
+
+console.log("6/6 完成");
+const totalSize = size(OUT);
+console.log(`  输出：dist-package/`);
+console.log(`  styles  ${String(styleCount).padStart(3)} 个  ${kb(size(path.join(OUT, "styles")))}`);
+console.log(`  icons   ${String(iconCount).padStart(3)} 个  ${kb(size(path.join(OUT, "icons")))}`);
+console.log(`  fonts   ${String(fontCount).padStart(3)} 个  ${kb(size(path.join(OUT, "fonts")))}`);
+console.log(`  vue     ${String(vueCount).padStart(3)} 个  ${kb(size(path.join(OUT, "vue")))}`);
+console.log(`  合计    ${String(styleCount + iconCount + fontCount + vueCount + typeCount).padStart(3)} 个  ${kb(totalSize)}`);

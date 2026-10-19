@@ -1,0 +1,91 @@
+/* ============================================================
+   演示样式 · typography
+   ─────────────────────────────────────────────────────────
+   仅服务于本页的演示件（色板、栅格可视化、层级示意图等）。
+   正式项目不引入这个目录。
+
+   规范样式在 src/styles/ —— 改设计值去那里，不要在这里加。
+   ============================================================ */
+
+/* 字体栈列表 */
+.stack{margin-top:16px;border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden}
+.stack .row{display:grid;grid-template-columns:28px 1fr 220px;gap:14px;align-items:center;padding:13px 20px;border-bottom:1px solid var(--border-subtle);font-size:var(--fs-ui)}
+.stack .row:last-child{border-bottom:0}
+.stack .row .n{font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--text-secondary)}
+.stack .row .f{font-weight:600;color:var(--text-heading);font-family:var(--font-mono);font-size:var(--fs-ui)}
+.stack .row .why{font-size:var(--fs-sm);color:var(--text-secondary);text-align:right}
+.stack .row.hi{background:var(--surface-tint)}
+.stack .row.hi .f,.stack .row.hi .why{color:var(--text-brand)}
+.stack .row.fb .f{color:var(--text-secondary);font-weight:500}
+
+/* 选字机制 —— 按「汉字 / 英文 / 数字」分组，每组只标一次来源。
+   逐字标注会把说明挤成一排小字，读不出重点；分组后一眼能看出
+   「这三类字符分别落到了哪个字体」。
+
+   文字色刻意用固定的深档（primary-900 / neutral-800），不用
+   --text-on-tint：深色模式下 primary-100 仍是浅色，而
+   --text-on-tint 会翻成浅色字，压在浅底上就看不清了。 */
+.mech{margin-top:16px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:14px;padding:22px}
+.mech .seq{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}
+.mech .grp{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;padding:13px 15px 11px;border-radius:12px;border:1px solid transparent}
+.mech .grp--zh{background:var(--color-primary-100);border-color:var(--color-primary-200);color:var(--color-primary-900)}
+.mech .grp--lat{background:var(--color-neutral-200);border-color:var(--color-neutral-300);color:var(--color-neutral-900)}
+.mech .grp--num{background:var(--surface-subtle);border-color:var(--border-subtle);color:var(--text-heading)}
+.mech .grp__chars{display:flex;font-size:var(--fs-h2);line-height:1.25;letter-spacing:.02em}
+/* 中文补偿 25 个单位：同一字重下汉字的竖笔比拉丁细约 12%
+   （实测 400 档：中文 0.075em、Geist 0.085em），
+   抬到 425 后两者竖笔都是 0.085em，并排看才等粗。
+   两个字体都是可变字体，所以能取 425 这种非标准档位。 */
+.mech .grp--zh .grp__chars{font-weight:425}
+.mech .grp__meta{display:flex;flex-direction:column;gap:2px;font-family:var(--font-mono);font-size:var(--fs-sm);line-height:1.5}
+.mech .grp__meta b{font-size:var(--fs-xs);font-weight:600;letter-spacing:.08em;opacity:.75}
+.mech .grp--zh .grp__meta{color:var(--color-primary-900)}
+.mech .grp--lat .grp__meta{color:var(--color-neutral-800)}
+.mech .grp--num .grp__meta{color:var(--text-secondary)}
+
+/* 字号阶梯 —— 每行的字号直接读 token，改了 token 字样自动跟着变，
+   不会出现「文档写 16、实际渲染 15」这种漂移。 */
+.fs{margin-top:16px;border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden;background:var(--surface-card)}
+.fs__group{padding:10px 20px;background:var(--surface-subtle);border-bottom:1px solid var(--border-subtle);font-size:var(--fs-sm);font-weight:600;color:var(--text-heading);letter-spacing:.02em}
+.fs__group span{font-weight:400;color:var(--text-secondary);margin-left:8px}
+.fs__row{display:grid;grid-template-columns:180px 1fr 210px;gap:20px;align-items:baseline;padding:15px 20px;border-bottom:1px solid var(--border-subtle)}
+.fs__row:last-child{border-bottom:0}
+.fs__meta{display:flex;flex-direction:column;gap:3px}
+.fs__meta code{font-family:var(--font-mono);font-size:var(--fs-sm);background:none;padding:0;color:var(--text-brand);font-weight:600}
+.fs__meta span{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-secondary);letter-spacing:.02em}
+.fs__demo{color:var(--text-heading);min-width:0;overflow-wrap:anywhere}
+.fs__demo .lat{color:var(--text-secondary);font-weight:400}
+.fs__use{font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.6;text-align:right}
+.fs__use code{font-size:var(--fs-xs)}
+@media(max-width:900px){
+  .fs__row{grid-template-columns:1fr;gap:6px;padding:14px 18px}
+  .fs__meta{flex-direction:row;align-items:baseline;gap:10px}
+  .fs__use{text-align:left}
+}
+
+/* 字重 —— 同一个字重在两个字号下各看一遍：
+   大字号看笔画形态，小字号看会不会糊。 */
+.wrow{display:flex;flex-direction:column;margin-top:12px}
+.wrow .w{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--border-subtle)}
+.wrow .w:last-child{border-bottom:0}
+.wrow .w .tag{font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--text-secondary)}
+.wrow .w .big{font-size:var(--fs-h4);color:var(--text-heading)}
+.wrow .w .small{font-size:var(--fs-ui);color:var(--text-body);margin-top:4px}
+@media(max-width:700px){ .wrow .w{grid-template-columns:1fr;gap:4px} }
+
+/* 状态卡 */
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:16px}
+.stat .s{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:15px 17px}
+.stat .s .k{font-size:var(--fs-xs);color:var(--text-secondary)}
+/* 指标卡的值是「思源 ✓」「14 个」这类中英混排结论，不是代码 ——
+   用无衬线字体 + 等宽数字。套等宽字体的话中文会掉到宋体，
+   而这里恰恰是在讲字体，出现一个宋体的「思源」最刺眼。 */
+.stat .s .v{font-size:var(--fs-h4);font-weight:600;color:var(--text-heading);font-variant-numeric:tabular-nums;margin-top:5px;letter-spacing:-.02em}
+.stat .s .d{font-size:var(--fs-sm);color:var(--text-secondary);margin-top:2px}
+
+@media(max-width:900px){
+  .stack .row{grid-template-columns:24px 1fr;gap:10px}
+  .stack .row .why{grid-column:2;text-align:left}
+  .tsrow{grid-template-columns:84px 1fr;gap:12px}
+  .tsrow .spec{display:none}
+}

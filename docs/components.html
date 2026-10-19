@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/components.css">
+</head>
+<body>
+
+<div id="docs-header"></div>
+
+<div class="container">
+
+  <div class="head">
+    <h1>组件</h1>
+    <p class="lead">18 个 Vue 3 组件的契约：属性、事件、插槽、无障碍要求。
+      样式全部来自 <span class="mono">src/styles</span>，组件本身不带 <span class="mono">&lt;style scoped&gt;</span>。</p>
+  </div>
+
+  <section>
+    <h2>01 怎么用</h2>
+    <pre><span class="c">// 1. 引样式（一次）</span>
+<span class="k">import</span> <span class="c">'ui-standards/styles'</span>
+
+<span class="c">// 2. 设图标路径（一次，在根组件 setup 里）</span>
+<span class="k">import</span> { provideIconSprite } <span class="k">from</span> <span class="c">'ui-standards'</span>
+provideIconSprite(<span class="c">'/node_modules/ui-standards/src/icons'</span>)
+
+<span class="c">// 3. 按需引入组件</span>
+<span class="k">import</span> { UiModal, UiToast, useToast } <span class="k">from</span> <span class="c">'ui-standards'</span></pre>
+
+    <div class="note">
+      <b>样式不随组件走。</b>组件里没有 <span class="mono">&lt;style scoped&gt;</span>，全部依赖全局类名。
+      这是刻意的：scoped 会生成不可预测的哈希属性，使用方无法覆盖。
+      详见 <span class="mono">ARCHITECTURE.md</span> §7。
+    </div>
+  </section>
+
+  <section>
+    <h2>02 浮层类</h2>
+    <p class="sub">需要焦点管理、滚动锁、键盘交互的组件。这一类<b>必须用组件</b>，
+      纯 CSS 写法覆盖不全。</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>组件</th><th>属性</th><th>无障碍</th></tr></thead>
+        <tbody>
+          <tr class="hl">
+            <td class="k">UiModal</td>
+            <td><code>open</code> · <code>title</code> · <code>closable</code> ·<br>
+                <code>dismissOnBackdrop</code> · <code>restoreFocus</code></td>
+            <td>焦点陷阱、滚动锁、关闭后焦点还原、Esc</td>
+          </tr>
+          <tr class="hl">
+            <td class="k">UiDrawer</td>
+            <td><code>open</code> · <code>side</code> · <code>title</code> ·<br>
+                <code>closable</code> · <code>dismissOnBackdrop</code></td>
+            <td>同 Modal；内容区独立滚动 + <code>overscroll-behavior</code></td>
+          </tr>
+          <tr>
+            <td class="k">UiPopover</td>
+            <td><code>placement</code> · <code>offset</code> · <code>flip</code> ·<br>
+                <code>shift</code> · <code>role</code> · <code>modelValue</code></td>
+            <td><code>aria-expanded</code> / <code>aria-haspopup</code>；菜单模式带方向键</td>
+          </tr>
+          <tr>
+            <td class="k">UiTooltip</td>
+            <td><code>content</code> · <code>placement</code> · <code>delay</code></td>
+            <td>hover + focus 双触发；<code>role="tooltip"</code> + <code>aria-describedby</code></td>
+          </tr>
+          <tr>
+            <td class="k">UiToast</td>
+            <td><code>closable</code> · <code>regionLabel</code></td>
+            <td><code>aria-live="polite"</code>；错误级用 <code>role="alert"</code></td>
+          </tr>
+          <tr>
+            <td class="k">UiTabs</td>
+            <td><code>tabs</code> · <code>modelValue</code> · <code>label</code></td>
+            <td>roving tabindex；←→ / Home / End；面板可聚焦</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <b>Toast 容器在应用根放一次即可。</b>每个页面各放一个会叠加多条容器，
+      而且页面卸载后队列里的提示会丢失。
+    </div>
+  </section>
+
+  <section>
+    <h2>03 结构类</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>组件</th><th>属性</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr class="hl">
+            <td class="k">UiSiteHeader</td>
+            <td><code>layout</code> · <code>overlay</code> · <code>sticky</code> ·<br>
+                <code>stickyNav</code> · <code>navVariant</code></td>
+            <td>三种形态：single / two / three；插槽 logo / nav / actions / utility</td>
+          </tr>
+          <tr>
+            <td class="k">UiPageHead</td>
+            <td><code>title</code> · <code>lead</code> · <code>compact</code></td>
+            <td>页面标题区，与 site-header 不是一回事</td>
+          </tr>
+          <tr>
+            <td class="k">UiProse</td>
+            <td><code>narrow</code></td>
+            <td>长文排版容器，行宽 720px</td>
+          </tr>
+          <tr>
+            <td class="k">UiCard</td>
+            <td><code>title</code> · <code>text</code> · <code>interactive</code> ·<br>
+                <code>href</code> · <code>flat</code> · <code>padded</code></td>
+            <td>可点击时渲染成 <code>&lt;a&gt;</code>，带 hover 阴影</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b><code>site-header</code> 与 <code>page-head</code> 必须分清：</b>
+      前者是全站顶部（logo + 导航），每页相同；后者是一页的标题区，每页不同。
+    </div>
+  </section>
+
+  <section>
+    <h2>04 内容类</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>组件</th><th>属性</th><th>无障碍要点</th></tr></thead>
+        <tbody>
+          <tr class="hl">
+            <td class="k">UiEmpty</td>
+            <td><code>icon</code> · <code>title</code> · <code>desc</code></td>
+            <td>图标不能单独表达状态，必须配文字</td>
+          </tr>
+          <tr>
+            <td class="k">UiSkeleton</td>
+            <td><code>width</code> · <code>height</code> · <code>radius</code> · <code>label</code></td>
+            <td>默认 <code>aria-hidden</code>；传 label 变 <code>role="status"</code></td>
+          </tr>
+          <tr>
+            <td class="k">UiBreadcrumb</td>
+            <td><code>items</code> · <code>label</code></td>
+            <td><code>nav</code> + <code>ol</code>；最后一项 <code>aria-current="page"</code></td>
+          </tr>
+          <tr>
+            <td class="k">UiList</td>
+            <td><code>items</code> · <code>divided</code> · <code>interactive</code></td>
+            <td>可点击时 Enter / Space 都触发</td>
+          </tr>
+          <tr>
+            <td class="k">UiSteps</td>
+            <td><code>items</code> · <code>active</code> · <code>label</code></td>
+            <td>当前项 <code>aria-current="step"</code>；marker 设 <code>aria-hidden</code></td>
+          </tr>
+          <tr>
+            <td class="k">UiPagination</td>
+            <td><code>page</code> · <code>totalPages</code> · <code>label</code></td>
+            <td>当前页 <code>aria-current="page"</code>；边界禁用不隐藏</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>05 工具类</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>组件</th><th>属性</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr class="hl">
+            <td class="k">UiIcon</td>
+            <td><code>name</code> · <code>size</code> · <code>brand</code> ·<br>
+                <code>filled</code> · <code>label</code> · <code>strokeWidth</code></td>
+            <td>按 <code>brand</code> 自动切换描边/填充渲染</td>
+          </tr>
+          <tr>
+            <td class="k">UiVisuallyHidden</td>
+            <td><code>as</code></td>
+            <td>仅读屏可见；不要用它隐藏不该读的内容</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>06 Composable</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>名称</th><th>签名</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k">useFocusTrap</td><td><code>(el, { enabled })</code></td><td>焦点锁在容器内，关闭时还原</td></tr>
+          <tr><td class="k">useDismiss</td><td><code>({ floating, reference, onDismiss })</code></td><td>点击外部 / Esc / 焦点离开</td></tr>
+          <tr><td class="k">useScrollLock</td><td><code>(active)</code></td><td>锁定页面滚动，支持嵌套</td></tr>
+          <tr><td class="k">useSticky</td><td><code>(el)</code></td><td>吸附状态检测 + overflow 祖先诊断</td></tr>
+          <tr><td class="k">useToast</td><td><code>()</code></td><td>提示队列，最多同时 3 条</td></tr>
+          <tr><td class="k">useIconSprite</td><td><code>()</code></td><td>读取注入的 sprite 路径</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>07 组件开发约定</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>约定</th><th>原因</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k">不用 <code>&lt;style scoped&gt;</code></td><td>类名必须可预测、可覆盖；scoped 会生成哈希属性</td></tr>
+          <tr><td class="k">setup 顶层不碰 <code>window</code></td><td>SSR 会直接崩</td></tr>
+          <tr><td class="k">副作用放 <code>onMounted</code></td><td>同上</td></tr>
+          <tr class="hl"><td class="k">ID 用 <code>useId()</code></td><td>SSR 水合时 <code>aria-controls</code> 不能错位</td></tr>
+          <tr><td class="k">组件内不 import CSS</td><td>会被打进 JS，SSR 重复注入并闪烁</td></tr>
+          <tr><td class="k">浮层用 <code>Teleport</code></td><td>避免被父级 <code>transform</code> 创建包含块</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

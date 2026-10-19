@@ -1,0 +1,87 @@
+/* ============================================================
+   规范站文档外壳 · 导航补充
+   ─────────────────────────────────────────────────────────
+   只服务「规范文档」本身，正式项目不引入。
+
+   历史：这一层原本是 nav.css，定义了整套 .specnav 独立导航。
+   现在导航改用 UiSiteHeader + site-nav--docs 变体（与产品导航
+   同一套结构），所以这里只剩文档站特有的少量补充。
+
+   ⚠️ 不要在这里重新定义导航结构 —— 那会让「文档导航」
+      又变回第二套实现，回到这次重构前的问题。
+   ============================================================ */
+
+.docs-brand-mark {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--color-primary-500);
+  flex: none;
+}
+
+.docs-brand-text { white-space: nowrap; }
+
+.docs-version {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.docs-mode { flex: none; width: 32px; height: 32px; }
+
+@media (max-width: 880px) {
+  .docs-brand-text,
+  .docs-version { display: none; }
+}
+
+/* 13 项全宽需 724px，加上品牌区与操作区约 1100px。
+   低于这个宽度导航开始横向滚动 —— 这是刻意的，
+   不是溢出：11+ 个平级链接塞进抽屉反而更难找。
+   实测 1050px 时 navScrollW 724 > navClientW 683。 */
+.site-nav--docs { gap: var(--space-1); }
+
+@media (max-width: 1100px) {
+  .site-nav--docs .site-nav__link {
+    padding: 6px 7px;
+    font-size: var(--fs-sm);
+  }
+}
+
+@media (max-width: 980px) {
+  .site-nav--docs .site-nav__link {
+    padding: 6px 9px;
+    min-height: 36px;
+    font-size: var(--fs-sm);
+  }
+}
+
+/* ============================================================
+   Vue 挂载点
+   ─────────────────────────────────────────────────────────
+   ⚠️ display: contents 是必需的，不是优化。
+
+   Vue 把 <UiSiteHeader> 渲染进 <div id="docs-header">。如果这个
+   div 保留盒子，它就变成 header 的包含块 —— 而它的高度只有
+   页头那么高。sticky 只能在包含块内移动，没有可移动空间，
+   于是 position: sticky 完全失效（实测 top 会一路变成负值）。
+
+   用 display: contents 把包裹盒从布局里去掉，header 就等价于
+   body 的直接子元素，包含块变成整页，吸顶恢复。
+   ============================================================ */
+#docs-header { display: contents; }
+
+/* 文档导航 11 项很占宽，品牌与版本文案都要收紧 */
+body > header.site-header .site-header__inner { gap: var(--space-2); }
+body > header.site-header .site-header__logo { gap: 6px; font-size: var(--fs-ui); }
+body > header.site-header .site-nav--docs { margin-left: 0; gap: 0; }
+
+/* 文档站是单行 + 吸顶，比产品页头略矮 */
+body > header.site-header { height: 56px; }
+body > header.site-header .site-header__inner { height: 56px; max-width: 1280px; }
+
+@media (max-width: 980px) {
+  body > header.site-header,
+  body > header.site-header .site-header__inner { height: 52px; }
+}

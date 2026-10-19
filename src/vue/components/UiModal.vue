@@ -20,7 +20,7 @@
         >
           <!-- 内联 SVG，不依赖外部 sprite：
                组件要能在任何项目里独立工作，不能假设使用方也部署了
-               general/icons.svg。等图标包正式发布后再改为统一引用。 -->
+               docs/icons.svg。等图标包正式发布后再改为统一引用。 -->
           <UiIcon name="x" :size="20" />
         </button>
       </div>

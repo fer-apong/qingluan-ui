@@ -1,6 +1,6 @@
 {
   "name": "ui-standards",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "带强观点的通用 UI 设计系统：令牌、布局、组件样式与 Vue 3 组件。",
   "type": "module",
   "license": "UNLICENSED",
@@ -26,20 +26,23 @@
       "import": "./dist/ui-standards.js",
       "require": "./dist/ui-standards.cjs"
     },
-    "./icons/*": "./src/icons/*"
+    "./icons/*": "./src/icons/*",
+    "./styles/latin": "./src/styles/latin.css",
+    "./styles/prose": "./src/styles/prose.css"
   },
   "scripts": {
-    "serve": "node general/serve.cjs",
-    "build:theme": "node general/build-theme.mjs",
-    "check": "node general/check-structure.mjs",
+    "serve": "node docs/serve.cjs",
+    "build:theme": "node docs/build-theme.mjs",
+    "check": "node docs/check-structure.mjs",
     "build": "vue-tsc --noEmit && vite build",
     "build:types": "vue-tsc --declaration --emitDeclarationOnly",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
-    "build:docs": "vite build --config general/vite.config.ts",
+    "build:docs": "vite build --config docs/vite.config.ts",
     "build:icons": "node scripts/build-icons.mjs",
-    "dev": "vite --config general/vite.config.ts",
-    "preview": "vite preview --config general/vite.config.ts"
+    "dev": "vite --config docs/vite.config.ts",
+    "preview": "vite preview --config docs/vite.config.ts",
+    "build:package": "node scripts/build-package.mjs"
   },
   "engines": {
     "node": ">=20.19.0"

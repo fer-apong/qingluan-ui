@@ -1,0 +1,95 @@
+/* ============================================================
+   演示样式 · layout
+   ─────────────────────────────────────────────────────────
+   仅服务于本页的演示件（色板、栅格可视化、层级示意图等）。
+   正式项目不引入这个目录。
+
+   规范样式在 src/styles/ —— 改设计值去那里，不要在这里加。
+   ============================================================ */
+
+/* 容器演示
+   ─────────────────────────────────────────────────────────
+   ⚠️ 只有 .stage 通栏，其余全部留在 .container 里。
+
+   舞台要按视口宽度演示 .container 的行为（1920 下容器 1585、
+   2560 下封顶 1600），所以它必须脱离页面容器。但工具栏、提示行
+   是「页面内容」，不是演示的一部分 —— 它们一旦跟着通栏，背景就会
+   铺满整个视口，看起来像整块内容掉出了内容区。
+
+   早期把三者包进一个通栏的 .demo 卡片里，结果卡片背景、圆角、
+   描边全部贴到视口边缘，工具栏背景也通栏。现在拆开：
+     .demo  → 只是工具栏 + 提示行的排版容器，无背景、无圆角
+     .stage → 独立的通栏色带，用上下描边标出边界
+   ───────────────────────────────────────────────────────── */
+.demo{margin-top:18px}
+.demo .bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:11px;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);font-size:var(--fs-sm)}
+.demo .bar .k{color:var(--text-secondary)}
+.demo .bar .v{font-family:var(--font-mono);font-weight:600;color:var(--text-brand);font-size:var(--fs-ui)}
+.demo__hint{margin-block:0;padding-block:9px;border-bottom:1px solid var(--border-subtle);font-size:var(--fs-sm);line-height:1.6;color:var(--text-secondary)}
+.demo__hint b{color:var(--text-heading)}
+/* 演示条上的切换按钮。
+   ⚠️ 类名必须带命名空间。曾用 .sw —— 和 components.css 里表示
+   「表格色块」的类撞名，按钮继承了 13×13 的尺寸被压成一个小方块，
+   而且不报错。现在 components.css 那边叫 .swatch，这边叫
+   .demo__toggle，两边都不会再撞。 */
+.demo__toggle{font:inherit;font-size:var(--fs-sm);font-weight:500;border:0;cursor:pointer;padding:6px 13px;border-radius:99px;background:var(--surface-card);color:var(--text-body);transition:background-color var(--motion-color), color var(--motion-color);box-shadow:inset 0 0 0 1px var(--border-subtle)}
+.demo__toggle.is-on{background:var(--action-primary);color:var(--text-on-primary);box-shadow:none}
+.demo__toggle:hover{background:var(--border-subtle)}
+.demo__toggle.is-on:hover{background:var(--color-primary-600)}
+/* 「两者相同」时给按钮一个明确状态 —— 否则用户会以为按钮失灵 */
+.demo__toggle.is-inert{opacity:.55;cursor:default}
+.demo__toggle.is-inert:hover{background:var(--surface-card)}
+/* 通栏色带：只有这一块脱离内容容器。上下描边让「这里是有意通栏」
+   和「这里不小心溢出」在视觉上能区分开。 */
+.stage{position:relative;padding:22px 0;background:var(--surface-page);overflow:hidden;border-block:1px solid var(--border-subtle)}
+/* 两条参考线：实线 = 当前生效的容器边界；虚线 = 定宽 1280 的位置。
+   两条重合时虚线正好被实线盖住，看不出差异 —— 那正是「这个视口下
+   两种模式等价」的直观提示。 */
+.stage .guide{position:absolute;top:0;bottom:0;width:1px;background:var(--color-primary-300);opacity:.6}
+.stage .guide--fixed{background:repeating-linear-gradient(180deg,var(--color-primary-500) 0 5px,transparent 5px 10px);opacity:.85}
+/* 演示区里的容器必须按「视口」算宽度，而不是按父容器 ——
+   嵌在页面 .container 里的话，它的 100% 是父容器宽度，
+   到 1600 就再也涨不上去，1920/2560 的封顶行为演示不出来。
+   width:100cqw 用容器查询单位取「最近容器的宽度」，这里容器是
+   .stage 本身（它的宽度等于视口），等价于真实页面的 100vw 但
+   不会因为滚动条算错。见下方 .stage 的 container-type。 */
+.grid4d{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.stage{container-type:inline-size}
+.tile{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:13px;min-height:84px}
+.tile .t{font-size:var(--fs-ui);font-weight:600;color:var(--text-heading)}
+.tile .d{font-size:var(--fs-sm);color:var(--text-secondary);margin-top:3px;line-height:1.6}
+.tile .m{font-size:var(--fs-xs);color:var(--text-secondary);font-family:var(--font-mono);margin-top:8px}
+@media(max-width:767px){ .grid4d{grid-template-columns:repeat(2,1fr);gap:16px} .stage{padding:16px 0} }
+
+/* 栅格可视化与布局示例 —— 全部用 layout.css 里真实生效的类，
+   页面上不再重复定义列数，避免「文档画的」和「代码跑的」两套。 */
+.gv span{display:block;height:46px;border-radius:6px;background:var(--color-primary-100);border:1px solid var(--color-primary-200)}
+.gv--alt span{background:var(--surface-subtle);border-color:var(--border-subtle);height:42px}
+.gcap{display:flex;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle);margin-bottom:16px;font-size:var(--fs-sm);color:var(--text-secondary);flex-wrap:wrap}
+.gcap b{color:var(--text-heading);font-weight:500}
+.gblock{margin-top:20px}
+
+/* 常用布局的示例格子 —— 列数由 layout.css 的 .grid-12 / .g-* 提供，
+   这里只负责「格子里长什么样」，不重复定义栅格。 */
+.lay-cell > div{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:13px;min-height:76px;display:flex;flex-direction:column;justify-content:space-between}
+.lay-cell > div .t{font-size:var(--fs-ui);font-weight:500;color:var(--text-heading)}
+.lay-cell > div .m{font-size:var(--fs-sm);color:var(--text-secondary);font-family:var(--font-mono);margin-top:7px}
+/* 对分示例：两格贴在一起时去掉内侧边框，看起来是一张卡的两半 */
+.lay-cell--flush > div:first-child{border-radius:12px 0 0 12px}
+.lay-cell--flush > div:last-child{border-radius:0 12px 12px 0;border-left:0}
+
+/* 节奏 */
+.rhythm{margin-top:16px;border:1px solid var(--border-subtle);border-radius:12px;overflow:hidden}
+.rhythm .b{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 18px;background:var(--surface-card);border-bottom:1px solid var(--border-subtle)}
+.rhythm .b:last-child{border-bottom:0}
+.rhythm .b .n{font-size:var(--fs-ui);color:var(--text-heading);font-weight:500}
+.rhythm .b .v{font-size:var(--fs-sm);color:var(--text-secondary);font-family:var(--font-mono)}
+
+/* 页面壳 */
+.shell{border:1px solid var(--border-subtle);border-radius:12px;overflow:hidden;margin-top:16px}
+.shell .u{background:var(--surface-card);height:40px;display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:0 20px;font-size:var(--fs-sm);color:var(--text-secondary);border-bottom:1px solid var(--border-subtle);flex-wrap:nowrap;overflow-x:auto}
+.shell .m{background:var(--surface-card);height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px;border-bottom:1px solid var(--border-subtle)}
+.shell .logo{font-size:var(--fs-body);font-weight:600;color:var(--text-heading)}
+.shell .nav{background:var(--surface-card);height:52px;display:flex;align-items:center;gap:28px;padding:0 20px;font-size:var(--fs-ui);color:var(--text-heading)}
+.shell .nav .last{margin-left:auto;color:var(--text-brand);font-weight:600}
+@media(max-width:820px){ .shell .u{font-size:var(--fs-sm);gap:13px} .shell .m{height:64px} .shell .nav{height:46px;gap:18px;font-size:var(--fs-ui)} }

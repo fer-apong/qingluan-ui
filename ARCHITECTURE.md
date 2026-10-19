@@ -34,7 +34,7 @@
 | `src/styles/` | **Foundation**：base、tokens、layout、components、fonts | ✓ |
 | `src/vue/` | **组件与行为**：Vue 3 组件 + composables | ✓ |
 | `assets/fonts/` | 字体文件 | ✓ |
-| `general/` | **规范站**：HTML 页面、文档排版、演示样式、本地服务 | ✗ |
+| `docs/` | **规范站**：HTML 页面、文档排版、演示样式、本地服务 | ✗ |
 
 ### 文档轴（规范站按什么顺序讲）
 
@@ -80,11 +80,12 @@
 │  ├─ vue/                 Vue 3 组件与 composables
 │  └─ types/               公共类型
 │
-├─ general/                ← 规范站，不发布
-│  ├─ *.html               11 个规范页
+├─ docs/                ← 规范站，不发布
+│  ├─ *.html               14 个规范页
 │  ├─ demo/                每页专属的演示样式（不含规范样式）
 │  ├─ docs.css             文档排版（标题阶梯、提示块、代码块）
-│  ├─ nav.css              文档导航外壳
+│  ├─ nav.css              文档导航补充样式
+│  ├─ demo/                每页专属演示样式（不发布）
 │  ├─ color-core.browser.js  生成产物（页面实时计算用）
 │  ├─ theme-live.js        文档站的换色/深浅色运行时
 │  ├─ icons.svg            图标 sprite（资产，但暂与文档页同目录）
@@ -99,7 +100,7 @@
    └─ noto-sans-sc/*.woff2  101 个分包
 ```
 
-**`general/` 这个名字是历史遗留。** 阶段 6 接入 Vite MPA 时改名为 `docs/`。在那之前不改，避免破坏正在使用的本地地址。
+**`docs/` 这个名字是历史遗留。** 阶段 6 接入 Vite MPA 时改名为 `docs/`。在那之前不改，避免破坏正在使用的本地地址。
 
 ---
 
@@ -133,7 +134,7 @@ base → fonts → fonts-latin → tokens → layout → components
 
 ### 文档站样式的边界
 
-`general/docs.css` 与 `general/demo/*.css` **不属于规范**，正式项目不引入。
+`docs/docs.css` 与 `docs/demo/*.css` **不属于规范**，正式项目不引入。
 
 - `docs.css`：文档排版（h1–h4、`.lead`、`.sub`、`.note`、代码块）
 - `demo/*.css`：演示件（色板、栅格可视化、层级示意图）
@@ -331,7 +332,7 @@ import 'ui-standards/styles/tokens.css'
 | 阶段 | 内容 | 验收 |
 |---|---|---|
 | 0 | 本文档 | 无代码 |
-| 1 | 目录拆分：`src/styles` 与 `general/` 分离 | **像素级零变化** |
+| 1 | 目录拆分：`src/styles` 与 `docs/` 分离 | **像素级零变化** |
 | 2 | 工具链骨架：Vite + TS + `vue-tsc`，一个空组件跑通 | ✅ 已完成 |
 | 3 | Foundation 补硬约束：`--z-*`、`@layer`、sticky 偏移 | ✅ 已完成 |
 | 4 | 行为层：`u-*` + `useSticky` / `useFocusTrap` / `useDismiss` / `useScrollLock` | ✅ 已完成 |
@@ -339,7 +340,7 @@ import 'ui-standards/styles/tokens.css'
 | 5b | P1 组件：Empty、Skeleton、Breadcrumb、List、Steps、Tooltip、Pagination | ✅ 已完成 |
 | 6 | 文档站接入 Vite MPA | ✅ `npm run dev` 开发、`npm run build:docs` 构建；导航已迁 Vue，正文按需迁 |
 | 7 | 新项目模板 | ✅ `starter/` 实测可运行 |
-| 8 | 发布 tag / changelog | ✅ `1.0.0` + CHANGELOG；下载页待后续 |
+| 8 | 发布 tag / changelog / 下载页 | ✅ v1.4.0：`scripts/build-package.mjs` + `docs/download.html` |
 
 **阶段 2 必须在组件之前。** 如果类型导出或 SSR 打包配置有误，写得越多返工越大。
 
@@ -350,6 +351,6 @@ import 'ui-standards/styles/tokens.css'
 | 项 | 需要决定 | 影响 |
 |---|---|---|
 | ~~图标包是否发布~~ | ✅ 已决定：Tabler（界面，MIT）+ Simple Icons（品牌，CC0），精选 400 个，sprite 进 `src/icons/` | — |
-| 字体是否默认全带 | 4.6 MB 中文分包，或提供「仅拉丁」轻量包 | 影响下载体积与接入体验 |
-| `prose` 是否并入 `components` | 目前定为独立资产 | 影响目录与文档分区 |
-| 组件 API 冻结时机 | 建议文档站内部使用一轮后再对外 | 影响首个正式版本号 |
+| ~~字体是否默认全带~~ | ✅ 已提供 `styles/latin.css`（不含中文，省 4.6 MB） | — |
+| ~~`prose` 是否并入 `components`~~ | ✅ 已拆为独立资产 `src/styles/prose.css` | — |
+| ~~组件 API 冻结时机~~ | ✅ v1.3.1 冻结（`src/vue/index.ts` 顶部声明） | — |

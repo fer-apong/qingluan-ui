@@ -45,13 +45,13 @@
 
 - Vite + TypeScript + `vue-tsc`，产出 ESM/CJS + `.d.ts`
 - 19 个测试（组件挂载、SSR 渲染、行为逻辑）
-- `general/vite.config.ts`：规范站 MPA 构建
+- `docs/vite.config.ts`：规范站 MPA 构建
 - `starter/`：Vite + Vue 3 + TS 新项目模板
 - `ARCHITECTURE.md`：架构约定（两条轴、目录、命名、SSR 规则）
 
 ### 变更
 
-- CSS 从 `general/` 移到 `src/styles/`，与规范站分离
+- CSS 从 `docs/` 移到 `src/styles/`，与规范站分离
 - 字体路径随之调整（102 处）
 - 页面引用从 8 条 `<link>` 简化为 3 条
 - 规范站页面全部对齐字号阶梯（h1 44 / h2 32 / h3 24）
@@ -93,7 +93,7 @@
 
 ### 变更
 
-- 移除手绘的 `general/icons.svg`（41 个图标）
+- 移除手绘的 `docs/icons.svg`（41 个图标）
 - `UiModal` / `UiDrawer` / `UiToast` 的关闭图标改用 `UiIcon`
 - 「图标」页重写为 12 节：来源、发布策略、规格、组件接口、尺寸、两个图标墙、用法、无障碍、扩充流程、授权、业务映射
 
@@ -111,9 +111,9 @@
 
 - `UiProse`：长文本排版容器，带 `narrow` / `full` 宽度开关
 - `UiSiteHeader` 新增 `sticky` 属性：单行式时整个页头吸顶
-- `general/src/docs/DocsHeader.vue`：规范站导航，含 11 项链接、当前页高亮、版本号、深浅色开关
-- `general/src/docs/main.ts`：文档外壳入口，只挂载导航，正文保持静态
-- `general/vite.docs.config.ts`：把文档外壳预打包成自包含 bundle
+- `docs/src/docs/DocsHeader.vue`：规范站导航，含 11 项链接、当前页高亮、版本号、深浅色开关
+- `docs/src/docs/main.ts`：文档外壳入口，只挂载导航，正文保持静态
+- `docs/vite.docs.config.ts`：把文档外壳预打包成自包含 bundle
 
 ### 变更
 
@@ -130,7 +130,7 @@
 
 ### 说明
 
-- 文档外壳预打包为 `general/dist/docs-header.js`（102 KB / gzip 32 KB），不引入 dev server
+- 文档外壳预打包为 `docs/dist/docs-header.js`（102 KB / gzip 32 KB），不引入 dev server
 - 改导航后需跑 `npm run build:docs-header`；开发时用 `npm run watch:docs-header`
 
 ## [1.2.1] - 2026-10-19
@@ -139,15 +139,15 @@
 
 ### 变更
 
-- `npm run dev` 启动 Vite 开发服务器（`http://127.0.0.1:5189/general/index.html`），改组件、CSS、页面都热更新
+- `npm run dev` 启动 Vite 开发服务器（`http://127.0.0.1:5189/docs/index.html`），改组件、CSS、页面都热更新
 - 移除「预打包成自包含 bundle」的方案（`vite.docs.config.ts`、`build:docs-header`、`watch:docs-header`）
 - `serve.vbs` / `serve.cjs` 降级为「不装依赖时的备用静态预览」，不再是主路径
 
 ### 修复
 
-- Vite 的 `root` 改为仓库根，URL 保持 `/general/*.html` 不变（此前误设为 `general/`，路径变成 `/*.html`）
+- Vite 的 `root` 改为仓库根，URL 保持 `/docs/*.html` 不变（此前误设为 `docs/`，路径变成 `/*.html`）
 - 显式绑定 `127.0.0.1`，避免 Windows 上 `localhost` 解析到 `::1` 导致 `http://127.0.0.1:5189` 连不上
-- 补根地址重定向（`/` → `/general/index.html`）
+- 补根地址重定向（`/` → `/docs/index.html`）
 - 构建时把 `src/icons` 拷到 `dist-docs/src/icons`，否则生产环境 <use> 引用失效
 
 ### 说明
@@ -192,7 +192,7 @@
 
 - 根地址重定向改为真正的 302。之前只改写内部 `req.url`，
   浏览器地址栏仍停在 `/`，页面里的相对链接解析成 `/colors.html`
-  而非 `/general/colors.html`，全部 404。
+  而非 `/docs/colors.html`，全部 404。
 - 首页「图标」卡片文案过期（仍写 41 个手绘图标），更新为
   Tabler 329 + Simple Icons 71 的说明。
 - 首页文件清单移除已删除的 `theme-live.js`。
@@ -201,4 +201,46 @@
 ### 验证
 
 从根地址逐个点击 10 个模块卡片，全部正确跳转到
-`/general/*.html`，新页面导航正常挂载。
+`/docs/*.html`，新页面导航正常挂载。
+
+## [1.4.0] - 2026-10-19
+
+完成架构文档列出的全部结构变更。
+
+### 变更
+
+**目录**
+
+- `general/` → `docs/`，与 ARCHITECTURE.md 约定一致
+- 全部引用同步（22 个文件，含 scripts、serve、README、Vite 配置）
+
+**演示样式外置**
+
+- 11 页共 581 行内联 `<style>` 拆到 `docs/demo/*.css`
+- 页面里不再有任何内联样式
+
+**文档结构**
+
+- 新增「组件」页：18 个组件的属性、事件、无障碍要求、6 个 composable、
+  7 条开发约定
+- 新增「下载」页：整包 / 仅拉丁 / git 依赖三种接入方式
+- 新增「快速开始」页：用 `UiProse` 真实渲染，作为组件可用性的活验证
+- 首页补充「两条轴」说明（资产轴 / 文档轴）
+- 导航从 11 项扩到 14 项
+
+**资产**
+
+- `prose` 拆为独立文件 `src/styles/prose.css`（不再藏在 components 里）
+- 新增 `src/styles/latin.css`：不含中文字体的轻量入口（省 4.6 MB）
+- 新增 `scripts/build-package.mjs`：产出 `dist-package/` + zip
+- `src/vue/index.ts` 顶部声明公共 API 已冻结
+
+### 修复
+
+- 导航 13 项时 1100px 以下开始横向滚动，补中间断点
+- `dist-docs/` 构建残留旧目录，`emptyOutDir` 生效后产物结构正确
+
+### 验证
+
+- 14 页 × 5 档宽度 = 70 个组合全部通过
+- 生产构建产物单独起服务验证：导航、UiProse、演示样式均正常

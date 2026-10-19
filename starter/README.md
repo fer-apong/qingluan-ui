@@ -15,7 +15,7 @@ npm run dev          # → http://127.0.0.1:5173
 改规范仓库里的 `src/styles/theme.config.json`，回到仓库根跑：
 
 ```bash
-node general/build-theme.mjs
+node docs/build-theme.mjs
 ```
 
 然后重新装依赖（git 依赖需要重新拉取）：

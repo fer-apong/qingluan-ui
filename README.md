@@ -7,7 +7,7 @@
 ```bash
 npm install
 npm run dev
-# → http://127.0.0.1:5189/general/index.html
+# → http://127.0.0.1:5189/docs/index.html
 ```
 
 首次运行需要先装依赖。之后改任何 Vue 组件、CSS、页面都会热更新，不用重启。
@@ -15,17 +15,15 @@ npm run dev
 如果需要「不装依赖也能预览」的备用方式（比如给不写代码的同事看）：
 
 ```bash
-wscript general/serve.vbs         # 无窗口启动静态服务
-wscript general/serve-stop.vbs    # 停止
+wscript docs/serve.vbs         # 无窗口启动静态服务
+wscript docs/serve-stop.vbs    # 停止
 ```
 
-> 备用方式服务的是静态文件，Vue 部分需要先 `npm run build:docs` 产出 `dist-docs/`，
-> 否则导航不会挂载。日常开发请用 `npm run dev`。
-```
+> 备用方式服务的是静态文件，Vue 部分需要先 `npm run build:docs` 产出 `dist-docs/`，否则导航不会挂载。日常开发请用 `npm run dev`。
 
-- 怎么用：见 [`general/README.md`](general/README.md)
-- 全部规则速查：见 `general/index.html` 的「核心决策速查」
-- 换主色：改 `src/styles/theme.config.json`，跑 `node general/build-theme.mjs`
+- 怎么用：见 [`docs/README.md`](docs/README.md)
+- 全部规则速查：见 `docs/index.html` 的「核心决策速查」
+- 换主色：改 `src/styles/theme.config.json`，跑 `node docs/build-theme.mjs`
 
 ## 仓库结构
 
@@ -42,11 +40,12 @@ src/                       ← 新项目会安装/复制的一切
     ├─ components.css      表单与交互组件样式
     ├─ theme.config.json   主色配置（换项目改这里）
     └─ tokens.json         生成产物，供设计工具读取
-  vue/                     Vue 3 组件（阶段 2 起）
+  vue/                     Vue 3 组件与 composables
+  icons/                   图标 sprite（Tabler + Simple Icons）
   types/                   公共类型
 
-general/                   ← 规范站，不进安装包
-  ├─ *.html               11 个规范页
+docs/                   ← 规范站，不进安装包
+  ├─ *.html               14 个规范页
   ├─ docs.css             长文排版（h1–h4 / note / 代码块）
   ├─ nav.css              文档导航外壳
   ├─ icons.svg            图标 sprite（41 个）
@@ -82,7 +81,7 @@ import { UiModal } from 'ui-standards'
 
 - 文档与生成结果不一致时，以生成器输出为准，并同步修正文档。
 - 只改 `src/styles/theme.config.json` 换主色；不要手工编辑 `tokens.generated.css`。
-- 改完页面跑一次 `node general/check-structure.mjs`。
+- 改完页面跑一次 `node docs/check-structure.mjs`。
 - 新增规范页时，同步更新其余页面的导航与版本号。
 - **数值只在 `src/styles` 出现一次**，文档页只引用 token，不要复述具体像素值。
 

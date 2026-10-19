@@ -1,0 +1,148 @@
+/* ============================================================
+   Prose —— 长文本排版（独立资产）
+   ─────────────────────────────────────────────────────────
+   帮助中心、博客、后台说明页用。与名为「应用」的文档分区无关。
+
+   为什么独立成文件而不是并进 components：
+   · 它管的是「文章正文」的排版，不是产品 UI 组件
+   · 项目要么整块需要（有内容页），要么完全不需要
+   · 独立文件便于按需引入：import "ui-standards/styles/prose.css"
+
+   行宽 720px（中文约 40 字/行），行高 1.75。
+   ============================================================ */
+
+.prose {
+  /* 默认按正文宽度约束；.prose--narrow 显式声明同一件事，
+     语义上更清楚（有些项目会关掉默认约束改用全宽） */
+  max-width: var(--container-text, 720px);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-body);
+}
+
+.prose--narrow { max-width: var(--container-text, 720px); }
+.prose--full { max-width: none; }
+
+.prose > * + * { margin-top: var(--space-4); }
+
+.prose h2 {
+  margin-top: var(--space-10);
+  font-size: var(--fs-h3);
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.prose h3 {
+  margin-top: var(--space-8);
+  font-size: var(--fs-h4);
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.prose h4 {
+  margin-top: var(--space-6);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.prose > h2:first-child,
+.prose > h3:first-child,
+.prose > h4:first-child { margin-top: 0; }
+
+.prose ul,
+.prose ol {
+  padding-left: var(--space-5);
+}
+
+.prose li + li { margin-top: var(--space-1); }
+
+.prose a {
+  color: var(--text-brand);
+  text-underline-offset: 3px;
+}
+
+.prose a:hover { text-decoration-thickness: 2px; }
+
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--border-default);
+  color: var(--text-secondary);
+}
+
+.prose code {
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.prose pre {
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface-subtle);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+}
+
+.prose pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-xl);
+}
+
+.prose hr {
+  margin-block: var(--space-8);
+  border: 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-ui);
+}
+
+.prose th,
+.prose td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  text-align: left;
+}
+
+.prose th {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-heading);
+  background: var(--surface-subtle);
+}
+
+/* 提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义 */
+.prose .note {
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--color-primary-100);
+  border-radius: var(--radius-xl);
+  background: var(--surface-tint);
+  font-size: var(--fs-ui);
+}
+
+.prose .note--warn {
+  border-color: var(--color-warning-main);
+  border-left: 3px solid var(--color-warning-main);
+  background: var(--color-warning-bg);
+}
+
+.prose .note b { color: var(--text-heading); }
+.prose .note--warn b { color: var(--color-warning-text); }

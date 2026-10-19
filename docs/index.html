@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/index.css">
+</head>
+<body>
+
+<div id="docs-header"></div>
+
+
+<div class="container">
+
+  <div class="hero">
+    <h1>UI 规范</h1>
+    <p class="lead">通用的视觉与交互基准，适用于各类中英文网站与后台系统。所有页面实现以本套文档为准；文档与生成结果不一致时，以生成器输出为准并同步修正文档。</p>
+    <div class="meta">
+      <span>版本 <b>v1.0</b></span>
+      <span>定稿日期 <b>2026-10-12</b></span>
+      <span>技术栈 <b>平台无关 · 纯 CSS 变量</b></span>
+      <span>语种 <b>中文 / 英文</b></span>
+    </div>
+  </div>
+
+  <section>
+    <h2>规范页面</h2>
+    <p class="sub">十一个主题，每个主题一页。数值由 <span class="mono">color-core.mjs</span> 算出或浏览器实测，不是估算。</p>
+    <div class="note">
+      <b>两个入口，两条轴。</b>
+      <br><br>
+      <b>资产轴</b>（新项目要什么）：<span class="mono">src/styles</span> 基础样式 ·
+      <span class="mono">src/vue</span> 组件 · <span class="mono">src/icons</span> 图标 ·
+      <span class="mono">assets/fonts</span> 字体。
+      <br>
+      <b>文档轴</b>（怎么学）：<b>基础</b>（颜色 / 布局 / 字体 / 表面）→
+      <b>应用</b>（主题 / 深色 / 表单 / 图片）→
+      <b>组件</b>（组件契约）→ <b>模式</b>（实现要点）→ <b>参考</b>（本页速查表）。
+      <br><br>
+      下面的卡片按主题平铺，对应「基础 → 应用 → 组件 → 模式」的顺序。
+    </div>
+    <div class="cards">
+
+      <a class="pg" href="colors.html">
+        <span class="no">01</span>
+        <span class="tt">颜色</span>
+        <span class="dd">主色、中性色与文字色，含完整色阶和对比度实测。</span>
+        <ul class="list">
+          <li>主色阶 50–900，基准 <code data-fill="var:--color-primary-500">#0E7C79</code></li>
+          <li>中性色阶 + 品牌暗面（带主色相的同源深色）</li>
+          <li>文字色四级层次与对比度</li>
+          <li>组件配色示例、七条使用规则</li>
+        </ul>
+        <span class="go">查看颜色规范 →</span>
+      </a>
+
+      <a class="pg" href="layout.html">
+        <span class="no">02</span>
+        <span class="tt">布局</span>
+        <span class="dd">容器、栅格、断点与垂直节奏。容器用 clamp 实现，不依赖媒体查询。</span>
+        <ul class="list">
+          <li>容器 <code>clamp(1280px, 100% - 320px, 1600px)</code></li>
+          <li>12 / 8 / 4 列栅格与四种常用布局</li>
+          <li>四档断点与内在响应式做法</li>
+          <li>垂直节奏与页面头部壳尺寸</li>
+        </ul>
+        <span class="go">查看布局规范 →</span>
+      </a>
+
+      <a class="pg" href="typography.html">
+        <span class="no">03</span>
+        <span class="tt">字体</span>
+        <span class="dd">中英双语字体栈、字号体系、字重与加载策略，含生产环境验证。</span>
+        <ul class="list">
+          <li>中文思源黑体 + 英文 Geist，全部自托管</li>
+          <li>浏览器选字机制与字体栈顺序依据</li>
+          <li>字号阶梯 56→12，中文行高与字重要点</li>
+          <li>加载策略与实测下载量</li>
+        </ul>
+        <span class="go">查看字体规范 →</span>
+      </a>
+
+      <a class="pg" href="surfaces.html">
+        <span class="no">04</span>
+        <span class="tt">表面</span>
+        <span class="dd">边框、圆角、阴影与间距。四项合起来决定界面的手感。</span>
+        <ul class="list">
+          <li>边框：1px 为主，四档颜色，只用实线</li>
+          <li>圆角：八档刻度，卡主主力值 16px</li>
+          <li>阴影：五档海拔，透明度 0.04–0.16</li>
+          <li>间距：4px 步进 + 语义别名</li>
+          <li>八组组装配方，可直接照抄</li>
+        </ul>
+        <span class="go">查看表面规范 →</span>
+      </a>
+
+      <a class="pg" href="theme.html">
+        <span class="no">05</span>
+        <span class="tt">主题</span>
+        <span class="dd">主色做成设定值：改一行配置，整套色阶自动重算。</span>
+        <ul class="list">
+          <li>主色阶 / 品牌暗面 / 实心面上的文字色全部由主色推导</li>
+          <li>OKLCH 感知均匀色彩空间，越界自动降饱和</li>
+          <li>十一项自动校验，不合格会说明原因</li>
+          <li>可实时切换预览，验证换色能力</li>
+          <li>后台集成规格见 <span class="mono">docs/config-spec.md</span></li>
+        </ul>
+        <span class="go">查看主题机制 →</span>
+      </a>
+
+      <a class="pg" href="dark.html">
+        <span class="no">06</span>
+        <span class="tt">深色模式</span>
+        <span class="dd">跟着主色走的深色方案。不是把颜色反过来，而是每个角色重新取值。</span>
+        <ul class="list">
+          <li>表面用 ink 三档阶梯，层级靠亮度差表达</li>
+          <li>文字复用中性灰亮端，压卡片全部达标</li>
+          <li>品牌色提亮而非变暗，按钮文字自动翻转</li>
+          <li>语义色手调（色相是约定，不能推导）</li>
+          <li>跟随系统 + 手动覆盖，含防闪烁实现</li>
+        </ul>
+        <span class="go">查看深色方案 →</span>
+      </a>
+
+      <a class="pg" href="form.html">
+        <span class="no">07</span>
+        <span class="tt">表单与交互</span>
+        <span class="dd">输入框、选择器、按钮、日期、上传、滑块等全部交互控件，重写原生外观。</span>
+        <ul class="list">
+          <li>表单结构：标签、必填、帮助文字、错误提示</li>
+          <li>输入类：输入框、文本域、下拉、日期、多选、级联</li>
+          <li>选择类：复选、单选、开关、卡片式选择</li>
+          <li>动作类：按钮、按钮组、分段控件、标签页</li>
+          <li>复杂类：文件上传、数字步进器、滑块与区间滑块</li>
+          <li>反馈类：空状态、骨架屏、Toast、分页</li>
+        </ul>
+        <span class="go">查看表单规范 →</span>
+      </a>
+
+      <a class="pg" href="images.html">
+        <span class="no">08</span>
+        <span class="tt">图片</span>
+        <span class="dd">四个比例、源图尺寸、裁剪焦点、格式体积、加载策略、素材溯源。</span>
+        <ul class="list">
+          <li>比例由容器定，图片填满，换图不变形</li>
+          <li>源图尺寸按容器宽 ×2 准备</li>
+          <li>裁剪焦点与防布局跳动</li>
+          <li>格式选择与体积预算</li>
+          <li>素材来源与事实型图片真实性要求</li>
+        </ul>
+        <span class="go">查看图片规范 →</span>
+      </a>
+
+      <a class="pg" href="icons.html">
+        <span class="no">09</span>
+        <span class="tt">图标</span>
+        <span class="dd">Tabler（界面，MIT）+ Simple Icons（品牌，CC0），精选 400 个生成本地 sprite。</span>
+        <ul class="list">
+          <li>329 个界面图标按 12 类组织</li>
+          <li>71 个品牌 logo，含中国平台</li>
+          <li>描边 / 填充两套渲染，组件自动切换</li>
+          <li>三条命令扩图标：<code>--list</code> / <code>--add</code> / <code>--full</code></li>
+        </ul>
+        <span class="go">查看图标规范 →</span>
+      </a>
+
+      <a class="pg" href="components.html">
+        <span class="no">10</span>
+        <span class="tt">组件</span>
+        <span class="dd">18 个 Vue 3 组件的契约：属性、事件、插槽、无障碍要求。</span>
+        <ul class="list">
+          <li>浮层类：Modal / Drawer / Popover / Tooltip / Toast / Tabs</li>
+          <li>结构类：SiteHeader / PageHead / Prose / Card</li>
+          <li>内容类：Empty / Skeleton / Breadcrumb / List / Steps / Pagination</li>
+          <li>工具类：Icon / VisuallyHidden</li>
+          <li>6 个 composable 与 7 条组件开发约定</li>
+        </ul>
+        <span class="go">查看组件契约 →</span>
+      </a>
+
+      <a class="pg" href="patterns.html">
+        <span class="no">11</span>
+        <span class="tt">实现要点</span>
+        <span class="dd">各页定「长什么样」，这一页定「怎么做才对」。全是踩出来的、不报错但会坏的坑。</span>
+        <ul class="list">
+          <li>层叠四档：100 / 110 / 120 / 130，不再自定数值</li>
+          <li>定位三坑：包含块、padding box、fixed 判断</li>
+          <li>flex 溢出与长中文顶飞相邻元素</li>
+          <li>浮层方向、列数与触摸设备判断</li>
+          <li>动效同步、减少动效与玻璃不透明度取值</li>
+        </ul>
+        <span class="go">查看实现要点 →</span>
+      </a>
+
+
+    </div>
+  </section>
+
+  <section>
+    <h2>核心决策速查</h2>
+    <p class="sub">实现时最容易被做错的几条，先看这里。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>项目</th><th>定值</th><th>为什么</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="k">主色</td>
+            <td><code data-fill="var:--color-primary-500">#0E7C79</code></td>
+            <td>默认 <code data-fill="var:--color-primary-500">#0E7C79</code>。<strong>主色是配置项</strong>：在「颜色」页输入色值或用拾色器取色即可预览整套效果（含文字色自动判定），确定后改 <code>src/styles/theme.config.json</code> 再跑 <code>node docs/build-theme.mjs</code>。见「颜色」与「主题」页。</td>
+          </tr>
+          <tr>
+            <td class="k">实心面上的文字色</td>
+            <td>自动判定</td>
+            <td>以 3:1 为翻转线、白色优先：白字压 500 不足 3:1 时自动翻成深字；小号文字不足 4.5:1 时动作色自动升档。判定结果见「颜色」页第 01 节。</td>
+          </tr>
+          <tr>
+            <td class="k">容器</td>
+            <td><code>clamp(1280px, 100% - 320px, 1600px)</code></td>
+            <td><strong>宽度用 clamp，媒体查询只换结构。</strong>两者对宽度的口径不同：媒体查询按<b>含</b>滚动条的长度判定，<code>clamp</code> 里的百分比按<b>不含</b>滚动条的可用宽计算 —— 差一个滚动条（实测 15px）。混用会在断点边界错位。</td>
+          </tr>
+          <tr>
+            <td class="k">字体栈顺序</td>
+            <td>Geist → 苹方 → 思源 → 雅黑</td>
+            <td>拉丁字体不含汉字，英文用它、中文自动往后找。<strong>不要写 <code>-apple-system</code> 在最前</strong>，那会让苹果设备用 SF 而非苹方。</td>
+          </tr>
+          <tr>
+            <td class="k">中文字体</td>
+            <td>思源黑体，101 分包自托管</td>
+            <td>微软雅黑只有 400/700 两档，500/600 会掉档。<strong>Google Fonts CDN 国内不可达</strong>，必须自托管。</td>
+          </tr>
+          <tr>
+            <td class="k">中文字体预加载</td>
+            <td>不 preload</td>
+            <td>分包由 <code>unicode-range</code> 按需下载，预加载反而拖慢首屏。只有 Geist 需要 preload，且必须带 <code>crossorigin</code>。</td>
+          </tr>
+          <tr>
+            <td class="k">底色与正文</td>
+            <td>页面 <code>#F9F9F9</code>，正文 <code>#262626</code></td>
+            <td>底色不用纯白、卡片才用纯白，白卡片自然浮起。正文不用纯黑，在浅灰底上更柔和。</td>
+          </tr>
+          <tr>
+            <td class="k">品牌暗面</td>
+            <td><code data-fill="var:--surface-dark">#202525</code></td>
+            <td>同色相的深色，替纯黑。三档：深色区块 / 页脚 / 最深底，明度步进 0.12 均匀。</td>
+          </tr>
+          <tr>
+            <td class="k">边框</td>
+            <td>1px，<code>#EDEDED</code></td>
+            <td>全站只用一个宽度和一种样式（solid）。<strong>不要用 0.5px 以下的发丝线</strong>——低 DPR 屏幕渲染不稳定。</td>
+          </tr>
+          <tr>
+            <td class="k">卡片圆角</td>
+            <td>16px</td>
+            <td>两个参考站不约而同都用 16px。按钮 10px，输入框 8px，标签 6px，胶囊 999px。</td>
+          </tr>
+          <tr>
+            <td class="k">主按钮阴影</td>
+            <td>品牌色，非黑色</td>
+            <td><code>rgba(236,112,0,.16)</code> 让按钮有暖的实体感。换黑色阴影就会发脏。</td>
+          </tr>
+          <tr>
+            <td class="k">间距</td>
+            <td>4px 步进</td>
+            <td>刻度 4/8/12/16/20/24/32/40/48/56/64/80/120。<strong>不要用刻度外的值</strong>，否则间距会失去节奏。</td>
+          </tr>
+          <tr>
+            <td class="k">主色阶来源</td>
+            <td>自动生成</td>
+            <td><code>src/styles/tokens.generated.css</code> 由生成器写出，<strong>不要手工编辑</strong>。改主色请改配置后重新生成。</td>
+          </tr>
+          <tr>
+            <td class="k">表单控件高度</td>
+            <td>40px</td>
+            <td>默认 40px，小 34px（表格/筛选栏），大 48px（单字段页）。<strong>全部重写原生外观</strong>，不用浏览器默认样式。</td>
+          </tr>
+          <tr>
+            <td class="k">触摸目标</td>
+            <td>≥44px</td>
+            <td>手机断点下控件高度提到 44px。小于这个手指点不准。</td>
+          </tr>
+          <tr>
+            <td class="k">错误提示</td>
+            <td>必须带文字</td>
+            <td>不能只靠红色边框——色盲用户分辨不出。<code>aria-invalid</code> + <code>aria-describedby</code> 也要加。</td>
+          </tr>
+          <tr>
+            <td class="k">图片比例</td>
+            <td>四选一</td>
+            <td>16:9 hero / 1:1 品类 / 3:2 新闻 / 4:3 详情。<strong>比例由容器 <code>aspect-ratio</code> 定，图片 <code>object-fit: cover</code> 填充</strong>，换图不变形。</td>
+          </tr>
+          <tr>
+            <td class="k">源图尺寸</td>
+            <td>容器宽 × 2</td>
+            <td>hero ≥3840、品类 ≥800、新闻 ≥800。<strong>低于此值视网膜屏会发虚。</strong></td>
+          </tr>
+          <tr>
+            <td class="k">防布局跳动</td>
+            <td>写 width/height</td>
+            <td>两个属性都必须写（值为源图像素）。<strong>不写的话图片加载完整页会往下跳</strong>，影响 Core Web Vitals。</td>
+          </tr>
+          <tr>
+            <td class="k">事实型图片</td>
+            <td class="no">不可用 AI / 图库</td>
+            <td>用户是来认商品的，用替代图属于<strong>商业误导</strong>。必须是实拍或官方图，没有就放占位块并标注待替换。</td>
+          </tr>
+          <tr>
+            <td class="k">hero 尺寸</td>
+            <td>70svh</td>
+            <td>用<b>视口高度</b>定高而不是固定比例——16:9 在手机竖屏只有 219px（太矮），在手机横屏却有 475px（比屏幕还高）。用 <code>svh</code> 不用 <code>vh</code>，避免地址栏导致高度突跳。</td>
+          </tr>
+          <tr>
+            <td class="k">图标</td>
+            <td>SVG sprite</td>
+            <td><code>src/icons/</code>，Tabler（界面 329）+ Simple Icons（品牌 71）。用 <code>&lt;UiIcon&gt;</code>，不要手写 <code>&lt;use&gt;</code>。</td>
+          </tr>
+          <tr>
+            <td class="k">图片加载失败</td>
+            <td>图标 + 文字</td>
+            <td>用 <code>i-image-off</code> 图形配「图片暂不可用」。纯文字单薄，纯图标用户不理解。</td>
+          </tr>
+          <tr>
+            <td class="k">深色模式页面底</td>
+            <td>用 ink-900，不用 primary-900</td>
+            <td>primary-900 的彩度在各主色下全部撞色域边界，铺满整屏会变成整屏深饱和色；且明度随品牌漂移（0.26–0.32）。ink-900 恒为 L=0.179，亮度与 Material 深色面 <code>#121212</code> 相同。</td>
+          </tr>
+          <tr>
+            <td class="k">深色模式按钮文字</td>
+            <td>按对比度翻转</td>
+            <td>主色提亮后白字往往压不住（实测 2.4–3.9:1）。<b>白字不足 4.35:1 就改深字</b>——与浅色模式「加深底色」的做法相反，别照抄。</td>
+          </tr>
+          <tr>
+            <td class="k">深色模式边框</td>
+            <td>半透明白</td>
+            <td>深底上再放深灰边框等于隐形。用 <code>rgba(255,255,255,.10/.18/.28)</code>——边框的作用是「比底色明显」，在深色下这意味着「更亮」。</td>
+          </tr>
+          <tr>
+            <td class="k">深色模式浮层</td>
+            <td>亮度差 + 阴影</td>
+            <td>阴影在深底上几乎不可见，层级改由「抬升底色」表达；但浮层仍需阴影——那圈暗影是「这里是另一层」的关键提示。</td>
+          </tr>
+          <tr>
+            <td class="k">深色模式防闪烁</td>
+            <td>head 里同步定下</td>
+            <td>交给页面底部的外链脚本会让首屏先亮后暗。<code>&lt;head&gt;</code> 里同步读一次 localStorage 写入 <code>data-theme</code>。</td>
+          </tr>
+          <tr>
+            <td class="k">运行时换肤</td>
+            <td>需加过渡守卫</td>
+            <td>属性带 transition 且值来自会变的 CSS 变量时会<strong>卡在旧值</strong>。切主题前加 <code>.theme-switching</code> 类关闭过渡，同步重排后再移除。见「主题」页第 06 节。</td>
+          </tr>
+          <tr>
+            <td class="k">层叠顺序</td>
+            <td>只用四档</td>
+            <td>吸顶导航 <b>100</b> / 二级菜单 <b>110</b> / 抽屉与遮罩 <b>120</b> / Toast <b>130</b>。档间留 10 以便插档，<strong>不要写 z-index: 9999</strong>。见「实现」页第 01 节。</td>
+          </tr>
+          <tr>
+            <td class="k">页头滚走</td>
+            <td>用 absolute，不用 fixed</td>
+            <td>需求是「页头随页面滚走、只留导航吸顶」时，<code>fixed</code> 永远停在视口上，做不到。见「实现」页第 02 节。</td>
+          </tr>
+          <tr>
+            <td class="k">backdrop-filter</td>
+            <td>会创建包含块</td>
+            <td>和 <code>transform</code>、<code>filter</code> 一样，里面的 <code>position:fixed</code> 会退化为相对它定位，<b>铺不满视口</b>。全屏模糊层必须挂在不含 backdrop-filter 的层。见「实现」页第 02 节。</td>
+          </tr>
+          <tr>
+            <td class="k">绝对定位基准</td>
+            <td>padding box</td>
+            <td>容器有 24px 内边距时，浮层按 padding box 定位会与内容盒里的元素<b>错开 24px</b>。外面套一层无内边距的 div 作基准，不要写 <code>left:24px</code> 去补。见「实现」页第 02 节。</td>
+          </tr>
+          <tr>
+            <td class="k">横向溢出</td>
+            <td>不要 justify-content:flex-end</td>
+            <td>溢出的部分跑到左边，<b>既滚不到也不计入 scrollWidth</b>，最前几项永久不可达。改 <code>flex-start</code> + 子项 <code>flex:none</code>。见「实现」页第 03 节。</td>
+          </tr>
+          <tr>
+            <td class="k">按钮当卡片</td>
+            <td>必须显式定宽</td>
+            <td><code>width:auto</code> 是 fit-content，不是撑满。里面有真实图片时看不出来，换成无固有宽度的占位块整格就塌了。见「实现」页第 03 节。</td>
+          </tr>
+          <tr>
+            <td class="k">触摸设备判断</td>
+            <td>宽度 + pointer:coarse</td>
+            <td>只按 <code>max-width</code> 判断会漏掉 iPad。用 <code>@media (max-width:767px), (pointer:coarse)</code>；hover 菜单另用 <code>matchMedia('(hover: none)')</code> 改点击。见「实现」页第 07 节。</td>
+          </tr>
+          <tr>
+            <td class="k">减少动效</td>
+            <td>自动轮播必须停</td>
+            <td>位移与缩放全部去掉，颜色保留；<b>但自动轮播只靠 CSS 遮不住</b>，必须在 JS 里停掉定时器。见「实现」页第 05 节。</td>
+          </tr>
+          <tr>
+            <td class="k">压字玻璃</td>
+            <td>按对比度反推</td>
+            <td>逐条文字取<b>最差</b>的一条定不透明度，不要取平均。图片顶部不够暗就<b>换图</b>，不要加 CSS 补丁。见「实现」页第 06 节。</td>
+          </tr>
+          <tr>
+            <td class="k">插画规格</td>
+            <td>与图标分开</td>
+            <td>图标 24×24 / 1.5px 表示「操作与含义」；插画 96×96 / 2px 表示「品类本身」。两套视框<b>不要混用</b>。见「图标」页第 04 节。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>文件清单</h2>
+    <p class="sub">可直接被项目引用的资产与样式。引入顺序：<b>基础层 → 字体 → 令牌 → 布局 → 组件</b>，顺序不能改。</p>
+    <div class="files">
+      <div class="r"><span class="p">src/styles/base.css</span><span class="d">盒模型 + 边距清零 + body 基线。<b>每个页面都要引，且排在最前</b>。</span></div>
+      <div class="r"><span class="p">src/styles/tokens.css</span><span class="d">颜色令牌 + 字体栈变量 + 语义层。全站引入一次。</span></div>
+      <div class="r"><span class="p">src/styles/layout.css</span><span class="d">容器、栅格、断点、垂直节奏。</span></div>
+      <div class="r"><span class="p">src/styles/fonts.css</span><span class="d">中文字体：思源黑体 101 个 unicode-range 分包。</span></div>
+      <div class="r"><span class="p">src/styles/fonts-latin.css</span><span class="d">英文字体：Geist 单文件。生产用，只有一条规则。</span></div>
+      <div class="r"><span class="p">docs/docs.css</span><span class="d"><b>文档页样式</b>——标题阶梯、正文、提示块、代码块。全部引用 token，正式站不需要。</span></div>
+      <div class="r"><span class="p">docs/nav.css</span><span class="d">本套规范文档的导航样式。正式站不需要。</span></div>
+      <div class="r"><span class="p">docs/config-spec.md</span><span class="d"><b>UI 配置规格</b>——哪些能被后台改、取值范围、校验规则。做管理后台时用这个。</span></div>
+      <div class="r"><span class="p">src/styles/theme.config.json</span><span class="d">主色配置。换项目改这里。</span></div>
+      <div class="r"><span class="p">docs/build-theme.mjs</span><span class="d">生成器，无依赖。跑它即可重新推导并校验；主色不可用时拒绝生成。</span></div>
+      <div class="r"><span class="p">docs/color-core.mjs</span><span class="d"><b>色彩数学</b>——色阶推导、对比度判定、自适应结论。生成器与页面共用的唯一实现。</span></div>
+      <div class="r"><span class="p">docs/check-structure.mjs</span><span class="d"><b>结构校验</b>——检查 HTML 容器配对与嵌套。改完页面跑一次，避免外层容器被提前闭合导致下半截通栏。</span></div>
+      <div class="r"><span class="p">src/styles/tokens.generated.css</span><span class="d">生成结果，勿手改。已被 tokens.css 引入。</span></div>
+      <div class="r"><span class="p">src/icons/tabler.svg</span><span class="d">界面图标 sprite，329 个（Tabler，MIT）。由 <code>node scripts/build-icons.mjs</code> 生成。</span></div>
+      <div class="r"><span class="p">src/icons/brands.svg</span><span class="d">品牌 logo sprite，71 个（Simple Icons，CC0）。</span></div>
+      <div class="r"><span class="p">scripts/build-icons.mjs</span><span class="d">图标生成器：<code>--list=</code> 搜索 / <code>--add=</code> 追加 / <code>--full</code> 全量。</span></div>
+      <div class="r"><span class="p">docs/patterns.html</span><span class="d"><b>实现要点</b>——层叠、定位、flex、浮层、动效、玻璃对比度、触摸命中区。做任何带交互的页面前先看它。</span></div>
+      <div class="r"><span class="p">docs/images.html</span><span class="d">图片规范。做任何图片位置前先看它。</span></div>
+      <div class="r"><span class="p">src/styles/components.css</span><span class="d">表单与交互组件样式，可直接引用。依赖 tokens.css。</span></div>
+      <div class="r"><span class="p">docs/surfaces.html</span><span class="d">表面规范：边框、圆角、阴影、间距。实现这四项前先看它。</span></div>
+      <div class="r"><span class="p">src/styles/tokens.json</span><span class="d">颜色原始数值，供设计工具或代码生成使用。</span></div>
+      <div class="r"><span class="p">assets/fonts/noto-sans-sc/</span><span class="d">中文分包 101 个（4.6 MB）。按需下载，单页通常命中 14 个左右。</span></div>
+      <div class="r"><span class="p">assets/fonts/latin/</span><span class="d">Geist-Variable.woff2（68 KB）。</span></div>
+      <div class="r"><span class="p">docs/README.md</span><span class="d">使用方法与维护约定。新项目从这一份读起。</span></div>
+      <div class="r"><span class="p">docs/serve.cjs</span><span class="d">本地预览服务器：<code>node docs/serve.cjs</code> → http://127.0.0.1:5189/</span></div>
+      <div class="r"><span class="p">docs/serve.vbs</span><span class="d"><b>无窗口启动器</b>——双击即在后台起服务并打开浏览器。已在运行时不会重复起进程。停止用 <code>serve-stop.vbs</code>。</span></div>
+    </div>
+    <div class="note">
+      <b>正式站只需要六个文件</b>（base / fonts / fonts-latin / tokens / layout / components）。
+      生成器、配置文件与规范文档页留在仓库里维护，不进构建产物；字体文件在 <code>assets/fonts/</code>，规范页与正式站共用同一份。
+    </div>
+  </section>
+
+  <section>
+    <h2>可选能力</h2>
+    <p class="sub">默认关闭或未启用的能力，需要时按对应章节施工。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>能力</th><th>状态</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td class="k">第二品牌色</td><td class="no">不设</td><td>配色只有主色色阶 + 中性灰阶 + 语义色。确有需要时单独定义一组有明确语义的强调色，<b>不要做成主色的推导结果</b>。理由见「颜色」页第 03 节。</td></tr>
+          <tr><td class="k">深色模式</td><td class="ok">已实现</td><td>见「深色」页：取值由主色推导，含九项深色专属校验与可实时切换的参考实现。<b>两个关键点：不是把颜色反过来；按钮文字要翻转。</b></td></tr>
+          <tr><td class="k">图标集扩充</td><td>按业务增删</td><td>329 个界面图标已覆盖大部分场景。不够用时用 <code>--add</code> 从 6000+ 里追加，不要自己画。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

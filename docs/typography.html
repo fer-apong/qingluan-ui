@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字体 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/typography.css">
+</head>
+<body>
+
+<div id="docs-header"></div>
+
+
+<div class="container">
+
+  <div class="head">
+    <h1>字体</h1>
+    <p class="lead">中英双语字体栈。中文用思源黑体、英文用 Geist，全部自托管——因为 <b>Google Fonts 在国内无法直连</b>，而访客全在国内。</p>
+  </div>
+
+  <section>
+    <h2>01 字体栈</h2>
+    <p class="sub">顺序即优先级。写在 <span class="mono">tokens.css</span> 的 <span class="mono">--font-sans</span>，全站引用变量。</p>
+    <div class="stack">
+      <div class="row hi"><span class="n">1</span><span class="f">"Geist"</span><span class="why">拉丁字母 + 数字 · 自托管 68 KB</span></div>
+      <div class="row hi"><span class="n">2</span><span class="f">"PingFang SC"</span><span class="why">中文 · 苹果设备系统自带，0 KB</span></div>
+      <div class="row hi"><span class="n">3</span><span class="f">"Noto Sans SC"</span><span class="why">中文 · Windows / 安卓，自托管</span></div>
+      <div class="row fb"><span class="n">4</span><span class="f">"Microsoft YaHei"</span><span class="why">字体加载失败时兜底</span></div>
+      <div class="row fb"><span class="n">5</span><span class="f">"Helvetica Neue", Arial</span><span class="why">非中文环境兜底</span></div>
+      <div class="row fb"><span class="n">6</span><span class="f">sans-serif</span><span class="why">通用族，必须写</span></div>
+    </div>
+    <pre><span class="k">--font-sans</span>:
+  "Geist", "PingFang SC", "Noto Sans SC",
+  "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+
+<span class="c">/* 英文版页面单独用这条，不含任何中文字体，整站只下载 68 KB */</span>
+<span class="k">--font-sans-en</span>: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;</pre>
+
+    <h3 style="margin-top:26px">等宽栈必须显式带上中文字体</h3>
+    <p class="sub">这是最容易漏的一条：<code>monospace</code> 看起来是「通用族，应该什么都能显示」，
+      但在中文 Windows 上，汉字会被交给<b>宋体</b>。</p>
+    <pre><span class="c">/* ✗ 漏了中文字体：西文走系統等宽，中文掉到宋体 */</span>
+<span class="x">--font-mono</span>: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+<span class="c">/* ✓ 中文字体写在 monospace 之前：西文仍是等宽，汉字保持黑体 */</span>
+<span class="k">--font-mono</span>:
+  ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+  "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
+  monospace;</pre>
+    <div class="note warn">
+      <b>这不是审美偏好，是「字体突然变了」的故障。</b>代码块里的中文注释、<code>.mono</code> 标注的中文、
+      中英混排的「思源」「14 个」这类字，都会在宋体里和周围的思源黑体割裂 ——
+      宋体是衬线体，笔画细、横细竖粗，混在一段黑体里非常显眼。
+      <br><br>
+      <b>实测证据（80px 渲染「思源」的黑色像素数）：</b>旧栈 <b>2585</b>、
+      宋体 2585、雅黑 4299、思源黑体 3991 —— 旧栈与宋体的墨量<b>完全相同</b>，
+      说明中文确实落到了宋体。修正后墨量变为 3991，与思源黑体精确一致。
+      <br><br>
+      <b>把中文字体放在 <code>monospace</code> 之前不会破坏对齐。</b>汉字的字面本来就是固定宽度，
+      西文仍然优先命中系统等宽字体，两件事互不影响。
+    </div>
+    <div class="note">
+      <b>同理，不要把中英混排的「结论」放进等宽字体。</b>指标卡里的「思源 ✓」「14 个」不是代码，
+      应该用无衬线字体 + <code>font-variant-numeric: tabular-nums</code>（数字等宽）。
+      用等宽字体会让这些中文掉到宋体 —— 在一个讲字体的页面上，这是最刺眼的一处。
+    </div>
+    <div class="note">
+      <b>不要写 <code>-apple-system</code> 在最前。</b>很多人习惯这么写，但那会让苹果设备用 San Francisco（英文界面字体）而不是苹方。本规范想要的是苹方。
+    </div>
+  </section>
+
+  <section>
+    <h2>02 浏览器怎么选字</h2>
+    <p class="sub">这是排顺序的唯一依据：<b>浏览器按每个字符独立挑选字体</b>，不是整段挑一个。
+      对每个字符，从左往右找第一个「包含这个字符」的字体。下面三类字符分别落到了哪个字体。</p>
+    <div class="mech">
+      <div class="seq" id="seq"></div>
+    </div>
+    <div class="note">
+      <b>这条机制推出两个结论。</b>
+      <br>第一，想让某个字体只负责英文，就把它写在<b>中文字体前面</b>——中文它没有，自然落给后面的中文字体。Geist 就是这样工作的。
+      <br>第二，如果排在前面的字体中英文都覆盖（苹方就是），它会全接手，后面的字体根本不会被加载。所以苹果设备上不会下载思源。
+    </div>
+
+    <h3 style="margin-top:28px">为什么中文看起来比英文「虚」</h3>
+    <p class="sub">这不是字体没选对，也不是字重没生效。两个字体都是真正的可变字体（wght 100–900，实测 400/500/600 的墨量依次递增）。
+      <b>原因是汉字把 6–20 笔塞进同一个字面框</b>，拉丁字母通常只有 1–4 笔，所以同一字号下每笔必然更细。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>字重</th><th class="num">中文竖笔 / em</th><th class="num">Geist 竖笔 / em</th><th>差距</th></tr></thead>
+        <tbody>
+          <tr><td class="k">400</td><td class="num">0.075</td><td class="num">0.085</td><td class="no">细 12% —— 并排看得出</td></tr>
+          <tr class="hl"><td class="k">425</td><td class="num">0.085</td><td class="num">0.090</td><td class="ok">基本等粗（中文补偿 25 单位）</td></tr>
+          <tr><td class="k">500</td><td class="num">0.095</td><td class="num">0.110</td><td class="no">又拉开 14% —— 同步加粗没用</td></tr>
+          <tr><td class="k">600</td><td class="num">0.110</td><td class="num">0.130</td><td class="no">细 15%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note warn">
+      <b>关键：中英文一起调字重，差距不会缩小。</b>两者同比例增长，比例差是字体设计决定的，始终约 12–15%。
+      要在同一行里让它们等粗，只能<b>给中文单独补偿 25–50 个单位</b>（可变字体才做得到）。
+      本页上方那组示例就是这么处理的：中文 425、拉丁 400。
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>场景</th><th>中文</th><th>拉丁</th><th>依据</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k">正文（16px 以上）</td><td>400</td><td>400</td><td>字号够大，12% 的差距可以接受，也符合正文的轻盈感</td></tr>
+          <tr><td class="k">界面小字（14px）</td><td class="ok">500</td><td>400</td><td>小字号下灰边占比从 72.7% 降到 66.4%，明显更实</td></tr>
+          <tr><td class="k">辅助信息（12px）</td><td class="ok">500–600</td><td>400</td><td>400 档有 <b>79.2%</b> 的像素是灰边，已经糊了；抬到 500 降到 68.9%</td></tr>
+          <tr><td class="k">展示大字（24px 以上）</td><td>400–600</td><td>400–600</td><td>笔画形态看得清，按层级需要选即可</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>三条提高中文清晰度的手段，按性价比排序：</b>
+      <br><br>
+      <b>① 字号下限。</b>中文正文不小于 16px。12px 中文的灰边像素占 79%，怎么调都糊 —— 这不是渲染问题，是笔画密度决定的。
+      <br><br>
+      <b>② 小字号加一档字重。</b>14px 及以下的中文用 500，能显著减少灰边。因为此时目标是「看得清」，不是「轻盈」。
+      <br><br>
+      <b>③ 不要在 macOS 上给整站加 <code>-webkit-font-smoothing: antialiased</code>。</b>
+      它会把字重整体压细，英文还能看，中文会明显发灰。中文站应保持系统默认（亚像素抗锯齿）。
+    </div>
+    <div class="note">
+      <b>苹方和思源本身够清晰，不需要换字体。</b>两者都是为屏幕阅读设计的现代黑体，并且都有完整的可变字重。
+      如果仍然觉得不锐利，先按上面三条调整；换字体（例如鸿蒙 Sans、MiSans、阿里巴巴普惠体）只在
+      「需要在小字号下更粗壮」时才有意义，而且要<b>整批替换</b>，不能和现有字体混用。
+    </div>
+  </section>
+
+  <section>
+    <h2>03 中文字体：为什么是思源黑体</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>方案</th><th class="num">首次下载</th><th>字重</th><th>授权</th><th>结论</th></tr></thead>
+        <tbody>
+          <tr><td>系统字体栈（雅黑 / 苹方）</td><td class="num ok">0 KB</td><td class="no">Windows 仅 400/700</td><td>随系统</td><td>零成本，但字重受限、跨设备不一致</td></tr>
+          <tr><td>思源黑体整包自托管</td><td class="num no">16.9 MB</td><td class="ok">400–700 可变</td><td class="ok">SIL OFL</td><td>太重，首屏不可接受</td></tr>
+          <tr class="hl"><td>思源黑体分包自托管</td><td class="num">约 800 KB</td><td class="ok">400–700 可变</td><td class="ok">SIL OFL</td><td>按需取包，内容随便变，零维护</td></tr>
+          <tr><td>中文精确子集</td><td class="num ok">156 KB</td><td class="ok">400–700 可变</td><td class="ok">SIL OFL</td><td class="no">只含当前页面的字，接 API 后新字会掉字体</td></tr>
+          <tr><td>Google Fonts CDN</td><td class="num">约 800 KB</td><td class="ok">400–700</td><td class="ok">SIL OFL</td><td class="no">国内直连不通，不可用</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>为什么不用微软雅黑：</b>它只有 Light / Regular / Bold 三档，<b>400 和 700 之间是空的</b>。我们需要的 500 / 600 在 Windows 上会掉档，同一标题在不同电脑上字重都不一样。思源黑体是可变字体，400–700 连续无缺口。
+      <br><br>
+      <b>中文字体的体积几乎只由字形数量决定，没有捷径。</b>实测：533 字 = 156 KB，3870 字 = 1042 KB，6878 字 = 1836 KB。分包方案一个页面约 800 KB，这不是实现问题，是中文的本质成本。
+      <br><br>
+      <b>为什么不做精确子集：</b>156 KB 只含当前页面的字，同事接上 API 后一旦出现新字就会掉回系统字体，同一篇文章里两种字体混排——那比 800 KB 严重得多。
+    </div>
+  </section>
+
+  <section>
+    <h2>04 苹方：能写进栈，不能自托管</h2>
+    <p class="sub">这件事要分成两件不同的事来看——很多团队在这里卡住，是因为把「引用系统字体」和「嵌入字体文件」混为一件。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>做法</th><th>能不能</th><th>原因</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>把苹方写进字体栈</td><td class="ok">可以</td><td>只是引用系统已装字体，不涉及复制文件</td></tr>
+          <tr class="no"><td>把苹方文件放进服务器自托管</td><td class="no">不可以</td><td><b>苹方是苹果授权字体，未授权网页嵌入</b></td></tr>
+          <tr><td>用苹果设备看到苹方</td><td class="ok">可以</td><td>macOS / iOS 系统自带，0 KB</td></tr>
+          <tr class="no"><td>用 Windows 看到苹方</td><td class="no">不可以</td><td>系统没装，自动落到后面的思源</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>「不能保证所有用户都看到苹方」是对的，但这不影响把它放在栈首——那是只赚不赔的选择。</b>
+      能用的设备用到（还省下 1 MB），不能用的自动降级到思源，而降级后的思源和苹方同属现代黑体、风格接近，
+      不会出现「一个站两种气质」的割裂。
+      <br><br>
+      <b>唯一要注意的是排序：</b>苹方要排在思源<b>之前</b>，且<b>不能</b>把 <code>-apple-system</code> 放在它前面
+      （那会让苹果设备用 SF 而不是苹方）。完整栈见第 01 节。
+    </div>
+  </section>
+
+  <section>
+    <h2>05 英文字体：Geist</h2>
+    <p class="sub">Vercel 出品，SIL OFL 可商用，可变字体一个文件覆盖 100–900 全部字重，68 KB。</p>
+    <div class="note">
+      <b>选它的原因：</b>它是免费字体里最接近我们参考的网站（Firecrawl）所用商业字体 <b>Suisse Int'l</b> 的一支——cap 高度差 0.015、笔画覆盖率 27.3%（Suisse 为 27.7%），两项都在最小区间。
+    </div>
+
+    <h3 style="margin-top:26px">选型是怎么做的：度量对比</h3>
+    <p class="sub">拿候选字体与目标商业字体做度量对比，两项差最小的胜出。这个方法可以直接复用——
+      <b>cap 高度</b>决定大写字母和汉字的视觉大小是否一致，<b>笔画覆盖率</b>决定混排时英文会不会发虚。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>字体</th><th class="num">cap</th><th class="num">x-height</th><th class="num">cap 差</th><th class="num">笔画</th><th>授权</th><th>与基准的关系</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Suisse Int'l ★基准</td><td class="num">0.725</td><td class="num">0.538</td><td class="num">—</td><td class="num">27.7%</td><td class="no">商业</td><td>该网站在用</td></tr>
+          <tr class="hl"><td><b>Geist</b></td><td class="num">0.710</td><td class="num">0.530</td><td class="num ok">-0.015</td><td class="num ok">27.3%</td><td class="ok">SIL OFL</td><td class="ok"><b>整体最接近 · 已采纳</b></td></tr>
+          <tr><td>Switzer</td><td class="num">0.685</td><td class="num">0.522</td><td class="num no">-0.040</td><td class="num ok">27.4%</td><td class="ok">免费商用</td><td>笔画几乎一致，cap 偏矮</td></tr>
+          <tr><td>Archivo</td><td class="num">0.686</td><td class="num">0.526</td><td class="num no">-0.039</td><td class="num ok">27.1%</td><td class="ok">SIL OFL</td><td>笔画接近，cap 偏矮</td></tr>
+          <tr><td>Public Sans</td><td class="num">0.723</td><td class="num">0.517</td><td class="num ok">-0.002</td><td class="num mid">24.6%</td><td class="ok">SIL OFL</td><td>cap 一致，笔画略轻</td></tr>
+          <tr><td>Noto Sans</td><td class="num">0.714</td><td class="num">0.536</td><td class="num ok">-0.011</td><td class="num mid">22.5%</td><td class="ok">SIL OFL</td><td>与思源同族</td></tr>
+          <tr><td>Manrope</td><td class="num">0.720</td><td class="num">0.540</td><td class="num ok">-0.005</td><td class="num no">21.6%</td><td class="ok">SIL OFL</td><td>度量近，笔画最轻</td></tr>
+          <tr><td>Hanken Grotesk</td><td class="num">0.697</td><td class="num">0.493</td><td class="num no">-0.028</td><td class="num mid">23.5%</td><td class="ok">SIL OFL</td><td>偏小</td></tr>
+          <tr><td>Source Sans 3</td><td class="num">0.660</td><td class="num">0.478</td><td class="num no">-0.065</td><td class="num mid">22.6%</td><td class="ok">SIL OFL</td><td>差最远</td></tr>
+          <tr style="border-top:2px solid var(--border-default)"><td>思源黑体（中文基准）</td><td class="num">0.726</td><td class="num">0.527</td><td class="num ok">+0.001</td><td class="num">33.6%</td><td class="ok">SIL OFL</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>两个可复用的发现。</b>
+      <br><br>
+      <b>一、基准商业字体与思源黑体的度量几乎重合</b>（cap 0.725 vs 0.726，x-height 0.538 vs 0.527）。
+      这不是巧合——两者同属新怪诞体路线。这也解释了中英混排为什么协调：
+      <b>选英文候选时，能和思源黑体的度量对上的，方向就对了</b>。
+      <br><br>
+      <b>二、笔画覆盖率比 cap 更容易踩坑。</b>Public Sans 的 cap 与基准几乎一致（差 0.002），
+      但笔画只有 24.6%（基准 27.7%），混排时英文明显比中文虚一档。只看 cap 会选错——
+      <b>两项都要看，笔画覆盖率是更常被忽略的那一项</b>。
+    </div>
+    <div class="note warn">
+      <b>个别候选的具体坑（供二次选型参考）：</b>Switzer 笔画最像基准，但 cap 矮 0.040，
+      全大写标题会明显偏小；Public Sans 的 cap 最匹配，但笔画轻一档。
+      <br><br>
+      <b>要不要买商业字体：</b>基准那支按站点 + 字重 + 年计费，五档字重全买是持续支出（Web 授权通常按年续费）。
+      视觉差距在小字号和常规排版下几乎看不出来，<b>先用免费替代</b>，客户后期确有更高要求再谈采购。
+    </div>
+  </section>
+
+  <section>
+    <h2>06 字号体系</h2>
+    <p class="sub">阶梯分两段：<b>显示级</b>管标题与营销位，<b>界面级</b>管控件与正文。
+      两段的步进规律不同，所以不能合成一张表。</p>
+
+    <div class="fs">
+      <div class="fs__group">显示级 <span>标题、营销位 —— 步进大，越往上跳得越开</span></div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-display</code><span>56 / 1.15 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-display);line-height:var(--lh-display);font-weight:600;letter-spacing:-.02em">让协作更简单</div>
+        <div class="fs__use">首页主视觉、大数字<br>一屏不超过一处</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-h1</code><span>44 / 1.2 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-h1);line-height:1.2;font-weight:600;letter-spacing:-.01em">产品中心 <span class="lat">Products</span></div>
+        <div class="fs__use">页面主标题<br>每页一个</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-h2</code><span>32 / 1.3 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-h2);line-height:1.3;font-weight:600">笔记本电脑 <span class="lat">Laptop</span></div>
+        <div class="fs__use">区块标题<br>一个区块一个</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-h3</code><span>24 / 1.35 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-h3);line-height:1.35;font-weight:600">专注产品研发</div>
+        <div class="fs__use">卡片组标题、弹窗标题</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-h4</code><span>20 / 1.4 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-h4);line-height:1.4;font-weight:600">型号 A1 · 标准版</div>
+        <div class="fs__use">卡片标题、列表项主文</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-lead</code><span>18 / 1.75 / 400</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-lead);line-height:var(--lh-body)">提供稳定、可查证的产品信息与技术支持。</div>
+        <div class="fs__use">导语、摘要、图文大卡正文</div>
+      </div>
+
+      <div class="fs__group">界面级 <span>控件与正文 —— 只有 4 档，刻意少</span></div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-body</code><span>16 / 1.75 / 400</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-body);line-height:var(--lh-body)">主要从事企业软件产品的筛选、集成与推广，服务超过 200 家企业客户。</div>
+        <div class="fs__use">正文默认<br>大号控件（48px 高：<code>.input--lg</code> <code>.btn--lg</code>）</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-ui</code><span>14 / 1.5 / 400–500</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-ui);line-height:var(--lh-ui)">请输入产品名称或编号 · 立即咨询</div>
+        <div class="fs__use"><b>界面主力</b>：输入框、按钮、下拉、标签页、表格、表单标签、分段控件</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-sm</code><span>12 / 1.6 / 400</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-sm);line-height:1.6;color:var(--text-secondary)">更新于 2026-10-16 · 帮助文字与错误提示</div>
+        <div class="fs__use">帮助文字、错误提示、徽章、元信息、次要说明</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-xs</code><span>10 / 1.5 / 400</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-xs);line-height:1.5;color:var(--text-secondary)">SKU-2026-001 · 0 / 250 / 500 / 750 / 1000</div>
+        <div class="fs__use">刻度数字、图标内文字（<code>.file__icon</code>）、素材来源标注</div>
+      </div>
+    </div>
+
+    <div class="note warn">
+      <b>为什么界面级只有 4 档。</b>相邻 1px 的两档在中文里几乎看不出差别，
+      却会让「这里该用 13 还是 14」变成无谓的选择。这一页早期版本只定义了
+      56→12 一档档降的编辑阶梯，没有 14 和 16 之间那一档，结果组件层各自发明了
+      <b>13.5 和 14.5</b> —— 实测 58 处字号里只有 4 处落在原阶梯上。现在两段分开，
+      组件全部改用 token，不再有刻度外的值。
+    </div>
+
+    <div class="note">
+      <b>行高两个要点。</b>
+      <br><br>
+      <b>① 中文行高必须比英文大。</b>汉字没有升降部（英文的 g、p、y 有下伸），
+      密排时字与字之间没有视觉间隔，1.5 会挤成一片。正文用 <code>--lh-body</code>（1.75）。
+      <br><br>
+      <b>② 控件里的单行文字用 <code>--lh-ui</code>（1.5）。</b>控件高度是固定的，
+      行高按正文的 1.75 算会让文字偏下——1.5 在 40px 高的控件里正好居中。
+    </div>
+
+    <div class="note">
+      <b>不用 300 细体。</b>Windows 上小字号细体渲染会发虚，20px 以下尤其明显。
+      字重只用 400 / 500 / 600 / 700 四档。
+    </div>
+  </section>
+
+  <section>
+    <h2>07 字重与对齐</h2>
+    <p class="sub">思源黑体与 Geist 都是可变字体，四档字重都是真实字形，不是合成加粗。
+      每个字重在<b>两个字号</b>下各看一遍：大字号看笔画形态，小字号看会不会糊。
+      竖笔实测与中文补偿的做法见第 02 节。</p>
+    <div class="card">
+      <div class="wrow">
+        <div class="w" style="font-weight:400">
+          <span class="tag">400</span>
+          <span>
+            <span class="big" style="font-weight:400">示例科技 Acme Technology 0123456789</span>
+            <span class="small" style="font-weight:400;display:block">正文与控件默认 · 请输入产品名称或编号 01234</span>
+          </span>
+        </div>
+        <div class="w" style="font-weight:500">
+          <span class="tag">500</span>
+          <span>
+            <span class="big" style="font-weight:500">示例科技 Acme Technology 0123456789</span>
+            <span class="small" style="font-weight:500;display:block">按钮、表格表头、勾选标签 · 立即咨询 01234</span>
+          </span>
+        </div>
+        <div class="w" style="font-weight:600">
+          <span class="tag">600</span>
+          <span>
+            <span class="big" style="font-weight:600">示例科技 Acme Technology 0123456789</span>
+            <span class="small" style="font-weight:600;display:block">标题默认 · 产品中心 01234</span>
+          </span>
+        </div>
+        <div class="w" style="font-weight:700">
+          <span class="tag">700</span>
+          <span>
+            <span class="big" style="font-weight:700">示例科技 Acme Technology 0123456789</span>
+            <span class="small" style="font-weight:700;display:block">强调数字、极少数重点标题 · 仅此两处 01234</span>
+          </span>
+        </div>
+      </div>
+      <p class="sub" style="margin-top:16px">逐行检查中英文在<b>同一行、同一字重</b>下的粗细是否一致。
+        中英文粗细不匹配时，第一眼的感觉是「英文偏轻」——那是拉丁字体的常态，需要单独校准。</p>
+    </div>
+    <div class="note">
+      <b>字重必须成对校准。</b>拉丁字体的 600 和中文的 600 是各自独立设计的，笔画粗细不一定一致。
+      如果发现英文比中文细，可以给英文单独降一档，或用 <code>font-variation-settings</code> 微调
+      （两个字体都是可变的，比固定字重灵活）。
+      <br><br>
+      <b>700 只用在两处</b>：需要抢眼的大数字，和极少数重点标题。到处都是粗体等于没有粗体 ——
+      层级靠字号和颜色就够，字重是最后手段。
+    </div>
+    <div class="note warn">
+      <b>数字要单独检查，而且要用等宽字形。</b>产品编号（SKU-2026-001、A1-2026）会大量出现。
+      默认的数字是比例字形，<code>1</code> 比 <code>0</code> 窄，纵向排列时对不齐 ——
+      表格数字列、分页、计数都要加 <code>font-variant-numeric: tabular-nums</code>
+      （本规范的 <code>td.num</code> 与分页已内置）。
+    </div>
+  </section>
+
+  <section>
+    <h2>08 加载策略</h2>
+    <pre><span class="c">&lt;!-- Geist：预加载，让它和 CSS 并行下载 --&gt;</span>
+&lt;link rel=<span class="k">"preload"</span> as=<span class="k">"font"</span> type=<span class="k">"font/woff2"</span> <span class="k">crossorigin</span>
+      href=<span class="k">"/assets/fonts/latin/Geist-Variable.woff2"</span>&gt;
+
+<span class="c">&lt;!-- 中文字体：不要 preload --&gt;</span>
+&lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"/docs/fonts.css"</span>&gt;</pre>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>规则</th><th>做法</th><th>原因</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Geist 预加载</td><td>preload + <code>crossorigin</code></td><td><b>crossorigin 必须写</b>——字体请求按 CORS 处理，漏掉会导致预加载被丢弃、字体下两次</td></tr>
+          <tr><td>中文字体</td><td>不 preload</td><td>分包由 <code>unicode-range</code> 按需下载，预加载会拉低首屏</td></tr>
+          <tr><td>渲染时机</td><td><code>font-display: swap</code></td><td>字体未到位时先用系统字体渲染，避免白屏。中文站首屏文字量大，这一点尤其重要</td></tr>
+          <tr><td>字体名</td><td>必须与字体文件内的名称完全一致</td><td>思源在 CSS 里是 <code>"Noto Sans SC"</code>，不是 <code>"Source Han Sans SC"</code>。写错会静默回退到系统字体，不报错</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>09 生产环境验证</h2>
+    <p class="sub">用正式站会引入的四个文件实测，六项检查全部通过。</p>
+    <div class="stat">
+      <div class="s"><div class="k">英文字体</div><div class="v">Geist ✓</div><div class="d">命中</div></div>
+      <div class="s"><div class="k">中文字体</div><div class="v">思源 ✓</div><div class="d">命中</div></div>
+      <div class="s"><div class="k">拉丁分包</div><div class="v">1 个</div><div class="d">68 KB</div></div>
+      <div class="s"><div class="k">中文分包</div><div class="v">14 个</div><div class="d">本页实测</div></div>
+      <div class="s"><div class="k">字体总下载</div><div class="v">880 KB</div><div class="d">首访，缓存前</div></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>检查项</th><th>期望</th><th>实测</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>Geist 已加载</td><td>是</td><td>是</td><td class="ok">通过</td></tr>
+          <tr><td>思源黑体已加载</td><td>是</td><td>是</td><td class="ok">通过</td></tr>
+          <tr><td>拉丁字体只下 1 个文件</td><td>1 个</td><td>1 个</td><td class="ok">通过</td></tr>
+          <tr><td>Geist 体积</td><td>约 68 KB</td><td>68 KB</td><td class="ok">通过</td></tr>
+          <tr><td>未引入 Suisse（商业字体）</td><td>0 次请求</td><td>0 次</td><td class="ok">通过</td></tr>
+          <tr><td>字体栈首项是 Geist</td><td>Geist</td><td>Geist</td><td class="ok">通过</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>字体栈实测对照（Windows 本机，同一段文字只换顺序）：</b>
+      <br>纯系统字体 <b>0 KB / 0 包</b>（证明系统字体覆盖时不会下载 Web 字体）；苹方优先 1020 KB / 18 包（本机无苹方，降级到思源）；思源优先 1020 KB / 18 包；拉丁优先 995 KB / 17 包。
+      <br><br>
+      苹方在苹果设备上覆盖中英文，所以走在它后面的思源不会加载——苹果设备实际是 0 KB。这一条是从机制推出的，本机是 Windows 无法直接测到。
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* 三组字符，每组只标注一次字体来源。
+   示例内容用通用词，不绑定任何具体行业或客户。 */
+const GROUPS = [
+  { kind: "zh",  chars: "中文汉字",      label: "汉字",     font: "中文字体（苹方 / 思源）" },
+  { kind: "lat", chars: "Latin",         label: "英文",     font: "Geist" },
+  { kind: "num", chars: "2026",          label: "数字",     font: "Geist" },
+];
+document.getElementById("seq").innerHTML = GROUPS.map(({ kind, chars, label, font }) =>
+  `<div class="grp grp--${kind}">` +
+    `<span class="grp__chars">${chars}</span>` +
+    `<span class="grp__meta"><b>${label}</b>${font}</span>` +
+  `</div>`
+).join("");
+</script>
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+/* ============================================================
+   演示样式 · patterns
+   ─────────────────────────────────────────────────────────
+   仅服务于本页的演示件（色板、栅格可视化、层级示意图等）。
+   正式项目不引入这个目录。
+
+   规范样式在 src/styles/ —— 改设计值去那里，不要在这里加。
+   ============================================================ */
+
+/* 层叠顺序演示 */
+.zstack{position:relative;height:236px;background:var(--surface-page);border:1px solid var(--border-subtle);border-radius:12px;padding:18px;overflow:hidden}
+.zl{position:absolute;border-radius:10px;padding:10px 14px;font-size:var(--fs-sm);font-family:var(--font-mono);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zl b{font-weight:600}
+.zl--nav{left:18px;right:18px;top:18px;background:var(--color-primary-500);z-index:100}
+.zl--menu{left:52px;right:18px;top:68px;background:var(--color-primary-600);z-index:110}
+.zl--drawer{left:86px;right:18px;top:118px;background:var(--color-primary-700);z-index:120}
+.zl--toast{left:120px;right:18px;top:168px;background:var(--color-primary-800);z-index:130;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.zl i{font-style:normal;opacity:.7}
+
+/* 定位演示 */
+.pbox{position:relative;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:20px}
+.pbox__inner{padding:0 24px}
+.pbox__note{position:absolute;top:4px;right:4px;font-size:var(--fs-xs);font-family:var(--font-mono);color:var(--text-secondary)}
+.aligndemo{position:relative;border:1px dashed var(--border-default);border-radius:10px;padding:14px 24px 62px}
+.pillbar{display:inline-flex;background:var(--color-primary-500);color:#fff;border-radius:999px;padding:6px 16px;font-size:var(--fs-sm)}
+.panelbar{position:absolute;left:0;right:0;margin-top:6px;background:var(--surface-subtle);border:1px solid var(--border-subtle);border-radius:8px;padding:8px 12px;font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary)}
+.offmark{position:absolute;left:0;top:0;width:24px;height:100%;background:repeating-linear-gradient(45deg,var(--color-primary-100),var(--color-primary-100) 4px,transparent 4px,transparent 8px)}
+
+/* flex 溢出演示 */
+.ovf{display:flex;gap:8px;overflow-x:auto;min-width:0;padding:12px;background:var(--surface-subtle);border-radius:10px;border:1px solid var(--border-subtle)}
+.ovf span{flex:none;padding:7px 14px;background:var(--surface-card);border:1px solid var(--border-default);border-radius:8px;font-size:var(--fs-sm);white-space:nowrap}
+.ovf--end{justify-content:flex-end}
+.ovf--squash span{flex:1 1 auto;white-space:normal;min-width:0}
+.ovf--fixedw span{flex:none}
+
+/* 按钮塌陷演示 */
+.fitrow{display:grid;grid-template-columns:1fr;gap:12px}
+/* min-width:0 让栅格子项能缩到内容宽以下，否则内部的 nowrap flex 行
+   会把整张卡片撑破容器（这正是第 03 节记录的那个陷阱）。 */
+.fitcard{min-width:0;background:var(--surface-page);border:1px solid var(--border-subtle);border-radius:12px;padding:16px}
+.fitcard__lab{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:10px}
+button.fitbtn{font:inherit;border:1px solid var(--border-subtle);background:var(--surface-card);border-radius:10px;padding:12px;text-align:left;cursor:pointer;display:block}
+button.fitbtn--w{width:100%}
+button.fitbtn .ph{height:56px;background:var(--surface-subtle);border-radius:8px}
+button.fitbtn .txt{font-size:var(--fs-ui);margin-top:8px;color:var(--text-heading);font-weight:600}
+
+/* 遮罩同步演示 */
+.maskdemo{position:relative;height:150px;border-radius:12px;overflow:hidden;background:var(--color-ink-800)}
+.maskdemo__old,.maskdemo__new{position:absolute;inset:0;display:flex;align-items:flex-end;padding:16px;color:#fff}
+.maskdemo__old{background:linear-gradient(140deg,var(--color-primary-600),var(--color-primary-700));font-size:var(--fs-sm);font-family:var(--font-mono);opacity:.45}
+.maskdemo__new{background:linear-gradient(140deg,var(--color-ink-600),var(--color-ink-800));font-size:var(--fs-ui);font-weight:600;clip-path:inset(100% 0 0);animation:wipe 3.4s cubic-bezier(.22,.61,.36,1) infinite}
+.maskdemo__new span{display:block;animation:rise 3.4s cubic-bezier(.22,.61,.36,1) infinite;transform:translateY(16px)}
+@keyframes wipe{0%{clip-path:inset(100% 0 0)}28%{clip-path:inset(0)}78%{clip-path:inset(0)}100%{clip-path:inset(100% 0 0)}}
+@keyframes rise{0%{transform:translateY(16px);opacity:0}28%{transform:translateY(0);opacity:1}78%{transform:translateY(0);opacity:1}100%{transform:translateY(16px);opacity:0}}
+
+/* 玻璃层对照 */
+.glasswrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.glass{position:relative;height:132px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#6b5a4a,#2b2622);display:flex;align-items:flex-end}
+.glass::after{content:"";position:absolute;inset:0;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.glass--low::after{background:rgba(20,18,16,.30)}
+.glass--ok::after{background:rgba(20,18,16,.40)}
+.glass--high::after{background:rgba(20,18,16,.62)}
+.glass__txt{position:relative;z-index:1;padding:14px;color:#fff;font-size:var(--fs-sm);line-height:1.6}
+.glass__txt b{display:block;font-size:var(--fs-ui);margin-bottom:2px}
+.glasscap{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-top:8px;text-align:center}
+
+/* 命中区演示 */
+.hit{display:flex;gap:4px;align-items:center;padding:12px;background:var(--surface-subtle);border-radius:10px}
+.hit__dot{position:relative;width:14px;height:14px;padding:0;border:0;background:transparent;cursor:pointer}
+.hit__dot::before{content:"";position:absolute;left:0;top:6px;width:14px;height:2px;background:var(--color-neutral-300);border-radius:2px;transition:background-color var(--motion-color)}
+.hit__dot[aria-current="true"]::before{background:var(--color-primary-500)}
+.hit__dot::after{content:"";position:absolute;left:0;right:0;top:-15px;bottom:-15px}
+.hit__dot--wide::after{left:-11px;right:-11px}
