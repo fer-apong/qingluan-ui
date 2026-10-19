@@ -79,7 +79,7 @@ const links: NavLink[] = [
 ];
 
 /** 包版本与规范定稿日期。改版时只改这一处。 */
-const version = "v1.2.0 · 2026-10-19";
+const version = "v1.2.1 · 2026-10-19";
 
 const currentFile = ref("index.html");
 

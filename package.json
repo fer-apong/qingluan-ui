@@ -1,6 +1,6 @@
 {
   "name": "ui-standards",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "带强观点的通用 UI 设计系统：令牌、布局、组件样式与 Vue 3 组件。",
   "type": "module",
   "license": "UNLICENSED",
@@ -36,11 +36,10 @@
     "build:types": "vue-tsc --declaration --emitDeclarationOnly",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
-    "dev:docs": "vite --config general/vite.config.ts",
     "build:docs": "vite build --config general/vite.config.ts",
     "build:icons": "node scripts/build-icons.mjs",
-    "build:docs-header": "vite build --config general/vite.docs.config.ts",
-    "watch:docs-header": "vite build --config general/vite.docs.config.ts --watch"
+    "dev": "vite --config general/vite.config.ts",
+    "preview": "vite preview --config general/vite.config.ts"
   },
   "engines": {
     "node": ">=20.19.0"

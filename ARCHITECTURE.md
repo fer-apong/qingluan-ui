@@ -336,7 +336,7 @@ import 'ui-standards/styles/tokens.css'
 | 3 | Foundation 补硬约束：`--z-*`、`@layer`、sticky 偏移 | ✅ 已完成 |
 | 4 | 行为层：`u-*` + `useSticky` / `useFocusTrap` / `useDismiss` / `useScrollLock` | ✅ 已完成 |
 | 5 | P0 组件：Modal、Drawer、Dropdown、Popover、Tabs、Toast、Card、PageHead、SiteHeader、Prose | ✅ 已完成 |
-| 6 | 文档站接入 Vite MPA | ✅ MPA 构建已就绪，11 页全部通过；逐页迁移 Vue 待后续 |
+| 6 | 文档站接入 Vite MPA | ✅ `npm run dev` 开发、`npm run build:docs` 构建；导航已迁 Vue，正文按需迁 |
 | 7 | 新项目模板 | ✅ `starter/` 实测可运行 |
 | 8 | 发布 tag / changelog | ✅ `1.0.0` + CHANGELOG；下载页待后续 |
 

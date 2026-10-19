@@ -4,15 +4,23 @@
 
 ## 快速开始
 
-双击 `general/serve.vbs`（后台启动，不弹命令行窗口，自动打开浏览器）。
+```bash
+npm install
+npm run dev
+# → http://127.0.0.1:5189/general/index.html
+```
 
-或者用终端：
+首次运行需要先装依赖。之后改任何 Vue 组件、CSS、页面都会热更新，不用重启。
+
+如果需要「不装依赖也能预览」的备用方式（比如给不写代码的同事看）：
 
 ```bash
-node general/serve.cjs            # 前台运行，Ctrl+C 停止
-wscript general/serve.vbs         # 无窗口启动
-wscript general/serve-stop.vbs    # 停止后台服务
-# → http://127.0.0.1:5189/  （根地址会跳到 general/index.html）
+wscript general/serve.vbs         # 无窗口启动静态服务
+wscript general/serve-stop.vbs    # 停止
+```
+
+> 备用方式服务的是静态文件，Vue 部分需要先 `npm run build:docs` 产出 `dist-docs/`，
+> 否则导航不会挂载。日常开发请用 `npm run dev`。
 ```
 
 - 怎么用：见 [`general/README.md`](general/README.md)

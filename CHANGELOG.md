@@ -132,3 +132,25 @@
 
 - 文档外壳预打包为 `general/dist/docs-header.js`（102 KB / gzip 32 KB），不引入 dev server
 - 改导航后需跑 `npm run build:docs-header`；开发时用 `npm run watch:docs-header`
+
+## [1.2.1] - 2026-10-19
+
+规范站开发方式改为标准 `npm run dev`。
+
+### 变更
+
+- `npm run dev` 启动 Vite 开发服务器（`http://127.0.0.1:5189/general/index.html`），改组件、CSS、页面都热更新
+- 移除「预打包成自包含 bundle」的方案（`vite.docs.config.ts`、`build:docs-header`、`watch:docs-header`）
+- `serve.vbs` / `serve.cjs` 降级为「不装依赖时的备用静态预览」，不再是主路径
+
+### 修复
+
+- Vite 的 `root` 改为仓库根，URL 保持 `/general/*.html` 不变（此前误设为 `general/`，路径变成 `/*.html`）
+- 显式绑定 `127.0.0.1`，避免 Windows 上 `localhost` 解析到 `::1` 导致 `http://127.0.0.1:5189` 连不上
+- 补根地址重定向（`/` → `/general/index.html`）
+- 构建时把 `src/icons` 拷到 `dist-docs/src/icons`，否则生产环境 <use> 引用失效
+
+### 说明
+
+之前选择预打包的理由是「双击就能看」，但代价是改导航必须手动重跑构建。
+实际使用中 HMR 的价值远大于免安装，因此改回标准开发流。

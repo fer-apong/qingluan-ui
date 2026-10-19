@@ -4,18 +4,16 @@
 
 ## 怎么看
 
-**双击 `general/serve.vbs`** —— 后台启动服务并自动打开浏览器，**不会弹命令行窗口**。
-再双击一次只是打开浏览器，不会重复起进程；要停服务就双击 `general/serve-stop.vbs`。
-
-也可以在终端里跑，这时会占用当前窗口：
-
 ```bash
-node general/serve.cjs     # 前台运行，Ctrl+C 停止
-wscript general/serve.vbs  # 无窗口启动（脚本立即退出，服务留在后台）
-wscript general/serve-stop.vbs   # 停止后台服务
+npm install       # 首次
+npm run dev
+# → http://127.0.0.1:5189/general/index.html
 ```
 
-→ http://127.0.0.1:5189/
+改 Vue 组件、CSS、页面都会热更新。`npm run build:docs` 产出静态站点到 `dist-docs/`。
+
+不需要装依赖时的备用方式：`wscript general/serve.vbs`（无窗口静态服务），
+但它不编译 Vue，导航需要先构建才挂载。
 
 `/` 会指向 `general/index.html`（规范总览）。也可以直接双击 HTML 文件打开，样式和字体都是相对路径，不依赖服务器；唯一的例外是 `icons.svg`（外部 sprite 在 `file://` 协议下会被 CORS 拦截，详见「图标」页）。
 
