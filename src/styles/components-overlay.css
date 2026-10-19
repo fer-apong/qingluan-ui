@@ -272,8 +272,12 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   border: var(--border-width) solid var(--border-subtle);
+  /* ⚠️ 这里不能用 --text-inverse：它在深色模式下会翻成深色
+     （#0a0a0a），而 --surface-dark 在两种模式下都是深色 ——
+     结果是深底配深字，完全读不出来。
+     Toast 的底色恒为深色，文字就恒为浅色，不要跟随主题翻转。 */
   background: var(--surface-dark);
-  color: var(--text-inverse);
+  color: var(--color-neutral-0);
   box-shadow: var(--shadow-pop);
   font-size: var(--fs-ui);
   line-height: var(--lh-ui);
@@ -286,6 +290,21 @@
 .toast--info    { border-left: 3px solid var(--color-info-main); }
 
 .toast__text { flex: 1; min-width: 0; }
+
+/* 标题 + 说明的两段式。只写「出错了」用户不知道该怎么办，
+   所以提示应当是「短标题 + 一句解释」。 */
+.toast__title {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.toast__desc {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  opacity: 0.8;
+}
 
 .toast__close {
   flex: none;

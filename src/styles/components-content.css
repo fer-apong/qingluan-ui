@@ -1,0 +1,323 @@
+/* ============================================================
+   内容展示与导航组件
+   ─────────────────────────────────────────────────────────
+   这一批是「页面里反复出现、但不含复杂交互」的部分。
+   样式先于组件存在，组件只负责结构和状态。
+
+   命名遵循 ARCHITECTURE.md §5：
+     breadcrumb   面包屑
+     list         列表（普通 / 描述型）
+     steps        步骤条
+     tooltip      文字提示
+   ============================================================ */
+
+/* ============================================================
+   Breadcrumb —— 面包屑
+   ─────────────────────────────────────────────────────────
+   层级导航。最后一项是当前页，不可点击。
+   ============================================================ */
+
+.breadcrumb {
+  /* <ol> 默认带序号和缩进，必须清掉 ——
+     面包屑的层级由内容表达，不需要数字编号。 */
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+}
+
+.breadcrumb__link {
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 2px 4px;
+  border-radius: var(--radius-xs);
+  transition: color var(--motion-color), background-color var(--motion-color);
+}
+
+.breadcrumb__link:hover {
+  color: var(--text-heading);
+  background: var(--surface-subtle);
+}
+
+.breadcrumb__link:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.breadcrumb__current {
+  color: var(--text-heading);
+  font-weight: 500;
+  padding: 2px 4px;
+}
+
+/* 分隔符用伪元素，避免在 DOM 里塞装饰字符被读屏念出来 */
+.breadcrumb__item + .breadcrumb__item::before {
+  content: "/";
+  margin-right: var(--space-1);
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   List —— 列表
+   ─────────────────────────────────────────────────────────
+   两种形态：
+     .list          普通列表（可选分隔线）
+     .desc-list     描述列表（label-value 对，后台详情页高频）
+   ============================================================ */
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list--divided > .list__item + .list__item {
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+  color: var(--text-body);
+}
+
+.list__item--interactive {
+  padding-inline: var(--space-2);
+  margin-inline: calc(var(--space-2) * -1);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color var(--motion-color);
+}
+
+.list__item--interactive:hover {
+  background: var(--surface-subtle);
+}
+
+.list__item--interactive:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.list__icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--text-muted);
+}
+
+.list__body {
+  flex: 1;
+  min-width: 0;
+  /* span 默认 inline，标题和说明会挤在同一行 */
+  display: block;
+}
+
+.list__title {
+  display: block;
+  font-weight: 500;
+  color: var(--text-heading);
+}
+
+.list__desc {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.list__meta {
+  flex: none;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 描述列表 ---------- */
+
+.desc-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+}
+
+.desc-list__term {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.desc-list__detail {
+  margin: 0;
+  color: var(--text-body);
+  min-width: 0;
+}
+
+/* 窄屏堆叠：两列在 400px 以下会挤成一列两个字 */
+@media (max-width: 640px) {
+  .desc-list {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .desc-list__term {
+    font-size: var(--fs-sm);
+    margin-top: var(--space-2);
+  }
+
+  .desc-list__term:first-child { margin-top: 0; }
+}
+
+/* ============================================================
+   Steps —— 步骤条
+   ─────────────────────────────────────────────────────────
+   横向流程。当前步骤之前的用品牌色，之后用中性色。
+   移动端改为纵向（横向在 400px 里塞不下 3 步以上）。
+   ============================================================ */
+
+.steps {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps__item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+}
+
+.steps__marker {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: var(--border-width) solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.steps__label {
+  padding-top: 3px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* 已完成 */
+.steps__item--done .steps__marker {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+}
+
+.steps__item--done .steps__label { color: var(--text-body); }
+
+/* 当前 */
+.steps__item--active .steps__marker {
+  border-color: var(--action-primary);
+  color: var(--text-brand);
+  box-shadow: 0 0 0 3px rgb(var(--color-focus-rgb) / 0.14);
+}
+
+.steps__item--active .steps__label {
+  color: var(--text-heading);
+  font-weight: 600;
+}
+
+/* 步骤之间的连接线：用伪元素，不占 DOM */
+.steps__item:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  height: var(--border-width);
+  margin-top: 12px;
+  background: var(--border-subtle);
+}
+
+.steps__item--done:not(:last-child)::after {
+  background: var(--action-primary);
+}
+
+@media (max-width: 640px) {
+  .steps {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .steps__item:not(:last-child)::after {
+    display: none;
+  }
+}
+
+/* ============================================================
+   Tooltip —— 文字提示
+   ─────────────────────────────────────────────────────────
+   纯展示，不带交互（不支持点击、不能放按钮）。
+   需要交互请用 UiPopover。
+
+   定位由 @floating-ui/vue 计算，坐标写在内联 style 上。
+   ============================================================ */
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z-overlay);
+  max-width: 240px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-dark);
+  /* 与 Toast 同理：底色恒为深色，文字就恒为浅色 */
+  color: var(--color-neutral-0);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  pointer-events: none;
+  text-align: center;
+  box-shadow: var(--shadow-pop);
+}
+
+/* 减少动效时不做淡入 */
+@media (prefers-reduced-motion: no-preference) {
+  .tooltip {
+    animation: tooltip-in var(--motion-color) ease-out;
+  }
+
+  @keyframes tooltip-in {
+    from { opacity: 0; transform: translateY(2px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* ============================================================
+   进度条补充：不确定态
+   ============================================================ */
+
+.progress--indeterminate .progress__bar {
+  width: 40%;
+  animation: progress-indeterminate 1.4s ease-in-out infinite;
+}
+
+@keyframes progress-indeterminate {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}

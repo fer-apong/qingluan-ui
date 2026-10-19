@@ -154,3 +154,32 @@
 
 之前选择预打包的理由是「双击就能看」，但代价是改导航必须手动重跑构建。
 实际使用中 HMR 的价值远大于免安装，因此改回标准开发流。
+
+## [1.3.0] - 2026-10-19
+
+补齐 P1 内容展示组件。
+
+### 新增
+
+| 组件 | 说明 |
+|---|---|
+| `UiEmpty` | 空状态：标题 + 说明 + 操作入口 |
+| `UiSkeleton` | 骨架屏，支持任意尺寸与圆角档位 |
+| `UiBreadcrumb` | 面包屑，`<nav>` + `<ol>` 语义结构 |
+| `UiList` | 列表，支持分隔线、图标、右侧元信息、整项可点击 |
+| `UiSteps` | 步骤条，已完成/当前/未开始三态 |
+| `UiTooltip` | 文字提示，hover + focus 双触发，Esc 关闭 |
+| `UiPagination` | 分页，首尾固定 + 当前页 ±1 + 省略号 |
+
+新增样式文件 `components-content.css`，含描述列表 `.desc-list`、
+进度条不确定态 `.progress--indeterminate`。
+
+### 修复
+
+- `.toast` 在两处定义冲突（`components.css` 与 `components-overlay.css`），
+  后者覆盖前者导致 `__title` / `__desc` 失去样式。合并为一处。
+- Toast 在深色模式下是深底配深字（用 `--text-inverse` 会翻转，
+  而 `--surface-dark` 不翻转）。改为恒用浅色文字，对比度 13.55:1。
+- 面包屑 `<ol>` 默认带序号，需显式清除
+- 列表项的 `.list__title` / `.list__desc` 是 `span`，默认 inline
+  导致标题与说明挤在一行
