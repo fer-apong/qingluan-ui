@@ -72,3 +72,33 @@
 - 图标包未发布，组件内部内联 SVG
 - 字体默认全量包含（4.6 MB），暂无「仅拉丁」轻量包
 - 规范站仍为静态 HTML，Vite MPA 已就绪但未逐页迁移
+
+## [1.1.0] - 2026-10-19
+
+图标系统从手绘 sprite 换成专业图标库。
+
+### 新增
+
+**图标资产**
+
+- `src/icons/tabler.svg`：Tabler Icons 精选 329 个界面图标（MIT）
+- `src/icons/brands.svg`：Simple Icons 精选 71 个品牌 logo（CC0）
+- `src/icons/manifest.json`：图标清单、分类与授权信息
+- `scripts/build-icons.mjs`：生成器，支持 `--list` 搜索 / `--add` 追加 / `--full` 全量
+
+**组件**
+
+- `UiIcon`：界面图标与品牌 logo 统一入口，按 `brand` 属性自动切换描边/填充渲染
+- `provideIconSprite()` / `useIconSprite()`：应用根注入 sprite 路径，SSR 安全
+
+### 变更
+
+- 移除手绘的 `general/icons.svg`（41 个图标）
+- `UiModal` / `UiDrawer` / `UiToast` 的关闭图标改用 `UiIcon`
+- 「图标」页重写为 12 节：来源、发布策略、规格、组件接口、尺寸、两个图标墙、用法、无障碍、扩充流程、授权、业务映射
+
+### 说明
+
+- 精选集 400 个图标，原始 170 KB / gzip 47 KB；全量 10,025 个为 6.9 MB，不发布
+- 品牌 logo 与界面图标分两套 sprite：前者 fill 填充、后者 stroke 描边，混在一起会互相破坏
+- 运行时不依赖 `api.iconify.design`，全部为本地文件

@@ -10,6 +10,7 @@
 
 /* ---------- 组件 ---------- */
 export { default as UiVisuallyHidden } from "./components/UiVisuallyHidden.vue";
+export { default as UiIcon } from "./components/UiIcon.vue";
 export { default as UiModal } from "./components/UiModal.vue";
 export { default as UiDrawer } from "./components/UiDrawer.vue";
 export { default as UiPopover } from "./components/UiPopover.vue";
@@ -28,5 +29,6 @@ export { useFocusTrap } from "./composables/useFocusTrap";
 export type { UseFocusTrapOptions } from "./composables/useFocusTrap";
 export { useSticky } from "./composables/useSticky";
 export type { UseStickyReturn } from "./composables/useSticky";
+export { provideIconSprite, useIconSprite } from "./composables/useIconSprite";
 export { useToast } from "./composables/useToast";
 export type { ToastItem, ToastTone, ToastOptions, UseToastReturn } from "./composables/useToast";

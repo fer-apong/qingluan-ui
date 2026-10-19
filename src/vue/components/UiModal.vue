@@ -21,17 +21,7 @@
           <!-- 内联 SVG，不依赖外部 sprite：
                组件要能在任何项目里独立工作，不能假设使用方也部署了
                general/icons.svg。等图标包正式发布后再改为统一引用。 -->
-          <svg
-            class="icon icon--20"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-          >
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
+          <UiIcon name="x" :size="20" />
         </button>
       </div>
 
@@ -48,6 +38,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, toRef, useId, watch } from "vue";
+import UiIcon from "./UiIcon.vue";
 import { useFocusTrap } from "../composables/useFocusTrap";
 import { useScrollLock } from "../composables/useScrollLock";
 

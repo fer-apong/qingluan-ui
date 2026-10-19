@@ -76,7 +76,8 @@
 │  │  ├─ fonts-latin.css
 │  │  ├─ theme.config.json      换主色改这里
 │  │  └─ tokens.json           生成产物，供设计工具读取
-│  ├─ vue/                 Vue 3 组件与 composables（阶段 2+）
+│  ├─ icons/               图标 sprite（构建产物，需提交）
+│  ├─ vue/                 Vue 3 组件与 composables
 │  └─ types/               公共类型
 │
 ├─ general/                ← 规范站，不发布
@@ -213,6 +214,7 @@ base → fonts → fonts-latin → tokens → layout → components
 | API 风格 | `<script setup>` + Composition API |
 | 构建 | Vite，产出 ESM + `.d.ts` |
 | 定位引擎 | `@floating-ui/vue@2.0.1`（MIT，内部依赖，不对外暴露） |
+| 图标 | Tabler Icons（界面，MIT）+ Simple Icons（品牌，CC0）；构建期生成本地 sprite |
 | 交付 | git 依赖，版本打 tag |
 
 ### 样式不允许 scoped
@@ -346,7 +348,7 @@ import 'ui-standards/styles/tokens.css'
 
 | 项 | 需要决定 | 影响 |
 |---|---|---|
-| 图标包是否发布 | 41 个 sprite 目前只在文档站用 | 影响 `src/` 是否包含 icons |
+| ~~图标包是否发布~~ | ✅ 已决定：Tabler（界面，MIT）+ Simple Icons（品牌，CC0），精选 400 个，sprite 进 `src/icons/` | — |
 | 字体是否默认全带 | 4.6 MB 中文分包，或提供「仅拉丁」轻量包 | 影响下载体积与接入体验 |
 | `prose` 是否并入 `components` | 目前定为独立资产 | 影响目录与文档分区 |
 | 组件 API 冻结时机 | 建议文档站内部使用一轮后再对外 | 影响首个正式版本号 |

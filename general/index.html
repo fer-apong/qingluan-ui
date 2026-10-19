@@ -397,7 +397,7 @@ td:first-child{color:var(--text-secondary);white-space:nowrap}
           <tr>
             <td class="k">图标</td>
             <td>SVG sprite</td>
-            <td><code>general/icons.svg</code>，41 个图标。<b>写 SVG 注释时不能出现连续两个连字符</b>——SVG 是严格 XML，而 BEM 类名含 <code>--</code>，写了整个 sprite 会静默失效。</td>
+            <td><code>src/icons/</code>，Tabler（界面 329）+ Simple Icons（品牌 71）。用 <code>&lt;UiIcon&gt;</code>，不要手写 <code>&lt;use&gt;</code>。</td>
           </tr>
           <tr>
             <td class="k">图片加载失败</td>
@@ -507,7 +507,9 @@ td:first-child{color:var(--text-secondary);white-space:nowrap}
       <div class="r"><span class="p">general/theme-live.js</span><span class="d">页面侧运行时（仅供规范页预览用，正式站不需要）。</span></div>
       <div class="r"><span class="p">general/check-structure.mjs</span><span class="d"><b>结构校验</b>——检查 HTML 容器配对与嵌套。改完页面跑一次，避免外层容器被提前闭合导致下半截通栏。</span></div>
       <div class="r"><span class="p">src/styles/tokens.generated.css</span><span class="d">生成结果，勿手改。已被 tokens.css 引入。</span></div>
-      <div class="r"><span class="p">general/icons.svg</span><span class="d">图标 sprite，41 个。勿在注释里写含双连字符的类名。</span></div>
+      <div class="r"><span class="p">src/icons/tabler.svg</span><span class="d">界面图标 sprite，329 个（Tabler，MIT）。由 <code>node scripts/build-icons.mjs</code> 生成。</span></div>
+      <div class="r"><span class="p">src/icons/brands.svg</span><span class="d">品牌 logo sprite，71 个（Simple Icons，CC0）。</span></div>
+      <div class="r"><span class="p">scripts/build-icons.mjs</span><span class="d">图标生成器：<code>--list=</code> 搜索 / <code>--add=</code> 追加 / <code>--full</code> 全量。</span></div>
       <div class="r"><span class="p">general/patterns.html</span><span class="d"><b>实现要点</b>——层叠、定位、flex、浮层、动效、玻璃对比度、触摸命中区。做任何带交互的页面前先看它。</span></div>
       <div class="r"><span class="p">general/images.html</span><span class="d">图片规范。做任何图片位置前先看它。</span></div>
       <div class="r"><span class="p">src/styles/components.css</span><span class="d">表单与交互组件样式，可直接引用。依赖 tokens.css。</span></div>

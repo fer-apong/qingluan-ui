@@ -10,11 +10,7 @@
 
     <template #actions>
       <button class="icon-btn" type="button" aria-label="切换深浅色" @click="toggleMode">
-        <svg class="icon icon--20" viewBox="0 0 24 24" aria-hidden="true" fill="none"
-             stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-          <circle cx="12" cy="12" r="4.2" />
-          <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
-        </svg>
+        <UiIcon name="sun" :size="20" />
       </button>
     </template>
   </UiSiteHeader>
@@ -53,6 +49,19 @@
         </UiTabs>
       </div>
 
+      <div style="margin-top: var(--space-10)">
+        <h2 style="font-size: var(--fs-h4); font-weight: 600; margin-bottom: var(--space-4)">图标</h2>
+        <div style="display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center">
+          <UiIcon name="search" :size="24" />
+          <UiIcon name="bell" :size="24" />
+          <UiIcon name="calendar" :size="24" />
+          <UiIcon name="check" :size="24" />
+          <UiIcon name="github" brand :size="24" />
+          <UiIcon name="wechat" brand :size="24" />
+          <UiIcon name="vuedotjs" brand :size="24" />
+        </div>
+      </div>
+
       <div class="prose" style="margin-top: var(--space-10)">
         <h2>长文排版</h2>
         <p>这一段演示 <code>.prose</code>：行宽 720px、行高 1.75，适合帮助中心或说明页。</p>
@@ -77,6 +86,8 @@
 import { ref } from "vue";
 import {
   UiSiteHeader,
+  UiIcon,
+  provideIconSprite,
   UiPageHead,
   UiCard,
   UiModal,
@@ -86,6 +97,9 @@ import {
   useToast,
   type TabItem,
 } from "ui-standards";
+
+/* sprite 路径：本地联调用 file: 装包时指向包内目录 */
+provideIconSprite("/node_modules/ui-standards/src/icons");
 
 const openModal = ref(false);
 const toast = useToast();

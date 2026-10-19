@@ -19,17 +19,7 @@
             :aria-label="closeLabel"
             @click="toast.dismiss(item.id)"
           >
-            <svg
-              class="icon icon--16"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-            >
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <UiIcon name="x" :size="16" />
           </button>
         </div>
       </div>
@@ -38,6 +28,7 @@
 </template>
 
 <script setup lang="ts">
+import UiIcon from "./UiIcon.vue";
 import { useToast } from "../composables/useToast";
 
 /* ============================================================
