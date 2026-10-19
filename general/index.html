@@ -185,13 +185,13 @@ td:first-child{color:var(--text-secondary);white-space:nowrap}
 
       <a class="pg" href="icons.html">
         <span class="no">09</span>
-        <span class="tt">图标与插画</span>
-        <span class="dd">内联 SVG sprite，41 个图标按通用场景挑选完毕，规格统一、可增删。插画另成一套规格。</span>
+        <span class="tt">图标</span>
+        <span class="dd">Tabler（界面，MIT）+ Simple Icons（品牌，CC0），精选 400 个生成本地 sprite。</span>
         <ul class="list">
-          <li>24×24 视框、1.5px 描边、currentColor</li>
-          <li>五个尺寸：16 / 20 / 24 / 32 / 48</li>
-          <li>插画 96×96 / 2px，与图标不得混用</li>
-          <li>无障碍规则与新增流程</li>
+          <li>329 个界面图标按 12 类组织</li>
+          <li>71 个品牌 logo，含中国平台</li>
+          <li>描边 / 填充两套渲染，组件自动切换</li>
+          <li>三条命令扩图标：<code>--list</code> / <code>--add</code> / <code>--full</code></li>
         </ul>
         <span class="go">查看图标规范 →</span>
       </a>
@@ -436,7 +436,6 @@ td:first-child{color:var(--text-secondary);white-space:nowrap}
       <div class="r"><span class="p">src/styles/theme.config.json</span><span class="d">主色配置。换项目改这里。</span></div>
       <div class="r"><span class="p">general/build-theme.mjs</span><span class="d">生成器，无依赖。跑它即可重新推导并校验；主色不可用时拒绝生成。</span></div>
       <div class="r"><span class="p">general/color-core.mjs</span><span class="d"><b>色彩数学</b>——色阶推导、对比度判定、自适应结论。生成器与页面共用的唯一实现。</span></div>
-      <div class="r"><span class="p">general/theme-live.js</span><span class="d">页面侧运行时（仅供规范页预览用，正式站不需要）。</span></div>
       <div class="r"><span class="p">general/check-structure.mjs</span><span class="d"><b>结构校验</b>——检查 HTML 容器配对与嵌套。改完页面跑一次，避免外层容器被提前闭合导致下半截通栏。</span></div>
       <div class="r"><span class="p">src/styles/tokens.generated.css</span><span class="d">生成结果，勿手改。已被 tokens.css 引入。</span></div>
       <div class="r"><span class="p">src/icons/tabler.svg</span><span class="d">界面图标 sprite，329 个（Tabler，MIT）。由 <code>node scripts/build-icons.mjs</code> 生成。</span></div>
@@ -468,7 +467,7 @@ td:first-child{color:var(--text-secondary);white-space:nowrap}
         <tbody>
           <tr><td class="k">第二品牌色</td><td class="no">不设</td><td>配色只有主色色阶 + 中性灰阶 + 语义色。确有需要时单独定义一组有明确语义的强调色，<b>不要做成主色的推导结果</b>。理由见「颜色」页第 03 节。</td></tr>
           <tr><td class="k">深色模式</td><td class="ok">已实现</td><td>见「深色」页：取值由主色推导，含九项深色专属校验与可实时切换的参考实现。<b>两个关键点：不是把颜色反过来；按钮文字要翻转。</b></td></tr>
-          <tr><td class="k">图标集扩充</td><td>按业务增删</td><td>41 个通用图标已覆盖大部分场景。新增走「图标」页第 09 节流程，规格必须统一，不要混用风格。</td></tr>
+          <tr><td class="k">图标集扩充</td><td>按业务增删</td><td>329 个界面图标已覆盖大部分场景。不够用时用 <code>--add</code> 从 6000+ 里追加，不要自己画。</td></tr>
         </tbody>
       </table>
     </div>

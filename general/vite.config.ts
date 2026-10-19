@@ -60,8 +60,18 @@ export default defineConfig({
        * 少了这一步，习惯性打开 http://127.0.0.1:5189/ 会得到 404。
        */
       configureServer(server) {
-        server.middlewares.use((req, _res, next) => {
-          if (req.url === "/") req.url = "/general/index.html";
+        server.middlewares.use((req, res, next) => {
+          /*
+           * 必须发 302，不能只改 req.url。
+           * 只改写内部 URL 的话，浏览器地址栏仍停在 "/"，
+           * 而页面里的相对链接（colors.html）会解析成 /colors.html，
+           * 全部 404。必须是真正的重定向，让地址栏变成 /general/。
+           */
+          if (req.url === "/" || req.url === "") {
+            res.writeHead(302, { Location: "/general/index.html" });
+            res.end();
+            return;
+          }
           next();
         });
       },
