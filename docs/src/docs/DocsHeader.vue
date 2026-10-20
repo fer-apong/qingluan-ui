@@ -67,22 +67,23 @@ interface NavLink {
 const links: NavLink[] = [
   { file: "index.html", label: "总览" },
   { file: "quick-start.html", label: "快速开始" },
+  /* 顺序与首页卡片编号一致：基础 → 体系 → 组件 → 指南 */
   { file: "colors.html", label: "颜色" },
   { file: "layout.html", label: "布局" },
   { file: "typography.html", label: "字体" },
   { file: "surfaces.html", label: "表面" },
+  { file: "icons.html", label: "图标" },
   { file: "theme.html", label: "主题" },
   { file: "dark.html", label: "深色" },
   { file: "form.html", label: "表单" },
-  { file: "images.html", label: "图片" },
-  { file: "icons.html", label: "图标" },
   { file: "components.html", label: "组件" },
+  { file: "images.html", label: "图片" },
   { file: "patterns.html", label: "实现" },
   { file: "download.html", label: "下载" },
 ];
 
 /** 包版本与规范定稿日期。改版时只改这一处。 */
-const version = "v1.4.0 · 2026-10-19";
+const version = "v1.4.2 · 2026-10-20";
 
 const currentFile = ref("index.html");
 

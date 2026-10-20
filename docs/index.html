@@ -37,15 +37,23 @@
       <span class="mono">src/vue</span> 组件 · <span class="mono">src/icons</span> 图标 ·
       <span class="mono">assets/fonts</span> 字体。
       <br>
-      <b>文档轴</b>（怎么学）：<b>基础</b>（颜色 / 布局 / 字体 / 表面）→
-      <b>应用</b>（主题 / 深色 / 表单 / 图片）→
-      <b>组件</b>（组件契约）→ <b>模式</b>（实现要点）→ <b>参考</b>（本页速查表）。
+      <b>文档轴</b>（怎么学）：<b>基础</b>（颜色 / 布局 / 字体 / 表面 / 图标）→
+      <b>体系</b>（主题 / 深色）→ <b>组件</b>（表单 / 组件契约）→
+      <b>指南</b>（图片 / 实现要点）→ <b>参考</b>（本页速查表）。
       <br><br>
-      下面的卡片按主题平铺，对应「基础 → 应用 → 组件 → 模式」的顺序。
+      下面的卡片按这个顺序排列。分组依据不是「页面主题」，而是<b>读这一页时你在解决什么问题</b>：
+      <br>
+      · <b>基础</b>——有哪些刻度和选型，不能改
+      <br>
+      · <b>体系</b>——颜色体系怎么推导、怎么适配深色
+      <br>
+      · <b>组件</b>——可复用 UI 的类名与组件契约
+      <br>
+      · <b>指南</b>——具体场景怎么用，以及会踩什么坑
     </div>
     <div class="cards">
 
-      <a class="pg" href="colors.html">
+<a class="pg" href="colors.html">
         <span class="no">01</span>
         <span class="tt">颜色</span>
         <span class="dd">主色、中性色与文字色，含完整色阶和对比度实测。</span>
@@ -58,7 +66,7 @@
         <span class="go">查看颜色规范 →</span>
       </a>
 
-      <a class="pg" href="layout.html">
+<a class="pg" href="layout.html">
         <span class="no">02</span>
         <span class="tt">布局</span>
         <span class="dd">容器、栅格、断点与垂直节奏。容器用 clamp 实现，不依赖媒体查询。</span>
@@ -71,7 +79,7 @@
         <span class="go">查看布局规范 →</span>
       </a>
 
-      <a class="pg" href="typography.html">
+<a class="pg" href="typography.html">
         <span class="no">03</span>
         <span class="tt">字体</span>
         <span class="dd">中英双语字体栈、字号体系、字重与加载策略，含生产环境验证。</span>
@@ -84,7 +92,7 @@
         <span class="go">查看字体规范 →</span>
       </a>
 
-      <a class="pg" href="surfaces.html">
+<a class="pg" href="surfaces.html">
         <span class="no">04</span>
         <span class="tt">表面</span>
         <span class="dd">边框、圆角、阴影与间距。四项合起来决定界面的手感。</span>
@@ -98,8 +106,21 @@
         <span class="go">查看表面规范 →</span>
       </a>
 
-      <a class="pg" href="theme.html">
+<a class="pg" href="icons.html">
         <span class="no">05</span>
+        <span class="tt">图标</span>
+        <span class="dd">Tabler（界面，MIT）+ Simple Icons（品牌，CC0），精选 400 个生成本地 sprite。</span>
+        <ul class="list">
+          <li>329 个界面图标按 12 类组织</li>
+          <li>71 个品牌 logo，含中国平台</li>
+          <li>描边 / 填充两套渲染，组件自动切换</li>
+          <li>三条命令扩图标：<code>--list</code> / <code>--add</code> / <code>--full</code></li>
+        </ul>
+        <span class="go">查看图标规范 →</span>
+      </a>
+
+<a class="pg" href="theme.html">
+        <span class="no">06</span>
         <span class="tt">主题</span>
         <span class="dd">主色做成设定值：改一行配置，整套色阶自动重算。</span>
         <ul class="list">
@@ -112,8 +133,8 @@
         <span class="go">查看主题机制 →</span>
       </a>
 
-      <a class="pg" href="dark.html">
-        <span class="no">06</span>
+<a class="pg" href="dark.html">
+        <span class="no">07</span>
         <span class="tt">深色模式</span>
         <span class="dd">跟着主色走的深色方案。不是把颜色反过来，而是每个角色重新取值。</span>
         <ul class="list">
@@ -126,8 +147,8 @@
         <span class="go">查看深色方案 →</span>
       </a>
 
-      <a class="pg" href="form.html">
-        <span class="no">07</span>
+<a class="pg" href="form.html">
+        <span class="no">08</span>
         <span class="tt">表单与交互</span>
         <span class="dd">输入框、选择器、按钮、日期、上传、滑块等全部交互控件，重写原生外观。</span>
         <ul class="list">
@@ -141,35 +162,8 @@
         <span class="go">查看表单规范 →</span>
       </a>
 
-      <a class="pg" href="images.html">
-        <span class="no">08</span>
-        <span class="tt">图片</span>
-        <span class="dd">四个比例、源图尺寸、裁剪焦点、格式体积、加载策略、素材溯源。</span>
-        <ul class="list">
-          <li>比例由容器定，图片填满，换图不变形</li>
-          <li>源图尺寸按容器宽 ×2 准备</li>
-          <li>裁剪焦点与防布局跳动</li>
-          <li>格式选择与体积预算</li>
-          <li>素材来源与事实型图片真实性要求</li>
-        </ul>
-        <span class="go">查看图片规范 →</span>
-      </a>
-
-      <a class="pg" href="icons.html">
+<a class="pg" href="components.html">
         <span class="no">09</span>
-        <span class="tt">图标</span>
-        <span class="dd">Tabler（界面，MIT）+ Simple Icons（品牌，CC0），精选 400 个生成本地 sprite。</span>
-        <ul class="list">
-          <li>329 个界面图标按 12 类组织</li>
-          <li>71 个品牌 logo，含中国平台</li>
-          <li>描边 / 填充两套渲染，组件自动切换</li>
-          <li>三条命令扩图标：<code>--list</code> / <code>--add</code> / <code>--full</code></li>
-        </ul>
-        <span class="go">查看图标规范 →</span>
-      </a>
-
-      <a class="pg" href="components.html">
-        <span class="no">10</span>
         <span class="tt">组件</span>
         <span class="dd">18 个 Vue 3 组件的契约：属性、事件、插槽、无障碍要求。</span>
         <ul class="list">
@@ -182,7 +176,21 @@
         <span class="go">查看组件契约 →</span>
       </a>
 
-      <a class="pg" href="patterns.html">
+<a class="pg" href="images.html">
+        <span class="no">10</span>
+        <span class="tt">图片</span>
+        <span class="dd">四个比例、源图尺寸、裁剪焦点、格式体积、加载策略、素材溯源。</span>
+        <ul class="list">
+          <li>比例由容器定，图片填满，换图不变形</li>
+          <li>源图尺寸按容器宽 ×2 准备</li>
+          <li>裁剪焦点与防布局跳动</li>
+          <li>格式选择与体积预算</li>
+          <li>素材来源与事实型图片真实性要求</li>
+        </ul>
+        <span class="go">查看图片规范 →</span>
+      </a>
+
+<a class="pg" href="patterns.html">
         <span class="no">11</span>
         <span class="tt">实现要点</span>
         <span class="dd">各页定「长什么样」，这一页定「怎么做才对」。全是踩出来的、不报错但会坏的坑。</span>
