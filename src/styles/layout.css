@@ -217,8 +217,33 @@
   flex: 0 0 auto;
 }
 
-/* 混合用法：一侧按内容、一侧吃掉剩余（典型是「标签 + 输入框 + 按钮」） */
-.row--fit > .col { flex: 1 1 0; }
+/* 垂直居中：一行里高度不同的项（输入框 + 分隔符 + 按钮）对齐用。
+   写成类而不是行内 style —— 行内样式在 CSP 下会被拦，
+   而且这类对齐在表单里出现频率很高，值得有一个固定写法。 */
+.row--center {
+  align-items: center;
+}
+
+/* 比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。
+   例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。
+   等分不需要这些类 —— 放几个 .col 就是几等分。
+
+   为什么做成类而不是只留 CSS 变量：
+     行内 style="--col-grow:2" 会让布局散落成行内样式，而且
+     启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。
+     类可以预定义，变量仍保留给动态场景（系数 > 12 或运行时计算）。 */
+.col-grow-1  { --col-grow: 1; }
+.col-grow-2  { --col-grow: 2; }
+.col-grow-3  { --col-grow: 3; }
+.col-grow-4  { --col-grow: 4; }
+.col-grow-5  { --col-grow: 5; }
+.col-grow-6  { --col-grow: 6; }
+.col-grow-7  { --col-grow: 7; }
+.col-grow-8  { --col-grow: 8; }
+.col-grow-9  { --col-grow: 9; }
+.col-grow-10 { --col-grow: 10; }
+.col-grow-11 { --col-grow: 11; }
+.col-grow-12 { --col-grow: 12; }
 
 @media (max-width: 767px) {
   .row { gap: var(--gap-mobile); }
@@ -227,6 +252,126 @@
   .row--stack > .col,
   .row--stack > .col-auto { flex: 1 1 100%; }
   .row--stack > .col--keep { flex: 1 1 0; }
+}
+
+/* ============================================================
+   纵向栅格 —— 整屏分区（BI 大屏 / 仪表盘）
+   ─────────────────────────────────────────────────────────
+   一般网站用不到：页面高度由内容决定，纵向切分没有意义。
+   只有「容器高度已确定」的场景才需要 —— BI 大屏、监控看板、
+   整屏演示稿，那里每个区块的高度要靠 12 等分来分配。
+
+   ⚠️ 容器必须有确定高度（height / 100vh / 父级给了行高），
+      否则 1fr 没有可分配的剩余空间，所有行会塌成内容高。
+
+   与横向那套的关系：
+     .grid-12        设列（grid-template-columns）→ 横向
+     .grid-rows-12   设行（grid-template-rows）   → 纵向
+     两者可以同时加在同一个元素上，得到 12×12 网格，
+     子项用 .g-* 与 .r-* 分别控制跨列、跨行。
+
+   ⚠️ 命名不要改成 .grid-column-12 这类词。
+      CSS 里 column 指「横向分栏」，rows 才指「纵向分行」，
+      与中文直觉正好相反。叫 column 会与横向的 .grid-12 撞语义。
+   ============================================================ */
+
+.grid-rows-12 {
+  display: grid;
+  grid-template-rows: repeat(12, minmax(0, 1fr));
+  gap: var(--gap-desktop);
+}
+
+/* 跨行工具类：1–12 */
+.r-1  { grid-row: span 1; }
+.r-2  { grid-row: span 2; }
+.r-3  { grid-row: span 3; }
+.r-4  { grid-row: span 4; }
+.r-5  { grid-row: span 5; }
+.r-6  { grid-row: span 6; }
+.r-7  { grid-row: span 7; }
+.r-8  { grid-row: span 8; }
+.r-9  { grid-row: span 9; }
+.r-10 { grid-row: span 10; }
+.r-11 { grid-row: span 11; }
+.r-12 { grid-row: span 12; }
+
+/* 起始行偏移 */
+.r-start-1  { grid-row-start: 1; }
+.r-start-2  { grid-row-start: 2; }
+.r-start-3  { grid-row-start: 3; }
+.r-start-4  { grid-row-start: 4; }
+.r-start-7  { grid-row-start: 7; }
+.r-start-9  { grid-row-start: 9; }
+
+/* 窄屏：纵向等分失去意义（高度本来就紧张），
+   回收成按内容高度逐块堆叠，顺序不变。 */
+@media (max-width: 767px) {
+  .grid-rows-12 {
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    gap: var(--gap-mobile);
+  }
+  .r-1, .r-2, .r-3, .r-4, .r-5, .r-6,
+  .r-7, .r-8, .r-9, .r-10, .r-11, .r-12 { grid-row: auto; }
+  .r-start-1, .r-start-2, .r-start-3, .r-start-4,
+  .r-start-7, .r-start-9 { grid-row-start: auto; }
+}
+
+/* ============================================================
+   纵向等分 —— 数量凑不成 12、或只想按内容高排列时用
+   ─────────────────────────────────────────────────────────
+   与横向的 .row / .col 一一对应，只是方向换成了列：
+     .stack             纵向容器（flex column）
+     .stack__item       等分剩余高度
+     .stack__auto       按内容高度，不参与等分
+     --stack-grow       单项比例系数
+
+   典型场景：大屏右栏「三个等高面板」用三个 .stack__item；
+   左栏「固定标题 + 自适应图表 + 固定图例」用
+   .stack__auto + .stack__item + .stack__auto。
+   ============================================================ */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-desktop);
+  min-height: 0;
+}
+
+/* min-height: 0 与横向的 min-width: 0 同理：
+   flex 项默认最小高度是内容高，内部有图表/长列表时会把容器撑破。
+
+   ⚠️ 用了 --stack-grow 的项，块级内边距必须为 0。
+      flex-basis:0 在 border-box 下，计算基数取的是 padding + border，
+      所以上下 padding 会让比例失真：40px 内边距下「2:1」实测变成
+      1.58:1（87 / 55）。把内边距放到水平方向，或用内层元素承担。 */
+.stack__item {
+  flex: var(--stack-grow, 1) 1 0;
+  min-height: 0;
+}
+
+/* 比例系数，与横向的 .col-grow-* 一一对应。
+   固定比例写成类，变量只留给运行时计算的值。 */
+.stack-grow-1  { --stack-grow: 1; }
+.stack-grow-2  { --stack-grow: 2; }
+.stack-grow-3  { --stack-grow: 3; }
+.stack-grow-4  { --stack-grow: 4; }
+.stack-grow-5  { --stack-grow: 5; }
+.stack-grow-6  { --stack-grow: 6; }
+.stack-grow-7  { --stack-grow: 7; }
+.stack-grow-8  { --stack-grow: 8; }
+.stack-grow-9  { --stack-grow: 9; }
+.stack-grow-10 { --stack-grow: 10; }
+.stack-grow-11 { --stack-grow: 11; }
+.stack-grow-12 { --stack-grow: 12; }
+
+/* 按内容高度：标题条、工具条、图例这类固定高度的项 */
+.stack__auto {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 767px) {
+  .stack { gap: var(--gap-mobile); }
 }
 
 /* ============================================================

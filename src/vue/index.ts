@@ -31,6 +31,7 @@ export { default as UiModal } from "./components/UiModal.vue";
 export { default as UiDrawer } from "./components/UiDrawer.vue";
 export { default as UiPopover } from "./components/UiPopover.vue";
 export { default as UiSiteHeader } from "./components/UiSiteHeader.vue";
+export { default as UiSiteFooter } from "./components/UiSiteFooter.vue";
 export { default as UiPageHead } from "./components/UiPageHead.vue";
 export { default as UiCard } from "./components/UiCard.vue";
 export { default as UiProse } from "./components/UiProse.vue";
@@ -56,6 +57,9 @@ export { useFocusTrap } from "./composables/useFocusTrap";
 export type { UseFocusTrapOptions } from "./composables/useFocusTrap";
 export { useSticky } from "./composables/useSticky";
 export type { UseStickyReturn } from "./composables/useSticky";
+export { registerIcons, hasIcon, getIconMarkup } from "./composables/useIconRegistry";
+export type { RegisterIconsOptions } from "./composables/useIconRegistry";
+/* 已废弃：图标已内置，这两个导出仅为兼容旧代码保留，调用无效果。 */
 export { provideIconSprite, useIconSprite } from "./composables/useIconSprite";
 export { useToast } from "./composables/useToast";
 export type { ToastItem, ToastTone, ToastOptions, UseToastReturn } from "./composables/useToast";

@@ -72,8 +72,14 @@
 │  │  ├─ tokens.generated.css   生成产物，勿手改
 │  │  ├─ layout.css
 │  │  ├─ components.css
+│  │  ├─ components-overlay.css
+│  │  ├─ components-structure.css
+│  │  ├─ components-content.css
+│  │  ├─ prose.css
+│  │  ├─ utilities.css
 │  │  ├─ fonts.css
 │  │  ├─ fonts-latin.css
+│  │  ├─ latin.css             仅拉丁轻量入口
 │  │  ├─ theme.config.json      换主色改这里
 │  │  └─ tokens.json           生成产物，供设计工具读取
 │  ├─ icons/               图标 sprite（构建产物，需提交）
@@ -83,12 +89,11 @@
 ├─ docs/                ← 规范站，不发布
 │  ├─ *.html               14 个规范页
 │  ├─ demo/                每页专属的演示样式（不含规范样式）
+│  ├─ src/docs/            Vue 外壳（页头 / 页脚 / 快速开始挂载 + site.ts）
 │  ├─ docs.css             文档排版（标题阶梯、提示块、代码块）
 │  ├─ nav.css              文档导航补充样式
-│  ├─ demo/                每页专属演示样式（不发布）
 │  ├─ color-core.browser.js  生成产物（页面实时计算用）
 │  ├─ theme-live.js        文档站的换色/深浅色运行时
-│  ├─ icons.svg            图标 sprite（资产，但暂与文档页同目录）
 │  ├─ build-theme.mjs      色阶生成器
 │  ├─ check-structure.mjs  HTML 结构校验
 │  ├─ color-core.mjs       色彩数学（生成器与页面共用）
@@ -100,7 +105,7 @@
    └─ noto-sans-sc/*.woff2  101 个分包
 ```
 
-**`docs/` 这个名字是历史遗留。** 阶段 6 接入 Vite MPA 时改名为 `docs/`。在那之前不改，避免破坏正在使用的本地地址。
+**`docs/` 这个名字是历史遗留。** 早期叫 `general/`，v1.4.0 起统一为 `docs/`，与本文档和 Vite 配置一致。
 
 ---
 
@@ -115,7 +120,7 @@ base → fonts → fonts-latin → tokens → layout → components
 
 `src/styles/index.css` 已经按此顺序 @import 前六个。**正式项目只需引入这一个文件。**
 
-### `@layer` 分层（阶段 3 引入）
+### `@layer` 分层（已引入）
 
 引入 CSS Cascade Layers 后，顺序成为显式声明，不再依赖引入顺序：
 
@@ -139,7 +144,7 @@ base → fonts → fonts-latin → tokens → layout → components
 - `docs.css`：文档排版（h1–h4、`.lead`、`.sub`、`.note`、代码块）
 - `demo/*.css`：演示件（色板、栅格可视化、层级示意图）
 
-`prose`（长文本排版）是**独立资产**，与 `docs.css` 不同：它服务于帮助中心、博客、后台说明页，属于发布内容。阶段 5 落地为 `src/styles/prose.css`。
+`prose`（长文本排版）是**独立资产**，与 `docs.css` 不同：它服务于帮助中心、博客、后台说明页，属于发布内容。已落地为 `src/styles/prose.css`。
 
 ---
 
@@ -150,6 +155,7 @@ base → fonts → fonts-latin → tokens → layout → components
 | 名称 | 含义 | 例子 |
 |---|---|---|
 | `site-header` | 产品级页头：logo + 主导航 + 操作区 | `site-header`, `site-header__inner` |
+| `site-footer` | 产品级页脚：品牌区 + 链接栏 + 底栏 | `site-footer`, `site-footer__cols` |
 | `site-nav` | 主导航 | `site-nav`, `site-nav__link`, `site-nav--docs` |
 | `page-head` | 页面标题区：h1 + 导语 | `page-head`, `page-head__title` |
 | `hero` | 大图首屏 | `hero`, `hero__media`, `hero__content` |
@@ -157,6 +163,8 @@ base → fonts → fonts-latin → tokens → layout → components
 | `prose` | 长文本容器 | `prose`, `prose > h2` |
 
 **`site-header` 与 `page-head` 必须分清。** 前者是全站顶部（产品导航），后者是一页的标题区。文档站里现在的 `.head` 指的是后者。
+
+**`site-footer` 与页头的背景规则不同。** 页头用 `--surface-glass` 跟随深浅模式；页脚固定 `--color-ink-800`，因为页脚在两种模式下都该是最深的一层。用 `--surface-dark` 会在深色模式下变成「比页面更亮」的抬升面，层级反过来。
 
 ### 修饰符与状态
 
@@ -264,8 +272,8 @@ const popover = usePopover(referenceEl, floatingEl, {
 - 只作为内部定位原语，**不暴露 `computePosition` 给使用方**。对外只有组件与 composables。
 - 必须预打包为自包含文件，不能让使用方装 npm 依赖。
 - 保留 MIT 版权声明。
-- 版本钉死当前 `1.8.0`；升级需改本文档并跑边界测试。
-- 体积实测：`@floating-ui/dom` + `@floating-ui/core` 合并 **22,242 B 原始 / 8,399 B gzip**。
+- 版本：`@floating-ui/vue@2.0.1`（其内部依赖 `@floating-ui/core` / `@floating-ui/dom` 为 1.8.0）；升级需改本文档并跑边界测试。
+- 体积（按源码入口计）：`@floating-ui/core` + `@floating-ui/dom` 合计约 **64 KB 原始**；实际打进包里的只有用到的 `offset` / `flip` / `shift` / `size` / `autoUpdate` 与 `useFloating`，由构建工具 tree-shake。
 - 它只解决定位；**焦点管理、`aria`、键盘交互、滚动锁仍需自己实现**。
 
 ---
@@ -281,7 +289,7 @@ const popover = usePopover(referenceEl, floatingEl, {
 
 `site-nav--docs` 是**变体**，不是另一套实现：同一结构、同一令牌，只改「窄屏溢出策略」与「无二级菜单」两项。
 
-**阈值记录**：当前 11 项，全宽需 937px（含 15px 滚动条则视口需 ≥952px）。页面增加到 **15 项以上**时，横向滚动会难以使用，届时需重新评估是否引入分组。
+**阈值记录**：当前 14 项。全宽随字号与内边距变化，改导航后用页面里的 `scrollWidth` 复核（11 项时实测 937px，当前 14 项已明显超过）。页面增加到 **15 项以上**时，横向滚动会难以使用，届时需重新评估是否引入分组。
 
 ---
 
@@ -305,7 +313,7 @@ npm **不支持**从 git 仓库的子目录安装（只有 `#<commit-ish>` / `#s
 
 ```json
 "dependencies": {
-  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v1.0.0"
+  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v1.4.3"
 }
 ```
 
@@ -316,7 +324,9 @@ import 'ui-standards/styles/tokens.css'
 
 ### 版本策略
 
-- 语义化版本；发布打 tag（`v1.0.0`）
+- 语义化版本；发布打 tag（`v1.4.3`）
+- **一个主题一个补丁号。** 同一批未发布的改动合并成一个版本，不按「改了几次」升。
+  只有打了 tag 才算发布；升级前先确认上一个版本有没有 tag
 - 破坏性变更：组件 API 改名、令牌改名、移除类
 - `tokens.generated.css` 与 `color-core.browser.js` 是生成产物，**改动必须来自配置或生成器**
 
@@ -336,11 +346,11 @@ import 'ui-standards/styles/tokens.css'
 | 2 | 工具链骨架：Vite + TS + `vue-tsc`，一个空组件跑通 | ✅ 已完成 |
 | 3 | Foundation 补硬约束：`--z-*`、`@layer`、sticky 偏移 | ✅ 已完成 |
 | 4 | 行为层：`u-*` + `useSticky` / `useFocusTrap` / `useDismiss` / `useScrollLock` | ✅ 已完成 |
-| 5 | P0 组件：Modal、Drawer、Dropdown、Popover、Tabs、Toast、Card、PageHead、SiteHeader、Prose | ✅ 已完成 |
+| 5 | P0 组件：Modal、Drawer、Popover、Tooltip、Tabs、Toast、Card、PageHead、SiteHeader、SiteFooter、Prose | ✅ 已完成 |
 | 5b | P1 组件：Empty、Skeleton、Breadcrumb、List、Steps、Tooltip、Pagination | ✅ 已完成 |
 | 6 | 文档站接入 Vite MPA | ✅ `npm run dev` 开发、`npm run build:docs` 构建；导航已迁 Vue，正文按需迁 |
 | 7 | 新项目模板 | ✅ `starter/` 实测可运行 |
-| 8 | 发布 tag / changelog / 下载页 | ✅ v1.4.0：`scripts/build-package.mjs` + `docs/download.html` |
+| 8 | 发布 tag / changelog / 下载页 | ✅ v1.4.3：`scripts/build-package.mjs` + `docs/download.html` |
 
 **阶段 2 必须在组件之前。** 如果类型导出或 SSR 打包配置有误，写得越多返工越大。
 

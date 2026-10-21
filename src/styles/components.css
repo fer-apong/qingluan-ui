@@ -4,7 +4,7 @@
    依赖：tokens.css（颜色、圆角、阴影、间距、字体栈）
    原则：
      · 全部重写原生控件外观，不用浏览器默认样式
-     · 尺寸取 Firecrawl 实测值：控件高 36px（默认）/ 32px（小）/ 44px（大）
+     · 尺寸：控件高 40px（默认）/ 34px（小）/ 48px（大）
      · 圆角、间距、颜色一律走 token，不写死
      · 所有交互态（hover / focus / disabled / error）都要定义
    ============================================================ */
@@ -21,7 +21,7 @@
 
 .field__label {
   font-size: var(--fs-ui);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   color: var(--text-heading);
   line-height: 1.5;
   display: flex;
@@ -33,14 +33,14 @@
 .field__label--required::after {
   content: "*";
   color: var(--text-brand);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
 }
 
 /* 可选项标记 */
 .field__label--optional::after {
   content: "选填";
   font-size: var(--fs-sm);
-  font-weight: 400;
+  font-weight: var(--fw-regular);
   color: var(--text-muted);
   margin-left: var(--space-1);
 }
@@ -50,6 +50,9 @@
   color: var(--text-secondary);
   line-height: 1.6;
 }
+
+/* 成功态提示：与 .input--success 配对，颜色走语义色 */
+.field__hint--success { color: var(--color-success-text); }
 
 .field__error {
   font-size: var(--fs-sm);
@@ -70,7 +73,7 @@
   background: var(--color-error-main);
   color: #fff;
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -184,6 +187,25 @@
 }
 .input-wrap--suffix .input { padding-right: 48px; }
 
+/* 多选 / 标签输入：容器要能换行并自动长高
+   （默认的 input-wrap 是单行、固定 40 高） */
+.input-wrap--chips {
+  height: auto;
+  min-height: 40px;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 34px 5px 8px;
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-input);
+  background: var(--surface-card);
+}
+
+/* 下拉：右边要给箭头让位，图标位置也偏右 */
+.input-wrap--select .input { padding-right: 40px; }
+.input-wrap--select .input-wrap__suffix { right: var(--space-3); }
+
+.input-wrap--clear .input { padding-right: 40px; }
+
 /* 清除按钮 */
 .input-wrap__clear {
   position: absolute;
@@ -264,7 +286,7 @@
   padding: 0 var(--space-4);
   font: inherit;
   font-size: var(--fs-ui);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
@@ -375,7 +397,7 @@
   box-shadow: none;
   background: var(--surface-card);
   color: var(--text-body);
-  font-weight: 400;
+  font-weight: var(--fw-regular);
 }
 .btn-group .btn:hover { background: var(--surface-subtle); }
 .btn-group .btn:first-child { border-radius: calc(var(--radius-input) - 1px) 0 0 calc(var(--radius-input) - 1px); }
@@ -383,7 +405,7 @@
 .btn-group .btn[aria-pressed="true"] {
   background: var(--action-primary);
   color: var(--text-on-primary);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 /* 分段控件：整体是填充底，选中项是白块浮起 */
@@ -398,7 +420,7 @@
   border: 0;
   font: inherit;
   font-size: var(--fs-ui);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   color: var(--text-secondary);
   background: transparent;
   padding: 6px 16px;
@@ -515,7 +537,7 @@
 .choice-card:hover { border-color: var(--border-strong); }
 .choice-card__input { position: absolute; opacity: 0; width: 0; height: 0; }
 .choice-card__body { flex: 1; min-width: 0; }
-.choice-card__title { font-size: var(--fs-ui); font-weight: 600; color: var(--text-heading); }
+.choice-card__title { font-size: var(--fs-ui); font-weight: var(--fw-semibold); color: var(--text-heading); }
 .choice-card__desc { font-size: var(--fs-sm); color: var(--text-secondary); margin-top: 3px; line-height: 1.6; }
 .choice-card:has(.choice-card__input:checked) {
   border-color: var(--border-brand);
@@ -527,7 +549,7 @@
 /* ============================================================
    7. 开关
    ─────────────────────────────────────────────────────────
-   尺寸对齐 Firecrawl 实测：轨道 44×24，滑块 18，移动 20px
+   尺寸：轨道 44×24，滑块 18，移动 20px
    ============================================================ */
 
 .switch {
@@ -593,7 +615,7 @@
   background: none;
   font: inherit;
   font-size: var(--fs-ui);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   color: var(--text-secondary);
   padding: var(--space-3) 0;
   cursor: pointer;
@@ -608,7 +630,7 @@
   box-shadow: var(--focus-ring);
   border-radius: var(--radius-sm);
 }
-.tabs__tab[aria-selected="true"] { color: var(--text-heading); font-weight: 600; }
+.tabs__tab[aria-selected="true"] { color: var(--text-heading); font-weight: var(--fw-semibold); }
 /* 下划线用伪元素，比 border 好控制位置与圆角 */
 .tabs__tab::after {
   content: "";
@@ -623,7 +645,9 @@
 .tabs__tab[aria-selected="true"]::after { transform: scaleX(1); }
 
 /* 药丸式标签页 */
-.tabs__list--pill { border-bottom: 0; gap: var(--space-2); }
+/* 药丸的圆角是半高（约 16px），间隔必须明显大于它才不会相切。
+   12px 是「看得出是两个独立药丸」的最小值，再小就粘在一起。 */
+.tabs__list--pill { border-bottom: 0; gap: var(--space-3); }
 .tabs__list--pill .tabs__tab {
   padding: 7px 15px;
   border-radius: var(--radius-pill);
@@ -645,7 +669,7 @@
   gap: var(--space-1);
   padding: 3px 9px;
   font-size: var(--fs-sm);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   line-height: 1.5;
   border-radius: var(--radius-badge);
   background: var(--surface-subtle);
@@ -698,7 +722,7 @@
   border-radius: var(--radius-card);
   background: var(--surface-card);
 }
-.empty__title { font-size: var(--fs-body); font-weight: 600; color: var(--text-heading); margin-top: var(--space-3); }
+.empty__title { font-size: var(--fs-body); font-weight: var(--fw-semibold); color: var(--text-heading); margin-top: var(--space-3); }
 .empty__desc { font-size: var(--fs-ui); color: var(--text-secondary); margin-top: var(--space-2); line-height: 1.7; }
 /* 操作区：空状态要给出「现在能做什么」，否则用户只能干看着 */
 .empty__action { margin-top: var(--space-5); }
@@ -714,6 +738,16 @@
   100% { background-position: 0 50%; }
 }
 
+/* 骨架屏的两种基础形状：媒体位与文字行。
+   形状要贴近真实内容，所以高度写成类而不是让页面各自写行内值。 */
+.skeleton--media {
+  height: 112px;
+  border-radius: 0;   /* 贴住卡片顶边，与外层圆角一致 */
+}
+.skeleton--line { height: 15px; width: 62%; }
+.skeleton--line-sm { height: 12px; width: 88%; margin-top: 9px; }
+.skeleton--line-xs { height: 12px; width: 44%; margin-top: 7px; }
+
 /* .toast 的样式在 components-overlay.css —— 静态示例与浮动提示
    共用一套类，否则文档里的样子和真实组件会对不上。 */
 
@@ -721,7 +755,10 @@
    11. 分页
    ============================================================ */
 
-.pagination { display: flex; align-items: center; gap: var(--space-1); }
+/* 间距与圆角对齐：项是 8px 圆角，间隔就不能小于 8px。
+   之前用 4px，当前页的实心块与相邻 hover 项的圆角会在中间相切，
+   看起来像两个块被咬掉一角。 */
+.pagination { display: flex; align-items: center; gap: var(--space-2); }
 .pagination__item {
   min-width: 34px; height: 34px;
   padding: 0 var(--space-2);
@@ -729,7 +766,7 @@
   align-items: center;
   justify-content: center;
   font-size: var(--fs-ui);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   color: var(--text-body);
   background: transparent;
   border: 0;
@@ -747,10 +784,12 @@
    12. 复选/单选：紧凑行内
    ============================================================ */
 
+/* 选项是胶囊、选中后整块填色，相邻两项的圆头容易显得挤。
+   间距取 12px，与药丸标签页保持一致。 */
 .checkline {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 .checkline__item {
   display: inline-flex;
@@ -771,7 +810,7 @@
   background: var(--action-primary);
   border-color: var(--action-primary);
   color: var(--text-on-primary);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 .checkline__item:has(input:focus-visible) { box-shadow: var(--focus-ring); }
 
@@ -811,7 +850,7 @@
   background: var(--color-primary-50);
 }
 
-.upload__title { font-size: var(--fs-ui); font-weight: 500; color: var(--text-heading); line-height: 1.5; }
+.upload__title { font-size: var(--fs-ui); font-weight: var(--fw-medium); color: var(--text-heading); line-height: 1.5; }
 .upload__title em {
   font-style: normal;
   color: var(--text-brand);
@@ -865,7 +904,7 @@
   background: var(--surface-subtle);
   color: var(--text-secondary);
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   font-family: var(--font-mono);
   letter-spacing: .02em;
 }
@@ -884,7 +923,7 @@
 }
 .file__name {
   font-size: var(--fs-ui);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   color: var(--text-heading);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -921,6 +960,9 @@
 }
 .progress__bar {
   display: block;   /* span 默认行内，height 不生效 —— 不写这行填充看不见 */
+  /* 进度值走 --pct：内联只传一个数，样式仍然全在 CSS 里。
+     直接写 style="width:62%" 在 CSP（style-src 不含 unsafe-inline）下会被拦。 */
+  width: var(--pct, 0%);
   height: 100%;
   background: var(--action-primary);
   border-radius: var(--radius-pill);
@@ -1067,7 +1109,7 @@
   background: transparent;
   font: inherit;
   font-size: var(--fs-ui);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   color: var(--text-heading);
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -1121,7 +1163,7 @@
 }
 .slider__value {
   font-size: var(--fs-body);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   color: var(--text-heading);
   font-variant-numeric: tabular-nums;
 }
@@ -1227,6 +1269,9 @@
   height: 6px;
   background: var(--action-primary);
   border-radius: var(--radius-pill);
+  /* 起止位置由 JS 写成这两个变量，样式不散落到 HTML 里 */
+  left: var(--range-from, 0%);
+  right: var(--range-to, 0%);
 }
 .range2 input[type="range"] {
   position: absolute;
@@ -1239,7 +1284,10 @@
   -webkit-appearance: none;
   appearance: none;
   pointer-events: none;   /* 轨道不接收事件，只有滑块接收 */
+  /* 两端重叠时，左端要能拿到点击 —— 否则被压住的那端拖不动 */
+  z-index: 1;
 }
+.range2 input[type="range"]:first-of-type { z-index: 2; }
 .range2 input[type="range"]::-webkit-slider-runnable-track {
   height: 20px;
   background: transparent;
@@ -1288,6 +1336,14 @@
        pointer: coarse   → 任何触摸设备，包括 iPad（768px、1024px）
                            和触屏笔记本。
      只按宽度判断会漏掉 iPad —— 它比手机宽，但一样是用手指点。 */
+
+  /* 输入框 / 按钮：桌面 40px，触摸设备提到 44px。
+     大号控件（48px）不压回 44，用 :not() 排除。 */
+  .input:not(.input--lg),
+  .select { height: 44px; line-height: 44px; }
+  .btn:not(.btn--lg) { height: 44px; }
+  .btn--icon:not(.btn--lg) { width: 44px; }
+
   /* 步进器：46px = 44px 内容 + 上下各 1px 边框。
      设 44px 的话内部只有 42px，仍不达标。 */
   .stepper { height: 46px; }
@@ -1367,7 +1423,7 @@ td {
 }
 
 th {
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   color: var(--text-heading);
   font-size: var(--fs-sm);
   background: var(--surface-subtle);
@@ -1395,21 +1451,25 @@ td.num {
   font-variant-numeric: tabular-nums;
 }
 
-/* 行高亮 */
+/* 行高亮 —— 用 tint-2 而不是 tint。
+   ⚠️ tint（primary-50）与表头（neutral-100）的明度几乎相同，
+      两者摆在同一张表里，高亮行看起来就成了第二行表头（实测踩到过）。
+      tint-2 是深一档的 primary-100，白底上能明确区分：
+      #bae5e2 vs #f4f4f4。文字用 --text-on-tint，压这一档 ≥4.5:1。 */
 tr.hl td {
-  background: var(--surface-tint);
+  background: var(--surface-tint-2);
   color: var(--text-heading);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
-tr.hl td:first-child { color: var(--text-on-tint); font-weight: 600; }
+tr.hl td:first-child { color: var(--text-on-tint); font-weight: var(--fw-semibold); }
 
 /* 语义色文字 —— 用于「通过 / 不通过」这类判定列。
    ⚠️ 选择器必须同时覆盖 `td.ok` 和 `td .ok`：
    页面里这两类类名全部直接写在 <td> 上（class="no"、"num no" 等），
    原选择器 `td .ok` 是后代选择器，一个都没匹配到 —— 判定列一直是默认正文色，
    不报错、也看不出来。语义色还要用 token：写死 #2f7d4f 在深色底上只有 2:1。 */
-td.ok, td .ok, span.ok { color: var(--color-success-text); font-weight: 600; }
-td.no, td .no, span.no { color: var(--color-error-text); font-weight: 600; }
+td.ok, td .ok, span.ok { color: var(--color-success-text); font-weight: var(--fw-semibold); }
+td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-semibold); }
 
 /* 窄屏：由外层容器横向滚动，表格保持最小宽度不挤压 */
 .tablewrap {
@@ -1472,13 +1532,13 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: 600; }
 
 /* ---------- 焦点位置 ----------
    默认 50% 33%（偏上）。主体在下方时改用这些修饰类。
-   种子图多为「果实居中」或「植株在下、果实在上」，默认值覆盖 80% 情况。 */
+   商品图多为「主体居中偏上」，默认值覆盖大部分情况。 */
 .img-frame--top    > img { object-position: 50% 15%; }
 .img-frame--center > img { object-position: 50% 50%; }
 .img-frame--bottom > img { object-position: 50% 80%; }
 
 /* ---------- 加载失败降级 ----------
-   断图在种子站上很致命（用户会以为品种资料缺失）。
+   断图在产品页上很致命（用户会以为资料缺失）。
    用 ::after 画出占位，比浏览器默认的碎图图标体面得多。 */
 .img-frame--fallback {
   display: flex;
@@ -1553,7 +1613,7 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: 600; }
 }
 .img-caption__title {
   font-size: var(--fs-lead);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   line-height: 1.4;
   letter-spacing: -.01em;
 }
@@ -1586,7 +1646,7 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: 600; }
   background: var(--surface-subtle);
   color: var(--text-secondary);
   font-size: var(--fs-xs);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   display: flex;
   align-items: center;
   justify-content: center;

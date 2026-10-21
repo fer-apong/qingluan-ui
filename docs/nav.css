@@ -31,15 +31,17 @@
 
 .docs-mode { flex: none; width: 32px; height: 32px; }
 
+/* 窄屏收起品牌文字与版本号，给导航让位。
+   ⚠️ 必须限定在页头里 —— 页脚也用 .docs-brand-text，
+      不加范围会在窄屏把页脚品牌名一起藏掉。 */
 @media (max-width: 880px) {
-  .docs-brand-text,
-  .docs-version { display: none; }
+  #docs-header .docs-brand-text,
+  #docs-header .docs-version { display: none; }
 }
 
-/* 13 项全宽需 724px，加上品牌区与操作区约 1100px。
+/* 14 项全宽约 900px，加上品牌区与操作区超过 1100px。
    低于这个宽度导航开始横向滚动 —— 这是刻意的，
-   不是溢出：11+ 个平级链接塞进抽屉反而更难找。
-   实测 1050px 时 navScrollW 724 > navClientW 683。 */
+   不是溢出：十几个平级链接塞进抽屉反而更难找。 */
 .site-nav--docs { gap: var(--space-1); }
 
 @media (max-width: 1100px) {
@@ -72,16 +74,43 @@
    ============================================================ */
 #docs-header { display: contents; }
 
-/* 文档导航 11 项很占宽，品牌与版本文案都要收紧 */
-body > header.site-header .site-header__inner { gap: var(--space-2); }
-body > header.site-header .site-header__logo { gap: 6px; font-size: var(--fs-ui); }
-body > header.site-header .site-nav--docs { margin-left: 0; gap: 0; }
+/* 页脚挂载点同理：footer 要直接是 body 的子元素，
+   才能撑满整行做 ink 底色。保留包裹盒会让它只占内容宽。 */
+#docs-footer { display: contents; }
+
+/* ------------------------------------------------------------
+   ⚠️ 选择器必须是 #docs-header > .site-header，不能写
+      body > header.site-header。
+
+   Vue 把组件渲染进 <div id="docs-header"> 内部，DOM 上 header
+   是那个 div 的子元素；display: contents 只把包裹盒从**布局**
+   里去掉，不改变选择器匹配。写成 body > header 时，这一整组
+   规则从 1.2.0 改用 Vue 挂载起就一条都没生效 —— 表现为页头
+   一直是 64px、窄屏品牌文字不收、导航不收紧。
+   ------------------------------------------------------------ */
+
+/* ⚠️ 不要给页脚 margin-top 清零。
+      正文的 section 只有 margin-top，没有下内边距 —— 清零后
+      最后一个区块会直接贴着页脚（实测过的错误做法）。
+      页脚自身的响应式上边距在 components-structure.css 里。 */
+#docs-footer > .site-footer > .container { max-width: 1280px; }
+
+/* 文档导航 14 项很占宽，品牌与版本文案都要收紧 */
+#docs-header > .site-header .site-header__inner { gap: var(--space-2); }
+#docs-header > .site-header .site-header__logo { gap: 6px; font-size: var(--fs-ui); }
+/* 文档导航项数多、宽度紧张，靠 gap:0 省空间。
+   但 gap:0 时相邻项会直接贴边 —— 此时必须用直角，
+   否则两个圆角相切，激活项与相邻项之间会出现一个凹槽
+   （实测踩到过：激活「颜色」时，右边缘与「布局」之间像被咬掉一块）。
+   要么直角贴边，要么留够间隔用圆角，不能既贴边又圆角。 */
+#docs-header > .site-header .site-nav--docs { margin-left: 0; gap: 0; }
+#docs-header > .site-header .site-nav--docs .site-nav__link { border-radius: 0; }
 
 /* 文档站是单行 + 吸顶，比产品页头略矮 */
-body > header.site-header { height: 56px; }
-body > header.site-header .site-header__inner { height: 56px; max-width: 1280px; }
+#docs-header > .site-header { height: 56px; }
+#docs-header > .site-header .site-header__inner { height: 56px; max-width: 1280px; }
 
 @media (max-width: 980px) {
-  body > header.site-header,
-  body > header.site-header .site-header__inner { height: 52px; }
+  #docs-header > .site-header,
+  #docs-header > .site-header .site-header__inner { height: 52px; }
 }

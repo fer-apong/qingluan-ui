@@ -1,0 +1,54 @@
+/* ============================================================
+   演示样式 · classes（类名速查）
+   ─────────────────────────────────────────────────────────
+   表格由 scripts/build-class-index.mjs 生成，这里只管排版。
+   正式项目不引入这个目录。
+   ============================================================ */
+
+.cs-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.cs-toolbar .input{max-width:380px}
+.cs-filter{margin:0}
+
+.cs-summary{margin-top:4px;font-size:var(--fs-ui);line-height:1.7;color:var(--text-secondary)}
+.cs-summary b{color:var(--text-heading)}
+
+.cs-group{margin-top:30px;font-size:var(--fs-body);font-weight:var(--fw-semibold);color:var(--text-heading)}
+.cs-group:first-of-type{margin-top:18px}
+.cs-group span{margin-left:8px;font-family:var(--font-mono);font-size:var(--fs-xs);font-weight:400;color:var(--text-secondary)}
+
+/* 固定列宽，让长说明在自己的格子里换行，不会挤到相邻列上。
+   自动布局下，说明列里一个长 token（`.col-grow-2 .col-grow-3`）
+   会把整张表撑开，看起来像文字重叠。 */
+.cs-table{table-layout:fixed;font-size:var(--fs-ui);width:100%}
+/* table-layout: fixed 的列宽取自首行，所以宽度写在 th 上 */
+.cs-table th:nth-child(1){width:180px}
+.cs-table th:nth-child(3){width:150px}
+.cs-table th:nth-child(4){width:170px}
+.cs-table th{font-size:var(--fs-sm)}
+/* 类名不换行：一个类名被拆成两行会比表格宽了还难读 */
+.cs-name{white-space:nowrap;color:var(--text-brand);font-weight:600;overflow-wrap:normal}
+/* 说明列允许在任何位置断行 —— 里面的长 token 没有空格可断 */
+.cs-note{line-height:1.65;overflow-wrap:anywhere}
+.cs-demo{font-size:var(--fs-sm);overflow-wrap:anywhere}
+.cs-demo a{color:var(--text-brand)}
+.cs-src{white-space:nowrap;font-size:var(--fs-xs);color:var(--text-secondary)}
+.cs-media{color:var(--text-muted)}
+.cs-none{color:var(--text-muted);font-weight:400}
+
+/* 片段：等宽 + 可换行，过长的截断由生成脚本处理 */
+.cs-snippet{display:inline-block;margin-top:5px;padding:2px 6px;border-radius:var(--radius-xs);background:var(--surface-subtle);font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-body);overflow-wrap:anywhere}
+
+/* 搜索过滤时隐藏整组 */
+.cs-group[hidden],.tablewrap[hidden]{display:none}
+
+@media(max-width:900px){
+  /* 来源一列在窄屏没有阅读价值，先让位给类名与说明 */
+  .cs-table th:last-child,.cs-table td:last-child{display:none}
+  .cs-table th:nth-child(1){width:150px}
+  .cs-table th:nth-child(3){width:110px}
+}
+@media(max-width:640px){
+  /* 演示页一列也去掉：手机上类名 + 说明已经占满 */
+  .cs-table th:nth-child(3),.cs-table td:nth-child(3){display:none}
+  .cs-table th:nth-child(1){width:130px}
+}

@@ -19,12 +19,14 @@ td:first-child{color:var(--text-secondary);white-space:nowrap}
 /* 比例示意：把不同比例框叠在一起看 */
 .ratios{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
 .ratios .item{display:flex;flex-direction:column;gap:7px;align-items:center}
+/* 比例示意图的底色同样要跟随深浅模式：
+   --color-primary-50 在深色下仍是浅薄荷，与浅色文字撞在一起。 */
 .ratios .box{
-  border:2px solid var(--color-primary-400);
-  background:var(--color-primary-50);
+  border:2px solid var(--border-brand);
+  background:var(--surface-tint-2);
   border-radius:var(--radius-sm);
   display:flex;align-items:center;justify-content:center;
-  font-size:var(--fs-sm);font-weight:600;color:var(--text-brand);
+  font-size:var(--fs-sm);font-weight:600;color:var(--text-on-tint);
   font-family:var(--font-mono);
 }
 .ratios .lab{font-size:var(--fs-sm);color:var(--text-secondary);font-family:var(--font-mono)}

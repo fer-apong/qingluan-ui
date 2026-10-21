@@ -18,7 +18,7 @@
 
   <div class="head">
     <h1>表单与交互</h1>
-    <p class="lead">全部重写原生控件外观。尺寸取 Firecrawl 实测值：控件高 <b>40px</b>（默认）／34px（小）／48px（大）。<b>不用浏览器默认样式</b>——原生控件的圆角、阴影、焦点环在各平台差异极大，是「廉价感」的主要来源。</p>
+    <p class="lead">全部重写原生控件外观。控件高 <b>40px</b>（默认）／34px（输入框小号）／48px（大号）；按钮小号是 32px。触摸设备上统一提到 44px。<b>不用浏览器默认样式</b>——原生控件的圆角、阴影、焦点环在各平台差异极大，是「廉价感」的主要来源。</p>
   </div>
 
   <section>
@@ -39,7 +39,7 @@
           <div class="field">
             <label class="field__label field__label--required">手机号</label>
             <input class="input" placeholder="请输入手机号">
-            <span class="field__hint">用于接收到货通知，不会对外公开</span>
+            <span class="field__hint">用于接收订单通知，不会对外公开</span>
           </div>
         </div>
         <div class="demo__item">
@@ -52,9 +52,9 @@
         <div class="demo__item">
           <span class="demo__lab">错误态</span>
           <div class="field">
-            <label class="field__label field__label--required">追溯码</label>
+            <label class="field__label field__label--required">优惠码</label>
             <input class="input input--error" value="37-94-XX" aria-invalid="true">
-            <span class="field__error">追溯码格式不正确，应为 12 位数字</span>
+            <span class="field__error">优惠码格式不正确，应为 12 位数字</span>
           </div>
         </div>
         <div class="demo__item">
@@ -62,7 +62,7 @@
           <div class="field">
             <label class="field__label">邮箱</label>
             <input class="input input--success" value="hello@example.com">
-            <span class="field__hint" style="color:var(--color-success-text)">格式正确</span>
+            <span class="field__hint field__hint--success">格式正确</span>
           </div>
         </div>
         <div class="demo__item">
@@ -107,6 +107,45 @@
       </div>
     </div>
     <p class="sub" style="margin-top:12px">两列在手机断点自动变单列。字段少于 4 个时用单列——两列会显得空旷。</p>
+
+    <pre><span class="c">&lt;!-- 字段结构：标签 → 控件 → 帮助/错误。四者都在 .field 里 --&gt;</span>
+&lt;div class=<span class="k">"field"</span>&gt;
+  &lt;label class=<span class="k">"field__label field__label--required"</span> for=<span class="k">"phone"</span>&gt;手机号&lt;/label&gt;
+  &lt;input id=<span class="k">"phone"</span> class=<span class="k">"input"</span> type=<span class="k">"tel"</span> placeholder=<span class="k">"请输入手机号"</span>
+         aria-describedby=<span class="k">"phone-hint"</span>&gt;
+  &lt;span id=<span class="k">"phone-hint"</span> class=<span class="k">"field__hint"</span>&gt;用于接收到货通知，不会对外公开&lt;/span&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 错误态：加 input--error + aria-invalid，错误文字用 field__error --&gt;</span>
+&lt;div class=<span class="k">"field"</span>&gt;
+  &lt;label class=<span class="k">"field__label field__label--required"</span>&gt;优惠码&lt;/label&gt;
+  &lt;input class=<span class="k">"input input--error"</span> value=<span class="k">"37-94-XX"</span>
+         aria-invalid=<span class="k">"true"</span> aria-describedby=<span class="k">"code-err"</span>&gt;
+  &lt;span id=<span class="k">"code-err"</span> class=<span class="k">"field__error"</span>&gt;优惠码格式不正确，应为 12 位数字&lt;/span&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 选填：加 --optional，标签后自动出现「选填」 --&gt;</span>
+&lt;label class=<span class="k">"field__label field__label--optional"</span>&gt;公司名称&lt;/label&gt;
+
+&lt;!-- 成功态：input--success + 绿色帮助文字 --&gt;
+&lt;div class="field"&gt;
+  &lt;label class="field__label"&gt;邮箱&lt;/label&gt;
+  &lt;input class="input input--success" value="hello@example.com"&gt;
+  &lt;span class="field__hint" style="color:var(--color-success-text)"&gt;格式正确&lt;/span&gt;
+&lt;/div&gt;
+
+&lt;!-- 禁用态：disabled + 说明为什么不能改 --&gt;
+&lt;div class="field"&gt;
+  &lt;label class="field__label"&gt;产品编号&lt;/label&gt;
+  &lt;input class="input" value="SKU-2026-001" disabled&gt;
+  &lt;span class="field__hint"&gt;系统自动生成，不可修改&lt;/span&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 两列布局：.field-row 在 767px 以下自动变单列 --&gt;</span>
+&lt;div class=<span class="k">"field-row"</span>&gt;
+  &lt;div class=<span class="k">"field"</span>&gt;…&lt;/div&gt;
+  &lt;div class=<span class="k">"field"</span>&gt;…&lt;/div&gt;
+&lt;/div&gt;</pre>
   </section>
 
   <section>
@@ -146,13 +185,13 @@
           <span class="demo__lab">带单位</span>
           <div class="input-wrap input-wrap--suffix">
             <input class="input" placeholder="请输入数量">
-            <span class="input-wrap__suffix">袋</span>
+            <span class="input-wrap__suffix">件</span>
           </div>
         </div>
         <div class="demo__item">
           <span class="demo__lab">可清除（有内容时）</span>
-          <div class="input-wrap">
-            <input class="input" value="示例 37-94" style="padding-right:40px">
+          <div class="input-wrap input-wrap--clear">
+            <input class="input" value="示例 37-94">
             <button class="input-wrap__clear" type="button" aria-label="清除">×</button>
           </div>
         </div>
@@ -161,8 +200,30 @@
     <div class="note">
       <b>「清除」按钮只在有内容时出现</b>，空输入框上放一个 × 是无效信息。
       <br><br>
-      <b>单位用后缀而不是 placeholder。</b>placeholder 会随输入消失，用户填到一半就忘了单位。「请输入数量（袋）」这种写法也不如把「袋」固定在右侧清晰。
+      <b>单位用后缀而不是 placeholder。</b>placeholder 会随输入消失，用户填到一半就忘了单位。「请输入数量（件）」这种写法也不如把「件」固定在右侧清晰。
     </div>
+    <pre><span class="c">&lt;!-- 三种尺寸 --&gt;</span>
+&lt;input class=<span class="k">"input input--sm"</span> placeholder=<span class="k">"小 34px"</span>&gt;
+&lt;input class=<span class="k">"input"</span> placeholder=<span class="k">"默认 40px"</span>&gt;
+&lt;input class=<span class="k">"input input--lg"</span> placeholder=<span class="k">"大 48px"</span>&gt;
+
+<span class="c">&lt;!-- 带图标 --&gt;</span>
+&lt;div class=<span class="k">"input-wrap"</span>&gt;
+  &lt;span class=<span class="k">"input-wrap__icon"</span>&gt;&lt;svg class=<span class="k">"icon icon--16"</span>&gt;&lt;use href=<span class="k">"…/tabler.svg#i-search"</span>&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
+  &lt;input class=<span class="k">"input"</span> placeholder=<span class="k">"搜索产品、编号"</span>&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 带单位：后缀固定在右侧，不随输入消失 --&gt;</span>
+&lt;div class=<span class="k">"input-wrap input-wrap--suffix"</span>&gt;
+  &lt;input class=<span class="k">"input"</span> placeholder=<span class="k">"请输入数量"</span>&gt;
+  &lt;span class=<span class="k">"input-wrap__suffix"</span>&gt;件&lt;/span&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 可清除：只在有内容时渲染这个按钮 --&gt;</span>
+&lt;div class=<span class="k">"input-wrap"</span>&gt;
+  &lt;input class=<span class="k">"input"</span> value=<span class="k">"示例 37-94"</span>&gt;
+  &lt;button class=<span class="k">"input-wrap__clear"</span> type=<span class="k">"button"</span> aria-label=<span class="k">"清除"</span>&gt;×&lt;/button&gt;
+&lt;/div&gt;</pre>
 
     <h3 style="margin-top:26px">状态一览</h3>
     <div class="tablewrap">
@@ -198,7 +259,7 @@
             <textarea class="textarea" maxlength="200" placeholder="选填">希望了解交付周期</textarea>
             <div class="textarea-foot">
               <span>已填写 8 个字</span>
-              <span>9 / 200</span>
+              <span>8 / 200</span>
             </div>
           </div>
         </div>
@@ -217,6 +278,16 @@
       <br><br>
       <b>限制字数时必须显示计数</b>，否则用户是写到一半才被截断，体验很差。计数用等宽数字（<code>font-variant-numeric: tabular-nums</code>），避免数字跳动时宽度抖。
     </div>
+    <pre>&lt;div class=<span class="k">"field"</span>&gt;
+  &lt;label class=<span class="k">"field__label"</span>&gt;备注&lt;/label&gt;
+  &lt;textarea class=<span class="k">"textarea"</span> maxlength=<span class="k">"200"</span> placeholder=<span class="k">"选填"</span>&gt;&lt;/textarea&gt;
+  &lt;div class=<span class="k">"textarea-foot"</span>&gt;
+    &lt;span&gt;已填写 8 个字&lt;/span&gt;&lt;span&gt;8 / 200&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 错误态与输入框一致：加 input--error + field__error --&gt;</span>
+&lt;textarea class=<span class="k">"textarea input--error"</span> aria-invalid=<span class="k">"true"</span>&gt;&lt;/textarea&gt;</pre>
   </section>
 
   <section>
@@ -258,6 +329,29 @@
       <br><br>
       <b>什么时候用原生 select：</b>选项少（≤10）、不需要搜索、不需要多选。原生控件在移动端会唤起系统滚轮，体验比自己做的弹层好。超过 10 个选项或需要搜索时，才用下面的自定义面板。
     </div>
+    <pre><span class="c">&lt;!-- 原生 select：选项少、不需要搜索时优先用它 --&gt;</span>
+&lt;select class=<span class="k">"select"</span>&gt;
+  &lt;option&gt;笔记本电脑&lt;/option&gt;
+  &lt;option&gt;显示器&lt;/option&gt;
+&lt;/select&gt;
+
+<span class="c">&lt;!-- 未选择时加 --placeholder，文字用弱化色 --&gt;</span>
+&lt;select class=<span class="k">"select select--placeholder"</span>&gt;
+  &lt;option&gt;请选择品类&lt;/option&gt;
+&lt;/select&gt;
+
+<span class="c">&lt;!-- 禁用 --&gt;</span>
+&lt;select class="select" disabled&gt;
+  &lt;option&gt;暂无可用品类&lt;/option&gt;
+&lt;/select&gt;</pre>
+
+    <div class="note warn">
+      <b>下面两个「自定义下拉面板」只是视觉示意，<code>.pop*</code> 类不随包发布。</b>
+      带搜索、需要分组的下拉请用 <code>UiPopover</code> 组件（见
+      <a href="components.html" class="link-brand">「组件」页</a>），
+      它已经处理了定位、焦点与键盘交互。自己用 div 拼一个可点击面板，
+      会漏掉这四件事中的至少两件。
+    </div>
 
     <h3 style="margin-top:28px">自定义下拉面板</h3>
     <p class="sub">需要搜索或分组时用。面板带轻阴影，选项 hover 有底色反馈。</p>
@@ -266,9 +360,9 @@
         <div class="demo__item">
           <span class="demo__lab">带搜索的下拉</span>
           <div class="pop">
-            <div class="input-wrap">
-              <input class="input" value="笔记" style="padding-right:40px" readonly>
-              <span class="input-wrap__suffix" style="right:34px">▾</span>
+            <div class="input-wrap input-wrap--select">
+              <input class="input" value="笔记" readonly>
+              <span class="input-wrap__suffix" aria-hidden="true">▾</span>
             </div>
             <div class="pop__panel">
               <div class="pop__search"><input placeholder="搜索产品…"></div>
@@ -282,12 +376,12 @@
         <div class="demo__item">
           <span class="demo__lab">空结果</span>
           <div class="pop">
-            <div class="input-wrap">
-              <input class="input" value="不存在" style="padding-right:40px" readonly>
-              <span class="input-wrap__suffix" style="right:34px">▾</span>
+            <div class="input-wrap input-wrap--select">
+              <input class="input" value="不存在" readonly>
+              <span class="input-wrap__suffix" aria-hidden="true">▾</span>
             </div>
             <div class="pop__panel">
-              <div class="pop__empty">没有匹配的产品<br><span style="font-size:var(--fs-sm)">试试搜索编号，或<a href="#" style="color:var(--text-brand)">联系客服</a></span></div>
+              <div class="pop__empty">没有匹配的产品<br><span class="pop__empty-hint">试试搜索编号，或<a class="link-brand" href="#">联系客服</a></span></div>
             </div>
           </div>
         </div>
@@ -338,7 +432,7 @@
           <span class="choice__mark choice__mark--radio"></span>
           <span class="choice-card__body">
             <span class="choice-card__title">标准装</span>
-            <span class="choice-card__desc">适合规模化种植，供应稳定，10 万粒/袋</span>
+            <span class="choice-card__desc">适合团队日常使用，供应稳定，10 件/套</span>
           </span>
         </label>
         <label class="choice-card">
@@ -346,7 +440,7 @@
           <span class="choice__mark choice__mark--radio"></span>
           <span class="choice-card__body">
             <span class="choice-card__title">试用装</span>
-            <span class="choice-card__desc">适合小面积试种，2 万粒/袋</span>
+            <span class="choice-card__desc">适合小团队试用，2 件/套</span>
           </span>
         </label>
       </div>
@@ -367,6 +461,37 @@
       <br><br>
       <b>原生 input 隐藏但保留</b>（用 <code>clip</code> 而不是 <code>display:none</code>），否则键盘和读屏软件都访问不到。<code>:focus-visible</code> 时给自定义样式加焦点环。
     </div>
+    <pre><span class="c">&lt;!-- 复选框 / 单选：原生 input 用 clip 隐藏，标记由 .choice__mark 绘制 --&gt;</span>
+&lt;label class=<span class="k">"choice"</span>&gt;
+  &lt;input type=<span class="k">"checkbox"</span> class=<span class="k">"choice__input"</span> checked&gt;
+  &lt;span class=<span class="k">"choice__mark"</span>&gt;&lt;/span&gt;
+  &lt;span&gt;笔记本电脑&lt;/span&gt;
+&lt;/label&gt;
+
+&lt;label class=<span class="k">"choice"</span>&gt;
+  &lt;input type=<span class="k">"radio"</span> name=<span class="k">"plan"</span> class=<span class="k">"choice__input"</span>&gt;
+  &lt;span class=<span class="k">"choice__mark choice__mark--radio"</span>&gt;&lt;/span&gt;
+  &lt;span&gt;基础方案&lt;/span&gt;
+&lt;/label&gt;
+
+<span class="c">&lt;!-- 纵向 / 横向排列 --&gt;</span>
+&lt;div class=<span class="k">"choice-group"</span>&gt;…&lt;/div&gt;          <span class="c">&lt;!-- 默认纵向 --&gt;</span>
+&lt;div class=<span class="k">"choice-group choice-group--row"</span>&gt;…&lt;/div&gt;  <span class="c">&lt;!-- ≤4 项时横向 --&gt;</span>
+
+<span class="c">&lt;!-- 卡片式：需要一句说明帮用户判断时 --&gt;</span>
+&lt;label class=<span class="k">"choice-card"</span>&gt;
+  &lt;input type=<span class="k">"radio"</span> name=<span class="k">"plan"</span> class=<span class="k">"choice-card__input"</span>&gt;
+  &lt;span class=<span class="k">"choice__mark choice__mark--radio"</span>&gt;&lt;/span&gt;
+  &lt;span class=<span class="k">"choice-card__body"</span>&gt;
+    &lt;span class=<span class="k">"choice-card__title"</span>&gt;标准装&lt;/span&gt;
+    &lt;span class=<span class="k">"choice-card__desc"</span>&gt;适合团队日常使用&lt;/span&gt;
+  &lt;/span&gt;
+&lt;/label&gt;
+
+<span class="c">&lt;!-- 行内标签式：筛选栏用 --&gt;</span>
+&lt;div class=<span class="k">"checkline"</span>&gt;
+  &lt;label class=<span class="k">"checkline__item"</span>&gt;&lt;input type=<span class="k">"checkbox"</span> checked&gt;笔记本电脑&lt;/label&gt;
+&lt;/div&gt;</pre>
   </section>
 
   <section>
@@ -375,7 +500,7 @@
       <div class="demo__grid">
         <div class="demo__item">
           <span class="demo__lab">默认</span>
-          <label class="switch"><input type="checkbox" class="switch__input" checked><span class="switch__track"></span><span>接收到货通知</span></label>
+          <label class="switch"><input type="checkbox" class="switch__input" checked><span class="switch__track"></span><span>接收订单通知</span></label>
           <label class="switch" style="margin-top:14px"><input type="checkbox" class="switch__input"><span class="switch__track"></span><span>公开联系方式</span></label>
         </div>
         <div class="demo__item">
@@ -392,8 +517,18 @@
     <div class="note">
       <b>开关 vs 复选框怎么选：</b>开关是「立即生效」的——拨动后设置马上改变；复选框是「提交后才生效」的。表单里填完再提交的，用复选框；设置页里即时保存的，用开关。混用会让用户不确定是否已生效。
       <br><br>
-      <b>尺寸对齐 Firecrawl 实测：</b>轨道 44×24、滑块 18、移动距离 20px。他们的实测值是 50×20，但那个比例偏扁，44×24 在中文界面里更协调。
+      <b>尺寸：轨道 44×24、滑块 18、移动距离 20px。</b>更扁的 50×20 在中文界面里显得细长无力，44×24 的比例更接近按钮的圆角矩形。
     </div>
+    <pre>&lt;label class=<span class="k">"switch"</span>&gt;
+  &lt;input type=<span class="k">"checkbox"</span> class=<span class="k">"switch__input"</span> checked&gt;
+  &lt;span class=<span class="k">"switch__track"</span>&gt;&lt;/span&gt;
+  &lt;span&gt;接收到货通知&lt;/span&gt;
+&lt;/label&gt;
+
+<span class="c">&lt;!-- 小号 36×20 --&gt;</span>
+&lt;label class=<span class="k">"switch switch--sm"</span>&gt;…&lt;/label&gt;
+<span class="c">&lt;!-- 禁用 --&gt;</span>
+&lt;label class=<span class="k">"switch switch--disabled"</span>&gt;&lt;input disabled&gt;…&lt;/label&gt;</pre>
   </section>
 
   <section>
@@ -424,7 +559,7 @@
         </div>
         <div class="demo__item">
           <span class="demo__lab">幽灵按钮 · 深色面上用</span>
-          <div style="background:var(--surface-dark);padding:16px;border-radius:var(--radius-media)">
+          <div class="demo__darkstage">
             <button class="btn btn--ghost">联系我们</button>
           </div>
         </div>
@@ -477,8 +612,30 @@
       <br><br>
       <b>加载态把文字设为透明但保留占位</b>（<code>color: transparent</code>），按钮宽度不变，避免点击后按钮突然缩窄导致整行跳动。
       <br><br>
-      <b>危险操作不能用品牌色。</b>删除、清除这类用 error 色，让用户点之前多看一眼。橙色的「删除」会让人误以为是普通操作。
+      <b>危险操作不能用品牌色。</b>删除、清除这类用 error 色，让用户点之前多看一眼。用品牌色的「删除」会让人误以为是普通操作。
     </div>
+    <pre><span class="c">&lt;!-- 五种类型：每个视图只有一个 primary --&gt;</span>
+&lt;button class=<span class="k">"btn btn--primary"</span>&gt;立即咨询&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--secondary"</span>&gt;了解更多&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--outline"</span>&gt;查看产品&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--text"</span>&gt;取消&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--danger"</span>&gt;删除产品&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--ghost"</span>&gt;联系我们&lt;/button&gt;   <span class="c">&lt;!-- 仅深色面 --&gt;</span>
+
+<span class="c">&lt;!-- 尺寸与状态 --&gt;</span>
+&lt;button class=<span class="k">"btn btn--primary btn--sm"</span>&gt;小 32px&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--primary"</span>&gt;默认 40px&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--primary btn--lg"</span>&gt;大 48px&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--primary btn--loading"</span>&gt;提交中&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--primary"</span> disabled&gt;不可用&lt;/button&gt;
+
+<span class="c">&lt;!-- 带图标 / 纯图标 / 全宽 --&gt;</span>
+&lt;button class=<span class="k">"btn btn--primary"</span>&gt;
+  &lt;svg class=<span class="k">"icon icon--20"</span>&gt;&lt;use href=<span class="k">"…/tabler.svg#i-plus"</span>&gt;&lt;/use&gt;&lt;/svg&gt;
+  添加产品
+&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--outline btn--icon"</span> aria-label=<span class="k">"更多"</span>&gt;…&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--primary btn--block"</span>&gt;全宽按钮&lt;/button&gt;</pre>
   </section>
 
   <section>
@@ -517,6 +674,19 @@
       <br><br>
       <b>按钮组的分隔线用 <code>gap: 1px</code> 而不是给每个按钮加 border</b>——后者在相邻处会出现双边框，而且首尾圆角要单独处理。
     </div>
+    <pre><span class="c">&lt;!-- 按钮组：执行动作，每项独立 --&gt;</span>
+&lt;div class=<span class="k">"btn-group"</span>&gt;
+  &lt;button class=<span class="k">"btn btn--sm"</span>&gt;列表&lt;/button&gt;
+  &lt;button class=<span class="k">"btn btn--sm"</span> aria-pressed=<span class="k">"true"</span>&gt;网格&lt;/button&gt;
+  &lt;button class=<span class="k">"btn btn--sm"</span>&gt;表格&lt;/button&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 分段控件：切换状态，选中项浮起 --&gt;</span>
+&lt;div class=<span class="k">"segmented"</span>&gt;
+  &lt;button class=<span class="k">"segmented__item"</span> aria-pressed=<span class="k">"true"</span>&gt;全部&lt;/button&gt;
+  &lt;button class=<span class="k">"segmented__item"</span>&gt;在售&lt;/button&gt;
+  &lt;button class=<span class="k">"segmented__item"</span>&gt;已下架&lt;/button&gt;
+&lt;/div&gt;</pre>
   </section>
 
   <section>
@@ -529,7 +699,7 @@
           <button class="tabs__tab" aria-selected="false">试验数据</button>
           <button class="tabs__tab" aria-selected="false">用户反馈</button>
         </div>
-        <div style="font-size:var(--fs-ui);color:var(--text-secondary);line-height:1.8">
+        <div class="demo__panelnode">
           下划线标签页适合内容型切换。选中态用品牌色 2px 下划线，不加粗整行——加粗会导致文字宽度变化，标签之间会轻微移动。
         </div>
       </div>
@@ -544,6 +714,19 @@
         <button class="tabs__tab" aria-selected="false">键鼠外设</button>
       </div>
       <p class="sub" style="margin-top:14px">药丸式适合筛选场景。选中项用品牌色填充，与分段控件的区别是它能带计数、能滚动。</p>
+    <pre><span class="c">&lt;!-- 下划线式：内容型切换（静态页用这套类；Vue 项目用 UiTabs） --&gt;</span>
+&lt;div class=<span class="k">"tabs"</span>&gt;
+  &lt;div class=<span class="k">"tabs__list"</span> role=<span class="k">"tablist"</span>&gt;
+    &lt;button class=<span class="k">"tabs__tab"</span> role=<span class="k">"tab"</span> aria-selected=<span class="k">"true"</span>&gt;产品介绍&lt;/button&gt;
+    &lt;button class=<span class="k">"tabs__tab"</span> role=<span class="k">"tab"</span> aria-selected=<span class="k">"false"</span>&gt;使用要点&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 药丸式：筛选场景，可带计数、可滚动 --&gt;</span>
+&lt;div class=<span class="k">"tabs__list tabs__list--pill"</span>&gt;
+  &lt;button class=<span class="k">"tabs__tab"</span> aria-selected=<span class="k">"true"</span>&gt;全部品类&lt;/button&gt;
+  &lt;button class=<span class="k">"tabs__tab"</span> aria-selected=<span class="k">"false"</span>&gt;笔记本电脑&lt;/button&gt;
+&lt;/div&gt;</pre>
     </div>
   </section>
 
@@ -570,13 +753,14 @@
               </div>
               <div class="dp__grid">
                 <span class="dp__dow">一</span><span class="dp__dow">二</span><span class="dp__dow">三</span><span class="dp__dow">四</span><span class="dp__dow">五</span><span class="dp__dow">六</span><span class="dp__dow">日</span>
-                <button class="dp__d muted dp__d--muted">29</button><button class="dp__d dp__d--muted">30</button>
-                <button class="dp__d dp__d--sel">1</button><button class="dp__d">2</button><button class="dp__d">3</button><button class="dp__d">4</button><button class="dp__d">5</button>
-                <button class="dp__d">6</button><button class="dp__d">7</button><button class="dp__d">8</button><button class="dp__d">9</button><button class="dp__d">10</button><button class="dp__d dp__d--today">11</button><button class="dp__d">12</button>
-                <button class="dp__d">13</button><button class="dp__d">14</button><button class="dp__d">15</button><button class="dp__d">16</button><button class="dp__d">17</button><button class="dp__d">18</button><button class="dp__d">19</button>
-                <button class="dp__d">20</button><button class="dp__d">21</button><button class="dp__d">22</button><button class="dp__d">23</button><button class="dp__d">24</button><button class="dp__d">25</button><button class="dp__d">26</button>
+                <button class="dp__d dp__d--muted">28</button><button class="dp__d dp__d--muted">29</button><button class="dp__d dp__d--muted">30</button>
+                <button class="dp__d dp__d--sel">1</button><button class="dp__d">2</button><button class="dp__d">3</button><button class="dp__d">4</button>
+                <button class="dp__d">5</button><button class="dp__d">6</button><button class="dp__d">7</button><button class="dp__d">8</button><button class="dp__d">9</button><button class="dp__d">10</button><button class="dp__d">11</button>
+                <button class="dp__d">12</button><button class="dp__d">13</button><button class="dp__d">14</button><button class="dp__d">15</button><button class="dp__d">16</button><button class="dp__d">17</button><button class="dp__d">18</button>
+                <button class="dp__d">19</button><button class="dp__d dp__d--today">20</button><button class="dp__d">21</button><button class="dp__d">22</button><button class="dp__d">23</button><button class="dp__d">24</button><button class="dp__d">25</button>
+                <button class="dp__d">26</button><button class="dp__d">27</button><button class="dp__d">28</button><button class="dp__d">29</button><button class="dp__d">30</button><button class="dp__d">31</button><button class="dp__d dp__d--muted">1</button>
               </div>
-              <div class="dp__foot"><span>今天 · 2026-10-01</span><span style="color:var(--text-brand);font-weight:600;cursor:pointer">清除</span></div>
+              <div class="dp__foot"><span>今天 · 2026-10-20</span><span style="color:var(--text-brand);font-weight:600;cursor:pointer">清除</span></div>
             </div>
           </div>
         </div>
@@ -597,14 +781,15 @@
               </div>
               <div class="dp__grid">
                 <span class="dp__dow">一</span><span class="dp__dow">二</span><span class="dp__dow">三</span><span class="dp__dow">四</span><span class="dp__dow">五</span><span class="dp__dow">六</span><span class="dp__dow">日</span>
-                <button class="dp__d dp__d--muted">29</button><button class="dp__d dp__d--muted">30</button>
+                <button class="dp__d dp__d--muted">28</button><button class="dp__d dp__d--muted">29</button><button class="dp__d dp__d--muted">30</button>
                 <button class="dp__d dp__d--sel dp__d--range dp__d--rs">1</button>
-                <button class="dp__d dp__d--range">2</button><button class="dp__d dp__d--range">3</button><button class="dp__d dp__d--range">4</button><button class="dp__d dp__d--range">5</button>
-                <button class="dp__d dp__d--range">6</button><button class="dp__d dp__d--range">7</button><button class="dp__d dp__d--range">8</button><button class="dp__d dp__d--range">9</button><button class="dp__d dp__d--range">10</button><button class="dp__d dp__d--range">11</button><button class="dp__d dp__d--range">12</button>
-                <button class="dp__d dp__d--range">13</button><button class="dp__d dp__d--range">14</button>
+                <button class="dp__d dp__d--range">2</button><button class="dp__d dp__d--range">3</button><button class="dp__d dp__d--range">4</button>
+                <button class="dp__d dp__d--range">5</button><button class="dp__d dp__d--range">6</button><button class="dp__d dp__d--range">7</button><button class="dp__d dp__d--range">8</button><button class="dp__d dp__d--range">9</button><button class="dp__d dp__d--range">10</button><button class="dp__d dp__d--range">11</button>
+                <button class="dp__d dp__d--range">12</button><button class="dp__d dp__d--range">13</button><button class="dp__d dp__d--range">14</button>
                 <button class="dp__d dp__d--sel dp__d--range dp__d--re">15</button>
-                <button class="dp__d">16</button><button class="dp__d">17</button><button class="dp__d">18</button><button class="dp__d">19</button>
-                <button class="dp__d">20</button><button class="dp__d">21</button><button class="dp__d">22</button><button class="dp__d">23</button><button class="dp__d">24</button><button class="dp__d">25</button><button class="dp__d">26</button>
+                <button class="dp__d">16</button><button class="dp__d">17</button><button class="dp__d">18</button>
+                <button class="dp__d">19</button><button class="dp__d dp__d--today">20</button><button class="dp__d">21</button><button class="dp__d">22</button><button class="dp__d">23</button><button class="dp__d">24</button><button class="dp__d">25</button>
+                <button class="dp__d">26</button><button class="dp__d">27</button><button class="dp__d">28</button><button class="dp__d">29</button><button class="dp__d">30</button><button class="dp__d">31</button><button class="dp__d dp__d--muted">1</button>
               </div>
               <div class="dp__foot"><span>已选 15 天</span><span style="color:var(--text-brand);font-weight:600;cursor:pointer">确定</span></div>
             </div>
@@ -619,6 +804,25 @@
       <br><br>
       <b>今天的日期要给微弱标记</b>（细边框环），但不要用主色实心——那会和「已选中」混淆。已选中的才用实心。
     </div>
+    <pre><span class="c">&lt;!-- 日期用原生 input[type=date]，移动端唤起系统选择器 --&gt;</span>
+&lt;div class=<span class="k">"field"</span>&gt;
+  &lt;label class=<span class="k">"field__label"</span>&gt;交付日期&lt;/label&gt;
+  &lt;input class=<span class="k">"input"</span> type=<span class="k">"date"</span> value=<span class="k">"2026-10-01"</span>&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 区间：两个原生输入 + 一个分隔符 --&gt;</span>
+&lt;div class=<span class="k">"row row--center"</span>&gt;
+  &lt;input class=<span class="k">"input col"</span> type=<span class="k">"date"</span>&gt;
+  &lt;span class=<span class="k">"col-auto"</span>&gt;→&lt;/span&gt;
+  &lt;input class=<span class="k">"input col"</span> type=<span class="k">"date"</span>&gt;
+&lt;/div&gt;</pre>
+
+    <div class="note warn">
+      <b>上方两个日历面板是视觉示意，<code>.dp*</code> 类不随包发布。</b>
+      它展示的是「如果要自绘日历，应该长什么样」——中文从周一开始、今天用细边框环、
+      区间用连续底色。实际落地时优先用原生 <code>input[type=date]</code>：
+      移动端会唤起系统滚轮，可用性远好于自绘。确实需要自绘时再按这套规格实现。
+    </div>
   </section>
 
   <section>
@@ -629,11 +833,11 @@
         <div class="demo__item">
           <span class="demo__lab">已选 3 项</span>
           <div class="pop">
-            <div class="input-wrap" style="height:auto;min-height:40px;flex-wrap:wrap;gap:6px;padding:5px 34px 5px 8px;border:1px solid var(--border-default);border-radius:var(--radius-input);background:var(--surface-card)">
+            <div class="input-wrap input-wrap--chips">
               <span class="tag tag--brand">笔记本电脑 <button class="tag__remove" type="button" aria-label="移除">×</button></span>
               <span class="tag tag--brand">显示器 <button class="tag__remove" type="button" aria-label="移除">×</button></span>
               <span class="tag tag--brand">键鼠外设 <button class="tag__remove" type="button" aria-label="移除">×</button></span>
-              <span class="input-wrap__suffix" style="right:12px">▾</span>
+              <span class="input-wrap__suffix" aria-hidden="true">▾</span>
             </div>
             <div class="pop__panel">
               <div class="pop__search"><input placeholder="搜索品类…"></div>
@@ -663,6 +867,31 @@
       <b>已选项在输入框里用标签展示，不要用逗号拼接。</b>逗号拼接在删除单项时很难点中，而且长列表会撑破布局。
       <br><br>
       <b>面板里要有搜索</b>。多选通常伴随长列表（品类、地区），没有搜索就只能靠滚。
+    </div>
+    <pre><span class="c">&lt;!-- 已选项用标签展示，不用逗号拼接；超过 2 个折叠成 +N --&gt;</span>
+&lt;div class=<span class="k">"input-wrap input-wrap--chips"</span>&gt;
+  &lt;span class=<span class="k">"tag tag--brand"</span>&gt;
+    笔记本电脑
+    &lt;button class=<span class="k">"tag__remove"</span> type=<span class="k">"button"</span> aria-label=<span class="k">"移除"</span>&gt;×&lt;/button&gt;
+  &lt;/span&gt;
+  &lt;span class=<span class="k">"tag tag--brand"</span>&gt;
+    显示器
+    &lt;button class=<span class="k">"tag__remove"</span> type=<span class="k">"button"</span> aria-label=<span class="k">"移除"</span>&gt;×&lt;/button&gt;
+  &lt;/span&gt;
+  &lt;span class=<span class="k">"tag"</span>&gt;+4&lt;/span&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 面板：搜索框 + 可勾选列表。实际用 UiPopover 承载，不要自绘定位 --&gt;</span>
+&lt;div class=<span class="k">"popover"</span>&gt;
+  &lt;input class=<span class="k">"input"</span> placeholder=<span class="k">"搜索品类…"</span>&gt;
+  &lt;label class=<span class="k">"choice"</span>&gt;&lt;input type=<span class="k">"checkbox"</span> class=<span class="k">"choice__input"</span> checked&gt;
+    &lt;span class=<span class="k">"choice__mark"</span>&gt;&lt;/span&gt;笔记本电脑&lt;/label&gt;
+&lt;/div&gt;</pre>
+
+    <div class="note warn">
+      <b>上方面板的 <code>.pop*</code> 类不随包发布</b>，它只是视觉示意。
+      带搜索的多选面板请用 <code>UiPopover</code> 组件承载内容 ——
+      定位、焦点、点击外部关闭都由它处理。
     </div>
   </section>
 
@@ -706,6 +935,21 @@
       <br><br>
       <b>直辖市要特殊处理</b>——北京、上海这类没有市级中间层，但数据里通常有一层冗余的「北京市/北京市」，展示时要注意别让用户看到两个一样的选项。
     </div>
+    <pre><span class="c">&lt;!-- 落地用三个原生 select 联动，不要自绘多列 --&gt;</span>
+&lt;div class=<span class="k">"row"</span>&gt;
+  &lt;select class=<span class="k">"select col"</span> aria-label=<span class="k">"省"</span>&gt;&lt;option&gt;北京市&lt;/option&gt;&lt;/select&gt;
+  &lt;select class=<span class="k">"select col"</span> aria-label=<span class="k">"市"</span>&gt;&lt;option&gt;北京市&lt;/option&gt;&lt;/select&gt;
+  &lt;select class=<span class="k">"select col"</span> aria-label=<span class="k">"区"</span>&gt;&lt;option&gt;大兴区&lt;/option&gt;&lt;/select&gt;
+&lt;/div&gt;
+
+<span class="c">// 联动逻辑：上一级 change 后按 parent 拉下一级
+// 用懒加载接口 /api/regions?parent=110000，不要一次载入 3000 条</span></pre>
+
+    <div class="note warn">
+      <b>上方的三列联动示意不随包发布（<code>.casc*</code> 类只在文档站）。</b>
+      自绘三列在移动端很难用：列宽固定、横向空间不足、且没有系统滚轮的惯性手感。
+      用三个原生 <code>select</code> 横排，或用「省 → 市 → 区」三级页面。
+    </div>
   </section>
 
   <section>
@@ -735,12 +979,12 @@
     <h3 style="margin-top:26px">加载骨架</h3>
     <div class="demo demo--plain">
       <div class="demo__grid">
-        <div style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);overflow:hidden">
-          <div class="skeleton" style="height:112px;border-radius:0"></div>
-          <div style="padding:16px">
-            <div class="skeleton" style="height:15px;width:62%"></div>
-            <div class="skeleton" style="height:12px;width:88%;margin-top:9px"></div>
-            <div class="skeleton" style="height:12px;width:44%;margin-top:7px"></div>
+        <div class="card skeleton-card">
+          <div class="skeleton skeleton--media"></div>
+          <div class="skeleton-card__body">
+            <div class="skeleton skeleton--line"></div>
+            <div class="skeleton skeleton--line-sm"></div>
+            <div class="skeleton skeleton--line-xs"></div>
           </div>
         </div>
       </div>
@@ -756,7 +1000,7 @@
           <div><div class="toast__title">提交成功</div><div class="toast__desc">我们会在 3 个工作日内与您联系</div></div>
         </div>
         <div class="toast toast--warning">
-          <div><div class="toast__title">库存不足</div><div class="toast__desc">当前仅剩 120 袋，建议提前下单</div></div>
+          <div><div class="toast__title">库存不足</div><div class="toast__desc">当前仅剩 120 件，建议提前下单</div></div>
         </div>
         <div class="toast toast--error">
           <div><div class="toast__title">提交失败</div><div class="toast__desc">网络异常，请稍后重试</div></div>
@@ -781,6 +1025,104 @@
         <button class="pagination__item" aria-label="下一页">›</button>
       </div>
       <p class="sub" style="margin-top:12px">超过 7 页用省略号折叠，始终保留首页和末页。数字用等宽字形，翻页时宽度不抖。</p>
+    </div>
+    <pre><span class="c">&lt;!-- ① 空状态 · 还没有：引导创建 --&gt;</span>
+&lt;div class=<span class="k">"empty"</span>&gt;
+  &lt;div class=<span class="k">"empty__title"</span>&gt;还没有添加产品&lt;/div&gt;
+  &lt;div class=<span class="k">"empty__desc"</span>&gt;添加后可以在这里管理产品信息&lt;/div&gt;
+  &lt;div class=<span class="k">"empty__action"</span>&gt;
+    &lt;button class=<span class="k">"btn btn--primary btn--sm"</span>&gt;添加第一个产品&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- ② 空状态 · 没找到：引导退出当前筛选 --&gt;</span>
+&lt;div class=<span class="k">"empty"</span>&gt;
+  &lt;div class=<span class="k">"empty__title"</span>&gt;没有找到匹配的产品&lt;/div&gt;
+  &lt;div class=<span class="k">"empty__desc"</span>&gt;试试更换关键词，或搜索产品编号&lt;/div&gt;
+  &lt;div class=<span class="k">"empty__action"</span>&gt;
+    &lt;button class=<span class="k">"btn btn--outline btn--sm"</span>&gt;清除筛选&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- ③ 骨架屏：形状贴近真实内容，别用通用灰块 --&gt;</span>
+&lt;div class=<span class="k">"skeleton skeleton--media"</span>&gt;&lt;/div&gt;
+&lt;div class=<span class="k">"skeleton skeleton--line"</span>&gt;&lt;/div&gt;
+
+<span class="c">&lt;!-- ④ Toast 三种语气：容器放应用根一次，内容用 useToast 推送 --&gt;</span>
+&lt;UiToast /&gt;   <span class="c">&lt;!-- App.vue，只放一次 --&gt;</span>
+
+<span class="c">// 组件推送：单条消息 --&gt;</span>
+<span class="k">const</span> toast = useToast();
+toast.success(<span class="k">"提交成功，我们会在 3 个工作日内联系您"</span>);
+toast.warning(<span class="k">"库存不足，当前仅剩 120 件"</span>);
+toast.error(<span class="k">"网络异常，请稍后重试"</span>);
+
+<span class="c">&lt;!-- ⑤ 静态页的两段式提示：标题 + 说明，直接写结构 --&gt;</span>
+&lt;div class=<span class="k">"toast toast--success"</span>&gt;
+  &lt;div&gt;
+    &lt;div class=<span class="k">"toast__title"</span>&gt;提交成功&lt;/div&gt;
+    &lt;div class=<span class="k">"toast__desc"</span>&gt;我们会在 3 个工作日内与您联系&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- ⑥ 分页：首末固定 + 当前页 ±1 + 省略号 --&gt;</span>
+&lt;nav class=<span class="k">"pagination"</span> aria-label=<span class="k">"分页"</span>&gt;
+  &lt;button class=<span class="k">"pagination__item"</span> disabled aria-label=<span class="k">"上一页"</span>&gt;‹&lt;/button&gt;
+  &lt;button class=<span class="k">"pagination__item"</span> aria-current=<span class="k">"page"</span>&gt;1&lt;/button&gt;
+  &lt;button class=<span class="k">"pagination__item"</span>&gt;2&lt;/button&gt;
+  &lt;span class=<span class="k">"pagination__ellipsis"</span>&gt;…&lt;/span&gt;
+  &lt;button class=<span class="k">"pagination__item"</span>&gt;12&lt;/button&gt;
+  &lt;button class=<span class="k">"pagination__item"</span> aria-label=<span class="k">"下一页"</span>&gt;›&lt;/button&gt;
+&lt;/nav&gt;</pre>
+
+    <div class="note warn">
+      <b>两段式提示只有静态 HTML 能做。</b><code>UiToast</code> 的
+      <span class="mono">useToast</span> 接口只接受一条 <span class="mono">message</span>，
+      渲染成单个 <span class="mono">.toast__text</span>；CSS 里的
+      <span class="mono">.toast__title</span> / <span class="mono">.toast__desc</span>
+      是给静态页面用的。需要「短标题 + 一句解释」的运行时提示时，把两句话合成一条 message，
+      或用 <span class="mono">.toast__title</span> 结构自己渲染。
+    </div>
+
+    <div class="note">
+      <b>左侧色条 3px</b>比整块着色更克制，也不会让文字压在彩色底上导致对比度不足。每个提示都要有<b>标题 + 说明</b>——只写「出错了」用户不知道该怎么办。
+    </div>
+
+    <h3 style="margin-top:26px">分页</h3>
+    <div class="demo demo--plain">
+      <div class="pagination">
+        <button class="pagination__item" disabled aria-label="上一页">‹</button>
+        <button class="pagination__item" aria-current="page">1</button>
+        <button class="pagination__item">2</button>
+        <button class="pagination__item">3</button>
+        <button class="pagination__item">4</button>
+        <button class="pagination__item">5</button>
+        <span class="pagination__ellipsis">…</span>
+        <button class="pagination__item">12</button>
+        <button class="pagination__item" aria-label="下一页">›</button>
+      </div>
+      <p class="sub" style="margin-top:12px">超过 7 页用省略号折叠，始终保留首页和末页。数字用等宽字形，翻页时宽度不抖。</p>
+    <pre><span class="c">&lt;!-- 空状态：标题 + 说明 + 下一步动作，三者缺一不可 --&gt;</span>
+&lt;div class=<span class="k">"empty"</span>&gt;
+  &lt;div class=<span class="k">"empty__title"</span>&gt;还没有添加产品&lt;/div&gt;
+  &lt;div class=<span class="k">"empty__desc"</span>&gt;添加后可以在这里管理产品信息&lt;/div&gt;
+  &lt;div class=<span class="k">"empty__action"</span>&gt;
+    &lt;button class=<span class="k">"btn btn--primary btn--sm"</span>&gt;添加第一个产品&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 骨架屏：形状贴近真实内容，别用通用灰块 --&gt;</span>
+&lt;div class=<span class="k">"skeleton skeleton--media"</span>&gt;&lt;/div&gt;
+&lt;div class=<span class="k">"skeleton skeleton--line"</span>&gt;&lt;/div&gt;
+
+<span class="c">&lt;!-- Toast：容器在应用根放一次，内容由 useToast 推送 --&gt;</span>
+&lt;UiToast /&gt;
+
+<span class="c">&lt;!-- 分页（静态页用类，Vue 项目用 UiPagination） --&gt;</span>
+&lt;nav class=<span class="k">"pagination"</span> aria-label=<span class="k">"分页"</span>&gt;
+  &lt;button class=<span class="k">"pagination__item"</span> aria-current=<span class="k">"page"</span>&gt;1&lt;/button&gt;
+  &lt;button class=<span class="k">"pagination__item"</span>&gt;2&lt;/button&gt;
+&lt;/nav&gt;</pre>
     </div>
   </section>
 
@@ -855,7 +1197,7 @@
               <span class="file__body">
                 <span class="file__name">试验数据汇总.zip</span>
                 <span class="file__meta">正在上传 · 62%</span>
-                <span class="progress"><span class="progress__bar" style="width:62%"></span></span>
+                <span class="progress" style="--pct:62%"><span class="progress__bar"></span></span>
               </span>
               <button class="file__remove" aria-label="取消">×</button>
             </div>
@@ -905,11 +1247,65 @@
       <br><br>
       <b>进度条放在文件内而不是全局。</b>用户传多个文件时，需要知道是哪一个卡住了。
     </div>
+    <pre><span class="c">&lt;!-- 拖拽区：大小限制写在提示里，不要等传完才说 --&gt;</span>
+&lt;label class=<span class="k">"upload"</span>&gt;
+  &lt;span class=<span class="k">"upload__icon"</span>&gt;&lt;svg class=<span class="k">"icon icon--32"</span>&gt;…&lt;/svg&gt;&lt;/span&gt;
+  &lt;span class=<span class="k">"upload__title"</span>&gt;把文件拖到这里，或 &lt;em&gt;点击选择&lt;/em&gt;&lt;/span&gt;
+  &lt;span class=<span class="k">"upload__hint"</span>&gt;支持 PDF、JPG、PNG，单个不超过 10 MB&lt;/span&gt;
+  &lt;input type=<span class="k">"file"</span> hidden&gt;
+&lt;/label&gt;
+
+<span class="c">&lt;!-- 拖拽悬停：JS 在 dragover 时加 --over --&gt;</span>
+&lt;label class=<span class="k">"upload upload--over"</span>&gt;…&lt;/label&gt;
+
+<span class="c">&lt;!-- 文件列表：三种状态 --&gt;</span>
+&lt;div class=<span class="k">"filelist"</span>&gt;
+  &lt;div class=<span class="k">"file"</span>&gt;
+    &lt;span class=<span class="k">"file__icon file__icon--ok"</span>&gt;PDF&lt;/span&gt;
+    &lt;span class=<span class="k">"file__body"</span>&gt;
+      &lt;span class=<span class="k">"file__name"</span>&gt;2026年资质证明.pdf&lt;/span&gt;
+      &lt;span class=<span class="k">"file__meta file__meta--ok"</span>&gt;已上传 · 1.2 MB&lt;/span&gt;
+    &lt;/span&gt;
+    &lt;button class=<span class="k">"file__remove"</span> aria-label=<span class="k">"删除"</span>&gt;×&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 上传中：加 .progress 与 width 进度 --&gt;</span>
+&lt;span class=<span class="k">"progress"</span> style=<span class="k">"--pct:62%"</span>&gt;&lt;span class=<span class="k">"progress__bar"</span>&gt;&lt;/span&gt;&lt;/span&gt;
+<span class="c">&lt;!-- 失败：file__icon--err + file__meta--err，写清原因并提供重试 --&gt;</span>
+&lt;div class=<span class="k">"file"</span>&gt;
+  &lt;span class=<span class="k">"file__icon file__icon--err"</span>&gt;PDF&lt;/span&gt;
+  &lt;span class=<span class="k">"file__body"</span>&gt;
+    &lt;span class=<span class="k">"file__name"</span>&gt;检测报告.pdf&lt;/span&gt;
+    &lt;span class=<span class="k">"file__meta file__meta--err"</span>&gt;上传失败 · 文件超过 10 MB&lt;/span&gt;
+  &lt;/span&gt;
+  &lt;button class=<span class="k">"file__remove"</span> aria-label=<span class="k">"重试"</span>&gt;↻&lt;/button&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 紧凑型：嵌在表单里时用 --sm --&gt;</span>
+&lt;label class=<span class="k">"upload upload--sm"</span>&gt;
+  &lt;span class=<span class="k">"upload__title"</span>&gt;上传资质证明&lt;/span&gt;
+  &lt;span class=<span class="k">"upload__hint"</span>&gt;PDF，不超过 5 MB&lt;/span&gt;
+&lt;/label&gt;
+
+<span class="c">&lt;!-- 图片缩略图网格：.thumbs 容器 + .thumb 项 --&gt;</span>
+&lt;div class=<span class="k">"thumbs"</span>&gt;
+  &lt;div class=<span class="k">"thumb"</span>&gt;
+    &lt;img src=<span class="k">"p1.webp"</span> alt=<span class="k">"产品图 1"</span>&gt;
+    &lt;button class=<span class="k">"thumb__remove"</span> aria-label=<span class="k">"删除"</span>&gt;×&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class=<span class="k">"thumb thumb--loading"</span>&gt;&lt;/div&gt;      <span class="c">&lt;!-- 上传中：遮罩 + 转圈 --&gt;</span>
+  &lt;label class=<span class="k">"thumb thumb--add"</span>&gt;              <span class="c">&lt;!-- 添加按钮，与缩略图同尺寸 --&gt;</span>
+    &lt;svg class=<span class="k">"icon icon--20"</span>&gt;…&lt;/svg&gt;
+    添加
+    &lt;input type=<span class="k">"file"</span> accept=<span class="k">"image/*"</span> hidden&gt;
+  &lt;/label&gt;
+&lt;/div&gt;</pre>
   </section>
 
   <section>
     <h2>15 数字步进器</h2>
-    <p class="sub">数量加减场景，如「订 10 袋」。比纯输入框多两个按钮，减少输入。</p>
+    <p class="sub">数量加减场景，如「订 10 件」。比纯输入框多两个按钮，减少输入。</p>
 
     <div class="demo">
       <div class="demo__grid">
@@ -919,7 +1315,7 @@
             <button class="stepper__btn" type="button" aria-label="减少">−</button>
             <input class="stepper__input" type="number" value="10" aria-label="数量">
             <button class="stepper__btn" type="button" aria-label="增加">+</button>
-            <span class="stepper__suffix">袋</span>
+            <span class="stepper__suffix">件</span>
           </div>
         </div>
 
@@ -929,7 +1325,7 @@
             <button class="stepper__btn" type="button" disabled aria-label="减少">−</button>
             <input class="stepper__input" type="number" value="1" aria-label="数量">
             <button class="stepper__btn" type="button" aria-label="增加">+</button>
-            <span class="stepper__suffix">袋</span>
+            <span class="stepper__suffix">件</span>
           </div>
         </div>
 
@@ -939,7 +1335,7 @@
             <button class="stepper__btn" type="button" aria-label="减少">−</button>
             <input class="stepper__input" type="number" value="500" aria-label="数量">
             <button class="stepper__btn" type="button" disabled aria-label="增加">+</button>
-            <span class="stepper__suffix">袋</span>
+            <span class="stepper__suffix">件</span>
           </div>
         </div>
 
@@ -970,7 +1366,7 @@
             <button class="stepper__btn" type="button" disabled>−</button>
             <input class="stepper__input" type="number" value="20" disabled>
             <button class="stepper__btn" type="button" disabled>+</button>
-            <span class="stepper__suffix">袋</span>
+            <span class="stepper__suffix">件</span>
           </div>
           <span class="field__hint">库存锁定，暂不可修改</span>
         </div>
@@ -984,6 +1380,17 @@
       <br><br>
       <b>数量跨度大时长按应连续加减。</b>这个纯 CSS 做不了，需要 JS 配合（按下后 <code>setInterval</code> 递增，松开或移出清除）。规范这里只定义视觉，行为由实现补。
     </div>
+    <pre>&lt;div class=<span class="k">"stepper"</span>&gt;
+  &lt;button class=<span class="k">"stepper__btn"</span> type=<span class="k">"button"</span> aria-label=<span class="k">"减少"</span>&gt;−&lt;/button&gt;
+  &lt;input class=<span class="k">"stepper__input"</span> type=<span class="k">"number"</span> value=<span class="k">"10"</span> aria-label=<span class="k">"数量"</span>&gt;
+  &lt;button class=<span class="k">"stepper__btn"</span> type=<span class="k">"button"</span> aria-label=<span class="k">"增加"</span>&gt;+&lt;/button&gt;
+  &lt;span class=<span class="k">"stepper__suffix"</span>&gt;件&lt;/span&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 三尺寸 / 禁用 --&gt;</span>
+&lt;div class=<span class="k">"stepper stepper--sm"</span>&gt;…&lt;/div&gt;
+&lt;div class=<span class="k">"stepper stepper--lg"</span>&gt;…&lt;/div&gt;
+&lt;div class=<span class="k">"stepper stepper--disabled"</span>&gt;…&lt;/div&gt;</pre>
   </section>
 
   <section>
@@ -1013,7 +1420,7 @@
             </div>
             <div class="range2">
               <span class="range2__track"></span>
-              <span class="range2__fill" style="left:20%;right:32%"></span>
+              <span class="range2__fill" style="--range-from:20%;--range-to:32%"></span>
               <input type="range" min="0" max="1000" value="200" style="z-index:2" aria-label="最小面积">
               <input type="range" min="0" max="1000" value="680" style="z-index:1" aria-label="最大面积">
             </div>
@@ -1036,10 +1443,32 @@
       <br><br>
       <b>已填充轨道靠 CSS 变量驱动</b>（<code>--slider-pct</code>），实现时由 JS 在拖动时更新。<b>不要用 JS 直接改 background 颜色</b>——变量能跟主题联动，写死颜色换主题就断了。
       <br><br>
-      <b>滑块不适合精确输入。</b>要填「正好 500 袋」时拖不准。建议滑块旁配一个数字输入框双向同步——这也是电商价格筛选的常见做法。
+      <b>滑块不适合精确输入。</b>要填「正好 500 件」时拖不准。建议滑块旁配一个数字输入框双向同步——这也是电商价格筛选的常见做法。
       <br><br>
       <b>触摸设备上 input 高度会撑到 44px。</b>注意是 <code>input</code> 加高（它本身透明），<code>track</code> 和 <code>thumb</code> 的视觉尺寸不变——所以触摸区域变大而观感不变。这是滑块兼顾紧凑与易点的标准做法。
     </div>
+    <pre><span class="c">&lt;!-- 单值：--slider-pct 由 JS 在拖动时更新 --&gt;</span>
+&lt;div class=<span class="k">"slider"</span>&gt;
+  &lt;div class=<span class="k">"slider__head"</span>&gt;
+    &lt;span class=<span class="k">"slider__value"</span>&gt;500 件&lt;/span&gt;
+    &lt;span class=<span class="k">"slider__range-label"</span>&gt;0 – 1000 件&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;input type=<span class="k">"range"</span> min=<span class="k">"0"</span> max=<span class="k">"1000"</span> value=<span class="k">"500"</span>
+         style=<span class="k">"--slider-pct:50%"</span> aria-label=<span class="k">"采购数量"</span>&gt;
+  &lt;div class=<span class="k">"slider__ticks"</span>&gt;&lt;span&gt;0&lt;/span&gt;&lt;span&gt;250&lt;/span&gt;…&lt;/div&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 区间：两个 range 叠加，下层自绘轨道 --&gt;</span>
+&lt;div class=<span class="k">"range2"</span>&gt;
+  &lt;span class=<span class="k">"range2__track"</span>&gt;&lt;/span&gt;
+  &lt;span class=<span class="k">"range2__fill"</span> style=<span class="k">"--range-from:20%;--range-to:32%"</span>&gt;&lt;/span&gt;
+  &lt;input type=<span class="k">"range"</span> min=<span class="k">"0"</span> max=<span class="k">"1000"</span> value=<span class="k">"200"</span>&gt;
+  &lt;input type=<span class="k">"range"</span> min=<span class="k">"0"</span> max=<span class="k">"1000"</span> value=<span class="k">"680"</span>&gt;
+&lt;/div&gt;
+
+<span class="c">// JS 拖动时只改这两个变量，不碰样式属性</span>
+range2.style.setProperty(<span class="k">'--range-from'</span>, low / max * 100 + <span class="k">'%'</span>);
+range2.style.setProperty(<span class="k">'--range-to'</span>, (1 - high / max) * 100 + <span class="k">'%'</span>);</pre>
   </section>
 
   <section>
@@ -1049,7 +1478,7 @@
         <thead><tr><th>要点</th><th>做法</th><th>为什么</th></tr></thead>
         <tbody>
           <tr><td>行内小按钮的折中</td><td>标签里的删除按钮视觉 14px，点击区撑到 <b>24×24</b>（WCAG 2.2 底线）</td><td>做到 44px 会盖住相邻标签，反而更容易误触。这类行内删除按钮用 24px，表单主体控件仍按 40/44px</td></tr>
-          <tr class="hl"><td>触摸目标 ≥44px</td><td><code>@media (max-width:767px), (pointer:coarse)</code></td><td>苹果人机界面指南的底线。用<b>双条件</b>而不仅是宽度——iPad 有 768/1024px 宽，但一样是用手指点，只按宽度判断会漏掉它</td></tr>
+          <tr class="hl"><td>触摸目标 ≥44px</td><td><code>@media (max-width:767px), (pointer:coarse)</code></td><td>苹果人机界面指南的底线。用<b>双条件</b>而不仅是宽度——iPad 有 768/1024px 宽，但一样是用手指点，只按宽度判断会漏掉它。输入框、按钮、步进器、开关、图标按钮都会提到 44px，大号 48px 控件保持不变</td></tr>
           <tr><td>软键盘类型</td><td>手机号用 <code>type="tel"</code>，邮箱 <code>type="email"</code>，数字 <code>inputmode="numeric"</code></td><td>唤起对应键盘，减少输入错误</td></tr>
           <tr><td>字号不小于 16px</td><td>手机端输入框字号 ≥16px</td><td>iOS Safari 在字号小于 16px 时会自动放大页面</td></tr>
           <tr><td>自动填充属性</td><td><code>autocomplete="name" / "tel" / "email"</code></td><td>让浏览器和密码管理器能填，用户少打字</td></tr>
@@ -1063,14 +1492,14 @@
   </section>
 
   <section>
-    <h2>18 还没做的控件</h2>
-    <p class="sub">你问「还有哪些没想到的」。下面按优先级列出，<b>打勾的是本页已覆盖</b>。</p>
+    <h2>18 控件清单与覆盖情况</h2>
+    <p class="sub">本页覆盖视觉形态与交互规则；带 Vue 组件的控件在「组件」页有独立的属性与无障碍契约。</p>
 
-    <h3 style="margin-top:20px">你列出的（已全部覆盖）</h3>
+    <h3 style="margin-top:20px">本页已覆盖</h3>
     <ul class="checklist">
-      <li>输入框（含尺寸、状态、图标、单位、清除）</li>
-      <li>文本域（含字数限制）</li>
-      <li>按钮（五种类型 × 三尺寸 × 加载/禁用）</li>
+      <li>输入框（尺寸、状态、图标、单位、清除）</li>
+      <li>文本域（含字数限制与计数）</li>
+      <li>按钮（五种类型 × 三尺寸 × 加载 / 禁用）</li>
       <li>按钮组、分段控件</li>
       <li>开关（含小号、禁用）</li>
       <li>标签页（下划线式、药丸式）</li>
@@ -1079,43 +1508,54 @@
       <li>下拉框（原生重绘、自定义面板、带搜索）</li>
       <li>多选下拉（含折叠）</li>
       <li>省市区级联</li>
-    </ul>
-
-    <h3 style="margin-top:26px">建议补充的（本页已含基础形态）</h3>
-    <ul class="checklist">
       <li>表单结构：标签、必填、帮助文字、错误提示、两列布局</li>
       <li>空状态（区分「还没有」和「没找到」两种情况）</li>
       <li>加载骨架屏</li>
       <li>消息提示 Toast</li>
       <li>分页</li>
       <li>标签 / 徽章（含可删除标签）</li>
-      <li><b>文件上传</b>（拖拽区、缩略图网格、进度、失败重试）</li>
-      <li><b>数字步进器</b>（三尺寸、边界禁用、带单位）</li>
-      <li><b>滑块</b>（单值、区间双滑块、刻度、禁用）</li>
+      <li>文件上传（拖拽区、缩略图网格、进度、失败重试）</li>
+      <li>数字步进器（三尺寸、边界禁用、带单位）</li>
+      <li>滑块（单值、区间双滑块、刻度、禁用）</li>
     </ul>
 
-    <h3 style="margin-top:26px">还没做，按项目需要再补</h3>
+    <h3 style="margin-top:26px">已由 Vue 组件实现</h3>
+    <p class="sub">这些控件的视觉与行为在组件库中，不需要在本页重画一遍。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>控件</th><th>组件</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>对话框</td><td class="mono">UiModal</td><td>原生 <code>&lt;dialog&gt;</code> + 焦点陷阱 + 滚动锁 + 焦点还原</td></tr>
+          <tr><td>抽屉</td><td class="mono">UiDrawer</td><td>左右可配置，内容区独立滚动</td></tr>
+          <tr><td>下拉 / 气泡</td><td class="mono">UiPopover</td><td>Floating UI 定位，<code>auto</code> 自动翻转</td></tr>
+          <tr><td>文字提示</td><td class="mono">UiTooltip</td><td>hover + focus 双触发，Esc 关闭</td></tr>
+          <tr class="hl"><td>步骤条</td><td class="mono">UiSteps</td><td>已完成 / 当前 / 未开始三态</td></tr>
+          <tr><td>面包屑</td><td class="mono">UiBreadcrumb</td><td><code>nav</code> + <code>ol</code> 语义结构</td></tr>
+          <tr><td>进度条</td><td class="mono">.progress</td><td>纯 CSS 类，含不确定态 <code>.progress--indeterminate</code></td></tr>
+          <tr><td>空状态 / 骨架 / 列表 / 分页</td><td class="mono">UiEmpty / UiSkeleton / UiList / UiPagination</td><td>契约见「组件」页第 04 节</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:26px">尚未纳入规范，按项目需要再补</h3>
     <ul class="checklist">
-      <li class="todo"><b>自动补全</b> —— 搜产品时边打边出建议。与「带搜索的下拉」接近，但输入即搜、需要防抖。</li>
-      <li class="todo"><b>标签输入</b> —— 用户自由输入多值，如「适用地区」。与多选下拉的区别是值由用户创造，不在预设列表里。</li>
-      <li class="todo"><b>对话框 / 抽屉</b> —— 确认删除、填写表单。需要焦点陷阱（焦点不能跑到弹窗外）。</li>
-      <li class="todo"><b>步骤条</b> —— 多步表单（如提交产品资料分三步）。要能回退、显示当前进度。</li>
-      <li class="todo"><b>提示气泡 Tooltip</b> —— 悬停显示说明。移动端没有 hover，需要改成点击，或干脆不用。</li>
-      <li class="todo"><b>进度条</b> —— 上传进度、资料完善度。</li>
-      <li class="todo"><b>面包屑</b> —— 层级导航，产品详情页会用。</li>
-      <li class="todo"><b>富文本编辑器</b> —— 如果新闻内容要后台编辑。这个工作量很大，通常直接用现成库。</li>
+      <li class="todo"><b>自动补全</b> —— 输入即搜、需要防抖。与「带搜索的下拉」接近，但建议由接口驱动。</li>
+      <li class="todo"><b>标签输入</b> —— 用户自由输入多值。与多选下拉的区别是值由用户创造，不在预设列表里。</li>
+      <li class="todo"><b>富文本编辑器</b> —— 通常引入第三方库，它的样式能否与这套 token 对齐需要单独评估。</li>
+      <li class="todo"><b>树形选择</b> —— 组织架构、分类目录。级联选择只解决「逐级展开」，不解决跨层多选。</li>
+      <li class="todo"><b>穿梭框</b> —— 批量分配场景。移动端体验差，优先考虑多选 + 搜索。</li>
     </ul>
 
     <div class="note" style="margin-top:20px">
-      <b>文件上传、数字步进器、滑块已补齐</b>（见第 14–16 节）。剩余的等具体页面需要时再补。
-      <br><br>
-      <b>原因：</b>规范文档的目标是「做页面时不缺件」，不是「把所有可能用到的控件都预研一遍」。多做一个不用的控件，就多一份要维护、要跟主题联动、要测深色模式（如果将来做）的成本。真正用到了再补，成本一样，还不会做错方向。
-      <br><br>
-      <b>富文本编辑器尤其要注意</b>——它通常是引入第三方库而不是自己写，届时它的样式能否和这套 token 对齐是个真问题，需要单独评估。
+      <b>规范的目标是「做页面时不缺件」，不是把所有可能用到的控件都预研一遍。</b>
+      多做一个不用的控件，就多一份维护、主题联动和深色模式校验的成本。真正用到了再补，成本一样，还不会做错方向。
     </div>
   </section>
 
 </div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
 <script type="module" src="./src/docs/main.ts"></script>
 </body>
 </html>

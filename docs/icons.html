@@ -19,13 +19,13 @@
   <div class="head">
     <h1>图标</h1>
     <p class="lead">图标来自两个专业库：<b>Tabler Icons</b>（界面图标，MIT）与 <b>Simple Icons</b>（品牌 logo，CC0）。
-      精选 400 个生成本地 sprite，gzip 后 47 KB —— 不联网、不依赖运行时 API。
+      精选 400 个生成本地 sprite，两套 sprite 合计约 170 KB、gzip 后约 47 KB —— 不联网、不依赖运行时 API。
       统一 24×24 视框、<code>currentColor</code> 继承，界面图标 1.5px 描边。</p>
   </div>
 
   <section>
     <h2>01 图标从哪来：两套库，两个用途</h2>
-    <p class="sub">不再手绘。图标交给专业图标库，我们只负责<b>筛选、规格统一和渲染</b>。</p>
+    <p class="sub">图标来自两个专业库，我们只负责<b>筛选、规格统一和渲染</b>。</p>
 
     <div class="tablewrap">
       <table>
@@ -75,9 +75,13 @@
       </table>
     </div>
 
-    <div class="note warn">
-      <b>外部 sprite 在 <code>file://</code> 协议下会被 CORS 拦截。</b>直接双击打开 HTML 时 <code>&lt;use href="…svg#i-search"&gt;</code> 会失效。
-      本地开发用 <code>node docs/serve.cjs</code> 或 Vite 走 HTTP 就没问题。
+    <div class="note">
+      <b>组件已经把 sprite 的内容内联渲染，不存在外部引用问题。</b>
+      <code>UiIcon</code> 把符号内容直接渲染进 DOM，所以 <code>file://</code> 双击打开也能显示，
+      也不需要在项目里复制图标文件或配置路径。
+      <br><br>
+      页面里手写 <code>&lt;use href="路径/tabler.svg#i-search"&gt;</code> 仍然可以，
+      但那种写法在 <code>file://</code> 下会被 CORS 拦掉 —— 用组件就没这个问题。
     </div>
   </section>
 
@@ -100,25 +104,12 @@
       <b>精选集覆盖 95% 的日常场景。</b>329 个界面图标按 12 类组织：导航、搜索筛选、操作、状态、
       用户权限、媒体文件、数据图表、通信、设备系统、商务、时间、杂项；再加 71 个品牌 logo
       （国际平台 / 中国平台 / 开发协作 / 云服务）。
-      <br><br>
-      <b>不在精选集里怎么办？</b>有三个命令，不需要改代码：
     </div>
 
-    <pre><span class="c"># 在 6000+ 图标里搜名字（支持正则）</span>
-node scripts/build-icons.mjs --list=lock
-node scripts/build-icons.mjs --list="^brand-"
-
-<span class="c"># 精选集 + 追加几个</span>
-node scripts/build-icons.mjs --add=alien,rocket,planet
-
-<span class="c"># 全量（体积大，仅在确实需要时用）</span>
-node scripts/build-icons.mjs --full</pre>
-
-    <div class="note warn">
-      <b>追加图标后一定要跑一次生成脚本并提交产物。</b>
-      <code>src/icons/*.svg</code> 是构建产物但需要进版本库 —— 使用方从 git 装包时不会跑我们的构建脚本，
-      拿到的必须是已经生成好的文件。
-    </div>
+    <p class="sub" style="margin-top:12px">精选集里没有需要的图标时，
+      <b><a href="#add-icons">见第 10 节「添加图标」</a></b> ——
+      按「只给本项目用」和「进图标库共享」两种情况分别给了做法。
+      这一节的结论只有一条：<b>不要把全量打进包里</b>。</p>
   </section>
 
   <section>
@@ -149,13 +140,12 @@ node scripts/build-icons.mjs --full</pre>
 
   <section>
     <h2>04 组件接口</h2>
-    <p class="sub">组件是 <code>UiIcon</code>，从包根导出。路径通过 <code>provideIconSprite()</code> 在应用根设一次。</p>
+    <p class="sub">组件是 <code>UiIcon</code>，从包根导出。<b>零配置</b>：
+      两套 sprite 的内容由 <span class="mono">scripts/build-icon-data.mjs</span> 预处理成
+      图标数据，随组件一起打包，引入即可用 —— 不需要复制文件，也不需要指定路径。</p>
 
-    <pre><span class="c">// 应用根组件（App.vue）—— 设一次即可</span>
-<span class="k">import</span> { provideIconSprite } <span class="k">from</span> <span class="c">'ui-standards'</span>
-provideIconSprite(<span class="c">'/node_modules/ui-standards/src/icons'</span>)
-
-<span class="c">// 任意组件</span>
+    <pre><span class="c">// 任意组件 —— 只需 import，没有额外配置</span>
+<span class="k">import</span> { UiIcon } <span class="k">from</span> <span class="c">'ui-standards'</span>
 &lt;UiIcon name=<span class="c">"search"</span> /&gt;                    <span class="c">&lt;!-- 界面图标，默认 20px --&gt;</span>
 &lt;UiIcon name=<span class="c">"search"</span> :size=<span class="c">"24"</span> /&gt;
 &lt;UiIcon name=<span class="c">"github"</span> brand /&gt;               <span class="c">&lt;!-- 品牌 logo --&gt;</span>
@@ -166,26 +156,56 @@ provideIconSprite(<span class="c">'/node_modules/ui-standards/src/icons'</span>)
       <table>
         <thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">name</td><td class="mono">string</td><td>必填</td><td>界面图标用 Tabler 名，品牌用 Simple Icons 名</td></tr>
-          <tr><td class="k">size</td><td class="mono">16 | 20 | 24 | 32 | 48</td><td class="mono">20</td><td>只有这五档，不再有别的值</td></tr>
-          <tr><td class="k">brand</td><td class="mono">boolean</td><td class="mono">false</td><td>走品牌 sprite，用填充渲染</td></tr>
-          <tr><td class="k">filled</td><td class="mono">boolean</td><td class="mono">false</td><td>Tabler 的实心变体</td></tr>
-          <tr class="hl"><td class="k">label</td><td class="mono">string</td><td class="mono">''</td><td>可访问名称；只有图标没有文字时<b>必填</b></td></tr>
-          <tr><td class="k">strokeWidth</td><td class="mono">number</td><td class="mono">1.5</td><td>仅界面图标生效</td></tr>
+          <tr class="hl">
+            <td class="k">name</td><td class="mono">string</td><td>必填</td>
+            <td>图标名。<b>界面图标用 Tabler 名</b>（<code>search</code>、<code>alert-triangle</code>），
+              <b>品牌用 Simple Icons 名</b>（<code>github</code>、<code>wechat</code>）。
+              名字必须与精选集一致 —— 写错不报错，只是渲染成空白（见第 06、07 节的图标墙）。</td>
+          </tr>
+          <tr>
+            <td class="k">size</td><td class="mono">16 | 20 | 24 | 32 | 48</td><td class="mono">20</td>
+            <td>图标的<b>宽高，单位 px</b>。是绝对值，不随父级字号缩放 —— 所以同一个图标在正文、
+              按钮、大空状态里要显式换档，不会自动适配。<b>只有这五档</b>：传别的值不报错，
+              但没有对应样式类，实际会落回 20px。</td>
+          </tr>
+          <tr>
+            <td class="k">brand</td><td class="mono">boolean</td><td class="mono">false</td>
+            <td>是否<b>按品牌 logo 渲染</b>。品牌库是纯填充路径，界面图标是描边路径，两套绘制方式相反
+              （给填充路径描边会多出一圈，给描边路径填充会糊成一团），所以必须显式声明走哪套。
+              用了 <code>brand</code> 就不需要再传 <code>filled</code>。</td>
+          </tr>
+          <tr>
+            <td class="k">filled</td><td class="mono">boolean</td><td class="mono">false</td>
+            <td>是否<b>关掉描边、只按填充渲染</b>。用于 Tabler 带 <code>-filled</code> 后缀的实心图标
+              （<code>star-filled</code>、<code>heart-filled</code>）：这类图标本身是填充路径，
+              但 <code>.icon</code> 默认会给所有图标描 1.5 的边，叠在实心图形上会让它胖一圈、边缘发毛。
+              <b>普通线性图标加这个属性会变成一个黑块</b>，不要乱加。</td>
+          </tr>
+          <tr class="hl">
+            <td class="k">label</td><td class="mono">string</td><td class="mono">''</td>
+            <td><b>给读屏软件的替代文字。</b>只在「图标独立承担含义、旁边没有可见文字」时传
+              （如只放一个 × 的关闭按钮）。传了之后元素变成 <code>role="img"</code> +
+              <code>aria-label</code>；<b>旁边已经有文字时必须留空</b>，否则读屏会把同一件事念两遍
+              （如「搜索 搜索」）。</td>
+          </tr>
+          <tr>
+            <td class="k">strokeWidth</td><td class="mono">number</td><td class="mono">1.5</td>
+            <td><b>描边线宽</b>，决定图标线条的粗细。单位是图标坐标系里的单位（24×24 视框），
+              <b>不是屏幕像素</b> —— 1.5 在 20px 显示时约等于 1.25 个屏幕像素，同一个值在 48px 下
+              会变成 2.5 个，所以 <code>.icon--48</code> 把这一档内置降到 1.25，让各尺寸的视觉粗细一致。
+              <br><b>一般不要传</b>：默认 1.5 与全站一致，改了会和旁边的图标不齐。只有两种场景需要
+              覆盖 —— 超过 48px 的超大图标、或与外部素材（截图、插画）并排需要迁就对方的线宽。
+              <b>只对界面图标有效</b>：品牌 logo 与 <code>filled</code> 是填充路径，没有描边可调。</td>
+          </tr>
         </tbody>
       </table>
     </div>
 
-    <div class="note">
-      <b>为什么 <code>spriteBase</code> 不是组件参数：</b>每个图标都传一遍太啰嗦；而写死默认值又会在
-      包安装位置、CDN 前缀、静态资源目录不同的项目里失效。用 <code>provide</code> 在根组件设一次，
-      向下注入，SSR 下也不会污染其他请求。
-    </div>
   </section>
 
   <section>
     <h2>05 尺寸</h2>
-    <p class="sub">五个尺寸，名称即像素。不再有别的值——之前出现过 15/16/18/30/34 五种杂乱尺寸，就是这个原因。</p>
+    <p class="sub">五个尺寸，名称即像素。<b>没有别的值</b> —— 尺寸一散，图标与文字、控件的比例关系就失控。</p>
 
     <div class="demo">
       <div class="size-row">
@@ -226,6 +246,16 @@ provideIconSprite(<span class="c">'/node_modules/ui-standards/src/icons'</span>)
         </div>
       </div>
     </div>
+    <pre><span class="c">&lt;!-- 五档尺寸，与上方演示一一对应。用 UiIcon 时传 size --&gt;</span>
+&lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"16"</span> /&gt;   <span class="c">&lt;!-- 表格内、紧凑标签 --&gt;</span>
+&lt;UiIcon name=<span class="k">"search"</span> /&gt;              <span class="c">&lt;!-- 20 默认，正文内 --&gt;</span>
+&lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"24"</span> /&gt;   <span class="c">&lt;!-- 按钮内、列表项 --&gt;</span>
+&lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"32"</span> /&gt;   <span class="c">&lt;!-- 空状态 --&gt;</span>
+&lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"48"</span> /&gt;   <span class="c">&lt;!-- 大空状态、功能入口 --&gt;</span>
+
+<span class="c">&lt;!-- 纯 HTML 时用对应的类，尺寸类名即像素 --&gt;</span>
+&lt;svg class=<span class="k">"icon icon--48"</span> aria-hidden=<span class="k">"true"</span>&gt;&lt;use href=<span class="k">"…/tabler.svg#i-search"</span>&gt;&lt;/use&gt;&lt;/svg&gt;</pre>
+
     <div class="note">
       <b>尺寸是图标唯一的样式参数。</b>颜色由 <code>currentColor</code> 继承父元素，不需要单独设；
       描边粗细跟着尺寸走（48px 降到 1.25），也不要手动改。
@@ -234,14 +264,15 @@ provideIconSprite(<span class="c">'/node_modules/ui-standards/src/icons'</span>)
 
   <section>
     <h2>06 界面图标（Tabler · 329 个）</h2>
-    <p class="sub">按 12 类组织。悬停看名字，点名字复制 <code>name</code> 值。
-      完整清单见 <span class="mono">src/icons/manifest.json</span>。</p>
+    <p class="sub">按 12 类组织，每类数量相加等于总数。点任意图标复制 <code>name</code> 值，
+      直接填进 <code>UiIcon name="…"</code>。完整清单见 <span class="mono">src/icons/manifest.json</span>。</p>
     <div id="iconWall"></div>
   </section>
 
   <section>
     <h2>07 品牌 logo（Simple Icons · 71 个）</h2>
-    <p class="sub">品牌图标是填充路径，渲染方式与界面图标不同——组件用 <code>brand</code> 属性切换。</p>
+    <p class="sub">品牌图标是填充路径，渲染方式与界面图标不同——组件用 <code>brand</code> 属性切换。
+      同样可以点击复制名字。</p>
     <div id="brandWall"></div>
     <div class="note">
       <b>品牌 logo 的颜色是约定俗成的，不要随意改。</b>微信绿、支付宝蓝、GitHub 黑都是品牌资产的一部分。
@@ -263,26 +294,30 @@ provideIconSprite(<span class="c">'/node_modules/ui-standards/src/icons'</span>)
     <p class="sub">规范站和不需要 Vue 的静态页可以直接写。</p>
     <pre><span class="c">&lt;!-- 界面图标 --&gt;</span>
 &lt;svg class=<span class="k">"icon icon--20"</span> aria-hidden=<span class="k">"true"</span>&gt;
-  &lt;use href=<span class="k">"/icons/tabler.svg#i-search"</span>&gt;&lt;/use&gt;
+  &lt;use href=<span class="k">"/src/icons/tabler.svg#i-search"</span>&gt;&lt;/use&gt;
 &lt;/svg&gt;
 
 <span class="c">&lt;!-- 品牌 logo --&gt;</span>
 &lt;svg class=<span class="k">"icon icon--24 icon--filled"</span> aria-hidden=<span class="k">"true"</span>&gt;
-  &lt;use href=<span class="k">"/icons/brands.svg#i-brand-github"</span>&gt;&lt;/use&gt;
+  &lt;use href=<span class="k">"/src/icons/brands.svg#i-brand-github"</span>&gt;&lt;/use&gt;
 &lt;/svg&gt;</pre>
 
     <h3 style="margin-top:24px">图标按钮</h3>
     <p class="sub">图标本身 20px 太小，必须包一层可点区域。<code>.icon-btn</code> 已内置 40px（触摸设备 44px）。</p>
     <pre>&lt;button class=<span class="k">"icon-btn"</span> type=<span class="k">"button"</span> aria-label=<span class="k">"搜索"</span>&gt;
   &lt;svg class=<span class="k">"icon icon--20"</span> aria-hidden=<span class="k">"true"</span>&gt;
-    &lt;use href=<span class="k">"/icons/tabler.svg#i-search"</span>&gt;&lt;/use&gt;
+    &lt;use href=<span class="k">"/src/icons/tabler.svg#i-search"</span>&gt;&lt;/use&gt;
   &lt;/svg&gt;
 &lt;/button&gt;</pre>
 
     <div class="note warn">
-      <b>图标名写错不会报错，只是显示空白。</b><code>&lt;use&gt;</code> 引用一个不存在的 id 时，
-      浏览器静默忽略 —— 页面上就是一个空位，控制台没有错误。
-      所以改完图标一定要<b>看一眼页面</b>，或者跑一次清单校验。
+      <b>纯 HTML 写法只在 http(s) 下可用，<code>file://</code> 打开会全部空白。</b>
+      浏览器把外部 sprite 当跨源资源拦掉，且不报错。要双击本地文件就能看，
+      必须用组件（<code>UiIcon</code> 把图标内容直接渲染进 DOM，没有外部引用）。
+      <br><br>
+      <b>图标名写错同样不会报错，只是显示空白。</b><code>&lt;use&gt;</code> 引用一个不存在的
+      id 时浏览器静默忽略，控制台没有错误。改完图标一定要<b>看一眼页面</b>，
+      或对照第 06、07 节的图标墙。
     </div>
   </section>
 
@@ -313,30 +348,112 @@ provideIconSprite(<span class="c">'/node_modules/ui-standards/src/icons'</span>)
     </div>
   </section>
 
-  <section>
-    <h2>10 加图标：三条命令，不改代码</h2>
+  <section id="add-icons">
+    <h2>10 添加图标</h2>
+    <p class="sub">精选集之外的图标有两种加法。<b>先判断是给谁用</b> —— 这一步决定代码写在哪，
+      也决定重装依赖后会不会丢。</p>
+
     <div class="tablewrap">
       <table>
-        <thead><tr><th>步骤</th><th>命令 / 做法</th></tr></thead>
+        <thead><tr><th>情况</th><th>代码写在哪</th><th>重装依赖</th><th>谁能用</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>1. 先搜</td><td><code>node scripts/build-icons.mjs --list=关键词</code> —— 在 6000+ 里搜，支持正则</td></tr>
-          <tr><td>2. 确认在精选集里</td><td>查 <code>src/icons/manifest.json</code> 的 <code>icons.ui</code> 或 <code>icons.brand</code></td></tr>
-          <tr class="hl"><td>3. 不在就追加</td><td><code>node scripts/build-icons.mjs --add=图标名</code></td></tr>
-          <tr><td>4. 在页面里用</td><td><code>&lt;UiIcon name="图标名" /&gt;</code></td></tr>
+          <tr class="hl">
+            <td><b>只给本项目用</b></td>
+            <td>你的源码，调 <code>registerIcons()</code></td>
+            <td class="ok">保留</td>
+            <td>只有这个项目</td>
+          </tr>
+          <tr>
+            <td>进图标库共享</td>
+            <td>规范仓库里的 <code>UI_ICONS</code> 清单</td>
+            <td class="ok">保留</td>
+            <td>所有使用方，需发版</td>
+          </tr>
         </tbody>
       </table>
     </div>
+
     <div class="note">
-      <b>不需要手绘，也不需要改 sprite。</b><code>--add</code> 会自动从 npm 上的图标数据里取，
-      并按统一的 24×24 视框输出。
+      <b>要一次挑一批？用图标选择器。</b>
+      <a href="icon-picker.html" class="link-brand" target="_blank" rel="noopener">打开图标选择器</a> ——
+      两个库合计 10,025 个图标都能搜到，勾选后导出成一个
+      <code>my-icons.ts</code>，放进项目 <code>src/icons/</code> 再注册一次即可。
+      导出文件在你自己的源码里，重装依赖不会丢。
       <br><br>
-      <b>但如果某个图标在 Tabler 里找不到合适的表达</b>，不要在 Simple Icons 里硬凑（那是品牌库），
-      也不要自己画 —— 先在 <code>--list</code> 里换几个关键词搜。
-      Tabler 有 6000 多个图标，绝大多数概念都有对应表达。
+      <b>会在新窗口打开</b>，方便一边翻这一页的写法、一边挑图标。
     </div>
+
+    <h3 style="margin-top:28px">先查名字</h3>
+    <p class="sub">两种加法都要先确认图标叫什么。搜索支持正则，覆盖两个库全部
+      6,286 + 3,739 个图标：</p>
+    <pre><span class="c"># 当前目录：规范仓库根目录</span>
+node scripts/build-icons.mjs --list=lock
+node scripts/build-icons.mjs --list="^brand-"
+node scripts/build-icons.mjs --list="arrow-(left|right)"</pre>
+    <p class="sub">也能直接看 <span class="mono">src/icons/manifest.json</span> 的
+      <span class="mono">icons.ui</span> / <span class="mono">icons.brand</span> —— 那里是当前精选集。</p>
+
+    <h3 style="margin-top:28px">情况一：只给本项目用</h3>
+    <p class="sub">在项目入口调用 <code>registerIcons()</code>。<b>图标数据写在你的源码里</b>，
+      不进 <span class="mono">node_modules</span>，所以重装依赖、升级版本都不会丢。</p>
+    <pre><span class="c">// 你的项目：src/main.ts 或 App.vue 的 script setup</span>
+<span class="k">import</span> { registerIcons } from <span class="c">'ui-standards'</span>
+
+registerIcons({
+  <span class="k">'shield-check'</span>: <span class="k">'&lt;path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/&gt;&lt;path d="M9 12l2 2 4-4"/&gt;'</span>,
+})
+
+<span class="c">// 品牌 logo 走填充渲染，加第二个参数</span>
+registerIcons({
+  <span class="k">'my-brand'</span>: <span class="k">'&lt;path fill="currentColor" d="…"/&gt;'</span>,
+}, { brand: true })</pre>
+    <p class="sub">之后直接 <span class="mono">&lt;UiIcon name="shield-check" /&gt;</span> 即可。
+      同名会覆盖内置图标，所以也能用来替换某个不合适的图标。</p>
+
+    <div class="note">
+      <b>标记从哪来：</b>在
+      <a href="https://tabler.io/icons" target="_blank" rel="noopener" class="link-brand">tabler.io/icons</a>
+      搜到图标后，复制它 SVG 里 <span class="mono">&lt;path&gt;</span> 那部分。
+      <b>先去掉 <span class="mono">stroke-width</span> 属性</b> —— 它写在元素上会压过 CSS 的描边控制，
+      导致这个图标一律按 2px 渲染，与旁边的图标不一致。
+      <br><br>
+      <b>不要自己画。</b>先在 Tabler 里换几个关键词搜，6000 多个图标绝大多数概念都有对应表达。
+      也不要去 Simple Icons 里凑 —— 那是品牌库，只有公司 / 产品 logo。
+    </div>
+
+    <h3 style="margin-top:28px">情况二：进图标库，给所有使用方共享</h3>
+    <p class="sub">这要在规范仓库里改，会进入发布产物，所以需要走一次发版。共四步：</p>
+    <pre><span class="c"># 1. 把图标名加进 scripts/build-icons.mjs 的 UI_ICONS 分类列表
+#    例如 action 组里加一行 "rocket"，或 navigation 组里加 "compass"</span>
+
+<span class="c"># 2. 重新生成 sprite 与清单</span>
+node scripts/build-icons.mjs
+
+<span class="c"># 3. 重新生成组件用的图标数据（这一步不能漏，见下方警告）</span>
+node scripts/build-icon-data.mjs
+
+<span class="c"># 4. 提交产物：src/icons/*.svg、src/icons/manifest.json、
+#    src/icons/data.generated.ts</span></pre>
+
     <div class="note warn">
-      <b>追加图标后必须提交 <code>src/icons/*.svg</code>。</b>使用方从 git 装包时不会跑我们的构建脚本，
-      拿到的必须是已生成好的文件。
+      <b><code>--add=</code> 不能用来长期加图标。</b>
+      它是本次生成的临时参数：<code>node scripts/build-icons.mjs --add=rocket</code>
+      出来的产物里有 rocket，但下次不带 <code>--add</code> 重新生成就没了。
+      <b>要长期保留必须写进 <code>UI_ICONS</code> 列表</b>（上面的第 1 步）。
+      <br><br>
+      <b>只跑 <code>build-icons.mjs</code> 不够。</b>它只产出 sprite 与清单，
+      组件读的是 <code>data.generated.ts</code> —— 少了第 3 步的话，
+      图标在 sprite 里存在、<code>UiIcon</code> 却渲染不出来。
+      <br><br>
+      <b>三个产物都要提交。</b><code>src/icons/*</code> 是构建产物但必须进版本库：
+      使用方从 git 装包时不会跑我们的构建脚本，拿到的必须是已经生成好的文件。
+    </div>
+
+    <div class="note">
+      <b><code>--full</code> 是应急出口，不要常规使用。</b>
+      <span class="mono">node scripts/build-icons.mjs --full</span> 会把 6,286 个界面图标
+      全部打进去（2.1 MB，gzip 340 KB）。只有「要什么图标都还不确定、先把全量摆出来看看」时才用，
+      定下来之后应该退回精选集 + 逐个加。
     </div>
   </section>
 
@@ -382,7 +499,7 @@ provideIconSprite(<span class="c">'/node_modules/ui-standards/src/icons'</span>)
           <tr><td>文件操作</td><td class="mono">file-text · download · upload</td><td>附件、导入导出</td></tr>
           <tr><td>图片</td><td class="mono">photo · photo-off</td><td>图片占位、加载失败</td></tr>
           <tr><td>删除确认</td><td class="mono">alert-triangle · trash</td><td>危险操作弹窗</td></tr>
-          <tr><td>空状态</td><td class="mono">file-search · inbox</td><td>列表无数据</td></tr>
+          <tr><td>空状态</td><td class="mono">list-search · folder-open</td><td>列表无数据、目录为空</td></tr>
           <tr class="hl"><td>加载中</td><td class="mono">loader-2</td><td>加 <code>.icon--spin</code> 旋转</td></tr>
           <tr><td>外链</td><td class="mono">external-link</td><td>新窗口打开</td></tr>
           <tr><td>复制</td><td class="mono">copy · clipboard-check</td><td>复制成功后换成对勾</td></tr>
@@ -409,10 +526,52 @@ provideIconSprite(<span class="c">'/node_modules/ui-standards/src/icons'</span>)
       var id = brand ? 'i-brand-' + name : 'i-' + name;
       var file = brand ? 'brands.svg' : 'tabler.svg';
       var cls = 'icon icon--24' + (brand ? ' icon--filled' : '');
-      return '<div class="icon-cell" title="' + id + '">' +
+      return '<button type="button" class="icon-cell" data-name="' + name + '" title="复制 ' + name + '">' +
         '<svg class="' + cls + '" aria-hidden="true"><use href="' + sprite + '/' + file + '#' + id + '"></use></svg>' +
-        '<span class="nm">' + name + '</span></div>';
+        '<span class="nm">' + name + '</span></button>';
     }
+
+    /* 复制失败时不要静默：先把结果写在图标下方，再复原。 */
+    function flash(btn, shown) {
+      var label = btn.querySelector('.nm');
+      var name = btn.getAttribute('data-name');
+      btn.classList.add('is-copied');
+      label.textContent = shown;
+      clearTimeout(btn._timer);
+      btn._timer = setTimeout(function () {
+        btn.classList.remove('is-copied');
+        label.textContent = name;
+      }, 1200);
+    }
+
+    /* navigator.clipboard 只在 https / localhost 下存在，
+       用 file:// 直接打开时会退回临时 textarea。 */
+    function copyText(text) {
+      if (navigator.clipboard) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise(function (resolve, reject) {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+        document.body.appendChild(area);
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(area);
+        ok ? resolve() : reject(new Error('copy failed'));
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.icon-cell') : null;
+      if (!btn) return;
+      copyText(btn.getAttribute('data-name')).then(
+        function () { flash(btn, '已复制'); },
+        function () { flash(btn, '复制失败'); },
+      );
+    });
 
     var uiWall = document.getElementById('iconWall');
     if (uiWall) {
@@ -436,6 +595,9 @@ provideIconSprite(<span class="c">'/node_modules/ui-standards/src/icons'</span>)
   }
 })();
 </script>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
 <script type="module" src="./src/docs/main.ts"></script>
 </body>
 </html>

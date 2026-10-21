@@ -38,10 +38,10 @@
     <p class="sub">点下面的色块切换主色，页面上所有用到品牌色的地方会实时跟着变；所选主色会记住，切到<b>「颜色」页</b>还能直接输入任意色值或用拾色器取色。这不是预设开关，是<b>同一套推导规则</b>在不同输入下的结果。</p>
     <div class="themebar">
       <span class="lb">主色</span>
-      <button class="tbtn" data-hex="#0E7C79"><i style="background:#0E7C79"></i>试验田青</button>
-      <button class="tbtn" data-hex="#2E7D32"><i style="background:#2E7D32"></i>作物绿</button>
+      <button class="tbtn" data-hex="#0E7C79"><i style="background:#0E7C79"></i>青绿</button>
+      <button class="tbtn" data-hex="#2E7D32"><i style="background:#2E7D32"></i>自然绿</button>
       <button class="tbtn" data-hex="#1B62D6"><i style="background:#1B62D6"></i>科技蓝</button>
-      <button class="tbtn" data-hex="#C0392B"><i style="background:#C0392B"></i>丰收红</button>
+      <button class="tbtn" data-hex="#C0392B"><i style="background:#C0392B"></i>砖红</button>
       <button class="tbtn" data-hex="#EC7000"><i style="background:#EC7000"></i>琥珀橙</button>
       <button class="tbtn" data-reset="1"><i style="background:linear-gradient(135deg,#d9d9d9 50%,#ffffff 50%)"></i>默认</button>
       <span class="cur">当前：<b id="curHex">#0E7C79</b></span>
@@ -56,8 +56,8 @@
           <button class="btn btn--outline">查看产品</button>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
-          <span class="badge">主推产品</span>
-          <span class="tagline">产品追溯</span>
+          <span class="tag tag--brand">主推产品</span>
+          <span class="tag">产品追溯</span>
         </div>
         <div style="margin-top:14px"><a href="#" class="link" onclick="return false">查看全部产品 →</a></div>
       </div>
@@ -147,23 +147,23 @@
         <div class="n">1</div>
         <div class="t">改配置</div>
         <div class="d">把主色换成客户要的值。可以先在「颜色」页用拾色器试到满意再填。</div>
-        <code>docs/theme.config.json</code>
+        <code>src/styles/theme.config.json</code>
       </div>
       <div class="st">
         <div class="n">2</div>
         <div class="t">跑生成器</div>
-        <div class="d">自动推导色阶与自适应结论、写出 CSS，并跑九项校验。不通过会说明原因和怎么改。</div>
+        <div class="d">自动推导色阶与自适应结论、写出 CSS，并跑二十项校验（11 浅色 + 9 深色）。不通过会说明原因和怎么改。</div>
         <code>node docs/build-theme.mjs</code>
       </div>
       <div class="st">
         <div class="n">3</div>
         <div class="t">完成</div>
         <div class="d">tokens.css 已经引入生成结果，页面自动生效，不需要改任何样式代码。</div>
-        <code>docs/tokens.generated.css</code>
+        <code>src/styles/tokens.generated.css</code>
       </div>
     </div>
 
-    <pre><span class="c">// docs/theme.config.json —— 全部可配项就这两个字段</span>
+    <pre><span class="c">// src/styles/theme.config.json —— 全部可配项就这两个字段</span>
 {
   <span class="k">"primary"</span>: <span class="k">"#0E7C79"</span>,
   <span class="k">"note"</span>: <span class="k">"通用默认主题"</span>
@@ -186,7 +186,7 @@
     <div class="note warn">
       <b>属性带过渡、值又来自会变的 CSS 变量时，这个属性会卡在旧值。</b>
       <br><br>
-      实测：切到绿色主题，其他都变了，<b>按钮背景却还是橙色</b>。清掉过渡后立刻正常。最小化复现（三个同样的色块，只有过渡设置不同）：
+      实测：切到另一个主色，其他都变了，<b>按钮背景却还是旧颜色</b>。清掉过渡后立刻正常。最小化复现（三个同样的色块，只有过渡设置不同）：
     </div>
 
     <div class="tablewrap">
@@ -194,8 +194,8 @@
         <thead><tr><th>写法</th><th>切主题后背景色</th><th>结果</th></tr></thead>
         <tbody>
           <tr><td class="mono">无 transition</td><td class="mono">rgb(46, 125, 50)</td><td class="ok">跟随 ✓</td></tr>
-          <tr><td class="mono">transition: background-color .15s</td><td class="mono">rgb(236, 112, 0)</td><td class="no">卡在旧值 ✗</td></tr>
-          <tr><td class="mono">transition: all .15s</td><td class="mono">rgb(236, 112, 0)</td><td class="no">卡在旧值 ✗</td></tr>
+          <tr><td class="mono">transition: background-color .15s</td><td class="mono">rgb(14, 124, 121)</td><td class="no">卡在旧值 ✗</td></tr>
+          <tr><td class="mono">transition: all .15s</td><td class="mono">rgb(14, 124, 121)</td><td class="no">卡在旧值 ✗</td></tr>
         </tbody>
       </table>
     </div>
@@ -237,14 +237,17 @@ document.documentElement.classList.remove(<span class="k">'theme-switching'</spa
         <thead><tr><th>检查项</th><th>为什么</th></tr></thead>
         <tbody>
           <tr><td>500 档等于配置的主色</td><td>客户给的值必须原样落地，不能被推导过程改掉</td></tr>
-          <tr><td>白字压 500 ≥3:1</td><td>主色当按钮底时白字要看得清（大字号标准）</td></tr>
-          <tr><td>白字压 600 ≥4.35:1</td><td>小号文字用 600 档时的可读性底线</td></tr>
-          <tr><td>700 档作正文色 ≥4.5:1</td><td>橙色文字在浅底上的达标线</td></tr>
-          <tr><td>900 档作深色底 ≥7:1</td><td>深色区块上的白字要够清晰</td></tr>
+          <tr><td>色阶从浅到深单调</td><td>深色档要能用作深色底；过暗的主色会让 600–900 反向变亮</td></tr>
+          <tr><td>色阶无塌缩</td><td>过亮的主色会让浅色两两相同，色阶条上出现重复色块</td></tr>
+          <tr><td>主色明度在可用带内（40%–80%）</td><td>超出后浅档或深档必然退化，是硬失败</td></tr>
+          <tr><td>实心动作色可承载文字（≥4.35:1）</td><td>自动升档后仍不达标就拒绝生成</td></tr>
+          <tr><td>700 档作正文色 ≥4.5:1</td><td>深一档的品牌文字在浅底上的达标线</td></tr>
+          <tr><td>900 档可用作深色底 ≥7:1</td><td>深色区块上的白字要够清晰</td></tr>
           <tr><td>白字压品牌暗面 ≥7:1</td><td>页脚等深色区域的可读性</td></tr>
           <tr><td>色阶明度步进比 ≤1.8</td><td>避免某两档之间出现肉眼可见的跳变</td></tr>
-          <tr><td>中性灰阶 / 文字色与 tokens.css 一致</td><td>固定刻度同时存在于两处，分叉不会报错、只会让 tokens.json 停在旧值</td></tr>
-          <tr><td>深色：正文 / 次要文字 / 标题 / 品牌文字 / 边框</td><td>九项深色专属校验，见「深色」页第 13 节</td></tr>
+          <tr><td>中性灰阶与 tokens.css 一致</td><td>固定刻度同时存在于两处，分叉不会报错、只会让 tokens.json 停在旧值</td></tr>
+          <tr><td>文字色与 tokens.css 一致</td><td>同上，逐项比对 heading / body / secondary 三个语义文字色</td></tr>
+          <tr><td>深色：正文 / 次要文字 / 标题 / 品牌文字 / 边框 / 动作色 / 语义色</td><td>九项深色专属校验，逐项见「深色」页第 13 节</td></tr>
         </tbody>
       </table>
     </div>
@@ -252,9 +255,10 @@ document.documentElement.classList.remove(<span class="k">'theme-switching'</spa
     <div class="note warn">
       <b>主色太亮时会发生什么。</b>拿 <span class="mono">#FFC107</span>（亮黄）试，脚本会报：
       <br><br>
-      <span class="mono">✗ 700 档作正文色达标　✗ 色阶明度步进比 ≤1.8</span><br>
-      <span class="mono">⚠️ 主色 #FFC107 偏亮：白字压 500 只有 1.63:1，未达大字号 3:1。</span><br>
-      <span class="mono">　 处理方式：文字改用 600 档，或用深色文字，或把主色加深一档。</span>
+      <span class="mono">✗ 主色明度在可用带内（40%–80%）</span><br>
+      <span class="mono">✗ 主色明度 84.4% 超出可用带 40–80%：偏亮，浅色档糊成一片、白字也压不住。</span><br>
+      <span class="mono">⚠ 色阶明度步进比 4.99× 偏大（≤1.8 才均匀）</span><br>
+      <span class="mono">· 主色偏亮（白字压 500 只有 1.63:1），实心面上的文字已自动改为深色 #0a0a0a。</span>
       <br><br>
       这是<b>正确的失败</b>——亮黄做主色配白字本来就不可读，任何方案都救不了。脚本选择明确说出来，而不是生成一套看着能用、实际读不清的色板。
     </div>
@@ -334,6 +338,9 @@ document.documentElement.classList.remove(<span class="k">'theme-switching'</spa
   render();
 })();
 </script>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
 <script type="module" src="./src/docs/main.ts"></script>
 </body>
 </html>

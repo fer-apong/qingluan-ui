@@ -44,7 +44,7 @@
           <tr class="hl"><td>使用场景</td><td>夜间、户外、长时间盯屏（阅读、监控、开发工具）</td><td>办公场景的 B 端信息页，用户白天看</td></tr>
           <tr><td>用户预期</td><td>系统已设深色、或用户会主动找深色开关</td><td>用户从不提，也没人在系统里开深色</td></tr>
           <tr><td>内容形态</td><td>文字与图形为主，图片是配图</td><td>图片是主体（商品图、作品集）—— 深色会让商品显脏</td></tr>
-          <tr><td>参考站</td><td>同行业头部都做了，且做得不错</td><td>同行业都不做，做了反而显得不专业</td></tr>
+          <tr><td>同行现状</td><td>同类产品都做了，且做得不错</td><td>同类产品都不做，做了反而显得不专业</td></tr>
           <tr><td>维护意愿</td><td>愿意为它多测一轮、多维护一套校验</td><td>只是「听说要有」—— 半套深色比没有更糟</td></tr>
         </tbody>
       </table>
@@ -63,9 +63,9 @@
       <table>
         <thead><tr><th>角色</th><th class="mono">浅色取值</th><th class="mono">压深底（ink-900）</th><th>结论</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>正文</td><td class="mono">#262626</td><td class="mono no">1.23:1</td><td class="no">等于黑底黑字，完全不可读</td></tr>
+          <tr class="hl"><td>正文</td><td class="mono">#262626</td><td class="mono no">1.24:1</td><td class="no">等于黑底黑字，完全不可读</td></tr>
           <tr><td>标题</td><td class="mono">#0a0a0a</td><td class="mono no">1.06:1</td><td class="no">同上</td></tr>
-          <tr><td>次要文字</td><td class="mono">#6b6b6b</td><td class="mono no">1.87:1</td><td class="no">勉强能看出有字，读不出来</td></tr>
+          <tr><td>次要文字</td><td class="mono">#6b6b6b</td><td class="mono no">3.52:1</td><td class="no">能看出有字，但远不够正文的 4.5:1</td></tr>
         </tbody>
       </table>
     </div>
@@ -86,7 +86,8 @@
           <tr class="hl"><td>--surface-page</td><td class="mono">neutral-50</td><td class="mono" data-fill="dark:var:--surface-page">—</td><td>页面底，最深的一档</td></tr>
           <tr class="hl"><td>--surface-card</td><td class="mono">neutral-0</td><td class="mono" data-fill="dark:var:--surface-card">—</td><td>卡片、浮层 —— 靠「更亮」浮起</td></tr>
           <tr><td>--surface-subtle</td><td class="mono">neutral-100</td><td class="mono" data-fill="dark:var:--surface-subtle">—</td><td>表头、内嵌块、次级表面</td></tr>
-          <tr><td>--surface-tint</td><td class="mono">primary-50</td><td class="mono" data-fill="dark:var:--surface-tint">—</td><td>高亮浅底；深色下并入次级表面</td></tr>
+          <tr><td>--surface-tint</td><td class="mono">primary-50</td><td class="mono" data-fill="dark:var:--surface-tint">—</td><td>大面积提示块（.note、引用）；深色下并入次级表面</td></tr>
+          <tr><td>--surface-tint-2</td><td class="mono">primary-100</td><td class="mono" data-fill="dark:var:--surface-tint-2">—</td><td><b>表格高亮行</b>；深色下单独算，避免与表头同色</td></tr>
           <tr><td>--surface-dark</td><td class="mono">ink-800</td><td class="mono" data-fill="dark:var:--surface-dark">—</td><td><b>值不变，关系反转</b>（见下）</td></tr>
         </tbody>
       </table>
@@ -216,14 +217,33 @@
     <div class="note warn">
       <b>翻转规则与浅色模式不一样，别照抄。</b>
       <br><br>
-      浅色模式白字不够时，做法是把底色<b>加深</b>一档（越深，白字越清楚）——橙色主色就是这么处理的。
+      浅色模式白字不够时，做法是把底色<b>加深</b>一档（越深，白字越清楚）——浅色主色的场景就是这么处理的。
       <br>
       深色模式往亮的方向走只会让白字<b>更糟</b>，所以只能翻转文字色：
       白字压动作色 ≥4.35:1 就用白字，否则改深字。实测各主色下翻转后的对比度都在 4.5–6.6:1。
       <br><br>
-      <b>这不是新发明。</b>归档里当年手调的深色主色 <span class="mono">#f98941</span> 上白字只有 2.42:1，
-      处理方式就是改深字 <span class="mono">#161210</span>（7.7:1）。现在是把这个判断交给算法。
+      <b>这不是新发明。</b>早期归档里手调的一个提亮深色主色 <span class="mono">#f98941</span> 上，白字只有 2.42:1，
+      处理方式就是改成深字 <span class="mono">#161210</span>（7.7:1）。现在是把这个判断交给算法。
     </div>
+    <pre><span class="c">&lt;!-- 你不需要自己判断深浅：--text-on-primary 已由生成器按主色算好，
+     浅色模式解析成白字，深色模式解析成深字 --&gt;</span>
+&lt;button class=<span class="k">"btn btn--primary"</span>&gt;立即咨询&lt;/button&gt;
+
+<span class="c">&lt;!-- 自己做的实心主色块，同样用这对 token 配对，不要写死 color:#fff --&gt;</span>
+&lt;div class=<span class="k">"solid-brand"</span>&gt;立即咨询&lt;/div&gt;
+
+<span class="c">&lt;!-- ✗ 反例：写死白字。深色模式下主色提亮，白字对比度掉到 2–3:1 --&gt;</span>
+&lt;div class=<span class="k">"solid-brand--wrong"</span>&gt;…&lt;/div&gt;</pre>
+    <pre><span class="c">/* 正确的配对：背景与文字都取 token，深浅两套自动跟着换 */</span>
+<span class="k">.solid-brand</span> {
+  padding: 10px 18px;
+  border-radius: <span class="k">var(--radius-sm)</span>;
+  background: <span class="k">var(--action-primary)</span>;
+  color: <span class="k">var(--text-on-primary)</span>;
+}
+
+<span class="c">/* ✗ 反例 —— 只改这一行就会在深色模式下翻车 */</span>
+<span class="k">.solid-brand--wrong</span> { background: <span class="k">var(--action-primary)</span>; color: <span class="x">#fff</span>; }</pre>
   </section>
 
   <section>
@@ -259,7 +279,7 @@
           <tr><td>滑块</td><td>轨道与滑块的描边走 <span class="mono">--action-primary</span>，自动跟随提亮档</td></tr>
           <tr><td>骨架屏</td><td>底色用 <span class="mono">surface-subtle</span>；闪烁动画的对比要减弱，深底上过亮的闪烁很刺眼</td></tr>
           <tr><td>Toast / 提示块</td><td>沿用语义色的 bg，文字改用亮色档</td></tr>
-          <tr><td>表格行高亮</td><td><span class="mono">surface-tint</span> 在深色下并入次级表面 —— 高亮效果变弱，必要时改底色</td></tr>
+          <tr><td>表格行高亮</td><td>用 <span class="mono">surface-tint-2</span>：它和表头的 <span class="mono">surface-subtle</span> 是两个不同取值，深色下也能区分。两者若同色，高亮行会看起来像第二行表头</td></tr>
           <tr><td>次级按钮</td><td>用半透明白覆盖层（<span class="mono">rgba(255,255,255,.08)</span>），不要用 ink 阶，否则和卡片撞色</td></tr>
           <tr><td>聚焦态</td><td>焦点环走提亮档；深底上 14% 透明度会偏弱，必要时提高不透明度</td></tr>
         </tbody>
@@ -298,6 +318,30 @@
       <button class="mbtn" type="button" data-mode="dark">深色</button>
       <span class="cur" id="modeCur">当前：—</span>
     </div>
+    <pre><span class="c">&lt;!-- ① 防闪烁：写在 &lt;head&gt; 里，同步执行，早于任何内容绘制 --&gt;</span>
+&lt;script&gt;
+(function () {
+  try {
+    var m = localStorage.getItem(<span class="k">"ui-color-mode"</span>);
+    if (m === <span class="k">"dark"</span> || m === <span class="k">"light"</span>)
+      document.documentElement.setAttribute(<span class="k">"data-theme"</span>, m);
+  } catch (e) {}
+})();
+&lt;/script&gt;
+
+<span class="c">// ② 切换：写 data-theme，再存偏好 --&gt;</span>
+<span class="k">function</span> setMode(next) {
+  document.documentElement.classList.add(<span class="k">"theme-switching"</span>);
+  document.documentElement.setAttribute(<span class="k">"data-theme"</span>, next);
+  <span class="k">void</span> document.documentElement.offsetHeight;   <span class="c">// 同步重排</span>
+  document.documentElement.classList.remove(<span class="k">"theme-switching"</span>);
+  localStorage.setItem(<span class="k">"ui-color-mode"</span>, next);
+}
+
+<span class="c">// ③ 跟随系统：用户没手动选过时才同步 --&gt;</span>
+matchMedia(<span class="k">"(prefers-color-scheme: dark)"</span>).addEventListener(<span class="k">"change"</span>, () =&gt; {
+  <span class="k">if</span> (!document.documentElement.hasAttribute(<span class="k">"data-theme"</span>)) syncButton();
+});</pre>
     <div class="tablewrap">
       <table>
         <thead><tr><th>方案</th><th>写法</th><th>适用</th></tr></thead>
@@ -464,15 +508,16 @@
     ["页面底", "--surface-page", "--color-neutral-50", "—"],
     ["卡片 / 浮层", "--surface-card", "--color-neutral-0", "—"],
     ["次级表面", "--surface-subtle", "--color-neutral-100", "—"],
-    ["高亮浅底", "--surface-tint", "--color-primary-50", "—"],
+    ["高亮浅底（提示块）", "--surface-tint", "--color-primary-50", "—"],
+    ["高亮行（表格）", "--surface-tint-2", "--color-primary-100", "—"],
     ["标题", "--text-heading", "--color-neutral-900", "--surface-card"],
     ["正文", "--text-body", "--color-neutral-800", "--surface-card"],
     ["次要文字", "--text-secondary", "--color-neutral-600", "--surface-card"],
     ["弱化文字", "--text-muted", "--color-neutral-500", "--surface-card"],
-    ["品牌文字 / 链接", "--text-brand", "--color-primary-700", "--surface-card"],
-    ["主色（动作色）", "--action-primary", "--color-primary-500", "--surface-card"],
-    ["实心面上的文字", "--text-on-primary", "--color-neutral-0", "--action-primary"],
-    ["强调边框 / 焦点环", "--border-brand", "--color-primary-500", "--surface-card"],
+    ["品牌文字 / 链接", "--text-brand", "--text-brand", "--surface-card"],
+    ["主色（动作色）", "--action-primary", "--action-primary", "--surface-card"],
+    ["实心面上的文字", "--text-on-primary", "--text-on-primary", "--action-primary"],
+    ["强调边框 / 焦点环", "--border-brand", "--border-brand", "--surface-card"],
   ];
 
   function renderFull() {
@@ -480,22 +525,39 @@
     if (!el) return;
     var d = TL.resolvedDark();
     if (!d) return;
+    var r = TL.resolved();
     var page = d.vars["--surface-page"], card = d.vars["--surface-card"];
+    /* 品牌相关的浅色取值不在 tokens.css 里，而是生成器算出来的，
+       从 resolved 取；表面与文字仍读固定 token。 */
+    var lightBrand = {
+      "--text-brand": r.textBrand,
+      "--action-primary": r.action.base,
+      "--text-on-primary": r.onPrimary,
+      "--border-brand": r.borderFocus,
+    };
 
     el.innerHTML = FULL.map(function (row) {
       var name = row[0], v = row[1], lightVar = row[2], against = row[3];
       var dark = d.vars[v] || "";
-      var light = getComputedStyle(document.documentElement).getPropertyValue(lightVar).trim();
+      var light = lightBrand[lightVar] ||
+        getComputedStyle(document.documentElement).getPropertyValue(lightVar).trim();
       var aPage = dark.charAt(0) === "#" ? CC.contrast(dark, page) : null;
       var aCard = dark.charAt(0) === "#" ? CC.contrast(dark, card) : null;
+      /* 表面行自己压自己恒为 1:1，标出来会被误读成「不达标」。
+         表面的职责是分层，不是承载文字，这两列对它没有意义。 */
+      if (v.indexOf("--surface-") === 0) { aPage = null; aCard = null; }
       // 「实心面上的文字」这一行要反过来验：文字压动作色
       if (against === "--action-primary") {
         aPage = CC.contrast(dark, d.vars["--action-primary"]);
         aCard = null;
       }
+      /* 判定线跟着用途走：正文类 ≥4.5，弱化文字与图形边界 ≥3。
+         全部按 4.5 判定会把「弱化文字」（本来只用于占位与禁用）
+         标成不达标，读起来像缺陷，其实它是设计如此。 */
+      var min = v === "--text-muted" ? 3 : 4.5;
       var cell = function (v) {
         if (v === null) return '<td class="mono">—</td>';
-        return '<td class="mono ' + (v >= 4.5 ? "ok" : v >= 3 ? "" : "no") + '">' + v + ":1</td>";
+        return '<td class="mono ' + (v >= min ? "ok" : v >= 3 ? "" : "no") + '">' + v + ":1</td>";
       };
       var swatch = dark.charAt(0) === "#"
         ? '<span class="swatch" style="background:' + dark + '"></span>'
@@ -569,6 +631,9 @@
   else init();
 })();
 </script>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
 <script type="module" src="./src/docs/main.ts"></script>
 </body>
 </html>

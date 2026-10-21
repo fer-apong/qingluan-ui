@@ -615,13 +615,24 @@ export function buildDarkVars(primaryHex) {
                      : darkOnAction >= SPEC_MIN ? ON_DARK
                      : (whiteOnAction >= darkOnAction ? ON_LIGHT : ON_DARK);
 
+  /* 高亮底的兩档，职责不同，不能混用：
+       · --surface-tint   用于「大面积」提示块（.note、引用块），
+        彩度必须低 —— 铺满半屏的色块彩度一高就整片发彩，
+        所以沿用 ink-700 这种去饱和的灰青。
+       · --surface-tint-2 用于「小面积」高亮行（tr.hl、基准档），
+        需要和表头（--surface-subtle）明确区分，否则高亮行看起来
+        就是第二行表头 —— 实测踩到过。这里按品牌色相取更饱和
+        且略亮的深色面，靠色相与彩度拉开差异。
+      C 跟着主色彩度走，低彩度品牌不会被染成彩色。 */
+  const rowTintChroma = Math.max(0.04, Math.min(0.07, r.oklch.C * 0.7));
+
   const vars = {
     /* ---------- 表面 ---------- */
     "--surface-page": ink[DARK_SURFACE.page],
     "--surface-card": ink[DARK_SURFACE.card],
     "--surface-subtle": ink[DARK_SURFACE.subtle],
     "--surface-tint": ink[DARK_SURFACE.subtle],
-    "--surface-tint-2": ink[DARK_SURFACE.subtle],
+    "--surface-tint-2": oklchToHex(0.38, rowTintChroma * 1.2, r.oklch.H),
     "--surface-dark": ink[800],   // 值不变，关系反转
     "--surface-glass": `rgba(${hexToRgbTriplet(ink[900]).replace(/ /g, ", ")}, 0.92)`,
 

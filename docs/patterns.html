@@ -46,6 +46,12 @@
       </table>
     </div>
 
+    <pre><span class="c">/* 只用这四个 token，不写数字 */</span>
+<span class="k">.site-header</span> { z-index: var(--z-sticky); }   <span class="c">/* 100 */</span>
+<span class="k">.dropdown</span>    { z-index: var(--z-overlay); }  <span class="c">/* 110 */</span>
+<span class="k">.drawer</span>      { z-index: var(--z-modal); }    <span class="c">/* 120 */</span>
+<span class="k">.toast</span>       { z-index: var(--z-toast); }    <span class="c">/* 130 */</span></pre>
+
     <div class="note">
       <b>档位之间留了 10 的空隙，是为了以后能在两档之间插一档</b>，不用重排全站。
       所以<b>不要写 <code>z-index: 9999</code></b> —— 它把空隙用完，下次就只能在更大的数上继续加码，
@@ -104,10 +110,52 @@
       <code>left: 24px</code> 去"补"这个差值 —— 容器内边距一改（比如断点下变成 16px），
       补的值就错了，而且这种 bug 只在特定宽度下看得见。
     </div>
+
+    <pre><span class="c">&lt;!-- ✗ 面板相对 padding box 定位，与内容错开 24px --&gt;</span>
+&lt;div class="container" style="padding-inline:24px;position:relative"&gt;
+  &lt;button class="pill"&gt;导航药丸&lt;/button&gt;
+  &lt;div class="panel" style="position:absolute;left:0"&gt;…&lt;/div&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- ✓ 加一层无内边距的定位容器 --&gt;</span>
+&lt;div class="container"&gt;
+  &lt;div class="anchor" style="position:relative"&gt;
+    &lt;button class="pill"&gt;导航药丸&lt;/button&gt;
+    &lt;div class="panel" style="position:absolute;left:0"&gt;…&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
   </section>
 
   <section>
-    <h2>03 弹性行与溢出</h2>
+    <h2>03 相邻色块：圆角与间距只能选一个</h2>
+    <p class="sub">这条属于「不报错但会坏」：两个块都有底色时，<b>贴着放</b>和<b>带圆角</b>
+      只允许同时存在一个。两个圆角在接缝处相切，会形成一个肉眼可见的凹槽。</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>形态</th><th>写法</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>直角贴边</td><td><code>gap: 0</code> + <code>border-radius: 0</code></td><td class="ok">接缝是直线，用底色差或分隔线区分</td></tr>
+          <tr class="hl"><td>圆角留缝</td><td><code>gap ≥ 圆角半径</code></td><td class="ok">两块视觉上独立</td></tr>
+          <tr class="no"><td>贴边 + 圆角</td><td><code>gap: 0</code> 却保留圆角</td><td class="no">接缝出现凹槽</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <b>这个坑在本规范里出现过两次，都是「为了省空间把 gap 设成 0，但忘了改圆角」：</b>
+      <br><br>
+      · 文档导航 14 项，<code>gap: 0</code> 配 8px 圆角 → 激活项右侧出现凹槽
+      <br>
+      · 分页间隔 4px 配 8px 圆角 → 当前页实心块与相邻项相切
+      <br><br>
+      <b>排查方法：</b>在 DevTools 里选中带底色的项，看 <code>gap</code> 与 <code>border-radius</code>
+      两个值 —— 只要 <code>gap &lt; border-radius</code> 就一定会出问题。
+    </div>
+  </section>
+
+  <section>
+    <h2>04 弹性行与溢出</h2>
     <p class="sub">三条都跟 flex 的默认行为有关，出错时的表现分别是「滚不到」「被顶飞」「缩没了」。</p>
 
     <h3>一、窄屏溢出时不要用 justify-content: flex-end</h3>
@@ -128,6 +176,28 @@
       </div>
     </div>
     <p class="sub" style="margin-top:10px">两个框都可以左右滚动。上面那个的最左边几项<b>滚不回去</b>。</p>
+    <pre><span class="c">&lt;!-- ✗ 溢出的前几项永久不可达 --&gt;</span>
+&lt;div class=<span class="k">"ovf ovf--wrong"</span>&gt;
+  &lt;span&gt;选项一&lt;/span&gt;&lt;span&gt;选项二&lt;/span&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- ✓ 一行定死：.u-scroll-x 管滚动，.chips 管子项不许被压缩 --&gt;</span>
+&lt;div class=<span class="k">"chips u-scroll-x"</span>&gt;
+  &lt;span&gt;选项一&lt;/span&gt;
+  &lt;span&gt;选项二&lt;/span&gt;
+&lt;/div&gt;</pre>
+    <pre><span class="c">/* ✗ 反例：justify-content:flex-end 把溢出的部分推到了左边，
+   既不产生滚动条也不计入 scrollWidth —— 最前面几项永久不可达 */</span>
+<span class="k">.ovf--wrong</span> {
+  display: flex;
+  justify-content: <span class="x">flex-end</span>;
+  overflow-x: auto;
+}
+
+<span class="c">/* ✓ 子项不许被压缩。写在容器上，不用给每个 span 加类 */</span>
+<span class="k">.chips</span> { display: flex; }
+<span class="k">.chips &gt; *</span> { flex: none; }   <span class="c">/* 否则中文会被压成一列一个字 */</span></pre>
+
     <div class="note warn">
       <b>右对齐时溢出的部分跑到左边，既不产生滚动条也不计入 <code>scrollWidth</code></b>，
       最前面几项等于<b>永久不可达</b> —— 用户看不到也点不到，而页面没有任何报错。
@@ -145,6 +215,11 @@
       两个都要加 —— 只加一边，挤出去的换成另一边。
       窄屏下还可以换用简称，从根上减掉宽度。
     </div>
+
+    <pre><span class="c">/* ✓ 长文本可压缩，相邻按钮不被挤走 */</span>
+<span class="k">.toolbar</span> { display: flex; gap: var(--space-3); }
+<span class="k">.toolbar__title</span> { min-width: 0; flex: 1; }   <span class="c">/* 长中文可以缩 */</span>
+<span class="k">.toolbar__action</span> { flex: none; }             <span class="c">/* 按钮不让位 */</span></pre>
 
     <h3>三、按钮的 width: auto 是 fit-content，不是撑满</h3>
     <div class="fitrow">
@@ -169,10 +244,18 @@
       <br><br>
       <b>凡是「按钮当卡片用」都要显式定宽</b>（<code>width: 100%</code>），不要依赖内容把容器撑开。
     </div>
+    <pre><span class="c">&lt;!-- ✗ 内容无固有宽度时，整格塌成 fit-content --&gt;</span>
+&lt;button class="card-btn"&gt;
+  &lt;div class="ph"&gt;&lt;/div&gt;
+  &lt;div&gt;无固有宽度的占位块&lt;/div&gt;
+&lt;/button&gt;
+
+<span class="c">/* ✓ 显式撑满栅格 */</span>
+<span class="k">.card-btn</span> { display: block; width: 100%; text-align: left; }</pre>
   </section>
 
   <section>
-    <h2>04 浮层：方向、列数与关闭时机</h2>
+    <h2>05 浮层：方向、列数与关闭时机</h2>
 
     <h3>一、展开方向要判断，不能默认向下</h3>
     <p class="sub">页面停在顶部时，导航正好贴着视口下缘 —— 向下展开的面板有三分之二在屏幕外。</p>
@@ -217,7 +300,7 @@ panel.classList.<span class="k">toggle</span>(<span class="k">'mega--up'</span>,
   </section>
 
   <section>
-    <h2>05 动效：同步与降级</h2>
+    <h2>06 动效：同步与降级</h2>
 
     <h3>一、遮盖类切换：两层必须用同一个时间函数</h3>
     <p class="sub">「新图从下往上揭盖」这类切换，遮罩和文字的入场动画必须<b>用完全相同的时长与缓动</b> ——
@@ -271,7 +354,7 @@ document.documentElement.classList.<span class="k">remove</span>(<span class="k"
   </section>
 
   <section>
-    <h2>06 玻璃与压字：不透明度要算，不要猜</h2>
+    <h2>07 玻璃与压字：不透明度要算，不要猜</h2>
     <p class="sub">文字压在模糊玻璃上时，唯一可靠的定值方式是<b>按对比度反推</b>。下面三档是同一张图、同一段文字，只改玻璃的不透明度。</p>
 
     <div class="glasswrap">
@@ -288,6 +371,17 @@ document.documentElement.classList.<span class="k">remove</span>(<span class="k"
         <div class="glasscap">过度，损失图片质感</div>
       </div>
     </div>
+
+    <pre><span class="c">/* 玻璃 = 半透明底 + 背景模糊。不透明度按最差的那条文字反推 */</span>
+<span class="k">.glass</span> {
+  background: rgba(10, 10, 10, 0.40);   <span class="c">/* 实测得出的最低达标值 */</span>
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--radius-xl);
+}
+
+<span class="c">/* ⚠️ backdrop-filter 会创建包含块：里面的 position:fixed
+   不再相对视口，而是相对这个元素。全屏模糊层不要挂在它里面。 */</span></pre>
 
     <h3>怎么定这个值</h3>
     <div class="tablewrap">
@@ -328,7 +422,7 @@ document.documentElement.classList.<span class="k">remove</span>(<span class="k"
   </section>
 
   <section>
-    <h2>07 触摸与命中区</h2>
+    <h2>08 触摸与命中区</h2>
 
     <h3>一、判断触摸设备要同时看宽度和指针类型</h3>
     <pre><span class="c">/* ✓ 只按宽度判断会漏掉 iPad —— 它够宽，但只有触摸 */</span>
@@ -360,7 +454,7 @@ document.documentElement.classList.<span class="k">remove</span>(<span class="k"
   </section>
 
   <section>
-    <h2>08 滚动与吸顶</h2>
+    <h2>09 滚动与吸顶</h2>
 
     <h3>一、fixed 元素不能用 IntersectionObserver 哨兵判断吸顶</h3>
     <div class="note warn">
@@ -384,10 +478,33 @@ document.documentElement.classList.<span class="k">remove</span>(<span class="k"
       导航会"跳一下"，而且是整行一起跳。改成从 <code>width: 0</code> 过渡到目标宽度，
       视觉上是它自己长出来，其他项目平滑让位。
     </div>
+    <pre><span class="c">&lt;!-- 下面 .nav / .nav__brand 是示意用的类名，换成你自己导航上的类即可。
+     关键是「宽度从 0 过渡到目标值」这件事，不是类名 --&gt;</span>
+&lt;nav class=<span class="k">"nav"</span> id=<span class="k">"nav"</span>&gt;
+  &lt;a class=<span class="k">"nav__brand"</span> href=<span class="k">"/"</span>&gt;品牌名&lt;/a&gt;
+  &lt;a class=<span class="k">"nav__item"</span> href=<span class="k">"/product"</span>&gt;产品&lt;/a&gt;
+&lt;/nav&gt;
+
+<span class="c">/* 收起态：宽度为 0、不可见，但仍然参与过渡 */</span>
+<span class="k">.nav__brand</span> {
+  display: inline-block;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: width <span class="k">var(--motion-color)</span>, opacity <span class="k">var(--motion-color)</span>;
+}
+<span class="c">/* 吸顶态：展开到实际宽度 */</span>
+<span class="k">.nav.is-stuck .nav__brand</span> { width: <span class="k">96px</span>; opacity: <span class="k">1</span>; }
+
+<span class="c">/* 减少动效：保留终态，去掉过程 */</span>
+<span class="k">@media</span> (prefers-reduced-motion: reduce) {
+  <span class="k">.nav__brand</span> { transition: none; }
+}</pre>
   </section>
 
   <section>
-    <h2>09 动手前的检查清单</h2>
+    <h2>10 动手前的检查清单</h2>
     <p class="sub">新做一个带交互的页面时，按这个顺序核一遍。</p>
     <div class="tablewrap">
       <table>
@@ -412,6 +529,9 @@ document.documentElement.classList.<span class="k">remove</span>(<span class="k"
   </section>
 
 </div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
 <script type="module" src="./src/docs/main.ts"></script>
 </body>
 </html>

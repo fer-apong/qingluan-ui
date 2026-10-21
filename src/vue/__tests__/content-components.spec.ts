@@ -5,6 +5,9 @@ import UiSteps from "../components/UiSteps.vue";
 import UiBreadcrumb from "../components/UiBreadcrumb.vue";
 import UiEmpty from "../components/UiEmpty.vue";
 import UiSkeleton from "../components/UiSkeleton.vue";
+import UiSiteFooter from "../components/UiSiteFooter.vue";
+import UiIcon from "../components/UiIcon.vue";
+import { registerIcons, hasIcon } from "../composables/useIconRegistry";
 
 /* 统一卸载，避免 Teleport 锚点残留导致后续用例报错 */
 const mounted: VueWrapper[] = [];
@@ -153,5 +156,50 @@ describe("UiSkeleton", () => {
     const w = track(mount(UiSkeleton, { props: { width: "200px", height: "40px" } }));
     expect(w.attributes("style")).toContain("200px");
     expect(w.attributes("style")).toContain("40px");
+  });
+});
+
+describe("UiSiteFooter", () => {
+  it("渲染品牌区、链接区与底栏", () => {
+    const w = track(
+      mount(UiSiteFooter, {
+        props: { tagline: "一句话说明", copyright: "© 2026 示例" },
+        slots: {
+          logo: "<span>品牌名</span>",
+          default: '<a class="site-footer__link" href="a.html">链接一</a>',
+          meta: "<span>v1.0</span>",
+        },
+      }),
+    );
+    expect(w.find(".site-footer__tagline").text()).toBe("一句话说明");
+    expect(w.find(".site-footer__copy").text()).toBe("© 2026 示例");
+    expect(w.findAll(".site-footer__link").length).toBe(1);
+    expect(w.find(".site-footer__legal").text()).toBe("v1.0");
+  });
+
+  it("链接区带可访问名称，未传 tagline 时不渲染空段落", () => {
+    const w = track(mount(UiSiteFooter, { props: { navLabel: "页脚导航" } }));
+    expect(w.find("nav").attributes("aria-label")).toBe("页脚导航");
+    expect(w.find(".site-footer__tagline").exists()).toBe(false);
+    expect(w.find(".site-footer__copy").exists()).toBe(false);
+  });
+});
+
+describe("registerIcons", () => {
+  it("注册后 UiIcon 能渲染出自定义图形", async () => {
+    registerIcons({ "test-shape": '<circle cx="12" cy="12" r="9" fill="currentColor"/>' });
+    const w = track(mount(UiIcon, { props: { name: "test-shape" } }));
+    expect(w.find("svg circle").exists()).toBe(true);
+  });
+
+  it("品牌表与界面表互不干扰", () => {
+    registerIcons({ "test-brand": '<path d="M0 0h24v24H0z"/>' }, { brand: true });
+    expect(hasIcon("test-brand")).toBe(false);
+    expect(hasIcon("test-brand", { brand: true })).toBe(true);
+  });
+
+  it("未知图标渲染为空，不报错", () => {
+    const w = track(mount(UiIcon, { props: { name: "definitely-not-exist" } }));
+    expect(w.find("svg").element.children.length).toBe(0);
   });
 });

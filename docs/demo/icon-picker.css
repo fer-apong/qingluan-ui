@@ -1,0 +1,90 @@
+/* ============================================================
+   演示样式 · icon-picker（图标选择器）
+   ─────────────────────────────────────────────────────────
+   只管这个页面的排版，正式项目不引入这个目录。
+   图标本体用发布类 .icon，与 UiIcon 渲染结果一致。
+   ============================================================ */
+
+.ip-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.ip-toolbar .input{flex:1 1 260px;max-width:420px}
+
+/* 两个库的切换：用胶囊按钮，选中态实心 */
+.ip-tabs{display:inline-flex;gap:6px}
+.ip-tab{
+  border:1px solid var(--border-default);background:var(--surface-card);
+  color:var(--text-secondary);font:inherit;font-size:var(--fs-ui);
+  padding:7px 14px;border-radius:var(--radius-pill);cursor:pointer;
+  transition:background-color var(--motion-color),color var(--motion-color),border-color var(--motion-color);
+}
+.ip-tab:hover{border-color:var(--border-strong);color:var(--text-heading)}
+.ip-tab.is-active{background:var(--action-primary);border-color:var(--action-primary);color:var(--text-on-primary);font-weight:var(--fw-medium)}
+.ip-tab:focus-visible{outline:0;box-shadow:var(--focus-ring)}
+
+/* 网格：尽量密，一屏能比出多个候选 */
+.ip-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(96px,1fr));
+  gap:8px;margin-top:14px;
+}
+.ip-cell{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:12px 6px 9px;
+  border:1px solid var(--border-subtle);border-radius:var(--radius-media);
+  background:var(--surface-card);color:var(--text-heading);
+  font:inherit;cursor:pointer;
+  transition:border-color var(--motion-color),background-color var(--motion-color);
+}
+.ip-cell:hover{border-color:var(--color-primary-400)}
+.ip-cell:focus-visible{outline:2px solid var(--color-primary-500);outline-offset:2px}
+/* 选中态必须用会跟随深浅色翻转的语义 token。
+   --color-primary-50 是固定色阶（暗色下仍是浅薄荷），
+   选中格会是「浅底 + 暗色主题的浅色图标」—— 几乎看不见。
+   --surface-tint-2 / --text-on-tint 这一对由生成器保证两种模式下的对比度：
+     浅色：底 #bae5e2 · 字 #006764
+     深色：底 #004d4b · 字 #f4f4f4 */
+.ip-cell.is-on{
+  border-color:var(--border-brand);
+  background:var(--surface-tint-2);
+  color:var(--text-on-tint);
+  box-shadow:0 0 0 1px var(--border-brand);
+}
+.ip-cell__name{
+  font-family:var(--font-mono);font-size:var(--fs-xs);
+  color:var(--text-secondary);text-align:center;
+  line-height:1.35;word-break:break-all;
+}
+.ip-cell.is-on .ip-cell__name{color:var(--text-on-tint)}
+
+.ip-empty{
+  grid-column:1/-1;padding:26px 0;text-align:center;
+  font-size:var(--fs-ui);color:var(--text-secondary);
+}
+.ip-more{display:flex;justify-content:center;margin-top:18px}
+
+/* 已选清单 */
+.ip-selected{margin-top:14px;display:flex;flex-direction:column;gap:14px}
+.ip-sel-group{display:flex;flex-direction:column;gap:8px}
+.ip-sel-lab{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary)}
+.ip-sel-list{display:flex;flex-wrap:wrap;gap:8px}
+.ip-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 4px 4px 10px;
+  border:1px solid var(--border-subtle);border-radius:var(--radius-pill);
+  background:var(--surface-subtle);
+  font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--text-body);
+}
+.ip-chip__x{
+  width:20px;height:20px;border:0;border-radius:50%;
+  background:transparent;color:var(--text-secondary);
+  font-size:var(--fs-ui);line-height:1;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.ip-chip__x:hover{background:var(--color-error-bg);color:var(--color-error-text)}
+
+.ip-actions{display:flex;align-items:center;gap:12px;margin-top:18px}
+.ip-hint{font-size:var(--fs-sm);color:var(--text-secondary)}
+
+@media(max-width:640px){
+  .ip-grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
+  .ip-toolbar .input{max-width:none}
+}

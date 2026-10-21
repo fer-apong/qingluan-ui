@@ -75,7 +75,7 @@ const UI_ICONS = {
   action: [
     "plus", "minus", "check", "edit", "edit-circle", "trash", "trash-x",
     "copy", "clipboard", "clipboard-check", "clipboard-list", "cut",
-    "download", "upload", "share", "share-2", "share-3", "send", "printer",
+    "download", "upload", "share", "share-2", "share-3", "send",
     "refresh", "reload", "rotate-clockwise", "rotate-clockwise-2",
     "dots", "dots-vertical", "dots-circle-horizontal",
     "pin", "pinned", "pinned-off", "star", "star-filled", "heart", "heart-filled",
@@ -110,7 +110,7 @@ const UI_ICONS = {
   data: [
     "chart-bar", "chart-line", "chart-pie", "chart-dots", "chart-area",
     "chart-histogram", "trending-up", "trending-down",
-    "table", "table-options", "columns", "layout-rows", "list", "list-details",
+    "table", "table-options", "columns", "list", "list-details",
     "database", "database-off", "cloud", "cloud-upload", "cloud-download",
     "server", "server-2", "stack", "binary", "code", "braces", "terminal",
     "number", "percentage", "calculator", "sum",
@@ -144,7 +144,7 @@ const UI_ICONS = {
     "history", "hourglass-low", "hourglass-high", "recycle", "repeat",
   ],
   misc: [
-    "circle-plus", "circle-minus", "circle-check", "circle-x",
+    "circle-plus", "circle-minus",
     "dots-diagonal", "dots-diagonal-2", "circle", "circle-filled",
     "square", "square-filled", "triangle", "hexagon",
     "palette", "brush", "pencil", "wand",
@@ -153,6 +153,22 @@ const UI_ICONS = {
     "book", "books", "notebook", "notes",
   ],
 };
+
+/* 分类必须互斥：图标墙按类显示数量，同一个图标出现在两类里，
+   12 类相加就会大于实际图标数，页面上看起来像算错了。 */
+{
+  const seen = new Map();
+  for (const [group, names] of Object.entries(UI_ICONS)) {
+    for (const name of names) seen.set(name, [...(seen.get(name) ?? []), group]);
+  }
+  const dup = [...seen].filter(([, groups]) => groups.length > 1);
+  if (dup.length) {
+    console.error(
+      `⚠ 图标分类重复：${dup.map(([n, g]) => `${n}（${g.join(" / ")}）`).join("、")}`,
+    );
+    process.exit(1);
+  }
+}
 
 /* ------------------------------------------------------------
    精选品牌 logo

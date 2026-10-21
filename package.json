@@ -1,6 +1,6 @@
 {
   "name": "ui-standards",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "带强观点的通用 UI 设计系统：令牌、布局、组件样式与 Vue 3 组件。",
   "type": "module",
   "license": "UNLICENSED",
@@ -13,7 +13,9 @@
     "assets/fonts/**/*",
     "ARCHITECTURE.md",
     "README.md",
-    "src/icons/**/*"
+    "src/icons/**/*",
+    "docs/build-theme.mjs",
+    "docs/color-core.mjs"
   ],
   "exports": {
     "./styles": "./src/styles/index.css",
@@ -31,18 +33,25 @@
     "./styles/prose": "./src/styles/prose.css"
   },
   "scripts": {
-    "serve": "node docs/serve.cjs",
-    "build:theme": "node docs/build-theme.mjs",
-    "check": "node docs/check-structure.mjs",
     "build": "vue-tsc --noEmit && vite build",
-    "build:types": "vue-tsc --declaration --emitDeclarationOnly",
-    "typecheck": "vue-tsc --noEmit",
-    "test": "vitest run",
+    "build:classes": "node scripts/build-class-index.mjs",
     "build:docs": "vite build --config docs/vite.config.ts",
+    "build:icon-catalog": "node scripts/build-icon-catalog.mjs",
     "build:icons": "node scripts/build-icons.mjs",
+    "build:package": "node scripts/build-package.mjs",
+    "build:theme": "node docs/build-theme.mjs",
+    "build:types": "vue-tsc --declaration --emitDeclarationOnly",
+    "check": "node docs/check-structure.mjs && node scripts/build-class-index.mjs --check",
+    "check:classes": "node scripts/build-class-index.mjs --check",
+    "check:icon-catalog": "node scripts/build-icon-catalog.mjs --check",
     "dev": "vite --config docs/vite.config.ts",
+    "prebuild:docs": "npm run build:classes && npm run build:icon-catalog",
+    "predev": "npm run build:classes && npm run build:icon-catalog",
+    "prepare": "npm run build",
     "preview": "vite preview --config docs/vite.config.ts",
-    "build:package": "node scripts/build-package.mjs"
+    "serve": "node docs/serve.cjs",
+    "test": "vitest run",
+    "typecheck": "vue-tsc --noEmit"
   },
   "engines": {
     "node": ">=20.19.0"

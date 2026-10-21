@@ -2,10 +2,11 @@
    页面结构组件
    ─────────────────────────────────────────────────────────
    这一批是规范页里已经讲清楚、但没有落成可复用代码的部分：
-   页头、导航、页面标题区、卡片、长文排版。
+   页头、导航、页脚、页面标题区、卡片、长文排版。
 
    命名区分（ARCHITECTURE.md §5）：
      site-header  产品级页头：logo + 主导航 + 操作区
+     site-footer  产品级页脚：品牌区 + 链接栏 + 版权
      page-head    页面标题区：h1 + 导语
    ============================================================ */
 
@@ -20,7 +21,7 @@
 .page-head__title {
   font-size: var(--fs-h1);
   line-height: 1.2;
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   letter-spacing: -0.015em;
   color: var(--text-heading);
 }
@@ -45,7 +46,7 @@
 
 .page-head__meta b {
   color: var(--text-heading);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
 }
 
 /* 内页的紧凑头部：上方留白减半 */
@@ -126,7 +127,7 @@
   align-items: center;
   gap: var(--space-2);
   font-size: var(--fs-body);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   color: var(--text-heading);
   text-decoration: none;
   white-space: nowrap;
@@ -178,7 +179,7 @@
   border-radius: var(--radius-md);
   color: var(--text-secondary);
   font-size: var(--fs-ui);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   text-decoration: none;
   white-space: nowrap;
   transition: background-color var(--motion-color), color var(--motion-color);
@@ -192,7 +193,7 @@
 .site-nav__link.is-active {
   background: var(--surface-tint);
   color: var(--text-on-tint);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
 }
 
 .site-nav__link:focus-visible {
@@ -201,8 +202,7 @@
 }
 
 /* 文档变体：窄屏横向滚动。
-   11 项全宽需 937px（实测），窄屏靠滚动而不是抽屉 ——
-   11 个平级链接塞进抽屉反而更难找。 */
+   平级链接多时靠滚动而不是抽屉 —— 十几个链接塞进抽屉反而更难找。 */
 .site-nav--docs {
   overflow-x: auto;
   scrollbar-width: none;
@@ -212,6 +212,179 @@
 
 @media (max-width: 767px), (pointer: coarse) {
   .site-nav__link { min-height: 44px; }
+}
+
+/* ============================================================
+   SiteFooter —— 产品级页脚
+   ─────────────────────────────────────────────────────────
+   背景固定 ink-800，文字用中性灰亮端。
+   不用 --surface-dark：它在深色模式下会变成「比页面更亮」的
+   抬升面，页脚反而浮起来，层级是反的。
+
+   配色对照（压 ink-800）：
+     neutral-100 12.3:1 · neutral-300 9.6:1 · neutral-400 7.6:1
+   全部满足正文 4.5:1，深浅两种模式取值相同。
+   ============================================================ */
+
+/* 与正文之间的间距按断点收窄，和页面的垂直节奏同一套刻度。
+   这一段是页脚唯一的下方留白来源 —— 页面容器的最后一个区块
+   通常只有 margin-top，没有下内边距。 */
+.site-footer {
+  margin-top: var(--space-section);
+  padding: var(--space-12) 0 var(--space-8);
+  background: var(--color-ink-800);
+  color: var(--color-neutral-300);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+
+.site-footer__brand {
+  flex: 0 1 320px;
+  min-width: 0;
+}
+
+.site-footer__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-h4);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+  color: var(--color-neutral-100);
+  text-decoration: none;
+}
+
+.site-footer__logo:focus-visible {
+  outline: 0;
+  border-radius: var(--radius-xs);
+  box-shadow: 0 0 0 2px var(--color-neutral-100);
+}
+
+.site-footer__tagline {
+  margin-top: var(--space-3);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-body);
+  color: var(--color-neutral-400);
+}
+
+.site-footer__cols {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  flex: 1 1 520px;
+  gap: var(--space-8) var(--space-6);
+}
+
+/* 分组的可访问标题用 <p role="heading" aria-level="2">，不是 <h2>：
+   使用方的全局 h2 规则通常是未分层的，而本文件在 @layer 内 ——
+   未分层样式无论权重多低都会赢，页脚标题会被撑成正文标题字号。
+   保留 role 让读屏仍可按标题跳转，视觉完全由这个类决定。
+
+   标题与链接同字号（14px），靠字重和颜色分层级。不要再把标题
+   降一档到 12px —— 那会小于链接，出现「内容比标题大」的倒挂。 */
+.site-footer__heading {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  line-height: 1.5;
+  color: var(--color-neutral-100);
+}
+
+.site-footer__link {
+  display: block;
+  padding: 3px 0;
+  font-size: var(--fs-ui);
+  line-height: 1.6;
+  color: var(--color-neutral-400);
+  text-decoration: none;
+  transition: color var(--motion-color);
+}
+
+.site-footer__link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-footer__link:focus-visible {
+  outline: 0;
+  border-radius: var(--radius-xs);
+  box-shadow: 0 0 0 2px var(--color-neutral-100);
+}
+
+/* 底栏里的行内链接（授权说明等），不占一整行 */
+.site-footer__link--inline {
+  display: inline;
+  padding: 0;
+}
+
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-10);
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--border-dark);
+  font-size: var(--fs-sm);
+  color: var(--color-neutral-400);
+}
+
+.site-footer__copy {
+  margin: 0;
+}
+
+.site-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-5);
+}
+
+@media (max-width: 1023px) {
+  .site-footer { margin-top: var(--space-section-md); }
+  .site-footer__cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .site-footer {
+    margin-top: var(--space-section-sm);
+    padding: var(--space-10) 0 var(--space-6);
+  }
+  .site-footer__inner { gap: var(--space-8); }
+
+  /* 手机端转 flex，子项 .col 五等分（flex: 1 1 0）。
+     ⚠️ 字号必须降到 12px：14px 下最长的「组件契约」是 56px，
+        360px 视口每栏只有约 50px，会折行。12px 时为 48px，放得下。
+     栏间距收到 8px —— 12px 时每多 4px 间距就少 0.8px 栏宽，
+     这一档的余量本来就只剩 2px。
+     这里必须显式写 display:flex —— 本文件在 components 层，
+     会压过 layout 层 .row 的 display:flex（桌面要 grid）。 */
+  .site-footer__cols {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    flex-basis: 100%;
+    gap: var(--space-5) var(--space-2);
+  }
+  /* 等分后各栏同宽，文字居中才整齐；.col 已带 min-width:0。 */
+  .site-footer__col { text-align: center; }
+  .site-footer__heading,
+  .site-footer__link { font-size: var(--fs-sm); }
+  .site-footer__bottom { margin-top: var(--space-8); }
+}
+
+/* 320px 这类极窄视口：五等分每栏只剩约 45px，
+   「组件契约」「快速开始」（48px）会折成两行。放弃单行，
+   ／改为每行三栏的三行布局 —— 栏宽回到约 77px，标签都能放下。 */
+@media (max-width: 359px) {
+  .site-footer__col { flex: 1 1 28%; }
 }
 
 /* ============================================================
@@ -267,7 +440,7 @@
 .card__title {
   font-size: var(--fs-h4);
   line-height: 1.4;
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   color: var(--text-heading);
 }
 
@@ -283,6 +456,62 @@
   align-items: center;
   gap: var(--space-2);
   padding: 0 var(--space-card) var(--space-card);
+}
+
+/* ============================================================
+   深色面 —— 局部深色区块（不是整页页脚）
+   ─────────────────────────────────────────────────────────
+   页脚用 .site-footer。促销条、报价区这类「页面中间的一块深色」
+   用 .dark-panel：背景取 --surface-dark，描边用半透明白
+   （--ring-dark）—— 深底上再叠深灰边框等于隐形。
+
+   文字压到 neutral-100 / 300，对比度 7.6–12.3:1。
+   ============================================================ */
+
+.dark-panel {
+  padding: var(--space-6);
+  border-radius: var(--radius-card);
+  background: var(--surface-dark);
+  box-shadow: var(--ring-dark);
+  color: var(--color-neutral-100);
+}
+
+.dark-panel__title {
+  font-size: var(--fs-h4);
+  line-height: 1.4;
+  font-weight: var(--fw-semibold);
+  margin-bottom: var(--space-2);
+}
+
+.dark-panel__text {
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+  color: var(--color-neutral-300);
+}
+
+/* ============================================================
+   浅底高亮块 —— 推荐位、摘要、需要「跳出来」的一小段
+   ─────────────────────────────────────────────────────────
+   背景 --surface-tint，文字 --text-on-tint：这一对由生成器
+   保证对比度，不要自己配 foreground。
+   ============================================================ */
+
+.tint-box {
+  padding: var(--space-4);
+  border-radius: var(--radius-media);
+  background: var(--surface-tint);
+}
+
+.tint-box__title {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--text-on-tint);
+}
+
+.tint-box__text {
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+  color: var(--text-body);
 }
 
 /* ============================================================

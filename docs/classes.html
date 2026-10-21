@@ -1,0 +1,2790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>类名速查 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/classes.css">
+</head>
+<body>
+
+<div id="docs-header"></div>
+
+
+<div class="container">
+
+  <div class="head">
+    <h1>类名速查</h1>
+    <p class="lead">样式表里有的类，这里都有 —— 名字、作用、在哪个页面能看到真实效果、定义在哪个文件的哪一行。
+      <b>这张表由脚本从样式表生成</b>，不是手写的，所以不会和源码脱节。</p>
+  </div>
+
+  <section>
+    <h2>01 怎么用这张表</h2>
+    <div class="note">
+      <b>先按「你要做什么」找组，再用 Ctrl+F 找类名。</b>组名与样式表里的大分节一一对应
+      （表单结构、按钮、卡片……），组内是源码顺序，不是字母序 —— 相邻的类通常是一起用的。
+      <br><br>
+      <b>每一行有四个字段：</b>
+      <br>· <b>类名</b> —— 复制这个，写进 <code>class="…"</code>
+      <br>· <b>说明与写法</b> —— 样式表里该类上方的注释，以及它在演示页里的简化片段
+      <br>· <b>演示页</b> —— 点过去能看到完整用法；标「未演示」的类说明文档还没覆盖，见第 02 节
+      <br>· <b>来源</b> —— 文件名与行号，改样式时按它定位
+    </div>
+    <div class="note warn">
+      <b>类名是「角色」，不是「属性」。</b>看到 <code>.btn--danger</code> 能推出「危险按钮」，
+      看到 <code>.shadow-lg</code> 只能推出「阴影大一点」。本规范只提供前一种 ——
+      边框、圆角、阴影、间距都固化在元素和组件里，不要试图用多个类拼出一块表面。
+      理由见「表面」页第 06 节。
+    </div>
+
+    <div class="cs-toolbar">
+      <input id="csSearch" class="input" type="search" placeholder="搜索类名或说明，例如 btn、深色、圆角" aria-label="搜索类名">
+      <label class="checkline__item cs-filter">
+        <input id="csUndemoOnly" type="checkbox">
+        <span>只看未演示</span>
+      </label>
+    </div>
+    <p class="sub" id="csHint" aria-live="polite"></p>
+  </section>
+
+  <section>
+    <h2>02 全量清单</h2>
+
+    <!-- CLASSES:BEGIN -->
+    <p class="cs-summary" data-total="360" data-undemo="92">
+      共 <b>360</b> 个类，其中 <b>268</b> 个在左侧各页有真实演示，
+      <b class="cs-none">92</b> 个暂无演示（标为「未演示」）。
+      本表由 <span class="mono">scripts/build-class-index.mjs</span> 从样式表生成，
+      与源码逐行对应。
+    </p>
+
+    <h3 class="cs-group" id="g-container">容器 <span>3 个 · 布局</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="container" data-note="">
+          <td class="mono cs-name">.container</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;container&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="components.html">components</a> · <a href="dark.html">dark</a></td>
+          <td class="mono cs-src">layout.css:75</td>
+        </tr>
+        <tr data-name="container--narrow" data-note="正文容器：固定 720px，中文约 40 字一行">
+          <td class="mono cs-name">.container--narrow</td>
+          <td class="cs-note">正文容器：固定 720px，中文约 40 字一行<br><code class="cs-snippet">&lt;div class=&quot;container--narrow&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:87</td>
+        </tr>
+        <tr data-name="container--full" data-note="通栏：hero 大图、整幅背景" data-undemo="1">
+          <td class="mono cs-name">.container--full</td>
+          <td class="cs-note">通栏：hero 大图、整幅背景</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:94</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-grid-12">12 栅格系统 —— 基础层 <span>23 个 · 布局</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="grid-12" data-note="">
+          <td class="mono cs-name">.grid-12</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;grid-12 gv&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:117</td>
+        </tr>
+        <tr data-name="g-1" data-note="跨列工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.g-1</td>
+          <td class="cs-note">跨列工具类：1–12</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:124</td>
+        </tr>
+        <tr data-name="g-2" data-note="跨列工具类：1–12">
+          <td class="mono cs-name">.g-2</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;g-2&quot;&gt;显示器.g-2&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:125</td>
+        </tr>
+        <tr data-name="g-3" data-note="跨列工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.g-3</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:126</td>
+        </tr>
+        <tr data-name="g-4" data-note="跨列工具类：1–12">
+          <td class="mono cs-name">.g-4</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;g-4&quot;&gt;内容标题.g-4&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:127</td>
+        </tr>
+        <tr data-name="g-5" data-note="跨列工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.g-5</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:128</td>
+        </tr>
+        <tr data-name="g-6" data-note="跨列工具类：1–12">
+          <td class="mono cs-name">.g-6</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;g-6&quot;&gt;图片.g-6&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:129</td>
+        </tr>
+        <tr data-name="g-7" data-note="跨列工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.g-7</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:130</td>
+        </tr>
+        <tr data-name="g-8" data-note="跨列工具类：1–12">
+          <td class="mono cs-name">.g-8</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;cell g-8 r-5&quot;&gt;主图表.g-8 .r-5&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:131</td>
+        </tr>
+        <tr data-name="g-9" data-note="跨列工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.g-9</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:132</td>
+        </tr>
+        <tr data-name="g-10" data-note="跨列工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.g-10</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:133</td>
+        </tr>
+        <tr data-name="g-11" data-note="跨列工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.g-11</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:134</td>
+        </tr>
+        <tr data-name="g-12" data-note="跨列工具类：1–12">
+          <td class="mono cs-name">.g-12</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;cell g-12 r-5&quot;&gt;明细表.g-12 .r-5&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:135</td>
+        </tr>
+        <tr data-name="g-start-1" data-note="起始位置偏移（可选，用于不对称布局）" data-undemo="1">
+          <td class="mono cs-name">.g-start-1</td>
+          <td class="cs-note">起始位置偏移（可选，用于不对称布局）</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:138</td>
+        </tr>
+        <tr data-name="g-start-2" data-note="起始位置偏移（可选，用于不对称布局）" data-undemo="1">
+          <td class="mono cs-name">.g-start-2</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:139</td>
+        </tr>
+        <tr data-name="g-start-3" data-note="起始位置偏移（可选，用于不对称布局）" data-undemo="1">
+          <td class="mono cs-name">.g-start-3</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:140</td>
+        </tr>
+        <tr data-name="g-start-4" data-note="起始位置偏移（可选，用于不对称布局）" data-undemo="1">
+          <td class="mono cs-name">.g-start-4</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:141</td>
+        </tr>
+        <tr data-name="g-start-7" data-note="起始位置偏移（可选，用于不对称布局）" data-undemo="1">
+          <td class="mono cs-name">.g-start-7</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:142</td>
+        </tr>
+        <tr data-name="g-start-9" data-note="起始位置偏移（可选，用于不对称布局）" data-undemo="1">
+          <td class="mono cs-name">.g-start-9</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:143</td>
+        </tr>
+        <tr data-name="g-md-4" data-note="平板下的跨列覆盖。用 span 的份数按 8 列算：.g-md-4 = 一半、.g-md-8 = 整行" data-undemo="1">
+          <td class="mono cs-name">.g-md-4</td>
+          <td class="cs-note">平板下的跨列覆盖。用 span 的份数按 8 列算：.g-md-4 = 一半、.g-md-8 = 整行</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:153</td>
+        </tr>
+        <tr data-name="g-md-6" data-note="平板下的跨列覆盖。用 span 的份数按 8 列算：.g-md-4 = 一半、.g-md-8 = 整行" data-undemo="1">
+          <td class="mono cs-name">.g-md-6</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:154</td>
+        </tr>
+        <tr data-name="g-md-8" data-note="平板下的跨列覆盖。用 span 的份数按 8 列算：.g-md-4 = 一半、.g-md-8 = 整行">
+          <td class="mono cs-name">.g-md-8</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;g-4 g-md-8&quot;&gt;侧栏.g-4 .g-md-8&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:155</td>
+        </tr>
+        <tr data-name="g-sm-2" data-note="手机下半宽的项：显式声明，如图文卡并排" data-undemo="1">
+          <td class="mono cs-name">.g-sm-2</td>
+          <td class="cs-note">手机下半宽的项：显式声明，如图文卡并排</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:170</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-row">等分栅格 —— 数量凑不成 12 的整数份时用它 <span>18 个 · 布局</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="row" data-note="">
+          <td class="mono cs-name">.row</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;row lay-cell&quot;&gt;收货地址&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a> · <a href="typography.html">typography</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">layout.css:200</td>
+        </tr>
+        <tr data-name="col" data-note="等分：有几个占几等分，5 栏、7 栏、9 栏都行。min-width: 0 必须写 —— flex 项的默认最小宽度是内容宽，一段长中文会把格子撑破（和 12 栅格里用 minmax(0,1fr) 是同一个原因）。col-grow 可选：给单项一个比例系数，实现 flex 行内的任意比例。">
+          <td class="mono cs-name">.col</td>
+          <td class="cs-note">等分：有几个占几等分，5 栏、7 栏、9 栏都行。min-width: 0 必须写 —— flex 项的默认最小宽度是内容宽，一段长中文会把格子撑破（和 12 栅格里用 minmax(0,1fr) 是同一个原因）。col-grow 可选：给单项一个比例系数，实现 flex 行内的任意比例。<br><code class="cs-snippet">&lt;div class=&quot;col&quot;&gt;项目二.col&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:210</td>
+        </tr>
+        <tr data-name="col-auto" data-note="按内容宽度：标签、图标按钮这类不参与等分的项">
+          <td class="mono cs-name">.col-auto</td>
+          <td class="cs-note">按内容宽度：标签、图标按钮这类不参与等分的项<br><code class="cs-snippet">&lt;div class=&quot;col-auto&quot;&gt;查询.col-auto&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:216</td>
+        </tr>
+        <tr data-name="row--center" data-note="垂直居中：一行里高度不同的项（输入框 + 分隔符 + 按钮）对齐用。写成类而不是行内 style —— 行内样式在 CSP 下会被拦，而且这类对齐在表单里出现频率很高，值得有一个固定写法。" data-undemo="1">
+          <td class="mono cs-name">.row--center</td>
+          <td class="cs-note">垂直居中：一行里高度不同的项（输入框 + 分隔符 + 按钮）对齐用。写成类而不是行内 style —— 行内样式在 CSP 下会被拦，而且这类对齐在表单里出现频率很高，值得有一个固定写法。</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:223</td>
+        </tr>
+        <tr data-name="col-grow-1" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
+          <td class="mono cs-name">.col-grow-1</td>
+          <td class="cs-note">比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:235</td>
+        </tr>
+        <tr data-name="col-grow-2" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
+          <td class="mono cs-name">.col-grow-2</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:236</td>
+        </tr>
+        <tr data-name="col-grow-3" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。">
+          <td class="mono cs-name">.col-grow-3</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:237</td>
+        </tr>
+        <tr data-name="col-grow-4" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
+          <td class="mono cs-name">.col-grow-4</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:238</td>
+        </tr>
+        <tr data-name="col-grow-5" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
+          <td class="mono cs-name">.col-grow-5</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:239</td>
+        </tr>
+        <tr data-name="col-grow-6" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
+          <td class="mono cs-name">.col-grow-6</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:240</td>
+        </tr>
+        <tr data-name="col-grow-7" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。">
+          <td class="mono cs-name">.col-grow-7</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;col col-grow-7&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:241</td>
+        </tr>
+        <tr data-name="col-grow-8" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
+          <td class="mono cs-name">.col-grow-8</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:242</td>
+        </tr>
+        <tr data-name="col-grow-9" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
+          <td class="mono cs-name">.col-grow-9</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:243</td>
+        </tr>
+        <tr data-name="col-grow-10" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
+          <td class="mono cs-name">.col-grow-10</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:244</td>
+        </tr>
+        <tr data-name="col-grow-11" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
+          <td class="mono cs-name">.col-grow-11</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:245</td>
+        </tr>
+        <tr data-name="col-grow-12" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
+          <td class="mono cs-name">.col-grow-12</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:246</td>
+        </tr>
+        <tr data-name="row--stack" data-note="手机上默认竖排 —— 一行挤两个以上的等分项在中文里读不清。要并排保留半宽时显式加 .col--keep。" data-undemo="1">
+          <td class="mono cs-name">.row--stack</td>
+          <td class="cs-note">手机上默认竖排 —— 一行挤两个以上的等分项在中文里读不清。要并排保留半宽时显式加 .col--keep。</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:252</td>
+        </tr>
+        <tr data-name="col--keep" data-note="手机上默认竖排 —— 一行挤两个以上的等分项在中文里读不清。要并排保留半宽时显式加 .col--keep。" data-undemo="1">
+          <td class="mono cs-name">.col--keep</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:254</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-grid-rows-12">纵向栅格 —— 整屏分区（BI 大屏 / 仪表盘） <span>19 个 · 布局</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="grid-rows-12" data-note="">
+          <td class="mono cs-name">.grid-rows-12</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:278</td>
+        </tr>
+        <tr data-name="r-1" data-note="跨行工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.r-1</td>
+          <td class="cs-note">跨行工具类：1–12</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:285</td>
+        </tr>
+        <tr data-name="r-2" data-note="跨行工具类：1–12">
+          <td class="mono cs-name">.r-2</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:286</td>
+        </tr>
+        <tr data-name="r-3" data-note="跨行工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.r-3</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:287</td>
+        </tr>
+        <tr data-name="r-4" data-note="跨行工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.r-4</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:288</td>
+        </tr>
+        <tr data-name="r-5" data-note="跨行工具类：1–12">
+          <td class="mono cs-name">.r-5</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;cell g-8 r-5&quot;&gt;主图表.g-8 .r-5&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:289</td>
+        </tr>
+        <tr data-name="r-6" data-note="跨行工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.r-6</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:290</td>
+        </tr>
+        <tr data-name="r-7" data-note="跨行工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.r-7</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:291</td>
+        </tr>
+        <tr data-name="r-8" data-note="跨行工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.r-8</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:292</td>
+        </tr>
+        <tr data-name="r-9" data-note="跨行工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.r-9</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:293</td>
+        </tr>
+        <tr data-name="r-10" data-note="跨行工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.r-10</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:294</td>
+        </tr>
+        <tr data-name="r-11" data-note="跨行工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.r-11</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:295</td>
+        </tr>
+        <tr data-name="r-12" data-note="跨行工具类：1–12" data-undemo="1">
+          <td class="mono cs-name">.r-12</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:296</td>
+        </tr>
+        <tr data-name="r-start-1" data-note="起始行偏移" data-undemo="1">
+          <td class="mono cs-name">.r-start-1</td>
+          <td class="cs-note">起始行偏移</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:299</td>
+        </tr>
+        <tr data-name="r-start-2" data-note="起始行偏移" data-undemo="1">
+          <td class="mono cs-name">.r-start-2</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:300</td>
+        </tr>
+        <tr data-name="r-start-3" data-note="起始行偏移" data-undemo="1">
+          <td class="mono cs-name">.r-start-3</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:301</td>
+        </tr>
+        <tr data-name="r-start-4" data-note="起始行偏移" data-undemo="1">
+          <td class="mono cs-name">.r-start-4</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:302</td>
+        </tr>
+        <tr data-name="r-start-7" data-note="起始行偏移" data-undemo="1">
+          <td class="mono cs-name">.r-start-7</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:303</td>
+        </tr>
+        <tr data-name="r-start-9" data-note="起始行偏移" data-undemo="1">
+          <td class="mono cs-name">.r-start-9</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:304</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-stack">纵向等分 —— 数量凑不成 12、或只想按内容高排列时用 <span>15 个 · 布局</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="stack" data-note="">
+          <td class="mono cs-name">.stack</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="layout.html">layout</a> · <a href="typography.html">typography</a></td>
+          <td class="mono cs-src">layout.css:334</td>
+        </tr>
+        <tr data-name="stack__item" data-note="min-height: 0 与横向的 min-width: 0 同理：flex 项默认最小高度是内容高，内部有图表/长列表时会把容器撑破。⚠️ 用了 --stack-grow 的项，块级内边距必须为 0。flex-basis:0 在 border-box 下，计算基数取的是 padding + border，所以上下 padding 会让比例失真：40px 内边距下「2:1」实测变成1.58:1（87 / 55）。把内边距放到水平方向，或用内层元素承担。">
+          <td class="mono cs-name">.stack__item</td>
+          <td class="cs-note">min-height: 0 与横向的 min-width: 0 同理：flex 项默认最小高度是内容高，内部有图表/长列表时会把容器撑破。⚠️ 用了 --stack-grow 的项，块级内边距必须为 0。flex-basis:0 在 border-box 下，计算基数取的是 padding + border，所以上下 padding 会让比例失真：40px 内边距下「2:1」实测变成1.58:1（87 / 55）。把内边距放到水平方向，或用内层元素承担。<br><code class="cs-snippet">&lt;div class=&quot;stack__item pane&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:348</td>
+        </tr>
+        <tr data-name="stack-grow-1" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
+          <td class="mono cs-name">.stack-grow-1</td>
+          <td class="cs-note">比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:355</td>
+        </tr>
+        <tr data-name="stack-grow-2" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。">
+          <td class="mono cs-name">.stack-grow-2</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;stack__item stack-grow-2 pane&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:356</td>
+        </tr>
+        <tr data-name="stack-grow-3" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
+          <td class="mono cs-name">.stack-grow-3</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:357</td>
+        </tr>
+        <tr data-name="stack-grow-4" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
+          <td class="mono cs-name">.stack-grow-4</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:358</td>
+        </tr>
+        <tr data-name="stack-grow-5" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
+          <td class="mono cs-name">.stack-grow-5</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:359</td>
+        </tr>
+        <tr data-name="stack-grow-6" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
+          <td class="mono cs-name">.stack-grow-6</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:360</td>
+        </tr>
+        <tr data-name="stack-grow-7" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
+          <td class="mono cs-name">.stack-grow-7</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:361</td>
+        </tr>
+        <tr data-name="stack-grow-8" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
+          <td class="mono cs-name">.stack-grow-8</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:362</td>
+        </tr>
+        <tr data-name="stack-grow-9" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
+          <td class="mono cs-name">.stack-grow-9</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:363</td>
+        </tr>
+        <tr data-name="stack-grow-10" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
+          <td class="mono cs-name">.stack-grow-10</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:364</td>
+        </tr>
+        <tr data-name="stack-grow-11" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
+          <td class="mono cs-name">.stack-grow-11</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:365</td>
+        </tr>
+        <tr data-name="stack-grow-12" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
+          <td class="mono cs-name">.stack-grow-12</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:366</td>
+        </tr>
+        <tr data-name="stack__auto" data-note="按内容高度：标题条、工具条、图例这类固定高度的项">
+          <td class="mono cs-name">.stack__auto</td>
+          <td class="cs-note">按内容高度：标题条、工具条、图例这类固定高度的项<br><code class="cs-snippet">&lt;div class=&quot;stack__auto pane pane--auto&quot;&gt;图例.stack__auto&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:369</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-grid-products">固定排布 —— 常用场景的预设，由上面的 12 栅格派生 <span>4 个 · 布局</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="grid-products" data-note="产品品类：桌面 4 列 / 平板 2 列 / 手机 2 列">
+          <td class="mono cs-name">.grid-products</td>
+          <td class="cs-note">产品品类：桌面 4 列 / 平板 2 列 / 手机 2 列</td>
+          <td class="cs-demo"><a href="layout.html">layout</a></td>
+          <td class="mono cs-src">layout.css:382</td>
+        </tr>
+        <tr data-name="grid-news" data-note="新闻动态：桌面 3 列 / 平板 2 列 / 手机 1 列minmax(0, 1fr) 而不是 1fr：1fr 的隐含 min-width 是 auto，长中文标题会把格子撑破、容器横向溢出。" data-undemo="1">
+          <td class="mono cs-name">.grid-news</td>
+          <td class="cs-note">新闻动态：桌面 3 列 / 平板 2 列 / 手机 1 列minmax(0, 1fr) 而不是 1fr：1fr 的隐含 min-width 是 auto，长中文标题会把格子撑破、容器横向溢出。</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:399</td>
+        </tr>
+        <tr data-name="grid-split" data-note="图文大卡：左右对分" data-undemo="1">
+          <td class="mono cs-name">.grid-split</td>
+          <td class="cs-note">图文大卡：左右对分</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:412</td>
+        </tr>
+        <tr data-name="grid-auto" data-note="自动列数：不需要任何断点，容器够宽就多排" data-undemo="1">
+          <td class="mono cs-name">.grid-auto</td>
+          <td class="cs-note">自动列数：不需要任何断点，容器够宽就多排</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:422</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-section">区块节奏 <span>1 个 · 布局</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="section" data-note="" data-undemo="1">
+          <td class="mono cs-name">.section</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">layout.css:431</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-field">1. 表单结构 <span>8 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="field" data-note="">
+          <td class="mono cs-name">.field</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;field&quot;&gt;手机号&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:16</td>
+        </tr>
+        <tr data-name="field__label" data-note="">
+          <td class="mono cs-name">.field__label</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="typography.html">typography</a></td>
+          <td class="mono cs-src">components.css:22</td>
+        </tr>
+        <tr data-name="field__label--required" data-note="必填标记：用字符而不是红星，更克制">
+          <td class="mono cs-name">.field__label--required</td>
+          <td class="cs-note">必填标记：用字符而不是红星，更克制</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:33</td>
+        </tr>
+        <tr data-name="field__label--optional" data-note="可选项标记">
+          <td class="mono cs-name">.field__label--optional</td>
+          <td class="cs-note">可选项标记</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:40</td>
+        </tr>
+        <tr data-name="field__hint" data-note="可选项标记">
+          <td class="mono cs-name">.field__hint</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;span class=&quot;field__hint&quot;&gt;库存锁定，暂不可修改&lt;/span&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="images.html">images</a></td>
+          <td class="mono cs-src">components.css:48</td>
+        </tr>
+        <tr data-name="field__hint--success" data-note="成功态提示：与 .input--success 配对，颜色走语义色">
+          <td class="mono cs-name">.field__hint--success</td>
+          <td class="cs-note">成功态提示：与 .input--success 配对，颜色走语义色</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:55</td>
+        </tr>
+        <tr data-name="field__error" data-note="成功态提示：与 .input--success 配对，颜色走语义色">
+          <td class="mono cs-name">.field__error</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="typography.html">typography</a></td>
+          <td class="mono cs-src">components.css:57</td>
+        </tr>
+        <tr data-name="field-row" data-note="两列表单布局">
+          <td class="mono cs-name">.field-row</td>
+          <td class="cs-note">两列表单布局</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:83</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-input">2. 输入框 / 文本域 <span>15 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="input" data-note="">
+          <td class="mono cs-name">.input</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;input class=&quot;input&quot; …&gt;</code></td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="form.html">form</a> · <a href="icon-picker.html">icon-picker</a></td>
+          <td class="mono cs-src">components.css:96</td>
+        </tr>
+        <tr data-name="input--error" data-note="错误态 —— 用 error 色而不是主色，避免和聚焦态混淆">
+          <td class="mono cs-name">.input--error</td>
+          <td class="cs-note">错误态 —— 用 error 色而不是主色，避免和聚焦态混淆<br><code class="cs-snippet">&lt;input class=&quot;input input--error&quot; …&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:128</td>
+        </tr>
+        <tr data-name="input--success" data-note="成功态">
+          <td class="mono cs-name">.input--success</td>
+          <td class="cs-note">成功态<br><code class="cs-snippet">&lt;input class=&quot;input input--success&quot; …&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:132</td>
+        </tr>
+        <tr data-name="input--sm" data-note="尺寸">
+          <td class="mono cs-name">.input--sm</td>
+          <td class="cs-note">尺寸<br><code class="cs-snippet">&lt;input class=&quot;input input--sm&quot; …&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:136</td>
+        </tr>
+        <tr data-name="input--lg" data-note="尺寸">
+          <td class="mono cs-name">.input--lg</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;input class=&quot;input input--lg&quot; …&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:137</td>
+        </tr>
+        <tr data-name="textarea" data-note="文本域">
+          <td class="mono cs-name">.textarea</td>
+          <td class="cs-note">文本域</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:140</td>
+        </tr>
+        <tr data-name="input-wrap" data-note="带图标的输入框">
+          <td class="mono cs-name">.input-wrap</td>
+          <td class="cs-note">带图标的输入框</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:164</td>
+        </tr>
+        <tr data-name="input-wrap__icon" data-note="带图标的输入框">
+          <td class="mono cs-name">.input-wrap__icon</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:172</td>
+        </tr>
+        <tr data-name="input-wrap__suffix" data-note="带单位 / 后缀">
+          <td class="mono cs-name">.input-wrap__suffix</td>
+          <td class="cs-note">带单位 / 后缀</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:181</td>
+        </tr>
+        <tr data-name="input-wrap--suffix" data-note="带单位 / 后缀">
+          <td class="mono cs-name">.input-wrap--suffix</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:188</td>
+        </tr>
+        <tr data-name="input-wrap--chips" data-note="多选 / 标签输入：容器要能换行并自动长高（默认的 input-wrap 是单行、固定 40 高）">
+          <td class="mono cs-name">.input-wrap--chips</td>
+          <td class="cs-note">多选 / 标签输入：容器要能换行并自动长高（默认的 input-wrap 是单行、固定 40 高）</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:192</td>
+        </tr>
+        <tr data-name="input-wrap--select" data-note="下拉：右边要给箭头让位，图标位置也偏右">
+          <td class="mono cs-name">.input-wrap--select</td>
+          <td class="cs-note">下拉：右边要给箭头让位，图标位置也偏右</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:204</td>
+        </tr>
+        <tr data-name="input-wrap--clear" data-note="下拉：右边要给箭头让位，图标位置也偏右">
+          <td class="mono cs-name">.input-wrap--clear</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:207</td>
+        </tr>
+        <tr data-name="input-wrap__clear" data-note="清除按钮">
+          <td class="mono cs-name">.input-wrap__clear</td>
+          <td class="cs-note">清除按钮</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:210</td>
+        </tr>
+        <tr data-name="textarea-foot" data-note="字数计数">
+          <td class="mono cs-name">.textarea-foot</td>
+          <td class="cs-note">字数计数</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:230</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-select">3. 下拉选择（原生 select 重绘） <span>2 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="select" data-note="">
+          <td class="mono cs-name">.select</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:243</td>
+        </tr>
+        <tr data-name="select--placeholder" data-note="自绘箭头：用两层渐变拼一个 V，避免引入图标字体">
+          <td class="mono cs-name">.select--placeholder</td>
+          <td class="cs-note">自绘箭头：用两层渐变拼一个 V，避免引入图标字体</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:274</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-btn">4. 按钮 <span>13 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="btn" data-note="">
+          <td class="mono cs-name">.btn</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;button class=&quot;btn btn--primary&quot;&gt;立即咨询&lt;/button&gt;</code></td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="components.html">components</a> · <a href="download.html">download</a></td>
+          <td class="mono cs-src">components.css:280</td>
+        </tr>
+        <tr data-name="btn--primary" data-note="主按钮：品牌色底 + 品牌色阴影">
+          <td class="mono cs-name">.btn--primary</td>
+          <td class="cs-note">主按钮：品牌色底 + 品牌色阴影<br><code class="cs-snippet">&lt;button class=&quot;btn btn--primary&quot;&gt;立即咨询&lt;/button&gt;</code></td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="components.html">components</a> · <a href="download.html">download</a></td>
+          <td class="mono cs-src">components.css:303</td>
+        </tr>
+        <tr data-name="btn--secondary" data-note="次按钮">
+          <td class="mono cs-name">.btn--secondary</td>
+          <td class="cs-note">次按钮<br><code class="cs-snippet">&lt;button class=&quot;btn btn--secondary&quot;&gt;了解更多&lt;/button&gt;</code></td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="form.html">form</a> · <a href="surfaces.html">surfaces</a></td>
+          <td class="mono cs-src">components.css:312</td>
+        </tr>
+        <tr data-name="btn--outline" data-note="描边按钮">
+          <td class="mono cs-name">.btn--outline</td>
+          <td class="cs-note">描边按钮<br><code class="cs-snippet">&lt;button class=&quot;btn btn--outline&quot;&gt;查看产品&lt;/button&gt;</code></td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="components.html">components</a> · <a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:320</td>
+        </tr>
+        <tr data-name="btn--text" data-note="文字按钮">
+          <td class="mono cs-name">.btn--text</td>
+          <td class="cs-note">文字按钮</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:329</td>
+        </tr>
+        <tr data-name="btn--danger" data-note="危险按钮">
+          <td class="mono cs-name">.btn--danger</td>
+          <td class="cs-note">危险按钮</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:337</td>
+        </tr>
+        <tr data-name="btn--ghost" data-note="幽灵按钮（深色面上用）">
+          <td class="mono cs-name">.btn--ghost</td>
+          <td class="cs-note">幽灵按钮（深色面上用）</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:341</td>
+        </tr>
+        <tr data-name="btn--sm" data-note="尺寸">
+          <td class="mono cs-name">.btn--sm</td>
+          <td class="cs-note">尺寸<br><code class="cs-snippet">&lt;button class=&quot;btn btn--outline btn--sm&quot;&gt;清除筛选&lt;/button&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="icon-picker.html">icon-picker</a></td>
+          <td class="mono cs-src">components.css:349</td>
+        </tr>
+        <tr data-name="btn--lg" data-note="尺寸">
+          <td class="mono cs-name">.btn--lg</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="typography.html">typography</a></td>
+          <td class="mono cs-src">components.css:350</td>
+        </tr>
+        <tr data-name="btn--icon" data-note="图标按钮">
+          <td class="mono cs-name">.btn--icon</td>
+          <td class="cs-note">图标按钮</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:353</td>
+        </tr>
+        <tr data-name="btn--block" data-note="全宽">
+          <td class="mono cs-name">.btn--block</td>
+          <td class="cs-note">全宽<br><code class="cs-snippet">&lt;button class=&quot;btn btn--primary btn--block&quot;&gt;全宽按钮 · 移动端表单提交&lt;/button&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:358</td>
+        </tr>
+        <tr data-name="btn--pill" data-note="胶囊按钮：筛选、标签切换">
+          <td class="mono cs-name">.btn--pill</td>
+          <td class="cs-note">胶囊按钮：筛选、标签切换</td>
+          <td class="cs-demo"><a href="surfaces.html">surfaces</a></td>
+          <td class="mono cs-src">components.css:361</td>
+        </tr>
+        <tr data-name="btn--loading" data-note="加载态">
+          <td class="mono cs-name">.btn--loading</td>
+          <td class="cs-note">加载态</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:364</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-btn-group">5. 按钮组 / 分段控件 <span>3 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="btn-group" data-note="">
+          <td class="mono cs-name">.btn-group</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:386</td>
+        </tr>
+        <tr data-name="segmented" data-note="分段控件：整体是填充底，选中项是白块浮起">
+          <td class="mono cs-name">.segmented</td>
+          <td class="cs-note">分段控件：整体是填充底，选中项是白块浮起</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:412</td>
+        </tr>
+        <tr data-name="segmented__item" data-note="分段控件：整体是填充底，选中项是白块浮起">
+          <td class="mono cs-name">.segmented__item</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:419</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-choice">6. 复选框 / 单选 <span>12 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="choice" data-note="">
+          <td class="mono cs-name">.choice</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:447</td>
+        </tr>
+        <tr data-name="choice--disabled" data-note="">
+          <td class="mono cs-name">.choice--disabled</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:456</td>
+        </tr>
+        <tr data-name="choice__input" data-note="隐藏原生控件但保留可访问性">
+          <td class="mono cs-name">.choice__input</td>
+          <td class="cs-note">隐藏原生控件但保留可访问性<br><code class="cs-snippet">&lt;input class=&quot;choice__input&quot; …&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:459</td>
+        </tr>
+        <tr data-name="choice__mark" data-note="隐藏原生控件但保留可访问性">
+          <td class="mono cs-name">.choice__mark</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:469</td>
+        </tr>
+        <tr data-name="choice__mark--radio" data-note="隐藏原生控件但保留可访问性">
+          <td class="mono cs-name">.choice__mark--radio</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:481</td>
+        </tr>
+        <tr data-name="choice-group" data-note="单选组：纵向排列">
+          <td class="mono cs-name">.choice-group</td>
+          <td class="cs-note">单选组：纵向排列</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:522</td>
+        </tr>
+        <tr data-name="choice-group--row" data-note="单选组：纵向排列">
+          <td class="mono cs-name">.choice-group--row</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:523</td>
+        </tr>
+        <tr data-name="choice-card" data-note="卡片式选择：适合品类、方案这类需要说明的选项">
+          <td class="mono cs-name">.choice-card</td>
+          <td class="cs-note">卡片式选择：适合品类、方案这类需要说明的选项</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:526</td>
+        </tr>
+        <tr data-name="choice-card__input" data-note="卡片式选择：适合品类、方案这类需要说明的选项">
+          <td class="mono cs-name">.choice-card__input</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;input class=&quot;choice-card__input&quot; …&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:538</td>
+        </tr>
+        <tr data-name="choice-card__body" data-note="卡片式选择：适合品类、方案这类需要说明的选项">
+          <td class="mono cs-name">.choice-card__body</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:539</td>
+        </tr>
+        <tr data-name="choice-card__title" data-note="卡片式选择：适合品类、方案这类需要说明的选项">
+          <td class="mono cs-name">.choice-card__title</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:540</td>
+        </tr>
+        <tr data-name="choice-card__desc" data-note="卡片式选择：适合品类、方案这类需要说明的选项">
+          <td class="mono cs-name">.choice-card__desc</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:541</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-switch">7. 开关 <span>5 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="switch" data-note="">
+          <td class="mono cs-name">.switch</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:555</td>
+        </tr>
+        <tr data-name="switch--disabled" data-note="">
+          <td class="mono cs-name">.switch--disabled</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:563</td>
+        </tr>
+        <tr data-name="switch__input" data-note="">
+          <td class="mono cs-name">.switch__input</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;input class=&quot;switch__input&quot; …&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:564</td>
+        </tr>
+        <tr data-name="switch__track" data-note="">
+          <td class="mono cs-name">.switch__track</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:566</td>
+        </tr>
+        <tr data-name="switch--sm" data-note="小号">
+          <td class="mono cs-name">.switch--sm</td>
+          <td class="cs-note">小号</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:593</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-tabs">8. 标签页 <span>4 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="tabs" data-note="">
+          <td class="mono cs-name">.tabs</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components.css:601</td>
+        </tr>
+        <tr data-name="tabs__list" data-note="">
+          <td class="mono cs-name">.tabs__list</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components.css:603</td>
+        </tr>
+        <tr data-name="tabs__tab" data-note="">
+          <td class="mono cs-name">.tabs__tab</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="typography.html">typography</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components.css:612</td>
+        </tr>
+        <tr data-name="tabs__list--pill" data-note="药丸的圆角是半高（约 16px），间隔必须明显大于它才不会相切。12px 是「看得出是两个独立药丸」的最小值，再小就粘在一起。">
+          <td class="mono cs-name">.tabs__list--pill</td>
+          <td class="cs-note">药丸的圆角是半高（约 16px），间隔必须明显大于它才不会相切。12px 是「看得出是两个独立药丸」的最小值，再小就粘在一起。</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:650</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-tag">9. 标签 / 徽章 <span>6 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="tag" data-note="">
+          <td class="mono cs-name">.tag</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;span class=&quot;tag&quot;&gt;产品追溯&lt;/span&gt;</code></td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="form.html">form</a> · <a href="surfaces.html">surfaces</a></td>
+          <td class="mono cs-src">components.css:666</td>
+        </tr>
+        <tr data-name="tag--brand" data-note="">
+          <td class="mono cs-name">.tag--brand</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;span class=&quot;tag tag--brand&quot;&gt;主推产品&lt;/span&gt;</code></td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="form.html">form</a> · <a href="surfaces.html">surfaces</a></td>
+          <td class="mono cs-src">components.css:678</td>
+        </tr>
+        <tr data-name="tag--success" data-note="">
+          <td class="mono cs-name">.tag--success</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="surfaces.html">surfaces</a></td>
+          <td class="mono cs-src">components.css:679</td>
+        </tr>
+        <tr data-name="tag--warning" data-note="">
+          <td class="mono cs-name">.tag--warning</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="surfaces.html">surfaces</a></td>
+          <td class="mono cs-src">components.css:680</td>
+        </tr>
+        <tr data-name="tag--error" data-note="">
+          <td class="mono cs-name">.tag--error</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="surfaces.html">surfaces</a></td>
+          <td class="mono cs-src">components.css:681</td>
+        </tr>
+        <tr data-name="tag__remove" data-note="可删除标签">
+          <td class="mono cs-name">.tag__remove</td>
+          <td class="cs-note">可删除标签</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:684</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-empty">10. 反馈：空状态 / 加载 / 提示 <span>9 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="empty" data-note="">
+          <td class="mono cs-name">.empty</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;empty&quot;&gt;没有找到匹配的产品&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="surfaces.html">surfaces</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components.css:718</td>
+        </tr>
+        <tr data-name="empty__title" data-note="">
+          <td class="mono cs-name">.empty__title</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="surfaces.html">surfaces</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components.css:725</td>
+        </tr>
+        <tr data-name="empty__desc" data-note="">
+          <td class="mono cs-name">.empty__desc</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;empty__desc&quot;&gt;试试更换关键词，或搜索产品编号&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="surfaces.html">surfaces</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components.css:726</td>
+        </tr>
+        <tr data-name="empty__action" data-note="操作区：空状态要给出「现在能做什么」，否则用户只能干看着">
+          <td class="mono cs-name">.empty__action</td>
+          <td class="cs-note">操作区：空状态要给出「现在能做什么」，否则用户只能干看着</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components.css:728</td>
+        </tr>
+        <tr data-name="skeleton" data-note="操作区：空状态要给出「现在能做什么」，否则用户只能干看着">
+          <td class="mono cs-name">.skeleton</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;skeleton skeleton--line-sm&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components.css:730</td>
+        </tr>
+        <tr data-name="skeleton--media" data-note="骨架屏的两种基础形状：媒体位与文字行。形状要贴近真实内容，所以高度写成类而不是让页面各自写行内值。">
+          <td class="mono cs-name">.skeleton--media</td>
+          <td class="cs-note">骨架屏的两种基础形状：媒体位与文字行。形状要贴近真实内容，所以高度写成类而不是让页面各自写行内值。</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:743</td>
+        </tr>
+        <tr data-name="skeleton--line" data-note="贴住卡片顶边，与外层圆角一致">
+          <td class="mono cs-name">.skeleton--line</td>
+          <td class="cs-note">贴住卡片顶边，与外层圆角一致</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:747</td>
+        </tr>
+        <tr data-name="skeleton--line-sm" data-note="贴住卡片顶边，与外层圆角一致">
+          <td class="mono cs-name">.skeleton--line-sm</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;skeleton skeleton--line-sm&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:748</td>
+        </tr>
+        <tr data-name="skeleton--line-xs" data-note="贴住卡片顶边，与外层圆角一致">
+          <td class="mono cs-name">.skeleton--line-xs</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;skeleton skeleton--line-xs&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:749</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-pagination">11. 分页 <span>3 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="pagination" data-note="间距与圆角对齐：项是 8px 圆角，间隔就不能小于 8px。之前用 4px，当前页的实心块与相邻 hover 项的圆角会在中间相切，看起来像两个块被咬掉一角。">
+          <td class="mono cs-name">.pagination</td>
+          <td class="cs-note">间距与圆角对齐：项是 8px 圆角，间隔就不能小于 8px。之前用 4px，当前页的实心块与相邻 hover 项的圆角会在中间相切，看起来像两个块被咬掉一角。</td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components.css:761</td>
+        </tr>
+        <tr data-name="pagination__item" data-note="间距与圆角对齐：项是 8px 圆角，间隔就不能小于 8px。之前用 4px，当前页的实心块与相邻 hover 项的圆角会在中间相切，看起来像两个块被咬掉一角。">
+          <td class="mono cs-name">.pagination__item</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components.css:762</td>
+        </tr>
+        <tr data-name="pagination__ellipsis" data-note="间距与圆角对齐：项是 8px 圆角，间隔就不能小于 8px。之前用 4px，当前页的实心块与相邻 hover 项的圆角会在中间相切，看起来像两个块被咬掉一角。">
+          <td class="mono cs-name">.pagination__ellipsis</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components.css:781</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-checkline">12. 复选/单选：紧凑行内 <span>2 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="checkline" data-note="选项是胶囊、选中后整块填色，相邻两项的圆头容易显得挤。间距取 12px，与药丸标签页保持一致。">
+          <td class="mono cs-name">.checkline</td>
+          <td class="cs-note">选项是胶囊、选中后整块填色，相邻两项的圆头容易显得挤。间距取 12px，与药丸标签页保持一致。</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:789</td>
+        </tr>
+        <tr data-name="checkline__item" data-note="选项是胶囊、选中后整块填色，相邻两项的圆头容易显得挤。间距取 12px，与药丸标签页保持一致。">
+          <td class="mono cs-name">.checkline__item</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:794</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-upload">13. 文件上传 <span>29 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="upload" data-note="">
+          <td class="mono cs-name">.upload</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:826</td>
+        </tr>
+        <tr data-name="upload__icon" data-note="">
+          <td class="mono cs-name">.upload__icon</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:842</td>
+        </tr>
+        <tr data-name="upload--over" data-note="">
+          <td class="mono cs-name">.upload--over</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:843</td>
+        </tr>
+        <tr data-name="upload__title" data-note="拖拽悬停：虚线变实线，边界更明确">
+          <td class="mono cs-name">.upload__title</td>
+          <td class="cs-note">拖拽悬停：虚线变实线，边界更明确</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:853</td>
+        </tr>
+        <tr data-name="upload__hint" data-note="拖拽悬停：虚线变实线，边界更明确">
+          <td class="mono cs-name">.upload__hint</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:860</td>
+        </tr>
+        <tr data-name="upload--error" data-note="拖拽悬停：虚线变实线，边界更明确" data-undemo="1">
+          <td class="mono cs-name">.upload--error</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:862</td>
+        </tr>
+        <tr data-name="upload--disabled" data-note="拖拽悬停：虚线变实线，边界更明确" data-undemo="1">
+          <td class="mono cs-name">.upload--disabled</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:865</td>
+        </tr>
+        <tr data-name="upload--sm" data-note="紧凑型">
+          <td class="mono cs-name">.upload--sm</td>
+          <td class="cs-note">紧凑型</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:874</td>
+        </tr>
+        <tr data-name="filelist" data-note="文件列表">
+          <td class="mono cs-name">.filelist</td>
+          <td class="cs-note">文件列表</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:879</td>
+        </tr>
+        <tr data-name="file" data-note="文件列表">
+          <td class="mono cs-name">.file</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;file&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:886</td>
+        </tr>
+        <tr data-name="file__icon" data-note="文件列表">
+          <td class="mono cs-name">.file__icon</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="typography.html">typography</a></td>
+          <td class="mono cs-src">components.css:896</td>
+        </tr>
+        <tr data-name="file__icon--img" data-note="文件列表">
+          <td class="mono cs-name">.file__icon--img</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:911</td>
+        </tr>
+        <tr data-name="file__icon--ok" data-note="文件列表">
+          <td class="mono cs-name">.file__icon--ok</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:912</td>
+        </tr>
+        <tr data-name="file__icon--err" data-note="文件列表">
+          <td class="mono cs-name">.file__icon--err</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:913</td>
+        </tr>
+        <tr data-name="file__body" data-note="文件列表">
+          <td class="mono cs-name">.file__body</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:915</td>
+        </tr>
+        <tr data-name="file__name" data-note="内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。">
+          <td class="mono cs-name">.file__name</td>
+          <td class="cs-note">内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:924</td>
+        </tr>
+        <tr data-name="file__meta" data-note="内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。">
+          <td class="mono cs-name">.file__meta</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:932</td>
+        </tr>
+        <tr data-name="file__meta--err" data-note="内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。">
+          <td class="mono cs-name">.file__meta--err</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:933</td>
+        </tr>
+        <tr data-name="file__meta--ok" data-note="内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。">
+          <td class="mono cs-name">.file__meta--ok</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:934</td>
+        </tr>
+        <tr data-name="file__remove" data-note="内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。">
+          <td class="mono cs-name">.file__remove</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:936</td>
+        </tr>
+        <tr data-name="progress" data-note="进度条（文件上传、表单提交都能用）">
+          <td class="mono cs-name">.progress</td>
+          <td class="cs-note">进度条（文件上传、表单提交都能用）</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:955</td>
+        </tr>
+        <tr data-name="progress__bar" data-note="进度条（文件上传、表单提交都能用）">
+          <td class="mono cs-name">.progress__bar</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:961</td>
+        </tr>
+        <tr data-name="progress__bar--success" data-note="进度值走 --pct：内联只传一个数，样式仍然全在 CSS 里。直接写 style=&quot;width:62%&quot; 在 CSP（style-src 不含 unsafe-inline）下会被拦。" data-undemo="1">
+          <td class="mono cs-name">.progress__bar--success</td>
+          <td class="cs-note">进度值走 --pct：内联只传一个数，样式仍然全在 CSS 里。直接写 style=&quot;width:62%&quot; 在 CSP（style-src 不含 unsafe-inline）下会被拦。</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:971</td>
+        </tr>
+        <tr data-name="progress__bar--error" data-note="进度值走 --pct：内联只传一个数，样式仍然全在 CSS 里。直接写 style=&quot;width:62%&quot; 在 CSP（style-src 不含 unsafe-inline）下会被拦。" data-undemo="1">
+          <td class="mono cs-name">.progress__bar--error</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:972</td>
+        </tr>
+        <tr data-name="thumbs" data-note="图片缩略图网格">
+          <td class="mono cs-name">.thumbs</td>
+          <td class="cs-note">图片缩略图网格</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:978</td>
+        </tr>
+        <tr data-name="thumb" data-note="图片缩略图网格">
+          <td class="mono cs-name">.thumb</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;thumb thumb--loading&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:985</td>
+        </tr>
+        <tr data-name="thumb__remove" data-note="图片缩略图网格">
+          <td class="mono cs-name">.thumb__remove</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:996</td>
+        </tr>
+        <tr data-name="thumb--add" data-note="添加按钮：与缩略图同尺寸">
+          <td class="mono cs-name">.thumb--add</td>
+          <td class="cs-note">添加按钮：与缩略图同尺寸<br><code class="cs-snippet">&lt;label class=&quot;thumb thumb--add&quot;&gt;添加&lt;/label&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1020</td>
+        </tr>
+        <tr data-name="thumb--loading" data-note="上传中：白色遮罩 + 转圈">
+          <td class="mono cs-name">.thumb--loading</td>
+          <td class="cs-note">上传中：白色遮罩 + 转圈<br><code class="cs-snippet">&lt;div class=&quot;thumb thumb--loading&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1039</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-stepper">14. 数字步进器 <span>7 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="stepper" data-note="">
+          <td class="mono cs-name">.stepper</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;stepper&quot;&gt;− +&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1067</td>
+        </tr>
+        <tr data-name="stepper__btn" data-note="">
+          <td class="mono cs-name">.stepper__btn</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1083</td>
+        </tr>
+        <tr data-name="stepper__input" data-note="">
+          <td class="mono cs-name">.stepper__input</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;input class=&quot;stepper__input&quot; …&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1103</td>
+        </tr>
+        <tr data-name="stepper__suffix" data-note="单位贴在右侧">
+          <td class="mono cs-name">.stepper__suffix</td>
+          <td class="cs-note">单位贴在右侧</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1124</td>
+        </tr>
+        <tr data-name="stepper--disabled" data-note="单位贴在右侧">
+          <td class="mono cs-name">.stepper--disabled</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1133</td>
+        </tr>
+        <tr data-name="stepper--sm" data-note="单位贴在右侧">
+          <td class="mono cs-name">.stepper--sm</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1137</td>
+        </tr>
+        <tr data-name="stepper--lg" data-note="单位贴在右侧">
+          <td class="mono cs-name">.stepper--lg</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;stepper stepper--lg&quot;&gt;− +&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1141</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-slider">15. 滑块 <span>9 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="slider" data-note="">
+          <td class="mono cs-name">.slider</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1155</td>
+        </tr>
+        <tr data-name="slider__head" data-note="">
+          <td class="mono cs-name">.slider__head</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1157</td>
+        </tr>
+        <tr data-name="slider__value" data-note="">
+          <td class="mono cs-name">.slider__value</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1164</td>
+        </tr>
+        <tr data-name="slider__range-label" data-note="">
+          <td class="mono cs-name">.slider__range-label</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1170</td>
+        </tr>
+        <tr data-name="slider--disabled" data-note="禁用">
+          <td class="mono cs-name">.slider--disabled</td>
+          <td class="cs-note">禁用</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1232</td>
+        </tr>
+        <tr data-name="slider__ticks" data-note="刻度">
+          <td class="mono cs-name">.slider__ticks</td>
+          <td class="cs-note">刻度<br><code class="cs-snippet">&lt;div class=&quot;slider__ticks&quot;&gt;02505007501000&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1243</td>
+        </tr>
+        <tr data-name="range2" data-note="区间（双滑块）">
+          <td class="mono cs-name">.range2</td>
+          <td class="cs-note">区间（双滑块）<br><code class="cs-snippet">&lt;div class=&quot;range2&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1253</td>
+        </tr>
+        <tr data-name="range2__track" data-note="区间（双滑块）">
+          <td class="mono cs-name">.range2__track</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1257</td>
+        </tr>
+        <tr data-name="range2__fill" data-note="区间（双滑块）">
+          <td class="mono cs-name">.range2__fill</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components.css:1266</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-num">17. 数据表格 <span>6 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="num" data-note="数字列右对齐 + 等宽字形，便于竖向比较。⚠️ 表头必须一起右对齐，否则「值」这个表头在左、下面的数字在右，一列两个字写两套对齐。曾经只写了 td.num，全站 23 个 th.num 全部错位。表头不套 --font-mono：表头是中文标签，等宽字体不含中文字形会掉回系统字体，反而和其他表头不一致。">
+          <td class="mono cs-name">.num</td>
+          <td class="cs-note">数字列右对齐 + 等宽字形，便于竖向比较。⚠️ 表头必须一起右对齐，否则「值」这个表头在左、下面的数字在右，一列两个字写两套对齐。曾经只写了 td.num，全站 23 个 th.num 全部错位。表头不套 --font-mono：表头是中文标签，等宽字体不含中文字形会掉回系统字体，反而和其他表头不一致。</td>
+          <td class="cs-demo"><a href="components.html">components</a> · <a href="download.html">download</a> · <a href="icons.html">icons</a></td>
+          <td class="mono cs-src">components.css:1446</td>
+        </tr>
+        <tr data-name="hl" data-note="行高亮 —— 用 tint-2 而不是 tint。⚠️ tint（primary-50）与表头（neutral-100）的明度几乎相同，两者摆在同一张表里，高亮行看起来就成了第二行表头（实测踩到过）。tint-2 是深一档的 primary-100，白底上能明确区分：#bae5e2 vs #f4f4f4。文字用 --text-on-tint，压这一档 ≥4.5:1。">
+          <td class="mono cs-name">.hl</td>
+          <td class="cs-note">行高亮 —— 用 tint-2 而不是 tint。⚠️ tint（primary-50）与表头（neutral-100）的明度几乎相同，两者摆在同一张表里，高亮行看起来就成了第二行表头（实测踩到过）。tint-2 是深一档的 primary-100，白底上能明确区分：#bae5e2 vs #f4f4f4。文字用 --text-on-tint，压这一档 ≥4.5:1。</td>
+          <td class="cs-demo"><a href="components.html">components</a> · <a href="dark.html">dark</a> · <a href="download.html">download</a></td>
+          <td class="mono cs-src">components.css:1459</td>
+        </tr>
+        <tr data-name="ok" data-note="语义色文字 —— 用于「通过 / 不通过」这类判定列。⚠️ 选择器必须同时覆盖 `td.ok` 和 `td .ok`：页面里这两类类名全部直接写在 &lt;td&gt; 上（class=&quot;no&quot;、&quot;num no&quot; 等），原选择器 `td .ok` 是后代选择器，一个都没匹配到 —— 判定列一直是默认正文色，不报错、也看不出来。语义色还要用 token：写死 #2f7d4f 在深色底上只有 2:1。">
+          <td class="mono cs-name">.ok</td>
+          <td class="cs-note">语义色文字 —— 用于「通过 / 不通过」这类判定列。⚠️ 选择器必须同时覆盖 `td.ok` 和 `td .ok`：页面里这两类类名全部直接写在 &lt;td&gt; 上（class=&quot;no&quot;、&quot;num no&quot; 等），原选择器 `td .ok` 是后代选择器，一个都没匹配到 —— 判定列一直是默认正文色，不报错、也看不出来。语义色还要用 token：写死 #2f7d4f 在深色底上只有 2:1。</td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="dark.html">dark</a> · <a href="icons.html">icons</a></td>
+          <td class="mono cs-src">components.css:1471</td>
+        </tr>
+        <tr data-name="no" data-note="语义色文字 —— 用于「通过 / 不通过」这类判定列。⚠️ 选择器必须同时覆盖 `td.ok` 和 `td .ok`：页面里这两类类名全部直接写在 &lt;td&gt; 上（class=&quot;no&quot;、&quot;num no&quot; 等），原选择器 `td .ok` 是后代选择器，一个都没匹配到 —— 判定列一直是默认正文色，不报错、也看不出来。语义色还要用 token：写死 #2f7d4f 在深色底上只有 2:1。">
+          <td class="mono cs-name">.no</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;rule no&quot;&gt;弱化色不当正文&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="dark.html">dark</a> · <a href="icons.html">icons</a></td>
+          <td class="mono cs-src">components.css:1472</td>
+        </tr>
+        <tr data-name="tablewrap" data-note="窄屏：由外层容器横向滚动，表格保持最小宽度不挤压">
+          <td class="mono cs-name">.tablewrap</td>
+          <td class="cs-note">窄屏：由外层容器横向滚动，表格保持最小宽度不挤压<br><code class="cs-snippet">&lt;div class=&quot;tablewrap&quot;&gt;档位色值白字对比用在哪&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="components.html">components</a> · <a href="dark.html">dark</a></td>
+          <td class="mono cs-src">components.css:1475</td>
+        </tr>
+        <tr data-name="swatch" data-note="表格内部的色块（色值列常用）。⚠️ 叫 .swatch 不叫 .sw —— .sw 太短，页面里做一个「开关按钮」类很容易撞上（layout.html 的演示按钮就撞过），撞了不报错、只是悄悄继承这里的 13×13 尺寸，按钮被压成一个小方块，极难排查。">
+          <td class="mono cs-name">.swatch</td>
+          <td class="cs-note">表格内部的色块（色值列常用）。⚠️ 叫 .swatch 不叫 .sw —— .sw 太短，页面里做一个「开关按钮」类很容易撞上（layout.html 的演示按钮就撞过），撞了不报错、只是悄悄继承这里的 13×13 尺寸，按钮被压成一个小方块，极难排查。</td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="dark.html">dark</a></td>
+          <td class="mono cs-src">components.css:1485</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-img-frame">18. 图片 <span>17 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="img-frame" data-note="">
+          <td class="mono cs-name">.img-frame</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="images.html">images</a></td>
+          <td class="mono cs-src">components.css:1505</td>
+        </tr>
+        <tr data-name="img-frame--1x1" data-note="比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。">
+          <td class="mono cs-name">.img-frame--1x1</td>
+          <td class="cs-note">比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。</td>
+          <td class="cs-demo"><a href="images.html">images</a></td>
+          <td class="mono cs-src">components.css:1523</td>
+        </tr>
+        <tr data-name="img-frame--3x2" data-note="比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。" data-undemo="1">
+          <td class="mono cs-name">.img-frame--3x2</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:1524</td>
+        </tr>
+        <tr data-name="img-frame--4x3" data-note="比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。">
+          <td class="mono cs-name">.img-frame--4x3</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="images.html">images</a></td>
+          <td class="mono cs-src">components.css:1525</td>
+        </tr>
+        <tr data-name="img-frame--16x9" data-note="16:9 仅用于「图文大卡在手机端」的形态切换" data-undemo="1">
+          <td class="mono cs-name">.img-frame--16x9</td>
+          <td class="cs-note">16:9 仅用于「图文大卡在手机端」的形态切换</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:1527</td>
+        </tr>
+        <tr data-name="img-frame--card" data-note="圆角跟随所在容器：卡片内用卡片圆角" data-undemo="1">
+          <td class="mono cs-name">.img-frame--card</td>
+          <td class="cs-note">圆角跟随所在容器：卡片内用卡片圆角</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:1530</td>
+        </tr>
+        <tr data-name="img-frame--none" data-note="圆角跟随所在容器：卡片内用卡片圆角" data-undemo="1">
+          <td class="mono cs-name">.img-frame--none</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:1531</td>
+        </tr>
+        <tr data-name="img-frame--top" data-note="焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。" data-undemo="1">
+          <td class="mono cs-name">.img-frame--top</td>
+          <td class="cs-note">焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:1536</td>
+        </tr>
+        <tr data-name="img-frame--center" data-note="焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。">
+          <td class="mono cs-name">.img-frame--center</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="images.html">images</a></td>
+          <td class="mono cs-src">components.css:1537</td>
+        </tr>
+        <tr data-name="img-frame--bottom" data-note="焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。">
+          <td class="mono cs-name">.img-frame--bottom</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="images.html">images</a></td>
+          <td class="mono cs-src">components.css:1538</td>
+        </tr>
+        <tr data-name="img-frame--fallback" data-note="加载失败降级断图在产品页上很致命（用户会以为资料缺失）。用 ::after 画出占位，比浏览器默认的碎图图标体面得多。">
+          <td class="mono cs-name">.img-frame--fallback</td>
+          <td class="cs-note">加载失败降级断图在产品页上很致命（用户会以为资料缺失）。用 ::after 画出占位，比浏览器默认的碎图图标体面得多。</td>
+          <td class="cs-demo"><a href="images.html">images</a></td>
+          <td class="mono cs-src">components.css:1543</td>
+        </tr>
+        <tr data-name="img-frame--loading" data-note="加载中骨架">
+          <td class="mono cs-name">.img-frame--loading</td>
+          <td class="cs-note">加载中骨架</td>
+          <td class="cs-demo"><a href="images.html">images</a></td>
+          <td class="mono cs-src">components.css:1575</td>
+        </tr>
+        <tr data-name="img-frame--scrim" data-note="叠字：图上压文字的深色渐变用于 hero、大卡这类需要文字可读的地方。渐变只覆盖文字所在的下半部分，不压满整图。" data-undemo="1">
+          <td class="mono cs-name">.img-frame--scrim</td>
+          <td class="cs-note">叠字：图上压文字的深色渐变用于 hero、大卡这类需要文字可读的地方。渐变只覆盖文字所在的下半部分，不压满整图。</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:1593</td>
+        </tr>
+        <tr data-name="img-caption" data-note="图上文字容器" data-undemo="1">
+          <td class="mono cs-name">.img-caption</td>
+          <td class="cs-note">图上文字容器</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:1607</td>
+        </tr>
+        <tr data-name="img-caption__title" data-note="图上文字容器" data-undemo="1">
+          <td class="mono cs-name">.img-caption__title</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:1614</td>
+        </tr>
+        <tr data-name="img-caption__desc" data-note="图上文字容器" data-undemo="1">
+          <td class="mono cs-name">.img-caption__desc</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:1620</td>
+        </tr>
+        <tr data-name="img-credit" data-note="素材来源标注本项目大量使用外采/AI 素材，交付须标注来源。这个标记在正式站不出现，只在设计文档和交接阶段使用。">
+          <td class="mono cs-name">.img-credit</td>
+          <td class="cs-note">素材来源标注本项目大量使用外采/AI 素材，交付须标注来源。这个标记在正式站不出现，只在设计文档和交接阶段使用。</td>
+          <td class="cs-demo"><a href="typography.html">typography</a></td>
+          <td class="mono cs-src">components.css:1630</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-icon">19. 图标 <span>12 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="icon" data-note="">
+          <td class="mono cs-name">.icon</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="icons.html">icons</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components.css:1670</td>
+        </tr>
+        <tr data-name="icon--16" data-note="五个尺寸 —— 名称对应像素，不再有别的值">
+          <td class="mono cs-name">.icon--16</td>
+          <td class="cs-note">五个尺寸 —— 名称对应像素，不再有别的值</td>
+          <td class="cs-demo"><a href="icons.html">icons</a></td>
+          <td class="mono cs-src">components.css:1684</td>
+        </tr>
+        <tr data-name="icon--20" data-note="默认，正文内">
+          <td class="mono cs-name">.icon--20</td>
+          <td class="cs-note">默认，正文内</td>
+          <td class="cs-demo"><a href="icons.html">icons</a></td>
+          <td class="mono cs-src">components.css:1685</td>
+        </tr>
+        <tr data-name="icon--24" data-note="按钮内、列表项">
+          <td class="mono cs-name">.icon--24</td>
+          <td class="cs-note">按钮内、列表项</td>
+          <td class="cs-demo"><a href="icons.html">icons</a></td>
+          <td class="mono cs-src">components.css:1686</td>
+        </tr>
+        <tr data-name="icon--32" data-note="空状态">
+          <td class="mono cs-name">.icon--32</td>
+          <td class="cs-note">空状态</td>
+          <td class="cs-demo"><a href="icons.html">icons</a></td>
+          <td class="mono cs-src">components.css:1687</td>
+        </tr>
+        <tr data-name="icon--48" data-note="大号空状态、功能入口">
+          <td class="mono cs-name">.icon--48</td>
+          <td class="cs-note">大号空状态、功能入口</td>
+          <td class="cs-demo"><a href="icons.html">icons</a></td>
+          <td class="mono cs-src">components.css:1688</td>
+        </tr>
+        <tr data-name="icon--filled" data-note="实心图标（如状态圆点）取消描边设置">
+          <td class="mono cs-name">.icon--filled</td>
+          <td class="cs-note">实心图标（如状态圆点）取消描边设置</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components.css:1691</td>
+        </tr>
+        <tr data-name="icon-text" data-note="与文字成对出现时的间距" data-undemo="1">
+          <td class="mono cs-name">.icon-text</td>
+          <td class="cs-note">与文字成对出现时的间距</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:1694</td>
+        </tr>
+        <tr data-name="icon-btn" data-note="图标按钮：点击区域 ≥40px，图标本身 20px">
+          <td class="mono cs-name">.icon-btn</td>
+          <td class="cs-note">图标按钮：点击区域 ≥40px，图标本身 20px</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components.css:1701</td>
+        </tr>
+        <tr data-name="icon-btn--sm" data-note="图标按钮：点击区域 ≥40px，图标本身 20px">
+          <td class="mono cs-name">.icon-btn--sm</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components.css:1718</td>
+        </tr>
+        <tr data-name="icon-plate" data-note="空状态/降级用的图形容器" data-undemo="1">
+          <td class="mono cs-name">.icon-plate</td>
+          <td class="cs-note">空状态/降级用的图形容器</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:1725</td>
+        </tr>
+        <tr data-name="icon-plate--error" data-note="空状态/降级用的图形容器" data-undemo="1">
+          <td class="mono cs-name">.icon-plate--error</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:1735</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-page-head">PageHead —— 页面标题区 <span>5 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="page-head" data-note="">
+          <td class="mono cs-name">.page-head</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:17</td>
+        </tr>
+        <tr data-name="page-head__title" data-note="">
+          <td class="mono cs-name">.page-head__title</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;h1 class=&quot;page-head__title display-title&quot;&gt;让协作更简单&lt;/h1&gt;</code></td>
+          <td class="cs-demo"><a href="typography.html">typography</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:21</td>
+        </tr>
+        <tr data-name="page-head__lead" data-note="">
+          <td class="mono cs-name">.page-head__lead</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;p class=&quot;page-head__lead&quot;&gt;一句话说明产品解决什么问题。&lt;/p&gt;</code></td>
+          <td class="cs-demo"><a href="typography.html">typography</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:29</td>
+        </tr>
+        <tr data-name="page-head__meta" data-note="">
+          <td class="mono cs-name">.page-head__meta</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:37</td>
+        </tr>
+        <tr data-name="page-head--compact" data-note="内页的紧凑头部：上方留白减半">
+          <td class="mono cs-name">.page-head--compact</td>
+          <td class="cs-note">内页的紧凑头部：上方留白减半</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:53</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-site-header">SiteHeader —— 产品页头 <span>9 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="site-header" data-note="">
+          <td class="mono cs-name">.site-header</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:76</td>
+        </tr>
+        <tr data-name="site-header--overlay" data-note="浮在 hero 上时（玻璃效果）：页头 absolute，背景透明">
+          <td class="mono cs-name">.site-header--overlay</td>
+          <td class="cs-note">浮在 hero 上时（玻璃效果）：页头 absolute，背景透明</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:84</td>
+        </tr>
+        <tr data-name="site-header__inner" data-note="浮在 hero 上时（玻璃效果）：页头 absolute，背景透明" data-undemo="1">
+          <td class="mono cs-name">.site-header__inner</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components-structure.css:92</td>
+        </tr>
+        <tr data-name="site-nav" data-note="单行式：导航紧跟品牌、操作区推到最右。gap 只给相邻元素，导航和操作区之间需要留白隔开。">
+          <td class="mono cs-name">.site-nav</td>
+          <td class="cs-note">单行式：导航紧跟品牌、操作区推到最右。gap 只给相邻元素，导航和操作区之间需要留白隔开。</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:101</td>
+        </tr>
+        <tr data-name="site-header__actions" data-note="单行式：导航紧跟品牌、操作区推到最右。gap 只给相邻元素，导航和操作区之间需要留白隔开。">
+          <td class="mono cs-name">.site-header__actions</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:102</td>
+        </tr>
+        <tr data-name="site-header__utility" data-note="三层式的工具条">
+          <td class="mono cs-name">.site-header__utility</td>
+          <td class="cs-note">三层式的工具条</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:105</td>
+        </tr>
+        <tr data-name="site-header__brand-row" data-note="两行式 / 三层式的品牌行">
+          <td class="mono cs-name">.site-header__brand-row</td>
+          <td class="cs-note">两行式 / 三层式的品牌行</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:117</td>
+        </tr>
+        <tr data-name="site-header__logo" data-note="两行式 / 三层式的品牌行">
+          <td class="mono cs-name">.site-header__logo</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:125</td>
+        </tr>
+        <tr data-name="site-header__nav" data-note="主导航（吸顶的那一层）">
+          <td class="mono cs-name">.site-header__nav</td>
+          <td class="cs-note">主导航（吸顶的那一层）</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:146</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-site-nav__link">SiteNav —— 主导航 <span>3 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="site-nav__link" data-note="" data-undemo="1">
+          <td class="mono cs-name">.site-nav__link</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components-structure.css:173</td>
+        </tr>
+        <tr data-name="is-active" data-note="">
+          <td class="mono cs-name">.is-active</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="icon-picker.html">icon-picker</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:193</td>
+        </tr>
+        <tr data-name="site-nav--docs" data-note="文档变体：窄屏横向滚动。平级链接多时靠滚动而不是抽屉 —— 十几个链接塞进抽屉反而更难找。">
+          <td class="mono cs-name">.site-nav--docs</td>
+          <td class="cs-note">文档变体：窄屏横向滚动。平级链接多时靠滚动而不是抽屉 —— 十几个链接塞进抽屉反而更难找。</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:206</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-site-footer">SiteFooter —— 产品级页脚 <span>13 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="site-footer" data-note="与正文之间的间距按断点收窄，和页面的垂直节奏同一套刻度。这一段是页脚唯一的下方留白来源 —— 页面容器的最后一个区块通常只有 margin-top，没有下内边距。">
+          <td class="mono cs-name">.site-footer</td>
+          <td class="cs-note">与正文之间的间距按断点收窄，和页面的垂直节奏同一套刻度。这一段是页脚唯一的下方留白来源 —— 页面容器的最后一个区块通常只有 margin-top，没有下内边距。</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:232</td>
+        </tr>
+        <tr data-name="site-footer__inner" data-note="与正文之间的间距按断点收窄，和页面的垂直节奏同一套刻度。这一段是页脚唯一的下方留白来源 —— 页面容器的最后一个区块通常只有 margin-top，没有下内边距。">
+          <td class="mono cs-name">.site-footer__inner</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:239</td>
+        </tr>
+        <tr data-name="site-footer__brand" data-note="与正文之间的间距按断点收窄，和页面的垂直节奏同一套刻度。这一段是页脚唯一的下方留白来源 —— 页面容器的最后一个区块通常只有 margin-top，没有下内边距。">
+          <td class="mono cs-name">.site-footer__brand</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:247</td>
+        </tr>
+        <tr data-name="site-footer__logo" data-note="与正文之间的间距按断点收窄，和页面的垂直节奏同一套刻度。这一段是页脚唯一的下方留白来源 —— 页面容器的最后一个区块通常只有 margin-top，没有下内边距。">
+          <td class="mono cs-name">.site-footer__logo</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:252</td>
+        </tr>
+        <tr data-name="site-footer__tagline" data-note="与正文之间的间距按断点收窄，和页面的垂直节奏同一套刻度。这一段是页脚唯一的下方留白来源 —— 页面容器的最后一个区块通常只有 margin-top，没有下内边距。">
+          <td class="mono cs-name">.site-footer__tagline</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:269</td>
+        </tr>
+        <tr data-name="site-footer__cols" data-note="与正文之间的间距按断点收窄，和页面的垂直节奏同一套刻度。这一段是页脚唯一的下方留白来源 —— 页面容器的最后一个区块通常只有 margin-top，没有下内边距。">
+          <td class="mono cs-name">.site-footer__cols</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:276</td>
+        </tr>
+        <tr data-name="site-footer__heading" data-note="分组的可访问标题用 &lt;p role=&quot;heading&quot; aria-level=&quot;2&quot;&gt;，不是 &lt;h2&gt;：使用方的全局 h2 规则通常是未分层的，而本文件在 @layer 内 —— 未分层样式无论权重多低都会赢，页脚标题会被撑成正文标题字号。保留 role 让读屏仍可按标题跳转，视觉完全由这个类决定。标题与链接同字号（14px），靠字重和颜色分层级。不要再把标题降一档到 12px —— 那会小于链接，出现「内容比标题大」的倒挂。" data-undemo="1">
+          <td class="mono cs-name">.site-footer__heading</td>
+          <td class="cs-note">分组的可访问标题用 &lt;p role=&quot;heading&quot; aria-level=&quot;2&quot;&gt;，不是 &lt;h2&gt;：使用方的全局 h2 规则通常是未分层的，而本文件在 @layer 内 —— 未分层样式无论权重多低都会赢，页脚标题会被撑成正文标题字号。保留 role 让读屏仍可按标题跳转，视觉完全由这个类决定。标题与链接同字号（14px），靠字重和颜色分层级。不要再把标题降一档到 12px —— 那会小于链接，出现「内容比标题大」的倒挂。</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components-structure.css:290</td>
+        </tr>
+        <tr data-name="site-footer__link" data-note="分组的可访问标题用 &lt;p role=&quot;heading&quot; aria-level=&quot;2&quot;&gt;，不是 &lt;h2&gt;：使用方的全局 h2 规则通常是未分层的，而本文件在 @layer 内 —— 未分层样式无论权重多低都会赢，页脚标题会被撑成正文标题字号。保留 role 让读屏仍可按标题跳转，视觉完全由这个类决定。标题与链接同字号（14px），靠字重和颜色分层级。不要再把标题降一档到 12px —— 那会小于链接，出现「内容比标题大」的倒挂。" data-undemo="1">
+          <td class="mono cs-name">.site-footer__link</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components-structure.css:298</td>
+        </tr>
+        <tr data-name="site-footer__link--inline" data-note="底栏里的行内链接（授权说明等），不占一整行" data-undemo="1">
+          <td class="mono cs-name">.site-footer__link--inline</td>
+          <td class="cs-note">底栏里的行内链接（授权说明等），不占一整行</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components-structure.css:321</td>
+        </tr>
+        <tr data-name="site-footer__bottom" data-note="底栏里的行内链接（授权说明等），不占一整行">
+          <td class="mono cs-name">.site-footer__bottom</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:326</td>
+        </tr>
+        <tr data-name="site-footer__copy" data-note="底栏里的行内链接（授权说明等），不占一整行">
+          <td class="mono cs-name">.site-footer__copy</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:339</td>
+        </tr>
+        <tr data-name="site-footer__legal" data-note="底栏里的行内链接（授权说明等），不占一整行">
+          <td class="mono cs-name">.site-footer__legal</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:343</td>
+        </tr>
+        <tr data-name="site-footer__col" data-note="等分后各栏同宽，文字居中才整齐；.col 已带 min-width:0。" data-undemo="1">
+          <td class="mono cs-name">.site-footer__col</td>
+          <td class="cs-note">等分后各栏同宽，文字居中才整齐；.col 已带 min-width:0。</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components-structure.css:377</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-card">Card —— 内容卡片 <span>9 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="card" data-note="">
+          <td class="mono cs-name">.card</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;card&quot;&gt;按钮&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="form.html">form</a> · <a href="layout.html">layout</a></td>
+          <td class="mono cs-src">components-structure.css:398</td>
+        </tr>
+        <tr data-name="card--pad" data-note="">
+          <td class="mono cs-name">.card--pad</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="surfaces.html">surfaces</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:404</td>
+        </tr>
+        <tr data-name="card--interactive" data-note="">
+          <td class="mono cs-name">.card--interactive</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:406</td>
+        </tr>
+        <tr data-name="card--flat" data-note="">
+          <td class="mono cs-name">.card--flat</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:423</td>
+        </tr>
+        <tr data-name="card__media" data-note="">
+          <td class="mono cs-name">.card__media</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:425</td>
+        </tr>
+        <tr data-name="card__body" data-note="">
+          <td class="mono cs-name">.card__body</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:438</td>
+        </tr>
+        <tr data-name="card__title" data-note="">
+          <td class="mono cs-name">.card__title</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="surfaces.html">surfaces</a> · <a href="typography.html">typography</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:440</td>
+        </tr>
+        <tr data-name="card__text" data-note="">
+          <td class="mono cs-name">.card__text</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="surfaces.html">surfaces</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:447</td>
+        </tr>
+        <tr data-name="card__foot" data-note="">
+          <td class="mono cs-name">.card__foot</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-structure.css:454</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-dark-panel">深色面 —— 局部深色区块（不是整页页脚） <span>3 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="dark-panel" data-note="">
+          <td class="mono cs-name">.dark-panel</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;dark-panel&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="surfaces.html">surfaces</a></td>
+          <td class="mono cs-src">components-structure.css:471</td>
+        </tr>
+        <tr data-name="dark-panel__title" data-note="">
+          <td class="mono cs-name">.dark-panel__title</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="surfaces.html">surfaces</a></td>
+          <td class="mono cs-src">components-structure.css:479</td>
+        </tr>
+        <tr data-name="dark-panel__text" data-note="">
+          <td class="mono cs-name">.dark-panel__text</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="surfaces.html">surfaces</a></td>
+          <td class="mono cs-src">components-structure.css:486</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-tint-box">浅底高亮块 —— 推荐位、摘要、需要「跳出来」的一小段 <span>3 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="tint-box" data-note="">
+          <td class="mono cs-name">.tint-box</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;tint-box&quot;&gt;标准装 · 主推&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="colors.html">colors</a></td>
+          <td class="mono cs-src">components-structure.css:499</td>
+        </tr>
+        <tr data-name="tint-box__title" data-note="">
+          <td class="mono cs-name">.tint-box__title</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="colors.html">colors</a></td>
+          <td class="mono cs-src">components-structure.css:505</td>
+        </tr>
+        <tr data-name="tint-box__text" data-note="">
+          <td class="mono cs-name">.tint-box__text</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;tint-box__text&quot;&gt;适合团队规模化使用，供应稳定&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="colors.html">colors</a></td>
+          <td class="mono cs-src">components-structure.css:511</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-modal">Modal —— 模态对话框 <span>5 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="modal" data-note="">
+          <td class="mono cs-name">.modal</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:28</td>
+        </tr>
+        <tr data-name="modal__head" data-note="遮罩淡入避免生硬出现；减少动效时由 tokens.css 的全局规则压到 0.01ms">
+          <td class="mono cs-name">.modal__head</td>
+          <td class="cs-note">遮罩淡入避免生硬出现；减少动效时由 tokens.css 的全局规则压到 0.01ms</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:59</td>
+        </tr>
+        <tr data-name="modal__title" data-note="遮罩淡入避免生硬出现；减少动效时由 tokens.css 的全局规则压到 0.01ms">
+          <td class="mono cs-name">.modal__title</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:66</td>
+        </tr>
+        <tr data-name="modal__body" data-note="遮罩淡入避免生硬出现；减少动效时由 tokens.css 的全局规则压到 0.01ms">
+          <td class="mono cs-name">.modal__body</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;modal__body&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:75</td>
+        </tr>
+        <tr data-name="modal__foot" data-note="遮罩淡入避免生硬出现；减少动效时由 tokens.css 的全局规则压到 0.01ms">
+          <td class="mono cs-name">.modal__foot</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;modal__foot&quot;&gt;取消 确认提交&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:84</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-drawer">Drawer —— 侧边抽屉 <span>7 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="drawer" data-note="">
+          <td class="mono cs-name">.drawer</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:110</td>
+        </tr>
+        <tr data-name="drawer--right" data-note="">
+          <td class="mono cs-name">.drawer--right</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:132</td>
+        </tr>
+        <tr data-name="drawer--left" data-note="" data-undemo="1">
+          <td class="mono cs-name">.drawer--left</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components-overlay.css:133</td>
+        </tr>
+        <tr data-name="drawer__head" data-note="">
+          <td class="mono cs-name">.drawer__head</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:135</td>
+        </tr>
+        <tr data-name="drawer__title" data-note="">
+          <td class="mono cs-name">.drawer__title</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:143</td>
+        </tr>
+        <tr data-name="drawer__body" data-note="">
+          <td class="mono cs-name">.drawer__body</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;drawer__body&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:151</td>
+        </tr>
+        <tr data-name="drawer__foot" data-note="">
+          <td class="mono cs-name">.drawer__foot</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;drawer__foot&quot;&gt;重置 应用&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:159</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-popover">Popover / Dropdown —— 浮层本体 <span>6 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="popover" data-note="">
+          <td class="mono cs-name">.popover</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;popover popover--plain cdemo__float&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:173</td>
+        </tr>
+        <tr data-name="dropdown__panel" data-note="">
+          <td class="mono cs-name">.dropdown__panel</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:173</td>
+        </tr>
+        <tr data-name="popover--plain" data-note="floating-ui 返回坐标后写 inline style，这里给初始值兜底">
+          <td class="mono cs-name">.popover--plain</td>
+          <td class="cs-note">floating-ui 返回坐标后写 inline style，这里给初始值兜底<br><code class="cs-snippet">&lt;div class=&quot;popover popover--plain cdemo__float&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:192</td>
+        </tr>
+        <tr data-name="dropdown__item" data-note="floating-ui 返回坐标后写 inline style，这里给初始值兜底">
+          <td class="mono cs-name">.dropdown__item</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;button class=&quot;dropdown__item dropdown__item--danger&quot;&gt;删除&lt;/button&gt;</code></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:200</td>
+        </tr>
+        <tr data-name="dropdown__item--danger" data-note="触摸目标：菜单项在触摸设备上要 ≥44px，见下方媒体查询">
+          <td class="mono cs-name">.dropdown__item--danger</td>
+          <td class="cs-note">触摸目标：菜单项在触摸设备上要 ≥44px，见下方媒体查询<br><code class="cs-snippet">&lt;button class=&quot;dropdown__item dropdown__item--danger&quot;&gt;删除&lt;/button&gt;</code></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:234</td>
+        </tr>
+        <tr data-name="dropdown__sep" data-note="触摸目标：菜单项在触摸设备上要 ≥44px，见下方媒体查询">
+          <td class="mono cs-name">.dropdown__sep</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:237</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-toast-region">Toast —— 轻提示 <span>10 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="toast-region" data-note="">
+          <td class="mono cs-name">.toast-region</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:255</td>
+        </tr>
+        <tr data-name="toast" data-note="">
+          <td class="mono cs-name">.toast</td>
+          <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;toast toast--error&quot;&gt;提交失败&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:266</td>
+        </tr>
+        <tr data-name="toast--success" data-note="⚠️ 这里不能用 --text-inverse：它在深色模式下会翻成深色（#0a0a0a），而 --surface-dark 在两种模式下都是深色 —— 结果是深底配深字，完全读不出来。Toast 的底色恒为深色，文字就恒为浅色，不要跟随主题翻转。">
+          <td class="mono cs-name">.toast--success</td>
+          <td class="cs-note">⚠️ 这里不能用 --text-inverse：它在深色模式下会翻成深色（#0a0a0a），而 --surface-dark 在两种模式下都是深色 —— 结果是深底配深字，完全读不出来。Toast 的底色恒为深色，文字就恒为浅色，不要跟随主题翻转。</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components-overlay.css:287</td>
+        </tr>
+        <tr data-name="toast--warning" data-note="⚠️ 这里不能用 --text-inverse：它在深色模式下会翻成深色（#0a0a0a），而 --surface-dark 在两种模式下都是深色 —— 结果是深底配深字，完全读不出来。Toast 的底色恒为深色，文字就恒为浅色，不要跟随主题翻转。">
+          <td class="mono cs-name">.toast--warning</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;toast toast--warning&quot;&gt;库存不足&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components-overlay.css:288</td>
+        </tr>
+        <tr data-name="toast--error" data-note="⚠️ 这里不能用 --text-inverse：它在深色模式下会翻成深色（#0a0a0a），而 --surface-dark 在两种模式下都是深色 —— 结果是深底配深字，完全读不出来。Toast 的底色恒为深色，文字就恒为浅色，不要跟随主题翻转。">
+          <td class="mono cs-name">.toast--error</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;toast toast--error&quot;&gt;提交失败&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components-overlay.css:289</td>
+        </tr>
+        <tr data-name="toast--info" data-note="⚠️ 这里不能用 --text-inverse：它在深色模式下会翻成深色（#0a0a0a），而 --surface-dark 在两种模式下都是深色 —— 结果是深底配深字，完全读不出来。Toast 的底色恒为深色，文字就恒为浅色，不要跟随主题翻转。" data-undemo="1">
+          <td class="mono cs-name">.toast--info</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components-overlay.css:290</td>
+        </tr>
+        <tr data-name="toast__text" data-note="⚠️ 这里不能用 --text-inverse：它在深色模式下会翻成深色（#0a0a0a），而 --surface-dark 在两种模式下都是深色 —— 结果是深底配深字，完全读不出来。Toast 的底色恒为深色，文字就恒为浅色，不要跟随主题翻转。">
+          <td class="mono cs-name">.toast__text</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:292</td>
+        </tr>
+        <tr data-name="toast__title" data-note="标题 + 说明的两段式。只写「出错了」用户不知道该怎么办，所以提示应当是「短标题 + 一句解释」。">
+          <td class="mono cs-name">.toast__title</td>
+          <td class="cs-note">标题 + 说明的两段式。只写「出错了」用户不知道该怎么办，所以提示应当是「短标题 + 一句解释」。</td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components-overlay.css:296</td>
+        </tr>
+        <tr data-name="toast__desc" data-note="标题 + 说明的两段式。只写「出错了」用户不知道该怎么办，所以提示应当是「短标题 + 一句解释」。">
+          <td class="mono cs-name">.toast__desc</td>
+          <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;toast__desc&quot;&gt;网络异常，请稍后重试&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="form.html">form</a></td>
+          <td class="mono cs-src">components-overlay.css:302</td>
+        </tr>
+        <tr data-name="toast__close" data-note="标题 + 说明的两段式。只写「出错了」用户不知道该怎么办，所以提示应当是「短标题 + 一句解释」。">
+          <td class="mono cs-name">.toast__close</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-overlay.css:309</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-breadcrumb">Breadcrumb —— 面包屑 <span>4 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="breadcrumb" data-note="">
+          <td class="mono cs-name">.breadcrumb</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:20</td>
+        </tr>
+        <tr data-name="breadcrumb__link" data-note="&lt;ol&gt; 默认带序号和缩进，必须清掉 —— 面包屑的层级由内容表达，不需要数字编号。">
+          <td class="mono cs-name">.breadcrumb__link</td>
+          <td class="cs-note">&lt;ol&gt; 默认带序号和缩进，必须清掉 —— 面包屑的层级由内容表达，不需要数字编号。</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:34</td>
+        </tr>
+        <tr data-name="breadcrumb__current" data-note="&lt;ol&gt; 默认带序号和缩进，必须清掉 —— 面包屑的层级由内容表达，不需要数字编号。">
+          <td class="mono cs-name">.breadcrumb__current</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:52</td>
+        </tr>
+        <tr data-name="breadcrumb__item" data-note="分隔符用伪元素，避免在 DOM 里塞装饰字符被读屏念出来">
+          <td class="mono cs-name">.breadcrumb__item</td>
+          <td class="cs-note">分隔符用伪元素，避免在 DOM 里塞装饰字符被读屏念出来</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:59</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-list">List —— 列表 <span>12 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="list" data-note="">
+          <td class="mono cs-name">.list</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a> · <a href="index.html">index</a></td>
+          <td class="mono cs-src">components-content.css:73</td>
+        </tr>
+        <tr data-name="list--divided" data-note="">
+          <td class="mono cs-name">.list--divided</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:79</td>
+        </tr>
+        <tr data-name="list__item" data-note="">
+          <td class="mono cs-name">.list__item</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:79</td>
+        </tr>
+        <tr data-name="list__item--interactive" data-note="">
+          <td class="mono cs-name">.list__item--interactive</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:93</td>
+        </tr>
+        <tr data-name="list__icon" data-note="">
+          <td class="mono cs-name">.list__icon</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:110</td>
+        </tr>
+        <tr data-name="list__body" data-note="">
+          <td class="mono cs-name">.list__body</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:116</td>
+        </tr>
+        <tr data-name="list__title" data-note="span 默认 inline，标题和说明会挤在同一行">
+          <td class="mono cs-name">.list__title</td>
+          <td class="cs-note">span 默认 inline，标题和说明会挤在同一行</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:123</td>
+        </tr>
+        <tr data-name="list__desc" data-note="span 默认 inline，标题和说明会挤在同一行">
+          <td class="mono cs-name">.list__desc</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:129</td>
+        </tr>
+        <tr data-name="list__meta" data-note="span 默认 inline，标题和说明会挤在同一行">
+          <td class="mono cs-name">.list__meta</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:136</td>
+        </tr>
+        <tr data-name="desc-list" data-note="描述列表">
+          <td class="mono cs-name">.desc-list</td>
+          <td class="cs-note">描述列表</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:145</td>
+        </tr>
+        <tr data-name="desc-list__term" data-note="描述列表">
+          <td class="mono cs-name">.desc-list__term</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:154</td>
+        </tr>
+        <tr data-name="desc-list__detail" data-note="描述列表">
+          <td class="mono cs-name">.desc-list__detail</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:159</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-steps">Steps —— 步骤条 <span>6 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="steps" data-note="">
+          <td class="mono cs-name">.steps</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a> · <a href="dark.html">dark</a></td>
+          <td class="mono cs-src">components-content.css:187</td>
+        </tr>
+        <tr data-name="steps__item" data-note="">
+          <td class="mono cs-name">.steps__item</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:196</td>
+        </tr>
+        <tr data-name="steps__marker" data-note="">
+          <td class="mono cs-name">.steps__marker</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:205</td>
+        </tr>
+        <tr data-name="steps__label" data-note="">
+          <td class="mono cs-name">.steps__label</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:221</td>
+        </tr>
+        <tr data-name="steps__item--done" data-note="已完成">
+          <td class="mono cs-name">.steps__item--done</td>
+          <td class="cs-note">已完成</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:228</td>
+        </tr>
+        <tr data-name="steps__item--active" data-note="当前">
+          <td class="mono cs-name">.steps__item--active</td>
+          <td class="cs-note">当前</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:237</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-tooltip">Tooltip —— 文字提示 <span>1 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="tooltip" data-note="">
+          <td class="mono cs-name">.tooltip</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:281</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-progress--indeterminate">进度条补充：不确定态 <span>1 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="progress--indeterminate" data-note="" data-undemo="1">
+          <td class="mono cs-name">.progress--indeterminate</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components-content.css:315</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-text-strong">行内文字 <span>6 个 · 文字</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="text-strong" data-note="加重语气：与标题同重，但仍是行内">
+          <td class="mono cs-name">.text-strong</td>
+          <td class="cs-note">加重语气：与标题同重，但仍是行内<br><code class="cs-snippet">&lt;span class=&quot;text-strong&quot;&gt;12,480&lt;/span&gt;</code></td>
+          <td class="cs-demo"><a href="typography.html">typography</a></td>
+          <td class="mono cs-src">text.css:61</td>
+        </tr>
+        <tr data-name="text-em" data-note="品牌强调：上色而不是加粗。用在已有字重、不能再加粗的地方">
+          <td class="mono cs-name">.text-em</td>
+          <td class="cs-note">品牌强调：上色而不是加粗。用在已有字重、不能再加粗的地方<br><code class="cs-snippet">&lt;span class=&quot;text-em&quot;&gt;18%&lt;/span&gt;</code></td>
+          <td class="cs-demo"><a href="typography.html">typography</a></td>
+          <td class="mono cs-src">text.css:66</td>
+        </tr>
+        <tr data-name="text-mark" data-note="高亮标记：浅底深字。深色模式下自动翻转（见 --surface-tint-2）">
+          <td class="mono cs-name">.text-mark</td>
+          <td class="cs-note">高亮标记：浅底深字。深色模式下自动翻转（见 --surface-tint-2）<br><code class="cs-snippet">&lt;span class=&quot;text-mark&quot;&gt;3 单异常&lt;/span&gt;</code></td>
+          <td class="cs-demo"><a href="typography.html">typography</a></td>
+          <td class="mono cs-src">text.css:72</td>
+        </tr>
+        <tr data-name="text-larger" data-note="稍大一点：正文里放大的数字或关键词。⚠️ line-height: 1 是必须的 —— 行内元素的行高会参与行盒计算，不压下来的话这一行会被撑到 1.5 倍以上。">
+          <td class="mono cs-name">.text-larger</td>
+          <td class="cs-note">稍大一点：正文里放大的数字或关键词。⚠️ line-height: 1 是必须的 —— 行内元素的行高会参与行盒计算，不压下来的话这一行会被撑到 1.5 倍以上。<br><code class="cs-snippet">&lt;span class=&quot;text-larger&quot;&gt;50,000&lt;/span&gt;</code></td>
+          <td class="cs-demo"><a href="typography.html">typography</a></td>
+          <td class="mono cs-src">text.css:82</td>
+        </tr>
+        <tr data-name="text-mono" data-note="等宽文字：编号、代码、度量值。字体栈本身已含中文回退，所以「型号 A1」里的汉字不会掉成宋体。">
+          <td class="mono cs-name">.text-mono</td>
+          <td class="cs-note">等宽文字：编号、代码、度量值。字体栈本身已含中文回退，所以「型号 A1」里的汉字不会掉成宋体。<br><code class="cs-snippet">&lt;span class=&quot;text-mono&quot;&gt;SO-2026-1042&lt;/span&gt;</code></td>
+          <td class="cs-demo"><a href="typography.html">typography</a></td>
+          <td class="mono cs-src">text.css:90</td>
+        </tr>
+        <tr data-name="link-brand" data-note="品牌色链接。浏览器默认的蓝色与整套配色无关，而 .prose a 只在长文容器里生效 —— 产品页里的裸 &lt;a&gt; 需要这一层。">
+          <td class="mono cs-name">.link-brand</td>
+          <td class="cs-note">品牌色链接。浏览器默认的蓝色与整套配色无关，而 .prose a 只在长文容器里生效 —— 产品页里的裸 &lt;a&gt; 需要这一层。</td>
+          <td class="cs-demo"><a href="form.html">form</a> · <a href="icons.html">icons</a></td>
+          <td class="mono cs-src">text.css:98</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-prose">长文排版 <span>5 个 · 长文</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="prose" data-note="Prose —— 长文本排版（独立资产）───────────────────────────────────────────────────────── 帮助中心、博客、后台说明页用。与名为「应用」的文档分区无关。为什么独立成文件而不是并进 components：· 它管的是「文章正文」的排版，不是产品 UI 组件· 项目要么整块需要（有内容页），要么完全不需要· 独立文件便于按需引入：import &quot;ui-standards/styles/prose.css&quot; 行宽 720px（中文约 40 字/行），行高 1.75。">
+          <td class="mono cs-name">.prose</td>
+          <td class="cs-note">Prose —— 长文本排版（独立资产）───────────────────────────────────────────────────────── 帮助中心、博客、后台说明页用。与名为「应用」的文档分区无关。为什么独立成文件而不是并进 components：· 它管的是「文章正文」的排版，不是产品 UI 组件· 项目要么整块需要（有内容页），要么完全不需要· 独立文件便于按需引入：import &quot;ui-standards/styles/prose.css&quot; 行宽 720px（中文约 40 字/行），行高 1.75。</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">prose.css:14</td>
+        </tr>
+        <tr data-name="prose--narrow" data-note="默认按正文宽度约束；.prose--narrow 显式声明同一件事，语义上更清楚（有些项目会关掉默认约束改用全宽）">
+          <td class="mono cs-name">.prose--narrow</td>
+          <td class="cs-note">默认按正文宽度约束；.prose--narrow 显式声明同一件事，语义上更清楚（有些项目会关掉默认约束改用全宽）</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">prose.css:23</td>
+        </tr>
+        <tr data-name="prose--full" data-note="默认按正文宽度约束；.prose--narrow 显式声明同一件事，语义上更清楚（有些项目会关掉默认约束改用全宽）" data-undemo="1">
+          <td class="mono cs-name">.prose--full</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">prose.css:24</td>
+        </tr>
+        <tr data-name="note" data-note="提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义">
+          <td class="mono cs-name">.note</td>
+          <td class="cs-note">提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义<br><code class="cs-snippet">&lt;div class=&quot;note&quot;&gt;…&lt;/div&gt;</code></td>
+          <td class="cs-demo"><a href="colors.html">colors</a> · <a href="components.html">components</a> · <a href="dark.html">dark</a></td>
+          <td class="mono cs-src">prose.css:133</td>
+        </tr>
+        <tr data-name="note--warn" data-note="提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义" data-undemo="1">
+          <td class="mono cs-name">.note--warn</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">prose.css:141</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-u-sr-only">行为工具类 <span>7 个 · 行为</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="u-sr-only" data-note="视觉隐藏、屏幕阅读器仍可读。不要用 display:none —— 那会让读屏软件也跳过。">
+          <td class="mono cs-name">.u-sr-only</td>
+          <td class="cs-note">视觉隐藏、屏幕阅读器仍可读。不要用 display:none —— 那会让读屏软件也跳过。</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">utilities.css:18</td>
+        </tr>
+        <tr data-name="u-scroll-x" data-note="横向滚动容器。⚠️ 必须同时满足两条才不会「滚不到第一项」：1. 不要在滚动容器上写 justify-content: flex-end 2. 子项设 flex: none（否则中文会被压成一列一个字）见「实现要点」页第 03 节。" data-undemo="1">
+          <td class="mono cs-name">.u-scroll-x</td>
+          <td class="cs-note">横向滚动容器。⚠️ 必须同时满足两条才不会「滚不到第一项」：1. 不要在滚动容器上写 justify-content: flex-end 2. 子项设 flex: none（否则中文会被压成一列一个字）见「实现要点」页第 03 节。</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">utilities.css:37</td>
+        </tr>
+        <tr data-name="u-overscroll-contain" data-note="阻止滚动穿透：浮层滚到底时不再带动页面">
+          <td class="mono cs-name">.u-overscroll-contain</td>
+          <td class="cs-note">阻止滚动穿透：浮层滚到底时不再带动页面</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">utilities.css:44</td>
+        </tr>
+        <tr data-name="u-no-scroll" data-note="锁定页面滚动（配合弹层使用）。用 overflow: hidden 而不是 position: fixed，避免页面跳回顶部。若有滚动条，调用方应同时补偿 scrollbar-gutter 或 padding-right。" data-undemo="1">
+          <td class="mono cs-name">.u-no-scroll</td>
+          <td class="cs-note">锁定页面滚动（配合弹层使用）。用 overflow: hidden 而不是 position: fixed，避免页面跳回顶部。若有滚动条，调用方应同时补偿 scrollbar-gutter 或 padding-right。</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">utilities.css:51</td>
+        </tr>
+        <tr data-name="u-truncate" data-note="裁切" data-undemo="1">
+          <td class="mono cs-name">.u-truncate</td>
+          <td class="cs-note">裁切</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">utilities.css:57</td>
+        </tr>
+        <tr data-name="u-sticky" data-note="吸顶。⚠️ position: sticky 在任一祖先有 overflow: hidden/auto/scroll 时会静默失效。行为层会在开发期检测并警告，见 behaviors.js。偏移量由 --sticky-offset 控制，默认 0。">
+          <td class="mono cs-name">.u-sticky</td>
+          <td class="cs-note">吸顶。⚠️ position: sticky 在任一祖先有 overflow: hidden/auto/scroll 时会静默失效。行为层会在开发期检测并警告，见 behaviors.js。偏移量由 --sticky-offset 控制，默认 0。</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">utilities.css:70</td>
+        </tr>
+        <tr data-name="u-fixed" data-note="固定定位。⚠️ 只用于全屏浮层与调试，**不要用于页头** —— fixed 的层永远停在视口上，做不到「页头随页面滚走、只留导航吸顶」。见「实现要点」页第 02 节。" data-undemo="1">
+          <td class="mono cs-name">.u-fixed</td>
+          <td class="cs-note">固定定位。⚠️ 只用于全屏浮层与调试，**不要用于页头** —— fixed 的层永远停在视口上，做不到「页头随页面滚走、只留导航吸顶」。见「实现要点」页第 02 节。</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">utilities.css:80</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+<!-- CLASSES:END -->
+
+  </section>
+
+  <section>
+    <h2>03 标「未演示」的类怎么办</h2>
+    <p class="sub">这些类在样式表里存在、也随包发布，只是文档页面还没有对应的示例区块。
+      三种情况，处理方式不同。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>情况</th><th>例子</th><th>怎么用</th></tr></thead>
+        <tbody>
+          <tr class="hl">
+            <td>基础原语的完整档位</td>
+            <td><code>.g-1</code> … <code>.g-12</code>、<code>.col-grow-*</code></td>
+            <td>按规律类推即可，档位是连续的。演示页只列了常用几档</td>
+          </tr>
+          <tr>
+            <td>组件内部的子元素类</td>
+            <td><code>.card__body</code>、<code>.drawer__head</code></td>
+            <td>不需要单独记 —— 用组件时按结构写，参考同类组件的演示</td>
+          </tr>
+          <tr>
+            <td>低频组合或状态</td>
+            <td><code>.card--flat</code>、<code>.col--keep</code></td>
+            <td>说明列里写了用途；需要时按「来源」去样式表看定义</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>这份清单同时是一张「覆盖度检查表」。</b>未演示的类如果属于第一类（连续档位），
+      属于正常；如果某个业务组件整组都没演示，那就是文档缺口，应该补示例而不是让读者猜。
+    </div>
+  </section>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script>
+/* 搜索与筛选：只做行的显隐，不改 DOM 结构 ——
+   表格本身是构建时生成好的，关掉 JS 也能用 Ctrl+F。 */
+(function () {
+  var input = document.getElementById("csSearch");
+  var only = document.getElementById("csUndemoOnly");
+  var hint = document.getElementById("csHint");
+  var rows = Array.prototype.slice.call(document.querySelectorAll(".cs-table tbody tr"));
+  var groups = Array.prototype.slice.call(document.querySelectorAll(".cs-group"));
+  var tables = Array.prototype.slice.call(document.querySelectorAll(".cs-table"));
+  var total = rows.length;
+
+  function apply() {
+    var q = (input.value || "").trim().toLowerCase();
+    var undemo = only.checked;
+    var shown = 0;
+    rows.forEach(function (tr) {
+      var hitName = !q || tr.getAttribute("data-name").toLowerCase().indexOf(q) >= 0;
+      var hitNote = !q || (tr.getAttribute("data-note") || "").toLowerCase().indexOf(q) >= 0;
+      var hitUndemo = !undemo || tr.hasAttribute("data-undemo");
+      var show = (hitName || hitNote) && hitUndemo;
+      tr.hidden = !show;
+      if (show) shown++;
+    });
+    /* 组标题和表：整组都隐藏时一起隐藏，避免空白表头 */
+    tables.forEach(function (table) {
+      var any = Array.prototype.some.call(table.querySelectorAll("tbody tr"), function (tr) { return !tr.hidden; });
+      table.parentElement.hidden = !any;
+      var h = table.parentElement.previousElementSibling;
+      if (h && h.classList.contains("cs-group")) h.hidden = !any;
+    });
+    hint.textContent = (q || undemo)
+      ? "显示 " + shown + " / " + total + " 个类"
+      : "";
+  }
+
+  input.addEventListener("input", apply);
+  only.addEventListener("change", apply);
+})();
+</script>
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

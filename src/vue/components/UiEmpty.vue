@@ -44,7 +44,7 @@ withDefaults(
     /** 说明 */
     desc?: string;
   }>(),
-  { icon: "file-search", title: "", desc: "" },
+  { icon: "list-search", title: "", desc: "" },
 );
 </script>
 

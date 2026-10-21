@@ -30,6 +30,8 @@ import vue from "@vitejs/plugin-vue";
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const srcDir = fileURLToPath(new URL("../src", import.meta.url));
 const iconsDir = fileURLToPath(new URL("../src/icons", import.meta.url));
+/* 图标选择器的分片数据：由 scripts/build-icon-catalog.mjs 生成 */
+const iconDataDir = fileURLToPath(new URL("./icon-data", import.meta.url));
 const outDir = fileURLToPath(new URL("../dist-docs", import.meta.url));
 
 const PAGES = [
@@ -45,6 +47,8 @@ const PAGES = [
   "images",
   "icons",
   "components",
+  "classes",
+  "icon-picker",
   "patterns",
   "download",
 ];
@@ -80,16 +84,24 @@ export default defineConfig({
       },
 
       /*
-       * 图标 sprite 的路径是运行时字符串（写在 <use href> 和 fetch 里），
-       * Vite 不会把它识别成静态资源去处理。构建后原样拷一份到
-       * dist-docs/src/icons，让生产环境的相对路径仍然成立。
+       * 两组运行时数据要原样拷贝，Vite 不会把它们当静态资源处理：
+       *
+       *   src/icons/     sprite 路径写在 <use href> 与 fetch 的字符串里
+       *   icon-data/     图标选择器用 fetch 按需拉分片
+       *
+       * 不拷的话构建产物里这些路径全部 404，图标与选择器同时失效。
        */
       closeBundle() {
-        if (!fs.existsSync(iconsDir)) return;
-        const target = path.join(outDir, "src", "icons");
-        fs.mkdirSync(target, { recursive: true });
-        for (const file of fs.readdirSync(iconsDir)) {
-          fs.copyFileSync(path.join(iconsDir, file), path.join(target, file));
+        const copies: Array<[string, string]> = [
+          [iconsDir, path.join(outDir, "src", "icons")],
+          [iconDataDir, path.join(outDir, "docs", "icon-data")],
+        ];
+        for (const [from, to] of copies) {
+          if (!fs.existsSync(from)) continue;
+          fs.mkdirSync(to, { recursive: true });
+          for (const file of fs.readdirSync(from)) {
+            fs.copyFileSync(path.join(from, file), path.join(to, file));
+          }
         }
       },
     },

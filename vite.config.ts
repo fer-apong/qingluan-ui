@@ -38,6 +38,10 @@ export default defineConfig({
         exports: "named",
       },
     },
+    /* 图标数据已改为由 src/icons/data.generated.ts 直接内联渲染，
+       不再有 SVG 资源需要输出。这里保留 0 是为了防止将来新增的
+       SVG 资源被内联成 data URI —— 那种形式在 <use> 场景下取不到图形。 */
+    assetsInlineLimit: 0,
     target: "es2022",
     sourcemap: true,
     minify: false,

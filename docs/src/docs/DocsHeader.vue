@@ -39,51 +39,30 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { UiIcon, UiSiteHeader, provideIconSprite } from "@/vue";
+import { UiIcon, UiSiteHeader } from "@/vue";
+import { NAV_LINKS, VERSION } from "./site";
 
 /* ============================================================
    规范站导航
    ─────────────────────────────────────────────────────────
    这是「规范站用自己的组件」的落点：
    导航结构、当前页高亮、版本号、深浅色开关只在这里定义一次，
-   11 个页面各自挂载这个组件。
+   14 个页面各自挂载这个组件。
 
    之前每个页面都带一份 60 行的 <nav> + 30 行内联脚本，
    改一个链接要改 11 处，而且必然有一天会漏改。
 
-   ⚠️ 列表顺序不要随手调：
-      它和首页的卡片编号（01–11）是对应的。
+   ⚠️ 链接顺序与版本号在 ./site.ts —— 页头与页脚共用同一份，
+      不要在组件里再写一份。
    ============================================================ */
 
-/* sprite 路径：文档站把图标放在 src/icons。
-   provide 必须在 setup 同步执行 —— 这是唯一有效的时机。 */
-provideIconSprite("../src/icons");
+/* 图标不再需要手动指定路径：sprite 随组件构建成资源 URL，
+   默认即可用。文档站自己也走默认值 —— 这里是「零配置可用」的活验证。 */
 
-interface NavLink {
-  file: string;
-  label: string;
-}
+const links = NAV_LINKS;
 
-const links: NavLink[] = [
-  { file: "index.html", label: "总览" },
-  { file: "quick-start.html", label: "快速开始" },
-  /* 顺序与首页卡片编号一致：基础 → 体系 → 组件 → 指南 */
-  { file: "colors.html", label: "颜色" },
-  { file: "layout.html", label: "布局" },
-  { file: "typography.html", label: "字体" },
-  { file: "surfaces.html", label: "表面" },
-  { file: "icons.html", label: "图标" },
-  { file: "theme.html", label: "主题" },
-  { file: "dark.html", label: "深色" },
-  { file: "form.html", label: "表单" },
-  { file: "components.html", label: "组件" },
-  { file: "images.html", label: "图片" },
-  { file: "patterns.html", label: "实现" },
-  { file: "download.html", label: "下载" },
-];
-
-/** 包版本与规范定稿日期。改版时只改这一处。 */
-const version = "v1.4.2 · 2026-10-20";
+/** 包版本与规范定稿日期。改版时只改 site.ts 一处。 */
+const version = VERSION;
 
 const currentFile = ref("index.html");
 

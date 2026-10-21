@@ -2,11 +2,26 @@
 /**
  * 主题生成器 —— 从主色推导整套设计令牌
  * ─────────────────────────────────────────────────────────
- * 用法：node docs/build-theme.mjs [--check]
+ * 两种用法：
  *
- * 输入：docs/theme.config.json 里的主色
- * 输出：docs/tokens.generated.css     颜色令牌（自动生成，勿手改）
- *       docs/color-core.browser.js    色彩数学的浏览器版（由 color-core.mjs 转换）
+ *   ① 在规范仓库里（改文档站自己的主题）
+ *      node docs/build-theme.mjs
+ *      读 src/styles/theme.config.json，写 src/styles/tokens.generated.css
+ *      + docs/color-core.browser.js + src/styles/tokens.json
+ *
+ *   ② 在你自己的项目里（推荐，配置和产物都不进 node_modules）
+ *      npx ui-theme --config ui.config.json --out src/styles
+ *      读你指定的配置文件，只写你指定目录下的
+ *      tokens.generated.css 与 tokens.json
+ *
+ * 为什么要有 ②：早先只能改 node_modules 里的配置，重装依赖就丢。
+ * 现在配置和产物都在你的项目里，依赖被替换、升级、重装都不影响。
+ *
+ * 参数：
+ *   --config=<path>   主色配置文件，默认 src/styles/theme.config.json
+ *   --out=<dir>       输出目录，默认 src/styles
+ *   --browser-core    额外输出 color-core.browser.js（文档站预览用）
+ *   --check           只校验不写文件
  *
  * 色彩数学不写在本文件里，全部来自 color-core.mjs —— 那是生成器与
  * 浏览器预览共用的唯一一份实现。两边各写一份的话，预览和最终产物
@@ -27,15 +42,42 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
-/* 规范资产在 src/styles，文档站在 docs。
-   生成器留在文档站这边（它属于维护工具，不随包发布），
-   但输出写进 src/styles —— 那是新项目会复制/安装的目录。 */
+
+/* ---------- 参数解析 ----------
+   只认下面几个开关，其余忽略（保持 `npm run build:theme` 这类
+   无参调用完全不变）。 */
+function readArg(name) {
+  const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
+  return hit ? hit.slice(name.length + 3) : null;
+}
+const ARG_CONFIG = readArg("config");
+const ARG_OUT = readArg("out");
+const CHECK_ONLY = process.argv.includes("--check");
+const WANT_BROWSER_CORE = process.argv.includes("--browser-core");
+
+/* 默认值：仓库自己的布局。
+   --out 一旦指定，就认为是在使用方项目里跑 —— 那时只写
+   tokens.generated.css 与 tokens.json，绝不往 node_modules
+   或仓库的 docs/ 里写文档站专用的文件。 */
 const STYLES = path.join(ROOT, "src", "styles");
-const CONFIG = path.join(STYLES, "theme.config.json");
+const CONFIG = ARG_CONFIG ? path.resolve(process.cwd(), ARG_CONFIG) : path.join(STYLES, "theme.config.json");
 const CORE = path.join(__dirname, "color-core.mjs");
-const OUT_TOKENS = path.join(STYLES, "tokens.generated.css");
+const OUT_DIR = ARG_OUT ? path.resolve(process.cwd(), ARG_OUT) : STYLES;
+const OUT_TOKENS = path.join(OUT_DIR, "tokens.generated.css");
+const OUT_JSON = path.join(OUT_DIR, "tokens.json");
+/* color-core.browser.js 只给文档站实时预览用，使用方项目不需要。 */
 const OUT_BROWSER_CORE = path.join(__dirname, "color-core.browser.js");
-const OUT_JSON = path.join(STYLES, "tokens.json");
+const WRITE_BROWSER_CORE = WANT_BROWSER_CORE || (!ARG_OUT && !ARG_CONFIG);
+
+if (!fs.existsSync(CONFIG)) {
+  console.error(`
+✗ 找不到配置文件：${CONFIG}`);
+  console.error("  用 --config 指定路径，例如：");
+  console.error("    npx ui-theme --config ui.config.json --out src/styles");
+  console.error("");
+  process.exit(1);
+}
+if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
 
 /* ============================================================
    读取配置
@@ -139,6 +181,11 @@ const darkChecks = [
   ["深色：动作色上的文字 ≥4.35:1",
     contrast(darkVars["--action-primary"], darkVars["--text-on-primary"]) >= 4.35],
   ["深色：动作色与卡片可区分 ≥3:1", contrast(darkVars["--action-primary"], dCard) >= 3],
+  /* 高亮行（tr.hl）与表头（th）如果解析成同一个色值，高亮行看起来
+     就是表头 —— 这是曾经发生过的静默错误。表格行用的是 tint-2，
+     表头用的是 subtle，两者必须不是同一个值。 */
+  ["深色：高亮行底色与表头不是同一色值",
+    darkVars["--surface-tint-2"] !== darkVars["--surface-subtle"]],
   ["深色：语义色文字压各自底色 ≥4.5:1",
     ["success", "warning", "error", "info"].every(
       (k) => contrast(darkVars[`--color-${k}-text`], darkVars[`--color-${k}-bg`]) >= 4.5
@@ -214,7 +261,7 @@ const dec = (hex) => contrast(hex, "#ffffff");
 const banner = `/* ============================================================
  * 自动生成 —— 请勿手工编辑
  * ─────────────────────────────────────────────────────────
- * 由 docs/build-theme.mjs 从 docs/theme.config.json 生成。
+ * 由 docs/build-theme.mjs 从 src/styles/theme.config.json 生成。
  * 改主色请编辑配置文件后重新运行：
  *     node docs/build-theme.mjs
  *
@@ -360,7 +407,7 @@ global.ColorCore = { ${BROWSER_EXPORTS.join(", ")} };
 })(typeof window !== "undefined" ? window : globalThis);
 `;
 
-fs.writeFileSync(OUT_BROWSER_CORE, browserCore);
+if (WRITE_BROWSER_CORE) fs.writeFileSync(OUT_BROWSER_CORE, browserCore);
 
 /* ============================================================
    输出 tokens.json —— 供设计工具 / 代码生成读取
@@ -398,7 +445,18 @@ const tokensJson = {
 fs.writeFileSync(OUT_JSON, JSON.stringify(tokensJson, null, 2) + "\n");
 
 console.log(`\n已写出：`);
-console.log(`  ${path.relative(ROOT, OUT_TOKENS)}`);
-console.log(`  ${path.relative(ROOT, OUT_BROWSER_CORE)}`);
-console.log(`  ${path.relative(ROOT, OUT_JSON)}`);
+const show = (f) => path.relative(process.cwd(), f) || f;
+console.log(`  ${show(OUT_TOKENS)}`);
+if (WRITE_BROWSER_CORE) console.log(`  ${show(OUT_BROWSER_CORE)}`);
+console.log(`  ${show(OUT_JSON)}`);
+/* 生成完没人知道要在入口里引这个文件，是常见卡点 —— 直接给出那两行。 */
+if (ARG_OUT) {
+  const rel = path.relative(path.resolve(process.cwd(), ARG_OUT), OUT_TOKENS).split(path.sep).join("/");
+  console.log(`\n下一步：在你的样式入口里，把生成结果接在 UI 规范之后：\n`);
+  console.log(`  @import "ui-standards/styles";`);
+  console.log(`  @import "./${rel}";\n`);
+  console.log(`或 JS 入口：\n`);
+  console.log(`  import 'ui-standards/styles'`);
+  console.log(`  import './${rel}'`);
+}
 console.log(`\n全部通过。\n`);

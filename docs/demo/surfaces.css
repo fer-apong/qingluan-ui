@@ -18,8 +18,20 @@
   .vrow .sp{text-align:left}
 }
 
-/* 圆角演示块 */
-.rbox{width:96px;height:64px;background:var(--color-primary-100);border:1px solid var(--color-primary-200)}
+/* 圆角演示：八档排成一行，每格「方块在上、标注在下」。
+   一行一个太浪费纵向空间，而且八档之间需要横向对比才能看出差异。 */
+.radius-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:18px 12px}
+.radius-item{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;min-width:0}
+.rbox{width:100%;max-width:76px;aspect-ratio:1;background:var(--color-primary-100);border:1px solid var(--color-primary-200)}
+/* 胶囊档用扁长条：999px 在正方形里就是个圆，看不出与 16px 的区别。
+   高度压到方块的一半，宽度撑满单元格，才能看出「两端全圆」的形态。 */
+.rbox--pill{height:38px;max-width:none;aspect-ratio:auto;margin-block:auto}
+.radius-item .rl{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-brand);font-weight:600;line-height:1.4;word-break:break-all}
+.radius-item .rv{font-size:var(--fs-xs);color:var(--text-secondary);line-height:1.4}
+/* 中等宽度：4 列两行 */
+@media(max-width:1023px){ .radius-grid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+/* 手机：4 列仍然太挤，降到 2 列 */
+@media(max-width:560px){ .radius-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 
 /* 间距演示 */
 .spacebar{height:22px;background:var(--color-neutral-300);border-radius:3px}
@@ -33,7 +45,13 @@
 /* 组件 */
 .badge{display:inline-block;background:var(--color-primary-100);color:var(--text-on-tint);font-size:var(--fs-sm);font-weight:600;padding:3px 9px;border-radius:var(--radius-badge)}
 .tagline{display:inline-block;background:var(--surface-subtle);color:var(--text-secondary);font-size:var(--fs-sm);padding:3px 10px;border-radius:var(--radius-pill);box-shadow:var(--ring)}
-.darkcard{background:var(--color-ink-800);border-radius:var(--radius-card);padding:22px;color:#fff;box-shadow:var(--ring-dark)}
-.darkcard .t{font-weight:600;font-size:var(--fs-ui);margin-bottom:6px}
-.darkcard .d{font-size:var(--fs-ui);color:rgba(255,255,255,.68)}
-.dashbox{border:1px dashed var(--color-neutral-300);border-radius:var(--radius-card);padding:22px;text-align:center;color:var(--text-secondary);font-size:var(--fs-ui);background:var(--surface-card)}
+/* 深色面与空状态直接用 src/styles 里的 --surface-dark / .empty，
+   演示不再另造一套同名不同值的类 —— 否则示例和代码会各说各话。 */
+
+/* 配方演示：演示件只负责「摆位」，控件本身全部用发布类，
+   与 05 节的代码块一一对应。 */
+.recipe__stage{background:var(--surface-page);border-radius:var(--radius-card);padding:22px}
+.recipe__row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* 卡片悬浮态：代码块里写的是 a.card--interactive，
+   静态演示不能真的 hover，所以用这个类把「悬浮后」的样子固定下来。 */
+.card--hover{border-color:transparent;box-shadow:var(--shadow-card)}

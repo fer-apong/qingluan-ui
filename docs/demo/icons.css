@@ -17,8 +17,12 @@ td:first-child{color:var(--text-secondary);white-space:nowrap}
 
 /* 图标陈列 */
 .icon-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;margin-top:16px}
-.icon-cell{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border:1px solid var(--border-subtle);border-radius:var(--radius-media);background:var(--surface-card);transition:border-color var(--motion-color)}
+/* 是 button 不是 div：整格可点，键盘也能 Tab 到 —— 复制名字必须可达 */
+.icon-cell{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border:1px solid var(--border-subtle);border-radius:var(--radius-media);background:var(--surface-card);transition:border-color var(--motion-color),background-color var(--motion-color);font:inherit;color:inherit;cursor:pointer}
 .icon-cell:hover{border-color:var(--color-primary-400)}
+.icon-cell:focus-visible{outline:2px solid var(--color-primary-500);outline-offset:2px}
+.icon-cell.is-copied{border-color:var(--color-success-main);background:var(--color-success-bg)}
+.icon-cell.is-copied .nm,.icon-cell.is-copied svg{color:var(--color-success-text)}
 .icon-cell .nm{font-size:var(--fs-xs);font-family:var(--font-mono);color:var(--text-secondary);text-align:center;line-height:1.4;word-break:break-all}
 .icon-cell svg{color:var(--text-heading)}
 

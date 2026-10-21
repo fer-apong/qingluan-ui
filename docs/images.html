@@ -18,7 +18,7 @@
 
   <div class="head">
     <h1>图片</h1>
-    <p class="lead">商品站的图片是核心资产——产品外观、使用场景、包装成品，用户就是靠图判断的。<b>核心原则：比例由容器定，图片填满</b>。容器锁死比例，图片用 <code>object-fit: cover</code> 填充，换任何源图版面都不会变形。</p>
+    <p class="lead">产品图与内容配图是核心资产——外观、使用场景、细节，用户就是靠图判断的。<b>核心原则：比例由容器定，图片填满</b>。容器锁死比例，图片用 <code>object-fit: cover</code> 填充，换任何源图版面都不会变形。</p>
   </div>
 
   <section>
@@ -46,15 +46,15 @@
       <table>
         <thead><tr><th>比例</th><th>类名</th><th>用在哪</th><th>为什么</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="mono">1:1</td><td class="mono">.img-frame--1x1</td><td>产品品类、产品头像、上传缩略图</td><td>参考站实测：品类图 15 处全是 164×164。<b>方形对果实类主体最友好</b>，不用纠结横竖构图</td></tr>
+          <tr class="hl"><td class="mono">1:1</td><td class="mono">.img-frame--1x1</td><td>产品品类、产品头像、上传缩略图</td><td><b>方形对各类商品主体都友好</b>，不用纠结横竖构图</td></tr>
           <tr class="hl"><td class="mono">3:2</td><td class="mono">.img-frame--3x2</td><td>新闻卡、企业动态、团队合照</td><td>接近单反原始比例，横幅场景自然，比 16:9 更有分量</td></tr>
-          <tr class="hl"><td class="mono">4:3</td><td class="mono">.img-frame--4x3</td><td>产品详情主图、图文大卡</td><td>比 3:2 高一点，能容纳「植株 + 果实」的完整画面</td></tr>
+          <tr class="hl"><td class="mono">4:3</td><td class="mono">.img-frame--4x3</td><td>产品详情主图、图文大卡</td><td>比 3:2 高一点，能容纳主体与周边场景的完整画面</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="note">
-      <b>为什么商品图用方形而不是横图。</b>商品主体经常是<b>竖长形</b>（瓶装、条状）与<b>圆球形</b>混杂出现。横构图会把竖长主体裁掉一半，或者留大片空白；方形两种都装得下。参考站品类图用 1:1 也是这个原因。
+      <b>为什么商品图用方形而不是横图。</b>商品主体经常是<b>竖长形</b>（瓶装、条状）与<b>圆球形</b>混杂出现。横构图会把竖长主体裁掉一半，或者留大片空白；方形两种都装得下。
       <br><br>
       <b>为什么不加 21:9 之类的宽幅。</b>每多一个比例，就要多准备一套裁图、多一次「这张该用哪个」的判断。三个够用了。
       <br><br>
@@ -90,25 +90,32 @@
     <h3 style="margin-top:28px">方案：高度跟随视口，比例自由</h3>
     <p class="sub">hero 用<b>视口高度</b>定高，而不是用比例定高。这样任何设备上它都占满大半个屏幕，比例自然变化。</p>
 
-    <pre><span class="k">.hero</span> {
-  <span class="c">/* 用 svh 而不是 vh —— vh 在移动端会被地址栏算进去，</span>
-  <span class="c">   导致滚动时 hero 高度突跳。svh 是「小视口高度」，稳定。</span>
-  <span class="c">   旧浏览器回退到 vh。 */</span>
+    <pre><span class="c">&lt;!-- 页面结构：hero 是自定义容器，本规范不发布 .hero 类 --&gt;</span>
+&lt;section class=<span class="k">"hero"</span>&gt;
+  &lt;img src=<span class="k">"hero-1920.webp"</span>
+       srcset=<span class="k">"hero-800.webp 800w, hero-1280.webp 1280w, hero-1920.webp 1920w, hero-3840.webp 3840w"</span>
+       sizes=<span class="k">"100vw"</span>
+       alt=<span class="k">"…"</span> width=<span class="k">"3840"</span> height=<span class="k">"2160"</span>
+       loading=<span class="k">"eager"</span> fetchpriority=<span class="k">"high"</span> decoding=<span class="k">"async"</span>&gt;
+  &lt;div class=<span class="k">"hero__content"</span>&gt;
+    &lt;h1 class=<span class="k">"page-head__title"</span>&gt;…&lt;/h1&gt;
+    &lt;button class=<span class="k">"btn btn--primary btn--lg"</span>&gt;…&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+
+<span class="c">/* 高度规则写在项目样式表里（本页只规定数值，不发布类） */</span>
+<span class="k">.hero</span> {
   height: 70vh;
-  height: 70svh;
-  min-height: 420px;      <span class="c">/* 手机横屏时可用高只有 300，70% 太矮 */</span>
-  max-height: 760px;      <span class="c">/* 大屏上限，避免 4K 屏上首屏过高 */</span>
+  height: 70svh;          <span class="c">/* 移动端地址栏进出时不突跳，旧浏览器回退到 vh */</span>
+  min-height: 420px;      <span class="c">/* 手机横屏可用高只有 300，70% 太矮 */</span>
+  max-height: 760px;      <span class="c">/* 大屏上限，避免 4K 首屏过高 */</span>
   position: relative;
   overflow: hidden;
 }
-
-<span class="k">.hero</span> img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;      <span class="c">/* 比例自由，靠裁切适配 */</span>
-  object-position: 50% 50%; <span class="c">/* hero 用居中，不用 33% */</span>
+<span class="k">.hero</span> &gt; img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;   <span class="c">/* hero 居中，不用卡片的 33% */</span>
 }</pre>
 
     <div class="note">
@@ -361,37 +368,48 @@
           <span class="demo__lab">默认 · 50% 33%（偏上）</span>
           <div class="img-frame img-frame--4x3 crop-demo">
             <span class="marker"></span>
-            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1500'%3E%3Crect width='400' height='1500' fill='%23eef3ea'/%3E%3Ccircle cx='200' cy='550' r='70' fill='%23f08c3a'/%3E%3Ctext x='200' y='565' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E6%9E%9C%3C/text%3E%3Cellipse cx='200' cy='750' rx='80' ry='50' fill='%235a9d4a'/%3E%3Ctext x='200' y='765' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E5%8F%B6%3C/text%3E%3Crect x='145' y='1030' width='110' height='140' rx='26' fill='%238a5a2b'/%3E%3Ctext x='200' y='1115' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E6%A0%B9%3C/text%3E%3C/svg%3E" alt="裁剪演示：焦点偏上，露出果实" width="400" height="1500">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1500'%3E%3Crect width='400' height='1500' fill='%23eef3ea'/%3E%3Ccircle cx='200' cy='550' r='70' fill='%23f08c3a'/%3E%3Ctext x='200' y='565' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E4%B8%8A%3C/text%3E%3Cellipse cx='200' cy='750' rx='80' ry='50' fill='%235a9d4a'/%3E%3Ctext x='200' y='765' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E4%B8%AD%3C/text%3E%3Crect x='145' y='1030' width='110' height='140' rx='26' fill='%238a5a2b'/%3E%3Ctext x='200' y='1115' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E4%B8%8B%3C/text%3E%3C/svg%3E" alt="裁剪演示：焦点偏上，露出主体上部" width="400" height="1500">
           </div>
-          <span class="field__hint">看到<b>果实</b>。主体顶端（果实、花朵等）多在这个位置。</span>
+          <span class="field__hint">看到<b>主体上部</b>。商品的主体重心多在这个位置。</span>
         </div>
         <div class="demo__item">
           <span class="demo__lab">.img-frame--center · 50% 50%</span>
           <div class="img-frame img-frame--4x3 img-frame--center">
-            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1500'%3E%3Crect width='400' height='1500' fill='%23eef3ea'/%3E%3Ccircle cx='200' cy='550' r='70' fill='%23f08c3a'/%3E%3Ctext x='200' y='565' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E6%9E%9C%3C/text%3E%3Cellipse cx='200' cy='750' rx='80' ry='50' fill='%235a9d4a'/%3E%3Ctext x='200' y='765' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E5%8F%B6%3C/text%3E%3Crect x='145' y='1030' width='110' height='140' rx='26' fill='%238a5a2b'/%3E%3Ctext x='200' y='1115' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E6%A0%B9%3C/text%3E%3C/svg%3E" alt="裁剪演示：焦点居中，露出叶片" width="400" height="1500">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1500'%3E%3Crect width='400' height='1500' fill='%23eef3ea'/%3E%3Ccircle cx='200' cy='550' r='70' fill='%23f08c3a'/%3E%3Ctext x='200' y='565' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E4%B8%8A%3C/text%3E%3Cellipse cx='200' cy='750' rx='80' ry='50' fill='%235a9d4a'/%3E%3Ctext x='200' y='765' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E4%B8%AD%3C/text%3E%3Crect x='145' y='1030' width='110' height='140' rx='26' fill='%238a5a2b'/%3E%3Ctext x='200' y='1115' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E4%B8%8B%3C/text%3E%3C/svg%3E" alt="裁剪演示：焦点居中，露出主体中部" width="400" height="1500">
           </div>
-          <span class="field__hint">看到<b>叶片</b>。主体居中时用，如单株特写。</span>
+          <span class="field__hint">看到<b>主体中部</b>。主体居中时用，如正面特写。</span>
         </div>
         <div class="demo__item">
           <span class="demo__lab">.img-frame--bottom · 50% 80%</span>
           <div class="img-frame img-frame--4x3 img-frame--bottom">
-            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1500'%3E%3Crect width='400' height='1500' fill='%23eef3ea'/%3E%3Ccircle cx='200' cy='550' r='70' fill='%23f08c3a'/%3E%3Ctext x='200' y='565' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E6%9E%9C%3C/text%3E%3Cellipse cx='200' cy='750' rx='80' ry='50' fill='%235a9d4a'/%3E%3Ctext x='200' y='765' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E5%8F%B6%3C/text%3E%3Crect x='145' y='1030' width='110' height='140' rx='26' fill='%238a5a2b'/%3E%3Ctext x='200' y='1115' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E6%A0%B9%3C/text%3E%3C/svg%3E" alt="裁剪演示：焦点偏下，露出根部" width="400" height="1500">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='1500'%3E%3Crect width='400' height='1500' fill='%23eef3ea'/%3E%3Ccircle cx='200' cy='550' r='70' fill='%23f08c3a'/%3E%3Ctext x='200' y='565' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E4%B8%8A%3C/text%3E%3Cellipse cx='200' cy='750' rx='80' ry='50' fill='%235a9d4a'/%3E%3Ctext x='200' y='765' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E4%B8%AD%3C/text%3E%3Crect x='145' y='1030' width='110' height='140' rx='26' fill='%238a5a2b'/%3E%3Ctext x='200' y='1115' font-size='42' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E4%B8%8B%3C/text%3E%3C/svg%3E" alt="裁剪演示：焦点偏下，露出主体下部" width="400" height="1500">
           </div>
-          <span class="field__hint">看到<b>根部</b>。主体在下方时用，如根部特写。</span>
+          <span class="field__hint">看到<b>主体下部</b>。主体偏下时用，如底部细节。</span>
         </div>
       </div>
     </div>
 
     <div class="note">
-      <b>为什么默认是 33% 而不是 50%。</b>实测参考站和大量商品图的构图惯例：<b>主体略偏上</b>。按 50% 居中裁，顶部常常会切掉果实。33% 是在「不切主体」和「不露太多地面」之间的平衡点。
+      <b>为什么默认是 33% 而不是 50%。</b>商品图的构图惯例是<b>主体略偏上</b>。按 50% 居中裁，顶部常常会切掉主体。33% 是在「不切主体」和「不露太多空白」之间的平衡点。
       <br><br>
       <b>换图不换焦点。</b>同一个位置的所有图片应该用同一个焦点设置——否则卡片之间会出现「有的图主体在上、有的在下」，看着不齐。
     </div>
 
-    <pre><span class="c">&lt;!-- 标准写法 --&gt;</span>
-&lt;div class=<span class="k">"img-frame img-frame--1x1"</span>&gt;
+    <pre><span class="c">&lt;!-- 标准写法：容器定比例，图片填满 --&gt;</span>
+&lt;div class=<span class="k">"img-frame img-frame--4x3"</span>&gt;
   &lt;img src=<span class="k">"product.webp"</span> alt=<span class="k">"笔记本电脑 型号 A1 实际表现"</span>
-       width=<span class="k">"800"</span> height=<span class="k">"800"</span> loading=<span class="k">"lazy"</span> decoding=<span class="k">"async"</span>&gt;
+       width=<span class="k">"1600"</span> height=<span class="k">"1200"</span> loading=<span class="k">"lazy"</span> decoding=<span class="k">"async"</span>&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 三种焦点，与上方演示一一对应 --&gt;</span>
+&lt;div class=<span class="k">"img-frame img-frame--4x3"</span>&gt;                    <span class="c">&lt;!-- 默认 50% 33% --&gt;</span>
+  &lt;img src=<span class="k">"a.webp"</span> alt=<span class="k">"…"</span> width=<span class="k">"1600"</span> height=<span class="k">"1200"</span>&gt;
+&lt;/div&gt;
+&lt;div class=<span class="k">"img-frame img-frame--4x3 img-frame--center"</span>&gt;   <span class="c">&lt;!-- 50% 50% --&gt;</span>
+  &lt;img src=<span class="k">"b.webp"</span> alt=<span class="k">"…"</span> width=<span class="k">"1600"</span> height=<span class="k">"1200"</span>&gt;
+&lt;/div&gt;
+&lt;div class=<span class="k">"img-frame img-frame--4x3 img-frame--bottom"</span>&gt;   <span class="c">&lt;!-- 50% 80% --&gt;</span>
+  &lt;img src=<span class="k">"c.webp"</span> alt=<span class="k">"…"</span> width=<span class="k">"1600"</span> height=<span class="k">"1200"</span>&gt;
 &lt;/div&gt;</pre>
     <div class="note warn">
       <b><code>width</code> 和 <code>height</code> 属性必须写</b>，值是源图的实际像素。浏览器靠这两个值在图片加载前就预留出空间，<b>否则图片一加载完，整页内容会往下跳</b>（CLS 布局偏移，影响 Core Web Vitals 评分）。
@@ -434,6 +452,21 @@
       <br><br>
       <b>一屏图片总预算控制在 1.5 MB 以内。</b>品类区 8 张 × 80 KB = 640 KB，已经是不小的开销。这也是为什么品类图卡在 800×800 而不是更大。
     </div>
+
+    <pre><span class="c">&lt;!-- 首选：单格式 WebP，绝大多数场景到这一步就够了 --&gt;</span>
+&lt;img src=<span class="k">"card-800.webp"</span> alt=<span class="k">"…"</span> width=<span class="k">"800"</span> height=<span class="k">"800"</span>&gt;
+
+<span class="c">&lt;!-- 大图要更小：AVIF 放前面，WebP 兜底。
+     浏览器按 type 挑第一个认得的，都不认才用 &lt;img&gt; --&gt;</span>
+&lt;picture&gt;
+  &lt;source srcset=<span class="k">"hero.avif"</span> type=<span class="k">"image/avif"</span>&gt;
+  &lt;source srcset=<span class="k">"hero.webp"</span> type=<span class="k">"image/webp"</span>&gt;
+  &lt;img src=<span class="k">"hero.jpg"</span> alt=<span class="k">"…"</span> width=<span class="k">"3840"</span> height=<span class="k">"2160"</span>
+       loading=<span class="k">"eager"</span> fetchpriority=<span class="k">"high"</span> decoding=<span class="k">"async"</span>&gt;
+&lt;/picture&gt;
+
+<span class="c">&lt;!-- 矢量图直接用 &lt;img&gt; 引 SVG，不要内联成一坨 path --&gt;</span>
+&lt;img src=<span class="k">"logo.svg"</span> alt=<span class="k">"品牌名"</span> width=<span class="k">"120"</span> height=<span class="k">"32"</span>&gt;</pre>
   </section>
 
   <section>
@@ -445,7 +478,7 @@
         <tbody>
           <tr class="hl"><td>hero 大图</td><td class="no">eager</td><td class="mono">async</td><td class="mono">high</td><td>首屏第一眼，必须最快</td></tr>
           <tr><td>首屏品类卡（前 4 张）</td><td class="no">eager</td><td class="mono">async</td><td>—</td><td>首屏可见，懒加载反而会闪</td></tr>
-          <tr class="hl"><td>首屏以下所有图片</td><td class="ok">lazy</td><td class="mono">async</td><td>—</td><td>参考站实测 46/48 张都用了 lazy</td></tr>
+          <tr class="hl"><td>首屏以下所有图片</td><td class="ok">lazy</td><td class="mono">async</td><td>—</td><td>首屏外图片占体积大头，懒加载能省掉大部分</td></tr>
         </tbody>
       </table>
     </div>
@@ -459,7 +492,7 @@
      loading=<span class="k">"lazy"</span> decoding=<span class="k">"async"</span>&gt;</pre>
 
     <div class="note">
-      <b><code>decoding="async"</code> 全都加。</b>它让图片解码不阻塞主线程，滚动时更流畅。参考站 65 张图全加了。
+      <b><code>decoding="async"</code> 全都加。</b>它让图片解码不阻塞主线程，滚动时更流畅。
       <br><br>
       <b>首屏图不要用 lazy。</b>懒加载有延迟，首屏图会「先白后现」，比不懒加载还难看。判断标准是「不滚动能不能看到」。
     </div>
@@ -467,7 +500,7 @@
 
   <section>
     <h2>07 失败降级与占位</h2>
-    <p class="sub">断图在商品站上很致命——用户会以为产品资料缺失。要有设计过的降级，而不是浏览器默认的碎图图标。</p>
+    <p class="sub">断图在产品页上很致命——用户会以为资料缺失。要有设计过的降级，而不是浏览器默认的碎图图标。</p>
 
     <div class="demo">
       <div class="demo__grid">
@@ -488,10 +521,25 @@
       </div>
     </div>
 
-    <pre><span class="c">// 加载失败时切换到降级样式</span>
+    <pre><span class="c">&lt;!-- ① 加载中：容器加 img-frame--loading，图片就位后移除 --&gt;</span>
+&lt;div class=<span class="k">"img-frame img-frame--1x1 img-frame--loading"</span>&gt;
+  &lt;img src=<span class="k">"product.webp"</span> alt=<span class="k">"…"</span> width=<span class="k">"800"</span> height=<span class="k">"800"</span>&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- ② 正常：只有比例类 --&gt;</span>
+&lt;div class=<span class="k">"img-frame img-frame--1x1"</span>&gt;
+  &lt;img src=<span class="k">"product.webp"</span> alt=<span class="k">"…"</span> width=<span class="k">"800"</span> height=<span class="k">"800"</span>&gt;
+&lt;/div&gt;
+
+<span class="c">// ③ 失败：切到 fallback（图标与文字由 CSS 伪元素画出，不需要额外 DOM）</span>
 img.<span class="k">addEventListener</span>(<span class="k">'error'</span>, () =&gt; {
   img.parentElement.classList.add(<span class="k">'img-frame--fallback'</span>);
   img.remove();
+});
+
+<span class="c">// 加载中 → 正常：监听 load 后移除 loading 类</span>
+img.<span class="k">addEventListener</span>(<span class="k">'load'</span>, () =&gt; {
+  img.parentElement.classList.remove(<span class="k">'img-frame--loading'</span>);
 });</pre>
 
     <div class="note">
@@ -593,7 +641,7 @@ magick input.jpg -alpha set \
 
   <section>
     <h2>11 压字玻璃：不透明度要算出来</h2>
-    <p class="sub">文字压在模糊玻璃上时，玻璃的不透明度不能凭手感定，要按对比度反推。<b>完整方法、可视化对照与实测数据见「实现」页第 06 节。</b></p>
+    <p class="sub">文字压在模糊玻璃上时，玻璃的不透明度不能凭手感定，要按对比度反推。<b>完整方法、可视化对照与实测数据见「实现」页第 07 节。</b></p>
     <div class="tablewrap">
       <table>
         <thead><tr><th>要点</th><th>做法</th></tr></thead>
@@ -646,7 +694,7 @@ magick input.jpg -alpha set \
         <thead><tr><th>检查项</th><th>要求</th></tr></thead>
         <tbody>
           <tr class="hl"><td>尺寸足够</td><td>宽度 ≥ 显示宽 × 2。hero ≥ 3840，品类 ≥ 800，新闻 ≥ 800</td></tr>
-          <tr class="hl"><td>比例正确</td><td>从四个比例里选，且与容器一致</td></tr>
+          <tr class="hl"><td>比例正确</td><td>从三个固定比例里选（hero 按视口定高，不在此列），且与容器一致</td></tr>
           <tr><td>格式</td><td>照片用 WebP，logo/图标用 SVG，不用 PNG 存照片</td></tr>
           <tr><td>体积</td><td>不超上限（hero 600 KB / 品类 80 KB / 新闻 90 KB）</td></tr>
           <tr><td>宽高属性</td><td><code>width</code> 和 <code>height</code> 都写了（防布局跳动）</td></tr>
@@ -662,6 +710,9 @@ magick input.jpg -alpha set \
   </section>
 
 </div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
 <script type="module" src="./src/docs/main.ts"></script>
 </body>
 </html>

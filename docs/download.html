@@ -29,15 +29,15 @@
       <div class="dl-card">
         <div class="dl-card__head">
           <span class="dl-card__name">完整包</span>
-          <span class="dl-card__size">4.9 MB</span>
+          <span class="dl-card__size">4.8 MB</span>
         </div>
         <p class="dl-card__desc">
           包含全部资产：Foundation CSS、400 个图标、101 个中文字体分包、
-          18 个 Vue 组件、类型声明。
+          19 个 Vue 组件、类型声明。
         </p>
         <ul class="dl-list">
           <li>适合：完整接入，中英文站都可用</li>
-          <li>字体：4.4 MB（思源黑体 + Geist）</li>
+          <li>字体：4.6 MB（思源黑体 + Geist）</li>
         </ul>
         <a class="btn btn--primary" href="../dist-package.zip" download>下载 .zip</a>
       </div>
@@ -45,10 +45,10 @@
       <div class="dl-card">
         <div class="dl-card__head">
           <span class="dl-card__name">仅拉丁</span>
-          <span class="dl-card__size">约 300 KB</span>
+          <span class="dl-card__size">约 500 KB</span>
         </div>
         <p class="dl-card__desc">
-          不含中文字体。CSS、图标、组件完全相同，只是用系统字体兜底中文。
+          不含中文字体。CSS、图标、组件完全相同，只是用系统字体兜底中文，体积从 4.8 MB 降到约 500 KB。
         </p>
         <ul class="dl-list">
           <li>适合：纯英文站、内部后台</li>
@@ -66,7 +66,7 @@
           直接装仓库，带版本 tag。适合已经在用 npm 的项目。
         </p>
         <pre class="dl-pre">npm i git+ssh://git@gitee.com/\
-D_apong/ui-design-standards.git#v1.4.2</pre>
+D_apong/ui-design-standards.git#v1.4.3</pre>
         <ul class="dl-list">
           <li>优点：可控版本、随仓库更新</li>
           <li>代价：需要 SSH key，每次装包会克隆整个仓库</li>
@@ -76,8 +76,8 @@ D_apong/ui-design-standards.git#v1.4.2</pre>
 
     <div class="note warn">
       <b>下载包需要在本地生成。</b>运行 <code>node scripts/build-package.mjs</code>
-      产出 <code>dist-package/</code>，再压缩成 zip。
-      仓库不提交二进制产物 —— 它会随版本变化，且体积大。
+      产出 <code>dist-package/</code> 与 <code>dist-package.zip</code>（Windows 用 PowerShell 压缩，
+      其他平台用 <code>zip</code>）。仓库不提交二进制产物 —— 它会随版本变化，且体积大。
     </div>
   </section>
 
@@ -97,15 +97,14 @@ D_apong/ui-design-standards.git#v1.4.2</pre>
     <pre><span class="c">// main.ts</span>
 <span class="k">import</span> <span class="c">'ui-standards/styles'</span>
 
-<span class="c">// App.vue</span>
-<span class="k">import</span> { provideIconSprite, UiSiteHeader, UiToast } <span class="k">from</span> <span class="c">'ui-standards'</span>
-provideIconSprite(<span class="c">'/node_modules/ui-standards/src/icons'</span>)</pre>
+<span class="c">// App.vue —— 图标已内置，不需要任何路径配置</span>
+<span class="k">import</span> { UiSiteHeader, UiToast } <span class="k">from</span> <span class="c">'ui-standards'</span></pre>
 
     <h3 style="margin-top:26px">换主色</h3>
     <pre><span class="c"># 1. 改配置</span>
 <span class="c">#    src/styles/theme.config.json → { "primary": "#0e7c79" }</span>
 
-<span class="c"># 2. 重新生成（含 11 项校验）</span>
+<span class="c"># 2. 重新生成（含 20 项校验：11 浅色 + 9 深色）</span>
 node docs/build-theme.mjs</pre>
 
     <div class="note">
@@ -120,10 +119,10 @@ node docs/build-theme.mjs</pre>
       <table>
         <thead><tr><th>目录</th><th>内容</th><th class="num">体积</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">styles/</td><td>16 个 CSS + theme.config.json + tokens.json</td><td class="num">245 KB</td></tr>
+          <tr class="hl"><td class="k">styles/</td><td>14 个 CSS + theme.config.json + tokens.json</td><td class="num">245 KB</td></tr>
           <tr><td class="k">icons/</td><td>tabler.svg（329）+ brands.svg（71）+ manifest.json</td><td class="num">185 KB</td></tr>
-          <tr class="hl"><td class="k">fonts/</td><td>思源黑体 101 分包 + Geist 单文件</td><td class="num">4.4 MB</td></tr>
-          <tr><td class="k">vue/</td><td>18 个组件 + 6 个 composable（TS 源码）</td><td class="num">67 KB</td></tr>
+          <tr class="hl"><td class="k">fonts/</td><td>思源黑体 101 分包 + Geist 单文件</td><td class="num">4.6 MB</td></tr>
+          <tr><td class="k">vue/</td><td>19 个组件 + 8 个 composable（TS 源码）</td><td class="num">67 KB</td></tr>
           <tr><td class="k">types/</td><td>Vue 类型声明</td><td class="num">1 KB</td></tr>
         </tbody>
       </table>
@@ -136,7 +135,8 @@ node docs/build-theme.mjs</pre>
       <table>
         <thead><tr><th>版本</th><th>内容</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">v1.4.2</td><td>当前版本：修正首页卡片分组与顺序（图标归入基础）</td></tr>
+          <tr class="hl"><td class="k">v1.4.3</td><td>当前版本：内容校对、全站页脚、纵向栅格、图标内置、快速开始重写</td></tr>
+          <tr><td class="k">v1.4.2</td><td>修正首页卡片分组与顺序</td></tr>
           <tr><td class="k">v1.4.1</td><td>清理结构变更遗留的过期内容</td></tr>
           <tr><td class="k">v1.4.0</td><td>结构变更全部完成（目录改名、样式外置、文档结构补齐）</td></tr>
           <tr><td class="k">v1.3.1</td><td>修复首页卡片 404</td></tr>
@@ -167,6 +167,9 @@ node docs/build-theme.mjs</pre>
   </section>
 
 </div>
+
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
 
 <script type="module" src="./src/docs/main.ts"></script>
 </body>

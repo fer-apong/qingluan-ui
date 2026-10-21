@@ -38,11 +38,12 @@
 .dp__d{aspect-ratio:1;border:0;background:transparent;border-radius:7px;font-size:var(--fs-ui);color:var(--text-body);cursor:pointer;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center}
 .dp__d:hover{background:var(--surface-subtle)}
 .dp__d--muted{color:var(--text-muted)}
-.dp__d--today{font-weight:700;color:var(--text-brand);box-shadow:inset 0 0 0 1px var(--color-primary-300)}
+.dp__d--today{font-weight:700;color:var(--text-brand);box-shadow:inset 0 0 0 1px var(--border-brand)}
 /* 顺序要紧：--range 在前、--sel 在后。
    区间起点/终点同时带这两个类，若 --range 写在后面会覆盖掉实心背景，
    变成"起点也是浅色"，整段区间就看不出边界了。 */
-.dp__d--range{background:var(--color-primary-100);color:var(--color-primary-900);border-radius:0}
+/* 区间中段要跟随深浅模式翻转，不能用固定色阶 */
+.dp__d--range{background:var(--surface-tint-2);color:var(--text-on-tint);border-radius:0}
 .dp__d--sel{background:var(--action-primary);color:var(--text-on-primary);font-weight:600}
 .dp__d--rs{border-radius:7px 0 0 7px}
 .dp__d--re{border-radius:0 7px 7px 0}
@@ -52,9 +53,11 @@
 .pop__panel{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-media);box-shadow:var(--shadow-pop);padding:6px;margin-top:6px;max-height:264px;overflow-y:auto}
 .pop__opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;font-size:var(--fs-ui);cursor:pointer;color:var(--text-body)}
 .pop__opt:hover{background:var(--surface-subtle)}
-.pop__opt[aria-selected="true"]{background:var(--color-primary-50);color:var(--color-primary-900);font-weight:500}
-.pop__opt .ck{flex:none;width:16px;height:16px;border:1px solid var(--border-strong);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-sm);color:#fff}
-.pop__opt[aria-selected="true"] .ck{background:var(--color-primary-500);border-color:var(--color-primary-500)}
+/* 选中项用语义 tint：--color-primary-50 是固定色阶，深色模式下仍是浅底，
+   配上深色模式的浅色文字会看不清。 */
+.pop__opt[aria-selected="true"]{background:var(--surface-tint-2);color:var(--text-on-tint);font-weight:500}
+.pop__opt .ck{flex:none;width:16px;height:16px;border:1px solid var(--border-strong);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-sm);color:var(--text-on-primary)}
+.pop__opt[aria-selected="true"] .ck{background:var(--action-primary);border-color:var(--action-primary);color:var(--text-on-primary)}
 .pop__search{padding:6px 6px 4px}
 .pop__search input{width:100%;height:34px;padding:0 11px;font:inherit;font-size:var(--fs-ui);border:1px solid var(--border-default);border-radius:7px;background:var(--surface-card);color:var(--text-body)}
 .pop__search input:focus{outline:0;border-color:var(--border-brand);box-shadow:var(--focus-ring)}
@@ -65,10 +68,22 @@
 .casc__col + .casc__col{border-left:1px solid var(--border-subtle)}
 .casc__item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:6px;font-size:var(--fs-ui);color:var(--text-body);cursor:pointer}
 .casc__item:hover{background:var(--surface-subtle)}
-.casc__item[aria-selected="true"]{background:var(--color-primary-50);color:var(--color-primary-900);font-weight:500}
+.casc__item[aria-selected="true"]{background:var(--surface-tint-2);color:var(--text-on-tint);font-weight:500}
 .casc__item .arrow{color:var(--text-muted);font-size:var(--fs-sm)}
 @media(max-width:900px){
   .demo__grid{grid-template-columns:1fr}
   .casc{flex-direction:column}
   .casc__col + .casc__col{border-left:0;border-top:1px solid var(--border-subtle)}
 }
+
+/* 骨架屏卡片：演示件只负责「摆位」，卡片本体用发布类 .card */
+.skeleton-card{overflow:hidden}
+.skeleton-card__body{padding:var(--space-4)}
+
+/* 下拉空结果里的次要说明 */
+.pop__empty-hint{font-size:var(--fs-sm)}
+
+/* 幽灵按钮的深色底：演示件只负责给一块深色舞台 */
+.demo__darkstage{background:var(--surface-dark);padding:var(--space-4);border-radius:var(--radius-media)}
+/* 标签页下面的说明文字 */
+.demo__panelnode{font-size:var(--fs-ui);color:var(--text-secondary);line-height:1.8}

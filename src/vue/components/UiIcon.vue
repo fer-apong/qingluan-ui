@@ -7,9 +7,10 @@
     :role="label ? 'img' : undefined"
     :aria-label="label || undefined"
     :style="strokeWidth ? { strokeWidth: String(strokeWidth) } : undefined"
-  >
-    <use :href="`${spriteBase}/tabler.svg#i-${name}`" />
-  </svg>
+    viewBox="0 0 24 24"
+    xmlns="http://www.w3.org/2000/svg"
+    v-html="markup"
+  />
 
   <!-- 品牌 logo 是填充路径，必须走另一套渲染：
        Tabler 全是 stroke 描边，Simple Icons 全是 fill 填充。
@@ -21,31 +22,39 @@
     :aria-hidden="label ? undefined : 'true'"
     :role="label ? 'img' : undefined"
     :aria-label="label || undefined"
-  >
-    <use :href="`${spriteBase}/brands.svg#i-brand-${name}`" />
-  </svg>
+    viewBox="0 0 24 24"
+    xmlns="http://www.w3.org/2000/svg"
+    v-html="markup"
+  />
 </template>
 
 <script setup lang="ts">
-import { useIconSprite } from "../composables/useIconSprite";
+import { computed } from "vue";
+import { getIconMarkup } from "../composables/useIconRegistry";
 
 /* ============================================================
    UiIcon —— 图标
    ─────────────────────────────────────────────────────────
-   两套 sprite，由 brand 属性自动切换：
-     tabler.svg   界面图标，329 个，线性描边（MIT）
-     brands.svg   品牌 logo，71 个，单色填充（CC0）
+   图标数据来自 src/icons/data.generated.ts，由
+   scripts/build-icon-data.mjs 从两套 sprite 生成。
 
-   路径通过 provideIconSprite() 在应用根组件设定一次，
-   不传则回退 '/icons'。
+   ⚠️ 为什么把符号内容直接渲染进 DOM，而不是 <use href="…#id">：
+      · file:// 下外部 sprite 会被 CORS 拦掉，图标全空白
+      · 库构建时资源被内联成 data URI，而 <use href="data:…#id">
+        取不到 symbol —— 实测 bbox 恒为 0×0，图标静默消失
+      · 跨文档 fragment 在部分浏览器上支持不稳定
+   内联渲染同时避开这三点，也不需要任何运行时配置或复制文件。
 
-   命名对照见 src/icons/manifest.json，或跑：
-     node scripts/build-icons.mjs --list=lock
+   代价是图标数据进了 JS 包（约 150 KB 原始），换来的是一条
+   最重要的可用性保证：import 就能用。
+
+   描边粗细由 CSS 控制（.icon 1.5 / .icon--48 1.25）：
+   生成数据时已剥掉 sprite 里写死的 stroke-width，否则会压过 CSS。
 
    SSR：纯渲染，无浏览器 API。
    ============================================================ */
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /** 图标名：界面图标用 Tabler 名（'search'），品牌用 Simple Icons 名（'github'） */
     name: string;
@@ -63,5 +72,9 @@ withDefaults(
   { size: 20, brand: false, filled: false, label: "", strokeWidth: undefined },
 );
 
-const spriteBase = useIconSprite();
+const markup = computed(() => {
+  /* 名字写错时返回空字符串：页面上是一个空位，不报错也不崩。
+     「图标」页专门写了这条 —— 图标名写错不会报错，只是显示空白。 */
+  return getIconMarkup(props.name, { brand: props.brand }) ?? "";
+});
 </script>

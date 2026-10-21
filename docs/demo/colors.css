@@ -7,23 +7,13 @@
    规范样式在 src/styles/ —— 改设计值去那里，不要在这里加。
    ============================================================ */
 
-/* 本页用短变量名渲染色板，值全部指向 tokens.css —— 那里是唯一来源 */
-:root{
-  --p-50:var(--color-primary-50);   --p-100:var(--color-primary-100); --p-200:var(--color-primary-200);
-  --p-300:var(--color-primary-300); --p-400:var(--color-primary-400); --p-500:var(--color-primary-500);
-  --p-600:var(--color-primary-600); --p-700:var(--color-primary-700); --p-800:var(--color-primary-800);
-  --p-900:var(--color-primary-900);
-  --n-0:var(--color-neutral-0);   --n-50:var(--color-neutral-50);   --n-100:var(--color-neutral-100);
-  --n-200:var(--color-neutral-200); --n-300:var(--color-neutral-300); --n-400:var(--color-neutral-400);
-  --n-500:var(--color-neutral-500); --n-600:var(--color-neutral-600); --n-700:var(--color-neutral-700);
-  --n-800:var(--color-neutral-800); --n-900:var(--color-neutral-900);
-  --ink-700:var(--color-ink-700); --ink-800:var(--color-ink-800); --ink-900:var(--color-ink-900);
-}
+/* 色板与演示件直接用 tokens.css 的变量名，不再另起短别名 ——
+   两套名字并存时，读代码的人要来回对照才知道是同一个值。 */
 /* body 的字体 / 字号 / 行高 / 颜色 / 背景均已由 base.css 统一设置，
    这里不再重复声明。 */
 
 /* 表格 —— 与 layout / typography / surfaces 保持一致 */
-tr.ours td{background:var(--surface-tint)}
+tr.ours td{background:var(--surface-tint-2)}
 tr.ours td:first-child{color:var(--text-on-tint);font-weight:600}
 
 /* 色阶 */
@@ -66,12 +56,8 @@ tr.ours td:first-child{color:var(--text-on-tint);font-weight:600}
 /* 组件 */
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .lab{font-size:var(--fs-sm);font-weight:600;color:var(--text-muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:14px}
-.badge{display:inline-block;background:var(--p-100);color:var(--text-on-tint);font-size:var(--fs-sm);font-weight:600;padding:3px 9px;border-radius:6px}
-.pill{display:inline-block;background:var(--surface-subtle);color:var(--text-body);font-size:var(--fs-ui);font-weight:500;padding:6px 14px;border-radius:99px}
-.tintcard{background:var(--surface-tint);border:1px solid var(--color-primary-200);border-radius:12px;padding:20px}
-.dark{background:var(--ink-800);border-radius:12px;padding:24px;color:#fff}
-.dark h3{font-size:var(--fs-h4);font-weight:600;margin-bottom:8px;color:#fff}
-.dark p{color:rgba(255,255,255,.68);font-size:var(--fs-ui)}
+/* 高亮块与深色面都用发布组件（.tint-box / .dark-panel），
+   演示不再另造一套同名不同值的类 —— 否则示例和代码会各说各话。 */
 .swatchrow{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
 .chip{width:88px;border-radius:9px;overflow:hidden;border:1px solid var(--border-subtle);background:var(--surface-card)}
 .chip .c{height:52px}
