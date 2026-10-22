@@ -119,13 +119,17 @@ function parseRules(css) {
   /* 选择器第一行所在行号。规则的行号必须取「读选择器时」的位置，
      不能等遇到 { 才记 —— 那时已经跨过选择器，报出来的行号会偏后。 */
   let preludeLine = 1;
-  let pendingNewline = false;
 
   while (i < clean.length) {
     const ch = clean[i];
     if (ch === "\n") {
       line++;
-      pendingNewline = true;
+      /* ⚠️ 换行必须和空格一样压成单个空格。
+         之前只处理了 space / \t / \r，LF 换行被直接跳过，于是跨行的选择器
+         （`.a,\n.b`）在 LF 工作区产出 `.a,.b`、在 CRLF 工作区产出 `.a, .b` ——
+         `--check` 的结果取决于这台机器的换行符，表现为「什么都没改却报不同步」。
+         现在两种换行产出同一份索引。 */
+      if (buffer && !buffer.endsWith(" ")) buffer += " ";
       i++;
       continue;
     }
