@@ -55,7 +55,7 @@
 
     <div class="verdict" id="verdict" role="status" aria-live="polite"></div>
 
-    <p class="sub" style="margin-top:16px">本页只是试色。<b>定下来之后两步固化</b>：改
+    <p class="sub" style="margin-top:var(--space-4)">本页只是试色。<b>定下来之后两步固化</b>：改
       <span class="mono">src/styles/theme.config.json</span> 的 <span class="mono">primary</span>，
       在仓库根目录跑一次生成器。</p>
     <pre><span class="c">/* src/styles/theme.config.json */</span>
@@ -65,14 +65,14 @@
 
 <span class="c"># 仓库根目录。重写 tokens.generated.css，看到「全部通过」即生效</span>
 node docs/build-theme.mjs</pre>
-    <p class="sub" style="margin-top:10px">色阶、<span class="mono">--action-primary</span>、
+    <p class="sub" style="margin-top:var(--space-2)">色阶、<span class="mono">--action-primary</span>、
       <span class="mono">--text-on-primary</span>、<span class="mono">--text-brand</span>、
       <span class="mono">--border-brand</span> 都在这一步算出来 —— 不要手改生成文件。
       用 npm 装到别的项目时，命令换成
       <span class="mono">node node_modules/ui-standards/docs/build-theme.mjs --config=ui.config.json --out=src/styles</span>，
       详见「快速开始」第 04 节。</p>
 
-    <h3 style="margin-top:28px;font-size:var(--fs-body);font-weight:600;color:var(--text-heading)">文字色是算出来的，不是挑出来的</h3>
+    <h3 class="subhead">文字色是算出来的，不是挑出来的</h3>
     <p class="sub">主色深浅一变，压在上面的字就该跟着换。规则是<b>白色优先、以 3:1 为翻转线</b>：
       白字压 500 达 3:1 就用白字（小号文字另需 4.5:1，会把底色自动升一档）；不到 3:1 才翻成深色
       <span class="mono">#0a0a0a</span>。不用「谁对比度高就用谁」——橙、红、深蓝的黑字对比度本来就高于白字，
@@ -197,7 +197,7 @@ node docs/build-theme.mjs</pre>
       <b>关于 700：它当前没有任何语义 token 指向</b>（600 是次要文字、800 是正文）。
       保留它是为色阶的对称与未来扩展，<b>不要以为它有现成职责</b>。
     </div>
-    <div class="swatchrow" style="margin-top:16px">
+    <div class="swatchrow" style="margin-top:var(--space-4)">
       <div class="chip"><div class="c" style="background:var(--color-ink-700)"></div><div class="t">ink-700 深色区块<br><span data-fill="var:--color-ink-700">—</span></div></div>
       <div class="chip"><div class="c" style="background:var(--color-ink-800)"></div><div class="t">ink-800 页脚<br><span data-fill="var:--color-ink-800">—</span></div></div>
       <div class="chip"><div class="c" style="background:var(--color-ink-900)"></div><div class="t">ink-900 最深底<br><span data-fill="var:--color-ink-900">—</span></div></div>
@@ -271,7 +271,7 @@ node docs/build-theme.mjs</pre>
 
 <span class="c">&lt;!-- 反白：深色底上不要用 #fff 当正文色，用 neutral 的亮端 --&gt;</span>
 &lt;div class=<span class="k">"dark-panel"</span>&gt;品质 · 品德 · 品牌&lt;/div&gt;</pre>
-    <p class="sub" style="margin-top:10px">这四级里只有第二级需要解释：
+    <p class="sub" style="margin-top:var(--space-2)">这四级里只有第二级需要解释：
       <span class="mono">.card__text</span> 已带 <span class="mono">--text-secondary</span>，
       用在卡片说明里；如果不在卡片里，就按用途命名一个类，<b>不要提供
       <span class="mono">.text-secondary</span> 这类按属性命名的通用类</b>
@@ -283,7 +283,7 @@ node docs/build-theme.mjs</pre>
     <h2>06 语义色（固定，不参与主色推导）</h2>
     <p class="sub">成功／警告／错误／信息是<b>约定</b>，不是装饰。绿色代表好、红色代表坏是跨文化的普遍认知，所以它们的色相写死，不跟着主色变。</p>
 
-    <div class="card" style="margin-top:18px">
+    <div class="card" style="margin-top:var(--space-4)">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
         <div>
           <div style="font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:8px">成功 · SUCCESS · 色相 150°</div>
@@ -366,10 +366,10 @@ node docs/build-theme.mjs</pre>
       所以语义色<b>写死色相</b>，只按主题的明度体系微调。它们放在 <span class="mono">tokens.css</span>（手工维护），而不是 <span class="mono">tokens.generated.css</span>（自动生成）——这个位置本身就说明了它们不参与推导。
     </div>
 
-    <h3 style="margin-top:26px">为什么不让语义色跟随主色调整</h3>
+    <h3>为什么不让语义色跟随主色调整</h3>
     <p class="sub">曾经考虑过「基本色调不变，明度和彩度跟着主色自动调」。实测后否定——两条路都是堵死的。</p>
 
-    <div class="tablewrap" style="margin-top:14px">
+    <div class="tablewrap" style="margin-top:var(--space-3)">
       <table>
         <thead><tr><th>角色</th><th class="mono">明度 L</th><th class="mono">彩度 C</th><th class="mono">白字压 main</th><th class="mono">提亮余量（到 3:1）</th></tr></thead>
         <tbody>
@@ -397,7 +397,7 @@ node docs/build-theme.mjs</pre>
       状态色本来就该比品牌色更饱和，这是它们能「跳出来」的原因，不是需要被抹平的差异。
     </div>
 
-    <div class="note warn" style="margin-top:16px">
+    <div class="note warn" style="margin-top:var(--space-4)">
       <b>一个必须遵守的使用限制：警告色 <span class="mono">#ae7c00</span> 上压白字只有 3.70:1。</b>
       <br>
       够图标和大字，<b>不够小号正文</b>。所以警告类元素只有两种正确写法：
@@ -407,7 +407,7 @@ node docs/build-theme.mjs</pre>
       这是黄色的固有限制——黄要够暗才能压白字，但太暗就不像黄色了。<b>无解，只能靠用法规避。</b>
     </div>
 
-    <div class="tablewrap" style="margin-top:18px">
+    <div class="tablewrap" style="margin-top:var(--space-4)">
       <table>
         <thead><tr><th>Token</th><th>值</th><th>用途</th><th>对比度</th></tr></thead>
         <tbody>
@@ -432,7 +432,7 @@ node docs/build-theme.mjs</pre>
             <button class="btn btn--secondary">了解更多</button>
             <button class="btn btn--outline">查看产品</button>
           </div>
-          <div class="lab" style="margin-top:26px">标签与徽章</div>
+          <div class="lab" style="margin-top:var(--space-6)">标签与徽章</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <span class="tag tag--brand">主推产品</span>
             <span class="tag">产品追溯</span>
@@ -442,7 +442,7 @@ node docs/build-theme.mjs</pre>
         <div>
           <div class="lab">输入框</div>
           <input class="input" placeholder="请输入产品名称或编号">
-          <div class="lab" style="margin-top:22px">浅底高亮块</div>
+          <div class="lab" style="margin-top:var(--space-6)">浅底高亮块</div>
           <div class="tint-box">
             <div class="tint-box__title">标准装 · 主推</div>
             <div class="tint-box__text">适合团队规模化使用，供应稳定</div>
@@ -450,7 +450,7 @@ node docs/build-theme.mjs</pre>
         </div>
       </div>
     </div>
-    <div class="dark-panel" style="margin-top:20px">
+    <div class="dark-panel" style="margin-top:var(--space-5)">
       <h3 class="dark-panel__title">品牌暗面</h3>
       <p class="dark-panel__text">用于页脚、深色区块。同色相深色，比纯黑更贴品牌色，不会显得割裂。</p>
       <div style="display:flex;gap:10px;margin-top:16px">
@@ -494,7 +494,7 @@ node docs/build-theme.mjs</pre>
     <h2>08 用色决策表</h2>
     <p class="sub">做界面时直接查这张表。<b>不要临时挑颜色</b>——每个角色都已定好，挑了就会出现同一种用途三个色值的情况。</p>
 
-    <h3 style="margin-top:24px">表面</h3>
+    <h3>表面</h3>
     <div class="tablewrap">
       <table>
         <thead><tr><th>用途</th><th>Token</th><th>值</th><th>为什么</th></tr></thead>
@@ -508,7 +508,7 @@ node docs/build-theme.mjs</pre>
       </table>
     </div>
 
-    <h3 style="margin-top:24px">文字</h3>
+    <h3>文字</h3>
     <div class="tablewrap">
       <table>
         <thead><tr><th>用途</th><th>Token</th><th>值</th><th>对比度</th></tr></thead>
@@ -524,7 +524,7 @@ node docs/build-theme.mjs</pre>
       </table>
     </div>
 
-    <h3 style="margin-top:24px">交互与边界</h3>
+    <h3>交互与边界</h3>
     <div class="tablewrap">
       <table>
         <thead><tr><th>用途</th><th>Token</th><th>值</th><th>注意</th></tr></thead>
@@ -541,7 +541,7 @@ node docs/build-theme.mjs</pre>
       </table>
     </div>
 
-    <h3 style="margin-top:24px">状态</h3>
+    <h3>状态</h3>
     <div class="tablewrap">
       <table>
         <thead><tr><th>用途</th><th>底 / 字</th><th>对比度</th><th>限制</th></tr></thead>
@@ -554,7 +554,7 @@ node docs/build-theme.mjs</pre>
       </table>
     </div>
 
-    <h3 style="margin-top:28px">六条硬规则</h3>
+    <h3>六条硬规则</h3>
     <div class="rules">
       <div class="rule yes">
         <div class="h">实心面上的文字不要写死</div>
@@ -642,7 +642,7 @@ node docs/build-theme.mjs</pre>
       " / H " + r.oklch.H.toFixed(1) + "°</small></div>" +
       "<ul>" + items.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>" +
       (level === "fail"
-        ? '<div style="margin-top:8px">最近的可用色：<b id="suggestHex">' + (CC.suggestUsable(r.hex) || "—") + "</b>　" +
+        ? '<div style="margin-top:var(--space-2)">最近的可用色：<b id="suggestHex">' + (CC.suggestUsable(r.hex) || "—") + "</b>　" +
           '<button type="button" id="useSuggest" style="font:inherit;font-size:var(--fs-sm);font-weight:600;border:0;background:transparent;text-decoration:underline;cursor:pointer;color:inherit">用它</button></div>'
         : "");
 

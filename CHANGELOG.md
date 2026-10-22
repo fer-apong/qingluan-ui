@@ -800,9 +800,84 @@ node node_modules/ui-standards/docs/build-theme.mjs --config=ui.config.json --ou
 - 首页卡片增加四组可见的分组标题
 - 构建产物：`dist/ui-standards.js` 264 KB → 205 KB（gzip 63 → 59 KB），无 data URI
 
+### 修复（窄屏与一致性）
+
+**窄屏横向溢出**
+
+- `form.html` 320px 下整页宽 404px：分页条 9 项不换行；多选下拉演示用行内
+  `max-width:280px` 压掉了样式表的 `max-width:100%`；演示网格 `minmax(266px,1fr)`
+  在 305px 内容宽里仍按 266px 排。三处一并修掉，分页条改为 `flex-wrap: wrap`
+- `index.html` 320px 下 324px：卡片网格 `minmax(300px,1fr)` 同样高于可用宽。
+  全部 `auto-fit` 网格的固定下限改为 `minmax(min(Npx, 100%), 1fr)`
+- 首页卡片、演示块的 26px / 20px 等刻度外间距改为 `--space-*`
+
+**导航断点**
+
+- 15 项导航实测：桌面档全宽 836px，1101–1199px 区间桌面档已溢出、
+  紧凑档还没接管，导航白白滚动。断点从 1100 收到 1200，并合并
+  980px 那档「屏幕越窄内边距越大」的反向设置
+
+**文档结构**
+
+- `docs/config-spec.md` 第 6.4 节后有一段残缺表格（只有 `---|---|` 分隔行，
+  没有表头与开头），补成完整的 6.5 节
+- 页面数量口径统一：导航 15 项（`index` 起 15 页），`docs/*.html` 16 页
+  （另含单独打开的 `icon-picker.html`）。README / ARCHITECTURE / 快速开始 /
+  main.ts / vite.config / nav.css / patterns 同步
+- 93 处 `<h3 style="margin-top:Npx">` 覆盖删除，交回 `docs.css` 的 `--space-6`；
+  其余行内间距统一改为 `var(--space-*)`
+
+**版本与发布物**
+
+- `starter/package.json` 仍锁 `#v1.4.2`，读者按模板装会拿到旧版 —— 升到 `v1.4.3`
+- 新增 `scripts/check-version.mjs`：以 `package.json` 为唯一来源，核对
+  `site.ts`、所有 `#vX.Y.Z` 安装 tag、首页版本标记。已并入 `npm run check`
+- `dist-package/` 与 `dist-package.zip` 重建（此前是 1.4.0 的旧产物，
+  且不含 `data.generated.ts`）。打包脚本生成的 README 同步修正：
+  校验项 11 → 20、移除已废弃的 `provideIconSprite` 示例、组件数 18 → 19
+- 下载页体积按实测更新：整包 4.6 MB、`styles/` 15 个 CSS 271 KB、
+  `icons/` 338 KB、`vue/` 74 KB
+
+**新增 `AGENTS.md`**
+
+对话起始索引：三十秒摘要、按任务选读哪份文档、六条硬约束、改完必跑的命令、
+文档规矩、当前状态、不要做的事。**只做索引不复制数值** —— 数值仍只有
+`src/styles` 一个真相源。§6 是状态快照，基线由 `check-version.mjs` 自动推导并报警过期。
+
+**窄屏视觉回归（`npm run check:overflow`）**
+
+此前 16 页 × 11 档宽度只能靠手工在浏览器里拉视口测量，每改一次就重新变成未知。
+新增 `scripts/check-overflow.mjs`（Playwright）：
+
+- 跑**生产构建产物**（`dist-docs`），不是 dev server —— dev 的路由与样式口径和线上不同，
+  而这类 bug 恰好出在宽度口径上
+- 自动起临时 preview 服务、用完关掉；也可用 `--base` 指向已有服务
+- 页面清单直接解析 `docs/vite.config.ts` 的 `PAGES`，不另立第三份清单
+- 逐档检查 `scrollWidth`，并排除被祖先 `overflow` 裁剪的元素（sprite、`pre` 长行）
+- 同时检查页头页脚挂载、监听 `pageerror`
+- 已并入 `npm run check:all`（check → typecheck → test → check:overflow）
+- 注入回归实测：把首页卡片网格改回 `minmax(300px,1fr)` 后脚本以非零码失败并
+  指出 `index @ 320px — 横向溢出 4px`；还原后恢复全绿
+
+**它第一次运行就抓到三个页面脚本报错**
+
+`docs/colors.html`、`theme.html`、`dark.html` 用普通 `<script src>` 引入
+`color-core.browser.js` 与 `theme-live.js`，但这两个文件从未被拷进构建产物。
+Vite 只处理 `<script type="module">`，普通 script 既不解析也不拷贝。
+
+结果：生产环境里 `window.ThemeLive` 是 `undefined`，三页的实时换色整段不执行 ——
+页面照常渲染，只是功能没生效，肉眼看不出来；dev server 直接服务 `docs/` 目录，
+所以开发时一切正常。已在 `docs/vite.config.ts` 的 `closeBundle` 补上拷贝。
+
 ### 验证
 
-- 14 页结构校验、`typecheck`、40 项测试、`build`、`build:docs`、20 项主题校验全部通过
+- `npm run check:all`（check → typecheck → 40 项测试 → 176 个视口组合）全部通过
+- 16 页 × 11 档宽度（320 / 360 / 390 / 768 / 880 / 980 / 1024 / 1101 / 1200 / 1280 / 1440）
+  实测无横向溢出、页头页脚均挂载；生产构建产物由 `check:overflow` 自动复测
+- 视觉回归的有效性反向验证过：注入一处 `minmax(300px,1fr)` 后脚本以非零码失败并
+  定位到 `index @ 320px`，还原后恢复通过
+- 补上两个浏览器脚本的拷贝后，颜色 / 主题 / 深色三页的 `ThemeLive` 恢复正常，
+  `pageerror` 清零
 - 页脚 320–1280px 七档实测：无横向溢出、无标签折行、页头无重叠
 - 纵向 12 等分 12 项等高；2:1 比例实测 1.94（差值为上下边框）；12×12 大屏 2/5/5 行正确
 - 换主色实测：项目目录生成后删掉 `node_modules`，配置与色阶均保留

@@ -66,7 +66,7 @@
     <h2>02 hero：尺寸、响应式与层级</h2>
     <p class="sub">hero 是唯一需要特殊处理的图片位置——其他图片等比缩放就行。<b>它同时涉及四件事</b>：比例无法固定、高度怎么定、怎么按设备出图、内外页的层级差异。</p>
 
-    <h3 style="margin-top:22px">为什么不能只用固定比例</h3>
+    <h3>为什么不能只用固定比例</h3>
     <div class="tablewrap">
       <table>
         <thead><tr><th>设备</th><th class="num">可用高</th><th class="num">16:9 图片高</th><th class="num">占可用高</th><th>结果</th></tr></thead>
@@ -87,7 +87,7 @@
       这是<b>所有「固定比例 hero」方案的通病</b>，不是某个项目特有的。解决方式不是找「更对的比例」，而是<b>换思路</b>。
     </div>
 
-    <h3 style="margin-top:28px">方案：高度跟随视口，比例自由</h3>
+    <h3>方案：高度跟随视口，比例自由</h3>
     <p class="sub">hero 用<b>视口高度</b>定高，而不是用比例定高。这样任何设备上它都占满大半个屏幕，比例自然变化。</p>
 
     <pre><span class="c">&lt;!-- 页面结构：hero 是自定义容器，本规范不发布 .hero 类 --&gt;</span>
@@ -122,7 +122,7 @@
       <b>hero 的焦点用居中而不是 33%。</b>前面第 04 节说默认偏上，那是给<b>卡片</b>的规则——卡片矮，主体偏上才不会被裁。hero 是满屏大图，用居中构图最稳，偏上反而会把天空/背景留太多。
     </div>
 
-    <h3 style="margin-top:28px">各设备实际表现</h3>
+    <h3>各设备实际表现</h3>
     <div class="sims">
       <div>
         <div class="viewport-sim">
@@ -176,7 +176,7 @@
       </div>
     </div>
 
-    <div class="note warn" style="margin-top:20px">
+    <div class="note warn" style="margin-top:var(--space-5)">
       <b>这带来一个关键结论：hero 不能用四个固定比例里的任何一个。</b>
       <br><br>
       它的比例从 <b>0.77:1</b>（手机竖屏）一路变到 <b>2.83:1</b>（桌面），跨度接近 4 倍。所以 hero 的源图要<b>足够大且构图居中</b>，让任何比例裁切都不出问题：
@@ -186,7 +186,7 @@
       · <b>重要元素不要贴边</b>，尤其是文字（文字要用 HTML 叠在上面，不要烧进图片里）
     </div>
 
-    <h3 style="margin-top:28px">其他图片的多端规则</h3>
+    <h3>其他图片的多端规则</h3>
     <div class="tablewrap">
       <table>
         <thead><tr><th>位置</th><th>桌面</th><th>平板</th><th>手机</th><th>源图是否要换</th></tr></thead>
@@ -213,7 +213,7 @@
 
 <span class="c">/* ⚠️ 手机端切比例会改变可见区域，所以这张图也要「构图居中」 */</span></pre>
 
-    <h3 style="margin-top:36px">响应式出图：不要让手机下载 3840px 原图</h3>
+    <h3>响应式出图：不要让手机下载 3840px 原图</h3>
     <p class="sub">hero 源图 3840×2160 是 8.29 MP。<b>手机按这个尺寸下发，浪费是 10 倍</b>——不是 5 倍（下载体积与像素面积成正比，不是与宽度成正比）。</p>
 
     <div class="tablewrap">
@@ -261,7 +261,7 @@
       <b>只有 hero 需要这么做。</b>品类卡、新闻卡等比缩放就够——它们在手机上本来就缩小到 1–2 列，图不大。给每张卡片都做多分辨率是过度工程。
     </div>
 
-    <h3 style="margin-top:36px">页面层级：首页 hero ≠ 内页 hero</h3>
+    <h3>页面层级：首页 hero ≠ 内页 hero</h3>
     <p class="sub">这是设计策略，不是尺寸问题。<b>首页要冲击力，内页要信息效率</b>——内页用户已经进来了，他要找东西，不需要再被「震撼」一次。</p>
 
     <div class="tablewrap">

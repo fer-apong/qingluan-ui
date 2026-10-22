@@ -149,16 +149,16 @@ base → fonts → fonts-latin → tokens → layout → components → utilitie
 node docs/build-theme.mjs
 \`\`\`
 
-生成器会重算整套色阶并做 11 项校验。**不要手工编辑 \`tokens.generated.css\`。**
+生成器会重算整套色阶并做 20 项校验（11 浅色 + 9 深色）。**不要手工编辑 \`tokens.generated.css\`。**
 
 ### 3. 用组件（Vue 3）
 
 \`\`\`js
-import { UiModal, UiToast, useToast, provideIconSprite } from './vue'
-
-// 在根组件 setup 里设一次图标路径
-provideIconSprite('./icons')
+import { UiModal, UiToast, useToast } from './vue'
 \`\`\`
+
+图标已内置进组件，不需要再设 sprite 路径。自己补的图标用
+\`registerIcons()\` 写在项目源码里，重装依赖不会丢。
 
 组件是 \`.ts\` / \`.vue\` 源码，需要 TypeScript + Vue 3.5+。
 
@@ -171,6 +171,7 @@ provideIconSprite('./icons')
 \`\`\`
 
 品牌 logo 用 \`brands.svg#i-brand-github\`，并加 \`icon--filled\` 类。
+\`<use>\` 指向外部文件时 \`file://\` 下会全部空白，必须走 HTTP 服务。
 
 ## 目录
 
@@ -179,7 +180,7 @@ provideIconSprite('./icons')
 | \`styles/\` | Foundation CSS + 令牌 | ${kb(size(path.join(OUT, "styles")))} |
 | \`icons/\` | Tabler 329 + Simple Icons 71 | ${kb(size(path.join(OUT, "icons")))} |
 | \`fonts/\` | 思源黑体 101 分包 + Geist | ${kb(size(path.join(OUT, "fonts")))} |
-| \`vue/\` | 18 个组件 + 6 个 composable | ${kb(size(path.join(OUT, "vue")))} |
+| \`vue/\` | 19 个组件 + 8 个 composable | ${kb(size(path.join(OUT, "vue")))} |
 | \`types/\` | 类型声明 | ${kb(size(path.join(OUT, "types")))} |
 
 ## 只想要拉丁字体

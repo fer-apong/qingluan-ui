@@ -70,7 +70,7 @@
       <b>为什么封顶 1600：</b>再宽下去卡片会被拉松散，视线横向移动也过长。正文另有 720px 窄容器兜底，不受影响。
     </div>
 
-    <h3 style="margin-top:28px">为什么最小宽度是 1280</h3>
+    <h3>为什么最小宽度是 1280</h3>
     <p class="sub">容器宽度不能照搬英文排版。<b>拉丁字母平均占宽约 0.5em，而中文是方块字、每字固定 1em</b>——
       同一字号下，中文一行能容纳的「信息单元」只有英文的一半。按英文校准的
       1100px 容器、1.5 行高，搬到中文站会显得极窄、行读串、列分不开。</p>
@@ -141,7 +141,7 @@
       所以不会跟着通栏。这也是为什么舞台上下各有一条描边：用来标明「这里是刻意通栏的边界」。
     </div>
 
-    <h3 style="margin-top:26px">当前视口实测</h3>
+    <h3>当前视口实测</h3>
     <p class="sub">下表的数值由脚本按「当前浏览器的实际可用宽度」实时算出 ——
       同一套公式（<span class="mono">clamp(1280, 可用宽 − 320, 1600)</span>），
       在不同滚动条宽度下都对得上。改窗口宽度，整张表会跟着变。</p>
@@ -177,7 +177,7 @@
     <p class="sub">布局原语按两个维度分成四类：<b>方向</b>（横向 / 纵向）与
       <b>切分方式</b>（固定 12 等分 / 任意等分或按内容）。先看总览，再按需跳到对应小节。</p>
 
-    <h3 style="margin-top:22px">四类一览</h3>
+    <h3>四类一览</h3>
     <div class="tablewrap">
       <table>
         <thead><tr><th>类别</th><th>容器类</th><th>子项类</th><th>典型场景</th><th>窄屏行为</th></tr></thead>
@@ -219,7 +219,7 @@
       BI 大屏、监控看板这类整屏固定高度的界面才需要它。
     </div>
 
-    <h3 style="margin-top:32px">① 横向 12 栏</h3>
+    <h3>① 横向 12 栏</h3>
     <p class="sub">最常用的一套。三档断点自动切换列数，跨列用 <span class="mono">.g-*</span>。
       四种固定排布（<span class="mono">.grid-products</span> / <span class="mono">.grid-news</span> /
       <span class="mono">.grid-split</span> / <span class="mono">.grid-auto</span>）都是它的特例 —— 写法见本节末尾的选型速查表。</p>
@@ -284,7 +284,7 @@
       本规范所有栅格都写成 <span class="mono">minmax(0, 1fr)</span>。
     </div>
 
-    <h3 style="margin-top:32px">② 横向任意等分 / 内容自适应</h3>
+    <h3>② 横向任意等分 / 内容自适应</h3>
     <p class="sub">12 栅格表达不了 5 等分、7 等分 —— 12 与 5、7 互质，任何跨列组合都拼不出来。
       这一套用 flex：<b>写几个 <span class="mono">.col</span> 就是几等分</b>，不数份数。
       各项比例不同时，用系数类，见第 05 节。</p>
@@ -307,7 +307,7 @@
         <div class="col"><span class="t">输入框 · 吃掉剩余宽度</span><span class="m">.col</span></div>
         <div class="col-auto"><span class="t">查询</span><span class="m">.col-auto</span></div>
       </div>
-      <p class="sub" style="margin-top:14px"><span class="mono">.col-auto</span> 按内容宽度、不参与等分；
+      <p class="sub" style="margin-top:var(--space-3)"><span class="mono">.col-auto</span> 按内容宽度、不参与等分；
         <span class="mono">.col</span> 吸收两者之外的剩余空间。窗口变宽时，只有中间那格变宽。</p>
       <div class="note">
         <b>这个组合不需要额外的修饰类。</b><span class="mono">.col</span> 本身就是
@@ -330,7 +330,7 @@
       </table>
     </div>
 
-    <h3 style="margin-top:32px">③ 纵向 12 行（BI 大屏）</h3>
+    <h3>③ 纵向 12 行（BI 大屏）</h3>
     <p class="sub">容器高度固定时，用 <span class="mono">.grid-rows-12</span> 把高度分成 12 份，
       子项用 <span class="mono">.r-*</span> 跨行。与横向的 <span class="mono">.grid-12</span> 完全对称。</p>
 
@@ -395,7 +395,7 @@
     <p class="sub">窄屏（&lt;768px）下纵向等分自动失效：行高回收为内容高，按顺序逐块堆叠。
       大屏页面在手机上本来就需要滚动，硬保留 12 等分只会把每块压扁。</p>
 
-    <h3 style="margin-top:32px">④ 纵向任意等分 / 内容自适应</h3>
+    <h3>④ 纵向任意等分 / 内容自适应</h3>
     <p class="sub">高度凑不成 12 份，或者要让某几块固定、其余均分时，用 <span class="mono">.stack</span>。
       与横向的 <span class="mono">.row</span> 对称。</p>
 
@@ -409,7 +409,7 @@
           <div class="stack__auto pane pane--auto"><span class="t">图例</span><span class="m">.stack__auto</span></div>
         </div>
       </div>
-      <p class="sub" style="margin-top:14px">上下两条按内容高固定，中间两块按 2:1 分掉剩余高度。
+      <p class="sub" style="margin-top:var(--space-3)">上下两条按内容高固定，中间两块按 2:1 分掉剩余高度。
         窗口变高时，只有中间两块变高。</p>
     </div>
 
@@ -447,7 +447,7 @@
       标称的等分也会偏。只是横向通常由内层卡片承担内边距，不容易踩到。
     </div>
 
-    <h3 style="margin-top:32px">混用：只能嵌套，不能同层</h3>
+    <h3>混用：只能嵌套，不能同层</h3>
     <p class="sub">四套原语的参照系不同，<b>同一个容器里只能出现一套</b>。
       要混，就在子项里再开一个容器 —— 嵌套是唯一合法的方式。</p>
 
@@ -468,7 +468,7 @@
     <div class="note warn">
       <b>混错的后果是静默的，而且结果取决于 CSS 的加载顺序。</b>
       拿这个写法实测（1200px 容器）：
-      <pre style="margin-top:10px">&lt;div class=<span class="k">"grid-12 row"</span>&gt;
+      <pre>&lt;div class=<span class="k">"grid-12 row"</span>&gt;
   &lt;div class=<span class="k">"g-4"</span>&gt;&lt;/div&gt;
   &lt;div class=<span class="k">"col"</span>&gt;&lt;/div&gt;
   &lt;div class=<span class="k">"g-1"</span>&gt;&lt;/div&gt;
@@ -488,7 +488,7 @@
       这就是为什么「同一容器只能有一套」要当硬规则，而不是建议。
     </div>
 
-    <h3 style="margin-top:30px">嵌套混用示例</h3>
+    <h3>嵌套混用示例</h3>
     <pre><span class="c">&lt;!-- 外层 12 栅格分主次栏，右栏内部再纵向分配 --&gt;</span>
 &lt;div class=<span class="k">"grid-12"</span>&gt;
   &lt;div class=<span class="k">"g-8"</span>&gt;
@@ -507,7 +507,7 @@
   &lt;/div&gt;
 &lt;/div&gt;</pre>
 
-    <h3 style="margin-top:30px">二维：横向 12 栏 + 纵向 12 行</h3>
+    <h3>二维：横向 12 栏 + 纵向 12 行</h3>
     <p class="sub">两个类同时加，一个设列、一个设行。子项用 <span class="mono">.g-*</span> 跨列、
       <span class="mono">.r-*</span> 跨行 —— 这是 BI 大屏的标准做法。</p>
 
@@ -521,7 +521,7 @@
           <div class="cell g-12 r-5"><span class="t">明细表</span><span class="m">.g-12 .r-5</span></div>
         </div>
       </div>
-      <p class="sub" style="margin-top:14px">2 + 5 + 5 = 12 行，8 + 4 = 12 列，一次声明就得到完整分区。</p>
+      <p class="sub" style="margin-top:var(--space-3)">2 + 5 + 5 = 12 行，8 + 4 = 12 列，一次声明就得到完整分区。</p>
     </div>
 
     <pre>&lt;div class=<span class="k">"grid-12 grid-rows-12 board board--screen"</span>&gt;
@@ -549,7 +549,7 @@
       只在比例凑不成 12 的整数份（如 2:3:5）时才需要，那时也没有 grid 方案可选。
     </div>
 
-    <h3 style="margin-top:30px">选型速查</h3>
+    <h3>选型速查</h3>
     <div class="tablewrap">
       <table>
         <thead><tr><th>你要的排布</th><th>用哪一类</th><th>写法</th></tr></thead>
@@ -586,7 +586,7 @@
       <b>只有一项时</b>不需要系数：<span class="mono">.row &gt; .col</span> 就会占满整行。
     </div>
 
-    <h3 style="margin-top:28px">客户要 30 : 70</h3>
+    <h3>客户要 30 : 70</h3>
     <div class="card gblock">
       <div class="gcap"><span><b>3 : 7</b> — <span class="mono">.col-grow-3 + .col-grow-7</span></span><span>侧栏 30% / 主区 70%</span></div>
       <!-- ⚠️ 内边距放在内层，不要加在 .col 上 —— 见本节「两个使用限制」 -->
@@ -610,7 +610,7 @@
       </div>
     </div>
 
-    <h3 style="margin-top:32px">和 12 栅格的差异</h3>
+    <h3>和 12 栅格的差异</h3>
     <div class="tablewrap">
       <table>
         <thead><tr><th>维度</th><th>12 栅格 <span class="mono">.grid-12</span></th><th>系数 <span class="mono">.row</span> + <span class="mono">.col-grow-*</span></th></tr></thead>
@@ -631,7 +631,7 @@
       视觉上对不齐比差 3 个点更明显。
     </div>
 
-    <h3 style="margin-top:32px">什么比例该用哪个</h3>
+    <h3>什么比例该用哪个</h3>
     <p class="sub">判断只需一步：把比例化成最简整数比，<b>各项之和能整除 12</b>（或放大整数倍后能）就用栅格，否则用系数。</p>
     <div class="tablewrap">
       <table>
@@ -650,7 +650,7 @@
       </table>
     </div>
 
-    <h3 style="margin-top:32px">系数大于 12 怎么办</h3>
+    <h3>系数大于 12 怎么办</h3>
     <p class="sub">预定义的系数类只到 <code>12</code>。遇到更大的数值，<b>先约分</b>：</p>
     <pre><span class="c">/* 约分后落在 1–12 内，直接用现成的类 */</span>
 100 : 200  →  1 : 2   →  .col-grow-1 + .col-grow-2
@@ -674,7 +674,7 @@
       而比例一旦固定，加一个类就能避开这个问题。
     </div>
 
-    <h3 style="margin-top:32px">两个使用限制</h3>
+    <h3>两个使用限制</h3>
     <div class="tablewrap">
       <table>
         <thead><tr><th>限制</th><th>原因</th><th>怎么办</th></tr></thead>
@@ -719,7 +719,7 @@
   &lt;div class=<span class="k">"g-2"</span>&gt;网络设备&lt;/div&gt;
   &lt;div class=<span class="k">"g-2"</span>&gt;配件周边&lt;/div&gt;
 &lt;/div&gt;</pre>
-      <p class="sub" style="margin-top:14px">6 个并列项正好铺满一行。若别处（如二级菜单）也用同一组分类，
+      <p class="sub" style="margin-top:var(--space-3)">6 个并列项正好铺满一行。若别处（如二级菜单）也用同一组分类，
         两处列数要保持一致；分类增减时一起改。</p>
     </div>
 
@@ -777,7 +777,7 @@
   &lt;div class=<span class="k">"col"</span>&gt;项目四&lt;/div&gt;
   &lt;div class=<span class="k">"col"</span>&gt;项目五&lt;/div&gt;
 &lt;/div&gt;</pre>
-      <p class="sub" style="margin-top:14px">写 5 个 <span class="mono">.col</span> 就是 5 等分，改成 7 个就是 7 等分 ——
+      <p class="sub" style="margin-top:var(--space-3)">写 5 个 <span class="mono">.col</span> 就是 5 等分，改成 7 个就是 7 等分 ——
         不需要数份数，也不需要新的类。这是 12 栅格做不到的。</p>
     </div>
 
@@ -798,7 +798,7 @@
     &lt;button class=<span class="k">"btn btn--primary"</span> type=<span class="k">"submit"</span>&gt;查询&lt;/button&gt;
   &lt;/div&gt;
 &lt;/form&gt;</pre>
-      <p class="sub" style="margin-top:14px"><span class="mono">.col-auto</span> 按内容宽度、不参与等分；
+      <p class="sub" style="margin-top:var(--space-3)"><span class="mono">.col-auto</span> 按内容宽度、不参与等分；
         <span class="mono">.col</span> 吸收两者之外的剩余空间。窗口变宽时，只有中间那格变宽。</p>
       <div class="note">
         <b>这个组合不需要额外的修饰类。</b><span class="mono">.col</span> 本身就是
@@ -819,7 +819,7 @@
       <pre>&lt;div class=<span class="k">"container--narrow"</span>&gt;
   &lt;p&gt;示例科技主要从事企业软件产品的筛选、集成与推广工作。……&lt;/p&gt;
 &lt;/div&gt;</pre>
-      <p class="sub" style="margin-top:14px">
+      <p class="sub" style="margin-top:var(--space-3)">
         <span class="mono">.container--narrow</span> 是固定 720px 的正文容器，自带
         <span class="mono">margin-inline: auto</span> 水平居中，两侧保留
         <span class="mono">--container-pad</span>。它<b>不是</b>栅格的一部分：
@@ -849,7 +849,7 @@
         </tbody>
       </table>
     </div>
-    <p class="sub" style="margin-top:12px">换结构有两种写法。<b>能用类名就别写媒体查询</b>：类名已经按上表算好了跨列份数，
+    <p class="sub" style="margin-top:var(--space-3)">换结构有两种写法。<b>能用类名就别写媒体查询</b>：类名已经按上表算好了跨列份数，
       自己写容易把「12 列里的 6 份」当成「8 列里的 6 份」。</p>
     <pre><span class="c">&lt;!-- 写法 A：用现成的断点类（推荐）。桌面 8+4，平板各占一半，手机整行 --&gt;</span>
 &lt;div class=<span class="k">"grid-12"</span>&gt;
@@ -907,9 +907,9 @@
       <div class="b" style="height:80px"><span class="n">区块上下留白 · 平板</span><span class="v">--space-section-md · 80px</span></div>
       <div class="b" style="height:56px"><span class="n">区块上下留白 · 手机</span><span class="v">--space-section-sm · 56px</span></div>
     </div>
-    <p class="sub" style="margin-top:12px">这三档由 <span class="mono">layout.css</span> 定义，跟着断点自动切换，写 <span class="mono">.section</span> 就有。
+    <p class="sub" style="margin-top:var(--space-3)">这三档由 <span class="mono">layout.css</span> 定义，跟着断点自动切换，写 <span class="mono">.section</span> 就有。
       区块<b>内部</b>的两处间距用值域描述会落不到 token 上，这里是它们的准确取值：</p>
-    <div class="tablewrap" style="margin-top:12px">
+    <div class="tablewrap" style="margin-top:var(--space-3)">
       <table>
         <thead><tr><th>位置</th><th>Token</th><th class="num">值</th><th>谁在用</th></tr></thead>
         <tbody>

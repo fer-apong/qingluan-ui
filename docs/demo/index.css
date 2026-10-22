@@ -12,14 +12,17 @@
 .meta b{color:var(--text-heading);font-weight:600}
 
 
-/* 分组标题：横跨整行，把 11 张卡按「读这一页时你在解决什么问题」分成四组 */
-.cards__group{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:10px 0 -6px;padding-bottom:10px;border-bottom:1px solid var(--border-subtle);font-size:var(--fs-h4);font-weight:600;color:var(--text-heading)}
+/* 分组标题：横跨整行，把 12 张卡按「读这一页时你在解决什么问题」分成四组 */
+.cards__group{grid-column:1/-1;display:flex;align-items:baseline;gap:var(--space-3);margin:var(--space-2) 0 0;padding-bottom:var(--space-2);border-bottom:1px solid var(--border-subtle);font-size:var(--fs-h4);font-weight:600;color:var(--text-heading)}
 .cards__group:first-child{margin-top:0}
 .cards__group span{font-size:var(--fs-ui);font-weight:400;color:var(--text-secondary)}
 
-/* 规范页卡片 */
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:20px}
-.pg{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:26px;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:border-color var(--motion-move), box-shadow var(--motion-move), transform var(--motion-move)}
+/* 规范页卡片
+   ⚠️ 列宽用 min(300px, 100%) 而不是 300px：
+      320px 视口下容器只有 305px 内容宽，minmax(min(300px,100%),1fr) 仍会
+      按 300px 排一整列，卡片右边直接顶出视口 4px（实测 324 > 320）。 */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:var(--space-5);margin-top:var(--space-5)}
+.pg{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:var(--space-card);text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:border-color var(--motion-move), box-shadow var(--motion-move), transform var(--motion-move)}
 .pg:hover{border-color:var(--color-primary-300);box-shadow:var(--shadow-card);transform:translateY(-2px)}
 .pg .no{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-brand);font-weight:600;letter-spacing:.04em}
 .pg .tt{font-size:var(--fs-h4);font-weight:600;color:var(--text-heading);margin-top:8px;letter-spacing:-.01em}
@@ -60,5 +63,5 @@ td:first-child{color:var(--text-secondary);white-space:nowrap}
 .quick-icons__item{display:inline-flex;align-items:center;gap:var(--space-2);padding:6px 10px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-card);color:var(--text-body)}
 .quick-icons__item code{font-size:var(--fs-sm);color:var(--text-secondary);background:none;padding:0}
 
-.quick-comps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--space-4);margin-top:var(--space-3)}
+.quick-comps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:var(--space-4);margin-top:var(--space-3)}
 .quick-comps__wide{grid-column:1/-1}

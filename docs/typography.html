@@ -44,7 +44,7 @@
   "Geist", "PingFang SC", "Noto Sans SC",
   "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;</pre>
 
-    <h3 style="margin-top:26px">等宽栈必须显式带上中文字体</h3>
+    <h3>等宽栈必须显式带上中文字体</h3>
     <p class="sub">这是最容易漏的一条：<code>monospace</code> 看起来是「通用族，应该什么都能显示」，
       但在中文 Windows 上，汉字会被交给<b>宋体</b>。</p>
     <div class="textdemo">
@@ -105,7 +105,7 @@
       <br>第二，如果排在前面的字体中英文都覆盖（苹方就是），它会全接手，后面的字体根本不会被加载。所以苹果设备上不会下载思源。
     </div>
 
-    <h3 style="margin-top:28px">为什么中文看起来比英文「虚」</h3>
+    <h3>为什么中文看起来比英文「虚」</h3>
     <p class="sub">这不是字体没选对，也不是字重没生效。两个字体都是真正的可变字体
       （两个字体文件的 wght 轴都是 <b>100–900</b>；本规范把思源的声明范围收窄到
       400–700，原因见第 06 节。实测 400/500/600 的墨量依次递增）。
@@ -236,7 +236,7 @@
       <br><br>
       <b>唯一要注意的是排序：</b>苹方要排在思源<b>之前</b>，且<b>不能</b>把 <code>-apple-system</code> 放在它前面
       （那会让苹果设备用 SF 而不是苹方）。完整栈见第 01 节。
-      <pre style="margin-top:10px"><span class="c">/* 栈顺序写在 src/styles/tokens.css 的 --font-sans 里，页面不用管 */</span>
+      <pre><span class="c">/* 栈顺序写在 src/styles/tokens.css 的 --font-sans 里，页面不用管 */</span>
 
 <span class="c">/* ✓ 苹方在思源之前，-apple-system 不参与 */</span>
 <span class="k">--font-sans</span>: "Geist", "PingFang SC", "Noto Sans SC", …;
@@ -253,7 +253,7 @@
       <b>选它的原因：</b>以商业无衬线 <b>Suisse Int'l</b>（cap 0.725、笔画覆盖率 27.7%）为度量基准，Geist 的 cap 差 0.015、笔画覆盖率 27.3%，两项在所有候选里都最小。
     </div>
 
-    <h3 style="margin-top:26px">选型是怎么做的：度量对比</h3>
+    <h3>选型是怎么做的：度量对比</h3>
     <p class="sub">拿候选字体与目标商业字体做度量对比，两项差最小的胜出。这个方法可以直接复用——
       <b>cap 高度</b>决定大写字母和汉字的视觉大小是否一致，<b>笔画覆盖率</b>决定混排时英文会不会发虚。</p>
     <div class="tablewrap">
@@ -388,7 +388,7 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
       </div>
     </div>
 
-    <h3 style="margin-top:30px">三种写法，按场景选</h3>
+    <h3>三种写法，按场景选</h3>
     <p class="sub">上表最后一列已经给出每档的通常写法。这里有三种途径，
       分别对应「有现成标签」「有现成组件类」「两者都没有」。</p>
 
@@ -420,7 +420,7 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
       </table>
     </div>
 
-    <h3 style="margin-top:28px">display 这档具体怎么写</h3>
+    <h3>display 这档具体怎么写</h3>
     <p class="sub">它没有对应标签，也没有内置组件，<b>三种途径都要用到</b>：
       结构用类、字号与行高写 token、字重用字重 token。</p>
 
@@ -467,7 +467,7 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
       <b>一屏不超过一处。</b>它占的高度接近首屏三分之一，出现两次以上就不再是「主视觉」。
     </div>
 
-    <h3 style="margin-top:28px">一行里强调几个字</h3>
+    <h3>一行里强调几个字</h3>
     <p class="sub">块级标签不能放进段落中间，这时用行内强调类。它们只改字重或颜色，
       <b>不改变字号所在的行盒</b> —— 除了 <code>.text-larger</code>，它自带压行高。</p>
     <div class="textdemo">
@@ -511,7 +511,7 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
       <code>font-size: var(--fs-h2)</code> 即可，token 本来就是公开的。
     </div>
 
-    <h3 style="margin-top:28px">语义标签已接管默认样式</h3>
+    <h3>语义标签已接管默认样式</h3>
     <p class="sub">这四个标签不需要加类，浏览器默认会掉出刻度，所以统一收回到 token。</p>
     <div class="textdemo">
       <div class="textdemo__lab">实际渲染 · 标签原样写，不加任何类</div>
@@ -559,7 +559,7 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
       字重只用 400 / 500 / 600 / 700 四档。
     </div>
 
-    <h3 style="margin-top:28px">为什么不把中文声明为 100–900</h3>
+    <h3>为什么不把中文声明为 100–900</h3>
     <p class="sub">字体文件本身支持全轴，是我们在 <span class="mono">fonts.css</span> 里
       主动收窄到 <span class="mono">400 700</span>。这是刻意的约束，不是能力限制。</p>
     <div class="textdemo">
@@ -666,11 +666,11 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
           </span>
         </div>
       </div>
-      <p class="sub" style="margin-top:16px">逐行检查中英文在<b>同一行、同一字重</b>下的粗细是否一致。
+      <p class="sub" style="margin-top:var(--space-4)">逐行检查中英文在<b>同一行、同一字重</b>下的粗细是否一致。
         中英文粗细不匹配时，第一眼的感觉是「英文偏轻」——那是拉丁字体的常态，需要单独校准。</p>
     </div>
 
-    <h3 style="margin-top:28px">四档字重分别落在哪些控件上</h3>
+    <h3>四档字重分别落在哪些控件上</h3>
     <p class="sub">下图全都是<b>真实控件</b>，不是加了字重的假文字 —— 它们的粗细就是上面那四档。
       <b>用这些元素时不需要写 <code>font-weight</code></b>，样式已经带上了。</p>
 

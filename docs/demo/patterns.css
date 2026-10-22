@@ -54,7 +54,7 @@ button.fitbtn .txt{font-size:var(--fs-ui);margin-top:8px;color:var(--text-headin
 @keyframes rise{0%{transform:translateY(16px);opacity:0}28%{transform:translateY(0);opacity:1}78%{transform:translateY(0);opacity:1}100%{transform:translateY(16px);opacity:0}}
 
 /* 玻璃层对照 */
-.glasswrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.glasswrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
 .glass{position:relative;height:132px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#6b5a4a,#2b2622);display:flex;align-items:flex-end}
 .glass::after{content:"";position:absolute;inset:0;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .glass--low::after{background:rgba(20,18,16,.30)}

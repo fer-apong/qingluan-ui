@@ -29,7 +29,7 @@
       <div class="dl-card">
         <div class="dl-card__head">
           <span class="dl-card__name">完整包</span>
-          <span class="dl-card__size">4.8 MB</span>
+          <span class="dl-card__size">4.6 MB</span>
         </div>
         <p class="dl-card__desc">
           包含全部资产：Foundation CSS、400 个图标、101 个中文字体分包、
@@ -37,7 +37,7 @@
         </p>
         <ul class="dl-list">
           <li>适合：完整接入，中英文站都可用</li>
-          <li>字体：4.6 MB（思源黑体 + Geist）</li>
+          <li>字体：4.4 MB（思源黑体 + Geist）</li>
         </ul>
         <a class="btn btn--primary" href="../dist-package.zip" download>下载 .zip</a>
       </div>
@@ -45,10 +45,10 @@
       <div class="dl-card">
         <div class="dl-card__head">
           <span class="dl-card__name">仅拉丁</span>
-          <span class="dl-card__size">约 500 KB</span>
+          <span class="dl-card__size">约 690 KB</span>
         </div>
         <p class="dl-card__desc">
-          不含中文字体。CSS、图标、组件完全相同，只是用系统字体兜底中文，体积从 4.8 MB 降到约 500 KB。
+          不含中文字体。CSS、图标、组件完全相同，只是用系统字体兜底中文，体积从 4.6 MB 降到约 690 KB。
         </p>
         <ul class="dl-list">
           <li>适合：纯英文站、内部后台</li>
@@ -84,7 +84,7 @@ D_apong/ui-design-standards.git#v1.4.3</pre>
   <section>
     <h2>02 接入步骤</h2>
 
-    <h3 style="margin-top:22px">纯 HTML</h3>
+    <h3>纯 HTML</h3>
     <pre><span class="c">&lt;!-- 1. 引样式（一次） --&gt;</span>
 &lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"./styles/index.css"</span>&gt;
 
@@ -93,14 +93,14 @@ D_apong/ui-design-standards.git#v1.4.3</pre>
   &lt;use href=<span class="k">"./icons/tabler.svg#i-search"</span>&gt;&lt;/use&gt;
 &lt;/svg&gt;</pre>
 
-    <h3 style="margin-top:26px">Vue 3</h3>
+    <h3>Vue 3</h3>
     <pre><span class="c">// main.ts</span>
 <span class="k">import</span> <span class="c">'ui-standards/styles'</span>
 
 <span class="c">// App.vue —— 图标已内置，不需要任何路径配置</span>
 <span class="k">import</span> { UiSiteHeader, UiToast } <span class="k">from</span> <span class="c">'ui-standards'</span></pre>
 
-    <h3 style="margin-top:26px">换主色</h3>
+    <h3>换主色</h3>
     <pre><span class="c"># 1. 改配置</span>
 <span class="c">#    src/styles/theme.config.json → { "primary": "#0e7c79" }</span>
 
@@ -119,10 +119,10 @@ node docs/build-theme.mjs</pre>
       <table>
         <thead><tr><th>目录</th><th>内容</th><th class="num">体积</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">styles/</td><td>14 个 CSS + theme.config.json + tokens.json</td><td class="num">245 KB</td></tr>
-          <tr><td class="k">icons/</td><td>tabler.svg（329）+ brands.svg（71）+ manifest.json</td><td class="num">185 KB</td></tr>
-          <tr class="hl"><td class="k">fonts/</td><td>思源黑体 101 分包 + Geist 单文件</td><td class="num">4.6 MB</td></tr>
-          <tr><td class="k">vue/</td><td>19 个组件 + 8 个 composable（TS 源码）</td><td class="num">67 KB</td></tr>
+          <tr class="hl"><td class="k">styles/</td><td>15 个 CSS + theme.config.json + tokens.json</td><td class="num">271 KB</td></tr>
+          <tr><td class="k">icons/</td><td>tabler.svg（329）+ brands.svg（71）+ manifest.json + 内置数据</td><td class="num">338 KB</td></tr>
+          <tr class="hl"><td class="k">fonts/</td><td>思源黑体 101 分包 + Geist 单文件</td><td class="num">4.4 MB</td></tr>
+          <tr><td class="k">vue/</td><td>19 个组件 + 8 个 composable（TS 源码）</td><td class="num">74 KB</td></tr>
           <tr><td class="k">types/</td><td>Vue 类型声明</td><td class="num">1 KB</td></tr>
         </tbody>
       </table>
@@ -135,7 +135,7 @@ node docs/build-theme.mjs</pre>
       <table>
         <thead><tr><th>版本</th><th>内容</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">v1.4.3</td><td>当前版本：内容校对、全站页脚、纵向栅格、图标内置、快速开始重写</td></tr>
+          <tr class="hl"><td class="k">v1.4.3</td><td>当前版本：内容校对、全站页脚、纵向栅格、图标内置、快速开始重写；窄屏溢出与导航断点修复</td></tr>
           <tr><td class="k">v1.4.2</td><td>修正首页卡片分组与顺序</td></tr>
           <tr><td class="k">v1.4.1</td><td>清理结构变更遗留的过期内容</td></tr>
           <tr><td class="k">v1.4.0</td><td>结构变更全部完成（目录改名、样式外置、文档结构补齐）</td></tr>

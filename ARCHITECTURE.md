@@ -87,7 +87,7 @@
 │  └─ types/               公共类型
 │
 ├─ docs/                ← 规范站，不发布
-│  ├─ *.html               14 个规范页
+│  ├─ *.html               16 个页面（15 个在顶部导航，图标选择器单独打开）
 │  ├─ demo/                每页专属的演示样式（不含规范样式）
 │  ├─ src/docs/            Vue 外壳（页头 / 页脚 / 快速开始挂载 + site.ts）
 │  ├─ docs.css             文档排版（标题阶梯、提示块、代码块）
@@ -99,6 +99,15 @@
 │  ├─ color-core.mjs       色彩数学（生成器与页面共用）
 │  ├─ config-spec.md       后台配置规格
 │  └─ serve*.{cjs,vbs}     本地预览服务
+│
+├─ scripts/             ← 生成器与校验，不发布
+│  ├─ build-class-index.mjs   从样式表生成类名速查
+│  ├─ build-icons.mjs         精选图标 sprite
+│  ├─ build-icon-data.mjs     sprite → 组件内置数据
+│  ├─ build-icon-catalog.mjs  图标选择器分片
+│  ├─ build-package.mjs       发布包 + zip
+│  ├─ check-version.mjs       版本号与 AGENTS.md 快照对账
+│  └─ check-overflow.mjs      视觉回归（16 页 × 11 档视口）
 │
 └─ assets/fonts/           字体（发布）
    ├─ latin/Geist-Variable.woff2
@@ -289,7 +298,7 @@ const popover = usePopover(referenceEl, floatingEl, {
 
 `site-nav--docs` 是**变体**，不是另一套实现：同一结构、同一令牌，只改「窄屏溢出策略」与「无二级菜单」两项。
 
-**阈值记录**：当前 14 项。全宽随字号与内边距变化，改导航后用页面里的 `scrollWidth` 复核（11 项时实测 937px，当前 14 项已明显超过）。页面增加到 **15 项以上**时，横向滚动会难以使用，届时需重新评估是否引入分组。
+**阈值记录**：当前 15 项。实测全宽：桌面档（14px / 8·12 内边距）**836px**，紧凑档（12px / 6·7 内边距）**618px**；加上品牌区与操作区，约 **1200px** 以下就必须切紧凑档。改导航后用页面里的 `scrollWidth` 复核。页面增加到 **16 项以上**时，横向滚动会难以使用，届时需重新评估是否引入分组。
 
 ---
 

@@ -9,7 +9,7 @@
 
 .demo{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:26px;margin-top:16px}
 .demo--plain{background:var(--surface-page)}
-.demo__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(266px,1fr));gap:22px;align-items:start}
+.demo__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(266px,100%),1fr));gap:22px;align-items:start}
 .demo__item{display:flex;flex-direction:column;gap:8px;min-width:0}
 /* 关键：flex 列容器默认 align-items:stretch，会把按钮、分段控件拉满整列。
    按钮必须按内容宽度，否则「立即咨询」会变成一个通栏大块。 */

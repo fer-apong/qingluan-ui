@@ -16,6 +16,9 @@
 td:first-child{color:var(--text-secondary);white-space:nowrap}
 
 /* 图标陈列 */
+/* 分组标题由脚本生成，样式放这里而不是拼进 innerHTML —— 行内样式在启用
+   CSP（style-src 不含 unsafe-inline）的项目里会被直接拦截。 */
+.icon-group{font-size:var(--fs-ui);font-family:var(--font-mono);color:var(--text-brand)}
 .icon-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;margin-top:16px}
 /* 是 button 不是 div：整格可点，键盘也能 Tab 到 —— 复制名字必须可达 */
 .icon-cell{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border:1px solid var(--border-subtle);border-radius:var(--radius-media);background:var(--surface-card);transition:border-color var(--motion-color),background-color var(--motion-color);font:inherit;color:inherit;cursor:pointer}

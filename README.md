@@ -25,6 +25,9 @@ wscript docs/serve-stop.vbs    # 停止
 - 全部规则速查：见 `docs/index.html` 的「核心决策速查」
 - 换主色：改 `src/styles/theme.config.json`，跑 `node docs/build-theme.mjs`
 
+> **接手或开新对话时先读 [`AGENTS.md`](AGENTS.md)。** 它是一份索引：按任务告诉你该读哪一份、
+> 不许做什么、改完跑什么，以及当前状态快照。不要通读 CHANGELOG。
+
 ## 仓库结构
 
 ```
@@ -51,7 +54,7 @@ src/                       ← 新项目会安装/复制的一切
   types/                   公共类型
 
 docs/                   ← 规范站，不进安装包
-  ├─ *.html               14 个规范页
+  ├─ *.html               16 个页面（15 个在顶部导航，图标选择器单独打开）
   ├─ demo/                每页专属的演示样式
   ├─ src/docs/            Vue 外壳（页头 / 页脚 / 快速开始挂载，site.ts 数据源）
   ├─ docs.css             长文排版（h1–h4 / note / 代码块）
@@ -63,6 +66,11 @@ docs/                   ← 规范站，不进安装包
   ├─ check-structure.mjs  HTML 结构校验
   ├─ config-spec.md       后台配置规格
   └─ serve*.{cjs,vbs}     本地预览服务器
+
+scripts/                ← 生成器与校验脚本，不进安装包主体
+  ├─ build-*.mjs          类名索引 / 图标数据 / 图标目录 / 发布包
+  ├─ check-version.mjs    版本号与 AGENTS.md 状态快照对账
+  └─ check-overflow.mjs   窄屏视觉回归（16 页 × 11 档视口，Playwright）
 
 assets/fonts/             字体文件（中文 101 分包 + Geist）
 assets/img/               版式演示用图（含来源登记）

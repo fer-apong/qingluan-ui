@@ -50,12 +50,12 @@
       </table>
     </div>
 
-    <h3 style="margin-top:28px">两个目录，别搞混</h3>
+    <h3>两个目录，别搞混</h3>
     <p class="sub">这套东西里有两个完全不同的「项目」，命令在不同目录执行，这是最容易出错的地方。</p>
     <pre><span class="c"># ① 规范仓库本身（本 docs 站就是它的一部分）</span>
 ui-design-standards/            <span class="c">← 克隆下来得到这个目录，命令在这里执行</span>
 ├─ package.json
-├─ docs/                        <span class="c">← 文档站：14 个规范页、生成器、色彩数学</span>
+├─ docs/                        <span class="c">← 文档站：16 个页面、生成器、色彩数学</span>
 │  ├─ build-theme.mjs           <span class="c">← 生成器就在这里</span>
 │  ├─ color-core.mjs
 │  └─ *.html
@@ -88,7 +88,7 @@ git clone git@gitee.com:D_apong/ui-design-standards.git
 cd ui-design-standards</pre>
     <p class="sub">之后所有 <span class="mono">node docs/…</span> 命令都在这个目录里执行。</p>
 
-    <h3 style="margin-top:28px">方式 B：装进已有的 Vue 项目</h3>
+    <h3>方式 B：装进已有的 Vue 项目</h3>
     <p class="sub">在你的项目根目录（有 <span class="mono">package.json</span> 的地方）执行：</p>
     <pre><span class="c"># 在 my-app/ 里执行</span>
 npm i git+ssh://git@gitee.com:D_apong/ui-design-standards.git#v1.4.3</pre>
@@ -104,7 +104,7 @@ npm i git+ssh://git@gitee.com:D_apong/ui-design-standards.git#v1.4.3</pre>
       需要配好 SSH key。没有 key 时用方式 C（复制文件），不需要 Git 权限。
     </div>
 
-    <h3 style="margin-top:28px">方式 C：复制文件（不想用 Git / 老项目）</h3>
+    <h3>方式 C：复制文件（不想用 Git / 老项目）</h3>
     <p class="sub">从方式 A 的仓库里复制两个目录到你的项目，<b>保持相对位置不变</b>：</p>
     <pre>my-app/                         <span class="c">← 你的项目</span>
 ├─ src/
@@ -170,7 +170,7 @@ npm run dev</pre>
       图标不需要单独处理：<b>组件自带图标数据</b>，不用复制 <span class="mono">src/icons</span>。
     </div>
 
-    <h3 style="margin-top:28px">要「样式 + 组件」：npm 安装的完整流程</h3>
+    <h3>要「样式 + 组件」：npm 安装的完整流程</h3>
     <p class="sub"><b>什么情况用：</b>项目用 Vue 3 + Vite（或其他打包工具），已经能跑 <span class="mono">npm run dev</span>。</p>
 
     <p class="sub"><b>第 1 步</b> · 在项目根目录装包（01 节方式 B 已装过则跳过）：</p>
@@ -207,7 +207,7 @@ npm ls ui-standards</pre>
 npm run dev</pre>
     <p class="sub">页面底色变成 <span class="mono">#f9f9f9</span>、字体变成思源黑体、图标正常显示，三样都对就说明接好了。</p>
 
-    <h3 style="margin-top:28px">只要样式：复制文件的完整流程</h3>
+    <h3>只要样式：复制文件的完整流程</h3>
     <p class="sub"><b>什么情况用：</b>纯 HTML 静态站、PHP / Java 模板、或不想用包管理器。
       <b>这条路不含 Vue 组件。</b></p>
 
@@ -248,7 +248,7 @@ npm run dev</pre>
       </table>
     </div>
 
-    <h3 style="margin-top:28px">第 1 步 · 在项目里创建配置文件</h3>
+    <h3>第 1 步 · 在项目里创建配置文件</h3>
     <p class="sub">在你的项目根目录新建一个文件，名字随意，这里用 <span class="mono">ui.config.json</span>：</p>
     <pre><span class="c"># 当前目录：my-app/</span>
 ui.config.json</pre>
@@ -258,7 +258,7 @@ ui.config.json</pre>
 }</pre>
     <p class="sub">色值必须带 <code>#</code>，支持六位（<code>#0E7C79</code>）和三位（<code>#0E7</code>）。</p>
 
-    <h3 style="margin-top:28px">第 2 步 · 跑生成器，输出到项目目录</h3>
+    <h3>第 2 步 · 跑生成器，输出到项目目录</h3>
     <p class="sub"><b>生成器从依赖里调用，产物写进你自己的 <span class="mono">src/styles/</span></b>：</p>
     <pre><span class="c"># 当前目录：my-app/</span>
 node node_modules/ui-standards/docs/build-theme.mjs   --config=ui.config.json   --out=src/styles</pre>
@@ -279,7 +279,7 @@ node node_modules/ui-standards/docs/build-theme.mjs   --config=ui.config.json   
    ├─ tokens.generated.css       <span class="c">← 你的色阶，重装依赖不会丢</span>
    └─ tokens.json</pre>
 
-    <h3 style="margin-top:28px">第 3 步 · 挂成 npm 脚本（以后一条命令）</h3>
+    <h3>第 3 步 · 挂成 npm 脚本（以后一条命令）</h3>
     <p class="sub">打开你项目的 <span class="mono">package.json</span>，在 <span class="mono">scripts</span> 里加两行：</p>
     <pre><span class="c">// 当前文件：my-app/package.json</span>
 <span class="k">"scripts"</span>: {
@@ -290,7 +290,7 @@ node node_modules/ui-standards/docs/build-theme.mjs   --config=ui.config.json   
     <p class="sub">之后每次 <span class="mono">npm run dev</span> / <span class="mono">npm run build</span> 都会先重算色阶，
       你也可以单独跑 <span class="mono">npm run theme</span>。</p>
 
-    <h3 style="margin-top:28px">第 4 步 · 让生成结果生效</h3>
+    <h3>第 4 步 · 让生成结果生效</h3>
     <p class="sub"><b>关键一步。</b>生成的文件需要「排在 UI 规范之后」引入，才会覆盖默认色阶。
       在 <span class="mono">src/main.ts</span> 里加第二行：</p>
     <pre><span class="c">// 当前文件：my-app/src/main.ts</span>
@@ -301,7 +301,7 @@ node node_modules/ui-standards/docs/build-theme.mjs   --config=ui.config.json   
       反过来写不会报错，但页面会用默认青绿，你会以为生成器没生效。
     </div>
 
-    <h3 style="margin-top:28px">第 5 步 · 确认成功</h3>
+    <h3>第 5 步 · 确认成功</h3>
     <p class="sub">终端会出现 <b>「全部通过」</b> 和 <b>「已写出」</b>，并提示下一步怎么引：</p>
     <pre>校验：
   ✓ 500 档等于配置的主色
@@ -317,12 +317,12 @@ node node_modules/ui-standards/docs/build-theme.mjs   --config=ui.config.json   
   @import "./tokens.generated.css";</pre>
     <p class="sub">刷新页面，主按钮、链接、焦点环都会变成新主色。</p>
 
-    <h3 style="margin-top:28px">如果失败了</h3>
+    <h3>如果失败了</h3>
     <div class="note warn">
       <b>生成器会拒绝写文件并说明原因，这是设计如此。</b>
       <br><br>
       例如填了亮黄 <span class="mono">#FFC107</span>：
-      <pre style="margin-top:10px">✗ 主色明度在可用带内（40%–80%）
+      <pre>✗ 主色明度在可用带内（40%–80%）
       · 主色明度 84.4% 超出可用带 40–80%：偏亮，浅色档糊成一片、白字也压不住。
 ✗ 主色 #FFC107 不能作为基准色：色板在真实页面里不可用。
   最近的可用色：#C69A00（保持色相与彩度，把明度拉回带内）
@@ -356,7 +356,7 @@ node node_modules/ui-standards/docs/build-theme.mjs   --config=ui.config.json   
     <p class="sub">每个组件的属性、事件、插槽与无障碍要求见
       <a href="components.html" style="color:var(--text-brand);font-weight:600">「组件」页</a>。</p>
 
-    <h3 style="margin-top:28px">图标不用复制，也不用配路径</h3>
+    <h3>图标不用复制，也不用配路径</h3>
     <p class="sub">精选集含 <b>329 个界面图标 + 71 个品牌 logo</b>，随组件一起打包。
       图标名写错不会报错，只会显示空白，所以用之前先查一下名字：</p>
     <pre><span class="c"># 在仓库根目录搜（支持正则）</span>
@@ -364,7 +364,7 @@ node scripts/build-icons.mjs --list=lock</pre>
     <p class="sub">完整清单也可直接看 <span class="mono">src/icons/manifest.json</span>，
       或「图标」页的两面图标墙。</p>
 
-    <h3 style="margin-top:28px">精选集里没有的图标，怎么加</h3>
+    <h3>精选集里没有的图标，怎么加</h3>
     <p class="sub">分两种情况。<b>只给自己的项目用</b>走第一种种，不会因为重装依赖丢失。</p>
 
     <p class="sub"><b>情况一：只在本项目用（推荐）</b> —— 在项目里注册，图标数据写在你的源码中：</p>
@@ -510,12 +510,12 @@ npm run build</pre>
     <h3>① 长文排版（UiProse）</h3>
     <div id="quick-prose"></div>
 
-    <h3 style="margin-top:28px">② 图标（UiIcon）</h3>
+    <h3>② 图标（UiIcon）</h3>
     <p class="sub">界面图标来自 Tabler 描边集，品牌 logo 来自 Simple Icons 填充集。
       两者渲染方式不同，由 <code>brand</code> 属性自动切换。</p>
     <div id="quick-icons" class="quick-icons"></div>
 
-    <h3 style="margin-top:28px">③ 组件样例（页头 / 卡片 / 空状态）</h3>
+    <h3>③ 组件样例（页头 / 卡片 / 空状态）</h3>
     <div id="quick-components"></div>
 
     <div class="note">

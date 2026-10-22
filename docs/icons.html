@@ -61,7 +61,7 @@
       组件按 <code>brand</code> 属性自动切换渲染方式，调用方不需要关心。
     </div>
 
-    <h3 style="margin-top:26px">为什么不在运行时调 API</h3>
+    <h3>为什么不在运行时调 API</h3>
     <p class="sub">Iconify 提供了 <code>@iconify/vue</code>，可以直接 <code>&lt;Icon icon="tabler:search" /&gt;</code>。
       它默认从 <code>api.iconify.design</code> 拉取图标 —— 那是<b>外网依赖</b>。</p>
     <div class="tablewrap">
@@ -106,7 +106,7 @@
       （国际平台 / 中国平台 / 开发协作 / 云服务）。
     </div>
 
-    <p class="sub" style="margin-top:12px">精选集里没有需要的图标时，
+    <p class="sub" style="margin-top:var(--space-3)">精选集里没有需要的图标时，
       <b><a href="#add-icons">见第 10 节「添加图标」</a></b> ——
       按「只给本项目用」和「进图标库共享」两种情况分别给了做法。
       这一节的结论只有一条：<b>不要把全量打进包里</b>。</p>
@@ -290,7 +290,7 @@
 &lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"24"</span> /&gt;
 &lt;UiIcon name=<span class="k">"github"</span> brand /&gt;</pre>
 
-    <h3 style="margin-top:24px">纯 HTML</h3>
+    <h3>纯 HTML</h3>
     <p class="sub">规范站和不需要 Vue 的静态页可以直接写。</p>
     <pre><span class="c">&lt;!-- 界面图标 --&gt;</span>
 &lt;svg class=<span class="k">"icon icon--20"</span> aria-hidden=<span class="k">"true"</span>&gt;
@@ -302,7 +302,7 @@
   &lt;use href=<span class="k">"/src/icons/brands.svg#i-brand-github"</span>&gt;&lt;/use&gt;
 &lt;/svg&gt;</pre>
 
-    <h3 style="margin-top:24px">图标按钮</h3>
+    <h3>图标按钮</h3>
     <p class="sub">图标本身 20px 太小，必须包一层可点区域。<code>.icon-btn</code> 已内置 40px（触摸设备 44px）。</p>
     <pre>&lt;button class=<span class="k">"icon-btn"</span> type=<span class="k">"button"</span> aria-label=<span class="k">"搜索"</span>&gt;
   &lt;svg class=<span class="k">"icon icon--20"</span> aria-hidden=<span class="k">"true"</span>&gt;
@@ -383,7 +383,7 @@
       <b>会在新窗口打开</b>，方便一边翻这一页的写法、一边挑图标。
     </div>
 
-    <h3 style="margin-top:28px">先查名字</h3>
+    <h3>先查名字</h3>
     <p class="sub">两种加法都要先确认图标叫什么。搜索支持正则，覆盖两个库全部
       6,286 + 3,739 个图标：</p>
     <pre><span class="c"># 当前目录：规范仓库根目录</span>
@@ -393,7 +393,7 @@ node scripts/build-icons.mjs --list="arrow-(left|right)"</pre>
     <p class="sub">也能直接看 <span class="mono">src/icons/manifest.json</span> 的
       <span class="mono">icons.ui</span> / <span class="mono">icons.brand</span> —— 那里是当前精选集。</p>
 
-    <h3 style="margin-top:28px">情况一：只给本项目用</h3>
+    <h3>情况一：只给本项目用</h3>
     <p class="sub">在项目入口调用 <code>registerIcons()</code>。<b>图标数据写在你的源码里</b>，
       不进 <span class="mono">node_modules</span>，所以重装依赖、升级版本都不会丢。</p>
     <pre><span class="c">// 你的项目：src/main.ts 或 App.vue 的 script setup</span>
@@ -421,7 +421,7 @@ registerIcons({
       也不要去 Simple Icons 里凑 —— 那是品牌库，只有公司 / 产品 logo。
     </div>
 
-    <h3 style="margin-top:28px">情况二：进图标库，给所有使用方共享</h3>
+    <h3>情况二：进图标库，给所有使用方共享</h3>
     <p class="sub">这要在规范仓库里改，会进入发布产物，所以需要走一次发版。共四步：</p>
     <pre><span class="c"># 1. 把图标名加进 scripts/build-icons.mjs 的 UI_ICONS 分类列表
 #    例如 action 组里加一行 "rocket"，或 navigation 组里加 "compass"</span>
@@ -579,7 +579,7 @@ node scripts/build-icon-data.mjs
       uiWall.innerHTML = Object.keys(cats).map(function (group) {
         var names = cats[group];
         if (!names || !names.length) return '';
-        return '<h3 style="margin-top:26px;font-size:var(--fs-ui);font-family:var(--font-mono);color:var(--text-brand)">' +
+        return '<h3 class="icon-group">' +
           group + ' · ' + names.length + '</h3>' +
           '<div class="icon-wall">' + names.map(function (n) { return cell(n, false); }).join('') + '</div>';
       }).join('');

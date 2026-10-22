@@ -757,8 +757,10 @@
 
 /* 间距与圆角对齐：项是 8px 圆角，间隔就不能小于 8px。
    之前用 4px，当前页的实心块与相邻 hover 项的圆角会在中间相切，
-   看起来像两个块被咬掉一角。 */
-.pagination { display: flex; align-items: center; gap: var(--space-2); }
+   看起来像两个块被咬掉一角。
+   ⚠️ 必须允许换行：9 项分页在 320px 容器里约 386px 宽，
+      不换行会把整个页面撑出横向滚动（实测 404 > 320）。 */
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .pagination__item {
   min-width: 34px; height: 34px;
   padding: 0 var(--space-2);

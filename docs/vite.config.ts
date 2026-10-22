@@ -9,7 +9,7 @@ import vue from "@vitejs/plugin-vue";
    ─────────────────────────────────────────────────────────
    为什么用 Vite MPA 而不是 VitePress / Nuxt：
    · URL 结构完全不变，/docs/layout.html 还是同一个地址
-   · 现有 11 页继续作为入口，不需要一次性重写成 Vue 单页
+   · 现有 16 页继续作为入口，不需要一次性重写成 Vue 单页
    · 需要 Vue 的地方单页挂载，不需要的地方保持静态
    · 构建产物仍是静态文件，可部署到任何静态主机
 
@@ -84,12 +84,20 @@ export default defineConfig({
       },
 
       /*
-       * 两组运行时数据要原样拷贝，Vite 不会把它们当静态资源处理：
+       * 三组运行时文件要原样拷贝，Vite 不会把它们当静态资源处理：
        *
        *   src/icons/     sprite 路径写在 <use href> 与 fetch 的字符串里
        *   icon-data/     图标选择器用 fetch 按需拉分片
+       *   两个浏览器脚本  页面用普通 <script src> 引入；Vite 只处理
+       *                  <script type="module">，这两个不会被解析或拷贝
        *
-       * 不拷的话构建产物里这些路径全部 404，图标与选择器同时失效。
+       * 不拷的话构建产物里这些路径全部 404：图标与选择器失效，
+       * 颜色 / 主题 / 深色三页的实时换色整段不执行（window.ThemeLive 为
+       * undefined，页面脚本抛错但页面本身照常渲染，所以很难发现）。
+       *
+       * ⚠️ 这个坑曾经存在过：dev 下 docs/ 目录直接提供服务，一切正常；
+       *    只有 preview 或真正部署后才暴露。`npm run check:overflow`
+       *    会监听 pageerror，把这类沉默的运行时错误变成构建失败。
        */
       closeBundle() {
         const copies: Array<[string, string]> = [
@@ -101,6 +109,15 @@ export default defineConfig({
           fs.mkdirSync(to, { recursive: true });
           for (const file of fs.readdirSync(from)) {
             fs.copyFileSync(path.join(from, file), path.join(to, file));
+          }
+        }
+
+        const docsOut = path.join(outDir, "docs");
+        fs.mkdirSync(docsOut, { recursive: true });
+        for (const file of ["color-core.browser.js", "theme-live.js"]) {
+          const from = path.join(repoRoot, "docs", file);
+          if (fs.existsSync(from)) {
+            fs.copyFileSync(from, path.join(docsOut, file));
           }
         }
       },

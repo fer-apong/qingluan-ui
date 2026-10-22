@@ -89,7 +89,7 @@
       而且页面卸载后队列里的提示会丢失。
     </div>
 
-    <h3 style="margin-top:28px">浮层的静态结构（不用 JS 也能看）</h3>
+    <h3>浮层的静态结构（不用 JS 也能看）</h3>
     <p class="sub">下面三块把 <code>&lt;dialog&gt;</code> 的 <code>open</code> 属性写死，
       所以能直接看到里面的结构。<b>真实使用时由组件控制开关</b>，
       但 DOM 层级与类名完全一致 —— 排查样式问题时可以先这么静态还原。</p>
@@ -135,7 +135,7 @@
       <div class="cdemo__row">
         <div class="popover cdemo__float">
           <strong>筛选说明</strong>
-          <p style="margin-top:6px">浮层里可以放表单、富文本；Dropdown 只放菜单项。</p>
+          <p style="margin-top:var(--space-1)">浮层里可以放表单、富文本；Dropdown 只放菜单项。</p>
         </div>
         <div class="popover popover--plain cdemo__float" style="margin-left:16px">
           <img src="../src/icons/brands.svg" alt="" width="120" height="60" style="display:block">
@@ -276,7 +276,7 @@
       </table>
     </div>
 
-    <h3 style="margin-top:28px">内容类的静态结构</h3>
+    <h3>内容类的静态结构</h3>
     <p class="sub">这四组类在纯 HTML 里也能直接用，不需要 Vue。演示与代码一一对应。</p>
 
     <div class="cdemo">
@@ -449,7 +449,7 @@
       本节只讲页头本身选哪种形态、吸顶给哪一层、多宽收进抽屉。
     </div>
 
-    <h3 style="margin-top:24px">三种形态与适用条件</h3>
+    <h3>三种形态与适用条件</h3>
     <div class="tablewrap">
       <table>
         <thead><tr><th>形态</th><th>结构</th><th>什么时候用</th></tr></thead>
@@ -466,7 +466,7 @@
       要素都包含了，删掉工具条就是两行式，再把品牌行并进导航行就是单行式。
     </div>
 
-    <h3 style="margin-top:26px">三层式示例</h3>
+    <h3>三层式示例</h3>
     <div class="shell">
       <div class="u">
         <span>公司介绍</span><span>组织架构</span><span>企业文化</span><span>发展历程</span><span>公司大事</span><span>团队风采</span><span>加入我们</span><span style="color:var(--text-heading)">中文 / EN</span>
@@ -481,7 +481,7 @@
       </div>
     </div>
 
-    <h3 style="margin-top:26px">吸顶：只给主导航</h3>
+    <h3>吸顶：只给主导航</h3>
     <div class="tablewrap">
       <table>
         <thead><tr><th>层</th><th>放什么</th><th>滚动行为</th></tr></thead>
@@ -497,7 +497,7 @@
       导航能力不中断。主导航吸顶后只占 52px（示例内容下）。
     </div>
 
-    <h3 style="margin-top:26px">高度怎么定</h3>
+    <h3>高度怎么定</h3>
     <p class="sub">高度不是规范值，是<b>内容撑出来的</b>：按字号与内边距算，再用实测校准。
       下表是<b>本页示例内容</b>的实测值 —— 换成你自己的导航项数量与字号，要重新量。</p>
     <div class="tablewrap">
@@ -512,7 +512,7 @@
       </table>
     </div>
 
-    <h3 style="margin-top:26px">什么时候收进抽屉</h3>
+    <h3>什么时候收进抽屉</h3>
     <p class="sub">不要凭感觉设断点，先算一行放不放得下。<b>收起阈值 = 品牌行内容宽 + 主导航项宽 + 两侧留白</b>。</p>
     <div class="tablewrap">
       <table>
