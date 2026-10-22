@@ -837,6 +837,10 @@ node node_modules/ui-standards/docs/build-theme.mjs --config=ui.config.json --ou
   校验项 11 → 20、移除已废弃的 `provideIconSprite` 示例、组件数 18 → 19
 - 下载页体积按实测更新：整包 4.6 MB、`styles/` 15 个 CSS 271 KB、
   `icons/` 338 KB、`vue/` 74 KB
+- `scripts/build-class-index.mjs` 换行归一化：parser 的 `\n` 分支只递增行号、不压空白，
+  而 `space`/`\t` 分支会补空格，于是跨行选择器在 LF 工作区产出 `.a,.b`、
+  在 CRLF 工作区产出 `.a, .b` —— `--check` 的结果取决于机器的换行符，
+  表现为「什么都没改却报不同步」。现在两种换行产出同一份索引
 
 **新增 `AGENTS.md`**
 
