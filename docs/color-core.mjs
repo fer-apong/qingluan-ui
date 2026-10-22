@@ -372,15 +372,21 @@ function maxChroma(L, H) {
   return lo;
 }
 
-/** 取可达彩度的一部分：太满会显得艳，0.55 在「看得出色相」与
- *  「深色该有的沉稳」之间。实测各色相下彩度落在 0.02–0.06。 */
-const INK_CHROMA_RATIO = 0.55;
+/* 彩度用绝对预算，不用「可达上限的比例」。
+   比例派生的彩度会随色相漂移：同一套规则下，青在 L=0.18 只拿到
+   0.018、紫拿到 0.055，差三倍 —— 换主色后「品牌暗面」一会儿近黑、
+   一会儿深紫，浓度不可预期。绝对预算让它在任何主色下都是同一个
+   浓度，色相只决定倾向，不决定深浅。
+
+   上界按色域裁剪：青在 L=0.18 的可达上限只有 0.031，0.028 落在
+   边界内侧；蓝、紫这类上限更高的色相也只到这个值。 */
+const INK_CHROMA = 0.028;
 
 function buildInk(oklch) {
   const ink = {};
   for (const { step, L } of INK_PLAN) {
     const cap = maxChroma(L, oklch.H);
-    ink[step] = oklchToHex(L, cap * INK_CHROMA_RATIO, oklch.H);
+    ink[step] = oklchToHex(L, Math.min(INK_CHROMA, cap * 0.98), oklch.H);
   }
   return ink;
 }
@@ -515,25 +521,26 @@ export function buildThemeVars(primaryHex) {
    只有 1.23:1、标题 #0a0a0a 是 1.06:1，等于看不见。每个角色都要
    重新取值。
 
-   ⚠️ 页面底用 ink-900，不用 primary-900。三条依据：
-     1. primary-900 的彩度在各主色下全部被 sRGB 色域裁剪
-        （青 0.062→0.045、橙 0.125→0.084、蓝 0.134→0.108），
-        它是「品牌色，深到不能再深」该有的样子，用在色块上可以，
-        铺满整屏会变成整屏深饱和色，且让提亮档失去对比；
-     2. primary-900 的明度随品牌漂移（0.259–0.320），深色模式的
-        底色不该是品牌色的副作用；ink-900 恒为 L=0.179；
-     3. ink-900 的相对亮度 0.0060 与 Material 深色面 #121212 相同，
-        是被验证过的位置。
+   ⚠️ 页面底既不用 primary-900，也不用 ink-900。两条都不成立：
+     1. primary-900 的彩度在各主色下全部撞 sRGB 边界，铺满整屏就是
+        整屏深饱和色，且明度随品牌漂移（0.259–0.320）；
+     2. ink-900 只固定了明度，色相仍跟着主色走 —— 红主色下是
+        #210907、蓝主色下是 #061028。大面积铺开仍是一块有明确颜色
+        倾向的画布，等于把品牌色推到 95% 的面积，还把语义色块唯一
+        还能用的色相通道占掉。
+   画布改用独立的中性阶梯（见 buildDarkSurfaces）。品牌色退出画布，
+   只留在动作色、品牌文字、强调边框和有界的品牌块（ink、surface-dark）
+   上 —— 也就是它在浅色模式里本来就占据的那层角色。
 
-   品牌色在深色模式里是「提亮」而不是变暗：动作色用 primary-400。
-   归档里当年手调的深色主色 #f98941 ≈ 暖橙的 primary-400 #f88a44，
-   说明手调的结果与按档位上移是一致的。
+   品牌色在深色模式里是「提亮」而不是变暗：动作色从 500 起往亮的方向
+   逐档找，直到压卡片达标。归档里当年手调的深色主色 #f98941 ≈ 暖橙的
+   primary-400 #f88a44，说明手调的结果与按档位上移是一致的。
 
    表面对应关系：
      浅色                        深色
-     surface-page  neutral-50 → ink-900
-     surface-card  neutral-0  → ink-800
-     surface-subtle neutral-100 → ink-700
+     surface-page  neutral-50 → 中性 L=0.18
+     surface-card  neutral-0  → 中性 L=0.30
+     surface-subtle neutral-100 → 中性 L=0.42
      surface-dark  ink-800    → ink-800（值不变，关系反转：
                                  从「远暗于页面」变成「略亮于页面」）
    ============================================================ */
@@ -552,7 +559,40 @@ const DARK_SEMANTIC = {
   info:    { bg: "#15202d", main: "#92c2ff" },
 };
 
-const DARK_SURFACE = { page: 900, card: 800, subtle: 700 };
+/* ============================================================
+   深色表面 —— 近中性阶梯，不继承主色色相
+   ─────────────────────────────────────────────────────────
+   表面是画布，不是品牌色。浅色模式下「任何主色都不会难看」这个
+   承诺，靠的是页面底和卡片固定为中性灰（C≈0），品牌色只出现在
+   按钮、链接、标签这些不到 5% 面积的小块上。
+
+   深色模式如果让画布继承主色色相，品牌色就扩到 95% 的面积，那个
+   承诺立刻失效。实测红主色下页面底 #210907、卡片 #4a1f19，整屏
+   读作酒红；同时 --surface-tint-2 与 --color-error-bg 的色相差
+   只有 0.1°，语义色块与页面底的亮度对比 1.14:1、色相差 2° ——
+   两条通道同时失效，「这里出错了」再也无法表达。
+
+   所以画布用固定明度、固定彩度的阶梯：
+     L 0.18 / 0.30 / 0.42，C 恒为 0.004
+   与 iOS 深色 #1C1C1E（C=0.004）、Material 3 #1C1B1F（C=0.008）
+   同一量级。保留一丝彩度而不是纯中性：与纯黑拉开距离，也留出将来
+   按品牌做极淡暖冷倾向的位置。
+
+   ⚠️ 彩度必须恒定，不能随明度递增。可达彩度随 L 单调上升，按
+      「上限的比例」取会让抬升的表面同时变艳 —— 层级本来只该走
+      亮度一条通道，那样会凭空多出一条朝彩色方向走的第二通道，
+      读作「更艳」而不是「更高」。
+   ============================================================ */
+const DARK_SURFACE_L = { page: 0.18, card: 0.30, subtle: 0.42 };
+const DARK_SURFACE_CHROMA = 0.004;
+
+function buildDarkSurfaces(hue) {
+  const out = {};
+  for (const [role, L] of Object.entries(DARK_SURFACE_L)) {
+    out[role] = oklchToHex(L, DARK_SURFACE_CHROMA, hue);
+  }
+  return out;
+}
 
 /* 深色面上的边框必须用半透明白，不能用更深的灰 ——
    深底上再加深就等于隐形。三档不透明度对应浅色的三档灰。 */
@@ -585,12 +625,14 @@ export function buildDarkVars(primaryHex) {
   const r = resolveBrand(primaryHex);
   const { ink, primary } = r;
 
-  /* 品牌文字、强调边框、动作色：站在卡片（ink-800）上必须达标。
+  const surf = buildDarkSurfaces(r.oklch.H);
+
+  /* 品牌文字、强调边框、动作色：站在卡片上必须达标。
      都按对比度选档 —— 深色品牌色（紫、深蓝）的 400 档不够亮：
      实测紫的 400 档压卡片只有 2.77:1（动作色不足 3:1 非文本对比）、
      300 档当文字只有 4.30:1。固定档位在浅色品牌下能蒙对，换个
      深色品牌就崩，所以一律让算法找够亮的那一档。 */
-  const cardBg = ink[DARK_SURFACE.card];
+  const cardBg = surf.card;
   const brandStepDark = firstStepMeetingUp(primary, 500, 4.5, cardBg);
   const borderStepDark = firstStepMeetingUp(primary, 500, 3.0, cardBg);
   const actionStepDark = firstStepMeetingUp(primary, 500, 3.0, cardBg);
@@ -627,14 +669,16 @@ export function buildDarkVars(primaryHex) {
   const rowTintChroma = Math.max(0.04, Math.min(0.07, r.oklch.C * 0.7));
 
   const vars = {
-    /* ---------- 表面 ---------- */
-    "--surface-page": ink[DARK_SURFACE.page],
-    "--surface-card": ink[DARK_SURFACE.card],
-    "--surface-subtle": ink[DARK_SURFACE.subtle],
-    "--surface-tint": ink[DARK_SURFACE.subtle],
+    /* ---------- 表面 ----------
+       画布是中性阶梯，不继承主色色相；品牌色只出现在有界的
+       surface-dark（Toast / Tooltip / .dark-panel）上。 */
+    "--surface-page": surf.page,
+    "--surface-card": surf.card,
+    "--surface-subtle": surf.subtle,
+    "--surface-tint": surf.subtle,
     "--surface-tint-2": oklchToHex(0.38, rowTintChroma * 1.2, r.oklch.H),
     "--surface-dark": ink[800],   // 值不变，关系反转
-    "--surface-glass": `rgba(${hexToRgbTriplet(ink[900]).replace(/ /g, ", ")}, 0.92)`,
+    "--surface-glass": `rgba(${hexToRgbTriplet(surf.page).replace(/ /g, ", ")}, 0.92)`,
 
     /* ---------- 描边 ---------- */
     "--border-subtle": DARK_BORDER.subtle,
@@ -661,6 +705,10 @@ export function buildDarkVars(primaryHex) {
        否则按钮和卡片会撞色。 */
     "--action-neutral": "rgba(255, 255, 255, 0.08)",
     "--action-neutral-hover": "rgba(255, 255, 255, 0.14)",
+    "--action-neutral-active": "rgba(255, 255, 255, 0.20)",
+    "--control-track": "rgba(255, 255, 255, 0.24)",
+    "--control-track-hover": "rgba(255, 255, 255, 0.32)",
+    "--control-disabled": "rgba(255, 255, 255, 0.20)",
 
     /* ---------- 品牌位（提亮，不是变暗） ---------- */
     "--action-primary": actionBase,

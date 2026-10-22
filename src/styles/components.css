@@ -308,13 +308,16 @@
 .btn--primary:hover { background: var(--action-primary-hover); }
 .btn--primary:active { background: var(--action-primary-active); }
 
-/* 次按钮 */
+/* 次按钮。
+   底色用 --action-neutral 而不是 --color-neutral-100：原始灰阶在深色
+   模式下不会被覆盖，会得到浅底浅字的 1.28:1。--action-neutral 在浅色
+   下解析成同一个 neutral-100，深色下换成半透明白覆盖层。 */
 .btn--secondary {
-  background: var(--color-neutral-100);
+  background: var(--action-neutral);
   color: var(--text-body);
 }
-.btn--secondary:hover { background: var(--color-neutral-200); }
-.btn--secondary:active { background: var(--color-neutral-300); }
+.btn--secondary:hover { background: var(--action-neutral-hover); }
+.btn--secondary:active { background: var(--action-neutral-active); }
 
 /* 描边按钮 */
 .btn--outline {
@@ -323,7 +326,7 @@
   box-shadow: var(--ring);
 }
 .btn--outline:hover { background: var(--surface-subtle); }
-.btn--outline:active { background: var(--color-neutral-200); }
+.btn--outline:active { background: var(--action-neutral-active); }
 
 /* 文字按钮 */
 .btn--text {
@@ -331,7 +334,8 @@
   color: var(--text-brand);
   padding: 0 var(--space-2);
 }
-.btn--text:hover { background: var(--color-primary-50); }
+/* 悬停底同样不能用 --color-primary-50：深色下那是近白色 */
+.btn--text:hover { background: var(--surface-tint); }
 
 /* 危险按钮 */
 .btn--danger { background: var(--color-error-main); color: #fff; }
@@ -514,8 +518,8 @@
   border-color: var(--border-subtle);
 }
 .choice__input:checked:disabled + .choice__mark {
-  background: var(--color-neutral-400);
-  border-color: var(--color-neutral-400);
+  background: var(--control-disabled);
+  border-color: var(--control-disabled);
 }
 
 /* 单选组：纵向排列 */
@@ -541,7 +545,7 @@
 .choice-card__desc { font-size: var(--fs-sm); color: var(--text-secondary); margin-top: 3px; line-height: 1.6; }
 .choice-card:has(.choice-card__input:checked) {
   border-color: var(--border-brand);
-  background: var(--color-primary-50);
+  background: var(--surface-tint);
   box-shadow: 0 0 0 1px var(--border-brand);
 }
 .choice-card:has(.choice-card__input:focus-visible) { box-shadow: var(--focus-ring); }
@@ -567,7 +571,7 @@
   position: relative;
   flex: none;
   width: 44px; height: 24px;
-  background: var(--color-neutral-300);
+  background: var(--control-track);
   border-radius: var(--radius-pill);
   transition: background-color var(--motion-move);
 }
@@ -581,13 +585,13 @@
   box-shadow: 0 1px 3px rgba(10, 10, 10, .18);
   transition: transform var(--motion-move);
 }
-.switch:hover .switch__track { background: var(--color-neutral-400); }
+.switch:hover .switch__track { background: var(--control-track-hover); }
 .switch__input:checked + .switch__track { background: var(--action-primary); }
 .switch:hover .switch__input:checked + .switch__track { background: var(--action-primary-hover); }
 .switch__input:checked + .switch__track::after { transform: translateX(20px); }
 .switch__input:focus-visible + .switch__track { box-shadow: var(--focus-ring); }
 .switch__input:disabled + .switch__track { background: var(--surface-subtle); }
-.switch__input:checked:disabled + .switch__track { background: var(--color-neutral-400); }
+.switch__input:checked:disabled + .switch__track { background: var(--control-disabled); }
 
 /* 小号 */
 .switch--sm .switch__track { width: 36px; height: 20px; }
@@ -675,7 +679,10 @@
   background: var(--surface-subtle);
   color: var(--text-secondary);
 }
-.tag--brand { background: var(--color-primary-100); color: var(--text-on-tint); }
+/* 品牌标签的底用 --surface-tint-2：浅色下它就是 primary-100，
+   深色下换成同色相的深底，与 --text-on-tint 配对成立。
+   直接用 --color-primary-100 会在深色下得到浅底浅字（1.24:1）。 */
+.tag--brand { background: var(--surface-tint-2); color: var(--text-on-tint); }
 .tag--success { background: var(--color-success-bg); color: var(--color-success-text); }
 .tag--warning { background: var(--color-warning-bg); color: var(--color-warning-text); }
 .tag--error { background: var(--color-error-bg); color: var(--color-error-text); }
@@ -718,7 +725,7 @@
 .empty {
   padding: var(--space-10) var(--space-6);
   text-align: center;
-  border: 1px dashed var(--color-neutral-300);
+  border: 1px dashed var(--border-default);
   border-radius: var(--radius-card);
   background: var(--surface-card);
 }
@@ -833,14 +840,14 @@
   gap: var(--space-2);
   padding: var(--space-8) var(--space-6);
   background: var(--surface-card);
-  border: 1px dashed var(--color-neutral-300);
+  border: 1px dashed var(--border-default);
   border-radius: var(--radius-card);
   cursor: pointer;
   text-align: center;
   transition: border-color var(--motion-color), background-color var(--motion-color);
 }
 
-.upload:hover { border-color: var(--color-primary-400); background: var(--color-primary-50); }
+.upload:hover { border-color: var(--border-brand); background: var(--surface-tint); }
 .upload__icon { color: var(--text-muted); transition: color var(--motion-color); }
 .upload:hover .upload__icon,
 .upload--over .upload__icon { color: var(--border-brand); }
@@ -849,7 +856,7 @@
 .upload--over {
   border-color: var(--border-brand);
   border-style: solid;
-  background: var(--color-primary-50);
+  background: var(--surface-tint);
 }
 
 .upload__title { font-size: var(--fs-ui); font-weight: var(--fw-medium); color: var(--text-heading); line-height: 1.5; }
@@ -910,7 +917,7 @@
   font-family: var(--font-mono);
   letter-spacing: .02em;
 }
-.file__icon--img { background: var(--color-primary-100); color: var(--text-on-tint); }
+.file__icon--img { background: var(--surface-tint-2); color: var(--text-on-tint); }
 .file__icon--ok { background: var(--color-success-bg); color: var(--color-success-text); }
 .file__icon--err { background: var(--color-error-bg); color: var(--color-error-text); }
 
@@ -1034,7 +1041,7 @@
 .thumb--add:hover {
   border-color: var(--border-brand);
   color: var(--text-brand);
-  background: var(--color-primary-50);
+  background: var(--surface-tint);
 }
 
 /* 上传中：白色遮罩 + 转圈 */
@@ -1099,7 +1106,7 @@
   -webkit-user-select: none;
 }
 .stepper__btn:hover:not(:disabled) { background: var(--surface-subtle); }
-.stepper__btn:active:not(:disabled) { background: var(--color-neutral-200); }
+.stepper__btn:active:not(:disabled) { background: var(--action-neutral-active); }
 .stepper__btn:disabled { color: var(--text-muted); cursor: not-allowed; }
 
 .stepper__input {
@@ -1233,7 +1240,7 @@
 /* 禁用 */
 .slider--disabled input[type="range"] { cursor: not-allowed; }
 .slider--disabled input[type="range"]::-webkit-slider-thumb {
-  border-color: var(--color-neutral-400);
+  border-color: var(--border-strong);
   transform: none;
 }
 .slider--disabled input[type="range"]::-webkit-slider-runnable-track {

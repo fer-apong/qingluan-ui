@@ -100,6 +100,15 @@
    */
   --action-neutral:        var(--color-neutral-100);
   --action-neutral-hover:  var(--color-neutral-200);
+  --action-neutral-active: var(--color-neutral-300);
+
+  /* 开关等控件的「关」态轨道。浅色下是中性灰，深色下换成半透明白 ——
+     直接用 --color-neutral-300 会在深色模式下得到一条亮白胶囊。 */
+  --control-track:         var(--color-neutral-300);
+  --control-track-hover:   var(--color-neutral-400);
+  /* 禁用且已选中的控件（开关、勾选框）。深色下要是一块「比表面亮一点
+     但明显比正常态暗」的底，不能沿用固定灰阶。 */
+  --control-disabled:      var(--color-neutral-400);
 
   /* ============================================================
      阴影 —— 海拔梯度

@@ -6,7 +6,7 @@
  *     node docs/build-theme.mjs
  *
  * 主色来源：#0E7C79  （通用默认主题：青绿。换项目时把这里改成自己的主色）
- * 生成时间：2026-10-21
+ * 生成时间：2026-10-22
  * 色彩空间：OKLCH（感知均匀），越界自动降饱和
  *
  * 本文件不只输出色阶 —— 实心面上的文字色、动作色档位、
@@ -29,9 +29,9 @@
   /* ---------- 品牌暗面 ----------
    * 同色相深色，替代纯黑。纯黑配品牌色有割裂感，同源深色不会
    */
-  --color-ink-700: #325452;
+  --color-ink-700: #3b5251;
   --color-ink-800: #1c3231;
-  --color-ink-900: #081413;
+  --color-ink-900: #021515;
 
   /* ---------- RGB 分量 ----------
    * 供需要透明度的场景使用，例如阴影、焦点环、遮罩：
@@ -82,18 +82,22 @@
  * 不是「把颜色反过来」—— 浅色文字直接放深底会看不见（正文 1.23:1）。
  * 每个角色都重新取值，推导逻辑见 color-core.mjs 的 buildDarkVars()。
  *
- * 页面底用 ink-900 而不是 primary-900：primary-900 的彩度在各主色下
- * 全部被 sRGB 色域裁剪，铺满整屏会变成整屏深饱和色；且它的明度随
- * 品牌漂移（0.259–0.320），深色模式的底色不该是品牌色的副作用。
- * ink-900 恒为 L=0.179，相对亮度与 Material 深色面 #121212 相同。
+ * 页面底不用 primary-900，也不用 ink-900：
+ *   · primary-900 的彩度在各主色下全部撞 sRGB 边界，铺满整屏就是
+ *     整屏深饱和色，且明度随品牌漂移（0.259–0.320）；
+ *   · ink-900 固定了明度，色相仍跟着主色走 —— 红主色下是 #210907、
+ *     蓝主色下是 #061028，大面积铺开仍是一块有明确颜色倾向的画布，
+ *     等于把品牌色推到 95% 的面积。
+ * 画布改用独立的中性阶梯（L 0.18 / 0.30 / 0.42，彩度恒为 0.004）。
+ * 品牌色退出画布，只留在动作色、品牌文字、强调边框与有界的品牌块上。
  * ============================================================ */
-  --surface-page: #081413;
-  --surface-card: #1c3231;
-  --surface-subtle: #325452;
-  --surface-tint: #325452;
+  --surface-page: #101212;
+  --surface-card: #2c2e2e;
+  --surface-subtle: #4b4e4d;
+  --surface-tint: #4b4e4d;
   --surface-tint-2: #004d4b;
   --surface-dark: #1c3231;
-  --surface-glass: rgba(8, 20, 19, 0.92);
+  --surface-glass: rgba(16, 18, 18, 0.92);
   --border-subtle: rgba(255, 255, 255, 0.10);
   --border-default: rgba(255, 255, 255, 0.18);
   --border-strong: rgba(255, 255, 255, 0.28);
@@ -106,6 +110,10 @@
   --text-inverse-muted: rgba(10, 10, 10, 0.68);
   --action-neutral: rgba(255, 255, 255, 0.08);
   --action-neutral-hover: rgba(255, 255, 255, 0.14);
+  --action-neutral-active: rgba(255, 255, 255, 0.20);
+  --control-track: rgba(255, 255, 255, 0.24);
+  --control-track-hover: rgba(255, 255, 255, 0.32);
+  --control-disabled: rgba(255, 255, 255, 0.20);
   --action-primary: #479592;
   --action-primary-hover: #6fafac;
   --action-primary-active: #94cac7;
@@ -142,18 +150,22 @@
    * 不是「把颜色反过来」—— 浅色文字直接放深底会看不见（正文 1.23:1）。
    * 每个角色都重新取值，推导逻辑见 color-core.mjs 的 buildDarkVars()。
    *
-   * 页面底用 ink-900 而不是 primary-900：primary-900 的彩度在各主色下
-   * 全部被 sRGB 色域裁剪，铺满整屏会变成整屏深饱和色；且它的明度随
-   * 品牌漂移（0.259–0.320），深色模式的底色不该是品牌色的副作用。
-   * ink-900 恒为 L=0.179，相对亮度与 Material 深色面 #121212 相同。
+   * 页面底不用 primary-900，也不用 ink-900：
+   *   · primary-900 的彩度在各主色下全部撞 sRGB 边界，铺满整屏就是
+   *     整屏深饱和色，且明度随品牌漂移（0.259–0.320）；
+   *   · ink-900 固定了明度，色相仍跟着主色走 —— 红主色下是 #210907、
+   *     蓝主色下是 #061028，大面积铺开仍是一块有明确颜色倾向的画布，
+   *     等于把品牌色推到 95% 的面积。
+   * 画布改用独立的中性阶梯（L 0.18 / 0.30 / 0.42，彩度恒为 0.004）。
+   * 品牌色退出画布，只留在动作色、品牌文字、强调边框与有界的品牌块上。
    * ============================================================ */
-    --surface-page: #081413;
-    --surface-card: #1c3231;
-    --surface-subtle: #325452;
-    --surface-tint: #325452;
+    --surface-page: #101212;
+    --surface-card: #2c2e2e;
+    --surface-subtle: #4b4e4d;
+    --surface-tint: #4b4e4d;
     --surface-tint-2: #004d4b;
     --surface-dark: #1c3231;
-    --surface-glass: rgba(8, 20, 19, 0.92);
+    --surface-glass: rgba(16, 18, 18, 0.92);
     --border-subtle: rgba(255, 255, 255, 0.10);
     --border-default: rgba(255, 255, 255, 0.18);
     --border-strong: rgba(255, 255, 255, 0.28);
@@ -166,6 +178,10 @@
     --text-inverse-muted: rgba(10, 10, 10, 0.68);
     --action-neutral: rgba(255, 255, 255, 0.08);
     --action-neutral-hover: rgba(255, 255, 255, 0.14);
+    --action-neutral-active: rgba(255, 255, 255, 0.20);
+    --control-track: rgba(255, 255, 255, 0.24);
+    --control-track-hover: rgba(255, 255, 255, 0.32);
+    --control-disabled: rgba(255, 255, 255, 0.20);
     --action-primary: #479592;
     --action-primary-hover: #6fafac;
     --action-primary-active: #94cac7;

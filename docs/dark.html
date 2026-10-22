@@ -61,11 +61,11 @@
     <p class="sub">最容易踩的坑：把浅色的文字色直接放到深色底上。结果不是「对比弱一点」，是完全看不见。</p>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>角色</th><th class="mono">浅色取值</th><th class="mono">压深底（ink-900）</th><th>结论</th></tr></thead>
+        <thead><tr><th>角色</th><th class="mono">浅色取值</th><th class="mono">压深底（L=0.18）</th><th>结论</th></tr></thead>
         <tbody>
           <tr class="hl"><td>正文</td><td class="mono">#262626</td><td class="mono no">1.24:1</td><td class="no">等于黑底黑字，完全不可读</td></tr>
-          <tr><td>标题</td><td class="mono">#0a0a0a</td><td class="mono no">1.06:1</td><td class="no">同上</td></tr>
-          <tr><td>次要文字</td><td class="mono">#6b6b6b</td><td class="mono no">3.52:1</td><td class="no">能看出有字，但远不够正文的 4.5:1</td></tr>
+          <tr><td>标题</td><td class="mono">#0a0a0a</td><td class="mono no">1.05:1</td><td class="no">同上</td></tr>
+          <tr><td>次要文字</td><td class="mono">#6b6b6b</td><td class="mono no">3.53:1</td><td class="no">能看出有字，但远不够正文的 4.5:1</td></tr>
         </tbody>
       </table>
     </div>
@@ -76,9 +76,8 @@
   </section>
 
   <section>
-    <h2>03 表面：三档 ink 阶梯</h2>
-    <p class="sub">深色模式没有「比页面更暗」的东西，所以层级只能靠「比页面更亮」来表达。<span class="mono">ink</span> 三档正好就是现成的阶梯。</p>
-    <div class="steps" id="inkSteps"></div>
+    <h2>03 表面：近中性阶梯，品牌色不进入画布</h2>
+    <p class="sub">表面是画布，不是品牌色。三档固定明度 0.18 / 0.30 / 0.42、固定彩度 0.004；品牌色只留在动作色、文字、边框和有界的深色块上。</p>
     <div class="tablewrap">
       <table>
         <thead><tr><th>语义 token</th><th class="mono">浅色取值</th><th class="mono">深色取值</th><th>说明</th></tr></thead>
@@ -87,10 +86,19 @@
           <tr class="hl"><td>--surface-card</td><td class="mono">neutral-0</td><td class="mono" data-fill="dark:var:--surface-card">—</td><td>卡片、浮层 —— 靠「更亮」浮起</td></tr>
           <tr><td>--surface-subtle</td><td class="mono">neutral-100</td><td class="mono" data-fill="dark:var:--surface-subtle">—</td><td>表头、内嵌块、次级表面</td></tr>
           <tr><td>--surface-tint</td><td class="mono">primary-50</td><td class="mono" data-fill="dark:var:--surface-tint">—</td><td>大面积提示块（.note、引用）；深色下并入次级表面</td></tr>
-          <tr><td>--surface-tint-2</td><td class="mono">primary-100</td><td class="mono" data-fill="dark:var:--surface-tint-2">—</td><td><b>表格高亮行</b>；深色下单独算，避免与表头同色</td></tr>
+          <tr><td>--surface-tint-2</td><td class="mono">primary-100</td><td class="mono" data-fill="dark:var:--surface-tint-2">—</td><td><b>表格高亮行</b>；小面积，允许带品牌色相</td></tr>
           <tr><td>--surface-dark</td><td class="mono">ink-800</td><td class="mono" data-fill="dark:var:--surface-dark">—</td><td><b>值不变，关系反转</b>（见下）</td></tr>
         </tbody>
       </table>
+    </div>
+    <div class="note warn">
+      <b>画布不继承主色色相。</b>浅色模式下「任何品牌色都不会难看」靠的是页面底与卡片固定为中性灰，
+      品牌色只出现在不到 5% 的面积上。深色模式若让画布继承主色色相，品牌色就扩到 95% 的面积 ——
+      红主色下页面底会变成深酒红，语义色块与页面底的亮度对比只有 1.1:1、色相也几乎相同，
+      「这里出错了」从此没有可用的表达通道。
+      <br><br>
+      彩度还必须是<b>恒定</b>的，不能随明度递增：可达彩度随明度上升，按「上限的比例」取会让抬升的表面同时变艳，
+      层级就多出一条朝彩色方向走的通道 —— 读作「更艳」而不是「更高」。
     </div>
     <div class="note warn">
       <b>--surface-dark 的语义会反转，这是深色模式最容易忽略的一处。</b>
@@ -99,6 +107,15 @@
       角色从「深色区块」变成了「抬升区块」。
       <br><br>
       <b>所以不要给它换一个新的更黑的值。</b>换掉之后它就又变成「比页面暗」，层级反而丢了。
+    </div>
+
+    <h3>品牌暗面 ink：只用于有界色块</h3>
+    <p class="sub">页脚、<span class="mono">.dark-panel</span>、Toast / Tooltip 这类有明确边界的深色块用 ink。面积有限，可以承担品牌色相。</p>
+    <div class="steps" id="inkSteps"></div>
+    <div class="note">
+      <b>彩度是绝对预算 0.028，不是「色域上限的 55%」。</b>比例派生的彩度会随色相漂移 ——
+      同一套规则下青只拿到 0.018、紫拿到 0.055，换主色后浓度不可预期。固定值让 ink 在任何主色下都是同一个浓度，
+      色相只决定倾向。青在 L=0.18 的可达上限只有 0.031，所以这个预算落在边界内侧，任何色相都不会被裁剪。
     </div>
   </section>
 
@@ -166,17 +183,22 @@
       </table>
     </div>
     <div class="note warn">
-      <b>页面底不要用 primary-900，用 ink-900。</b>三条依据，都有实测：
+      <b>页面底既不用 primary-900，也不用 ink-900。</b>这两条都被实测否掉了：
       <br><br>
-      <b>① 彩度会被色域裁剪。</b>primary-900 是「品牌色，深到不能再深」的位置，各主色下它的彩度全部撞在 sRGB 边界上
-      （青 0.062→0.045、橙 0.125→0.084、蓝 0.134→0.108）。用在小色块上没问题，
-      铺满整屏就会变成整屏的深饱和色，同时让提亮后的品牌色失去对比。ink 的彩度只取可达上限的 55%，刻意留有余量。
+      <b>① primary-900 的彩度撞色域边界。</b>它是「品牌色，深到不能再深」的位置，各主色下彩度全部卡在
+      sRGB 边界上（青 0.062→0.045、橙 0.125→0.084、蓝 0.134→0.108）。用在小色块上没问题，
+      铺满整屏就是整屏深饱和色，同时让提亮后的品牌色失去对比。
       <br><br>
-      <b>② 明度随品牌漂移。</b>primary-900 的明度在 0.26–0.32 之间（暖橙最浅、青色最深）。
-      客户换个主色，整个深色模式的底色跟着变浅 —— 深色模式的骨架不该是品牌色的副作用。
-      ink-900 恒为 L=0.179。
+      <b>② primary-900 的明度随品牌漂移。</b>在 0.26–0.32 之间（暖橙最浅、青色最深）。
+      客户换个主色，整个深色模式的底色跟着变浅 —— 骨架不该是品牌色的副作用。
       <br><br>
-      <b>③ ink-900 的位置是被验证过的。</b>它的相对亮度 0.0060 与 Material 的深色面 <span class="mono">#121212</span> 几乎完全相同。
+      <b>③ ink-900 固定了明度，却没有固定色相。</b>它还带着主色的色相和「可达上限 55%」的彩度：
+      红主色下是 <span class="mono">#210907</span>、蓝主色下是 <span class="mono">#061028</span>。
+      放在页脚、深色区块里没问题，铺满整屏仍是一块有明确颜色倾向的画布 —— 品牌色因此被推到 95% 的面积，
+      语义色块赖以区分的色相通道也被占掉。实测红主色下 error 与页面底的色相差只有 2°、亮度对比 1.14:1。
+      <br><br>
+      <b>所以画布改用独立的中性阶梯</b>：明度 0.18 / 0.30 / 0.42，彩度恒为 0.004，与 iOS
+      <span class="mono">#1C1C1E</span>、Material 3 <span class="mono">#1C1B1F</span> 同一量级。
     </div>
     <div class="note">
       <b>哪一档由对比度决定，不是写死的。</b>深色品牌色（紫、深蓝）的 400 档压卡片可能不到 3:1，
@@ -425,8 +447,9 @@ matchMedia(<span class="k">"(prefers-color-scheme: dark)"</span>).addEventListen
         <tbody>
           <tr class="hl"><td>把颜色反过来</td><td>正文变 1.23:1，完全看不见</td><td>每个角色重新取值</td></tr>
           <tr class="hl"><td>照搬白字按钮</td><td>主色提亮后白字只有 2.4:1</td><td>按对比度翻转文字色</td></tr>
-          <tr><td>用纯黑当页面底</td><td>纯黑 + 亮字，散光用户会看到拖影</td><td>用 ink-900（亮度与 Material 深色面相同）</td></tr>
-          <tr><td>用 primary-900 当页面底</td><td>整屏深饱和色，提亮档失去对比</td><td>用 ink-900</td></tr>
+          <tr><td>用纯黑当页面底</td><td>纯黑 + 亮字，散光用户会看到拖影</td><td>用 L=0.18 的中性阶梯（亮度与 Material 深色面相同）</td></tr>
+          <tr><td>用 primary-900 或 ink-900 当页面底</td><td>整屏被染成品牌色，语义色块失去可辨的色相通道</td><td>画布用中性阶梯，品牌色只留在有界色块上</td></tr>
+          <tr><td>让表面彩度随明度递增</td><td>抬升读作「更艳」而不是「更高」，层级出现第二条反向通道</td><td>三档表面彩度恒定</td></tr>
           <tr><td>拿阴影当唯一层级</td><td>深底上阴影几乎看不见，层级消失</td><td>靠亮度差表达，阴影只留给浮层</td></tr>
           <tr><td>边框沿用中性灰</td><td>深底 + 深灰边框 = 隐形</td><td>换半透明白</td></tr>
           <tr><td>浅色/深色各维护一套组件样式</td><td>两套迟早分叉，改一处漏一处</td><td>只覆盖语义变量，组件不动</td></tr>
@@ -473,7 +496,7 @@ matchMedia(<span class="k">"(prefers-color-scheme: dark)"</span>).addEventListen
     var d = TL.resolvedDark();
     if (!d || !d.resolved) return;
     var ink = d.resolved.ink;
-    var ROLES = { 700: "深色区块 / 深色卡片", 800: "页脚 / 大面积深色", 900: "页面底 / 最深底" };
+    var ROLES = { 700: "深色区块 / 深色卡片", 800: "页脚 / 大面积深色", 900: "最深色块 / 深色大标题底" };
     el.innerHTML = [700, 800, 900].map(function (s) {
       var hex = ink[s];
       var on = CC.contrast(hex, "#ffffff") >= 3 ? "#ffffff" : "#0a0a0a";
