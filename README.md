@@ -81,7 +81,7 @@ assets/img/               版式演示用图（含来源登记）
 ## 在新项目里使用
 
 ```bash
-npm i git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v1.4.3
+npm i git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v1.4.4
 ```
 
 ```ts
@@ -114,5 +114,5 @@ import { UiModal } from 'ui-standards'
 
 ## 版本
 
-规范内容 `v1.4.3 · 2026-10-22`；npm 包 `1.4.3`（Foundation 与 Vue 组件均已发布）。
+规范内容 `v1.4.4 · 2026-10-23`；npm 包 `1.4.4`（Foundation 与 Vue 组件均已发布）。
 早期针对具体项目的版本已移除，其中的通用经验已提炼进「实现要点」页与各规范页。

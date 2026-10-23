@@ -152,7 +152,7 @@
       <div class="st">
         <div class="n">2</div>
         <div class="t">跑生成器</div>
-        <div class="d">自动推导色阶与自适应结论、写出 CSS，并跑二十项校验（11 浅色 + 9 深色）。不通过会说明原因和怎么改。</div>
+        <div class="d">自动推导色阶与自适应结论、写出 CSS，并跑二十三项校验（11 浅色 + 12 深色）。不通过会说明原因和怎么改。</div>
         <code>node docs/build-theme.mjs</code>
       </div>
       <div class="st">
@@ -231,7 +231,7 @@ document.documentElement.classList.remove(<span class="k">'theme-switching'</spa
 
   <section>
     <h2>07 校验机制</h2>
-    <p class="sub">生成器会在写文件前跑二十项检查（含九项深色专属）。任一项不过就退出并说明原因，不会悄悄产出一个不可用的色板。</p>
+    <p class="sub">生成器会在写文件前跑二十三项检查（含十二项深色专属）。任一项不过就退出并说明原因，不会悄悄产出一个不可用的色板。</p>
     <div class="tablewrap">
       <table>
         <thead><tr><th>检查项</th><th>为什么</th></tr></thead>
@@ -247,7 +247,7 @@ document.documentElement.classList.remove(<span class="k">'theme-switching'</spa
           <tr><td>色阶明度步进比 ≤1.8</td><td>避免某两档之间出现肉眼可见的跳变</td></tr>
           <tr><td>中性灰阶与 tokens.css 一致</td><td>固定刻度同时存在于两处，分叉不会报错、只会让 tokens.json 停在旧值</td></tr>
           <tr><td>文字色与 tokens.css 一致</td><td>同上，逐项比对 heading / body / secondary 三个语义文字色</td></tr>
-          <tr><td>深色：正文 / 次要文字 / 标题 / 品牌文字 / 边框 / 动作色 / 语义色</td><td>九项深色专属校验，逐项见「深色」页第 13 节</td></tr>
+          <tr><td>深色：正文 / 次要文字 / 标题 / 品牌文字 / 边框 / 动作色 / 语义色 / 表面彩度</td><td>十二项深色专属校验，逐项见「深色」页第 13 节</td></tr>
         </tbody>
       </table>
     </div>

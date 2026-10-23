@@ -149,7 +149,7 @@ base → fonts → fonts-latin → tokens → layout → components → utilitie
 node docs/build-theme.mjs
 \`\`\`
 
-生成器会重算整套色阶并做 20 项校验（11 浅色 + 9 深色）。**不要手工编辑 \`tokens.generated.css\`。**
+生成器会重算整套色阶并做 23 项校验（11 浅色 + 12 深色）。**不要手工编辑 \`tokens.generated.css\`。**
 
 ### 3. 用组件（Vue 3）
 

@@ -21,7 +21,7 @@ export interface FooterGroup {
 }
 
 /** 包版本与规范定稿日期。改版时只改这一处。 */
-export const VERSION = "v1.4.3 · 2026-10-22";
+export const VERSION = "v1.4.4 · 2026-10-23";
 
 export const HOME: NavLink = { file: "index.html", label: "总览" };
 
