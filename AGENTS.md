@@ -64,7 +64,7 @@ CHANGELOG（48 KB）与 16 个规范页（约 790 KB）。
 
 ---
 
-## 4. 改完必跑（一条命令，约 40 秒）
+## 4. 改完必跑（一条命令，约 2 分钟）
 
 ```bash
 npm run check:all
@@ -73,11 +73,14 @@ npm run check:all
 它依次跑四件事，任一步失败即中断：
 
 ```bash
-npm run check         # HTML 容器配对 + 类名速查同步 + 版本号与 AGENTS.md 快照
+npm run check         # 结构配对 + 类名索引 + 版本号 + 组件文档 + 组件页产物
 npm run typecheck     # vue-tsc
-npm test              # 40 项组件与行为测试
-npm run check:overflow # 构建 docs 后跑 16 页 × 11 档视口回归
+npm test              # 组件与行为测试
+npm run check:overflow # 构建 docs 后跑全部页面 × 11 档视口回归
 ```
+
+**页数、测试数、耗时都不要写进文档** —— 它们随改动增长，写下来必然过期。
+要知道当前值，跑一遍看输出（最后一行会打印「N 页 × 11 档 = M 个组合」）。
 
 只改 CSS 时可以只跑前两条。**改完样式表不重生成类名索引，`npm run check` 会直接失败** ——
 这是刻意的，防止速查表与实际类名悄悄分叉。
@@ -107,6 +110,12 @@ npm run check:overflow # 构建 docs 后跑 16 页 × 11 档视口回归
 - **字号只能取 `--fs-*`**。需要"比某档再小一点"说明选错了档位，不要新造 13.5px。
 - **导航顺序的唯一数据源是 `docs/src/docs/site.ts`**，新增页面只改它 + `docs/vite.config.ts` 的 `PAGES`。
 - **版本号按"一个主题一个补丁号"**，同一批未发布改动合并；只有打了 tag 才算发布。
+- **组件页只改 Markdown 源**（`docs-dev/components/*.md`），`docs/components/*.html`
+  由 `npm run build:component-pages` 生成 —— 手改产物会在下次生成时被覆盖，
+  而且 `npm run check` 会报「产物过期」。
+- **仓库文本是 CRLF。** 写脚本改这些文件时，字符串匹配一律用 `?
+` 或先
+  `trim()`；写死 `\n` 会静默匹配不到（本轮因此返工四次）。
 
 ---
 
@@ -115,7 +124,7 @@ npm run check:overflow # 构建 docs 后跑 16 页 × 11 档视口回归
 > **这是快照，不是日志。** 整节重写，不追加；做完了就删条目，不要留成第二条 CHANGELOG。
 > 「上次改了什么」不写在这里 —— 那是 `git log` 的活。
 
-- 工作区：干净
+- 工作区：AGENTS.md 索引层修正待提交（§4/§5/§8 已与 v2.0.0 对齐）
 - 进行中：无
 - 版本：`v2.0.0` 已发布（tag 打在 `8b99ded`）。本批是架构级变更：
   从设计系统转为 Vue 3 组件工具包，详见 `CHANGELOG.md` 的 2.0.0 段。
@@ -170,8 +179,9 @@ AGENTS.md（本文）
 → docs/config-spec.md   只在做后台配置时需要
 ```
 
-**始终不要主动通读**：`CHANGELOG.md`、`docs/classes.html`（184 KB，生成物）、
-`docs/form.html`（93 KB，纯演示）、`dist-docs/`、`dist-package/`。
+**始终不要主动通读**：`CHANGELOG.md`、`docs/classes.html`（生成物）、
+`docs/form.html`（纯演示）、`docs/components/`（37 个生成页）、
+`docs-dev/CHANGELOG-DEV.md`（历史）、`dist-docs/`、`dist-package/`。
 
 ---
 
