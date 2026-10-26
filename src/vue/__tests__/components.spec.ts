@@ -145,6 +145,28 @@ describe("UiPopover", () => {
     expect(document.body.querySelector('[role="menu"]')).not.toBeNull();
   });
 
+  it("透传属性落到触发器按钮上", () => {
+    stubRaf();
+    /* 组件有 button 与 Teleport 两个根节点，Vue 的自动透传在 fragment 根上
+       会失效并打警告。这条测试锁住显式 v-bind="$attrs" + inheritAttrs: false：
+       文档里的「给 UiPopover 加 .select 当下拉触发器」依赖它。 */
+    const wrapper = track(
+      mount(UiPopover, {
+        attrs: { class: "select", "data-test": "trigger" },
+        slots: {
+          trigger: () => "笔记",
+          default: () => h("div", "面板内容"),
+        },
+        attachTo: document.body,
+      }),
+    );
+
+    const trigger = wrapper.get("button");
+    expect(trigger.classes()).toContain("select");
+    expect(trigger.attributes("data-test")).toBe("trigger");
+    expect(trigger.attributes("aria-expanded")).toBe("false");
+  });
+
   it("按 Esc 关闭", async () => {
     stubRaf();
     const wrapper = track(

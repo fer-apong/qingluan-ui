@@ -11,7 +11,6 @@
 </head>
 <body>
 
-<div id="docs-header"></div>
 
 <div class="container">
 
@@ -66,7 +65,7 @@
           直接装仓库，带版本 tag。适合已经在用 npm 的项目。
         </p>
         <pre class="dl-pre">npm i git+ssh://git@gitee.com/\
-D_apong/ui-design-standards.git#v1.4.4</pre>
+D_apong/ui-design-standards.git#v2.0.0</pre>
         <ul class="dl-list">
           <li>优点：可控版本、随仓库更新</li>
           <li>代价：需要 SSH key，每次装包会克隆整个仓库</li>
@@ -84,28 +83,21 @@ D_apong/ui-design-standards.git#v1.4.4</pre>
   <section>
     <h2>02 接入步骤</h2>
 
-    <h3>纯 HTML</h3>
-    <pre><span class="c">&lt;!-- 1. 引样式（一次） --&gt;</span>
-&lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"./styles/index.css"</span>&gt;
-
-<span class="c">&lt;!-- 2. 用图标 --&gt;</span>
-&lt;svg class=<span class="k">"icon icon--20"</span> aria-hidden=<span class="k">"true"</span>&gt;
-  &lt;use href=<span class="k">"./icons/tabler.svg#i-search"</span>&gt;&lt;/use&gt;
-&lt;/svg&gt;</pre>
-
-    <h3>Vue 3</h3>
+    <h3>Vue 3（唯一支持的前端形态）</h3>
     <pre><span class="c">// main.ts</span>
 <span class="k">import</span> <span class="c">'ui-standards/styles'</span>
 
 <span class="c">// App.vue —— 图标已内置，不需要任何路径配置</span>
 <span class="k">import</span> { UiSiteHeader, UiToast } <span class="k">from</span> <span class="c">'ui-standards'</span></pre>
+    <p class="sub">本套件的交互（标签切换、弹窗、下拉）由 Vue 3 组件提供，
+      <b>不提供纯 HTML / Vue 2 版本</b>。后端不限，也可以没有后端。</p>
 
     <h3>换主色</h3>
     <pre><span class="c"># 1. 改配置</span>
 <span class="c">#    src/styles/theme.config.json → { "primary": "#0e7c79" }</span>
 
 <span class="c"># 2. 重新生成（含 23 项校验：11 浅色 + 12 深色）</span>
-node docs/build-theme.mjs</pre>
+node src/theme/build-theme.mjs</pre>
 
     <div class="note">
       <b>主色不可用时生成器会拒绝写文件</b>并说明原因 ——
@@ -135,7 +127,8 @@ node docs/build-theme.mjs</pre>
       <table>
         <thead><tr><th>版本</th><th>内容</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">v1.4.4</td><td>当前版本：深色画布改为近中性阶梯，修复表面彩度漂移与浅色档穿透；深色下 18 处固定色阶改为语义令牌</td></tr>
+          <tr class="hl"><td class="k">v2.0.0</td><td>当前版本：Vue 3 组件工具包 —— 新增表单字段、主题切换、i18n、上传/滑块/多选/日期等 14 个组件；主题生成器改为 CLI；文档站三栏重构</td></tr>
+          <tr><td class="k">v1.4.4</td><td>深色画布改为近中性阶梯；深色下 18 处固定色阶改语义令牌</td></tr>
           <tr><td class="k">v1.4.3</td><td>内容校对、全站页脚、纵向栅格、图标内置、快速开始重写；窄屏溢出与导航断点修复</td></tr>
           <tr><td class="k">v1.4.2</td><td>修正首页卡片分组与顺序</td></tr>
           <tr><td class="k">v1.4.1</td><td>清理结构变更遗留的过期内容</td></tr>

@@ -47,10 +47,19 @@ function readPages() {
   const file = path.join(ROOT, "docs", "vite.config.ts");
   if (!fs.existsSync(file)) throw new Error("找不到 docs/vite.config.ts");
   const src = fs.readFileSync(file, "utf8");
-  const block = src.match(/const PAGES\s*=\s*\[([\s\S]*?)\]/);
+  const block = src.match(/const PAGES\s*=\s*\[([\s\S]*?)\];/);
   if (!block) throw new Error("docs/vite.config.ts 里找不到 const PAGES = [...]");
   const pages = [...block[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
   if (!pages.length) throw new Error("PAGES 解析结果为空");
+
+  /* 组件页是目录动态展开的（...componentPages），源码里没有字面量 ——
+     直接扫生成目录，保持「页面清单只有一份真相」这个原则。 */
+  const compDir = path.join(ROOT, "docs", "components");
+  if (fs.existsSync(compDir)) {
+    for (const f of fs.readdirSync(compDir)) {
+      if (f.endsWith(".html")) pages.push(`components/${f.replace(/\.html$/, "")}`);
+    }
+  }
   return pages;
 }
 
@@ -141,7 +150,10 @@ const MEASURE = () => {
   return {
     scrollWidth: document.documentElement.scrollWidth,
     innerWidth: iw,
-    header: !!document.querySelector("#docs-header .site-header"),
+    /* v2 起顶部横导航已删除，页头换成了左栏侧导航 + 工具条。
+       这里检查新的外壳结构：侧导航、工具条、页脚。 */
+    header: !!document.querySelector(".side-nav"),
+    toolbar: !!document.querySelector(".docs-root__toolbar"),
     footer: !!document.querySelector("#docs-footer .site-footer"),
     offenders: offenders
       .sort((a, b) => b.right - a.right)
@@ -222,11 +234,11 @@ async function main() {
         await page.waitForTimeout(90);
         const m = await page.evaluate(MEASURE);
 
-        if (!m.header || !m.footer) {
+        if (!m.header || !m.toolbar || !m.footer) {
           failures.push({
             page: name,
             width,
-            reason: `外层未挂载（页头 ${m.header ? "✓" : "✗"} / 页脚 ${m.footer ? "✓" : "✗"}）`,
+            reason: `外层未挂载（侧导航 ${m.header ? "✓" : "✗"} / 工具条 ${m.toolbar ? "✓" : "✗"} / 页脚 ${m.footer ? "✓" : "✗"}）`,
           });
         }
         if (m.scrollWidth > m.innerWidth + 1) {

@@ -1,0 +1,50 @@
+import type { UiMessages } from "./messages";
+
+/* ============================================================
+   简体中文 —— 默认语言
+   ============================================================ */
+
+export const zhCN: UiMessages = {
+  "pagination.nav": "分页",
+  "pagination.prev": "上一页",
+  "pagination.next": "下一页",
+  "pagination.page": "第 {page} 页",
+
+  "input.clear": "清除",
+
+  "stepper.decrease": "减少",
+  "stepper.increase": "增加",
+  "stepper.value": "数量",
+
+  "field.optional": "选填",
+
+  "tabs.label": "标签页",
+  "segmented.label": "视图切换",
+
+  "upload.pick": "点击选择",
+  "upload.drop": "把文件拖到这里，或",
+  "upload.remove": "删除",
+  "upload.retry": "重试",
+  "upload.progress": "正在上传 · {percent}%",
+  "upload.failed": "上传失败",
+
+  "date.placeholder": "请选择日期",
+  "date.prevMonth": "上个月",
+  "date.nextMonth": "下个月",
+  "date.today": "今天",
+  "date.clear": "清除",
+  "date.weekdays": "一,二,三,四,五,六,日",
+
+  "multiselect.placeholder": "请选择",
+  "multiselect.search": "搜索…",
+  "multiselect.remove": "移除",
+  "multiselect.empty": "没有匹配的选项",
+
+  "sideNav.expand": "展开导航",
+  "sideNav.collapse": "收起导航",
+
+  "theme.label": "外观",
+  "theme.light": "浅色",
+  "theme.dark": "深色",
+  "theme.system": "跟随系统",
+};

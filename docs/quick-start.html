@@ -11,7 +11,6 @@
 </head>
 <body>
 
-<div id="docs-header"></div>
 
 <div class="container">
   <div class="head">
@@ -27,13 +26,8 @@
         <thead><tr><th>你想做的事</th><th>用哪种方式</th><th>去哪一节</th></tr></thead>
         <tbody>
           <tr class="hl">
-            <td><b>样式 + 组件都要</b></td>
-            <td>方式 B（npm 安装）—— 复制文件拿不到组件</td>
-            <td>01 → 03</td>
-          </tr>
-          <tr>
-            <td>只要样式，不要 Vue 组件</td>
-            <td>方式 C（复制 <span class="mono">src/styles</span> + <span class="mono">assets/fonts</span>）</td>
+            <td><b>在项目里用样式 + 组件</b></td>
+            <td>方式 B（npm 安装）—— 唯一的使用方式</td>
             <td>01 → 03</td>
           </tr>
           <tr>
@@ -91,7 +85,7 @@ cd ui-design-standards</pre>
     <h3>方式 B：装进已有的 Vue 项目</h3>
     <p class="sub">在你的项目根目录（有 <span class="mono">package.json</span> 的地方）执行：</p>
     <pre><span class="c"># 在 my-app/ 里执行</span>
-npm i git+ssh://git@gitee.com:D_apong/ui-design-standards.git#v1.4.4</pre>
+npm i git+ssh://git@gitee.com:D_apong/ui-design-standards.git#v2.0.0</pre>
     <p class="sub">装完你的项目会多出这个目录，样式、组件、图标都在里面：</p>
     <pre>my-app/
 └─ node_modules/
@@ -101,20 +95,7 @@ npm i git+ssh://git@gitee.com:D_apong/ui-design-standards.git#v1.4.4</pre>
       ├─ dist/           <span class="c">← 已构建的组件</span>
       └─ docs/           <span class="c">← 含生成器 build-theme.mjs</span></pre>
     <div class="note">
-      需要配好 SSH key。没有 key 时用方式 C（复制文件），不需要 Git 权限。
-    </div>
-
-    <h3>方式 C：复制文件（不想用 Git / 老项目）</h3>
-    <p class="sub">从方式 A 的仓库里复制两个目录到你的项目，<b>保持相对位置不变</b>：</p>
-    <pre>my-app/                         <span class="c">← 你的项目</span>
-├─ src/
-│  └─ styles/                   <span class="c">← 复制 仓库/src/styles</span>
-└─ assets/
-   └─ fonts/                    <span class="c">← 复制 仓库/assets/fonts</span></pre>
-    <div class="note warn">
-      <b>为什么必须放在这两级：</b><span class="mono">src/styles/fonts.css</span> 里写的是
-      <span class="mono">url('../../assets/fonts/noto-sans-sc/…')</span>，它按自己的位置往上两级找字体。
-      换位置会让中文静默回退成宋体 —— 页面不报错，只有 Network 里几个 404。
+      需要配好 SSH key。
     </div>
   </section>
 
@@ -144,20 +125,15 @@ npm run dev</pre>
 
   <section>
     <h2>03 在自己的项目里接入</h2>
-    <p class="sub">先明确一件事：<b>「样式」和「组件」是两套资产，取法不同</b>。</p>
+    <p class="sub">安装一次，样式和组件一起到位 —— 组件是构建产物，复制源码跑不起来。</p>
     <div class="tablewrap">
       <table>
         <thead><tr><th>你要的东西</th><th>怎么拿</th><th>拿到后有什么</th></tr></thead>
         <tbody>
           <tr class="hl">
-            <td>只要样式（颜色 / 排版 / 表单 / 按钮 / 表格）</td>
-            <td>方式 C：复制 <span class="mono">src/styles</span> + <span class="mono">assets/fonts</span></td>
-            <td>CSS 类可用；<b>没有</b> UiModal、UiIcon 等 Vue 组件</td>
-          </tr>
-          <tr class="hl">
             <td><b>样式 + 组件</b></td>
-            <td><b>方式 B：npm 安装</b>（组件是构建产物，复制源码跑不起来）</td>
-            <td>CSS 类 + 19 个组件，图标已内置</td>
+            <td><b>npm 安装</b>（唯一的接入方式）</td>
+            <td>CSS 类 + 全部组件，图标已内置</td>
           </tr>
         </tbody>
       </table>
@@ -175,7 +151,7 @@ npm run dev</pre>
 
     <p class="sub"><b>第 1 步</b> · 在项目根目录装包（01 节方式 B 已装过则跳过）：</p>
     <pre><span class="c"># 当前目录：my-app/</span>
-npm i git+ssh://git@gitee.com:D_apong/ui-design-standards.git#v1.4.4
+npm i git+ssh://git@gitee.com:D_apong/ui-design-standards.git#v2.0.0
 
 <span class="c"># 确认装上了（能看到版本号）</span>
 npm ls ui-standards</pre>
@@ -207,29 +183,14 @@ npm ls ui-standards</pre>
 npm run dev</pre>
     <p class="sub">页面底色变成 <span class="mono">#f9f9f9</span>、字体变成思源黑体、图标正常显示，三样都对就说明接好了。</p>
 
-    <h3>只要样式：复制文件的完整流程</h3>
-    <p class="sub"><b>什么情况用：</b>纯 HTML 静态站、PHP / Java 模板、或不想用包管理器。
-      <b>这条路不含 Vue 组件。</b></p>
-
-    <p class="sub"><b>第 1 步</b> · 从仓库复制两个目录到项目，保持相对位置（见 01 节方式 C）：</p>
-    <pre>my-app/
-├─ src/styles/       <span class="c">← 复制 仓库/src/styles</span>
-└─ assets/fonts/     <span class="c">← 复制 仓库/assets/fonts</span></pre>
-
-    <p class="sub"><b>第 2 步</b> · 在页面 <span class="mono">&lt;head&gt;</span> 里引一个文件（路径按你的实际位置调整）：</p>
-    <pre><span class="c">&lt;!-- 当前文件：my-app/index.html --&gt;</span>
-&lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"./src/styles/index.css"</span>&gt;</pre>
-    <p class="sub"><span class="mono">index.css</span> 内部按固定顺序引入重置、字体、令牌、布局、组件、工具类。
-      <b>只引这一个文件</b>，不要单独引其中几个 —— 顺序错会互相覆盖。</p>
-
-    <p class="sub"><b>第 3 步</b> · 用类名写页面。例如一个主按钮：</p>
-    <pre>&lt;button class=<span class="k">"btn btn--primary"</span>&gt;立即咨询&lt;/button&gt;</pre>
-    <p class="sub">类名清单见
-      <a href="form.html" style="color:var(--text-brand);font-weight:600">「表单与交互」页</a>
-      与
-      <a href="surfaces.html" style="color:var(--text-brand);font-weight:600">「表面」页</a>。
-      这条路上没有 <span class="mono">&lt;UiIcon&gt;</span>，需要图标时只能手写
-      <span class="mono">&lt;svg&gt;</span> 或用其他图标方案。</p>
+    <h3>为什么没有「只要样式」这条路</h3>
+    <p class="sub">本套件的控件行为由 Vue 3 组件提供。只把 CSS 复制进项目，
+      <span class="mono">.tabs</span>、<span class="mono">.segmented</span>、
+      <span class="mono">.modal</span> 这些类能画出正确的外观，但点上去不会动 ——
+      标签不切、弹窗不开。留一条「只引样式」的路线，等于给读者埋一个
+      「页面看起来都对、功能全不工作」的坑。</p>
+    <p class="sub">所以：<b>用这套件就是 Vue 3 项目。</b>后端可以是任意语言，也可以没有后端
+      （数据写在页面里，或放静态 JSON 再取）。但前端这一层需要 Vue 3 + 构建工具。</p>
   </section>
 
   <section>
@@ -261,7 +222,7 @@ ui.config.json</pre>
     <h3>第 2 步 · 跑生成器，输出到项目目录</h3>
     <p class="sub"><b>生成器从依赖里调用，产物写进你自己的 <span class="mono">src/styles/</span></b>：</p>
     <pre><span class="c"># 当前目录：my-app/</span>
-node node_modules/ui-standards/docs/build-theme.mjs   --config=ui.config.json   --out=src/styles</pre>
+node node_modules/ui-standards/src/theme/build-theme.mjs   --config=ui.config.json   --out=src/styles</pre>
     <p class="sub">参数含义：</p>
     <div class="tablewrap">
       <table>
@@ -283,7 +244,7 @@ node node_modules/ui-standards/docs/build-theme.mjs   --config=ui.config.json   
     <p class="sub">打开你项目的 <span class="mono">package.json</span>，在 <span class="mono">scripts</span> 里加两行：</p>
     <pre><span class="c">// 当前文件：my-app/package.json</span>
 <span class="k">"scripts"</span>: {
-  <span class="k">"theme"</span>: <span class="k">"node node_modules/ui-standards/docs/build-theme.mjs --config=ui.config.json --out=src/styles"</span>,
+  <span class="k">"theme"</span>: <span class="k">"node node_modules/ui-standards/src/theme/build-theme.mjs --config=ui.config.json --out=src/styles"</span>,
   <span class="k">"predev"</span>: <span class="k">"npm run theme"</span>,
   <span class="k">"prebuild"</span>: <span class="k">"npm run theme"</span>
 }</pre>
@@ -332,7 +293,7 @@ node node_modules/ui-standards/docs/build-theme.mjs   --config=ui.config.json   
 
     <div class="note">
       <b>只在克隆的仓库里改文档站自己的主题时</b>，仍可直接跑：
-      <span class="mono">node docs/build-theme.mjs</span>（读 <span class="mono">src/styles/theme.config.json</span>）。
+      <span class="mono">node src/theme/build-theme.mjs</span>（读 <span class="mono">src/styles/theme.config.json</span>）。
       不要在自己的项目里用这种写法 —— 它写的是仓库的产物。
     </div>
   </section>
@@ -434,7 +395,7 @@ npm run build</pre>
           <tr class="hl">
             <td class="k">中文字体</td>
             <td>中文是黑体、笔画粗细均匀，不是宋体</td>
-            <td><span class="mono">assets/fonts</span> 位置不对，见 01 节方式 C</td>
+            <td><span class="mono">assets/fonts</span> 没随包安装，见 01 节方式 B</td>
           </tr>
           <tr>
             <td class="k">主色</td>
@@ -483,9 +444,9 @@ npm run build</pre>
             <td>照提示换「最近的可用色」，不要改阈值</td>
           </tr>
           <tr>
-            <td class="k">找不到 <span class="mono">docs/build-theme.mjs</span></td>
-            <td>执行目录不对，或用的是方式 C</td>
-            <td>先 <span class="mono">cd</span> 到仓库根目录；方式 C 见 04 节第 1 步的说明</td>
+            <td class="k">找不到 <span class="mono">src/theme/build-theme.mjs</span></td>
+            <td>执行目录不对</td>
+            <td>先 <span class="mono">cd</span> 到仓库根目录再执行</td>
           </tr>
           <tr>
             <td class="k"><span class="mono">npm run dev</span> 打不开</td>

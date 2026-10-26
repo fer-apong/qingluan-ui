@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSwitch 开关 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSwitch 开关</p>
+  </div>
+
+  <div class="component-doc" data-component="switch">
+<h1>UiSwitch 开关</h1>
+<p class="sub">拨动即生效的二元设置。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「表单与交互」页 06 节。默认轨道 44×24，小号 36×20。</p>
+<div class="demo"><div data-demo="switch"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiSwitch } from &quot;ui-standards&quot;;
+
+const notify = ref(true);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiSwitch v-model=&quot;notify&quot; label=&quot;接收订单通知&quot; /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否开启</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>右侧文字</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字</td></tr><tr><td><code>size</code></td><td>`&quot;sm&quot; \</td><td>&quot;md&quot;`</td><td><code>&quot;md&quot;</code></td><td>小号用于紧凑列表</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>—</td><td>表单字段名</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td><code>(value: boolean) =&gt; void</code></td><td>拨动时</td></tr><tr><td><code>change</code></td><td><code>(value: boolean) =&gt; void</code></td><td>同上，同时发出</td></tr></tbody></table></div>
+<p class="sub"><b>默认插槽</b>：替代 <code>label</code> 文字，可放富内容（如带链接的说明）。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>点击轨道、滑块或文字任意位置都能切换 —— 整个 <code>&lt;label&gt;</code> 是可点区域。</li><li>键盘：<code>Space</code> 切换，<code>Tab</code> 聚焦。</li><li>读屏：底层是 <code>input[type=checkbox]</code>，额外带 <code>role=&quot;switch&quot;</code>，</li></ul>
+<p class="sub">  播报为「开关，已打开 / 已关闭」而不是「复选框，已勾选」。</p>
+<ul class="md-list"><li>触摸设备上整行撑到 44px。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不是复选框。</b> 开关表示「立即生效」，拨动就保存；表单填完再提交的场景请用</li></ul>
+<p class="sub">  <code>UiCheckboxGroup</code>。混用会让用户不确定是否已生效。</p>
+<ul class="md-list"><li><b>不做二次确认。</b> 危险操作需要确认时，在 <code>@change</code> 里自己弹 <code>UiModal</code>。</li><li><b>不支持三态。</b> 没有&quot;部分开启&quot;的中间态。</li><li><b>不内置加载态。</b> 异步保存期间想显示 loading，用 <code>disabled</code> 加自定义文字。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

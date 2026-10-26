@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSideNav 后台侧边导航 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSideNav 后台侧边导航</p>
+  </div>
+
+  <div class="component-doc" data-component="side-nav">
+<h1>UiSideNav 后台侧边导航</h1>
+<p class="sub">后台 / 文档站的左侧导航。分组、分级、图标、角标、三种形态。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站左侧栏本身 —— 它就是这个组件渲染的。三种形态： <code>full</code>（图标 + 文字 + 角标）、<code>mini</code>（只剩图标，约 56px）、<code>hidden</code>（宽度收成 0）。</p>
+<div class="demo"><div data-demo="side-nav"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiSideNav } from &quot;ui-standards&quot;;
+import type { SideNavGroup, SideNavMode } from &quot;ui-standards&quot;;
+
+const mode = ref&lt;SideNavMode&gt;(&quot;full&quot;);
+const activeId = ref(&quot;orders&quot;);
+
+const groups: SideNavGroup[] = [
+  {
+    id: &quot;trade&quot;,
+    title: &quot;交易&quot;,
+    items: [
+      { id: &quot;orders&quot;, label: &quot;订单&quot;, icon: &quot;list&quot; },
+      {
+        id: &quot;products&quot;,
+        label: &quot;商品&quot;,
+        icon: &quot;package&quot;,
+        children: [
+          { id: &quot;product-list&quot;, label: &quot;商品列表&quot; },
+          { id: &quot;product-cats&quot;, label: &quot;分类管理&quot; },
+        ],
+      },
+    ],
+  },
+  {
+    id: &quot;settings&quot;,
+    title: &quot;设置&quot;,
+    items: [{ id: &quot;team&quot;, label: &quot;成员&quot;, icon: &quot;users&quot;, badge: 3 }],
+  },
+];
+
+function onNavigate(item) {
+  activeId.value = item.id;
+  // 跳转由你决定：router.push(item.href ?? `/admin/${item.id}`)
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiSideNav
+    v-model:mode=&quot;mode&quot;
+    :groups=&quot;groups&quot;
+    :active-id=&quot;activeId&quot;
+    brand=&quot;后台管理&quot;
+    show-mode-toggle
+    @navigate=&quot;onNavigate&quot;
+  /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>groups</code></td><td><code>SideNavGroup[]</code></td><td>—</td><td><b>必需</b>。导航树，已按权限裁剪好</td></tr><tr><td><code>activeId</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>当前项 id</td></tr><tr><td><code>mode</code></td><td>`&quot;full&quot; \</td><td>&quot;mini&quot; \</td><td>&quot;hidden&quot;`</td><td><code>&quot;full&quot;</code></td><td>形态（配 <code>v-model:mode</code>）</td></tr><tr><td><code>brand</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>品牌名；也可用 <code>#brand</code> 插槽</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;主导航&quot;</code></td><td>导航的可访问名称</td></tr><tr><td><code>showModeToggle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否显示底部的形态切换按钮</td></tr></tbody></table></div>
+<p class="sub"><b>数据结构</b>（与路由、权限完全无关）：</p>
+<pre class="lang-ts">interface SideNavItem {
+  id: string;               // 唯一标识，navigate 事件原样抛回
+  label: string;
+  icon?: string;            // Tabler 图标名
+  href?: string;            // 有则渲染成 &lt;a&gt;，同时仍发 navigate
+  badge?: string | number;  // 角标
+  disabled?: boolean;
+  children?: SideNavItem[]; // 建议最多两级
+}
+
+interface SideNavGroup {
+  id: string;
+  title?: string;           // mini 模式下隐藏
+  items: SideNavItem[];
+}</pre>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>navigate</code></td><td><code>(item: SideNavItem) =&gt; void</code></td><td>点击叶子项。<code>href</code> 也在 payload 里，跳不跳由你定</td></tr><tr><td><code>update:mode</code></td><td><code>(mode: SideNavMode) =&gt; void</code></td><td>点底部形态切换按钮时</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>用途</th></tr></thead><tbody><tr><td><code>#brand</code></td><td>替换品牌区（logo + 名称）</td></tr></tbody></table></div>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>叶子项：<code>Tab</code> 聚焦、<code>Enter</code> / <code>Space</code> 触发 <code>navigate</code>；有 <code>href</code> 时是原生链接。</li><li>父级项（<code>full</code>）：点击展开 / 收起子级，<code>aria-expanded</code> 同步；同时只展开一个。</li><li>父级项（<code>mini</code>）：hover 时右侧弹出浮层显示子级，浮层由 <code>UiPopover</code> 承载</li></ul>
+<p class="sub">  （定位、翻转、外部点击关闭都由它处理）。</p>
+<ul class="md-list"><li>当前项带 <code>aria-current=&quot;page&quot;</code>；当前项在子级里时，父级也高亮。</li><li>子级缩进用 <code>padding</code>，hover 底色随整行铺满，不会出现&quot;悬空的块&quot;。</li><li>触摸设备上单项撑到 44px。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不认识路由。</b> 当前项靠 <code>activeId</code> 传入，点击只发事件。跳转是</li></ul>
+<p class="sub">  <code>router.push</code> 还是 <code>location.href</code>，由使用方在 <code>navigate</code> 里决定。</p>
+<ul class="md-list"><li><b>不做权限过滤。</b> 组件拿到什么就渲染什么。使用方按自己的权限规则裁剪好</li></ul>
+<p class="sub">  <code>groups</code> 再传进来 —— 把权限塞进组件，换一套模型就得改组件。</p>
+<ul class="md-list"><li><b>不加载数据。</b> 没有异步请求、没有缓存、没有 loading 态。数据怎么来是你的事。</li><li><b><code>hidden</code> 态不提供唤出按钮。</b> 组件只把宽度收成 0，唤出按钮的位置和样式</li></ul>
+<p class="sub">  由使用方决定（放在工具条、悬浮把手都可以）。</p>
+<ul class="md-list"><li><b><code>mini</code> 态在触摸设备上不推荐。</b> 子级靠 hover 浮层展开，触摸没有 hover。</li></ul>
+<p class="sub">  窄屏或触摸设备请切回 <code>full</code>；组件不自动判断，因为&quot;什么算触摸设备&quot;是产品决策。</p>
+<ul class="md-list"><li><b>只支持两级。</b> 更深的层级在 <code>mini</code> 模式下无法表达（浮层里再套浮层）。</li><li><b><code>hidden</code> 态用宽度 0 而不是 <code>display:none</code></b>，所以内部元素仍在无障碍树里。</li></ul>
+<p class="sub">  需要彻底移除时请自己加 <code>v-if</code>。</p>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

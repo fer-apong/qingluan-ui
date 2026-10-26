@@ -1,0 +1,151 @@
+<template>
+  <!-- 窄屏覆盖层：点遮罩关闭 -->
+  <div
+    v-if="sidebarIsOverlay"
+    class="docs-overlay"
+    aria-hidden="true"
+    @click="closeSidebar"
+  ></div>
+
+  <UiSideNav
+    ref="sideNavRef"
+    :groups="groups"
+    :active-id="activeId"
+    :mode="sidebarMode"
+    brand="通用 UI 规范"
+    label="规范目录"
+    show-mode-toggle
+    @update:mode="setSidebarMode($event)"
+    @navigate="onNavigate"
+  />
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { UiSideNav } from "@/vue";
+import { NAV_LINKS } from "./site";
+import { COMPONENT_NAV } from "./component-nav";
+import { closeSidebar, setSidebarMode, sidebarIsOverlay, sidebarMode } from "./shell-state";
+
+/* ============================================================
+   规范站侧栏
+   ------------------------------------------------------------
+   v2 起导航从顶部横条移到左侧竖栏（后台式三栏布局）。
+   数据仍来自 site.ts 的 NAV_LINKS —— 只是这里做视觉分组。
+
+   ⚠️ 分组只是呈现，不是第二份导航数据：新增页面仍只改 site.ts +
+      vite.config.ts 的 PAGES，这里不出现具体链接。
+
+   ⚠️ 用框架自己的 UiSideNav —— 文档站是它的第一个使用方，
+      三态（full / mini / hidden）与分级展开都是组件能力，
+      不在这里重复实现。
+   ============================================================ */
+
+const props = defineProps<{ currentFile: string }>();
+
+/** 分组边界用文件名划定。改导航顺序时这里同步改一次。 */
+const GROUPS: Array<{ id: string; title: string; files: string[] }> = [
+  { id: "start", title: "入门", files: ["index.html", "quick-start.html", "download.html"] },
+  {
+    id: "basic",
+    title: "基础",
+    files: ["colors.html", "layout.html", "typography.html", "surfaces.html", "icons.html"],
+  },
+  { id: "system", title: "体系", files: ["theme.html", "dark.html"] },
+  {
+    id: "components",
+    title: "组件",
+    files: ["form.html", "components.html", "classes.html", "icon-picker.html"],
+  },
+  { id: "guide", title: "指南", files: ["images.html", "patterns.html"] },
+];
+
+/* 组件页按分类收进「组件」这一项的子级 —— 37 个组件平铺会让侧栏失控。
+   分组与顺序来自 component-nav.ts（由构建脚本生成）。 */
+
+const sideNavRef = ref<InstanceType<typeof UiSideNav> | null>(null);
+
+/* 当前项滚进视野：侧栏加到几十项后，打开页面要先看到自己在哪 */
+watch(
+  () => props.currentFile,
+  async () => {
+    await nextTick();
+    sideNavRef.value?.scrollActiveIntoView?.();
+  },
+  { immediate: true },
+);
+
+/* Esc 关闭覆盖层 */
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key === "Escape" && sidebarIsOverlay.value) closeSidebar();
+}
+
+onMounted(() => document.addEventListener("keydown", onKeydown));
+onUnmounted(() => document.removeEventListener("keydown", onKeydown));
+
+/* 当前页在 NAV_LINKS 里没有 id，用文件名当 id —— 与 activeId 对齐 */
+/* 子目录页的 id 带目录前缀，与组件子项 id 对齐 */
+const activeId = computed(() =>
+  props.currentFile.includes("/") ? props.currentFile : props.currentFile,
+);
+
+/* 组件页在 docs/components/ 下，根页面在 docs/ 下 —— 相对路径不同。
+   用当前页是否在子目录判断，不猜。 */
+const inSubdir = computed(() => props.currentFile.includes("/"));
+const prefix = computed(() => (inSubdir.value ? "../" : ""));
+
+/* 表单组件单独归到「表单」这一项下 —— 它们和 form.html 讲的是同一件事：
+   form.html 是形态演示，组件页是契约。挂在同一个父项下，读者不用在两个
+   地方之间来回找。 */
+const FORM_GROUP = COMPONENT_NAV.find((g) => g.id === "form");
+const OTHER_GROUPS = COMPONENT_NAV.filter((g) => g.id !== "form");
+
+function componentItem(item: { slug: string; title: string }) {
+  return {
+    id: `components/${item.slug}.html`,
+    label: item.title,
+    href: `${prefix.value}components/${item.slug}.html`,
+  };
+}
+
+const groups = computed(() =>
+  GROUPS.map((g) => ({
+    id: g.id,
+    title: g.title,
+    items: NAV_LINKS.filter((link) => g.files.includes(link.file)).map((link) => {
+      const base = {
+        id: link.file,
+        label: link.label,
+        icon: link.icon,
+        href: `${prefix.value}${link.file}`,
+      };
+
+      /* 表单：15 个表单组件平铺在「表单」下（一层，不再套分类） */
+      if (link.file === "form.html") {
+        return {
+          ...base,
+          children: (FORM_GROUP?.items ?? []).map(componentItem),
+        };
+      }
+
+      /* 组件：其余组件按分类收成第二层 */
+      if (link.file === "components.html") {
+        return {
+          ...base,
+          children: OTHER_GROUPS.map((cat) => ({
+            id: `cat-${cat.id}`,
+            label: cat.title,
+            children: cat.items.map(componentItem),
+          })),
+        };
+      }
+
+      return base;
+    }),
+  })).filter((g) => g.items.length > 0),
+);
+
+function onNavigate(item: { href?: string }): void {
+  if (item.href) window.location.href = item.href;
+}
+</script>

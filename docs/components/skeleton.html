@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSkeleton 骨架屏 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSkeleton 骨架屏</p>
+  </div>
+
+  <div class="component-doc" data-component="skeleton">
+<h1>UiSkeleton 骨架屏</h1>
+<p class="sub">内容加载中的占位块。形状要贴近真实内容。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「表单与交互」页 13 节。灰色块带微光动画。</p>
+<div class="demo"><div data-demo="skeleton"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiSkeleton } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class=&quot;card&quot;&gt;
+    &lt;UiSkeleton width=&quot;100%&quot; height=&quot;160px&quot; radius=&quot;lg&quot; /&gt;
+    &lt;UiSkeleton width=&quot;62%&quot; height=&quot;15px&quot; /&gt;
+    &lt;UiSkeleton width=&quot;44%&quot; height=&quot;12px&quot; /&gt;
+  &lt;/div&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>width</code></td><td><code>string</code></td><td><code>&quot;100%&quot;</code></td><td>任意 CSS 长度</td></tr><tr><td><code>height</code></td><td><code>string</code></td><td><code>&quot;1em&quot;</code></td><td>任意 CSS 长度</td></tr><tr><td><code>radius</code></td><td>`&quot;xs&quot; \</td><td>&quot;sm&quot; \</td><td>&quot;md&quot; \</td><td>&quot;lg&quot; \</td><td>&quot;xl&quot; \</td><td>&quot;2xl&quot; \</td><td>&quot;pill&quot;`</td><td><code>&quot;sm&quot;</code></td><td>圆角档位</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub">无事件、无插槽。形状完全由属性决定。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>不可聚焦、不可交互。</li><li>读屏：整体 <code>aria-hidden</code>，避免读出一堆无意义的占位块。加载状态应由外层</li></ul>
+<p class="sub">  的 <code>aria-busy</code> 或文案表达。</p>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不做自动循环的假表格。</b> 需要几行就写几个，不要指望组件自己铺满。</li><li><b>形状对不上比没有更糟。</b> 卡片就画卡片形状，别用通用灰块 ——</li></ul>
+<p class="sub">  内容出现时布局会跳。</p>
+<ul class="md-list"><li><b>不内置加载完成检测。</b> 什么时候换成真实内容由使用方控制。</li><li><b>动画不响应 <code>prefers-reduced-motion</code> 以外的情况</b>，也没有关闭参数。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

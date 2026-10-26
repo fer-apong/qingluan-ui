@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSlider 滑块 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSlider 滑块</p>
+  </div>
+
+  <div class="component-doc" data-component="slider">
+<h1>UiSlider 滑块</h1>
+<p class="sub">数值范围的拖拽选择。单值或双端区间。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「表单与交互」页 16 节。填充轨道随值变化，可选刻度。</p>
+<div class="demo"><div data-demo="slider"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiSlider } from &quot;ui-standards&quot;;
+
+const qty = ref(500);
+const span = ref([200, 680]);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;!-- 单值 --&gt;
+  &lt;UiSlider
+    v-model=&quot;qty&quot;
+    label=&quot;采购数量&quot;
+    suffix=&quot;件&quot;
+    :min=&quot;0&quot;
+    :max=&quot;1000&quot;
+    :ticks=&quot;[0, 250, 500, 750, 1000]&quot;
+  /&gt;
+
+  &lt;!-- 区间 --&gt;
+  &lt;UiSlider
+    v-model:range=&quot;span&quot;
+    label=&quot;价格区间&quot;
+    suffix=&quot;元&quot;
+    :min=&quot;0&quot;
+    :max=&quot;1000&quot;
+  /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>number</code></td><td><code>0</code></td><td>单值模式的值</td></tr><tr><td><code>range</code></td><td><code>[number, number]</code></td><td>—</td><td>区间模式。传了它就是双端</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标签</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字</td></tr><tr><td><code>min</code></td><td><code>number</code></td><td><code>0</code></td><td>下限</td></tr><tr><td><code>max</code></td><td><code>number</code></td><td><code>100</code></td><td>上限</td></tr><tr><td><code>step</code></td><td><code>number</code></td><td><code>1</code></td><td>步长</td></tr><tr><td><code>ticks</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>刻度标签</td></tr><tr><td><code>suffix</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>值后缀</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用</td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td>跟随 <code>label</code></td><td>单值模式的读屏名称</td></tr><tr><td><code>lowLabel</code> / <code>highLabel</code></td><td><code>string</code></td><td><code>&quot;最小值&quot;</code> / <code>&quot;最大值&quot;</code></td><td>区间两端的读屏名称</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td><code>(value: number) =&gt; void</code></td><td>单值拖动时</td></tr><tr><td><code>update:range</code></td><td><code>(value: [number, number]) =&gt; void</code></td><td>区间任一端拖动时</td></tr></tbody></table></div>
+<p class="sub">无插槽。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>鼠标拖动；键盘 <code>←</code> <code>→</code>（或 <code>↑</code> <code>↓</code>）按 <code>step</code> 移动，<code>Home</code> / <code>End</code> 跳两端。</li><li>区间两端<b>不会交叉</b>：拖低端超过高端时被钳在高端，反之亦然。</li><li>触摸设备上 input 高度撑到 44px，但轨道与滑块的视觉尺寸不变。</li><li>读屏：原生 <code>input[type=range]</code>，区间两端各有一个独立名称。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不适合精确输入。</b> 拖不准个位数值；需要精确值时在旁边配一个 <code>UiInput</code> 双向同步。</li><li><b>不做数值输入框。</b> 上面那条的输入框要自己加。</li><li><b>不支持垂直方向。</b></li><li><b>不支持分段/离散档位标记</b>（如「低/中/高」），只有连续轨道与刻度文字。</li><li><b>区间模式不发单端事件</b>，只发整个 <code>[low, high]</code>；要知道哪端变了需自己比对。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

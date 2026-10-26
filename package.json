@@ -1,6 +1,6 @@
 {
   "name": "ui-standards",
-  "version": "1.4.4",
+  "version": "2.0.0",
   "description": "带强观点的通用 UI 设计系统：令牌、布局、组件样式与 Vue 3 组件。",
   "type": "module",
   "license": "UNLICENSED",
@@ -14,14 +14,16 @@
     "ARCHITECTURE.md",
     "README.md",
     "src/icons/**/*",
-    "docs/build-theme.mjs",
-    "docs/color-core.mjs"
+    "src/theme/**/*"
   ],
   "exports": {
     "./styles": "./src/styles/index.css",
     "./styles/*": "./src/styles/*",
     "./tokens.json": "./src/styles/tokens.json",
     "./theme.config.json": "./src/styles/theme.config.json",
+    "./theme": "./src/theme/build-theme.mjs",
+    "./theme/cli": "./src/theme/cli.mjs",
+    "./theme/color-core": "./src/theme/color-core.mjs",
     "./fonts/*": "./assets/fonts/*",
     ".": {
       "types": "./dist/vue/index.d.ts",
@@ -32,23 +34,27 @@
     "./styles/latin": "./src/styles/latin.css",
     "./styles/prose": "./src/styles/prose.css"
   },
+  "bin": {
+    "ui-theme": "src/theme/cli.mjs"
+  },
   "scripts": {
     "build": "vue-tsc --noEmit && vite build",
     "build:classes": "node scripts/build-class-index.mjs",
+    "build:component-pages": "node docs/build-component-pages.mjs",
     "build:docs": "vite build --config docs/vite.config.ts",
     "build:icon-catalog": "node scripts/build-icon-catalog.mjs",
     "build:icons": "node scripts/build-icons.mjs",
     "build:package": "node scripts/build-package.mjs",
-    "build:theme": "node docs/build-theme.mjs",
+    "build:theme": "node src/theme/build-theme.mjs",
     "build:types": "vue-tsc --declaration --emitDeclarationOnly",
-    "check": "node docs/check-structure.mjs && node scripts/build-class-index.mjs --check && node scripts/check-version.mjs",
+    "check": "node docs/check-structure.mjs && node scripts/build-class-index.mjs --check && node scripts/check-version.mjs && node scripts/check-components.mjs && node docs/build-component-pages.mjs --check",
     "check:classes": "node scripts/build-class-index.mjs --check",
     "check:icon-catalog": "node scripts/build-icon-catalog.mjs --check",
     "check:overflow": "npm run build:docs && node scripts/check-overflow.mjs",
     "check:all": "npm run check && npm run typecheck && npm run test && npm run check:overflow",
     "dev": "vite --config docs/vite.config.ts",
-    "prebuild:docs": "npm run build:classes && npm run build:icon-catalog",
-    "predev": "npm run build:classes && npm run build:icon-catalog",
+    "prebuild:docs": "node docs/build-browser-core.mjs && npm run build:classes && npm run build:icon-catalog && npm run build:component-pages",
+    "predev": "node docs/build-browser-core.mjs && npm run build:classes && npm run build:icon-catalog && npm run build:component-pages",
     "prepare": "npm run build",
     "preview": "vite preview --config docs/vite.config.ts",
     "serve": "node docs/serve.cjs",

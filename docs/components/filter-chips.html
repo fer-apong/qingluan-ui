@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiFilterChips 行内筛选胶囊 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiFilterChips 行内筛选胶囊</p>
+  </div>
+
+  <div class="component-doc" data-component="filter-chips">
+<h1>UiFilterChips 行内筛选胶囊</h1>
+<p class="sub">筛选栏用的多选胶囊，一排十几个也不占半行。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「表单与交互」页 05 节「行内标签式」。高度取小号控件档 32px， 选中态整块填色、不画勾。</p>
+<div class="demo"><div data-demo="choice"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiFilterChips } from &quot;ui-standards&quot;;
+
+const picked = ref&lt;(string | number)[]&gt;([&quot;laptop&quot;]);
+const options = [
+  { value: &quot;laptop&quot;, label: &quot;笔记本电脑&quot; },
+  { value: &quot;monitor&quot;, label: &quot;显示器&quot; },
+  { value: &quot;mouse&quot;, label: &quot;键鼠外设&quot; },
+  { value: &quot;disk&quot;, label: &quot;存储设备&quot; },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiFilterChips v-model=&quot;picked&quot; label=&quot;品类筛选&quot; :options=&quot;options&quot; /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td>`(string \</td><td>number)[]`</td><td><code>[]</code></td><td>已选值数组</td></tr><tr><td><code>options</code></td><td><code>ChipOption[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ value, label, disabled? }</code></td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>组标题（视觉上不一定显示，但读屏会播报）</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整组禁用</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td>`(value: (string \</td><td>number)[]) =&gt; void`</td><td>任一胶囊勾选或取消时，发出新数组</td></tr></tbody></table></div>
+<p class="sub">无插槽。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>点击胶囊切换选中。</li><li>键盘：<code>Tab</code> 逐个聚焦，<code>Space</code> 切换。</li><li>读屏：容器 <code>role=&quot;group&quot;</code> + <code>aria-labelledby</code>。</li><li><b>视觉高度固定 32px，触摸设备上不变</b>；点击区单独用伪元素撑到 44px，</li></ul>
+<p class="sub">  所以看起来紧凑、点起来够大。</p>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不画勾。</b> 选中就是整块填色。加勾会把每项撑宽、文字左移，点选时整条筛选栏</li></ul>
+<p class="sub">  跟着跳动。需要明确的勾选语义请用 <code>UiCheckboxGroup</code>。</p>
+<ul class="md-list"><li><b>不支持「+N」折叠。</b> 选项太多时自己控制显示哪些。</li><li><b>不支持搜索。</b> 选项超过 10 个又需要搜索时，改用 <code>UiPopover</code> 承载的搜索面板。</li><li><b>不是分段控件。</b> 分段控件单选、整体一个容器；胶囊多选、每项独立。</li><li><b>不支持图标或计数。</b> 只有文字。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

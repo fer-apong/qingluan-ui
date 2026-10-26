@@ -13,6 +13,8 @@
 export interface NavLink {
   file: string;
   label: string;
+  /** 侧栏图标（Tabler 名）。页脚不用它。 */
+  icon?: string;
 }
 
 export interface FooterGroup {
@@ -21,27 +23,27 @@ export interface FooterGroup {
 }
 
 /** 包版本与规范定稿日期。改版时只改这一处。 */
-export const VERSION = "v1.4.4 · 2026-10-23";
+export const VERSION = "v2.0.0 · 2026-10-26";
 
 export const HOME: NavLink = { file: "index.html", label: "总览" };
 
 /** 页头导航，顺序与首页卡片编号一致 */
 export const NAV_LINKS: NavLink[] = [
-  HOME,
-  { file: "quick-start.html", label: "快速开始" },
-  { file: "colors.html", label: "颜色" },
-  { file: "layout.html", label: "布局" },
-  { file: "typography.html", label: "字体" },
-  { file: "surfaces.html", label: "表面" },
-  { file: "icons.html", label: "图标" },
-  { file: "theme.html", label: "主题" },
-  { file: "dark.html", label: "深色" },
-  { file: "form.html", label: "表单" },
-  { file: "components.html", label: "组件" },
-  { file: "classes.html", label: "类名速查" },
-  { file: "images.html", label: "图片" },
-  { file: "patterns.html", label: "实现" },
-  { file: "download.html", label: "下载" },
+  { ...HOME, icon: "home" },
+  { file: "quick-start.html", label: "快速开始", icon: "player-play" },
+  { file: "colors.html", label: "颜色", icon: "palette" },
+  { file: "layout.html", label: "布局", icon: "layout-grid" },
+  { file: "typography.html", label: "字体", icon: "cursor-text" },
+  { file: "surfaces.html", label: "表面", icon: "square" },
+  { file: "icons.html", label: "图标", icon: "star" },
+  { file: "theme.html", label: "主题", icon: "sun-high" },
+  { file: "dark.html", label: "深色", icon: "moon" },
+  { file: "form.html", label: "表单", icon: "file-text" },
+  { file: "components.html", label: "组件", icon: "box" },
+  { file: "classes.html", label: "类名速查", icon: "list-search" },
+  { file: "images.html", label: "图片", icon: "photo" },
+  { file: "patterns.html", label: "实现", icon: "terminal" },
+  { file: "download.html", label: "下载", icon: "download" },
 ];
 
 /** 页脚导航，按「读这一页时你在解决什么问题」分组。

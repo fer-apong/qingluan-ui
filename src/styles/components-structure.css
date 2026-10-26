@@ -520,3 +520,267 @@
    见 src/styles/prose.css。它服务于长文本页面（帮助中心、博客），
    与产品组件是两类东西，所以不与 components 同文件。
    ============================================================ */
+
+/* ============================================================
+   后台侧边导航（UiSideNav）
+   ------------------------------------------------------------
+   三种形态靠修改变量实现，不写三套规则：
+
+     --side-nav-w        当前宽度
+     --side-nav-pad      左右内边距
+     --side-nav-item-px  单项横向内边距
+
+   mini 只改这几个值 + 隐藏文字，结构完全不变 —— 这样
+   full ↔ mini 切换不会引起 DOM 重建，也不会丢焦点。
+
+   ⚠️ hidden 态用宽度 0 + overflow hidden，而不是 display:none：
+      display:none 会让侧栏内的可聚焦元素全部消失，
+      而使用方通常还要用它做「唤出后自动聚焦第一项」。
+   ============================================================ */
+.side-nav {
+  --side-nav-w: 220px;
+  --side-nav-pad: var(--space-3);
+  --side-nav-item-px: var(--space-2);
+
+  display: flex;
+  flex-direction: column;
+  width: var(--side-nav-w);
+  height: 100%;
+  background: var(--surface-card);
+  border-right: var(--border-width) solid var(--border-subtle);
+  transition: width var(--motion-move);
+}
+
+.side-nav--mini {
+  --side-nav-w: 56px;
+  --side-nav-pad: var(--space-1);
+  --side-nav-item-px: 0;
+}
+
+.side-nav--hidden {
+  --side-nav-w: 0px;
+  --side-nav-pad: 0px;
+  border-right: 0;
+  overflow: hidden;
+}
+
+/* ---------- 品牌区 ---------- */
+.side-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 56px;
+  flex: none;
+  padding: 0 var(--side-nav-pad);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.side-nav__brand-mark {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--color-primary-500);
+}
+
+.side-nav__brand-text {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+}
+
+.side-nav--mini .side-nav__brand-text { display: none; }
+.side-nav--mini .side-nav__brand { justify-content: center; }
+
+/* ---------- 滚动区 ---------- */
+.side-nav__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3) var(--side-nav-pad);
+  scrollbar-width: thin;
+}
+
+.side-nav__group + .side-nav__group { margin-top: var(--space-5); }
+
+.side-nav__group-title {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+  letter-spacing: .04em;
+  padding: 0 var(--side-nav-item-px);
+  margin-bottom: var(--space-2);
+  white-space: nowrap;
+}
+
+.side-nav__list,
+.side-nav__sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ---------- 单项 ---------- */
+.side-nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--side-nav-item-px);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-ui);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+
+.side-nav__item:hover { background: var(--surface-subtle); color: var(--text-heading); }
+
+.side-nav__item:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.side-nav__item--active {
+  background: var(--surface-tint);
+  color: var(--text-brand);
+  font-weight: var(--fw-medium);
+}
+
+.side-nav__item--disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* 子级缩进。用 padding 而不是 margin：margin 会让 hover 底色
+   跟着缩进，视觉上像"悬空的块"。 */
+.side-nav__item--depth-1 { padding-left: calc(var(--space-5) + var(--space-2)); }
+
+.side-nav__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.side-nav__badge {
+  flex: none;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  line-height: 18px;
+}
+
+.side-nav__item--active .side-nav__badge {
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+}
+
+.side-nav__chevron {
+  flex: none;
+  transition: transform var(--motion-move);
+}
+.side-nav__item--open .side-nav__chevron { transform: rotate(180deg); }
+
+/* mini：图标居中、文字与角标隐藏 */
+.side-nav--mini .side-nav__item {
+  justify-content: center;
+  padding: 0;
+}
+.side-nav--mini .side-nav__text,
+.side-nav--mini .side-nav__badge,
+.side-nav--mini .side-nav__chevron,
+.side-nav--mini .side-nav__group-title { display: none; }
+
+/* ---------- mini 浮层 ---------- */
+.side-nav__parent { position: relative; }
+
+.side-nav__flyout-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.side-nav__flyout-trigger:hover { background: var(--surface-subtle); color: var(--text-heading); }
+
+.side-nav__flyout-title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  white-space: nowrap;
+}
+
+.side-nav__item--flyout { min-height: 32px; }
+
+/* ---------- 底部形态切换 ---------- */
+.side-nav__foot {
+  flex: none;
+  padding: var(--space-2) var(--side-nav-pad);
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.side-nav__mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.side-nav__mode-btn:hover { background: var(--surface-subtle); color: var(--text-heading); }
+.side-nav__mode-btn:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+
+/* 触摸设备：整项撑到 44px */
+@media (max-width: 767px), (pointer: coarse) {
+  .side-nav__item { min-height: 44px; }
+}
+
+/* 三级缩进：组件分类 → 组件页 */
+.side-nav__item--depth-2 { padding-left: calc(var(--space-6) + var(--space-3)); font-size: var(--fs-sm); }
+
+/* 二/三级列表的左侧引导线，让层级看得出而不只靠缩进 */
+.side-nav__sublist { position: relative; }
+.side-nav__sublist::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--space-4) + 9px);
+  top: 2px;
+  bottom: 2px;
+  width: var(--border-width);
+  background: var(--border-subtle);
+}

@@ -1,8 +1,13 @@
 <template>
-  <!-- 触发器：所有透传属性（class、aria-* 等）落到这个按钮上 -->
+  <!-- 触发器：所有透传属性（class、aria-* 等）落到这个按钮上。
+       ⚠️ 必须显式 v-bind="$attrs" 并关掉自动继承：本组件有 button 与
+          Teleport 两个根节点，Vue 的自动透传在 fragment 根上会失效并
+          打一条 Extraneous non-props attributes 警告 —— 加上 class 也
+          落不到按钮上。显式透传放在前面，构造器自己的 aria-* 覆盖同名属性。 -->
   <button
     ref="triggerEl"
     type="button"
+    v-bind="$attrs"
     :aria-expanded="open"
     :aria-haspopup="role === 'menu' ? 'menu' : 'dialog'"
     :aria-controls="panelId"
@@ -33,6 +38,8 @@
 import { computed, nextTick, ref, useId, watch } from "vue";
 import { autoUpdate, flip, offset, shift, size, useFloating } from "@floating-ui/vue";
 import { useDismiss } from "../composables/useDismiss";
+
+defineOptions({ inheritAttrs: false });
 
 /* ============================================================
    UiPopover —— 通用浮层（下拉、气泡、菜单）

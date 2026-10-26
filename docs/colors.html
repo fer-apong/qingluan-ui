@@ -23,7 +23,6 @@
 </head>
 <body>
 
-<div id="docs-header"></div>
 
 
 <div class="container">
@@ -64,12 +63,12 @@
 }
 
 <span class="c"># 仓库根目录。重写 tokens.generated.css，看到「全部通过」即生效</span>
-node docs/build-theme.mjs</pre>
+node src/theme/build-theme.mjs</pre>
     <p class="sub" style="margin-top:var(--space-2)">色阶、<span class="mono">--action-primary</span>、
       <span class="mono">--text-on-primary</span>、<span class="mono">--text-brand</span>、
       <span class="mono">--border-brand</span> 都在这一步算出来 —— 不要手改生成文件。
       用 npm 装到别的项目时，命令换成
-      <span class="mono">node node_modules/ui-standards/docs/build-theme.mjs --config=ui.config.json --out=src/styles</span>，
+      <span class="mono">node node_modules/ui-standards/src/theme/build-theme.mjs --config=ui.config.json --out=src/styles</span>，
       详见「快速开始」第 04 节。</p>
 
     <h3 class="subhead">文字色是算出来的，不是挑出来的</h3>

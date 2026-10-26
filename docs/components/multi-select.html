@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiMultiSelect 多选下拉 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiMultiSelect 多选下拉</p>
+  </div>
+
+  <div class="component-doc" data-component="multi-select">
+<h1>UiMultiSelect 多选下拉</h1>
+<p class="sub">带搜索的多选，已选项以标签显示在触发器里。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「表单与交互」页 11 节。超过 2 个折叠成 <code>+N</code>。</p>
+<div class="demo"><div data-demo="multi-select"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiMultiSelect } from &quot;ui-standards&quot;;
+
+const picked = ref([&quot;laptop&quot;]);
+const options = [
+  { value: &quot;laptop&quot;, label: &quot;笔记本电脑&quot; },
+  { value: &quot;monitor&quot;, label: &quot;显示器&quot; },
+  { value: &quot;mouse&quot;, label: &quot;键鼠外设&quot; },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiMultiSelect v-model=&quot;picked&quot; label=&quot;品类&quot; :options=&quot;options&quot; /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td>`(string \</td><td>number)[]`</td><td><code>[]</code></td><td>已选值数组</td></tr><tr><td><code>options</code></td><td><code>MultiSelectOption[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ value, label, disabled? }</code></td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标签</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字</td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td>语言包默认</td><td>未选择时的占位文字</td></tr><tr><td><code>collapseAfter</code></td><td><code>number</code></td><td><code>2</code></td><td>超过几个折叠成 <code>+N</code></td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td>`(value: (string \</td><td>number)[]) =&gt; void`</td><td>勾选、取消、删除标签时</td></tr></tbody></table></div>
+<p class="sub">无插槽。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>点击触发器打开面板；点外部或 <code>Esc</code> 关闭（由 <code>UiPopover</code> 负责）。</li><li>面板内有搜索框，输入即时过滤。</li><li>已选标签上的 × 可直接移除，不会打开面板（<code>@click.stop</code>）。</li><li>读屏：每个已选项带 <code>aria-pressed</code>；标签的移除按钮有独立名称。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不做远程搜索。</b> 搜索只在已加载的 <code>options</code> 里过滤；数据量大要自己做分页或远程查询。</li><li><b>不做分组。</b> 选项是一层平铺列表。</li><li><b>不发单选项事件</b>，只发整个数组。</li><li><b><code>collapseAfter</code> 设为 0 会全部折叠</b>，只显示 <code>+N</code>；想全部展示请设成大于选项数的值。</li><li><b>面板宽度跟随触发器</b>，不是自适应内容；很长的选项名会被截断。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

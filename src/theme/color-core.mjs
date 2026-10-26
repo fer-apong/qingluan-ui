@@ -2,7 +2,7 @@
    色彩核心 —— 生成器与浏览器预览共用的唯一一份数学
    ─────────────────────────────────────────────────────────
    这个文件同时被两处使用：
-     · Node：docs/build-theme.mjs  import 它生成 tokens.generated.css
+     · Node：src/theme/build-theme.mjs  import 它生成 tokens.generated.css
      · 浏览器：由 build-theme.mjs 转换成 color-core.browser.js 后引入
 
    两边必须是同一套公式。只要复制一份到页面里，预览和最终产物就会

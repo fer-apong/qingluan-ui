@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiIcon 图标 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiIcon 图标</p>
+  </div>
+
+  <div class="component-doc" data-component="icon">
+<h1>UiIcon 图标</h1>
+<p class="sub">内置 Tabler 与 Simple Icons 两套图标，<code>import</code> 即用，不需要配置 sprite 路径。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「图标」页。尺寸类名即像素：16 / 20 / 24 / 32 / 48。</p>
+<div class="demo"><div data-demo="icon"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiIcon } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;!-- 装饰性图标：读屏应跳过，所以 aria-hidden --&gt;
+  &lt;UiIcon name=&quot;search&quot; :size=&quot;20&quot; /&gt;
+
+  &lt;!-- 只有图标、没有文字时：必须给 label --&gt;
+  &lt;UiIcon name=&quot;close&quot; :size=&quot;20&quot; label=&quot;关闭&quot; /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>name</code></td><td><code>string</code></td><td>—</td><td><b>必需</b>。Tabler 名（<code>search</code>）或品牌名（<code>github</code>）</td></tr><tr><td><code>size</code></td><td>`16 \</td><td>20 \</td><td>24 \</td><td>32 \</td><td>48`</td><td><code>20</code></td><td>对应 <code>.icon--*</code> 尺寸类</td></tr><tr><td><code>brand</code></td><td><code>boolean</code></td><td><code>false</code></td><td>品牌 logo，走填充渲染</td></tr><tr><td><code>filled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Tabler 的实心变体</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>可访问名称。只有图标没有文字时必传</td></tr><tr><td><code>strokeWidth</code></td><td><code>number</code></td><td><code>1.5</code></td><td>描边粗细；48px 大图标建议 <code>1.25</code></td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub">无事件、无插槽。图标内容由 <code>name</code> 决定。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>图标本身不可聚焦、不可点击。需要点击请外面包 <code>.icon-btn</code> 并给 <code>aria-label</code>。</li><li>读屏：有 <code>label</code> 时 <code>role=&quot;img&quot;</code> 并朗读该名称；无 <code>label</code> 时 <code>aria-hidden=&quot;true&quot;</code>，</li></ul>
+<p class="sub">  完全跳过。</p>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不做旋转/脉冲等动画。</b> 动效由使用方的 CSS 负责。</li><li><b>不能引用外部 sprite。</b> 图标数据已内联进 JS 包（约 150 KB 原始），</li></ul>
+<p class="sub">  换取 <code>import</code> 即用、<code>file://</code> 下也能渲染。代价是包体积。</p>
+<ul class="md-list"><li><b>不覆盖全部图标集。</b> 内置的是精选集；缺图标时用 <code>registerIcons()</code></li></ul>
+<p class="sub">  补充，或直接用内联 <code>&lt;svg&gt;</code>。</p>
+<ul class="md-list"><li><b>品牌图标必须传 <code>brand</code>。</b> 品牌是填充路径，用描边渲染会多出一圈边。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

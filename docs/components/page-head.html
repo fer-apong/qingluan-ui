@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiPageHead 页面标题区 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiPageHead 页面标题区</p>
+  </div>
+
+  <div class="component-doc" data-component="page-head">
+<h1>UiPageHead 页面标题区</h1>
+<p class="sub">页面顶部的 h1 + 导语 + 元信息。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站各规范页顶部。<code>compact</code> 用于内页，上方留白减半。</p>
+<div class="demo"><div data-demo="page-head"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiPageHead } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiPageHead title=&quot;表单与交互&quot; lead=&quot;全部重写原生控件外观。&quot;&gt;
+    &lt;template #meta&gt;
+      &lt;span&gt;版本 v2.0.0&lt;/span&gt;
+      &lt;span&gt;更新于 2026-10-26&lt;/span&gt;
+    &lt;/template&gt;
+  &lt;/UiPageHead&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>title</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标题；也可用默认插槽</td></tr><tr><td><code>lead</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>导语；也可用 <code>#lead</code> 插槽</td></tr><tr><td><code>compact</code></td><td><code>boolean</code></td><td><code>false</code></td><td>紧凑模式，上方留白减半</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>用途</th></tr></thead><tbody><tr><td>默认</td><td>标题（覆盖 <code>title</code>）</td></tr><tr><td><code>#lead</code></td><td>导语（覆盖 <code>lead</code>）</td></tr><tr><td><code>#meta</code></td><td>元信息行（版本、日期、标签）</td></tr></tbody></table></div>
+<p class="sub">无事件。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>纯展示，不可聚焦、无键盘行为。</li><li>读屏：标题渲染成 <code>&lt;h1&gt;</code>，是页面的主标题。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>一页只能有一个。</b> 它渲染 <code>&lt;h1&gt;</code>，出现两次会让文档大纲出现两个主标题。</li><li><b>不自动生成导航或面包屑。</b> 面包屑用 <code>UiBreadcrumb</code>。</li><li><b>不做背景图/大图 hero。</b> 只有文字区；带图的头图自己拼。</li><li><b><code>#meta</code> 不自动分隔。</b> 多个 span 需要间距时自己加 <code>gap</code> 或分隔符。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

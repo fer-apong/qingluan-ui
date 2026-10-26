@@ -6,20 +6,27 @@
 
 ---
 
-## 1. 定位：设计系统，不是 UI 框架
+## 1. 定位：有取舍的 Vue 3 组件工具包
 
 | | Bootstrap | 本项目 |
 |---|---|---|
-| 本质 | 通用组件库 | 带强观点的设计系统 |
+| 本质 | 通用组件库 | 有取舍的 Vue 3 组件工具包 |
+| 组件来源 | 大而全，覆盖所有常见控件 | 按真实项目需要逐个补，缺什么加什么 |
 | 换项目 | 换主题变量 | 换主色，可能换字体/图标 |
-| 防错来源 | 类名多、组合灵活 | 约束少而硬 |
+| 防错来源 | 类名多、组合灵活 | 约束少而硬，行为由组件接管 |
 | 偏离成本 | 低 | 需要改规范并留记录 |
 
-**不做的事：**
+**运行环境：Vue 3 + 构建工具（Vite 等），不绑定后端。**
 
+组件只处理前端结构与交互，数据由使用方以 props 传入 —— 可以写在页面里，
+也可以从静态 JSON、REST API、模板变量任何来源取。不提供 Vue 2 或纯 HTML 版本。
+
+**做与不做：**
+
+- **做**：每个组件开箱即用 —— 给数据/属性就出 UI 和交互，用户不碰组件内部结构。
 - 不提供视觉工具类（`p-4`、`mt-3`、`text-center`）。间距只能用 4px 刻度和语义别名，开放任意工具类会让刻度和字号阶梯失效。
-- 不追求组件数量。组件多的代价是 API 表面大、维护成本高、风格容易漂移。
-- 不兼容 Vue 2（2023-12 EOL）。
+- 不追求"覆盖所有控件"。加一个组件的前提是真实项目需要它；加了就得配齐属性表、交互说明、可复制示例和"做不到什么"。
+- 不兼容 Vue 2（2023-12 EOL），不做无框架版本。
 
 ---
 
@@ -322,7 +329,7 @@ npm **不支持**从 git 仓库的子目录安装（只有 `#<commit-ish>` / `#s
 
 ```json
 "dependencies": {
-  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v1.4.4"
+  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v2.0.0"
 }
 ```
 
@@ -333,7 +340,7 @@ import 'ui-standards/styles/tokens.css'
 
 ### 版本策略
 
-- 语义化版本；发布打 tag（`v1.4.4`）
+- 语义化版本；发布打 tag（`v2.0.0`）
 - **一个主题一个补丁号。** 同一批未发布的改动合并成一个版本，不按「改了几次」升。
   只有打了 tag 才算发布；升级前先确认上一个版本有没有 tag
 - 破坏性变更：组件 API 改名、令牌改名、移除类
@@ -359,7 +366,7 @@ import 'ui-standards/styles/tokens.css'
 | 5b | P1 组件：Empty、Skeleton、Breadcrumb、List、Steps、Tooltip、Pagination | ✅ 已完成 |
 | 6 | 文档站接入 Vite MPA | ✅ `npm run dev` 开发、`npm run build:docs` 构建；导航已迁 Vue，正文按需迁 |
 | 7 | 新项目模板 | ✅ `starter/` 实测可运行 |
-| 8 | 发布 tag / changelog / 下载页 | ✅ v1.4.4：`scripts/build-package.mjs` + `docs/download.html` |
+| 8 | 发布 tag / changelog / 下载页 | ✅ v2.0.0：`scripts/build-package.mjs` + `docs/download.html` |
 
 **阶段 2 必须在组件之前。** 如果类型导出或 SSR 打包配置有误，写得越多返工越大。
 

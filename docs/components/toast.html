@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiToast 轻提示 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiToast 轻提示</p>
+  </div>
+
+  <div class="component-doc" data-component="toast">
+<h1>UiToast 轻提示</h1>
+<p class="sub">操作结果的顺带告知。全局队列，最多同时 3 条。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「表单与交互」页 13 节。左侧 3px 色条标记语气。</p>
+<div class="demo"><div data-demo="toast"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;!-- App.vue：容器只放一次 --&gt;
+&lt;template&gt;
+  &lt;RouterView /&gt;
+  &lt;UiToast /&gt;
+&lt;/template&gt;
+
+&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiToast } from &quot;ui-standards&quot;;
+&lt;/script&gt;</pre>
+<pre class="lang-ts">// 任意组件里推送
+import { useToast } from &quot;ui-standards&quot;;
+
+const toast = useToast();
+toast.success(&quot;已保存&quot;);
+toast.error(&quot;保存失败&quot;, { duration: 0 }); // 0 = 不自动关闭</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>closable</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否显示关闭按钮</td></tr><tr><td><code>regionLabel</code></td><td><code>string</code></td><td><code>&quot;通知&quot;</code></td><td>区域的可访问名称</td></tr><tr><td><code>closeLabel</code></td><td><code>string</code></td><td><code>&quot;关闭提示&quot;</code></td><td>关闭按钮的可访问名称</td></tr></tbody></table></div>
+<p class="sub"><code>useToast()</code> 的推送选项：<code>tone</code>（<code>info</code> / <code>success</code> / <code>warning</code> / <code>error</code>）、 <code>duration</code>（毫秒，<code>0</code> 为不自动关闭）。</p>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub">无事件、无插槽。内容由 <code>useToast()</code> 推送。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>点击关闭按钮移除；<code>duration</code> 到点自动消失。</li><li>容器 <code>aria-live=&quot;polite&quot;</code>：不打断当前朗读。</li><li>错误级用 <code>role=&quot;alert&quot;</code>，这是唯一会打断的场景。</li><li>容器 <code>Teleport</code> 到 <code>body</code>，不受父级布局影响。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>只接受一条 message。</b> 不支持「标题 + 说明」两段式 —— 组件渲染成单个</li></ul>
+<p class="sub">  <code>.toast__text</code>。需要两段式请在静态页面里手写 <code>.toast__title</code> / <code>.toast__desc</code> 结构。</p>
+<ul class="md-list"><li><b>不能同时出现超过 3 条</b>，超出会顶掉最早的。</li><li><b>不支持自定义位置。</b> 固定左下（或按 <code>.toast</code> 的定位），没有 placement 参数。</li><li><b>不支持操作按钮。</b> 需要在提示里点按钮请用 Modal 或页面内提示块。</li><li><b>容器只能放一个。</b> 每个页面各放一个会有多条容器叠加、卸载后提示丢失的问题。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

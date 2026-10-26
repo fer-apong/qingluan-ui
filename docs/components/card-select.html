@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiCardSelect 卡片式单选 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiCardSelect 卡片式单选</p>
+  </div>
+
+  <div class="component-doc" data-component="card-select">
+<h1>UiCardSelect 卡片式单选</h1>
+<p class="sub">选项需要一句说明才能判断时用（方案、配送方式、套餐）。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「表单与交互」页 05 节的卡片式演示。整块可点，选中态描边 + 浅底。</p>
+<div class="demo"><div data-demo="card-select"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiCardSelect } from &quot;ui-standards&quot;;
+
+const plan = ref(&quot;std&quot;);
+const options = [
+  { value: &quot;std&quot;, label: &quot;标准装&quot;, desc: &quot;适合团队日常使用，10 件/套&quot; },
+  { value: &quot;trial&quot;, label: &quot;试用装&quot;, desc: &quot;适合小团队试用，2 件/套&quot; },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiCardSelect v-model=&quot;plan&quot; label=&quot;选择方案&quot; :options=&quot;options&quot; /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td>`string \</td><td>number`</td><td><code>&quot;&quot;</code></td><td>当前选中值</td></tr><tr><td><code>options</code></td><td><code>CardOption[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ value, label, desc?, disabled? }</code></td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>组标题</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整组禁用</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>自动生成</td><td>表单字段名</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td>`(value: string \</td><td>number) =&gt; void`</td><td>选中某张卡片时</td></tr></tbody></table></div>
+<p class="sub">无插槽。卡片内容只有标题 + 一句说明。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>点击卡片任意位置选中。</li><li>键盘：<code>Tab</code> 进入组，方向键在卡片间移动并选中（原生 radio 行为）。</li><li>读屏：外层 <code>role=&quot;radiogroup&quot;</code> + <code>aria-labelledby</code> 指向组标题。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>只支持单选。</b> 多选卡片式没有组件，多选用 <code>UiCheckboxGroup</code>。</li><li><b>每张卡片只能有一句说明</b>，不能多段、不能放图标或徽标。</li><li><b>不支持取消选中。</b> 一旦选中无法点回未选。</li><li><b>卡片说明要真的给出判断依据。</b> 写「推荐」这类空话等于占位。</li><li><b>没有列数自适应以外的布局控制。</b> 极窄屏会单列堆叠。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

@@ -13,8 +13,9 @@ CHANGELOG（48 KB）与 16 个规范页（约 790 KB）。
 
 | 项 | 内容 |
 |---|---|
-| 是什么 | 带强观点的通用 UI 设计系统：Foundation CSS + 19 个 Vue 3 组件 |
-| 不是什么 | 不是 Bootstrap 式的通用组件库，不提供视觉工具类 |
+| 是什么 | 带强观点、开箱即用的 Vue 3 组件工具包：Foundation CSS + 组件（数量随需要增长） |
+| 不是什么 | 不是全能框架，不提供视觉工具类；组件按取舍逐个补，不是为凑数量 |
+| 运行环境 | **Vue 3 + 构建工具**（Vite 等）。不提供 Vue 2 / 纯 HTML 版本，也不绑定任何后端 |
 | 唯一可变项 | 主色（`src/styles/theme.config.json` 的 `primary`） |
 | 发布物 | 仓库根即 npm 包；另产出 `dist-package/` 整包 zip |
 | 当前版本 | 唯一来源是 `package.json`。改完跑 `npm run check`，`scripts/check-version.mjs` 会列出所有漏改的安装 tag 与页面标记 |
@@ -26,16 +27,22 @@ CHANGELOG（48 KB）与 16 个规范页（约 790 KB）。
 
 | 你要做的事 | 读这个 | 不要读 |
 |---|---|---|
-| 改样式、加组件、动结构 | `ARCHITECTURE.md` | CHANGELOG |
+| **开发本仓库任何功能** | **`DEVELOPMENT.md`（唯一开发参考）** | 旧文档的零散描述 |
+| 加组件 / 改组件 API | `DEVELOPMENT.md` §3 六段契约 + `docs-dev/components/` | CHANGELOG |
+| 想知道某个决定**为什么**这样定 | `docs-dev/archive/` 对应存档 | 参考文档（只写现状） |
+| 改样式、动结构 | `ARCHITECTURE.md` | CHANGELOG |
 | 写规范页、改文档站 | `docs/README.md` + `docs/docs.css` 顶部注释 | ARCHITECTURE |
 | 做后台配置表单 | `docs/config-spec.md` | 其余全部 |
 | 查某个类干什么 | `docs/classes.html`（自动生成，勿手改） | 各页正文 |
 | 查某页讲了什么 | `docs/index.html` 的四组卡片 | 逐页翻 |
-| 想知道"为什么是这样" | 对应规范页正文的 "⚠️" 注释 | CHANGELOG 的修复记录 |
 | 想知道**上次改了什么** | `git log --oneline -10` + `git status --short` | 本文件 §6 |
 
 **最后一行是重点**：本次对话的改动不写进本文件 —— git 已经是那个记录器了。
 本文件只描述"现在处于什么状态"，见 §6。
+
+**四份文档的分工**（不要混）：`DEVELOPMENT.md` 写"现在该怎么做"；
+`docs-dev/archive/` 写"当时为什么这么定"；`docs-dev/CHANGELOG-DEV.md` 写
+"这轮改了什么、参照哪份存档"；`CHANGELOG.md` 面向使用者，按版本写发版内容。
 
 **CHANGELOG 什么时候读**：只在涉及"这个行为以前是不是不一样""要不要升版本号"时读。
 它是历史，不是规范。规范页写"最终结果"，CHANGELOG 写"改动过程"——两者混着读会得出相反结论。
@@ -108,13 +115,27 @@ npm run check:overflow # 构建 docs 后跑 16 页 × 11 档视口回归
 > **这是快照，不是日志。** 整节重写，不追加；做完了就删条目，不要留成第二条 CHANGELOG。
 > 「上次改了什么」不写在这里 —— 那是 `git log` 的活。
 
-- 工作区：干净
+- 工作区：v2.0.0 全部改动待提交（15 个新组件、主题、i18n、CLI、三栏文档站）
 - 进行中：无
-- 版本：`v1.4.4` 已发布（tag 打在本次提交上）。深色画布改为近中性阶梯，
-  文档里的 `#v1.4.4` 与 `package.json` 一致，装出来的包含这批修复。
-- 待办：① 深色下页脚 `ink-800` 与卡片同明度（L=0.30）、比页面亮 1.39:1，
-  层级方向是反的；② 深色动作色全部落在「白字不足」的区域（六个预设无一例外），
-  需从离散档位改为连续求解。
+- 版本：`2.0.0`（未打 tag）。破坏性变更与新增能力见 `CHANGELOG.md` 的 2.0.0 段。
+- 方向：**有取舍的 Vue 3 组件工具包**。依据及否决项见
+  `docs-dev/archive/2026-10-26-v2-component-toolkit.md`；现行做法见 `DEVELOPMENT.md`。
+  **不要重新提出纯 HTML / Vue 2 版本或跨框架行为层。**
+- 组件：37 个，全部有六段文档页；`npm run check` 会拒绝缺页、缺段或产物过期的组件页
+- 检查规模：53 页 × 11 档 = 583 个视口组合（含 37 个组件页）
+- 使用方四步：`npm i` → `npx ui-theme init` → `npx ui-theme build` → 用组件
+- 文档站：`docs/` 是独立包（`file:..` 依赖框架）。布局为「左栏侧导航 +
+  右栏（工具条 + 正文 + 页内目录）」，左栏用 `UiSideNav`（三态 + 三层）。
+  顶部横导航已删除。演示岛 + 代码复制。
+- **组件页**：`docs-dev/components/*.md` 是唯一源，`docs/components/*.html`
+  由 `npm run build:component-pages` 生成，**不要手改产物**。
+  新增组件页 = 写 md + 在生成器的 CATEGORIES 归组 + 跑生成器。
+  **sticky 依赖 `docs.css` 顶部 `html { overflow-x: clip }` —— 写成 hidden 会让
+  侧栏与目录跟着滚走。**
+- 已知待办：
+  ① 文档站双语（组件内置文案已可切，站点本身仍是中文）；
+  ② 演示岛 `data-demo` 写错名字只警告，不阻断构建；
+  ③ `card-select` / `field` 等少数组件页的演示较简，可按需补充
 
 **基线不用手写。** `npm run check` 自动把「最近一次改动 §6 这一节的提交」当基线
 （按行范围追，改别的章节不会重置），对账两件事：基线之后 `src/` `docs/` 有无新提交；

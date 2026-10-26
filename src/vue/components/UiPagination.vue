@@ -1,10 +1,10 @@
 <template>
-  <nav class="pagination" :aria-label="label">
+  <nav class="pagination" :aria-label="label || t('pagination.nav')">
     <button
       class="pagination__item"
       type="button"
       :disabled="page <= 1"
-      aria-label="上一页"
+      :aria-label="t('pagination.prev')"
       @click="go(page - 1)"
     >
       <UiIcon name="chevron-left" :size="16" />
@@ -17,7 +17,7 @@
         class="pagination__item"
         type="button"
         :aria-current="item === page ? 'page' : undefined"
-        :aria-label="`第 ${item} 页`"
+        :aria-label="t('pagination.page', { page: item })"
         @click="go(item)"
       >{{ item }}</button>
     </template>
@@ -26,7 +26,7 @@
       class="pagination__item"
       type="button"
       :disabled="page >= totalPages"
-      aria-label="下一页"
+      :aria-label="t('pagination.next')"
       @click="go(page + 1)"
     >
       <UiIcon name="chevron-right" :size="16" />
@@ -36,7 +36,10 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { useUiLocale } from "../i18n";
 import UiIcon from "./UiIcon.vue";
+
+const { t } = useUiLocale();
 
 /* ============================================================
    UiPagination —— 分页
@@ -61,10 +64,10 @@ const props = withDefaults(
     page: number;
     /** 总页数 */
     totalPages: number;
-    /** 导航的可访问名称 */
+    /** 导航的可访问名称。不传时取语言包的「分页」 */
     label?: string;
   }>(),
-  { label: "分页" },
+  { label: "" },
 );
 
 const emit = defineEmits<{

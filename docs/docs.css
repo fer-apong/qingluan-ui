@@ -23,13 +23,18 @@
    base.css 已经设过 body 的字体 / 字号 / 行高 / 颜色 / 背景，
    这里不再重复 —— 重复写会掩盖 token 改动，正是要消除的问题。
 
-   overflow-x: hidden 是文档页的安全网：演示区里有刻意超出容器的
-   元素（横向滚动条、宽表格）。这是展示需要，不是布局错误。
+   overflow-x: clip（不是 hidden）是文档页的安全网：演示区里有刻意
+   超出容器的元素（横向滚动条、宽表格）。这是展示需要，不是布局错误。
+
+   ⚠️ 必须是 clip，不能是 hidden。任何 overflow 不是 visible 的祖先都会
+      成为 position: sticky 的滚动容器 —— 用 hidden 时侧栏与页内导航的
+      sticky 会相对 html 生效，而 html 自己就在滚，表现就是「跟着滚走」。
+      clip 只裁剪、不创建滚动容器，sticky 才能正常吸顶。
    ------------------------------------------------------------ */
 html {
   /* 不设 -webkit-font-smoothing：它会让 macOS 上的中文整体发灰。
      详见 base.css 与「字体」页第 02 节的实测说明。 */
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ------------------------------------------------------------
@@ -214,4 +219,272 @@ span.mid {
   .head { padding-top: var(--space-8); }
 
   .lead { font-size: var(--fs-body); }
+}
+
+/* ============================================================
+   代码块复制按钮
+   ------------------------------------------------------------
+   由 src/docs/main.ts 在运行时给每个 <pre> 包一层 .code-block
+   并插入按钮。用绝对定位而不是 grid，是为了不改变 pre 内部的
+   文本布局（复制出来的是纯文本，按钮不参与选中）。
+   ============================================================ */
+.code-block {
+  position: relative;
+}
+
+.code-block > pre {
+  /* 给右上角的按钮让位，避免长行文字钻到按钮底下 */
+  padding-right: calc(var(--space-5) + 44px);
+}
+
+.code-copy {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 26px;
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-family: var(--font-mono);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--motion-color), color var(--motion-color), border-color var(--motion-color);
+}
+
+/* 悬停或键盘聚焦时出现 —— 常驻会干扰阅读，但键盘用户必须能拿到 */
+.code-block:hover .code-copy,
+.code-copy:focus-visible {
+  opacity: 1;
+}
+
+.code-copy:hover {
+  color: var(--text-heading);
+  border-color: var(--border-strong);
+}
+
+.code-copy:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.code-copy[data-copied="true"] {
+  color: var(--color-success-text);
+  border-color: var(--color-success-main);
+  opacity: 1;
+}
+
+/* 触摸设备没有 hover，按钮常驻，否则永远看不到 */
+@media (hover: none) {
+  .code-copy { opacity: 1; }
+}
+
+/* ============================================================
+   文档站布局：左栏导航 + 右栏（工具条 + 正文/目录）
+   ------------------------------------------------------------
+   由 main.ts 在运行时包裹生成，16 个页面源码里仍只有正文。
+
+   ┌──────────┬──────────────────────────────┐
+   │ 品牌      │ 工具条 版本 · 明暗            │
+   │ 导航      ├──────────────────┬───────────┤
+   │ (sticky)  │ 正文             │ 本页目录   │
+   └──────────┴──────────────────┴───────────┘
+
+   ⚠️ 左栏与右栏目录都用 position: sticky。
+      前提是祖先链上没有 overflow 非 visible 的容器 ——
+      docs.css 顶部 html 的 overflow-x 必须是 clip 而不是 hidden。
+   ============================================================ */
+.docs-root {
+  display: grid;
+  /* 第一列宽度显式跟随侧栏三态。不能写 auto / max-content：
+     两者都会被内部内容（菜单文字）撑住，mini / hidden 收起时列宽不变。
+     数值与 .side-nav 的 --side-nav-w 保持一致。 */
+  grid-template-columns: 220px minmax(0, 1fr);
+  transition: grid-template-columns var(--motion-move);
+  max-width: 1600px;
+  margin-inline: auto;
+  min-height: 100vh;
+}
+
+/* ---------- 左栏 ---------- */
+.docs-root__sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  z-index: var(--z-sticky);
+  /* 侧栏宽度由内部 .side-nav 决定（三态各不同），这里不设宽度 */
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ---------- 右栏 ---------- */
+.docs-root__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.docs-root__toolbar {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--z-sticky) + 1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 48px;
+  padding: 0 var(--space-5);
+  background: var(--surface-page);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.docs-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.docs-toolbar__version {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  margin-right: var(--space-1);
+}
+
+.docs-toolbar__nav-btn { margin-right: auto; }
+
+/* 侧栏三态时同步栅格列宽。
+   ⚠️ 用 html[data-sidebar-mode] 而不是 :has(.side-nav--hidden)：
+      :has() 要等 Vue 把组件挂上才成立，那时首帧已经画完 ——
+      存了 mini/hidden 的用户会看到正文先占满、再缩回。
+      这个属性由 <head> 里的内联脚本在首次绘制前写入。 */
+html[data-sidebar-mode="mini"] .docs-root { grid-template-columns: 56px minmax(0, 1fr); }
+html[data-sidebar-mode="hidden"] .docs-root { grid-template-columns: 0 minmax(0, 1fr); }
+
+/* 侧栏占位：首帧的骨架，Vue 挂载时整块替换 */
+.docs-root__sidebar > .side-nav--placeholder { pointer-events: none; }
+.side-nav__placeholder-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.side-nav__placeholder-rows::before,
+.side-nav__placeholder-rows::after {
+  content: "";
+  display: block;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+}
+.side-nav__placeholder-rows { height: 240px; }
+.side-nav__placeholder-rows::before { height: 240px; }
+.side-nav__placeholder-rows::after { display: none; }
+
+/* ---------- 正文 + 页内目录 ---------- */
+.docs-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  padding: 0 var(--space-5);
+  min-width: 0;
+}
+
+@media (min-width: 1100px) {
+  .docs-columns {
+    grid-template-columns: minmax(0, 1fr) 180px;
+  }
+}
+
+/* 正文容器不再自己限宽居中：宽度由栅格列决定 */
+.docs-columns > .container {
+  max-width: 860px;
+  margin-inline: 0;
+  padding-inline: 0;
+  min-width: 0;
+  padding-block: var(--space-6);
+}
+
+/* ---------- 页内目录 ---------- */
+.docs-columns__toc {
+  position: sticky;
+  top: calc(48px + var(--space-4));
+  align-self: start;
+  max-height: calc(100vh - 48px - var(--space-8));
+  overflow-y: auto;
+  padding-block: var(--space-6);
+  scrollbar-width: thin;
+}
+
+/* 窄屏隐藏目录 */
+@media (max-width: 1099px) {
+  .docs-columns__toc { display: none; }
+}
+
+.docs-toc__title {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+  padding: 0 var(--space-2);
+  margin-bottom: var(--space-2);
+  letter-spacing: .04em;
+}
+
+.docs-toc__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: var(--border-width) solid var(--border-subtle);
+  font-size: var(--fs-sm);
+}
+
+.docs-toc__link {
+  display: block;
+  padding: 3px var(--space-2);
+  color: var(--text-secondary);
+  text-decoration: none;
+  line-height: 1.5;
+  border-left: 2px solid transparent;
+  margin-left: -1px;
+}
+
+.docs-toc__item--h3 .docs-toc__link {
+  padding-left: var(--space-4);
+  font-size: var(--fs-xs);
+}
+
+.docs-toc__link:hover { color: var(--text-heading); }
+
+.docs-toc__link--active {
+  color: var(--text-brand);
+  border-left-color: var(--border-brand);
+  font-weight: var(--fw-medium);
+}
+
+/* 窄屏：侧栏覆盖在内容上，不挤压正文 */
+@media (max-width: 879px) {
+  .docs-root { grid-template-columns: minmax(0, 1fr); }
+
+  .docs-root__sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    height: 100vh;
+    z-index: var(--z-modal);
+    box-shadow: var(--shadow-pop);
+  }
+}
+
+/* 窄屏侧栏覆盖层的遮罩（由 DocsSidebar 渲染） */
+.docs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-modal) - 1);
+  background: rgba(10, 10, 10, .45);
 }

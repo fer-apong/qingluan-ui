@@ -3,9 +3,9 @@
  * 分两部分：
  *
  *   1. tokens.generated.css  —— 自动生成，勿手改
- *      主色阶 / 品牌暗面，由 docs/build-theme.mjs
+ *      主色阶 / 品牌暗面，由 src/theme/build-theme.mjs
  *      从 src/styles/theme.config.json 的主色推导。
- *      换主色：改配置 → 运行 node docs/build-theme.mjs
+ *      换主色：改配置 → 运行 node src/theme/build-theme.mjs
  *
  *   2. 本文件 —— 手工维护
  *      中性灰阶（固定，与品牌色无关）、语义层、字体栈、
@@ -182,12 +182,46 @@
 
   /* 语义圆角 —— 按组件类型分配，实现时用这一组而不是上面的刻度 */
   --radius-badge:    var(--radius-sm);    /* 6  标签、状态徽章 */
-  --radius-input:    var(--radius-md);    /* 8  输入框、下拉 */
-  --radius-button:   var(--radius-lg);    /* 10 按钮 */
+  /* 按钮 / 输入框的圆角别名，取值与 --control-radius 同源。 */
+  --radius-button:   var(--control-radius);  /* 10 按钮 */
   --radius-media:    var(--radius-xl);    /* 12 图片、图表容器 */
   --radius-card:     var(--radius-2xl);   /* 16 卡片主力值 */
   --radius-card-lg:  var(--radius-3xl);   /* 20 整幅图文大卡 */
   --radius-pill:     var(--radius-full);  /*    胶囊按钮、筛选项 */
+
+  /* ============================================================
+     控件尺寸 —— 小 / 默认 / 大 三个号
+     ─────────────────────────────────────────────────────────
+     高度、横向内边距、圆角三者成组定义，输入框 / 下拉 / 文本域 /
+     按钮 / 步进器 / 图标按钮全部引用这一组。
+
+     为什么成组而不是各自写死：此前输入框小号 34px、按钮小号 32px、
+     步进器小号 34px，并排放进筛选栏就有 2px 错位；输入框圆角恒为 8
+     而按钮随尺寸变化，同高并排时角的弧度也不一样。三个号的含义必须
+     是「同一档位的所有控件长得一样高、一样圆」。
+
+     高度取 32 / 40 / 48，步长均匀 8px。34 这个值曾经存在于小号上，
+     它打断阶梯且和按钮对不齐，已并入 32。
+     圆角随尺寸递增是必要的：36px 高的控件用 10px 圆角会显得过钝，
+     48px 高仍用 8px 又显得方。
+     ============================================================ */
+  --control-h-sm: 32px;
+  --control-h:    40px;
+  --control-h-lg: 48px;
+  --control-h-touch: 44px;   /* 触摸设备：小号与默认号都提到这个高度 */
+
+  --control-px-sm: var(--space-3);   /* 12 */
+  --control-px:    var(--space-4);   /* 16 */
+  --control-px-lg: var(--space-5);   /* 20 */
+
+  --control-radius-sm: var(--radius-md);   /* 8 */
+  --control-radius:    var(--radius-lg);   /* 10 */
+  --control-radius-lg: var(--radius-xl);   /* 12 */
+
+  /* 输入框 / 下拉的圆角别名。保留这个名字是因为它有对外语义
+     （「输入类控件」），但值必须与 --control-radius 同源，否则
+     同高的输入框和按钮会得到不同的圆角。 */
+  --radius-input: var(--control-radius);
 
   /* ============================================================
      间距刻度 —— 4px 步进
@@ -333,7 +367,7 @@
    *   --action-primary   实心动作色（白字不足 4.5:1 时自动升档）
    *   --text-brand       品牌文字色（白底 ≥4.5:1）
    *   --text-on-tint     浅底上的文字色（压 primary-100 ≥4.5:1）
-   * 跑 node docs/build-theme.mjs 会把每一项的实际对比度打印出来。
+   * 跑 node src/theme/build-theme.mjs 会把每一项的实际对比度打印出来。
    */
 }
 

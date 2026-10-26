@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiTooltip 文字提示 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiTooltip 文字提示</p>
+  </div>
+
+  <div class="component-doc" data-component="tooltip">
+<h1>UiTooltip 文字提示</h1>
+<p class="sub">hover 或聚焦时显示的一句补充说明。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「组件」页。深色小块，带箭头。</p>
+<div class="demo"><div data-demo="tooltip"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiTooltip } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiTooltip content=&quot;复制到剪贴板&quot;&gt;
+    &lt;button class=&quot;icon-btn&quot; type=&quot;button&quot; aria-label=&quot;复制&quot;&gt;⧉&lt;/button&gt;
+  &lt;/UiTooltip&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>content</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>提示文字；也可用 <code>#content</code> 插槽</td></tr><tr><td><code>placement</code></td><td>`&quot;auto&quot; \</td><td>&quot;top&quot; \</td><td>&quot;bottom&quot; \</td><td>&quot;left&quot; \</td><td>&quot;right&quot;`</td><td><code>&quot;auto&quot;</code></td><td>首选方向</td></tr><tr><td><code>offset</code></td><td><code>number</code></td><td><code>6</code></td><td>与触发元素的间距</td></tr><tr><td><code>delay</code></td><td><code>number</code></td><td><code>200</code></td><td>显示延迟（毫秒）</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>用途</th></tr></thead><tbody><tr><td>默认</td><td>触发元素（必须能接收焦点）</td></tr><tr><td><code>#content</code></td><td>提示内容（覆盖 <code>content</code>）</td></tr></tbody></table></div>
+<p class="sub">无事件。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>hover 或键盘聚焦时出现，移开 / 失焦消失。</li><li><code>Esc</code> 关闭。</li><li>读屏：触发元素带 <code>aria-describedby</code> 指向提示，同时 <code>role=&quot;tooltip&quot;</code>。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不能放交互内容。</b> 只放文字。里面有按钮或链接的话，鼠标移过去提示就消失了 ——</li></ul>
+<p class="sub">  这类场景用 <code>UiPopover</code>。</p>
+<ul class="md-list"><li><b>移动端没有 hover。</b> 触摸设备上只能靠聚焦触发，所以**不能把关键信息</li></ul>
+<p class="sub">  只放在 tooltip 里**。</p>
+<ul class="md-list"><li><b>不自动换行到多行以外。</b> 有最大宽度，超长文字会被截断成多行但不会换行成段落。</li><li><b>不能作为表单错误的唯一提示。</b> 错误必须同时有可见文字。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

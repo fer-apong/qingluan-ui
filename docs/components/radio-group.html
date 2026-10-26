@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiRadioGroup 单选组 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiRadioGroup 单选组</p>
+  </div>
+
+  <div class="component-doc" data-component="radio-group">
+<h1>UiRadioGroup 单选组</h1>
+<p class="sub">一组单选框，互斥选择。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「表单与交互」页 05 节「基础 · 单选」。</p>
+<div class="demo"><div data-demo="choice"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiRadioGroup } from &quot;ui-standards&quot;;
+
+const plan = ref(&quot;basic&quot;);
+const options = [
+  { value: &quot;basic&quot;, label: &quot;基础方案&quot; },
+  { value: &quot;pro&quot;, label: &quot;标准方案&quot; },
+  { value: &quot;custom&quot;, label: &quot;定制方案&quot; },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiRadioGroup v-model=&quot;plan&quot; label=&quot;选择方案&quot; :options=&quot;options&quot; /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td>`string \</td><td>number`</td><td><code>&quot;&quot;</code></td><td>当前选中值</td></tr><tr><td><code>options</code></td><td><code>RadioOption[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ value, label, disabled? }</code></td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>组标题</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字</td></tr><tr><td><code>direction</code></td><td>`&quot;column&quot; \</td><td>&quot;row&quot;`</td><td><code>&quot;column&quot;</code></td><td>排列方向</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整组禁用</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>自动生成</td><td>表单字段名。<b>同组必须共用同一个值</b>，组件已自动处理</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td>`(value: string \</td><td>number) =&gt; void`</td><td>选中某一项时</td></tr></tbody></table></div>
+<p class="sub">无插槽。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>点击文字或圆点都能选中。</li><li>键盘：<code>Tab</code> 进入组内，<code>↑</code> <code>↓</code> <code>←</code> <code>→</code> 在选项间移动并即时选中 ——</li></ul>
+<p class="sub">  这是原生 radio 的行为，组件没有覆盖。</p>
+<ul class="md-list"><li>读屏：容器是 <code>role=&quot;radiogroup&quot;</code> + <code>aria-labelledby</code> 指向组标题。</li><li>同组选项共享自动生成的 <code>name</code>，浏览器据此保证互斥。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不支持取消选中。</b> 单选组一旦选中某项，无法通过再点一次变回未选。</li></ul>
+<p class="sub">  允许&quot;清空&quot;的场景请加一个显式的&quot;不选&quot;选项，或改用 <code>UiCheckboxGroup</code>。</p>
+<ul class="md-list"><li><b>不支持每项说明文字。</b> 同 <code>UiCheckboxGroup</code>，卡片式选择目前没有组件。</li><li><b>不接受自定义选项渲染。</b></li><li><b><code>modelValue</code> 的默认空字符串不是合法选项值。</b> 不要把 <code>&quot;&quot;</code> 作为一个选项的</li></ul>
+<p class="sub">  <code>value</code>，否则会被当作&quot;未选择&quot;。</p>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

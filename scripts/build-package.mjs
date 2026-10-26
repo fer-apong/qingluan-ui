@@ -76,7 +76,7 @@ console.log("1/5 检查生成产物");
 const generated = path.join(ROOT, "src", "styles", "tokens.generated.css");
 const config = path.join(ROOT, "src", "styles", "theme.config.json");
 if (!fs.existsSync(generated)) {
-  console.error("✗ tokens.generated.css 不存在，先跑 node docs/build-theme.mjs");
+  console.error("✗ tokens.generated.css 不存在，先跑 node src/theme/build-theme.mjs");
   process.exit(1);
 }
 if (fs.statSync(config).mtimeMs > fs.statSync(generated).mtimeMs) {
@@ -146,7 +146,7 @@ base → fonts → fonts-latin → tokens → layout → components → utilitie
 改 \`styles/theme.config.json\` 的 \`primary\`，然后回到仓库根跑：
 
 \`\`\`bash
-node docs/build-theme.mjs
+node src/theme/build-theme.mjs
 \`\`\`
 
 生成器会重算整套色阶并做 23 项校验（11 浅色 + 12 深色）。**不要手工编辑 \`tokens.generated.css\`。**

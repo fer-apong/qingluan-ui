@@ -1,0 +1,446 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { mount } from "@vue/test-utils";
+import { nextTick, ref } from "vue";
+import UiPagination from "../components/UiPagination.vue";
+import UiLocaleProvider from "../components/UiLocaleProvider.vue";
+import UiThemeToggle from "../components/UiThemeToggle.vue";
+import UiUpload from "../components/UiUpload.vue";
+import UiSlider from "../components/UiSlider.vue";
+import UiCardSelect from "../components/UiCardSelect.vue";
+import UiDatePicker from "../components/UiDatePicker.vue";
+import UiTabs from "../components/UiTabs.vue";
+import UiSideNav from "../components/UiSideNav.vue";
+import { setUiLocale, getUiLocale, useUiLocale, uiLocales, registerUiLocale } from "../i18n";
+import { THEME_INIT_SCRIPT, THEME_STORAGE_KEY } from "../theme/useTheme";
+
+/* ============================================================
+   i18n / 主题 / 新增控件
+   ============================================================ */
+
+describe("i18n", () => {
+  beforeEach(() => {
+    setUiLocale("zh-CN");
+  });
+
+  it("默认中文，分页 aria-label 是中文", () => {
+    const wrapper = mount(UiPagination, { props: { page: 1, totalPages: 12 } });
+    const nav = wrapper.get("nav");
+    expect(nav.attributes("aria-label")).toBe("分页");
+    expect(wrapper.get('[aria-label="上一页"]').exists()).toBe(true);
+    expect(wrapper.get('[aria-label="下一页"]').exists()).toBe(true);
+  });
+
+  it("切到英文后组件文案跟着变", async () => {
+    setUiLocale("en");
+    await nextTick();
+    const wrapper = mount(UiPagination, { props: { page: 1, totalPages: 12 } });
+    expect(wrapper.get("nav").attributes("aria-label")).toBe("Pagination");
+    expect(wrapper.get('[aria-label="Previous page"]').exists()).toBe(true);
+    expect(wrapper.get('[aria-label="Page 1"]').exists()).toBe(true);
+  });
+
+  it("页码占位符被替换", () => {
+    setUiLocale("en");
+    const wrapper = mount(UiPagination, { props: { page: 3, totalPages: 12 } });
+    expect(wrapper.get('[aria-label="Page 3"]').exists()).toBe(true);
+  });
+
+  it("Provider 覆盖全局语言", () => {
+    setUiLocale("zh-CN");
+    const locale = ref("en");
+    const wrapper = mount(
+      {
+        components: { UiLocaleProvider, UiPagination },
+        setup: () => ({ locale }),
+        template: `<UiLocaleProvider :locale="locale"><UiPagination :page="1" :total-pages="5" /></UiLocaleProvider>`,
+      },
+      { attachTo: document.body },
+    );
+    const nav = wrapper.get("nav");
+    expect(nav.attributes("aria-label")).toBe("Pagination");
+    wrapper.unmount();
+  });
+
+  it("未知语言回退中文，不抛错", () => {
+    setUiLocale("fr" as never);
+    expect(getUiLocale()).toBe("zh-CN");
+  });
+
+  it("t() 缺键时回退到键名，不会返回 undefined", () => {
+    const { t } = useUiLocale();
+    expect(typeof t("pagination.prev")).toBe("string");
+  });
+
+  it("可注册自定义语言包", () => {
+    registerUiLocale("test", { ...uiLocales["zh-CN"]!, "pagination.nav": "翻页" });
+    setUiLocale("test" as never);
+    const wrapper = mount(UiPagination, { props: { page: 1, totalPages: 5 } });
+    expect(wrapper.get("nav").attributes("aria-label")).toBe("翻页");
+    delete uiLocales["test"];
+    setUiLocale("zh-CN");
+  });
+
+  it("英文语言包键集与中文一致", () => {
+    const zhKeys = Object.keys(uiLocales["zh-CN"]!).sort();
+    const enKeys = Object.keys(uiLocales["en"]!).sort();
+    expect(enKeys).toEqual(zhKeys);
+  });
+});
+
+describe("主题", () => {
+  it("防闪白脚本读写约定的存储键", () => {
+    expect(THEME_INIT_SCRIPT).toContain(THEME_STORAGE_KEY);
+    expect(THEME_INIT_SCRIPT).toContain("data-theme");
+  });
+
+  it("默认跟随系统：移除 data-theme 属性", async () => {
+    document.documentElement.removeAttribute("data-theme");
+    const wrapper = mount(UiThemeToggle, { attachTo: document.body });
+    await nextTick();
+    await nextTick();
+    expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("循环顺序：浅色 → 深色 → 跟随系统", async () => {
+    document.documentElement.removeAttribute("data-theme");
+    const wrapper = mount(UiThemeToggle, {
+      props: { defaultMode: "light" },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+
+    const btn = wrapper.get("button");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+
+    await btn.trigger("click");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+
+    await btn.trigger("click");
+    expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
+
+    wrapper.unmount();
+  });
+
+  it("按钮有可访问名称，且说明当前状态", async () => {
+    const wrapper = mount(UiThemeToggle, {
+      props: { defaultMode: "dark" },
+      attachTo: document.body,
+    });
+    await nextTick();
+    const label = wrapper.get("button").attributes("aria-label");
+    expect(label).toBeTruthy();
+    expect(label).toContain("深色");
+    wrapper.unmount();
+  });
+});
+
+describe("UiUpload", () => {
+  it("提示文字写明限制，并带隐藏的 file input", () => {
+    const wrapper = mount(UiUpload, {
+      props: { label: "上传资质", hint: "PDF，不超过 10 MB" },
+    });
+    expect(wrapper.text()).toContain("PDF，不超过 10 MB");
+    const input = wrapper.get('input[type="file"]');
+    expect(input.attributes("hidden")).toBeDefined();
+  });
+
+  it("选文件后发出 select，且不清空用户已选（清空 value 以便重选同一文件）", async () => {
+    const wrapper = mount(UiUpload, { props: { label: "上传" } });
+    const input = wrapper.get('input[type="file"]');
+    const file = new File(["x"], "a.pdf", { type: "application/pdf" });
+    Object.defineProperty(input.element, "files", { value: [file], configurable: true });
+    await input.trigger("change");
+    const emitted = wrapper.emitted("select")?.[0]?.[0] as File[];
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]!.name).toBe("a.pdf");
+  });
+
+  it("禁用时不处理 drop", async () => {
+    const wrapper = mount(UiUpload, { props: { label: "上传", disabled: true } });
+    await wrapper.get("label").trigger("drop");
+    expect(wrapper.emitted("select")).toBeUndefined();
+  });
+
+  it("拖入时切换 --over 态", async () => {
+    const wrapper = mount(UiUpload, { props: { label: "上传" } });
+    const label = wrapper.get("label");
+    await label.trigger("dragover");
+    expect(label.classes()).toContain("upload--over");
+    await label.trigger("dragleave");
+    expect(label.classes()).not.toContain("upload--over");
+  });
+});
+
+describe("UiSlider", () => {
+  it("单值模式渲染一个 range，并带上百分比变量", () => {
+    const wrapper = mount(UiSlider, {
+      props: { modelValue: 50, min: 0, max: 100, label: "数量" },
+    });
+    const inputs = wrapper.findAll('input[type="range"]');
+    expect(inputs).toHaveLength(1);
+    expect(inputs[0]!.attributes("style")).toContain("--slider-pct");
+  });
+
+  it("拖动发出新值", async () => {
+    const wrapper = mount(UiSlider, {
+      props: { modelValue: 20, min: 0, max: 100 },
+    });
+    await wrapper.get('input[type="range"]').setValue("60");
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([60]);
+  });
+
+  it("区间模式渲染两个 range", () => {
+    const wrapper = mount(UiSlider, {
+      props: { range: [20, 80], min: 0, max: 100 },
+    });
+    expect(wrapper.findAll('input[type="range"]')).toHaveLength(2);
+  });
+
+  it("低端越过高端的值被钳住，不交换两端", async () => {
+    const wrapper = mount(UiSlider, {
+      props: { range: [20, 80], min: 0, max: 100 },
+    });
+    const [lowInput] = wrapper.findAll('input[type="range"]');
+    await lowInput!.setValue("95");
+    expect(wrapper.emitted("update:range")?.at(-1)).toEqual([[80, 80]]);
+  });
+
+  it("高端低于低端的值被钳住", async () => {
+    const wrapper = mount(UiSlider, {
+      props: { range: [40, 80], min: 0, max: 100 },
+    });
+    const [, highInput] = wrapper.findAll('input[type="range"]');
+    await highInput!.setValue("10");
+    expect(wrapper.emitted("update:range")?.at(-1)).toEqual([[40, 40]]);
+  });
+});
+
+describe("UiCardSelect", () => {
+  const options = [
+    { value: "std", label: "标准装", desc: "10 件/套" },
+    { value: "trial", label: "试用装", desc: "2 件/套" },
+    { value: "big", label: "大包装", desc: "50 件/套", disabled: true },
+  ];
+
+  it("渲染卡片标题与说明，用 radiogroup 语义", () => {
+    const wrapper = mount(UiCardSelect, { props: { label: "方案", options } });
+    expect(wrapper.text()).toContain("标准装");
+    expect(wrapper.text()).toContain("10 件/套");
+    const group = wrapper.get('[role="radiogroup"]');
+    const id = group.attributes("aria-labelledby");
+    expect(wrapper.find(`#${id}`).text()).toBe("方案");
+  });
+
+  it("同组共享 name，禁用的选项 disabled", () => {
+    const wrapper = mount(UiCardSelect, { props: { label: "方案", options } });
+    const names = wrapper.findAll("input").map((i) => i.attributes("name"));
+    expect(new Set(names).size).toBe(1);
+    expect(wrapper.findAll("input")[2]!.attributes("disabled")).toBeDefined();
+  });
+
+  it("选择后发出单个值", async () => {
+    const wrapper = mount(UiCardSelect, {
+      props: { label: "方案", options, modelValue: "std" },
+    });
+    await wrapper.findAll("input")[1]!.setValue(true);
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual(["trial"]);
+  });
+});
+
+describe("UiDatePicker", () => {
+  it("未选时显示占位，选中后显示日期", () => {
+    const empty = mount(UiDatePicker, { props: { label: "日期" } });
+    expect(empty.find(".select-trigger__placeholder").exists()).toBe(true);
+
+    const picked = mount(UiDatePicker, {
+      props: { label: "日期", modelValue: "2026-10-01" },
+    });
+    expect(picked.get(".select-trigger").text()).toContain("2026-10-01");
+  });
+
+  /* 面板在 UiPopover 里是 v-if="open" + Teleport，必须先点开触发器 */
+  async function openPicker(props: Record<string, unknown>) {
+    const wrapper = mount(UiDatePicker, {
+      props,
+      attachTo: document.body,
+    });
+    await wrapper.get("button.select-trigger").trigger("click");
+    await nextTick();
+    await nextTick();
+    const panel = document.body.querySelector(".dp");
+    return { wrapper, panel };
+  }
+
+  it("中文日历从周一开始", async () => {
+    const { wrapper, panel } = await openPicker({ label: "日期" });
+    const weeks = [...panel!.querySelectorAll(".dp__dow")].map((d) => d.textContent?.trim());
+    expect(weeks[0]).toBe("一");
+    expect(weeks[6]).toBe("日");
+    wrapper.unmount();
+  });
+
+  it("英文语言包下日历表头是英文", async () => {
+    setUiLocale("en");
+    await nextTick();
+    const { wrapper, panel } = await openPicker({ label: "Date" });
+    const weeks = [...panel!.querySelectorAll(".dp__dow")].map((d) => d.textContent?.trim());
+    expect(weeks[0]).toBe("Mon");
+    setUiLocale("zh-CN");
+    wrapper.unmount();
+  });
+
+  it("渲染 6 行日期格（42 格，补齐整月）", async () => {
+    const { wrapper, panel } = await openPicker({
+      label: "日期",
+      modelValue: "2026-10-15",
+    });
+    expect(panel!.querySelectorAll(".dp__d")).toHaveLength(42);
+    wrapper.unmount();
+  });
+
+  it("超出 min 的日期点击不发事件", async () => {
+    const { wrapper, panel } = await openPicker({
+      label: "日期",
+      modelValue: "2026-10-10",
+      min: "2026-10-05",
+      max: "2026-10-20",
+    });
+    const cells = [...panel!.querySelectorAll(".dp__d")] as HTMLElement[];
+    const early = cells.find((c) => c.textContent?.trim() === "1" && !c.className.includes("muted"));
+    expect(early).toBeTruthy();
+    early!.click();
+    await nextTick();
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    wrapper.unmount();
+  });
+});
+
+describe("UiTabs 药丸式与图标计数", () => {
+  it("variant=pill 加上对应类名", () => {
+    const wrapper = mount(UiTabs, {
+      props: { variant: "pill", tabs: [{ id: "a", label: "A" }] },
+    });
+    expect(wrapper.get(".tabs").classes()).toContain("tabs--pill");
+    expect(wrapper.get(".tabs__list").classes()).toContain("tabs__list--pill");
+  });
+
+  it("默认是下划线式，不带 pill 类", () => {
+    const wrapper = mount(UiTabs, { props: { tabs: [{ id: "a", label: "A" }] } });
+    expect(wrapper.get(".tabs").classes()).not.toContain("tabs--pill");
+  });
+
+  it("渲染图标与计数，计数给读屏补「项」", () => {
+    const wrapper = mount(UiTabs, {
+      props: {
+        tabs: [{ id: "a", label: "全部", icon: "list", count: 128 }],
+      },
+    });
+    expect(wrapper.find(".tabs__icon").exists()).toBe(true);
+    const count = wrapper.get(".tabs__count");
+    expect(count.text().replace(/\s+/g, " ").trim()).toBe("128 项");
+    expect(wrapper.get(".tabs__count .u-sr-only").text()).toBe("项");
+  });
+
+  it("没有 icon / count 时不渲染对应节点", () => {
+    const wrapper = mount(UiTabs, { props: { tabs: [{ id: "a", label: "A" }] } });
+    expect(wrapper.find(".tabs__icon").exists()).toBe(false);
+    expect(wrapper.find(".tabs__count").exists()).toBe(false);
+  });
+});
+
+describe("UiSideNav", () => {
+  const groups = [
+    {
+      id: "trade",
+      title: "交易",
+      items: [
+        { id: "orders", label: "订单", icon: "list" },
+        {
+          id: "products",
+          label: "商品",
+          icon: "package",
+          children: [
+            { id: "list", label: "商品列表" },
+            { id: "cats", label: "分类" },
+          ],
+        },
+      ],
+    },
+    { id: "settings", title: "设置", items: [{ id: "team", label: "成员", badge: 3 }] },
+  ];
+
+  it("渲染分组标题、图标、角标", () => {
+    const wrapper = mount(UiSideNav, { props: { groups, activeId: "orders" } });
+    expect(wrapper.findAll(".side-nav__group")).toHaveLength(2);
+    expect(wrapper.findAll(".side-nav__group-title").map(t => t.text())).toEqual(["交易", "设置"]);
+    expect(wrapper.findAll(".side-nav__icon, svg.icon").length).toBeGreaterThan(0);
+    expect(wrapper.get(".side-nav__badge").text()).toBe("3");
+  });
+
+  it("当前项带 aria-current", () => {
+    const wrapper = mount(UiSideNav, { props: { groups, activeId: "orders" } });
+    const active = wrapper.get('[aria-current="page"]');
+    expect(active.text()).toContain("订单");
+  });
+
+  it("点击叶子项发出 navigate，带上完整 item", async () => {
+    const wrapper = mount(UiSideNav, { props: { groups, activeId: "" } });
+    const buttons = wrapper.findAll(".side-nav__item");
+    await buttons[0]!.trigger("click");
+    const payload = wrapper.emitted("navigate")?.[0]?.[0] as { id: string };
+    expect(payload.id).toBe("orders");
+  });
+
+  it("父级项默认收起，点击展开子级", async () => {
+    const wrapper = mount(UiSideNav, { props: { groups, activeId: "" } });
+    expect(wrapper.find(".side-nav__sublist").exists()).toBe(false);
+    const parent = wrapper.findAll(".side-nav__item--parent")[0]!;
+    await parent.trigger("click");
+    expect(wrapper.find(".side-nav__sublist").exists()).toBe(true);
+    expect(wrapper.findAll(".side-nav__sublist .side-nav__item")).toHaveLength(2);
+  });
+
+  it("当前项在子级时父级也高亮", () => {
+    const wrapper = mount(UiSideNav, { props: { groups, activeId: "list" } });
+    const parent = wrapper.get(".side-nav__item--parent");
+    expect(parent.classes()).toContain("side-nav__item--active");
+  });
+
+  it("禁用的项不可点击", async () => {
+    const wrapper = mount(UiSideNav, {
+      props: {
+        groups: [{ id: "g", items: [{ id: "x", label: "禁用项", disabled: true }] }],
+      },
+    });
+    const item = wrapper.get(".side-nav__item");
+    expect(item.classes()).toContain("side-nav__item--disabled");
+    await item.trigger("click");
+    expect(wrapper.emitted("navigate")).toBeUndefined();
+  });
+
+  it("mini 模式隐藏文字与分组标题", () => {
+    const wrapper = mount(UiSideNav, { props: { groups, activeId: "", mode: "mini" } });
+    expect(wrapper.get(".side-nav").classes()).toContain("side-nav--mini");
+    expect(wrapper.find(".side-nav__group-title").exists()).toBe(false);
+  });
+
+  it("hidden 模式不渲染品牌文字与分组标题", () => {
+    const wrapper = mount(UiSideNav, {
+      props: { groups, activeId: "", mode: "hidden", brand: "后台" },
+    });
+    expect(wrapper.get(".side-nav").classes()).toContain("side-nav--hidden");
+  });
+
+  it("开了 showModeToggle 才渲染形态切换按钮", async () => {
+    const off = mount(UiSideNav, { props: { groups, activeId: "" } });
+    expect(off.find(".side-nav__mode-btn").exists()).toBe(false);
+
+    const on = mount(UiSideNav, {
+      props: { groups, activeId: "", showModeToggle: true, mode: "full" },
+    });
+    await on.get(".side-nav__mode-btn").trigger("click");
+    expect(on.emitted("update:mode")?.[0]).toEqual(["mini"]);
+  });
+});

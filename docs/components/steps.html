@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSteps 步骤条 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSteps 步骤条</p>
+  </div>
+
+  <div class="component-doc" data-component="steps">
+<h1>UiSteps 步骤条</h1>
+<p class="sub">显示多步流程进行到哪一步。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「组件」页。已完成 / 当前 / 未开始三态。</p>
+<div class="demo"><div data-demo="steps"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiSteps } from &quot;ui-standards&quot;;
+
+const items = [
+  { title: &quot;填写资料&quot; },
+  { title: &quot;确认信息&quot; },
+  { title: &quot;提交审核&quot; },
+];
+const active = 1;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiSteps :items=&quot;items&quot; :active=&quot;active&quot; label=&quot;发布流程&quot; /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>items</code></td><td><code>StepItem[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ title, desc? }</code></td></tr><tr><td><code>active</code></td><td><code>number</code></td><td><code>0</code></td><td>当前步骤索引，从 0 开始</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;步骤&quot;</code></td><td>步骤条的可访问名称</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub">无事件、无插槽。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>纯展示，不可点击、不可聚焦。</li><li>读屏：外层是 <code>&lt;ol&gt;</code>，每项朗读标题与状态（已完成 / 当前 / 未开始）。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不可点击步骤跳转。</b> 流程控制由外层按钮负责。</li><li><b>不支持纵向布局。</b> 一直横向，步数多时会压缩间距。</li><li><b>不支持自定义步骤图标。</b> 只有序号与状态标记。</li><li><b>不自动推进。</b> <code>active</code> 要你自己更新。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

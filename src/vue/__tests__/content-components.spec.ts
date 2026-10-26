@@ -140,22 +140,51 @@ describe("UiEmpty", () => {
 });
 
 describe("UiSkeleton", () => {
+  /* 单块模式的根节点就是 .skeleton。v2.1 加了 preset 后模板有分支，
+     直接读 wrapper.attributes() 会落到 Fragment 上，改用 find 定位。 */
   it("默认视为装饰，带 aria-hidden", () => {
     const w = track(mount(UiSkeleton));
-    expect(w.attributes("aria-hidden")).toBe("true");
+    expect(w.get(".skeleton").attributes("aria-hidden")).toBe("true");
   });
 
   it("传 label 时变成 role=status 并朗读", () => {
     const w = track(mount(UiSkeleton, { props: { label: "正在加载" } }));
-    expect(w.attributes("role")).toBe("status");
-    expect(w.attributes("aria-label")).toBe("正在加载");
-    expect(w.attributes("aria-hidden")).toBeUndefined();
+    const el = w.get(".skeleton");
+    expect(el.attributes("role")).toBe("status");
+    expect(el.attributes("aria-label")).toBe("正在加载");
+    expect(el.attributes("aria-hidden")).toBeUndefined();
   });
 
   it("尺寸样式透传", () => {
     const w = track(mount(UiSkeleton, { props: { width: "200px", height: "40px" } }));
-    expect(w.attributes("style")).toContain("200px");
-    expect(w.attributes("style")).toContain("40px");
+    const style = w.get(".skeleton").attributes("style");
+    expect(style).toContain("200px");
+    expect(style).toContain("40px");
+  });
+
+  it("preset=card 渲染媒体块与三行文字", () => {
+    const w = track(mount(UiSkeleton, { props: { preset: "card" } }));
+    const set = w.get(".skeleton-set--card");
+    expect(set.attributes("aria-hidden")).toBe("true");
+    expect(set.findAll(".skeleton").length).toBe(4);
+  });
+
+  it("preset=list 按 rows 生成行数", () => {
+    const w = track(mount(UiSkeleton, { props: { preset: "list", rows: 5 } }));
+    expect(w.findAll(".skeleton-set__row").length).toBe(5);
+  });
+
+  it("preset=table 生成表头 + rows 行，每行 columns 列", () => {
+    const w = track(mount(UiSkeleton, { props: { preset: "table", rows: 3, columns: 4 } }));
+    const rows = w.findAll(".skeleton-set__row");
+    expect(rows.length).toBe(4); // 1 表头 + 3 数据行
+    expect(rows[0]!.findAll(".skeleton").length).toBe(4);
+  });
+
+  it("preset 形态不接受 label：整体仍是装饰", () => {
+    const w = track(mount(UiSkeleton, { props: { preset: "paragraph", label: "加载中" } }));
+    expect(w.get(".skeleton-set").attributes("aria-hidden")).toBe("true");
+    expect(w.find('[role="status"]').exists()).toBe(false);
   });
 });
 

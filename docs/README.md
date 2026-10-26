@@ -38,8 +38,9 @@ npm run dev
 | `icons.html` | **图标**：Tabler + Simple Icons 两套 sprite、规格、组件接口、扩充流程、授权 | 规范 |
 | `patterns.html` | **实现要点**：层叠顺序、定位、相邻色块的圆角与间距、flex 溢出、浮层、动效、玻璃对比度、触摸命中区、吸顶 —— 全是「不报错但会坏」的坑 | 规范 |
 | `config-spec.md` | **UI 配置规格**：给后台用，定义可配置项、取值范围、校验规则 | 规范 |
-| `color-core.mjs` | **色彩数学**：色阶推导、对比度判定、自适应结论。生成器与页面共用的唯一实现 | 资产 |
-| `color-core.browser.js` | 上一份的浏览器版，由生成器自动转换，勿手改 | 生成 |
+| `../src/theme/color-core.mjs` | **色彩数学**：色阶推导、对比度判定、自适应结论。生成器与页面共用的唯一实现（在资产目录，随包发布） | 资产 |
+| `color-core.browser.js` | 上一份的浏览器版，由 `build-browser-core.mjs` 生成，勿手改 | 生成 |
+| `build-browser-core.mjs` | 把 ESM 版色彩数学转成浏览器可跑的普通脚本。挂在 `predev` / `prebuild:docs` 上，正常开发不用手动跑 | 工具 |
 | `theme-live.js` | **运行时换色 / 深浅色**：文档站用，正式项目不需要 | 资产 |
 | `../src/styles/tokens.json` | 主色与全部派生值的原始数值，供设计工具/代码生成读取（在资产目录，不在本目录） | 生成 |
 | `check-structure.mjs` | **结构校验**：检查 HTML 容器配对与嵌套，改完页面跑一次 | 工具 |
@@ -91,7 +92,7 @@ nav.css    → 文档导航补充（仅规范站）
    不满意就换，直到看着对。选定后改 `src/styles/theme.config.json` 的 `primary` 固化：
 
    ```bash
-   node docs/build-theme.mjs
+   node src/theme/build-theme.mjs
    # 自动推导色阶 + 23 项校验（11 项浅色 + 12 项深色）；
    # 主色不可用时说明原因并以非零码退出、不写任何文件
    ```
@@ -106,7 +107,7 @@ nav.css    → 文档导航补充（仅规范站）
    用 npm 安装时直接 `import 'ui-standards/styles'`。规范文档页另外引入 `docs.css`（长文排版）
    与 `nav.css`（文档导航），这两个**正式站不需要**。
 
-   接入 Vite 时把生成器挂到构建钩子上即可：`"prebuild": "node docs/build-theme.mjs"`。
+   接入 Vite 时把生成器挂到构建钩子上即可：`"prebuild": "node src/theme/build-theme.mjs"`。
 
 ## 哪些是配置值、哪些是固定刻度
 
@@ -123,7 +124,7 @@ nav.css    → 文档导航补充（仅规范站）
 - 文档页里的数值都是浏览器实测，改完要重新测量再写回去。
 - **不要手工编辑 `src/styles/tokens.generated.css`**，它由 `build-theme.mjs` 覆盖写入。改主色改 `src/styles/theme.config.json` 后重新生成。
 - 新增规范页时从 `index.html` 复制导航结构，并同步更新其余页面的导航链接与版本号。
-- 版本号统一为 `v1.4.4 · 2026-10-23`，改版时一起更新。
+- 版本号统一为 `v2.0.0 · 2026-10-26`，改版时一起更新。
 - **一个主题一个补丁号，不按改动次数升。** 同一批未发布的改动合并成一个版本；
   只有打了 tag 才算发布。升级前先确认上一个版本有没有 tag，没有就并进当前版本。
 - 语义色（成功/警告/错误/信息）色相固定，不参与主色推导，也不建议开放给后台配置。
@@ -166,7 +167,7 @@ nav.css    → 文档导航补充（仅规范站）
 | 场景 | 怎么做 | 结果 |
 |---|---|---|
 | **预览 / 选色** | 打开「颜色」页，输入色值或用拾色器取色 | 全站规范页实时跟着变（记在本机浏览器里），不写文件 |
-| **落地到项目** | 改 `src/styles/theme.config.json` 的 `primary`，跑 `node docs/build-theme.mjs` | 固化进 `src/styles/tokens.generated.css`，构建时确定，运行时零开销 |
+| **落地到项目** | 改 `src/styles/theme.config.json` 的 `primary`，跑 `node src/theme/build-theme.mjs` | 固化进 `src/styles/tokens.generated.css`，构建时确定，运行时零开销 |
 
 临时试色不想留痕时用 URL 参数：`colors.html?primary=%230e7c79`。
 

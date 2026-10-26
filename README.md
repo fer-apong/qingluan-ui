@@ -23,7 +23,7 @@ wscript docs/serve-stop.vbs    # 停止
 
 - 怎么用：见 [`docs/README.md`](docs/README.md)
 - 全部规则速查：见 `docs/index.html` 的「核心决策速查」
-- 换主色：改 `src/styles/theme.config.json`，跑 `node docs/build-theme.mjs`
+- 换主色：改 `src/styles/theme.config.json`，跑 `node src/theme/build-theme.mjs`
 
 > **接手或开新对话时先读 [`AGENTS.md`](AGENTS.md)。** 它是一份索引：按任务告诉你该读哪一份、
 > 不许做什么、改完跑什么，以及当前状态快照。不要通读 CHANGELOG。
@@ -81,7 +81,7 @@ assets/img/               版式演示用图（含来源登记）
 ## 在新项目里使用
 
 ```bash
-npm i git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v1.4.4
+npm i git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v2.0.0
 ```
 
 ```ts
@@ -114,5 +114,5 @@ import { UiModal } from 'ui-standards'
 
 ## 版本
 
-规范内容 `v1.4.4 · 2026-10-23`；npm 包 `1.4.4`（Foundation 与 Vue 组件均已发布）。
+规范内容 `v2.0.0 · 2026-10-26`；npm 包 `2.0.0`（Foundation 与 Vue 组件均已发布）。
 早期针对具体项目的版本已移除，其中的通用经验已提炼进「实现要点」页与各规范页。

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiProse 长文本排版 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiProse 长文本排版</p>
+  </div>
+
+  <div class="component-doc" data-component="prose">
+<h1>UiProse 长文本排版</h1>
+<p class="sub">给帮助中心、博客、后台说明页这类长文本套上排版规则。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">标题阶梯、段落间距、列表、引用、代码块都由 <code>.prose</code> 内部的规则决定， 不依赖页面样式。</p>
+<div class="demo"><div data-demo="prose"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiProse } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiProse&gt;
+    &lt;h2&gt;快速开始&lt;/h2&gt;
+    &lt;p&gt;正文段落。&lt;/p&gt;
+    &lt;ul&gt;
+      &lt;li&gt;列表项&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/UiProse&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>narrow</code></td><td><code>boolean</code></td><td><code>true</code></td><td>窄版（最大 720px）；<code>false</code> 时用容器全宽</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub">默认插槽：任意富文本内容。无事件。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>不接管交互，内部元素保持原生行为。</li><li>链接、按钮等由内容自己决定，组件只提供排版。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不是富文本编辑器。</b> 只负责已有 HTML 的排版。</li><li><b>不处理代码高亮。</b> 代码块只有等宽字体与背景，语法着色需要自己引入。</li><li><b>不支持无样式段落。</b> 所有直接子元素都会命中排版规则；需要脱离规则的块</li></ul>
+<p class="sub">  请包一层带 <code>class</code> 的容器并自行覆盖。</p>
+<ul class="md-list"><li><b><code>narrow</code> 只控制最大宽度</b>，不控制容器居中 —— 居中由外层容器负责。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

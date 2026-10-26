@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiUpload 文件上传 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiUpload 文件上传</p>
+  </div>
+
+  <div class="component-doc" data-component="upload">
+<h1>UiUpload 文件上传</h1>
+<p class="sub">只管「选文件」：拖拽、点击、按 <code>accept</code> 过滤。上传本身不在这里。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「表单与交互」页 14 节。拖拽悬停时虚线变实线。</p>
+<div class="demo"><div data-demo="upload"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiUpload } from &quot;ui-standards&quot;;
+
+function onSelect(files) {
+  // 自己做上传：拼 FormData、发请求、维护进度
+  console.log(files);
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiUpload
+    label=&quot;上传资质证明&quot;
+    hint=&quot;PDF，不超过 5 MB&quot;
+    accept=&quot;.pdf&quot;
+    @select=&quot;onSelect&quot;
+  /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标签文字</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>提示。<b>格式与大小限制写这里</b></td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字</td></tr><tr><td><code>accept</code></td><td><code>string</code></td><td>—</td><td>接受的类型，如 <code>&quot;image/*,.pdf&quot;</code></td></tr><tr><td><code>multiple</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否多选</td></tr><tr><td><code>size</code></td><td>`&quot;sm&quot; \</td><td>&quot;md&quot;`</td><td><code>&quot;md&quot;</code></td><td><code>sm</code> 用于嵌在表单里</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用（不响应点击与拖放）</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>select</code></td><td><code>(files: File[]) =&gt; void</code></td><td>选完文件或拖入时。不会上传</td></tr></tbody></table></div>
+<p class="sub">无插槽。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>点击整块区域打开系统文件选择器；也可拖文件进来。</li><li>拖入时切换 <code>--over</code> 视觉态，离开恢复。</li><li>键盘：整块是 <code>&lt;label&gt;</code> 包着隐藏的 <code>input[type=file]</code>，可聚焦并 <code>Enter</code> 打开选择器。</li><li>选完会清空 input 的 value，允许连续选同一个文件。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不上传。</b> 不发请求、不做进度、不重试 —— 这些由 <code>@select</code> 里自己实现。</li><li><b>不做大小校验。</b> 只透传 <code>accept</code> 给系统选择器；大小限制要在 <code>select</code> 里判断并显示错误。</li><li><b>不显示文件列表。</b> 已选文件由你自己渲染，可参考 <code>.filelist</code> / <code>.file</code> 类。</li><li><b>拖拽在部分内嵌浏览器/移动端不可用</b>，点击始终有效。</li><li><b><code>accept</code> 只是建议</b>，用户可以切成&quot;所有文件&quot;，服务端仍需校验。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

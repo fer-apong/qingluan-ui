@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSelect 下拉选择 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSelect 下拉选择</p>
+  </div>
+
+  <div class="component-doc" data-component="select">
+<h1>UiSelect 下拉选择</h1>
+<p class="sub">重绘外观的原生下拉。选项少、不需要搜索或多选时用它。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「表单与交互」页 04 节「原生重绘」。箭头是自绘的背景图， 与输入框同高同圆角。</p>
+<div class="demo"><div data-demo="select"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiSelect } from &quot;ui-standards&quot;;
+
+const category = ref(&quot;&quot;);
+const options = [
+  { value: &quot;laptop&quot;, label: &quot;笔记本电脑&quot; },
+  { value: &quot;monitor&quot;, label: &quot;显示器&quot; },
+  { value: &quot;mouse&quot;, label: &quot;键鼠外设&quot; },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiSelect
+    v-model=&quot;category&quot;
+    label=&quot;选择品类&quot;
+    :options=&quot;options&quot;
+    placeholder=&quot;请选择品类&quot;
+  /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td>`string \</td><td>number`</td><td><code>&quot;&quot;</code></td><td>当前值</td></tr><tr><td><code>options</code></td><td><code>SelectOption[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ value, label, disabled? }</code></td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标签文字</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字，非空时标红</td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示 <code>*</code></td></tr><tr><td><code>optional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示「选填」</td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>未选择时显示的占位项，同时启用弱化色</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>—</td><td>表单字段名</td></tr><tr><td><code>id</code></td><td><code>string</code></td><td>自动生成</td><td>覆盖自动 id</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td><code>(value: string) =&gt; void</code></td><td>选择改变时</td></tr><tr><td><code>change</code></td><td><code>(value: string) =&gt; void</code></td><td>同上，两者同时发出</td></tr></tbody></table></div>
+<p class="sub">无插槽。选项内容由 <code>options</code> 决定，不支持自定义 option 渲染。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>点击展开系统下拉；键盘 <code>↑</code> <code>↓</code> 切换选项、<code>Enter</code> 确认、<code>Esc</code> 关闭、</li></ul>
+<p class="sub">  输入首字母可跳转 —— 全部由浏览器原生实现。</p>
+<ul class="md-list"><li>移动端唤起系统滚轮选择器，比自绘弹层好用。</li><li>读屏：标签通过 <code>for</code>/<code>id</code> 关联；<code>aria-invalid</code> 与 <code>aria-describedby</code> 同 <code>UiInput</code>。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>展开后的选项面板改不了样式。</b> <code>appearance: none</code> 只去掉收起状态的原生外观，</li></ul>
+<p class="sub">  面板由操作系统渲染 —— 字号、行高、配色都不受 CSS 控制。需要完全控制面板时用   <code>UiPopover</code> + <code>.dropdown__item</code>。</p>
+<ul class="md-list"><li><b>不支持搜索、分组、多选。</b> 选项超过 10 个或需要搜索时，改用</li></ul>
+<p class="sub">  <code>UiPopover</code> 承载的搜索面板。多选用 <code>UiCheckboxGroup</code> 或自定义下拉。</p>
+<ul class="md-list"><li><b>不支持自定义选项渲染。</b> 选项只能是纯文字，不能放图标、徽标或两行文字。</li><li><b>不要给 <code>.select</code> 再加 <code>background-image</code>。</b> 箭头就是背景图的一部分，</li></ul>
+<p class="sub">  覆盖它会让箭头静默消失，文字铺到箭头底下。</p>
+<ul class="md-list"><li><b><code>placeholder</code> 项的 <code>value</code> 是空字符串。</b> 把它当成&quot;未选择&quot;，不要在业务里</li></ul>
+<p class="sub">  使用空字符串作为合法值。</p>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

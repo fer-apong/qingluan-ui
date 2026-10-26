@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSegmented 分段控件 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSegmented 分段控件</p>
+  </div>
+
+  <div class="component-doc" data-component="segmented">
+<h1>UiSegmented 分段控件</h1>
+<p class="sub">切换状态用的分段按钮：点了只是换个视图或筛选条件，不提交、不跳转。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「表单与交互」页 08 节。整体是一个容器，选中项浮起。</p>
+<div class="demo"><div data-demo="segmented"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiSegmented } from &quot;ui-standards&quot;;
+
+const view = ref(&quot;all&quot;);
+const options = [
+  { value: &quot;all&quot;, label: &quot;全部&quot; },
+  { value: &quot;on&quot;, label: &quot;在售&quot; },
+  { value: &quot;off&quot;, label: &quot;已下架&quot; },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiSegmented v-model=&quot;view&quot; label=&quot;商品状态&quot; :options=&quot;options&quot; /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td>`string \</td><td>number`</td><td><code>&quot;&quot;</code></td><td>当前选中值</td></tr><tr><td><code>options</code></td><td><code>SegmentedOption[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ value, label, disabled? }</code></td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;视图切换&quot;</code></td><td>组的可访问名称</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td>`(value: string \</td><td>number) =&gt; void`</td><td>点击非当前项时。点当前项不发事件</td></tr></tbody></table></div>
+<p class="sub">无插槽。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>点击某项切换选中态。</li><li>按钮都是 <code>type=&quot;button&quot;</code>，在表单里不会误触发提交。</li><li>键盘：<code>Tab</code> 逐个聚焦，<code>Enter</code> / <code>Space</code> 触发。</li><li>读屏：容器 <code>role=&quot;group&quot;</code> + <code>aria-label</code>；每项带 <code>aria-pressed</code>，</li></ul>
+<p class="sub">  播报为「按下的按钮」或「未按下的按钮」。</p>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不是按钮组。</b> 按钮组是「执行动作」，分段控件是「切换状态」。</li></ul>
+<p class="sub">  给动作按钮挂 <code>aria-pressed</code> 会让读屏念成可开关按钮 —— 动作请用 <code>UiButton</code>。</p>
+<ul class="md-list"><li><b>不是标签页。</b> 选项不对应独立面板，所以没有 <code>role=&quot;tablist&quot;</code>，</li></ul>
+<p class="sub">  也不带面板切换与方向键导航。需要&quot;点标签换内容面板&quot;请用 <code>UiTabs</code>。</p>
+<ul class="md-list"><li><b>不支持图标或计数角标。</b> 选项只有文字。</li><li><b>不支持多选。</b> 分段控件是单选语义；多选筛选请用 <code>UiFilterChips</code>。</li><li><b>不支持滚动。</b> 选项多时会被容器宽度挤压换行，不会横向滚动 ——</li></ul>
+<p class="sub">  分段控件适合 3–5 项，更多请改用 <code>UiFilterChips</code> 或标签页药丸式。</p>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

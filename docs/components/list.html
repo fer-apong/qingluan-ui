@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiList 列表 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiList 列表</p>
+  </div>
+
+  <div class="component-doc" data-component="list">
+<h1>UiList 列表</h1>
+<p class="sub">一组带可选分隔线的条目，可整项点击。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「组件」页。分隔线与内边距已内置。</p>
+<div class="demo"><div data-demo="list"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiList } from &quot;ui-standards&quot;;
+
+const items = [
+  { title: &quot;笔记本电脑&quot;, desc: &quot;型号 A1&quot; },
+  { title: &quot;显示器&quot;, desc: &quot;27 寸&quot; },
+];
+
+function onSelect(item) {
+  console.log(item);
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiList :items=&quot;items&quot; interactive @select=&quot;onSelect&quot; /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>items</code></td><td><code>ListItem[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ title, desc?, href? }</code></td></tr><tr><td><code>divided</code></td><td><code>boolean</code></td><td><code>true</code></td><td>显示条目间分隔线</td></tr><tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整项可点击</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>select</code></td><td><code>(item, index) =&gt; void</code></td><td>点击某一条时</td></tr></tbody></table></div>
+<p class="sub">无插槽。条目内容由 <code>items</code> 决定。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li><code>interactive</code> 时每项可聚焦，<code>Enter</code> / <code>Space</code> 触发 <code>select</code>。</li><li>有 <code>href</code> 的项渲染成链接，走原生导航而不是 <code>select</code>。</li><li>读屏：容器是 <code>&lt;ul&gt;</code>，每项 <code>&lt;li&gt;</code>。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不支持多列。</b> 永远单列纵向。</li><li><b>不支持自定义条目渲染。</b> 只有标题 + 描述两行，不能放缩略图或右侧操作。</li></ul>
+<p class="sub">  需要更复杂结构请直接用 <code>.card</code> 或自己写 <code>&lt;ul&gt;</code>。</p>
+<ul class="md-list"><li><b>不做虚拟滚动。</b> 上千条会全部渲染进 DOM，长列表请自己分页或虚拟化。</li><li><b>没有拖拽排序。</b></li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

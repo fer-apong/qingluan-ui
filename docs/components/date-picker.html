@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiDatePicker 日期选择 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiDatePicker 日期选择</p>
+  </div>
+
+  <div class="component-doc" data-component="date-picker">
+<h1>UiDatePicker 日期选择</h1>
+<p class="sub">自绘日历，选择单个日期。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「表单与交互」页 10 节。中文日历从周一开始。</p>
+<div class="demo"><div data-demo="date-picker"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiDatePicker } from &quot;ui-standards&quot;;
+
+const date = ref(&quot;2026-10-01&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiDatePicker
+    v-model=&quot;date&quot;
+    label=&quot;交付日期&quot;
+    min=&quot;2026-10-01&quot;
+    max=&quot;2026-12-31&quot;
+  /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>选中日期，ISO <code>&quot;YYYY-MM-DD&quot;</code>；空串为未选</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标签</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字</td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td>语言包默认</td><td>未选时的占位文字</td></tr><tr><td><code>min</code></td><td><code>string</code></td><td>—</td><td>最早可选日期（含）</td></tr><tr><td><code>max</code></td><td><code>string</code></td><td>—</td><td>最晚可选日期（含）</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td><code>(value: string) =&gt; void</code></td><td>选中某天或点「清除」时（清除发空串）</td></tr></tbody></table></div>
+<p class="sub">无插槽。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>点击触发器打开面板；点日期选中并关闭；点外部或 <code>Esc</code> 关闭（<code>UiPopover</code> 负责）。</li><li>月份切换按钮带 <code>aria-label</code>（上个月 / 下个月）。</li><li>今天用细边框环标记，已选中用实心 —— 两者不共用视觉，避免混淆。</li><li>读屏：日历表头是星期文字；每个日期是一个按钮。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>优先考虑原生 <code>input[type=date]</code>。</b> 移动端会唤起系统滚轮，可用性远好于自绘。</li></ul>
+<p class="sub">  只有确实需要自绘（限制范围、双月视图、完全贴合品牌）时才用本组件。</p>
+<ul class="md-list"><li><b>只选单日。</b> 区间选择没有组件；需要时用两个实例。</li><li><b>不做时间选择。</b> 只有日期，没有时分。</li><li><b>不支持键盘方向键在日期格间移动。</b> 只能用 <code>Tab</code> 逐个聚焦 —— 这是当前实现</li></ul>
+<p class="sub">  的明确短板，长距离选择建议直接换成原生输入。</p>
+<ul class="md-list"><li><b>超出 <code>min</code> / <code>max</code> 的日期点击无反应</b>（不发事件），视觉上也不禁用，没有灰掉。</li><li><b>首屏不读实时时间。</b> 「今天」在组件初始化时算一次，长时间不刷新的页面会过期。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

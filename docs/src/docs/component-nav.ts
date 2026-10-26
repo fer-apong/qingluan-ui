@@ -1,0 +1,204 @@
+/* ============================================================
+   组件页导航数据 —— 由 docs/build-component-pages.mjs 生成
+   ------------------------------------------------------------
+   不要手改。改组件页请编辑 docs-dev/components/*.md 后重新生成：
+     node docs/build-component-pages.mjs
+   ============================================================ */
+
+export interface ComponentNavItem {
+  slug: string;
+  title: string;
+}
+
+export interface ComponentNavGroup {
+  id: string;
+  title: string;
+  items: ComponentNavItem[];
+}
+
+export const COMPONENT_NAV: ComponentNavGroup[] = [
+  {
+    "id": "form",
+    "title": "表单字段",
+    "items": [
+      {
+        "slug": "field",
+        "title": "字段容器"
+      },
+      {
+        "slug": "input",
+        "title": "单行输入框"
+      },
+      {
+        "slug": "textarea",
+        "title": "多行文本"
+      },
+      {
+        "slug": "select",
+        "title": "下拉选择"
+      },
+      {
+        "slug": "switch",
+        "title": "开关"
+      },
+      {
+        "slug": "checkbox-group",
+        "title": "多选组"
+      },
+      {
+        "slug": "radio-group",
+        "title": "单选组"
+      },
+      {
+        "slug": "segmented",
+        "title": "分段控件"
+      },
+      {
+        "slug": "filter-chips",
+        "title": "行内筛选胶囊"
+      },
+      {
+        "slug": "stepper",
+        "title": "数字步进器"
+      },
+      {
+        "slug": "upload",
+        "title": "文件上传"
+      },
+      {
+        "slug": "slider",
+        "title": "滑块"
+      },
+      {
+        "slug": "card-select",
+        "title": "卡片式单选"
+      },
+      {
+        "slug": "multi-select",
+        "title": "多选下拉"
+      },
+      {
+        "slug": "date-picker",
+        "title": "日期选择"
+      }
+    ]
+  },
+  {
+    "id": "overlay",
+    "title": "浮层与反馈",
+    "items": [
+      {
+        "slug": "modal",
+        "title": "对话框"
+      },
+      {
+        "slug": "drawer",
+        "title": "抽屉"
+      },
+      {
+        "slug": "popover",
+        "title": "浮层"
+      },
+      {
+        "slug": "tooltip",
+        "title": "文字提示"
+      },
+      {
+        "slug": "toast",
+        "title": "轻提示"
+      },
+      {
+        "slug": "tabs",
+        "title": "标签页"
+      },
+      {
+        "slug": "pagination",
+        "title": "分页"
+      }
+    ]
+  },
+  {
+    "id": "structure",
+    "title": "结构与导航",
+    "items": [
+      {
+        "slug": "site-header",
+        "title": "页头"
+      },
+      {
+        "slug": "site-footer",
+        "title": "页脚"
+      },
+      {
+        "slug": "page-head",
+        "title": "页面标题区"
+      },
+      {
+        "slug": "card",
+        "title": "卡片"
+      },
+      {
+        "slug": "prose",
+        "title": "长文本排版"
+      },
+      {
+        "slug": "side-nav",
+        "title": "后台侧边导航"
+      },
+      {
+        "slug": "breadcrumb",
+        "title": "面包屑"
+      },
+      {
+        "slug": "list",
+        "title": "列表"
+      },
+      {
+        "slug": "steps",
+        "title": "步骤条"
+      }
+    ]
+  },
+  {
+    "id": "content",
+    "title": "内容占位",
+    "items": [
+      {
+        "slug": "empty",
+        "title": "空状态"
+      },
+      {
+        "slug": "skeleton",
+        "title": "骨架屏"
+      }
+    ]
+  },
+  {
+    "id": "theme",
+    "title": "主题与语言",
+    "items": [
+      {
+        "slug": "theme-toggle",
+        "title": "主题切换"
+      },
+      {
+        "slug": "locale-provider",
+        "title": "语言上下文"
+      }
+    ]
+  },
+  {
+    "id": "common",
+    "title": "通用",
+    "items": [
+      {
+        "slug": "icon",
+        "title": "图标"
+      },
+      {
+        "slug": "visually-hidden",
+        "title": "仅读屏可见"
+      }
+    ]
+  }
+];

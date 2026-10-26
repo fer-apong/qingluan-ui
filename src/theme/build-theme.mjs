@@ -5,9 +5,11 @@
  * 两种用法：
  *
  *   ① 在规范仓库里（改文档站自己的主题）
- *      node docs/build-theme.mjs
+ *      node src/theme/build-theme.mjs
  *      读 src/styles/theme.config.json，写 src/styles/tokens.generated.css
- *      + docs/color-core.browser.js + src/styles/tokens.json
+ *      + src/styles/tokens.json
+ *      浏览器版的色彩数学不在这里生成 —— 那是文档站的产物，
+ *      见 docs/build-browser-core.mjs。
  *
  *   ② 在你自己的项目里（推荐，配置和产物都不进 node_modules）
  *      npx ui-theme --config ui.config.json --out src/styles
@@ -20,7 +22,6 @@
  * 参数：
  *   --config=<path>   主色配置文件，默认 src/styles/theme.config.json
  *   --out=<dir>       输出目录，默认 src/styles
- *   --browser-core    额外输出 color-core.browser.js（文档站预览用）
  *   --check           只校验不写文件
  *
  * 色彩数学不写在本文件里，全部来自 color-core.mjs —— 那是生成器与
@@ -36,12 +37,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  STEPS, BROWSER_EXPORTS, NEUTRAL_SCALE, TEXT_COLORS,
+  STEPS, NEUTRAL_SCALE, TEXT_COLORS,
   hexToOklch, contrast, resolveBrand, buildThemeVars, buildDarkVars, suggestUsable,
 } from "./color-core.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, "..");
+/* 本文件住在 src/theme/，仓库根在往上两层。
+   之前它住在 docs/ 里，只用往上找一层；搬家后这里必须跟着改，
+   否则 STYLES 会指到 src/src/styles。 */
+const ROOT = path.resolve(__dirname, "..", "..");
 
 /* ---------- 参数解析 ----------
    只认下面几个开关，其余忽略（保持 `npm run build:theme` 这类
@@ -53,21 +57,15 @@ function readArg(name) {
 const ARG_CONFIG = readArg("config");
 const ARG_OUT = readArg("out");
 const CHECK_ONLY = process.argv.includes("--check");
-const WANT_BROWSER_CORE = process.argv.includes("--browser-core");
 
-/* 默认值：仓库自己的布局。
-   --out 一旦指定，就认为是在使用方项目里跑 —— 那时只写
-   tokens.generated.css 与 tokens.json，绝不往 node_modules
-   或仓库的 docs/ 里写文档站专用的文件。 */
+/* 本生成器只写设计令牌（tokens.generated.css / tokens.json）。
+   浏览器版的色彩数学是文档站的构建产物，由 docs/build-browser-core.mjs
+   生成 —— 它不能放在这里，否则随包发布的资产会反向依赖 docs/。 */
 const STYLES = path.join(ROOT, "src", "styles");
 const CONFIG = ARG_CONFIG ? path.resolve(process.cwd(), ARG_CONFIG) : path.join(STYLES, "theme.config.json");
-const CORE = path.join(__dirname, "color-core.mjs");
 const OUT_DIR = ARG_OUT ? path.resolve(process.cwd(), ARG_OUT) : STYLES;
 const OUT_TOKENS = path.join(OUT_DIR, "tokens.generated.css");
 const OUT_JSON = path.join(OUT_DIR, "tokens.json");
-/* color-core.browser.js 只给文档站实时预览用，使用方项目不需要。 */
-const OUT_BROWSER_CORE = path.join(__dirname, "color-core.browser.js");
-const WRITE_BROWSER_CORE = WANT_BROWSER_CORE || (!ARG_OUT && !ARG_CONFIG);
 
 if (!fs.existsSync(CONFIG)) {
   console.error(`
@@ -273,9 +271,9 @@ const dec = (hex) => contrast(hex, "#ffffff");
 const banner = `/* ============================================================
  * 自动生成 —— 请勿手工编辑
  * ─────────────────────────────────────────────────────────
- * 由 docs/build-theme.mjs 从 src/styles/theme.config.json 生成。
+ * 由 src/theme/build-theme.mjs 从 src/styles/theme.config.json 生成。
  * 改主色请编辑配置文件后重新运行：
- *     node docs/build-theme.mjs
+ *     node src/theme/build-theme.mjs
  *
  * 主色来源：${config.primary}${config.note ? `  （${config.note}）` : ""}
  * 生成时间：${new Date().toISOString().slice(0, 10)}
@@ -392,38 +390,8 @@ ${darkBlock.replace(/^/gm, "  ")}
 
 fs.writeFileSync(OUT_TOKENS, generated + darkCss);
 
-/* ============================================================
-   输出 color-core.browser.js
-   ─────────────────────────────────────────────────────────
-   color-core.mjs 用 ESM 写（Node 侧 import 它）。浏览器里不做打包，
-   所以这里把它转成一份普通脚本：去掉 export 关键字，把导出名挂到
-   window.ColorCore 上。转换是机械的，不重新实现任何数学。
-   ============================================================ */
-
-const coreSrc = fs.readFileSync(CORE, "utf8");
-
-/* 去掉行首的 export，其余一字不改 */
-const stripped = coreSrc.replace(/^export\s+/gm, "");
-
-const browserCore = `/* ============================================================
- * 自动生成 —— 请勿手工编辑
- * ─────────────────────────────────────────────────────────
- * 由 docs/build-theme.mjs 从 docs/color-core.mjs 转换而来。
- * 改色彩数学请改 color-core.mjs，然后重新运行生成器。
- *
- * 浏览器侧通过 window.ColorCore 访问全部函数。
- * ============================================================ */
-
-(function (global) {
-"use strict";
-
-${stripped}
-
-global.ColorCore = { ${BROWSER_EXPORTS.join(", ")} };
-})(typeof window !== "undefined" ? window : globalThis);
-`;
-
-if (WRITE_BROWSER_CORE) fs.writeFileSync(OUT_BROWSER_CORE, browserCore);
+/* 浏览器版色彩数学由 docs/build-browser-core.mjs 生成，不在本文件里做 ——
+   那是文档站的构建产物，不该由随包发布的生成器写进 docs/。 */
 
 /* ============================================================
    输出 tokens.json —— 供设计工具 / 代码生成读取
@@ -463,7 +431,6 @@ fs.writeFileSync(OUT_JSON, JSON.stringify(tokensJson, null, 2) + "\n");
 console.log(`\n已写出：`);
 const show = (f) => path.relative(process.cwd(), f) || f;
 console.log(`  ${show(OUT_TOKENS)}`);
-if (WRITE_BROWSER_CORE) console.log(`  ${show(OUT_BROWSER_CORE)}`);
 console.log(`  ${show(OUT_JSON)}`);
 /* 生成完没人知道要在入口里引这个文件，是常见卡点 —— 直接给出那两行。 */
 if (ARG_OUT) {

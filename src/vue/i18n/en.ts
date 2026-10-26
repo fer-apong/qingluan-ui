@@ -1,0 +1,50 @@
+import type { UiMessages } from "./messages";
+
+/* ============================================================
+   English
+   ============================================================ */
+
+export const en: UiMessages = {
+  "pagination.nav": "Pagination",
+  "pagination.prev": "Previous page",
+  "pagination.next": "Next page",
+  "pagination.page": "Page {page}",
+
+  "input.clear": "Clear",
+
+  "stepper.decrease": "Decrease",
+  "stepper.increase": "Increase",
+  "stepper.value": "Quantity",
+
+  "field.optional": "Optional",
+
+  "tabs.label": "Tabs",
+  "segmented.label": "View",
+
+  "upload.pick": "browse",
+  "upload.drop": "Drop files here, or",
+  "upload.remove": "Remove",
+  "upload.retry": "Retry",
+  "upload.progress": "Uploading · {percent}%",
+  "upload.failed": "Upload failed",
+
+  "date.placeholder": "Select a date",
+  "date.prevMonth": "Previous month",
+  "date.nextMonth": "Next month",
+  "date.today": "Today",
+  "date.clear": "Clear",
+  "date.weekdays": "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
+
+  "multiselect.placeholder": "Select",
+  "multiselect.search": "Search…",
+  "multiselect.remove": "Remove",
+  "multiselect.empty": "No matching options",
+
+  "sideNav.expand": "Expand navigation",
+  "sideNav.collapse": "Collapse navigation",
+
+  "theme.label": "Appearance",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+  "theme.system": "System",
+};

@@ -1,0 +1,81 @@
+/* ============================================================
+   组件页样式 —— 由 build-component-pages.mjs 生成的页面专用
+   ------------------------------------------------------------
+   生成页面里的 Markdown 产物（表格、代码块、列表、提示块）需要
+   少量排版规则。这些不属于设计系统，正式项目不引入。
+   ============================================================ */
+
+/* 面包屑：组件 / 组件名 */
+.crumb {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-2);
+}
+
+/* Markdown 列表：正文里用，缩进与行距比普通 ul 略紧 */
+.md-list {
+  margin: var(--space-3) 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--fs-ui);
+  line-height: 1.75;
+  color: var(--text-body);
+}
+
+.md-list ul {
+  margin-top: var(--space-2);
+  padding-left: var(--space-5);
+  list-style: circle;
+}
+
+.md-list code,
+.component-doc p code,
+.component-doc td code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-subtle);
+  color: var(--text-heading);
+}
+
+/* 段落间距：Markdown 生成的 p.sub 连着出现时不至于挤在一起 */
+.component-doc > p.sub + p.sub { margin-top: var(--space-2); }
+
+.component-doc h2 { margin-top: var(--space-10); }
+.component-doc h3 { margin-top: var(--space-6); }
+.component-doc h4 { margin-top: var(--space-5); }
+
+.component-doc hr.rule {
+  margin: var(--space-8) 0;
+  border: 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+/* 代码块：生成页里的 pre 不带高亮 span，统一底色即可 */
+.component-doc pre {
+  margin-top: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface-subtle);
+  color: var(--text-body);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+  overflow-x: auto;
+}
+
+/* 提示块（Markdown 的 > 引用） */
+.component-doc .note {
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--border-brand);
+  border-radius: var(--radius-sm);
+  background: var(--surface-tint);
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+  color: var(--text-body);
+}

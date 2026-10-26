@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiVisuallyHidden 仅读屏可见 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiVisuallyHidden 仅读屏可见</p>
+  </div>
+
+  <div class="component-doc" data-component="visually-hidden">
+<h1>UiVisuallyHidden 仅读屏可见</h1>
+<p class="sub">把文字提供给读屏软件，但视觉上不占位。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">视觉上不存在 —— 它不渲染任何可见内容。这是预期行为，不是缺样式。</p>
+<div class="demo"><div data-demo="visually-hidden"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiVisuallyHidden } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button class=&quot;icon-btn&quot; type=&quot;button&quot;&gt;
+    &lt;svg class=&quot;icon icon--20&quot; aria-hidden=&quot;true&quot;&gt;…&lt;/svg&gt;
+    &lt;UiVisuallyHidden&gt;关闭对话框&lt;/UiVisuallyHidden&gt;
+  &lt;/button&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>as</code></td><td><code>string</code></td><td><code>&quot;span&quot;</code></td><td>渲染的标签。需要块级语义时传 <code>&quot;div&quot;</code></td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub">默认插槽：要提供给读屏的文本。无事件。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>不可聚焦、不接收键盘事件。</li><li>内容仍在无障碍树里，读屏会朗读；视觉上被裁成 1px 并移出可视区。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不是 <code>display: none</code>。</b> 那会把内容从无障碍树里一起删掉，读屏也读不到。</li><li><b>不要用来藏可见内容。</b> 它的语义是「这段文字只给读屏」。要隐藏视觉内容请用</li></ul>
+<p class="sub">  <code>hidden</code> 属性或 CSS。</p>
+<ul class="md-list"><li><b>不处理焦点可见性。</b> 如果它内部含有可聚焦元素，那些元素会聚焦到看不见的位置 ——</li></ul>
+<p class="sub">  只放纯文本。</p>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

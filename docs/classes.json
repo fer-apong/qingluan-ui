@@ -1,8 +1,8 @@
 {
   "stats": {
-    "total": 360,
-    "withDemo": 268,
-    "withoutDemo": 92
+    "total": 413,
+    "withDemo": 300,
+    "withoutDemo": 113
   },
   "groups": [
     {
@@ -1038,25 +1038,27 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 16,
+          "line": 17,
           "selector": ".field",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
-          "snippet": "<div class=\"field\">手机号</div>"
+          "snippet": ""
         },
         {
           "name": "field__label",
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 22,
+          "line": 23,
           "selector": ".field__label",
           "media": "",
           "demos": [
             "form",
-            "typography"
+            "typography",
+            "components"
           ],
           "snippet": ""
         },
@@ -1065,52 +1067,59 @@
           "note": "必填标记：用字符而不是红星，更克制",
           "kind": "组件",
           "file": "components.css",
-          "line": 33,
+          "line": 34,
           "selector": ".field__label--required::after",
           "media": "",
-          "demos": [
-            "form"
-          ],
+          "demos": [],
           "snippet": ""
         },
         {
           "name": "field__label--optional",
-          "note": "可选项标记",
+          "note": "可选项标记。文字由组件渲染（`.field__mark`），不用 ::after 的 content —— content 里的文字是 CSS 硬编码，i18n 切不到。",
           "kind": "组件",
           "file": "components.css",
-          "line": 40,
-          "selector": ".field__label--optional::after",
+          "line": 43,
+          "selector": ".field__label--optional .field__mark",
+          "media": "",
+          "demos": [],
+          "snippet": ""
+        },
+        {
+          "name": "field__mark",
+          "note": "可选项标记。文字由组件渲染（`.field__mark`），不用 ::after 的 content —— content 里的文字是 CSS 硬编码，i18n 切不到。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 43,
+          "selector": ".field__label--optional .field__mark",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
         {
           "name": "field__hint",
-          "note": "可选项标记",
+          "note": "可选项标记。文字由组件渲染（`.field__mark`），不用 ::after 的 content —— content 里的文字是 CSS 硬编码，i18n 切不到。",
           "kind": "组件",
           "file": "components.css",
-          "line": 48,
+          "line": 50,
           "selector": ".field__hint",
           "media": "",
           "demos": [
-            "form",
-            "images"
+            "images",
+            "components"
           ],
-          "snippet": "<span class=\"field__hint\">库存锁定，暂不可修改</span>"
+          "snippet": "<span class=\"field__hint\">…</span>"
         },
         {
           "name": "field__hint--success",
           "note": "成功态提示：与 .input--success 配对，颜色走语义色",
           "kind": "组件",
           "file": "components.css",
-          "line": 55,
+          "line": 57,
           "selector": ".field__hint--success",
           "media": "",
-          "demos": [
-            "form"
-          ],
+          "demos": [],
           "snippet": ""
         },
         {
@@ -1118,12 +1127,12 @@
           "note": "成功态提示：与 .input--success 配对，颜色走语义色",
           "kind": "组件",
           "file": "components.css",
-          "line": 57,
+          "line": 59,
           "selector": ".field__error",
           "media": "",
           "demos": [
-            "form",
-            "typography"
+            "typography",
+            "components"
           ],
           "snippet": ""
         },
@@ -1132,12 +1141,10 @@
           "note": "两列表单布局",
           "kind": "组件",
           "file": "components.css",
-          "line": 83,
+          "line": 85,
           "selector": ".field-row",
           "media": "",
-          "demos": [
-            "form"
-          ],
+          "demos": [],
           "snippet": ""
         }
       ]
@@ -1152,7 +1159,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 96,
+          "line": 98,
           "selector": ".input",
           "media": "",
           "demos": [
@@ -1160,7 +1167,8 @@
             "form",
             "icon-picker",
             "surfaces",
-            "typography"
+            "typography",
+            "components"
           ],
           "snippet": "<input class=\"input\" …>"
         },
@@ -1169,33 +1177,31 @@
           "note": "错误态 —— 用 error 色而不是主色，避免和聚焦态混淆",
           "kind": "组件",
           "file": "components.css",
-          "line": 128,
+          "line": 130,
           "selector": ".input--error",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
-          "snippet": "<input class=\"input input--error\" …>"
+          "snippet": ""
         },
         {
           "name": "input--success",
           "note": "成功态",
           "kind": "组件",
           "file": "components.css",
-          "line": 132,
+          "line": 134,
           "selector": ".input--success",
           "media": "",
-          "demos": [
-            "form"
-          ],
-          "snippet": "<input class=\"input input--success\" …>"
+          "demos": [],
+          "snippet": ""
         },
         {
           "name": "input--sm",
-          "note": "尺寸",
+          "note": "尺寸 —— 三号都引用同一组令牌，保证与按钮、步进器同高同圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 136,
+          "line": 138,
           "selector": ".input--sm",
           "media": "",
           "demos": [
@@ -1205,27 +1211,25 @@
         },
         {
           "name": "input--lg",
-          "note": "尺寸",
+          "note": "尺寸 —— 三号都引用同一组令牌，保证与按钮、步进器同高同圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 137,
+          "line": 145,
           "selector": ".input--lg",
           "media": "",
-          "demos": [
-            "form"
-          ],
-          "snippet": "<input class=\"input input--lg\" …>"
+          "demos": [],
+          "snippet": ""
         },
         {
           "name": "textarea",
-          "note": "文本域",
+          "note": "文本域。横向内边距与输入框同源，纵向用 --space-3：多行控件的高度由内容决定，不该跟着控件档位走。",
           "kind": "组件",
           "file": "components.css",
-          "line": 140,
+          "line": 155,
           "selector": ".textarea",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -1234,11 +1238,12 @@
           "note": "带图标的输入框",
           "kind": "组件",
           "file": "components.css",
-          "line": 164,
+          "line": 189,
           "selector": ".input-wrap",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -1247,11 +1252,12 @@
           "note": "带图标的输入框",
           "kind": "组件",
           "file": "components.css",
-          "line": 172,
+          "line": 197,
           "selector": ".input-wrap__icon",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -1260,11 +1266,12 @@
           "note": "带单位 / 后缀",
           "kind": "组件",
           "file": "components.css",
-          "line": 181,
+          "line": 206,
           "selector": ".input-wrap__suffix",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -1273,12 +1280,10 @@
           "note": "带单位 / 后缀",
           "kind": "组件",
           "file": "components.css",
-          "line": 188,
+          "line": 213,
           "selector": ".input-wrap--suffix .input",
           "media": "",
-          "demos": [
-            "form"
-          ],
+          "demos": [],
           "snippet": ""
         },
         {
@@ -1286,7 +1291,7 @@
           "note": "多选 / 标签输入：容器要能换行并自动长高（默认的 input-wrap 是单行、固定 40 高）",
           "kind": "组件",
           "file": "components.css",
-          "line": 192,
+          "line": 217,
           "selector": ".input-wrap--chips",
           "media": "",
           "demos": [
@@ -1299,12 +1304,10 @@
           "note": "下拉：右边要给箭头让位，图标位置也偏右",
           "kind": "组件",
           "file": "components.css",
-          "line": 204,
+          "line": 229,
           "selector": ".input-wrap--select .input",
           "media": "",
-          "demos": [
-            "form"
-          ],
+          "demos": [],
           "snippet": ""
         },
         {
@@ -1312,12 +1315,10 @@
           "note": "下拉：右边要给箭头让位，图标位置也偏右",
           "kind": "组件",
           "file": "components.css",
-          "line": 207,
+          "line": 232,
           "selector": ".input-wrap--clear .input",
           "media": "",
-          "demos": [
-            "form"
-          ],
+          "demos": [],
           "snippet": ""
         },
         {
@@ -1325,11 +1326,11 @@
           "note": "清除按钮",
           "kind": "组件",
           "file": "components.css",
-          "line": 210,
+          "line": 235,
           "selector": ".input-wrap__clear",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -1338,11 +1339,11 @@
           "note": "字数计数",
           "kind": "组件",
           "file": "components.css",
-          "line": 230,
+          "line": 255,
           "selector": ".textarea-foot",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         }
@@ -1358,24 +1359,96 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 243,
+          "line": 268,
           "selector": ".select",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
         {
           "name": "select--placeholder",
-          "note": "自绘箭头：用两层渐变拼一个 V，避免引入图标字体",
+          "note": "箭头用两层渐变拼一个 V 画在这里，不用 sprite：它必须取到var(--text-secondary)，才能跟着主题与深色模式走；<use> 塞不进background-image，data URI 又会把颜色写死。⚠️ 下面这段 background-image 就是箭头本体 —— 任何覆盖它的规则都会让箭头静默消失，右侧 38px 内边距同时失效（文字铺到箭头底下）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 274,
+          "line": 303,
           "selector": ".select--placeholder",
           "media": "",
           "demos": [
-            "form"
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "select-trigger",
+          "note": "自定义下拉的触发器：UiPopover 的根节点是 button，加上这个类就能长得和原生 .select 一样（同样高度、右内边距给箭头让位、左对齐）。箭头用 ::after 画，不塞进 background-image —— 触发器自身常带背景色，混在一起会和 .select 那条「覆盖 background-image 会让箭头消失」的坑撞上。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 309,
+          "selector": ".select-trigger",
+          "media": "",
+          "demos": [
+            "form",
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "select-trigger__placeholder",
+          "note": "未选择时的占位文字：与原生 .select--placeholder 同一语义",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 335,
+          "selector": ".select-trigger__placeholder",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "tag",
+          "note": "面板里的勾选块（多选下拉）",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 341,
+          "selector": ".select-trigger .tag",
+          "media": "",
+          "demos": [
+            "colors",
+            "form",
+            "surfaces",
+            "theme",
+            "typography",
+            "components"
+          ],
+          "snippet": "<span class=\"tag\">产品追溯</span>"
+        },
+        {
+          "name": "ck",
+          "note": "面板里的勾选块（多选下拉）",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 343,
+          "selector": ".ck",
+          "media": "",
+          "demos": [
+            "form",
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "ck--on",
+          "note": "面板里的勾选块（多选下拉）",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 352,
+          "selector": ".ck--on",
+          "media": "",
+          "demos": [
+            "components"
           ],
           "snippet": ""
         }
@@ -1391,12 +1464,11 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 280,
+          "line": 380,
           "selector": ".btn",
           "media": "",
           "demos": [
             "colors",
-            "components",
             "download",
             "form",
             "icon-picker",
@@ -1411,12 +1483,11 @@
           "note": "主按钮：品牌色底 + 品牌色阴影",
           "kind": "组件",
           "file": "components.css",
-          "line": 303,
+          "line": 403,
           "selector": ".btn--primary",
           "media": "",
           "demos": [
             "colors",
-            "components",
             "download",
             "form",
             "icon-picker",
@@ -1431,7 +1502,7 @@
           "note": "次按钮。底色用 --action-neutral 而不是 --color-neutral-100：原始灰阶在深色模式下不会被覆盖，会得到浅底浅字的 1.28:1。--action-neutral 在浅色下解析成同一个 neutral-100，深色下换成半透明白覆盖层。",
           "kind": "组件",
           "file": "components.css",
-          "line": 315,
+          "line": 415,
           "selector": ".btn--secondary",
           "media": "",
           "demos": [
@@ -1447,12 +1518,11 @@
           "note": "描边按钮",
           "kind": "组件",
           "file": "components.css",
-          "line": 323,
+          "line": 423,
           "selector": ".btn--outline",
           "media": "",
           "demos": [
             "colors",
-            "components",
             "form",
             "icon-picker",
             "surfaces",
@@ -1465,7 +1535,7 @@
           "note": "文字按钮",
           "kind": "组件",
           "file": "components.css",
-          "line": 332,
+          "line": 432,
           "selector": ".btn--text",
           "media": "",
           "demos": [
@@ -1478,7 +1548,7 @@
           "note": "危险按钮",
           "kind": "组件",
           "file": "components.css",
-          "line": 341,
+          "line": 441,
           "selector": ".btn--danger",
           "media": "",
           "demos": [
@@ -1491,7 +1561,7 @@
           "note": "幽灵按钮（深色面上用）",
           "kind": "组件",
           "file": "components.css",
-          "line": 345,
+          "line": 445,
           "selector": ".btn--ghost",
           "media": "",
           "demos": [
@@ -1501,24 +1571,24 @@
         },
         {
           "name": "btn--sm",
-          "note": "尺寸",
+          "note": "尺寸 —— 与输入框同源，同档位必然等高同圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 353,
+          "line": 453,
           "selector": ".btn--sm",
           "media": "",
           "demos": [
             "form",
             "icon-picker"
           ],
-          "snippet": "<button class=\"btn btn--outline btn--sm\">清除筛选</button>"
+          "snippet": ""
         },
         {
           "name": "btn--lg",
-          "note": "尺寸",
+          "note": "尺寸 —— 与输入框同源，同档位必然等高同圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 354,
+          "line": 459,
           "selector": ".btn--lg",
           "media": "",
           "demos": [
@@ -1529,10 +1599,10 @@
         },
         {
           "name": "btn--icon",
-          "note": "图标按钮",
+          "note": "图标按钮：宽度等于同档位的高度，保证是正方形",
           "kind": "组件",
           "file": "components.css",
-          "line": 357,
+          "line": 467,
           "selector": ".btn--icon",
           "media": "",
           "demos": [
@@ -1545,7 +1615,7 @@
           "note": "全宽",
           "kind": "组件",
           "file": "components.css",
-          "line": 362,
+          "line": 472,
           "selector": ".btn--block",
           "media": "",
           "demos": [
@@ -1558,7 +1628,7 @@
           "note": "胶囊按钮：筛选、标签切换",
           "kind": "组件",
           "file": "components.css",
-          "line": 365,
+          "line": 475,
           "selector": ".btn--pill",
           "media": "",
           "demos": [
@@ -1571,7 +1641,7 @@
           "note": "加载态",
           "kind": "组件",
           "file": "components.css",
-          "line": 368,
+          "line": 478,
           "selector": ".btn--loading",
           "media": "",
           "demos": [
@@ -1591,12 +1661,10 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 390,
+          "line": 500,
           "selector": ".btn-group",
           "media": "",
-          "demos": [
-            "form"
-          ],
+          "demos": [],
           "snippet": ""
         },
         {
@@ -1604,11 +1672,11 @@
           "note": "分段控件：整体是填充底，选中项是白块浮起",
           "kind": "组件",
           "file": "components.css",
-          "line": 416,
+          "line": 526,
           "selector": ".segmented",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -1617,11 +1685,11 @@
           "note": "分段控件：整体是填充底，选中项是白块浮起",
           "kind": "组件",
           "file": "components.css",
-          "line": 423,
+          "line": 533,
           "selector": ".segmented__item",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         }
@@ -1637,11 +1705,11 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 451,
+          "line": 561,
           "selector": ".choice",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -1650,11 +1718,11 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 460,
+          "line": 570,
           "selector": ".choice--disabled",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -1663,24 +1731,24 @@
           "note": "隐藏原生控件但保留可访问性",
           "kind": "组件",
           "file": "components.css",
-          "line": 463,
+          "line": 573,
           "selector": ".choice__input",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
-          "snippet": "<input class=\"choice__input\" …>"
+          "snippet": ""
         },
         {
           "name": "choice__mark",
           "note": "隐藏原生控件但保留可访问性",
           "kind": "组件",
           "file": "components.css",
-          "line": 473,
+          "line": 583,
           "selector": ".choice__mark",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -1689,11 +1757,11 @@
           "note": "隐藏原生控件但保留可访问性",
           "kind": "组件",
           "file": "components.css",
-          "line": 485,
+          "line": 595,
           "selector": ".choice__mark--radio",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -1702,11 +1770,11 @@
           "note": "单选组：纵向排列",
           "kind": "组件",
           "file": "components.css",
-          "line": 526,
+          "line": 636,
           "selector": ".choice-group",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -1715,11 +1783,11 @@
           "note": "单选组：纵向排列",
           "kind": "组件",
           "file": "components.css",
-          "line": 527,
+          "line": 637,
           "selector": ".choice-group--row",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -1728,11 +1796,24 @@
           "note": "卡片式选择：适合品类、方案这类需要说明的选项",
           "kind": "组件",
           "file": "components.css",
-          "line": 530,
+          "line": 640,
           "selector": ".choice-card",
           "media": "",
           "demos": [
-            "form"
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "choice-card--disabled",
+          "note": "卡片式选择：适合品类、方案这类需要说明的选项",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 652,
+          "selector": ".choice-card--disabled",
+          "media": "",
+          "demos": [
+            "components"
           ],
           "snippet": ""
         },
@@ -1741,24 +1822,24 @@
           "note": "卡片式选择：适合品类、方案这类需要说明的选项",
           "kind": "组件",
           "file": "components.css",
-          "line": 542,
+          "line": 658,
           "selector": ".choice-card__input",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
-          "snippet": "<input class=\"choice-card__input\" …>"
+          "snippet": ""
         },
         {
           "name": "choice-card__body",
           "note": "卡片式选择：适合品类、方案这类需要说明的选项",
           "kind": "组件",
           "file": "components.css",
-          "line": 543,
+          "line": 659,
           "selector": ".choice-card__body",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -1767,11 +1848,11 @@
           "note": "卡片式选择：适合品类、方案这类需要说明的选项",
           "kind": "组件",
           "file": "components.css",
-          "line": 544,
+          "line": 660,
           "selector": ".choice-card__title",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -1780,11 +1861,11 @@
           "note": "卡片式选择：适合品类、方案这类需要说明的选项",
           "kind": "组件",
           "file": "components.css",
-          "line": 545,
+          "line": 661,
           "selector": ".choice-card__desc",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         }
@@ -1800,11 +1881,11 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 559,
+          "line": 675,
           "selector": ".switch",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -1813,11 +1894,11 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 567,
+          "line": 683,
           "selector": ".switch--disabled",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -1826,24 +1907,24 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 568,
+          "line": 684,
           "selector": ".switch__input",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
-          "snippet": "<input class=\"switch__input\" …>"
+          "snippet": ""
         },
         {
           "name": "switch__track",
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 570,
+          "line": 686,
           "selector": ".switch__track",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -1852,11 +1933,11 @@
           "note": "小号",
           "kind": "组件",
           "file": "components.css",
-          "line": 597,
+          "line": 713,
           "selector": ".switch--sm .switch__track",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         }
@@ -1872,11 +1953,10 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 605,
+          "line": 721,
           "selector": ".tabs",
           "media": "",
           "demos": [
-            "form",
             "components"
           ],
           "snippet": ""
@@ -1886,11 +1966,10 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 607,
+          "line": 723,
           "selector": ".tabs__list",
           "media": "",
           "demos": [
-            "form",
             "components"
           ],
           "snippet": ""
@@ -1900,11 +1979,10 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 616,
+          "line": 732,
           "selector": ".tabs__tab",
           "media": "",
           "demos": [
-            "form",
             "typography",
             "components"
           ],
@@ -1915,11 +1993,11 @@
           "note": "药丸的圆角是半高（约 16px），间隔必须明显大于它才不会相切。12px 是「看得出是两个独立药丸」的最小值，再小就粘在一起。",
           "kind": "组件",
           "file": "components.css",
-          "line": 654,
+          "line": 770,
           "selector": ".tabs__list--pill",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         }
@@ -1931,35 +2009,19 @@
       "file": "components.css",
       "classes": [
         {
-          "name": "tag",
-          "note": "",
-          "kind": "组件",
-          "file": "components.css",
-          "line": 670,
-          "selector": ".tag",
-          "media": "",
-          "demos": [
-            "colors",
-            "form",
-            "surfaces",
-            "theme",
-            "typography"
-          ],
-          "snippet": "<span class=\"tag\">产品追溯</span>"
-        },
-        {
           "name": "tag--brand",
           "note": "品牌标签的底用 --surface-tint-2：浅色下它就是 primary-100，深色下换成同色相的深底，与 --text-on-tint 配对成立。直接用 --color-primary-100 会在深色下得到浅底浅字（1.24:1）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 685,
+          "line": 801,
           "selector": ".tag--brand",
           "media": "",
           "demos": [
             "colors",
             "form",
             "surfaces",
-            "theme"
+            "theme",
+            "components"
           ],
           "snippet": "<span class=\"tag tag--brand\">主推产品</span>"
         },
@@ -1968,7 +2030,7 @@
           "note": "品牌标签的底用 --surface-tint-2：浅色下它就是 primary-100，深色下换成同色相的深底，与 --text-on-tint 配对成立。直接用 --color-primary-100 会在深色下得到浅底浅字（1.24:1）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 686,
+          "line": 802,
           "selector": ".tag--success",
           "media": "",
           "demos": [
@@ -1981,7 +2043,7 @@
           "note": "品牌标签的底用 --surface-tint-2：浅色下它就是 primary-100，深色下换成同色相的深底，与 --text-on-tint 配对成立。直接用 --color-primary-100 会在深色下得到浅底浅字（1.24:1）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 687,
+          "line": 803,
           "selector": ".tag--warning",
           "media": "",
           "demos": [
@@ -1994,7 +2056,7 @@
           "note": "品牌标签的底用 --surface-tint-2：浅色下它就是 primary-100，深色下换成同色相的深底，与 --text-on-tint 配对成立。直接用 --color-primary-100 会在深色下得到浅底浅字（1.24:1）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 688,
+          "line": 804,
           "selector": ".tag--error",
           "media": "",
           "demos": [
@@ -2007,11 +2069,12 @@
           "note": "可删除标签",
           "kind": "组件",
           "file": "components.css",
-          "line": 691,
+          "line": 807,
           "selector": ".tag__remove",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         }
@@ -2027,7 +2090,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 725,
+          "line": 841,
           "selector": ".empty",
           "media": "",
           "demos": [
@@ -2042,7 +2105,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 732,
+          "line": 848,
           "selector": ".empty__title",
           "media": "",
           "demos": [
@@ -2057,7 +2120,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 733,
+          "line": 849,
           "selector": ".empty__desc",
           "media": "",
           "demos": [
@@ -2072,20 +2135,21 @@
           "note": "操作区：空状态要给出「现在能做什么」，否则用户只能干看着",
           "kind": "组件",
           "file": "components.css",
-          "line": 735,
+          "line": 851,
           "selector": ".empty__action",
           "media": "",
           "demos": [
+            "form",
             "components"
           ],
-          "snippet": ""
+          "snippet": "<div class=\"empty__action\">清除筛选</div>"
         },
         {
           "name": "skeleton",
           "note": "操作区：空状态要给出「现在能做什么」，否则用户只能干看着",
           "kind": "组件",
           "file": "components.css",
-          "line": 737,
+          "line": 853,
           "selector": ".skeleton",
           "media": "",
           "demos": [
@@ -2099,7 +2163,7 @@
           "note": "骨架屏的两种基础形状：媒体位与文字行。形状要贴近真实内容，所以高度写成类而不是让页面各自写行内值。",
           "kind": "组件",
           "file": "components.css",
-          "line": 750,
+          "line": 866,
           "selector": ".skeleton--media",
           "media": "",
           "demos": [
@@ -2112,7 +2176,7 @@
           "note": "贴住卡片顶边，与外层圆角一致",
           "kind": "组件",
           "file": "components.css",
-          "line": 754,
+          "line": 870,
           "selector": ".skeleton--line",
           "media": "",
           "demos": [
@@ -2125,7 +2189,7 @@
           "note": "贴住卡片顶边，与外层圆角一致",
           "kind": "组件",
           "file": "components.css",
-          "line": 755,
+          "line": 871,
           "selector": ".skeleton--line-sm",
           "media": "",
           "demos": [
@@ -2138,7 +2202,7 @@
           "note": "贴住卡片顶边，与外层圆角一致",
           "kind": "组件",
           "file": "components.css",
-          "line": 756,
+          "line": 872,
           "selector": ".skeleton--line-xs",
           "media": "",
           "demos": [
@@ -2158,11 +2222,10 @@
           "note": "间距与圆角对齐：项是 8px 圆角，间隔就不能小于 8px。之前用 4px，当前页的实心块与相邻 hover 项的圆角会在中间相切，看起来像两个块被咬掉一角。⚠️ 必须允许换行：9 项分页在 320px 容器里约 386px 宽，不换行会把整个页面撑出横向滚动（实测 404 > 320）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 770,
+          "line": 886,
           "selector": ".pagination",
           "media": "",
           "demos": [
-            "form",
             "components"
           ],
           "snippet": ""
@@ -2172,11 +2235,10 @@
           "note": "间距与圆角对齐：项是 8px 圆角，间隔就不能小于 8px。之前用 4px，当前页的实心块与相邻 hover 项的圆角会在中间相切，看起来像两个块被咬掉一角。⚠️ 必须允许换行：9 项分页在 320px 容器里约 386px 宽，不换行会把整个页面撑出横向滚动（实测 404 > 320）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 771,
+          "line": 887,
           "selector": ".pagination__item",
           "media": "",
           "demos": [
-            "form",
             "components"
           ],
           "snippet": ""
@@ -2186,11 +2248,10 @@
           "note": "间距与圆角对齐：项是 8px 圆角，间隔就不能小于 8px。之前用 4px，当前页的实心块与相邻 hover 项的圆角会在中间相切，看起来像两个块被咬掉一角。⚠️ 必须允许换行：9 项分页在 320px 容器里约 386px 宽，不换行会把整个页面撑出横向滚动（实测 404 > 320）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 790,
+          "line": 907,
           "selector": ".pagination__ellipsis",
           "media": "",
           "demos": [
-            "form",
             "components"
           ],
           "snippet": ""
@@ -2204,27 +2265,27 @@
       "classes": [
         {
           "name": "checkline",
-          "note": "选项是胶囊、选中后整块填色，相邻两项的圆头容易显得挤。间距取 12px，与药丸标签页保持一致。",
+          "note": "选项是胶囊、选中后整块填色，相邻两项的圆头容易显得挤。高度取小号控件档（32px）：它是筛选栏里的密集控件，不是正文里的标签。此前靠 7px 上下内边距撑到 40.5px —— 和默认号输入框一样高，一排筛选项会占掉半行，也让它比同页任何胶囊都大（.tag 24px、分段项 36.5px）。间距 8px：胶囊变矮后 12px 会显得松散。",
           "kind": "组件",
           "file": "components.css",
-          "line": 798,
+          "line": 918,
           "selector": ".checkline",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
         {
           "name": "checkline__item",
-          "note": "选项是胶囊、选中后整块填色，相邻两项的圆头容易显得挤。间距取 12px，与药丸标签页保持一致。",
+          "note": "选项是胶囊、选中后整块填色，相邻两项的圆头容易显得挤。高度取小号控件档（32px）：它是筛选栏里的密集控件，不是正文里的标签。此前靠 7px 上下内边距撑到 40.5px —— 和默认号输入框一样高，一排筛选项会占掉半行，也让它比同页任何胶囊都大（.tag 24px、分段项 36.5px）。间距 8px：胶囊变矮后 12px 会显得松散。",
           "kind": "组件",
           "file": "components.css",
-          "line": 803,
+          "line": 923,
           "selector": ".checkline__item",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         }
@@ -2240,11 +2301,12 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 835,
+          "line": 957,
           "selector": ".upload",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -2253,11 +2315,12 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 851,
+          "line": 973,
           "selector": ".upload__icon",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -2266,11 +2329,12 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 852,
+          "line": 974,
           "selector": ".upload:hover .upload__icon, .upload--over .upload__icon",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -2279,11 +2343,12 @@
           "note": "拖拽悬停：虚线变实线，边界更明确",
           "kind": "组件",
           "file": "components.css",
-          "line": 862,
+          "line": 984,
           "selector": ".upload__title",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -2292,11 +2357,12 @@
           "note": "拖拽悬停：虚线变实线，边界更明确",
           "kind": "组件",
           "file": "components.css",
-          "line": 869,
+          "line": 991,
           "selector": ".upload__hint",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -2305,7 +2371,7 @@
           "note": "拖拽悬停：虚线变实线，边界更明确",
           "kind": "组件",
           "file": "components.css",
-          "line": 871,
+          "line": 993,
           "selector": ".upload--error",
           "media": "",
           "demos": [],
@@ -2316,10 +2382,12 @@
           "note": "拖拽悬停：虚线变实线，边界更明确",
           "kind": "组件",
           "file": "components.css",
-          "line": 874,
+          "line": 996,
           "selector": ".upload--disabled",
           "media": "",
-          "demos": [],
+          "demos": [
+            "components"
+          ],
           "snippet": ""
         },
         {
@@ -2327,11 +2395,12 @@
           "note": "紧凑型",
           "kind": "组件",
           "file": "components.css",
-          "line": 883,
+          "line": 1005,
           "selector": ".upload--sm",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -2340,7 +2409,7 @@
           "note": "文件列表",
           "kind": "组件",
           "file": "components.css",
-          "line": 888,
+          "line": 1010,
           "selector": ".filelist",
           "media": "",
           "demos": [
@@ -2353,7 +2422,7 @@
           "note": "文件列表",
           "kind": "组件",
           "file": "components.css",
-          "line": 895,
+          "line": 1017,
           "selector": ".file",
           "media": "",
           "demos": [
@@ -2366,7 +2435,7 @@
           "note": "文件列表",
           "kind": "组件",
           "file": "components.css",
-          "line": 905,
+          "line": 1027,
           "selector": ".file__icon",
           "media": "",
           "demos": [
@@ -2380,7 +2449,7 @@
           "note": "文件列表",
           "kind": "组件",
           "file": "components.css",
-          "line": 920,
+          "line": 1042,
           "selector": ".file__icon--img",
           "media": "",
           "demos": [
@@ -2393,7 +2462,7 @@
           "note": "文件列表",
           "kind": "组件",
           "file": "components.css",
-          "line": 921,
+          "line": 1043,
           "selector": ".file__icon--ok",
           "media": "",
           "demos": [
@@ -2406,7 +2475,7 @@
           "note": "文件列表",
           "kind": "组件",
           "file": "components.css",
-          "line": 922,
+          "line": 1044,
           "selector": ".file__icon--err",
           "media": "",
           "demos": [
@@ -2419,7 +2488,7 @@
           "note": "文件列表",
           "kind": "组件",
           "file": "components.css",
-          "line": 924,
+          "line": 1046,
           "selector": ".file__body",
           "media": "",
           "demos": [
@@ -2432,7 +2501,7 @@
           "note": "内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。",
           "kind": "组件",
           "file": "components.css",
-          "line": 933,
+          "line": 1055,
           "selector": ".file__name",
           "media": "",
           "demos": [
@@ -2445,7 +2514,7 @@
           "note": "内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。",
           "kind": "组件",
           "file": "components.css",
-          "line": 941,
+          "line": 1063,
           "selector": ".file__meta",
           "media": "",
           "demos": [
@@ -2458,7 +2527,7 @@
           "note": "内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。",
           "kind": "组件",
           "file": "components.css",
-          "line": 942,
+          "line": 1064,
           "selector": ".file__meta--err",
           "media": "",
           "demos": [
@@ -2471,7 +2540,7 @@
           "note": "内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。",
           "kind": "组件",
           "file": "components.css",
-          "line": 943,
+          "line": 1065,
           "selector": ".file__meta--ok",
           "media": "",
           "demos": [
@@ -2484,7 +2553,7 @@
           "note": "内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。",
           "kind": "组件",
           "file": "components.css",
-          "line": 945,
+          "line": 1067,
           "selector": ".file__remove",
           "media": "",
           "demos": [
@@ -2497,7 +2566,7 @@
           "note": "进度条（文件上传、表单提交都能用）",
           "kind": "组件",
           "file": "components.css",
-          "line": 964,
+          "line": 1086,
           "selector": ".progress",
           "media": "",
           "demos": [
@@ -2510,7 +2579,7 @@
           "note": "进度条（文件上传、表单提交都能用）",
           "kind": "组件",
           "file": "components.css",
-          "line": 970,
+          "line": 1092,
           "selector": ".progress__bar",
           "media": "",
           "demos": [
@@ -2523,7 +2592,7 @@
           "note": "进度值走 --pct：内联只传一个数，样式仍然全在 CSS 里。直接写 style=\"width:62%\" 在 CSP（style-src 不含 unsafe-inline）下会被拦。",
           "kind": "组件",
           "file": "components.css",
-          "line": 980,
+          "line": 1102,
           "selector": ".progress__bar--success",
           "media": "",
           "demos": [],
@@ -2534,7 +2603,7 @@
           "note": "进度值走 --pct：内联只传一个数，样式仍然全在 CSS 里。直接写 style=\"width:62%\" 在 CSP（style-src 不含 unsafe-inline）下会被拦。",
           "kind": "组件",
           "file": "components.css",
-          "line": 981,
+          "line": 1103,
           "selector": ".progress__bar--error",
           "media": "",
           "demos": [],
@@ -2545,7 +2614,7 @@
           "note": "图片缩略图网格",
           "kind": "组件",
           "file": "components.css",
-          "line": 987,
+          "line": 1109,
           "selector": ".thumbs",
           "media": "",
           "demos": [
@@ -2558,7 +2627,7 @@
           "note": "图片缩略图网格",
           "kind": "组件",
           "file": "components.css",
-          "line": 994,
+          "line": 1116,
           "selector": ".thumb",
           "media": "",
           "demos": [
@@ -2571,7 +2640,7 @@
           "note": "图片缩略图网格",
           "kind": "组件",
           "file": "components.css",
-          "line": 1005,
+          "line": 1127,
           "selector": ".thumb__remove",
           "media": "",
           "demos": [
@@ -2584,7 +2653,7 @@
           "note": "添加按钮：与缩略图同尺寸",
           "kind": "组件",
           "file": "components.css",
-          "line": 1029,
+          "line": 1151,
           "selector": ".thumb--add",
           "media": "",
           "demos": [
@@ -2597,7 +2666,7 @@
           "note": "上传中：白色遮罩 + 转圈",
           "kind": "组件",
           "file": "components.css",
-          "line": 1048,
+          "line": 1170,
           "selector": ".thumb--loading::after",
           "media": "",
           "demos": [
@@ -2617,24 +2686,24 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1076,
+          "line": 1198,
           "selector": ".stepper",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
-          "snippet": "<div class=\"stepper\">− +</div>"
+          "snippet": ""
         },
         {
           "name": "stepper__btn",
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1092,
+          "line": 1214,
           "selector": ".stepper__btn",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -2643,24 +2712,24 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1112,
+          "line": 1234,
           "selector": ".stepper__input",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
-          "snippet": "<input class=\"stepper__input\" …>"
+          "snippet": ""
         },
         {
           "name": "stepper__suffix",
           "note": "单位贴在右侧",
           "kind": "组件",
           "file": "components.css",
-          "line": 1133,
+          "line": 1255,
           "selector": ".stepper__suffix",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -2669,11 +2738,11 @@
           "note": "单位贴在右侧",
           "kind": "组件",
           "file": "components.css",
-          "line": 1142,
+          "line": 1264,
           "selector": ".stepper--disabled",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -2682,11 +2751,11 @@
           "note": "单位贴在右侧",
           "kind": "组件",
           "file": "components.css",
-          "line": 1146,
+          "line": 1268,
           "selector": ".stepper--sm",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
           "snippet": ""
         },
@@ -2695,13 +2764,13 @@
           "note": "单位贴在右侧",
           "kind": "组件",
           "file": "components.css",
-          "line": 1150,
+          "line": 1272,
           "selector": ".stepper--lg",
           "media": "",
           "demos": [
-            "form"
+            "components"
           ],
-          "snippet": "<div class=\"stepper stepper--lg\">− +</div>"
+          "snippet": ""
         }
       ]
     },
@@ -2715,11 +2784,12 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1164,
+          "line": 1286,
           "selector": ".slider",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -2728,11 +2798,12 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1166,
+          "line": 1288,
           "selector": ".slider__head",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -2741,11 +2812,12 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1173,
+          "line": 1295,
           "selector": ".slider__value",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -2754,11 +2826,12 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1179,
+          "line": 1301,
           "selector": ".slider__range-label",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -2767,11 +2840,12 @@
           "note": "禁用",
           "kind": "组件",
           "file": "components.css",
-          "line": 1241,
+          "line": 1363,
           "selector": ".slider--disabled input[type=\"range\"]",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -2780,11 +2854,12 @@
           "note": "刻度",
           "kind": "组件",
           "file": "components.css",
-          "line": 1252,
+          "line": 1374,
           "selector": ".slider__ticks",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": "<div class=\"slider__ticks\">02505007501000</div>"
         },
@@ -2793,11 +2868,12 @@
           "note": "区间（双滑块）",
           "kind": "组件",
           "file": "components.css",
-          "line": 1262,
+          "line": 1384,
           "selector": ".range2",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": "<div class=\"range2\">…</div>"
         },
@@ -2806,11 +2882,12 @@
           "note": "区间（双滑块）",
           "kind": "组件",
           "file": "components.css",
-          "line": 1266,
+          "line": 1388,
           "selector": ".range2__track",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -2819,11 +2896,12 @@
           "note": "区间（双滑块）",
           "kind": "组件",
           "file": "components.css",
-          "line": 1275,
+          "line": 1397,
           "selector": ".range2__fill",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         }
@@ -2839,11 +2917,10 @@
           "note": "数字列右对齐 + 等宽字形，便于竖向比较。⚠️ 表头必须一起右对齐，否则「值」这个表头在左、下面的数字在右，一列两个字写两套对齐。曾经只写了 td.num，全站 23 个 th.num 全部错位。表头不套 --font-mono：表头是中文标签，等宽字体不含中文字形会掉回系统字体，反而和其他表头不一致。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1455,
+          "line": 1598,
           "selector": "td.num, th.num",
           "media": "",
           "demos": [
-            "components",
             "download",
             "icons",
             "images",
@@ -2857,7 +2934,7 @@
           "note": "行高亮 —— 用 tint-2 而不是 tint。⚠️ tint（primary-50）与表头（neutral-100）的明度几乎相同，两者摆在同一张表里，高亮行看起来就成了第二行表头（实测踩到过）。tint-2 是深一档的 primary-100，白底上能明确区分：#bae5e2 vs #f4f4f4。文字用 --text-on-tint，压这一档 ≥4.5:1。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1468,
+          "line": 1611,
           "selector": "tr.hl td",
           "media": "",
           "demos": [
@@ -2880,7 +2957,7 @@
           "note": "语义色文字 —— 用于「通过 / 不通过」这类判定列。⚠️ 选择器必须同时覆盖 `td.ok` 和 `td .ok`：页面里这两类类名全部直接写在 <td> 上（class=\"no\"、\"num no\" 等），原选择器 `td .ok` 是后代选择器，一个都没匹配到 —— 判定列一直是默认正文色，不报错、也看不出来。语义色还要用 token：写死 #2f7d4f 在深色底上只有 2:1。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1480,
+          "line": 1623,
           "selector": "td.ok, td .ok, span.ok",
           "media": "",
           "demos": [
@@ -2903,7 +2980,7 @@
           "note": "语义色文字 —— 用于「通过 / 不通过」这类判定列。⚠️ 选择器必须同时覆盖 `td.ok` 和 `td .ok`：页面里这两类类名全部直接写在 <td> 上（class=\"no\"、\"num no\" 等），原选择器 `td .ok` 是后代选择器，一个都没匹配到 —— 判定列一直是默认正文色，不报错、也看不出来。语义色还要用 token：写死 #2f7d4f 在深色底上只有 2:1。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1481,
+          "line": 1624,
           "selector": "td.no, td .no, span.no",
           "media": "",
           "demos": [
@@ -2926,7 +3003,7 @@
           "note": "窄屏：由外层容器横向滚动，表格保持最小宽度不挤压",
           "kind": "组件",
           "file": "components.css",
-          "line": 1484,
+          "line": 1627,
           "selector": ".tablewrap",
           "media": "",
           "demos": [
@@ -2952,7 +3029,7 @@
           "note": "表格内部的色块（色值列常用）。⚠️ 叫 .swatch 不叫 .sw —— .sw 太短，页面里做一个「开关按钮」类很容易撞上（layout.html 的演示按钮就撞过），撞了不报错、只是悄悄继承这里的 13×13 尺寸，按钮被压成一个小方块，极难排查。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1494,
+          "line": 1637,
           "selector": ".swatch",
           "media": "",
           "demos": [
@@ -2973,7 +3050,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1514,
+          "line": 1657,
           "selector": ".img-frame",
           "media": "",
           "demos": [
@@ -2986,7 +3063,7 @@
           "note": "比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1532,
+          "line": 1675,
           "selector": ".img-frame--1x1",
           "media": "",
           "demos": [
@@ -2999,7 +3076,7 @@
           "note": "比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1533,
+          "line": 1676,
           "selector": ".img-frame--3x2",
           "media": "",
           "demos": [],
@@ -3010,7 +3087,7 @@
           "note": "比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1534,
+          "line": 1677,
           "selector": ".img-frame--4x3",
           "media": "",
           "demos": [
@@ -3023,7 +3100,7 @@
           "note": "16:9 仅用于「图文大卡在手机端」的形态切换",
           "kind": "组件",
           "file": "components.css",
-          "line": 1536,
+          "line": 1679,
           "selector": ".img-frame--16x9",
           "media": "",
           "demos": [],
@@ -3034,7 +3111,7 @@
           "note": "圆角跟随所在容器：卡片内用卡片圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 1539,
+          "line": 1682,
           "selector": ".img-frame--card",
           "media": "",
           "demos": [],
@@ -3045,7 +3122,7 @@
           "note": "圆角跟随所在容器：卡片内用卡片圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 1540,
+          "line": 1683,
           "selector": ".img-frame--none",
           "media": "",
           "demos": [],
@@ -3056,7 +3133,7 @@
           "note": "焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1545,
+          "line": 1688,
           "selector": ".img-frame--top > img",
           "media": "",
           "demos": [],
@@ -3067,7 +3144,7 @@
           "note": "焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1546,
+          "line": 1689,
           "selector": ".img-frame--center > img",
           "media": "",
           "demos": [
@@ -3080,7 +3157,7 @@
           "note": "焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1547,
+          "line": 1690,
           "selector": ".img-frame--bottom > img",
           "media": "",
           "demos": [
@@ -3093,7 +3170,7 @@
           "note": "加载失败降级断图在产品页上很致命（用户会以为资料缺失）。用 ::after 画出占位，比浏览器默认的碎图图标体面得多。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1552,
+          "line": 1695,
           "selector": ".img-frame--fallback",
           "media": "",
           "demos": [
@@ -3106,7 +3183,7 @@
           "note": "加载中骨架",
           "kind": "组件",
           "file": "components.css",
-          "line": 1584,
+          "line": 1727,
           "selector": ".img-frame--loading::before",
           "media": "",
           "demos": [
@@ -3119,7 +3196,7 @@
           "note": "叠字：图上压文字的深色渐变用于 hero、大卡这类需要文字可读的地方。渐变只覆盖文字所在的下半部分，不压满整图。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1602,
+          "line": 1745,
           "selector": ".img-frame--scrim::after",
           "media": "",
           "demos": [],
@@ -3130,7 +3207,7 @@
           "note": "图上文字容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 1616,
+          "line": 1759,
           "selector": ".img-caption",
           "media": "",
           "demos": [],
@@ -3141,7 +3218,7 @@
           "note": "图上文字容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 1623,
+          "line": 1766,
           "selector": ".img-caption__title",
           "media": "",
           "demos": [],
@@ -3152,7 +3229,7 @@
           "note": "图上文字容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 1629,
+          "line": 1772,
           "selector": ".img-caption__desc",
           "media": "",
           "demos": [],
@@ -3163,7 +3240,7 @@
           "note": "素材来源标注本项目大量使用外采/AI 素材，交付须标注来源。这个标记在正式站不出现，只在设计文档和交接阶段使用。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1639,
+          "line": 1782,
           "selector": ".img-credit",
           "media": "",
           "demos": [
@@ -3183,7 +3260,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1679,
+          "line": 1822,
           "selector": ".icon",
           "media": "",
           "demos": [
@@ -3197,7 +3274,7 @@
           "note": "五个尺寸 —— 名称对应像素，不再有别的值",
           "kind": "组件",
           "file": "components.css",
-          "line": 1693,
+          "line": 1836,
           "selector": ".icon--16",
           "media": "",
           "demos": [
@@ -3210,7 +3287,7 @@
           "note": "默认，正文内",
           "kind": "组件",
           "file": "components.css",
-          "line": 1694,
+          "line": 1837,
           "selector": ".icon--20",
           "media": "",
           "demos": [
@@ -3223,7 +3300,7 @@
           "note": "按钮内、列表项",
           "kind": "组件",
           "file": "components.css",
-          "line": 1695,
+          "line": 1838,
           "selector": ".icon--24",
           "media": "",
           "demos": [
@@ -3236,7 +3313,7 @@
           "note": "空状态",
           "kind": "组件",
           "file": "components.css",
-          "line": 1696,
+          "line": 1839,
           "selector": ".icon--32",
           "media": "",
           "demos": [
@@ -3249,7 +3326,7 @@
           "note": "大号空状态、功能入口",
           "kind": "组件",
           "file": "components.css",
-          "line": 1697,
+          "line": 1840,
           "selector": ".icon--48",
           "media": "",
           "demos": [
@@ -3262,8 +3339,182 @@
           "note": "实心图标（如状态圆点）取消描边设置",
           "kind": "组件",
           "file": "components.css",
-          "line": 1700,
+          "line": 1843,
           "selector": ".icon--filled",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        }
+      ]
+    },
+    {
+      "title": "日期面板（UiDatePicker 用）",
+      "kind": "组件",
+      "file": "components.css",
+      "classes": [
+        {
+          "name": "dp",
+          "note": "",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1851,
+          "selector": ".dp",
+          "media": "",
+          "demos": [
+            "form",
+            "components"
+          ],
+          "snippet": "<div class=\"dp\">2026 年 10 月 ‹›</div>"
+        },
+        {
+          "name": "dp__head",
+          "note": "",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1860,
+          "selector": ".dp__head",
+          "media": "",
+          "demos": [
+            "form",
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "dp__title",
+          "note": "",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1866,
+          "selector": ".dp__title",
+          "media": "",
+          "demos": [
+            "form",
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "dp__nav",
+          "note": "",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1867,
+          "selector": ".dp__nav",
+          "media": "",
+          "demos": [
+            "form",
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "dp__grid",
+          "note": "",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1878,
+          "selector": ".dp__grid",
+          "media": "",
+          "demos": [
+            "form",
+            "components"
+          ],
+          "snippet": "<div class=\"dp__grid\">…</div>"
+        },
+        {
+          "name": "dp__dow",
+          "note": "",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1879,
+          "selector": ".dp__dow",
+          "media": "",
+          "demos": [
+            "form",
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "dp__d",
+          "note": "",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1886,
+          "selector": ".dp__d",
+          "media": "",
+          "demos": [
+            "form",
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "dp__d--muted",
+          "note": "",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1900,
+          "selector": ".dp__d--muted",
+          "media": "",
+          "demos": [
+            "form",
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "dp__d--today",
+          "note": "今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1902,
+          "selector": ".dp__d--today",
+          "media": "",
+          "demos": [
+            "form",
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "dp__d--sel",
+          "note": "今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1903,
+          "selector": ".dp__d--sel",
+          "media": "",
+          "demos": [
+            "form",
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "dp__foot",
+          "note": "今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1908,
+          "selector": ".dp__foot",
+          "media": "",
+          "demos": [
+            "form",
+            "components"
+          ],
+          "snippet": "<div class=\"dp__foot\">已选 15 天确定</div>"
+        },
+        {
+          "name": "dp__link",
+          "note": "今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1918,
+          "selector": ".dp__link",
           "media": "",
           "demos": [
             "components"
@@ -3275,7 +3526,7 @@
           "note": "与文字成对出现时的间距",
           "kind": "组件",
           "file": "components.css",
-          "line": 1703,
+          "line": 1928,
           "selector": ".icon-text",
           "media": "",
           "demos": [],
@@ -3283,10 +3534,10 @@
         },
         {
           "name": "icon-btn",
-          "note": "图标按钮：点击区域 ≥40px，图标本身 20px",
+          "note": "图标按钮：点击区域与同档位控件等高，图标本身 20px",
           "kind": "组件",
           "file": "components.css",
-          "line": 1710,
+          "line": 1935,
           "selector": ".icon-btn",
           "media": "",
           "demos": [
@@ -3296,10 +3547,10 @@
         },
         {
           "name": "icon-btn--sm",
-          "note": "图标按钮：点击区域 ≥40px，图标本身 20px",
+          "note": "图标按钮：点击区域与同档位控件等高，图标本身 20px",
           "kind": "组件",
           "file": "components.css",
-          "line": 1727,
+          "line": 1952,
           "selector": ".icon-btn--sm",
           "media": "",
           "demos": [
@@ -3312,7 +3563,7 @@
           "note": "空状态/降级用的图形容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 1734,
+          "line": 1966,
           "selector": ".icon-plate",
           "media": "",
           "demos": [],
@@ -3323,8 +3574,121 @@
           "note": "空状态/降级用的图形容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 1744,
+          "line": 1976,
           "selector": ".icon-plate--error",
+          "media": "",
+          "demos": [],
+          "snippet": ""
+        },
+        {
+          "name": "tabs__icon",
+          "note": "标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1986,
+          "selector": ".tabs__icon",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "tabs__count",
+          "note": "标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1988,
+          "selector": ".tabs__count",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "skeleton-set",
+          "note": "骨架屏预设布局（v2.1）",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 2014,
+          "selector": ".skeleton-set",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "skeleton-set__body",
+          "note": "骨架屏预设布局（v2.1）",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 2016,
+          "selector": ".skeleton-set__body",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "skeleton-set__row",
+          "note": "骨架屏预设布局（v2.1）",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 2024,
+          "selector": ".skeleton-set__row",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "skeleton-set__row--head",
+          "note": "骨架屏预设布局（v2.1）",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 2026,
+          "selector": ".skeleton-set__row--head",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "skeleton-set__avatar",
+          "note": "骨架屏预设布局（v2.1）",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 2028,
+          "selector": ".skeleton-set__avatar",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "skeleton-set--card",
+          "note": "骨架屏预设布局（v2.1）",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 2035,
+          "selector": ".skeleton-set--card .skeleton-set__body",
+          "media": "",
+          "demos": [],
+          "snippet": ""
+        },
+        {
+          "name": "skeleton-set--table",
+          "note": "骨架屏预设布局（v2.1）",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 2037,
+          "selector": ".skeleton-set--table .skeleton-set__row > .skeleton",
           "media": "",
           "demos": [],
           "snippet": ""
@@ -3969,6 +4333,347 @@
       ]
     },
     {
+      "title": "后台侧边导航（UiSideNav）",
+      "kind": "组件",
+      "file": "components-structure.css",
+      "classes": [
+        {
+          "name": "side-nav",
+          "note": "",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 540,
+          "selector": ".side-nav",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav--mini",
+          "note": "",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 554,
+          "selector": ".side-nav--mini",
+          "media": "",
+          "demos": [],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav--hidden",
+          "note": "",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 560,
+          "selector": ".side-nav--hidden",
+          "media": "",
+          "demos": [],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__brand",
+          "note": "品牌区",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 568,
+          "selector": ".side-nav__brand",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__brand-mark",
+          "note": "品牌区",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 580,
+          "selector": ".side-nav__brand-mark",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__brand-text",
+          "note": "品牌区",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 588,
+          "selector": ".side-nav__brand-text",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__scroll",
+          "note": "滚动区",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 598,
+          "selector": ".side-nav__scroll",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__group",
+          "note": "滚动区",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 607,
+          "selector": ".side-nav__group + .side-nav__group",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__group-title",
+          "note": "滚动区",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 609,
+          "selector": ".side-nav__group-title",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__list",
+          "note": "滚动区",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 620,
+          "selector": ".side-nav__list, .side-nav__sublist",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__sublist",
+          "note": "滚动区",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 620,
+          "selector": ".side-nav__list, .side-nav__sublist",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__item",
+          "note": "单项",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 631,
+          "selector": ".side-nav__item",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__item--active",
+          "note": "单项",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 659,
+          "selector": ".side-nav__item--active",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__item--disabled",
+          "note": "单项",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 665,
+          "selector": ".side-nav__item--disabled",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__item--depth-1",
+          "note": "子级缩进。用 padding 而不是 margin：margin 会让 hover 底色跟着缩进，视觉上像\"悬空的块\"。",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 673,
+          "selector": ".side-nav__item--depth-1",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__text",
+          "note": "子级缩进。用 padding 而不是 margin：margin 会让 hover 底色跟着缩进，视觉上像\"悬空的块\"。",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 675,
+          "selector": ".side-nav__text",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__badge",
+          "note": "子级缩进。用 padding 而不是 margin：margin 会让 hover 底色跟着缩进，视觉上像\"悬空的块\"。",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 682,
+          "selector": ".side-nav__badge",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__chevron",
+          "note": "子级缩进。用 padding 而不是 margin：margin 会让 hover 底色跟着缩进，视觉上像\"悬空的块\"。",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 700,
+          "selector": ".side-nav__chevron",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__item--open",
+          "note": "子级缩进。用 padding 而不是 margin：margin 会让 hover 底色跟着缩进，视觉上像\"悬空的块\"。",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 704,
+          "selector": ".side-nav__item--open .side-nav__chevron",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__parent",
+          "note": "mini 浮层",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 717,
+          "selector": ".side-nav__parent",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__flyout-trigger",
+          "note": "mini 浮层",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 719,
+          "selector": ".side-nav__flyout-trigger",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__flyout-title",
+          "note": "mini 浮层",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 732,
+          "selector": ".side-nav__flyout-title",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__item--flyout",
+          "note": "mini 浮层",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 740,
+          "selector": ".side-nav__item--flyout",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__foot",
+          "note": "底部形态切换",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 743,
+          "selector": ".side-nav__foot",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__mode-btn",
+          "note": "底部形态切换",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 749,
+          "selector": ".side-nav__mode-btn",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "side-nav__item--depth-2",
+          "note": "三级缩进：组件分类 → 组件页",
+          "kind": "组件",
+          "file": "components-structure.css",
+          "line": 774,
+          "selector": ".side-nav__item--depth-2",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        }
+      ]
+    },
+    {
       "title": "Modal —— 模态对话框",
       "kind": "组件",
       "file": "components-overlay.css",
@@ -4023,7 +4728,7 @@
           "demos": [
             "components"
           ],
-          "snippet": "<div class=\"modal__body\">…</div>"
+          "snippet": ""
         },
         {
           "name": "modal__foot",
@@ -4036,7 +4741,7 @@
           "demos": [
             "components"
           ],
-          "snippet": "<div class=\"modal__foot\">取消 确认提交</div>"
+          "snippet": ""
         }
       ]
     },
@@ -4066,9 +4771,7 @@
           "line": 132,
           "selector": ".drawer--right",
           "media": "",
-          "demos": [
-            "components"
-          ],
+          "demos": [],
           "snippet": ""
         },
         {
@@ -4119,7 +4822,7 @@
           "demos": [
             "components"
           ],
-          "snippet": "<div class=\"drawer__body\">…</div>"
+          "snippet": ""
         },
         {
           "name": "drawer__foot",
@@ -4132,7 +4835,7 @@
           "demos": [
             "components"
           ],
-          "snippet": "<div class=\"drawer__foot\">重置 应用</div>"
+          "snippet": ""
         }
       ]
     },
@@ -4149,10 +4852,8 @@
           "line": 173,
           "selector": ".popover, .dropdown__panel",
           "media": "",
-          "demos": [
-            "components"
-          ],
-          "snippet": "<div class=\"popover popover--plain cdemo__float\">…</div>"
+          "demos": [],
+          "snippet": ""
         },
         {
           "name": "dropdown__panel",
@@ -4175,10 +4876,8 @@
           "line": 192,
           "selector": ".popover--plain",
           "media": "",
-          "demos": [
-            "components"
-          ],
-          "snippet": "<div class=\"popover popover--plain cdemo__float\">…</div>"
+          "demos": [],
+          "snippet": ""
         },
         {
           "name": "dropdown__item",
@@ -4191,7 +4890,7 @@
           "demos": [
             "components"
           ],
-          "snippet": "<button class=\"dropdown__item dropdown__item--danger\">删除</button>"
+          "snippet": ""
         },
         {
           "name": "dropdown__item--danger",
@@ -4201,10 +4900,8 @@
           "line": 234,
           "selector": ".dropdown__item--danger",
           "media": "",
-          "demos": [
-            "components"
-          ],
-          "snippet": "<button class=\"dropdown__item dropdown__item--danger\">删除</button>"
+          "demos": [],
+          "snippet": ""
         },
         {
           "name": "dropdown__sep",
@@ -4214,9 +4911,7 @@
           "line": 237,
           "selector": ".dropdown__sep",
           "media": "",
-          "demos": [
-            "components"
-          ],
+          "demos": [],
           "snippet": ""
         }
       ]
@@ -4430,8 +5125,8 @@
           "selector": ".list",
           "media": "",
           "demos": [
-            "components",
-            "index"
+            "index",
+            "components"
           ],
           "snippet": ""
         },
@@ -4547,9 +5242,7 @@
           "line": 145,
           "selector": ".desc-list",
           "media": "",
-          "demos": [
-            "components"
-          ],
+          "demos": [],
           "snippet": ""
         },
         {
@@ -4560,9 +5253,7 @@
           "line": 154,
           "selector": ".desc-list__term",
           "media": "",
-          "demos": [
-            "components"
-          ],
+          "demos": [],
           "snippet": ""
         },
         {
@@ -4573,9 +5264,7 @@
           "line": 159,
           "selector": ".desc-list__detail",
           "media": "",
-          "demos": [
-            "components"
-          ],
+          "demos": [],
           "snippet": ""
         }
       ]
@@ -4594,10 +5283,10 @@
           "selector": ".steps",
           "media": "",
           "demos": [
-            "components",
-            "dark"
+            "dark",
+            "components"
           ],
-          "snippet": ""
+          "snippet": "<div class=\"steps\">…</div>"
         },
         {
           "name": "steps__item",
@@ -4964,6 +5653,7 @@
     }
   ],
   "missingDemo": [
+    "btn-group",
     "col--keep",
     "col-grow-1",
     "col-grow-10",
@@ -4976,7 +5666,17 @@
     "col-grow-8",
     "col-grow-9",
     "container--full",
+    "desc-list",
+    "desc-list__detail",
+    "desc-list__term",
     "drawer--left",
+    "drawer--right",
+    "dropdown__item--danger",
+    "dropdown__sep",
+    "field-row",
+    "field__hint--success",
+    "field__label--optional",
+    "field__label--required",
     "g-1",
     "g-10",
     "g-11",
@@ -5008,7 +5708,14 @@
     "img-frame--none",
     "img-frame--scrim",
     "img-frame--top",
+    "input--lg",
+    "input--success",
+    "input-wrap--clear",
+    "input-wrap--select",
+    "input-wrap--suffix",
     "note--warn",
+    "popover",
+    "popover--plain",
     "progress--indeterminate",
     "progress__bar--error",
     "progress__bar--success",
@@ -5032,12 +5739,16 @@
     "row--center",
     "row--stack",
     "section",
+    "side-nav--hidden",
+    "side-nav--mini",
     "site-footer__col",
     "site-footer__heading",
     "site-footer__link",
     "site-footer__link--inline",
     "site-header__inner",
     "site-nav__link",
+    "skeleton-set--card",
+    "skeleton-set--table",
     "stack-grow-1",
     "stack-grow-10",
     "stack-grow-11",
@@ -5054,7 +5765,6 @@
     "u-no-scroll",
     "u-scroll-x",
     "u-truncate",
-    "upload--disabled",
     "upload--error"
   ]
 }

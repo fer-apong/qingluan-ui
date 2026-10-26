@@ -23,7 +23,6 @@
 </head>
 <body>
 
-<div id="docs-header"></div>
 
 
 <div class="container">
@@ -153,7 +152,7 @@
         <div class="n">2</div>
         <div class="t">跑生成器</div>
         <div class="d">自动推导色阶与自适应结论、写出 CSS，并跑二十三项校验（11 浅色 + 12 深色）。不通过会说明原因和怎么改。</div>
-        <code>node docs/build-theme.mjs</code>
+        <code>node src/theme/build-theme.mjs</code>
       </div>
       <div class="st">
         <div class="n">3</div>
@@ -175,7 +174,7 @@
     <div class="note">
       <b>接入 Vite 项目时</b>，把生成器挂到 <code>prebuild</code> 和 <code>predev</code> 脚本上即可，构建前自动生成：
       <br>
-      <code>"scripts": { "prebuild": "node docs/build-theme.mjs", "predev": "node docs/build-theme.mjs" }</code>
+      <code>"scripts": { "prebuild": "node src/theme/build-theme.mjs", "predev": "node src/theme/build-theme.mjs" }</code>
     </div>
   </section>
 

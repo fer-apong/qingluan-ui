@@ -1,6 +1,11 @@
 <template>
-  <div class="tabs">
-    <div class="tabs__list" role="tablist" :aria-label="label">
+  <div class="tabs" :class="{ 'tabs--pill': variant === 'pill' }">
+    <div
+      class="tabs__list"
+      :class="{ 'tabs__list--pill': variant === 'pill' }"
+      role="tablist"
+      :aria-label="label || t('tabs.label')"
+    >
       <button
         v-for="(tab, index) in tabs"
         :key="tab.id"
@@ -15,7 +20,17 @@
         @click="select(tab.id)"
         @keydown="onKeydown($event, index)"
       >
-        {{ tab.label }}
+        <UiIcon
+          v-if="tab.icon"
+          :name="tab.icon"
+          :size="16"
+          class="tabs__icon"
+        />
+        <span class="tabs__label">{{ tab.label }}</span>
+        <!-- 计数不能只靠视觉：读屏要念「3 项」而不是干巴巴一个数字 -->
+        <span v-if="tab.count !== undefined" class="tabs__count">
+          {{ tab.count }}<span class="u-sr-only"> 项</span>
+        </span>
       </button>
     </div>
 
@@ -29,13 +44,18 @@
       :aria-labelledby="`${idBase}-tab-${tab.id}`"
       tabindex="0"
     >
-      <slot :name="tab.id" />
+      <!-- 内容优先级：具名插槽 > tab.content > 默认插槽 -->
+      <slot v-if="$slots[tab.id]" :name="tab.id" />
+      <template v-else-if="tab.content">{{ tab.content }}</template>
+      <slot v-else />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, useId, watch } from "vue";
+import { useUiLocale } from "../i18n";
+import UiIcon from "./UiIcon.vue";
 
 /* ============================================================
    UiTabs —— 标签页
@@ -48,6 +68,11 @@ import { computed, ref, useId, watch } from "vue";
      · 面板带 tabindex="0"，键盘用户能进去读内容
 
    SSR：useId() 生成稳定前缀，避免水合时 aria-controls 指向错位。
+
+   内容来源三选一，优先级从高到低：
+     ① 与 tab.id 同名的具名插槽（复杂结构）
+     ② tabs 数组里的 content 字段（纯文字或简单 HTML）
+     ③ 默认插槽（所有面板共用同一段内容，演示/占位用）
    ============================================================ */
 
 export interface TabItem {
@@ -55,17 +80,33 @@ export interface TabItem {
   id: string;
   /** 显示文字 */
   label: string;
+  /**
+   * 面板内容（可选）。纯文字或简单 HTML 直接写这里，
+   * 复杂结构用同名具名插槽 —— 插槽优先级高于本字段。
+   */
+  content?: string;
+  /** 图标名（Tabler）。渲染在文字前 */
+  icon?: string;
+  /** 计数角标。读屏会念成「N 项」 */
+  count?: number;
 }
+
+const { t } = useUiLocale();
 
 const props = withDefaults(
   defineProps<{
     tabs: TabItem[];
     /** 受控的当前项 */
     modelValue?: string;
-    /** tablist 的可访问名称 */
+    /** tablist 的可访问名称。不传时取语言包 */
     label?: string;
+    /**
+     * 外观：underline 下划线式（内容型切换）
+     *       pill     药丸式（筛选场景，可带图标与计数）
+     */
+    variant?: "underline" | "pill";
   }>(),
-  { modelValue: undefined, label: "标签页" },
+  { modelValue: undefined, label: "", variant: "underline" },
 );
 
 const emit = defineEmits<{

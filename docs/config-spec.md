@@ -102,15 +102,33 @@ tokens.css                 手工维护的固定部分（灰阶、圆角、间�
 
 ### 3.2 圆角
 
+圆角按组件类型分配。**控件类的圆角随尺寸档位变化**，用 `--control-radius*` 那一组，
+不要单独写死 —— 否则同高的输入框和按钮会得到不同弧度。
+
 | Token | 值 | 用于 |
 |---|---|---|
 | `--radius-badge` | 6px | 标签、徽章 |
-| `--radius-input` | 8px | 输入框 |
-| `--radius-button` | 10px | 按钮 |
+| `--control-radius-sm` | 8px | 小号控件（32px 高） |
+| `--control-radius` | 10px | 默认号控件（40px 高） |
+| `--control-radius-lg` | 12px | 大号控件（48px 高） |
+| `--radius-input` | 10px | 输入类控件的别名，等于 `--control-radius` |
 | `--radius-media` | 12px | 图片、图表 |
 | `--radius-card` | 16px | **卡片（主力值）** |
 | `--radius-card-lg` | 20px | 整幅大卡 |
 | `--radius-pill` | 999px | 胶囊 |
+
+### 3.2.1 控件尺寸（小 / 默认 / 大）
+
+高度、横向内边距、圆角成组定义。输入框、下拉、文本域、按钮、步进器、图标按钮
+全部引用这一组，**同一档位必然等高、同圆角**，并排放进筛选栏不会错位。
+
+| Token | 值 | 用于 |
+|---|---|---|
+| `--control-h-sm` | 32px | 表格内、筛选栏 |
+| `--control-h` | 40px | 绝大多数场景 |
+| `--control-h-lg` | 48px | 登录、注册等单字段页 |
+| `--control-h-touch` | 44px | 触摸设备：小号与默认号都提到这个高度 |
+| `--control-px-sm` / `--control-px` / `--control-px-lg` | 12 / 16 / 20px | 对应的横向内边距 |
 
 ### 3.3 间距（4px 步进）
 
@@ -132,7 +150,7 @@ tokens.css                 手工维护的固定部分（灰阶、圆角、间�
 后台表单提交
   → 校验（第二节的规则）
   → 写入 theme.config.json
-  → 执行 node docs/build-theme.mjs
+  → 执行 node src/theme/build-theme.mjs
   → 生成器输出 tokens.generated.css
   → 构建或热更新，页面生效
 ```

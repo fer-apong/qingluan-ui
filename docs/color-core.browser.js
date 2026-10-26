@@ -1,8 +1,9 @@
 /* ============================================================
  * 自动生成 —— 请勿手工编辑
  * ─────────────────────────────────────────────────────────
- * 由 docs/build-theme.mjs 从 docs/color-core.mjs 转换而来。
- * 改色彩数学请改 color-core.mjs，然后重新运行生成器。
+ * 由 docs/build-browser-core.mjs 从 src/theme/color-core.mjs 转换而来。
+ * 改色彩数学请改 color-core.mjs，然后重新运行：
+ *     node docs/build-browser-core.mjs
  *
  * 浏览器侧通过 window.ColorCore 访问全部函数。
  * ============================================================ */
@@ -14,7 +15,7 @@
    色彩核心 —— 生成器与浏览器预览共用的唯一一份数学
    ─────────────────────────────────────────────────────────
    这个文件同时被两处使用：
-     · Node：docs/build-theme.mjs  import 它生成 tokens.generated.css
+     · Node：src/theme/build-theme.mjs  import 它生成 tokens.generated.css
      · 浏览器：由 build-theme.mjs 转换成 color-core.browser.js 后引入
 
    两边必须是同一套公式。只要复制一份到页面里，预览和最终产物就会

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiField 字段容器 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiField 字段容器</p>
+  </div>
+
+  <div class="component-doc" data-component="field">
+<h1>UiField 字段容器</h1>
+<p class="sub">把「标签 → 控件 → 错误 / 帮助文字」这套结构连同无障碍连线一次性接好。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">无独立外观 —— 它只负责排版与语义。外观由里面的控件决定。 效果见文档站「表单与交互」页 01 节。</p>
+<div class="demo"><div data-demo="field-structure"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiField } from &quot;ui-standards&quot;;
+
+const phone = ref(&quot;&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiField label=&quot;手机号&quot; required hint=&quot;不会对外公开&quot; :error=&quot;phone ? '' : '请填写手机号'&quot;&gt;
+    &lt;template #default=&quot;{ id, describedBy, invalid }&quot;&gt;
+      &lt;input
+        :id=&quot;id&quot;
+        v-model=&quot;phone&quot;
+        class=&quot;input&quot;
+        type=&quot;tel&quot;
+        :aria-describedby=&quot;describedBy&quot;
+        :aria-invalid=&quot;invalid&quot;
+      &gt;
+    &lt;/template&gt;
+  &lt;/UiField&gt;
+&lt;/template&gt;</pre>
+<div class="note">常规字段不必这样写。<code>UiInput</code> / <code>UiTextarea</code> / <code>UiSelect</code> / <code>UiStepper</code> 内部已经用了 <code>UiField</code>。只有当你有自绘控件（滑块、日期、级联）需要接入 同一套语义时才直接用 <code>UiField</code>。</div>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标签文字。不传且无 <code>label</code> 插槽时不渲染标签行</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字，显示在控件下方</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字。有值时控件应标红，插槽的 <code>invalid</code> 变为 <code>true</code></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后出现 <code>*</code></td></tr><tr><td><code>optional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后出现「选填」</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>透传给控件，插槽的 <code>disabled</code> 同步</td></tr><tr><td><code>id</code></td><td><code>string</code></td><td>自动生成</td><td>覆盖自动 id。一般不要传</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub"><b>插槽</b>：默认插槽，作用域参数四个：</p>
+<div class="tablewrap"><table><thead><tr><th>参数</th><th>类型</th><th>用途</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>string</code></td><td>绑到控件上；标签的 <code>for</code> 已指向它</td></tr><tr><td><code>describedBy</code></td><td>`string \</td><td>undefined`</td><td>绑到 <code>aria-describedby</code>（已含错误与帮助的 id）</td></tr><tr><td><code>invalid</code></td><td>`true \</td><td>undefined`</td><td>绑到 <code>aria-invalid</code>。无错误时为 <code>undefined</code>，属性不会出现</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td>绑到控件的 <code>disabled</code></td></tr></tbody></table></div>
+<p class="sub"><b>具名插槽</b>：<code>label</code>，用于在标签里放图标或额外标记。</p>
+<p class="sub">组件不发出任何事件。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>点击标签聚焦控件（<code>for</code> ↔ <code>id</code> 已接好）。</li><li>焦点、键盘行为由内部控件决定，<code>UiField</code> 不拦截事件。</li><li>读屏：错误与帮助文字都挂在 <code>aria-describedby</code> 上，控件聚焦时一并播报；</li></ul>
+<p class="sub">  有错误时控件带 <code>aria-invalid=&quot;true&quot;</code>。</p>
+<ul class="md-list"><li><code>required</code> 只加星号与视觉标记，<b>不设置原生 <code>required</code> 属性</b> ——</li></ul>
+<p class="sub">  需要浏览器原生校验时，自己给控件加 <code>required</code>。</p>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不做校验。</b> 只显示你传入的 <code>error</code> 文字，判断对错由你负责。</li><li><b>不生成 <code>aria-errormessage</code>。</b> 用的是 <code>aria-describedby</code>（兼容面更广），</li></ul>
+<p class="sub">  代价是错误提示会被当作&quot;描述&quot;播报，而不是专门的错误通道。</p>
+<ul class="md-list"><li><b>不处理多控件联动。</b> 一个 <code>UiField</code> 对一个控件。日期区间这类两输入框的</li></ul>
+<p class="sub">  场景，用 <code>role=&quot;group&quot;</code> 自己包，或给每个输入单独 <code>aria-label</code>。</p>
+<ul class="md-list"><li><b>不渲染 <code>&lt;fieldset&gt;</code> / <code>&lt;legend&gt;</code>。</b> 复选框组、单选组用</li></ul>
+<p class="sub">  <code>UiCheckboxGroup</code> / <code>UiRadioGroup</code>，它们用的是 <code>role=&quot;group&quot;</code> +   <code>aria-labelledby</code>。</p>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiCheckboxGroup 多选组 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiCheckboxGroup 多选组</p>
+  </div>
+
+  <div class="component-doc" data-component="checkbox-group">
+<h1>UiCheckboxGroup 多选组</h1>
+<p class="sub">一组复选框，带组标题和整组禁用。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「表单与交互」页 05 节「基础」。纵向默认，≤4 项可改横向。</p>
+<div class="demo"><div data-demo="choice"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiCheckboxGroup } from &quot;ui-standards&quot;;
+
+const selected = ref&lt;(string | number)[]&gt;([&quot;laptop&quot;]);
+const options = [
+  { value: &quot;laptop&quot;, label: &quot;笔记本电脑&quot; },
+  { value: &quot;monitor&quot;, label: &quot;显示器&quot; },
+  { value: &quot;mouse&quot;, label: &quot;键鼠外设&quot; },
+  { value: &quot;disk&quot;, label: &quot;存储设备&quot;, disabled: true },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiCheckboxGroup v-model=&quot;selected&quot; label=&quot;品类&quot; :options=&quot;options&quot; /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td>`(string \</td><td>number)[]`</td><td><code>[]</code></td><td>已选值数组</td></tr><tr><td><code>options</code></td><td><code>ChoiceOption[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ value, label, disabled? }</code></td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>组标题</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字</td></tr><tr><td><code>direction</code></td><td>`&quot;column&quot; \</td><td>&quot;row&quot;`</td><td><code>&quot;column&quot;</code></td><td>排列方向。选项 ≤4 个时用 <code>row</code></td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整组禁用</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>—</td><td>表单字段名</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td>`(value: (string \</td><td>number)[]) =&gt; void`</td><td>任一选项勾选或取消时，发出<b>新数组</b>（不改原数组）</td></tr></tbody></table></div>
+<p class="sub">无插槽。选项只能由 <code>options</code> 定义。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>点击文字或方框都能切换 —— 整个 <code>&lt;label&gt;</code> 可点。</li><li>键盘：<code>Tab</code> 逐个聚焦选项，<code>Space</code> 切换。</li><li>读屏：容器是 <code>role=&quot;group&quot;</code> + <code>aria-labelledby</code> 指向组标题，</li></ul>
+<p class="sub">  进入这组时先播报组名。</p>
+<ul class="md-list"><li>勾选标记是旋转的边框画的，跟随主题色。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不支持每项各自的说明文字。</b> 选项只有一行 label。需要&quot;标题 + 一句说明&quot;的</li></ul>
+<p class="sub">  卡片式选择，目前没有组件，用 <code>.choice-card</code> 类自己拼。</p>
+<ul class="md-list"><li><b>不支持全选 / 反选按钮。</b> 需要时自己加按钮并操作 <code>modelValue</code>。</li><li><b>不接受自定义选项渲染。</b> 不能给某项加图标或徽标。</li><li><b>不发单个值事件。</b> 只有整个数组的 <code>update:modelValue</code>；需要知道&quot;具体哪项变了&quot;</li></ul>
+<p class="sub">  请自己比对前后数组。</p>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

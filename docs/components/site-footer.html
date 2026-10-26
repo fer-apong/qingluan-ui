@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSiteFooter 页脚 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSiteFooter 页脚</p>
+  </div>
+
+  <div class="component-doc" data-component="site-footer">
+<h1>UiSiteFooter 页脚</h1>
+<p class="sub">品牌区 + 链接栏 + 底栏。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站任意页的页脚。固定在 <code>ink-800</code> 深色面上。</p>
+<div class="demo"><div data-demo="site-footer"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiSiteFooter } from &quot;ui-standards&quot;;
+
+const groups = [
+  { title: &quot;产品&quot;, links: [{ href: &quot;/products&quot;, label: &quot;全部产品&quot; }] },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiSiteFooter
+    tagline=&quot;跨项目复用的视觉与交互基准&quot;
+    copyright=&quot;© 2026 某某公司&quot;
+    :groups=&quot;groups&quot;
+  /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>groups</code></td><td><code>FooterGroup[]</code></td><td><code>[]</code></td><td>链接分组 <code>{ title, links }</code></td></tr><tr><td><code>tagline</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>品牌区的一句话说明</td></tr><tr><td><code>copyright</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>底栏版权文字</td></tr><tr><td><code>home</code></td><td><code>string</code></td><td><code>&quot;/&quot;</code></td><td>logo 链接地址</td></tr><tr><td><code>navLabel</code></td><td><code>string</code></td><td><code>&quot;页脚导航&quot;</code></td><td>链接区的可访问名称</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>用途</th></tr></thead><tbody><tr><td><code>#brand</code></td><td>品牌区</td></tr><tr><td><code>#meta</code></td><td>底栏附加内容（备案号、语言切换）</td></tr></tbody></table></div>
+<p class="sub">无事件。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>链接是原生 <code>&lt;a&gt;</code>，可聚焦、<code>Enter</code> 跳转。</li><li>读屏：<code>&lt;footer&gt;</code> + 每个分组一个 <code>&lt;nav&gt;</code>。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>背景色固定为 <code>ink-800</code></b>，不跟随深色模式的 <code>--surface-dark</code> ——</li></ul>
+<p class="sub">  那个令牌在深色下会变成比页面更亮的抬升面，页脚会&quot;浮起来&quot;。</p>
+<ul class="md-list"><li><b>不支持多语言切换内置。</b> 需要时用 <code>#meta</code> 插槽自己放。</li><li><b>不做社交图标行。</b> 需要时放 <code>#meta</code>。</li><li><b>不自动从路由生成链接。</b> <code>groups</code> 要你传。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

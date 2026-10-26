@@ -4,7 +4,8 @@
    依赖：tokens.css（颜色、圆角、阴影、间距、字体栈）
    原则：
      · 全部重写原生控件外观，不用浏览器默认样式
-     · 尺寸：控件高 40px（默认）/ 34px（小）/ 48px（大）
+     · 尺寸：三号统一走 --control-h / -sm / -lg（40 / 32 / 48），
+     高度、内边距、圆角成组定义，同档位必然等高同圆角
      · 圆角、间距、颜色一律走 token，不写死
      · 所有交互态（hover / focus / disabled / error）都要定义
    ============================================================ */
@@ -36,9 +37,10 @@
   font-weight: var(--fw-semibold);
 }
 
-/* 可选项标记 */
-.field__label--optional::after {
-  content: "选填";
+/* 可选项标记。
+   文字由组件渲染（`.field__mark`），不用 ::after 的 content ——
+   content 里的文字是 CSS 硬编码，i18n 切不到。 */
+.field__label--optional .field__mark {
   font-size: var(--fs-sm);
   font-weight: var(--fw-regular);
   color: var(--text-muted);
@@ -95,11 +97,11 @@
 
 .input {
   width: 100%;
-  height: 40px;
-  padding: 0 var(--space-3);
+  height: var(--control-h);
+  padding: 0 var(--control-px);
   font: inherit;
   font-size: var(--fs-ui);
-  line-height: 40px;
+  line-height: var(--control-h);
   color: var(--text-body);
   background: var(--surface-card);
   border: var(--border-width) solid var(--border-default);
@@ -132,15 +134,28 @@
 .input--success { border-color: var(--color-success-main); }
 .input--success:focus { box-shadow: 0 0 0 3px rgba(39, 138, 71, .14); }
 
-/* 尺寸 */
-.input--sm { height: 34px; line-height: 34px; font-size: var(--fs-ui); padding: 0 var(--space-3); }
-.input--lg { height: 48px; line-height: 48px; font-size: var(--fs-body); padding: 0 var(--space-4); }
+/* 尺寸 —— 三号都引用同一组令牌，保证与按钮、步进器同高同圆角 */
+.input--sm {
+  height: var(--control-h-sm);
+  line-height: var(--control-h-sm);
+  font-size: var(--fs-ui);
+  padding: 0 var(--control-px-sm);
+  border-radius: var(--control-radius-sm);
+}
+.input--lg {
+  height: var(--control-h-lg);
+  line-height: var(--control-h-lg);
+  font-size: var(--fs-body);
+  padding: 0 var(--control-px-lg);
+  border-radius: var(--control-radius-lg);
+}
 
-/* 文本域 */
+/* 文本域。横向内边距与输入框同源，纵向用 --space-3：
+   多行控件的高度由内容决定，不该跟着控件档位走。 */
 .textarea {
   width: 100%;
   min-height: 104px;
-  padding: var(--space-3);
+  padding: var(--space-3) var(--control-px);
   font: inherit;
   font-size: var(--fs-ui);
   line-height: 1.7;
@@ -159,6 +174,16 @@
   box-shadow: var(--focus-ring);
 }
 .textarea:disabled { background: var(--surface-subtle); color: var(--text-muted); cursor: not-allowed; }
+
+/* 文本域复用输入框的状态类。
+   必须写成 .textarea.input--error 这种双类选择器，并把规则放在 .textarea 之后：
+   .textarea 的 border 简写会把先前 .input--error 设的 border-color 重置回默认，
+   .textarea:focus 又会把错误态的边框改回品牌色 —— 只写 input--error 在文本域上
+   完全不生效，输入框正常、文本域悄悄是默认灰边。 */
+.textarea.input--error { border-color: var(--color-error-main); }
+.textarea.input--error:focus { border-color: var(--color-error-main); box-shadow: 0 0 0 3px rgba(189, 61, 55, .14); }
+.textarea.input--success { border-color: var(--color-success-main); }
+.textarea.input--success:focus { box-shadow: 0 0 0 3px rgba(39, 138, 71, .14); }
 
 /* 带图标的输入框 */
 .input-wrap {
@@ -242,8 +267,8 @@
 
 .select {
   width: 100%;
-  height: 40px;
-  padding: 0 38px 0 var(--space-3);
+  height: var(--control-h);
+  padding: 0 38px 0 var(--control-px);
   font: inherit;
   font-size: var(--fs-ui);
   color: var(--text-body);
@@ -253,7 +278,11 @@
   appearance: none;
   cursor: pointer;
   transition: border-color var(--motion-color), box-shadow var(--motion-color);
-  /* 自绘箭头：用两层渐变拼一个 V，避免引入图标字体 */
+  /* 箭头用两层渐变拼一个 V 画在这里，不用 sprite：它必须取到
+     var(--text-secondary)，才能跟着主题与深色模式走；<use> 塞不进
+     background-image，data URI 又会把颜色写死。
+     ⚠️ 下面这段 background-image 就是箭头本体 —— 任何覆盖它的规则都会让
+       箭头静默消失，右侧 38px 内边距同时失效（文字铺到箭头底下）。 */
   background-image:
     linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
     linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
@@ -273,6 +302,77 @@
 .select:disabled { background-color: var(--surface-subtle); color: var(--text-muted); cursor: not-allowed; }
 .select--placeholder { color: var(--text-muted); }
 
+/* 自定义下拉的触发器：UiPopover 的根节点是 button，加上这个类就能长得
+   和原生 .select 一样（同样高度、右内边距给箭头让位、左对齐）。
+   箭头用 ::after 画，不塞进 background-image —— 触发器自身常带背景色，
+   混在一起会和 .select 那条「覆盖 background-image 会让箭头消失」的坑撞上。 */
+.select-trigger {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 38px 0 var(--control-px);
+  font: inherit;
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+  text-align: left;
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-input);
+  cursor: pointer;
+  transition: border-color var(--motion-color), box-shadow var(--motion-color);
+}
+.select-trigger:hover { border-color: var(--border-strong); }
+.select-trigger:focus-visible {
+  outline: 0;
+  border-color: var(--border-brand);
+  box-shadow: var(--focus-ring);
+}
+.select-trigger[aria-expanded="true"] { border-color: var(--border-brand); }
+
+/* 未选择时的占位文字：与原生 .select--placeholder 同一语义 */
+.select-trigger__placeholder { color: var(--text-muted); }
+
+/* 触发器内部要能放下多个标签（多选下拉），所以不能是单行 nowrap */
+.select-trigger { gap: var(--space-1); flex-wrap: wrap; min-height: var(--control-h); height: auto; padding-top: 5px; padding-bottom: 5px; }
+
+/* 面板里的勾选块（多选下拉） */
+.select-trigger .tag { margin: 0; }
+
+.ck {
+  flex: none;
+  width: 16px; height: 16px;
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ck--on {
+  background: var(--action-primary);
+  border-color: var(--action-primary);
+}
+.ck--on::after {
+  content: "";
+  width: 9px; height: 5px;
+  border-left: 2px solid var(--text-on-primary);
+  border-bottom: 2px solid var(--text-on-primary);
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+.select-trigger::after {
+  content: "";
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--text-secondary);
+  border-bottom: 1.5px solid var(--text-secondary);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
 /* ============================================================
    4. 按钮
    ============================================================ */
@@ -282,8 +382,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  height: 40px;
-  padding: 0 var(--space-4);
+  height: var(--control-h);
+  padding: 0 var(--control-px);
   font: inherit;
   font-size: var(--fs-ui);
   font-weight: var(--fw-medium);
@@ -291,7 +391,7 @@
   white-space: nowrap;
   cursor: pointer;
   border: 0;
-  border-radius: var(--radius-button);
+  border-radius: var(--control-radius);
   text-decoration: none;
   transition: background-color var(--motion-color), color var(--motion-color), border-color var(--motion-color);
 }
@@ -349,14 +449,24 @@
 }
 .btn--ghost:hover { background: rgba(255, 255, 255, .18); }
 
-/* 尺寸 */
-.btn--sm { height: 32px; padding: 0 var(--space-3); font-size: var(--fs-ui); border-radius: var(--radius-md); }
-.btn--lg { height: 48px; padding: 0 var(--space-6); font-size: var(--fs-body); border-radius: var(--radius-xl); }
+/* 尺寸 —— 与输入框同源，同档位必然等高同圆角 */
+.btn--sm {
+  height: var(--control-h-sm);
+  padding: 0 var(--control-px-sm);
+  font-size: var(--fs-ui);
+  border-radius: var(--control-radius-sm);
+}
+.btn--lg {
+  height: var(--control-h-lg);
+  padding: 0 var(--control-px-lg);
+  font-size: var(--fs-body);
+  border-radius: var(--control-radius-lg);
+}
 
-/* 图标按钮 */
-.btn--icon { width: 40px; padding: 0; }
-.btn--icon.btn--sm { width: 32px; }
-.btn--icon.btn--lg { width: 48px; }
+/* 图标按钮：宽度等于同档位的高度，保证是正方形 */
+.btn--icon { width: var(--control-h); padding: 0; }
+.btn--icon.btn--sm { width: var(--control-h-sm); }
+.btn--icon.btn--lg { width: var(--control-h-lg); }
 
 /* 全宽 */
 .btn--block { width: 100%; }
@@ -539,6 +649,12 @@
   transition: border-color var(--motion-color), background-color var(--motion-color), box-shadow var(--motion-color);
 }
 .choice-card:hover { border-color: var(--border-strong); }
+.choice-card--disabled {
+  background: var(--surface-subtle);
+  cursor: not-allowed;
+  opacity: .7;
+}
+.choice-card--disabled:hover { border-color: var(--border-default); }
 .choice-card__input { position: absolute; opacity: 0; width: 0; height: 0; }
 .choice-card__body { flex: 1; min-width: 0; }
 .choice-card__title { font-size: var(--fs-ui); font-weight: var(--fw-semibold); color: var(--text-heading); }
@@ -769,7 +885,8 @@
       不换行会把整个页面撑出横向滚动（实测 404 > 320）。 */
 .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .pagination__item {
-  min-width: 34px; height: 34px;
+  min-width: var(--control-h-sm);
+  height: var(--control-h-sm);
   padding: 0 var(--space-2);
   display: inline-flex;
   align-items: center;
@@ -779,7 +896,7 @@
   color: var(--text-body);
   background: transparent;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--control-radius-sm);
   cursor: pointer;
   font-variant-numeric: tabular-nums;
   transition: background-color var(--motion-color), color var(--motion-color);
@@ -794,18 +911,23 @@
    ============================================================ */
 
 /* 选项是胶囊、选中后整块填色，相邻两项的圆头容易显得挤。
-   间距取 12px，与药丸标签页保持一致。 */
+   高度取小号控件档（32px）：它是筛选栏里的密集控件，不是正文里的标签。
+   此前靠 7px 上下内边距撑到 40.5px —— 和默认号输入框一样高，一排筛选项
+   会占掉半行，也让它比同页任何胶囊都大（.tag 24px、分段项 36.5px）。
+   间距 8px：胶囊变矮后 12px 会显得松散。 */
 .checkline {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 .checkline__item {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 7px 13px;
+  height: var(--control-h-sm);
+  padding: 0 var(--control-px-sm);
   font-size: var(--fs-ui);
+  line-height: 1;
   color: var(--text-body);
   background: var(--surface-card);
   border: var(--border-width) solid var(--border-default);
@@ -1076,7 +1198,7 @@
 .stepper {
   display: inline-flex;
   align-items: stretch;
-  height: 40px;
+  height: var(--control-h);
   background: var(--surface-card);
   border: var(--border-width) solid var(--border-default);
   border-radius: var(--radius-input);
@@ -1143,11 +1265,11 @@
 .stepper--disabled .stepper__input { color: var(--text-muted); }
 .stepper--disabled .stepper__btn { color: var(--text-muted); }
 
-.stepper--sm { height: 34px; }
-.stepper--sm .stepper__btn { width: 32px; font-size: var(--fs-ui); }
+.stepper--sm { height: var(--control-h-sm); border-radius: var(--control-radius-sm); }
+.stepper--sm .stepper__btn { width: var(--control-h-sm); font-size: var(--fs-ui); }
 .stepper--sm .stepper__input { width: 48px; font-size: var(--fs-ui); }
 
-.stepper--lg { height: 48px; }
+.stepper--lg { height: var(--control-h-lg); border-radius: var(--control-radius-lg); }
 .stepper--lg .stepper__btn { width: 44px; font-size: var(--fs-lead); }
 .stepper--lg .stepper__input { width: 66px; font-size: var(--fs-body); }
 
@@ -1346,17 +1468,20 @@
                            和触屏笔记本。
      只按宽度判断会漏掉 iPad —— 它比手机宽，但一样是用手指点。 */
 
-  /* 输入框 / 按钮：桌面 40px，触摸设备提到 44px。
-     大号控件（48px）不压回 44，用 :not() 排除。 */
+  /* 输入框 / 下拉 / 自定义下拉触发器 / 按钮：小号与默认号都提到触摸底线。
+     大号控件（48px）已经超过 44，不压回来，用 :not() 排除。
+     三档共用 --control-h-touch，避免各自写死一个 44。 */
   .input:not(.input--lg),
-  .select { height: 44px; line-height: 44px; }
-  .btn:not(.btn--lg) { height: 44px; }
-  .btn--icon:not(.btn--lg) { width: 44px; }
+  .select,
+  .select-trigger { height: var(--control-h-touch); line-height: var(--control-h-touch); }
+  .select-trigger { padding-right: 38px; }   /* 高度取 44 后仍要给箭头留位 */
+  .btn:not(.btn--lg) { height: var(--control-h-touch); }
+  .btn--icon:not(.btn--lg) { width: var(--control-h-touch); }
 
-  /* 步进器：46px = 44px 内容 + 上下各 1px 边框。
-     设 44px 的话内部只有 42px，仍不达标。 */
-  .stepper { height: 46px; }
-  .stepper__btn { width: 44px; }
+  /* 步进器：触摸底线 + 上下各 1px 边框。
+     直接设 44px 的话内容区只有 42px，仍不达标。 */
+  .stepper { height: calc(var(--control-h-touch) + 2px); }
+  .stepper__btn { width: var(--control-h-touch); }
 
   /* 单值滑块：input 加高到 44px，thumb 加大 */
   .slider input[type="range"] { height: 44px; }
@@ -1391,6 +1516,24 @@
   .choice__mark { width: 20px; height: 20px; margin-top: 0; }
   .choice__mark::after { width: 10px; height: 6px; }
   .choice__mark--radio::after { width: 8px; height: 8px; }
+
+  /* 筛选胶囊：视觉保持 32px，点击区单独撑到触摸底线。
+     不能直接改高度 —— 筛选栏里一排 44px 高的胶囊会占掉两行高度；
+     用 padding-block 撑开点击区、再用负 margin 抵消排版占位，
+     就能做到「看起来 32、点起来 44」。 */
+  .checkline__item {
+    position: relative;
+    height: var(--control-h-sm);
+  }
+  .checkline__item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: var(--control-h-touch);
+  }
 
   /* 开关：整行撑到 44px */
   .switch { min-height: 44px; }
@@ -1699,6 +1842,88 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 /* 实心图标（如状态圆点）取消描边设置 */
 .icon--filled { fill: currentColor; stroke: none; }
 
+/* ============================================================
+   日期面板（UiDatePicker 用）
+   ------------------------------------------------------------
+   这组类原先只在文档站的演示样式里，现在 UiDatePicker 是随包
+   发布的组件，样式必须进正式样式表，否则装包后日历是裸的。
+   ============================================================ */
+.dp {
+  width: 296px;
+  max-width: 100%;
+  padding: var(--space-3);
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-media);
+  box-shadow: var(--shadow-pop);
+}
+.dp__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+.dp__title { font-size: var(--fs-ui); font-weight: var(--fw-semibold); color: var(--text-heading); }
+.dp__nav { display: flex; gap: var(--space-1); }
+.dp__nav button {
+  width: 28px; height: 28px;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: var(--fs-ui);
+}
+.dp__nav button:hover { background: var(--surface-subtle); color: var(--text-heading); }
+.dp__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.dp__dow {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  text-align: center;
+  padding: 4px 0;
+  font-weight: var(--fw-semibold);
+}
+.dp__d {
+  aspect-ratio: 1;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dp__d:hover { background: var(--surface-subtle); }
+.dp__d--muted { color: var(--text-muted); }
+/* 今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆 */
+.dp__d--today { box-shadow: inset 0 0 0 1px var(--border-brand); }
+.dp__d--sel {
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+  font-weight: var(--fw-semibold);
+}
+.dp__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--border-subtle);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.dp__link {
+  border: 0;
+  background: none;
+  color: var(--text-brand);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  font-size: inherit;
+}
+
 /* 与文字成对出现时的间距 */
 .icon-text {
   display: inline-flex;
@@ -1706,16 +1931,16 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   gap: var(--space-2);
 }
 
-/* 图标按钮：点击区域 ≥40px，图标本身 20px */
+/* 图标按钮：点击区域与同档位控件等高，图标本身 20px */
 .icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: var(--control-h);
+  height: var(--control-h);
   padding: 0;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--control-radius);
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
@@ -1724,10 +1949,17 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 .icon-btn:hover { background: var(--surface-subtle); color: var(--text-heading); }
 .icon-btn:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
 .icon-btn:disabled { color: var(--text-muted); cursor: not-allowed; }
-.icon-btn--sm { width: 32px; height: 32px; }
+.icon-btn--sm {
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  border-radius: var(--control-radius-sm);
+}
 
 @media (max-width: 767px), (pointer: coarse) {
-  .icon-btn { width: 44px; height: 44px; }
+  .icon-btn {
+    width: var(--control-h-touch);
+    height: var(--control-h-touch);
+  }
 }
 
 /* 空状态/降级用的图形容器 */
@@ -1742,3 +1974,64 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   color: var(--text-muted);
 }
 .icon-plate--error { background: var(--color-error-bg); color: var(--color-error-main); }
+
+/* ---------- 标签页：图标与计数（v2 新增） ---------- */
+/* 标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制 */
+.tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.tabs__icon { flex: none; }
+
+.tabs__count {
+  flex: none;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* 选中的药丸上，计数块要跟着反色，否则灰底灰字在品牌色上糊成一片 */
+.tabs__list--pill .tabs__tab[aria-selected="true"] .tabs__count {
+  background: rgba(255, 255, 255, .22);
+  color: var(--text-on-primary);
+}
+
+/* 下划线式选中时计数同样提亮 */
+.tabs__tab[aria-selected="true"] .tabs__count {
+  background: var(--surface-tint-2);
+  color: var(--text-on-tint);
+}
+
+/* ---------- 骨架屏预设布局（v2.1） ---------- */
+.skeleton-set { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.skeleton-set__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+}
+
+.skeleton-set__row { display: flex; align-items: center; gap: var(--space-3); }
+
+.skeleton-set__row--head { padding-bottom: var(--space-2); }
+
+.skeleton-set__avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+}
+
+.skeleton-set--card .skeleton-set__body { padding: var(--space-3) 0 0; }
+
+.skeleton-set--table .skeleton-set__row > .skeleton { flex: 1; min-width: 0; }

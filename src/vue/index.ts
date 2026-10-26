@@ -49,6 +49,54 @@ export { default as UiToast } from "./components/UiToast.vue";
 export { default as UiTabs } from "./components/UiTabs.vue";
 export type { TabItem } from "./components/UiTabs.vue";
 
+/* ---------- 表单字段（v2 新增） ----------
+   这批组件的共同点：把标签关联、错误关联、必填与禁用语义全部接好，
+   使用者只写"这个字段叫什么、值是什么、错在哪"。 */
+export { default as UiField } from "./components/UiField.vue";
+export { default as UiInput } from "./components/UiInput.vue";
+export { default as UiTextarea } from "./components/UiTextarea.vue";
+export { default as UiSelect } from "./components/UiSelect.vue";
+export type { SelectOption } from "./components/UiSelect.vue";
+export { default as UiSwitch } from "./components/UiSwitch.vue";
+export { default as UiCheckboxGroup } from "./components/UiCheckboxGroup.vue";
+export type { ChoiceOption } from "./components/UiCheckboxGroup.vue";
+export { default as UiRadioGroup } from "./components/UiRadioGroup.vue";
+export type { RadioOption } from "./components/UiRadioGroup.vue";
+export { default as UiSegmented } from "./components/UiSegmented.vue";
+export type { SegmentedOption } from "./components/UiSegmented.vue";
+export { default as UiFilterChips } from "./components/UiFilterChips.vue";
+export type { ChipOption } from "./components/UiFilterChips.vue";
+export { default as UiStepper } from "./components/UiStepper.vue";
+
+/* ---------- 更多控件（v2 新增） ---------- */
+export { default as UiUpload } from "./components/UiUpload.vue";
+export { default as UiSlider } from "./components/UiSlider.vue";
+export { default as UiCardSelect } from "./components/UiCardSelect.vue";
+export type { CardOption } from "./components/UiCardSelect.vue";
+export { default as UiMultiSelect } from "./components/UiMultiSelect.vue";
+export type { MultiSelectOption } from "./components/UiMultiSelect.vue";
+export { default as UiDatePicker } from "./components/UiDatePicker.vue";
+
+export { default as UiSideNav } from "./components/UiSideNav.vue";
+export type { SideNavItem, SideNavGroup, SideNavMode } from "./components/UiSideNav.vue";
+
+/* ---------- 主题与语言（v2 新增） ---------- */
+export { default as UiThemeToggle } from "./components/UiThemeToggle.vue";
+export { default as UiLocaleProvider } from "./components/UiLocaleProvider.vue";
+export { useTheme, THEME_INIT_SCRIPT, THEME_STORAGE_KEY } from "./theme/useTheme";
+export type { ThemeMode, ResolvedTheme, UseThemeOptions, UseThemeReturn } from "./theme/useTheme";
+export {
+  useUiLocale,
+  setUiLocale,
+  getUiLocale,
+  provideUiLocale,
+  registerUiLocale,
+  getUiMessages,
+  uiLocales,
+  uiI18n,
+} from "./i18n";
+export type { UiMessageKey, UiMessages, UiLocaleName, UseUiLocaleReturn } from "./i18n";
+
 /* ---------- Composables ---------- */
 export { useScrollLock, lockScroll, unlockScroll, getScrollLockCount } from "./composables/useScrollLock";
 export { useDismiss } from "./composables/useDismiss";

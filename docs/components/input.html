@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiInput 单行输入框 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiInput 单行输入框</p>
+  </div>
+
+  <div class="component-doc" data-component="input">
+<h1>UiInput 单行输入框</h1>
+<p class="sub">带标签、帮助文字、错误提示和清除按钮的完整字段。一个标签就是一个字段。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「表单与交互」页 02 节。三档尺寸：32 / 40 / 48，与按钮同档等高。</p>
+<div class="demo"><div data-demo="input"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiInput } from &quot;ui-standards&quot;;
+
+const name = ref(&quot;&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiInput v-model=&quot;name&quot; label=&quot;联系人姓名&quot; placeholder=&quot;请输入姓名&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub">带校验与帮助文字：</p>
+<pre class="lang-vue">&lt;UiInput
+  v-model=&quot;phone&quot;
+  label=&quot;手机号&quot;
+  type=&quot;tel&quot;
+  inputmode=&quot;tel&quot;
+  required
+  hint=&quot;用于接收订单通知，不会对外公开&quot;
+  :error=&quot;phoneError&quot;
+/&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td>`string \</td><td>number`</td><td><code>&quot;&quot;</code></td><td>输入值（配 <code>v-model</code>）</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标签文字</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字，显示在下方</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字。非空时控件标红并设 <code>aria-invalid</code></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示 <code>*</code></td></tr><tr><td><code>optional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示「选填」</td></tr><tr><td><code>type</code></td><td>`&quot;text&quot; \</td><td>&quot;email&quot; \</td><td>&quot;tel&quot; \</td><td>&quot;password&quot; \</td><td>&quot;search&quot; \</td><td>&quot;url&quot; \</td><td>&quot;number&quot;`</td><td><code>&quot;text&quot;</code></td><td>原生 type</td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>占位文字</td></tr><tr><td><code>size</code></td><td>`&quot;sm&quot; \</td><td>&quot;md&quot; \</td><td>&quot;lg&quot;`</td><td><code>&quot;md&quot;</code></td><td>32 / 40 / 48px</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用</td></tr><tr><td><code>readonly</code></td><td><code>boolean</code></td><td><code>false</code></td><td>只读</td></tr><tr><td><code>clearable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>有内容时显示清除按钮</td></tr><tr><td><code>suffix</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>右侧单位，如「件」「元」</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>—</td><td>表单字段名</td></tr><tr><td><code>autocomplete</code></td><td><code>string</code></td><td>—</td><td>自动填充提示，如 <code>&quot;tel&quot;</code></td></tr><tr><td><code>inputmode</code></td><td>`&quot;text&quot; \</td><td>&quot;numeric&quot; \</td><td>&quot;decimal&quot; \</td><td>&quot;tel&quot; \</td><td>&quot;email&quot; \</td><td>&quot;url&quot; \</td><td>&quot;search&quot;`</td><td>—</td><td>移动端键盘类型</td></tr><tr><td><code>maxlength</code></td><td><code>number</code></td><td>—</td><td>最大字符数</td></tr><tr><td><code>id</code></td><td><code>string</code></td><td>自动生成</td><td>覆盖自动 id，一般不要传</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td><code>(value: string) =&gt; void</code></td><td>每次输入（不是失焦才触发），保证清除按钮与计数同帧</td></tr><tr><td><code>change</code></td><td><code>(value: string) =&gt; void</code></td><td>原生 <code>change</code>：失焦或回车后</td></tr><tr><td><code>clear</code></td><td><code>() =&gt; void</code></td><td>点击清除按钮后。同时已发出 <code>update:modelValue: &quot;&quot;</code></td></tr></tbody></table></div>
+<p class="sub"><b>插槽</b>：<code>prefix</code>，放左侧图标（搜索、手机等）。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>键盘行为全部来自原生 <code>&lt;input&gt;</code>，组件不拦截。</li><li>清除按钮是 <code>type=&quot;button&quot;</code>，在表单里不会触发提交；带 <code>aria-label=&quot;清除&quot;</code>。</li><li>有 <code>prefix</code> 时控件左侧内边距加大，图标不接收点击（<code>pointer-events: none</code>），</li></ul>
+<p class="sub">  点击图标会落在输入框上。</p>
+<ul class="md-list"><li>读屏：标签通过 <code>for</code>/<code>id</code> 关联；错误与帮助文字都进 <code>aria-describedby</code>；</li></ul>
+<p class="sub">  有错误时 <code>aria-invalid=&quot;true&quot;</code>。</p>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不做格式化。</b> 不帮你加千分位、不限制小数位、不做手机号分段。</li></ul>
+<p class="sub">  需要时在 <code>@update:modelValue</code> 里处理，或改用表单库。</p>
+<ul class="md-list"><li><b><code>clearable</code> 与 <code>suffix</code> 同时传时只保留清除按钮。</b> 两者都占右侧同一块空间，</li></ul>
+<p class="sub">  单位会被挤掉。</p>
+<ul class="md-list"><li><b><code>type=&quot;number&quot;</code> 不隐藏原生上下箭头。</b> 需要步进器请用 <code>UiStepper</code>。</li><li><b>不内置密码可见性切换。</b> <code>type=&quot;password&quot;</code> 就是普通密码框，切换按钮自己加。</li><li><b>不显示字符计数。</b> 单行输入框通常不需要；多行用 <code>UiTextarea</code>，它带计数。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

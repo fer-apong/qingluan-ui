@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiTextarea 多行文本 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiTextarea 多行文本</p>
+  </div>
+
+  <div class="component-doc" data-component="textarea">
+<h1>UiTextarea 多行文本</h1>
+<p class="sub">带标签、计数、错误提示的多行输入。高度由行数决定，不跟控件尺寸档走。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「表单与交互」页 03 节。</p>
+<div class="demo"><div data-demo="textarea"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiTextarea } from &quot;ui-standards&quot;;
+
+const note = ref(&quot;&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiTextarea
+    v-model=&quot;note&quot;
+    label=&quot;备注&quot;
+    :rows=&quot;4&quot;
+    :maxlength=&quot;200&quot;
+    hint=&quot;选填，最多 200 字&quot;
+  /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>文本内容</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标签文字</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字，非空时标红并设 <code>aria-invalid</code></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示 <code>*</code></td></tr><tr><td><code>optional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示「选填」</td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>占位文字</td></tr><tr><td><code>rows</code></td><td><code>number</code></td><td><code>4</code></td><td>可见行数</td></tr><tr><td><code>maxlength</code></td><td><code>number</code></td><td>—</td><td>最大字符数。<b>设了它默认显示计数</b></td></tr><tr><td><code>showCount</code></td><td><code>boolean</code></td><td>跟随 <code>maxlength</code></td><td>强制显示 / 隐藏计数</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用</td></tr><tr><td><code>readonly</code></td><td><code>boolean</code></td><td><code>false</code></td><td>只读</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>—</td><td>表单字段名</td></tr><tr><td><code>id</code></td><td><code>string</code></td><td>自动生成</td><td>覆盖自动 id</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td><code>(value: string) =&gt; void</code></td><td>每次输入</td></tr></tbody></table></div>
+<p class="sub">无插槽。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>仅纵向可拖拽调整高度（<code>resize: vertical</code>）。横向拖拽会挤走旁边字段，</li></ul>
+<p class="sub">  所以禁用。</p>
+<ul class="md-list"><li>键盘行为来自原生 <code>&lt;textarea&gt;</code>：<code>Enter</code> 换行、<code>Tab</code> 离开。</li><li>计数用等宽数字，数字变化时宽度不抖。</li><li>读屏：同 <code>UiInput</code>，<code>for</code>/<code>id</code> 与 <code>aria-describedby</code> 都已接好。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不做富文本。</b> 纯文本，不解析 Markdown 或 HTML。</li><li><b>不做自动增高。</b> 高度只由 <code>rows</code> 与手动拖拽决定，不会随内容自动撑开。</li><li><b>计数不阻止输入。</b> 到 <code>maxlength</code> 时由浏览器截断，组件不额外提示。</li><li><b>没有尺寸档。</b> 多行控件的&quot;尺寸&quot;是行数，不是高度档位，所以没有</li></ul>
+<p class="sub">  <code>size</code> 属性。</p>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

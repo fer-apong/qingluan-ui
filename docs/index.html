@@ -11,7 +11,6 @@
 </head>
 <body>
 
-<div id="docs-header"></div>
 
 
 <div class="container">
@@ -20,9 +19,9 @@
     <h1>UI 规范</h1>
     <p class="lead">通用的视觉与交互基准，适用于各类中英文网站与后台系统。所有页面实现以本套文档为准；文档与生成结果不一致时，以生成器输出为准并同步修正文档。</p>
     <div class="meta">
-      <span>版本 <b>v1.4.4</b></span>
-      <span>定稿日期 <b>2026-10-23</b></span>
-      <span>技术栈 <b>平台无关 · 纯 CSS 变量</b></span>
+      <span>版本 <b>v2.0.0</b></span>
+      <span>定稿日期 <b>2026-10-26</b></span>
+      <span>技术栈 <b>Vue 3 · 后端无关</b></span>
       <span>语种 <b>中文 / 英文</b></span>
     </div>
   </div>
@@ -245,7 +244,7 @@
           <tr>
             <td class="k">主色</td>
             <td><code data-fill="var:--color-primary-500">#0E7C79</code></td>
-            <td>默认 <code data-fill="var:--color-primary-500">#0E7C79</code>。<strong>主色是配置项</strong>：在「颜色」页输入色值或用拾色器取色即可预览整套效果（含文字色自动判定），确定后改 <code>src/styles/theme.config.json</code> 再跑 <code>node docs/build-theme.mjs</code>。见「颜色」与「主题」页。</td>
+            <td>默认 <code data-fill="var:--color-primary-500">#0E7C79</code>。<strong>主色是配置项</strong>：在「颜色」页输入色值或用拾色器取色即可预览整套效果（含文字色自动判定），确定后改 <code>src/styles/theme.config.json</code> 再跑 <code>node src/theme/build-theme.mjs</code>。见「颜色」与「主题」页。</td>
           </tr>
           <tr>
             <td class="k">实心面上的文字色</td>
@@ -308,9 +307,9 @@
             <td><code>src/styles/tokens.generated.css</code> 由生成器写出，<strong>不要手工编辑</strong>。改主色请改配置后重新生成。</td>
           </tr>
           <tr>
-            <td class="k">表单控件高度</td>
-            <td>40px（默认）</td>
-            <td>输入框小 34px、按钮小 32px（表格/筛选栏），大 48px（单字段页）。<strong>全部重写原生外观</strong>，不用浏览器默认样式；触摸设备上小号也提到 44px。</td>
+            <td class="k">表单控件尺寸</td>
+            <td>32 / 40 / 48</td>
+            <td>三号：小 32px、默认 40px、大 48px（表格/筛选栏 → 单字段页）。高度、内边距、圆角成组定义，输入框与按钮同档位必然对齐。<strong>全部重写原生外观</strong>，不用浏览器默认样式；触摸设备上小号与默认号提到 44px。</td>
           </tr>
           <tr>
             <td class="k">触摸目标</td>
@@ -455,8 +454,8 @@
       <div class="r"><span class="p">docs/nav.css</span><span class="d">本套规范文档的导航样式。正式站不需要。</span></div>
       <div class="r"><span class="p">docs/config-spec.md</span><span class="d"><b>UI 配置规格</b>——哪些能被后台改、取值范围、校验规则。做管理后台时用这个。</span></div>
       <div class="r"><span class="p">src/styles/theme.config.json</span><span class="d">主色配置。换项目改这里。</span></div>
-      <div class="r"><span class="p">docs/build-theme.mjs</span><span class="d">生成器，无依赖。跑它即可重新推导并校验；主色不可用时拒绝生成。</span></div>
-      <div class="r"><span class="p">docs/color-core.mjs</span><span class="d"><b>色彩数学</b>——色阶推导、对比度判定、自适应结论。生成器与页面共用的唯一实现。</span></div>
+      <div class="r"><span class="p">src/theme/build-theme.mjs</span><span class="d">生成器，无依赖。跑它即可重新推导并校验；主色不可用时拒绝生成。</span></div>
+      <div class="r"><span class="p">src/theme/color-core.mjs</span><span class="d"><b>色彩数学</b>——色阶推导、对比度判定、自适应结论。生成器与页面共用的唯一实现。</span></div>
       <div class="r"><span class="p">docs/color-core.browser.js</span><span class="d">上一份的浏览器版，由生成器自动转换，勿手改。</span></div>
       <div class="r"><span class="p">docs/theme-live.js</span><span class="d"><b>运行时换色 / 深浅色</b>——文档站自己用，正式项目不需要（主色在构建时已写死）。</span></div>
       <div class="r"><span class="p">docs/check-structure.mjs</span><span class="d"><b>结构校验</b>——检查 HTML 容器配对与嵌套。改完页面跑一次，避免外层容器被提前闭合导致下半截通栏。</span></div>

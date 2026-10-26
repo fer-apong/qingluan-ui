@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiPopover 浮层 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiPopover 浮层</p>
+  </div>
+
+  <div class="component-doc" data-component="popover">
+<h1>UiPopover 浮层</h1>
+<p class="sub">任意内容的浮层，定位交给 Floating UI。下拉、气泡、菜单都用它承载。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">见文档站「组件」页。<code>role=&quot;menu&quot;</code> 时用 <code>.dropdown__panel</code> 外壳（无内边距）， 否则用 <code>.popover</code>（带内边距）。</p>
+<div class="demo"><div data-demo="popover"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiPopover } from &quot;ui-standards&quot;;
+
+const selected = ref(&quot;&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiPopover class=&quot;select-trigger&quot; role=&quot;dialog&quot; :offset=&quot;8&quot;&gt;
+    &lt;template #trigger&gt;{{ selected || &quot;请选择&quot; }}&lt;/template&gt;
+
+    &lt;button
+      v-for=&quot;opt in ['选项一', '选项二']&quot;
+      :key=&quot;opt&quot;
+      type=&quot;button&quot;
+      class=&quot;dropdown__item&quot;
+      @click=&quot;selected = opt&quot;
+    &gt;{{ opt }}&lt;/button&gt;
+  &lt;/UiPopover&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>placement</code></td><td><code>Placement</code></td><td><code>&quot;auto&quot;</code></td><td>首选方向。<code>auto</code> 交给 flip 决定</td></tr><tr><td><code>offset</code></td><td><code>number</code></td><td><code>8</code></td><td>与触发器的间距（px）</td></tr><tr><td><code>flip</code></td><td><code>boolean</code></td><td><code>true</code></td><td>空间不足时翻到另一侧</td></tr><tr><td><code>shift</code></td><td><code>boolean</code></td><td><code>true</code></td><td>横向越界时平移回来</td></tr><tr><td><code>maxHeight</code></td><td><code>number</code></td><td><code>320</code></td><td>面板最大高度（px）</td></tr><tr><td><code>role</code></td><td>`&quot;menu&quot; \</td><td>&quot;dialog&quot; \</td><td>&quot;none&quot;`</td><td><code>&quot;none&quot;</code></td><td>面板语义。<code>menu</code> 带方向键导航</td></tr><tr><td><code>modelValue</code></td><td><code>boolean</code></td><td>—</td><td>受控打开状态。不传则自管</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td><code>(open: boolean) =&gt; void</code></td><td>打开/关闭时</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>用途</th></tr></thead><tbody><tr><td><code>#trigger</code></td><td>触发器内容（根节点本身已是 <code>&lt;button&gt;</code>）</td></tr><tr><td>默认</td><td>面板内容</td></tr></tbody></table></div>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li>点击触发器切换；点外部、按 <code>Esc</code> 关闭。</li><li><code>role=&quot;menu&quot;</code> 时：<code>↑</code> <code>↓</code> 在 <code>[role=menuitem]</code> 之间移动，<code>Home</code> / <code>End</code> 跳首尾。</li><li>打开后焦点移入面板。</li><li><b>属性透传</b>：<code>class</code>、<code>aria-*</code> 等会落到触发器按钮上（组件内部显式 <code>v-bind=&quot;$attrs&quot;</code>）。</li><li>读屏：触发器带 <code>aria-expanded</code> / <code>aria-haspopup</code> / <code>aria-controls</code>。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>不做子菜单。</b> 嵌套菜单的键盘语义复杂，需要时自己实现。</li><li><b>不做模态。</b> 没有焦点陷阱，<code>Tab</code> 可以离开面板。</li><li><b><code>role=&quot;menu&quot;</code> 时面板内容必须是菜单项。</b> 塞入输入框会让方向键导航错乱；</li></ul>
+<p class="sub">  带表单的浮层用 <code>role=&quot;dialog&quot;</code>。</p>
+<ul class="md-list"><li><b>不自动关闭。</b> 点菜单项后不会自动关，需要在点击处理里自己关</li></ul>
+<p class="sub">  （或受控使用 <code>v-model</code>）。</p>
+<ul class="md-list"><li><b>面板在 <code>Teleport</code> 到 <code>body</code></b>，所以父级的 CSS 变量与作用域样式影响不到它；</li></ul>
+<p class="sub">  主题色靠 <code>:root</code> 上的令牌继承。</p>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>
