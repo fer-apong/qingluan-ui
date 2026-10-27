@@ -20,6 +20,8 @@ export const zhCN: UiMessages = {
 
   "tabs.label": "标签页",
   "segmented.label": "视图切换",
+  "stepTabs.label": "步骤导航",
+  "backToTop.label": "回到顶部",
 
   "upload.pick": "点击选择",
   "upload.drop": "把文件拖到这里，或",

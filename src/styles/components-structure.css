@@ -538,7 +538,9 @@
       而使用方通常还要用它做「唤出后自动聚焦第一项」。
    ============================================================ */
 .side-nav {
-  --side-nav-w: 220px;
+  /* 默认宽度来自公共令牌 —— 使用方的外框按同一个变量预留列宽，
+     这里再写一次 220px 就会变成两份拷贝。 */
+  --side-nav-w: var(--side-nav-width);
   --side-nav-pad: var(--space-3);
   --side-nav-item-px: var(--space-2);
 
@@ -552,7 +554,7 @@
 }
 
 .side-nav--mini {
-  --side-nav-w: 56px;
+  --side-nav-w: var(--side-nav-width-mini);
   --side-nav-pad: var(--space-1);
   --side-nav-item-px: 0;
 }
@@ -569,7 +571,10 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  height: 56px;
+  /* 与右侧工具条同高（--topbar-h），两条底边才对得齐。
+     底部分割线保留：它是「应用标题」与「导航列表」之间唯一的分界，
+     去掉后品牌名会和第一个分组标题挨在一起，两种标题层级难以区分。 */
+  height: var(--topbar-h);
   flex: none;
   padding: 0 var(--side-nav-pad);
   border-bottom: var(--border-width) solid var(--border-subtle);
@@ -708,6 +713,15 @@
   justify-content: center;
   padding: 0;
 }
+
+/* tooltip 的包裹盒：让它在 mini 下按图标尺寸成盒。
+   默认 <span> 在 flex 行里宽度由内容决定 —— 里面没有内容时就是 0×0，
+   hover 永远命中不了，tooltip 一次都不会出现。
+   inline-flex 让它包住图标，尺寸与图标一致。 */
+.side-nav--mini .side-nav__item .tooltip-ref {
+  display: inline-flex;
+  align-items: center;
+}
 .side-nav--mini .side-nav__text,
 .side-nav--mini .side-nav__badge,
 .side-nav--mini .side-nav__chevron,
@@ -729,15 +743,90 @@
 
 .side-nav__flyout-trigger:hover { background: var(--surface-subtle); color: var(--text-heading); }
 
+/* ⚠️ UiPopover 把 class 透传给它自己的 <button>，所以 .side-nav__flyout
+   落在**按钮**上而不是浮层面板。不显式清掉浏览器默认样式，这一格就是
+   一个带 2px outset 边框的原生按钮 —— 视觉上像多出来的方块。
+   （mini 模式下曾因此出现「多一个图标」：父项一个、这个按钮一个。） */
+button.side-nav__flyout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button.side-nav__flyout:hover { background: var(--surface-subtle); }
+
 .side-nav__flyout-title {
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
-  color: var(--text-muted);
+  color: var(--text-secondary);
   padding: var(--space-1) var(--space-2) var(--space-2);
   white-space: nowrap;
 }
 
-.side-nav__item--flyout { min-height: 32px; }
+/* ---------- 浮层内容（mini 模式） ----------
+   不设固定高度：高度由内容决定；只有超出视口可用空间时，
+   才由 UiPopover 的 size 中间件压 max-height 并允许滚动。 */
+.side-nav__flyout-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 148px;
+}
+
+.side-nav__item--flyout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-ui);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.side-nav__item--flyout:hover { background: var(--surface-subtle); color: var(--text-heading); }
+
+.side-nav__item--flyout.side-nav__item--active {
+  background: var(--surface-tint);
+  color: var(--text-brand);
+  font-weight: var(--fw-medium);
+}
+
+.side-nav__item--flyout .side-nav__text { flex: 1; min-width: 0; }
+
+/* 有子级的项：右侧 chevron 提示还能再展开一层。
+   ⚠️ 用图标不用「>」字符：字符的宽度与基线随字体漂，图标是固定尺寸。 */
+.side-nav__flyout-chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-secondary);
+  transition: transform var(--motion-move);
+}
+
+.side-nav__item--has-children.is-open .side-nav__flyout-chevron {
+  transform: rotate(90deg);
+}
+
+/* 嵌套层：靠左内边距递进，在同一面板里向下展开 —— 侧栏不动，
+   鼠标也不必追着新窗口跑。 */
+.side-nav__flyout-nested {
+  padding-left: var(--space-3);
+}
 
 /* ---------- 底部形态切换 ---------- */
 .side-nav__foot {
@@ -747,10 +836,12 @@
 }
 
 .side-nav__mode-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
+  /* 文字独占整行、真正居中。
+     ⚠️ 不要用 flex + gap + justify-content: center —— 那样居中
+        的是「图标 + 间隙 + 文字」这个整体，文字本身会偏右 14px
+        （实测按钮中心 110，文字中心 124）。图标改用绝对定位到左侧。 */
+  position: relative;
+  display: block;
   width: 100%;
   height: 32px;
   border: 0;
@@ -759,7 +850,19 @@
   color: var(--text-secondary);
   font: inherit;
   font-size: var(--fs-sm);
+  text-align: center;
   cursor: pointer;
+}
+
+.side-nav__mode-btn > .icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-2);
+  transform: translateY(-50%);
+}
+
+.side-nav__mode-text {
+  line-height: 32px;
 }
 
 .side-nav__mode-btn:hover { background: var(--surface-subtle); color: var(--text-heading); }
@@ -783,4 +886,37 @@
   bottom: 2px;
   width: var(--border-width);
   background: var(--border-subtle);
+}
+
+/* ---------- 紧凑形态：后台式页脚，只有一行 ----------
+   与完整形态共用 .site-footer__bottom 的分隔线与字号，
+   区别只是「品牌从上方移到行内」。不新造一套字号或间距。 */
+.site-footer--compact {
+  /* 后台式页脚不参与「区块节奏」，它的上边距由外框（内容列）控制 ——
+     完整形态的 --space-section（120px）在这里会撑出一条突兀的空白。 */
+  margin-top: 0;
+  padding: var(--space-5) 0;
+}
+
+.site-footer__bottom--compact {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  gap: var(--space-2) var(--space-5);
+}
+
+.site-footer__logo--inline {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  margin-right: auto;
+}
+
+/* 窄屏：品牌与版权换行，仍保持两行以内 */
+@media (max-width: 640px) {
+  .site-footer__bottom--compact {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+  .site-footer__logo--inline { margin-right: 0; }
 }

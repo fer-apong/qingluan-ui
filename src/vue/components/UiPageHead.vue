@@ -1,6 +1,9 @@
 <template>
   <div class="page-head" :class="{ 'page-head--compact': compact }">
-    <div class="container">
+    <!-- fluid：不渲染内层 .container。给「已经在一个有内边距的容器里」
+         的场景用（SPA 应用壳、文档正文列）。默认 false 保持原有行为 ——
+         直接放在 body 下时才需要容器来限宽居中。 -->
+    <div :class="{ container: !fluid }">
       <h1 class="page-head__title">
         <slot>{{ title }}</slot>
       </h1>
@@ -24,6 +27,9 @@
 
    标题只用 h1，一页一个。字号走 --fs-h1（44px），
    窄屏自动降一档到 --fs-h2。
+
+   ⚠️ 组件默认自带一层 .container。把它放进已经有内边距的容器里
+      （应用壳、文档正文列）会多缩进一次 —— 那时传 fluid。
    ============================================================ */
 
 withDefaults(
@@ -34,7 +40,9 @@ withDefaults(
     lead?: string;
     /** 紧凑模式：上方留白减半，用于内页 */
     compact?: boolean;
+    /** 不渲染内层容器：用于已经在容器里的场景 */
+    fluid?: boolean;
   }>(),
-  { title: "", lead: "", compact: false },
+  { title: "", lead: "", compact: false, fluid: false },
 );
 </script>

@@ -16,7 +16,7 @@
      utilities  → 行为工具类（吸附 / 滚动 / 裁切 / 读屏）
 
    注意：CSS 的 @import 必须写在文件最前面，且会串行加载。
-   生产构建时建议由打包工具（Vite / PostCSS）合并成单文件。
+   生产构建时由打包工具（Vite / PostCSS）合并成单文件。
 
    ⚠️ 为什么这一层要声明 @layer：
    曾经两次踩到同类问题 —— `.demo .bar` 的两类选择器把 `.container`
@@ -35,9 +35,27 @@
 
    使用方写项目样式时放进 `@layer overrides { … }` 即可稳定覆盖规范，
    不需要堆 !important 或加权重选择器。
+
+   ⚠️⚠️ `@layer a, b, c;` 这条**必须写在所有 @import 之后**。
+
+   规范允许它出现在 @import 前面，浏览器也确实按规范执行（它只是「预声明
+   层顺序」，不产生任何规则）—— 所以在 dev 下一切正常。但 Vite/PostCSS 的
+   @import 内联器认为「@import 之前出现了别的语句」，随后**把带 layer() 的
+   那一批 @import 全部丢弃**，且只打一条容易被刷掉的 postcss 警告。
+
+   实测：把这条写在最前面时，生产构建产出的 CSS 只有 10.7 KB（只剩
+   tokens 与文档站样式）；改成写在最后，同一份源码产出 199 KB，Foundation
+   完整。表现是「dev 看着完全正常、preview / 线上整站没有样式」。
+
+   放在最后不改变任何行为：层顺序由首次出现决定，而 @import 已经按
+   reset → tokens → layout → components → utilities 的顺序建立过了，
+   这条语句只是补上 overrides 并显式固化顺序。
+
+   `scripts/check-overflow.mjs` 里有一条断言专门拦这个回归：它要求页面
+   实际加载到 Foundation 的规则，而不只是「没溢出」。
    ============================================================ */
 
-@layer reset, tokens, layout, components, utilities, overrides;
+@import "./tokens.generated.css";
 
 @import url("base.css") layer(reset);
 @import url("fonts.css");
@@ -54,3 +72,5 @@
 /* 行内文字强调：语义标签的默认样式 + .text-* 显式类 */
 @import url("text.css") layer(components);
 @import url("utilities.css") layer(utilities);
+
+@layer reset, tokens, layout, components, utilities, overrides;

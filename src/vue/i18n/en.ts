@@ -20,6 +20,8 @@ export const en: UiMessages = {
 
   "tabs.label": "Tabs",
   "segmented.label": "View",
+  "stepTabs.label": "Steps",
+  "backToTop.label": "Back to top",
 
   "upload.pick": "browse",
   "upload.drop": "Drop files here, or",

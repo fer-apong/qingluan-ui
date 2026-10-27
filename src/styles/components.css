@@ -43,7 +43,8 @@
 .field__label--optional .field__mark {
   font-size: var(--fs-sm);
   font-weight: var(--fw-regular);
-  color: var(--text-muted);
+  /* 「选填」是有信息量的正文，不是占位符 —— --text-muted 只有 3.03:1 */
+  color: var(--text-secondary);
   margin-left: var(--space-1);
 }
 
@@ -73,7 +74,7 @@
   margin-top: 2px;
   border-radius: 50%;
   background: var(--color-error-main);
-  color: #fff;
+  color: var(--color-on-main);
   font-size: var(--fs-xs);
   font-weight: var(--fw-bold);
   display: flex;
@@ -257,7 +258,9 @@
   justify-content: space-between;
   gap: var(--space-3);
   font-size: var(--fs-sm);
-  color: var(--text-muted);
+  /* 字符计数与「已填写」是给用户看的正文信息，不是占位符 ——
+     --text-muted 只有 3.03:1，12px 需要 4.5:1 */
+  color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -438,7 +441,7 @@
 .btn--text:hover { background: var(--surface-tint); }
 
 /* 危险按钮 */
-.btn--danger { background: var(--color-error-main); color: #fff; }
+.btn--danger { background: var(--color-error-main); color: var(--color-on-main); }
 .btn--danger:hover { background: var(--color-error-text); }
 
 /* 幽灵按钮（深色面上用） */
@@ -1298,7 +1301,7 @@
   color: var(--text-heading);
   font-variant-numeric: tabular-nums;
 }
-.slider__range-label { font-size: var(--fs-sm); color: var(--text-muted); }
+.slider__range-label { font-size: var(--fs-sm); color: var(--text-secondary); }
 
 /* ---------- 单值 ---------- */
 .slider input[type="range"] {
@@ -1376,7 +1379,8 @@
   justify-content: space-between;
   margin-top: var(--space-2);
   font-size: var(--fs-xs);
-  color: var(--text-muted);
+  /* 刻度数字是量程信息，读不出来就没法选 —— 不能用 --text-muted */
+  color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
 

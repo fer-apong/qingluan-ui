@@ -31,7 +31,7 @@
               :open-ids="openIds"
               :expanded-ids="expandedIds"
               @navigate="emit('navigate', $event)"
-              @toggle="toggleGroup"
+              @toggle="onNodeToggle"
             />
           </li>
         </ul>
@@ -177,6 +177,21 @@ function toggleGroup(id: string): void {
   const index = expandedIds.value.indexOf(id);
   if (index === -1) expandedIds.value = [...expandedIds.value, id];
   else expandedIds.value = expandedIds.value.filter((x) => x !== id);
+}
+
+/* mini 浮层内的展开状态。与 expandedIds 分开：
+   浮层关掉后侧栏本身没有展开列表，混用会让「收起侧栏再展开」时
+   出现意外的内联展开。 */
+function toggleFlyout(id: string): void {
+  const index = openIds.value.indexOf(id);
+  if (index === -1) openIds.value = [...openIds.value, id];
+  else openIds.value = openIds.value.filter((x) => x !== id);
+}
+
+/** SideNavNode 的 toggle 事件：full 下是内联展开，mini 下是浮层内展开 */
+function onNodeToggle(id: string): void {
+  if (props.mode === "mini") toggleFlyout(id);
+  else toggleGroup(id);
 }
 
 /* 当前项在某个分类下时，自动展开那一层 —— 否则用户进来只看到收起的大类 */

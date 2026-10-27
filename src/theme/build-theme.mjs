@@ -203,7 +203,7 @@ const darkChecks = [
 ];
 
 console.log(`\n主色 ${resolved.hex}  →  OKLCH(${(oklch.L * 100).toFixed(1)}% ${oklch.C.toFixed(3)} ${oklch.H.toFixed(1)}°)`);
-console.log("配色：主色色阶 + 中性灰阶 + 语义色（无副色）\n");
+console.log("配色：主色色阶 + 中性灰阶 + 语义色\n");
 
 /* --- 自动判定结果 ---
  * 这是允许用户随便填色之后新增的一段：文字色和动作档位是「算出来的」，

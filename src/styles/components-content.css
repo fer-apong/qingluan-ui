@@ -263,10 +263,144 @@
     flex-direction: column;
     gap: var(--space-3);
   }
-
   .steps__item:not(:last-child)::after {
     display: none;
   }
+}
+
+/* ============================================================
+   StepTabs —— 可点击的步骤导航 + 面板
+   ─────────────────────────────────────────────────────────
+   与 .steps 共用「圆点序号 + 连接线」的视觉语汇，区别是：
+     .steps      纯展示，不可点，无面板
+     .step-tabs  可点，切换下方的面板
+
+   连接线用 tab 的 ::before 而不是 flex 伪元素拉一条：
+   这里的每一项是独立按钮，宽度由文字决定，不能像 .steps 那样
+   用 flex:1 平分 —— 平分会让短标签的点击区变得很长，看起来
+   像一块空白可点，实际点的是相邻项。
+
+   ⚠️ 线性连接线必须在「按钮之间的空隙」里画，所以要给 list 设
+      gap，并让 ::before 向左延伸到相邻按钮上。用 left: calc(-1 * gap)
+      接住；不写会让线段在按钮边缘断开，视觉上像一串孤立的圆点。
+   ============================================================ */
+.step-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.step-tabs__list {
+  --step-tabs-gap: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--step-tabs-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-tabs__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color var(--motion-color);
+}
+
+/* 连接线：除最后一项外，向右延伸穿过间隙。
+   ⚠️ 用 --border-default 而不是 --border-subtle：#EDEDED 在 16px 这么短的
+      线段上几乎看不见，实测截图里就是一片空白，看起来像几个孤立的圆点。
+      连接线短就要求对比更明显；.steps 能用 subtle 是因为它横跨很长。 */
+.step-tabs__tab:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: var(--step-tabs-gap);
+  height: var(--border-width);
+  background: var(--border-default);
+  transform: translateY(-50%);
+}
+
+.step-tabs__marker {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: var(--border-width) solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  transition: background var(--motion-color), border-color var(--motion-color),
+    color var(--motion-color);
+}
+
+.step-tabs__label {
+  white-space: nowrap;
+}
+
+.step-tabs__tab:hover { color: var(--text-heading); }
+.step-tabs__tab:hover .step-tabs__marker { border-color: var(--border-strong); }
+
+/* 键盘焦点必须可见 —— roving tabindex 下焦点位置全靠视觉提示 */
+.step-tabs__tab:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.step-tabs__tab[aria-selected="true"] {
+  color: var(--text-heading);
+  font-weight: var(--fw-semibold);
+}
+
+.step-tabs__tab[aria-selected="true"] .step-tabs__marker {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+}
+
+.step-tabs__panel {
+  min-width: 0;
+}
+
+/* 面板内容之间的间距：面板里常放标题 + 说明 + 代码块 */
+.step-tabs__panel > :first-child { margin-top: 0; }
+
+/* 触摸设备：把点击区提到 44px。
+   ⚠️ 只加高按钮、不加宽 —— 横向相邻的点击区重叠会抢点击。 */
+@media (pointer: coarse) {
+  .step-tabs__marker {
+    width: 32px;
+    height: 32px;
+  }
+  .step-tabs__tab {
+    min-height: var(--control-h-touch);
+  }
+}
+
+/* 窄屏：横排放不下时换行，连接线仍然只在同一行内相接。
+   刻意不改成纵向 —— 纵向的连接线要重画，而这里更需要的是
+   「四个步骤名一眼能扫完」。 */
+@media (max-width: 640px) {
+  .step-tabs__list {
+    --step-tabs-gap: var(--space-3);
+    row-gap: var(--space-2);
+  }
+  .step-tabs__tab:not(:last-child)::before { display: none; }
 }
 
 /* ============================================================
@@ -320,4 +454,89 @@
 @keyframes progress-indeterminate {
   0%   { transform: translateX(-100%); }
   100% { transform: translateX(350%); }
+}
+
+/* ============================================================
+   BackToTop —— 回到顶部
+   ---------------------------------------------------------
+   悬浮在视口右下角的正圆图标按钮。
+
+   位置用 inset-inline-end / inset-block-end 而不是 right / bottom：
+   逻辑属性在 RTL 语言下会自动镜像到左下角，不需要另写一套规则。
+
+   ⚠️ 距离要用 safe-area-inset-*：iPhone 横屏时底部有 Home 指示条，
+      不避让会被它盖住一半。env() 在不支持的浏览器里回退成 0。
+
+   ⚠️ 层级只用 --z-sticky 这一档：它必须高于内容，但**必须低于**
+      抽屉与 Toast。否则打开模态框时它会浮在遮罩上面，
+      用户点到的是一块实际不可见区域。
+   ============================================================ */
+.back-to-top {
+  position: fixed;
+  inset-inline-end: calc(var(--space-6) + env(safe-area-inset-right, 0px));
+  inset-block-end: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-sticky);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 正圆：宽高相等 + 50% 圆角。44px 是触摸目标底线，桌面也够用。 */
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: 50%;
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+
+  /* 隐藏用 opacity + visibility，不用 display:none ——
+     后者会让过渡失效，出现「突然蹦出来」的观感；
+     也保留可聚焦性判断（下面用 pointer-events 挡住不可见时的点击）。 */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--motion-color),
+    visibility var(--motion-color),
+    color var(--motion-color),
+    border-color var(--motion-color),
+    transform var(--motion-move);
+}
+
+.back-to-top--visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.back-to-top:hover {
+  color: var(--text-heading);
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.back-to-top:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring), var(--shadow-pop);
+}
+
+/* 减少动效：去掉位移，只留透明度。
+   位移会触发前庭不适，而淡入淡出不会。 */
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top {
+    transition: opacity var(--motion-color), visibility var(--motion-color);
+  }
+  .back-to-top:hover { transform: none; }
+}
+
+/* 窄屏：按钮略小、离边更近，避免在 320px 下挤占内容 */
+@media (max-width: 640px) {
+  .back-to-top {
+    inset-inline-end: var(--space-4);
+    inset-block-end: var(--space-4);
+    width: 40px;
+    height: 40px;
+  }
 }

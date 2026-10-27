@@ -91,7 +91,11 @@ const props = withDefaults(
     flip?: boolean;
     /** 是否在横向越界时平移，默认 true */
     shift?: boolean;
-    /** 面板最大高度（px），默认 320 */
+    /**
+     * 面板最大高度的**上限**（px）。
+     * 实际高度由内容决定，只有超出视口可用空间时才被压到可用高。
+     * 不传则不设人为上限，完全交给视口。
+     */
     maxHeight?: number;
     /** 面板语义：menu 会带 role="menu" 与方向键导航 */
     role?: "menu" | "dialog" | "none";
@@ -103,7 +107,7 @@ const props = withDefaults(
     offset: 8,
     flip: true,
     shift: true,
-    maxHeight: 320,
+    maxHeight: undefined,
     role: "none",
     modelValue: undefined,
   },
@@ -144,9 +148,16 @@ const { floatingStyles } = useFloating(triggerEl, floatingEl, {
     size({
       padding: 8,
       apply({ availableHeight, elements }) {
+        /* maxHeight 是「上限」而不是固定高度：
+           没传时完全按可用空间；传了取两者较小值。
+           高度本身由内容决定 —— 菜单只有 3 项时不该撑到 320px。 */
+        const limit =
+          props.maxHeight === undefined
+            ? availableHeight
+            : Math.min(availableHeight, props.maxHeight);
         Object.assign(elements.floating.style, {
-          maxHeight: `${Math.min(availableHeight, props.maxHeight)}px`,
-          overflowY: "auto",
+          maxHeight: `${limit}px`,
+          overflowY: limit < availableHeight ? "auto" : undefined,
         });
       },
     }),
@@ -161,14 +172,20 @@ useDismiss({
   outside: true,
 });
 
-/** 打开后把焦点移入面板（菜单必须；普通气泡也顺手） */
+/** 打开后把焦点移入面板（菜单必须；普通气泡也顺手）
+ *
+ * ⚠️ 必须 preventScroll: true。
+ *    面板是 tabindex="-1" 且通过 Teleport 挂在 body 上，
+ *    位于视口外时 focus() 会让浏览器把它滚进视口 —— 整页跳走。
+ *    在侧栏底部点开浮层时表现为「点了菜单，主内容回跳到页顶」。
+ *    焦点仍然移入（键盘可用），但不再改变滚动位置。 */
 watch(open, async (value) => {
   if (!value) return;
   await nextTick();
   if (props.role === "menu") {
     focusItem(0);
   } else {
-    floatingEl.value?.focus();
+    floatingEl.value?.focus({ preventScroll: true });
   }
 });
 
@@ -182,7 +199,7 @@ function focusItem(index: number): void {
   const list = items();
   if (list.length === 0) return;
   const clamped = ((index % list.length) + list.length) % list.length;
-  list[clamped]?.focus();
+  list[clamped]?.focus({ preventScroll: true });
 }
 
 function onArrowDown(): void {

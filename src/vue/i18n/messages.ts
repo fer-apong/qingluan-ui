@@ -26,6 +26,8 @@ export interface UiMessages {
   /** 标签页 / 分段控件 / 通用 */
   "tabs.label": string;
   "segmented.label": string;
+  "stepTabs.label": string;
+  "backToTop.label": string;
 
   /** 文件上传 */
   "upload.pick": string;

@@ -142,7 +142,34 @@
   border-color: var(--color-warning-main);
   border-left: 3px solid var(--color-warning-main);
   background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+/* 其余三个语义变体。底与字成对取自同一语义色，对比度由 tokens.css
+   保证（text@bg 全部 ≥4.5:1）—— 不要自己配 foreground。 */
+.prose .note--success {
+  border-color: var(--color-success-main);
+  border-left: 3px solid var(--color-success-main);
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.prose .note--error {
+  border-color: var(--color-error-main);
+  border-left: 3px solid var(--color-error-main);
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+}
+
+.prose .note--info {
+  border-color: var(--color-info-main);
+  border-left: 3px solid var(--color-info-main);
+  background: var(--color-info-bg);
+  color: var(--color-info-text);
 }
 
 .prose .note b { color: var(--text-heading); }
 .prose .note--warn b { color: var(--color-warning-text); }
+.prose .note--success b { color: var(--color-success-text); }
+.prose .note--error b { color: var(--color-error-text); }
+.prose .note--info b { color: var(--color-info-text); }

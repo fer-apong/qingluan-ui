@@ -18,19 +18,31 @@
     :title="mode === 'mini' ? item.label : undefined"
     @click="onClick"
   >
-    <UiIcon :name="leafIcon" :size="20" />
-    <span v-if="mode === 'full'" class="side-nav__text">{{ item.label }}</span>
-    <span v-if="mode === 'full' && item.badge !== undefined" class="side-nav__badge">
-      {{ item.badge }}
-    </span>
+    <!-- mini：图标包在 tooltip 里，不另起一个空节点。
+         ⚠️ 不要把 tooltip 写成图标的**兄弟**：UiTooltip 渲染的是一个
+            <span> 包裹盒，它作为 flex 子项会参与居中计算 ——
+            图标 + gap + 空 span 一起居中，图标就被挤左半个 gap（实测偏 4px），
+            和其它图标对不齐。而且空 span 是 0×0，hover 永远命中不了它，
+            tooltip 一次都不会出现。
+            把图标放进去：span 有了图标的尺寸，既不影响居中，tooltip 也能触发。 -->
+    <UiTooltip v-if="mode === 'mini'" :content="item.label" placement="right">
+      <UiIcon :name="leafIcon" :size="20" />
+    </UiTooltip>
 
-    <!-- mini：没有文字，用 tooltip 补全名称 -->
-    <UiTooltip v-if="mode === 'mini'" :content="item.label" placement="right" />
+    <template v-else>
+      <UiIcon :name="leafIcon" :size="20" />
+      <span class="side-nav__text">{{ item.label }}</span>
+      <span v-if="item.badge !== undefined" class="side-nav__badge">
+        {{ item.badge }}
+      </span>
+    </template>
   </component>
 
-  <!-- 父级项：点击展开/收起；mini 模式改为浮层 -->
+  <!-- 父级项 -->
   <div v-else class="side-nav__parent">
+    <!-- full：一个按钮，点击展开 / 收起内联子列表 -->
     <button
+      v-if="mode === 'full'"
       type="button"
       class="side-nav__item side-nav__item--parent"
       :class="{
@@ -40,70 +52,57 @@
         'side-nav__item--depth-2': depth >= 2,
         'side-nav__item--open': expandedIds.includes(item.id),
       }"
-      :aria-expanded="mode === 'full' ? expandedIds.includes(item.id) : undefined"
+      :aria-expanded="expandedIds.includes(item.id)"
       :aria-disabled="item.disabled || undefined"
-      :title="mode === 'mini' ? item.label : undefined"
       @click="onParentClick"
     >
       <UiIcon :name="leafIcon" :size="20" />
-      <span v-if="mode === 'full'" class="side-nav__text">{{ item.label }}</span>
-      <UiIcon
-        v-if="mode === 'full'"
-        name="chevron-down"
-        :size="16"
-        class="side-nav__chevron"
-      />
+      <span class="side-nav__text">{{ item.label }}</span>
+      <UiIcon name="chevron-down" :size="16" class="side-nav__chevron" />
     </button>
 
-    <!-- full：内联展开 -->
-    <ul v-if="mode === 'full' && expandedIds.includes(item.id)" class="side-nav__sublist">
-      <li v-for="child in item.children" :key="child.id">
-        <SideNavNode
-          :item="child"
-          :depth="depth + 1"
-          :active-id="activeId"
-          :mode="mode"
-          :default-icon="defaultIcon"
-          :open-ids="openIds"
-          :expanded-ids="expandedIds"
-          @navigate="emit('navigate', $event)"
-          @toggle="emit('toggle', $event)"
-        />
-      </li>
-    </ul>
-
-    <!-- mini：hover 弹出浮层显示子级 -->
+    <!-- mini：只有浮层这一个按钮。
+         ⚠️ 不要再额外渲染一个「父项按钮」—— 那样侧栏里会出现两个图标：
+            一个来自父项、一个来自浮层触发器，且触发器是无样式的原生
+            button（2px outset 边框），看起来像多出来的方块。 -->
     <UiPopover
-      v-if="mode === 'mini'"
+      v-else
       class="side-nav__flyout"
       placement="right-start"
       :offset="8"
       @update:model-value="onFlyoutToggle"
     >
       <template #trigger>
-        <span class="side-nav__flyout-trigger" :aria-label="item.label">
+        <span class="side-nav__flyout-trigger" :aria-label="item.label" :title="item.label">
           <UiIcon :name="leafIcon" :size="20" />
         </span>
       </template>
 
       <div class="side-nav__flyout-title">{{ item.label }}</div>
-      <button
-        v-for="child in item.children"
-        :key="child.id"
-        type="button"
-        class="side-nav__item side-nav__item--flyout"
-        :class="{
-          'side-nav__item--active': child.id === activeId,
-          'side-nav__item--disabled': child.disabled,
-        }"
-        :disabled="child.disabled"
-        @click="emit('navigate', child)"
-      >
-        <UiIcon v-if="child.icon" :name="child.icon" :size="16" />
-        <span class="side-nav__text">{{ child.label }}</span>
-        <span v-if="child.badge !== undefined" class="side-nav__badge">{{ child.badge }}</span>
-      </button>
+      <SideNavFlyoutItems
+        :items="item.children ?? []"
+        :active-id="activeId"
+        :open-ids="openIds"
+        @navigate="emit('navigate', $event)"
+        @toggle-child="emit('toggle', $event)"
+      />
     </UiPopover>
+
+    <!-- full：内联展开的子列表。递归交给 SideNavList，避免组件自引用 ——
+         <script setup> 的自引用会生成 _resolveComponent（运行时按名查找），
+         而单文件组件不注册全局名，解析失败会中断整个侧栏挂载。 -->
+    <SideNavList
+      v-if="mode === 'full' && expandedIds.includes(item.id)"
+      :items="item.children ?? []"
+      :depth="depth + 1"
+      :active-id="activeId"
+      :mode="mode"
+      :default-icon="defaultIcon"
+      :open-ids="openIds"
+      :expanded-ids="expandedIds"
+      @navigate="emit('navigate', $event)"
+      @toggle="emit('toggle', $event)"
+    />
   </div>
 </template>
 
@@ -112,14 +111,20 @@ import { computed } from "vue";
 import UiIcon from "./UiIcon.vue";
 import UiPopover from "./UiPopover.vue";
 import UiTooltip from "./UiTooltip.vue";
+import SideNavFlyoutItems from "./SideNavFlyoutItems.vue";
+import SideNavList from "./SideNavList.vue";
 import type { SideNavItem, SideNavMode } from "./UiSideNav.vue";
 
 /* ============================================================
    SideNavNode —— 单项渲染（内部组件，不对外导出）
    ------------------------------------------------------------
-   拆出来是为了让「有子级 / 无子级」两种形态各自干净：
-   叶子项是单元素（a 或 button），父级项要额外包一层容器
-   才能放下展开列表或浮层。
+   拆分的原因：
+     · 「有子级 / 无子级」两种形态各自干净 —— 叶子项是单元素
+       （a 或 button），父级项要额外包一层容器才放得下展开列表或浮层
+     · 递归交给 SideNavList。本组件**不自引用**：<script setup> 的
+       自引用会生成 _resolveComponent（运行时按名查找），而单文件
+       组件不注册全局名，解析失败会中断整个侧栏挂载 ——
+       症状是侧栏停在占位骨架，页面上没有任何可见报错。
    ============================================================ */
 
 const props = defineProps<{

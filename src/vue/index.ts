@@ -43,6 +43,8 @@ export { default as UiList } from "./components/UiList.vue";
 export type { ListItem } from "./components/UiList.vue";
 export { default as UiSteps } from "./components/UiSteps.vue";
 export type { StepItem } from "./components/UiSteps.vue";
+export { default as UiStepTabs } from "./components/UiStepTabs.vue";
+export type { StepTabItem } from "./components/UiStepTabs.vue";
 export { default as UiTooltip } from "./components/UiTooltip.vue";
 export { default as UiPagination } from "./components/UiPagination.vue";
 export { default as UiToast } from "./components/UiToast.vue";
@@ -81,6 +83,7 @@ export { default as UiSideNav } from "./components/UiSideNav.vue";
 export type { SideNavItem, SideNavGroup, SideNavMode } from "./components/UiSideNav.vue";
 
 /* ---------- 主题与语言（v2 新增） ---------- */
+export { default as UiBackToTop } from "./components/UiBackToTop.vue";
 export { default as UiThemeToggle } from "./components/UiThemeToggle.vue";
 export { default as UiLocaleProvider } from "./components/UiLocaleProvider.vue";
 export { useTheme, THEME_INIT_SCRIPT, THEME_STORAGE_KEY } from "./theme/useTheme";
