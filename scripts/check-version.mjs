@@ -70,8 +70,6 @@ const TAG_FILES = [
   "README.md",
   "ARCHITECTURE.md",
   "docs/README.md",
-  "docs/quick-start.html",
-  "docs/download.html",
   "starter/package.json",
 ];
 

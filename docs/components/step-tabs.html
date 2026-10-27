@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiStepTabs 步骤导航 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiStepTabs 步骤导航</p>
+  </div>
+
+  <div class="component-doc" data-component="step-tabs">
+<h1>UiStepTabs 步骤导航</h1>
+<p class="sub">把一段长流程拆成几步，点哪一步就看哪一步的内容。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">横向的序号圆点 + 步骤名，当前项高亮；下方是这一步的面板。</p>
+<div class="demo"><div data-demo="step-tabs"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiStepTabs } from &quot;ui-standards&quot;;
+
+const steps = [
+  { id: &quot;install&quot;, label: &quot;装包&quot; },
+  { id: &quot;style&quot;, label: &quot;引样式&quot; },
+  { id: &quot;use&quot;, label: &quot;用组件&quot; },
+];
+const active = ref(&quot;install&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiStepTabs v-model=&quot;active&quot; :steps=&quot;steps&quot; label=&quot;接入步骤&quot;&gt;
+    &lt;template #install&gt;
+      &lt;p&gt;第一步的内容。&lt;/p&gt;
+    &lt;/template&gt;
+    &lt;template #style&gt;
+      &lt;p&gt;第二步的内容。&lt;/p&gt;
+    &lt;/template&gt;
+    &lt;template #use&gt;
+      &lt;p&gt;第三步的内容。&lt;/p&gt;
+    &lt;/template&gt;
+  &lt;/UiStepTabs&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>steps</code></td><td><code>StepTabItem[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ id, label }</code>，<code>id</code> 同时是插槽名</td></tr><tr><td><code>modelValue</code></td><td><code>string</code></td><td>第一项的 <code>id</code></td><td>当前步骤。传了就是受控，不传组件自己管</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td>取语言包</td><td>tablist 的可访问名称</td></tr><tr><td><code>start</code></td><td><code>number</code></td><td><code>1</code></td><td>起始序号。传 <code>0</code> 则从 0 开始编号</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机 / 用途</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td><code>(id: string) =&gt; void</code></td><td>点击或键盘切换步骤时</td></tr><tr><td>同名具名插槽</td><td><code>{ id }</code></td><td>每个 <code>steps[i].id</code> 对应一个插槽，放这一步的内容</td></tr></tbody></table></div>
+<p class="sub"><b>没有默认插槽。</b> 四个步骤共用一段内容只会得到「切了但内容不变」， 那正是这个组件要避免的情况。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li><b>点击</b>：点任一步骤即切换，不需要先聚焦再回车。</li><li><b>Tab</b>：整组只占一个 Tab 位（roving tabindex），进入的是当前项。</li><li><b>← →</b>：在步骤间切换，焦点跟着走。</li><li><b>Home / End</b>：跳到第一步 / 最后一步。</li><li><b>读屏</b>：语义是标签页（<code>tablist</code> / <code>tab</code> / <code>tabpanel</code>），</li></ul>
+<p class="sub">  每项朗读「步骤名，第 N 项，共 M 项」；面板带 <code>tabindex=&quot;0&quot;</code>，   键盘用户可以直接进去读内容。</p>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>它是导航，不是向导。</b> 不校验、不推进、不阻止跳步 —— 想限制「必须按顺序」</li></ul>
+<p class="sub">  得自己在 <code>update:modelValue</code> 里判断要不要接受这次切换。</p>
+<ul class="md-list"><li><b>不显示完成状态。</b> 序号永远是数字，不会变成对勾；<code>UiSteps</code> 才有</li></ul>
+<p class="sub">  已完成 / 当前 / 未开始三态。</p>
+<ul class="md-list"><li><b>不支持纵向布局。</b> 一直是横向，步骤多时换行（窄屏隐藏连接线）。</li><li><b>面板内容同时只挂一个。</b> 非当前面板是 <code>v-show</code> 隐藏而非销毁，</li></ul>
+<p class="sub">  所以面板内组件的状态会被保留 —— 想每次进入都重置，自己在面板里处理。</p>
+<ul class="md-list"><li><b>步骤项的视觉只有序号 + 文字。</b> 不支持图标或自定义标记。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

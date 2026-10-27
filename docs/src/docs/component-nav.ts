@@ -156,6 +156,14 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
       {
         "slug": "steps",
         "title": "步骤条"
+      },
+      {
+        "slug": "step-tabs",
+        "title": "步骤导航"
+      },
+      {
+        "slug": "back-to-top",
+        "title": "回到顶部"
       }
     ]
   },

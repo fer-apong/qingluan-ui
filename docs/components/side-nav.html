@@ -96,8 +96,12 @@ interface SideNavGroup {
 <div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>navigate</code></td><td><code>(item: SideNavItem) =&gt; void</code></td><td>点击叶子项。<code>href</code> 也在 payload 里，跳不跳由你定</td></tr><tr><td><code>update:mode</code></td><td><code>(mode: SideNavMode) =&gt; void</code></td><td>点底部形态切换按钮时</td></tr></tbody></table></div>
 <div class="tablewrap"><table><thead><tr><th>插槽</th><th>用途</th></tr></thead><tbody><tr><td><code>#brand</code></td><td>替换品牌区（logo + 名称）</td></tr></tbody></table></div>
 <h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
-<ul class="md-list"><li>叶子项：<code>Tab</code> 聚焦、<code>Enter</code> / <code>Space</code> 触发 <code>navigate</code>；有 <code>href</code> 时是原生链接。</li><li>父级项（<code>full</code>）：点击展开 / 收起子级，<code>aria-expanded</code> 同步；同时只展开一个。</li><li>父级项（<code>mini</code>）：hover 时右侧弹出浮层显示子级，浮层由 <code>UiPopover</code> 承载</li></ul>
+<ul class="md-list"><li>叶子项：<code>Tab</code> 聚焦、<code>Enter</code> / <code>Space</code> 触发 <code>navigate</code>；有 <code>href</code> 时是原生链接。</li><li>父级项（<code>full</code>）：点击展开 / 收起子级，<code>aria-expanded</code> 同步。多个父级</li></ul>
+<p class="sub">  可以同时展开 —— 展开一个不该收掉另一个。</p>
+<ul class="md-list"><li>父级项（<code>mini</code>）：hover 时右侧弹出浮层显示子级，浮层由 <code>UiPopover</code> 承载</li></ul>
 <p class="sub">  （定位、翻转、外部点击关闭都由它处理）。</p>
+<ul class="md-list"><li><b>浮层里支持任意层级</b>：有 <code>children</code> 的项右侧带 <code>chevron-right</code> 图标，</li></ul>
+<p class="sub">  点开后在<b>同一面板内</b>向下展开下一层（不另起浮层，鼠标不必追新窗口）。   展开后图标旋转 90° 变向下，<code>aria-expanded</code> 同步。</p>
 <ul class="md-list"><li>当前项带 <code>aria-current=&quot;page&quot;</code>；当前项在子级里时，父级也高亮。</li><li>子级缩进用 <code>padding</code>，hover 底色随整行铺满，不会出现&quot;悬空的块&quot;。</li><li>触摸设备上单项撑到 44px。</li></ul>
 <h2 id="h2-边界">⑥ 边界</h2>
 <ul class="md-list"><li><b>不认识路由。</b> 当前项靠 <code>activeId</code> 传入，点击只发事件。跳转是</li></ul>
@@ -110,6 +114,10 @@ interface SideNavGroup {
 <p class="sub">  窄屏或触摸设备请切回 <code>full</code>；组件不自动判断，因为&quot;什么算触摸设备&quot;是产品决策。</p>
 <ul class="md-list"><li><b>只支持两级。</b> 更深的层级在 <code>mini</code> 模式下无法表达（浮层里再套浮层）。</li><li><b><code>hidden</code> 态用宽度 0 而不是 <code>display:none</code></b>，所以内部元素仍在无障碍树里。</li></ul>
 <p class="sub">  需要彻底移除时请自己加 <code>v-if</code>。</p>
+<ul class="md-list"><li><b>浮层里的展开状态在关闭后保留。</b> 再次打开会停在上次展开的层级 ——</li></ul>
+<p class="sub">  刻意的：反复查同一分类时不必每次重新展开。要重置请换一个 <code>key</code> 强制重建。</p>
+<ul class="md-list"><li><b>浮层宽度不设上限。</b> 三层嵌套每层缩进 12px，面板会相应变宽。</li></ul>
+<p class="sub">  再深就该重新考虑导航结构，而不是继续嵌套。</p>
   </div>
 
 </div>

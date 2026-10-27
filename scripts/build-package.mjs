@@ -111,6 +111,10 @@ const vueCount = copyDir(
 
 const typeCount = copyDir(path.join(ROOT, "src", "types"), path.join(OUT, "types"));
 
+/* 主题生成器与色彩数学随包发布 —— 使用方项目要调用它换主色。
+   不带 src/theme 的话，README 里「改主色」那段就没有可执行的东西。 */
+const themeCount = copyDir(path.join(ROOT, "src", "theme"), path.join(OUT, "theme"));
+
 /* ---------- 4. 写说明文件 ---------- */
 
 console.log("4/5 写说明文件");
@@ -143,11 +147,11 @@ base → fonts → fonts-latin → tokens → layout → components → utilitie
 
 ### 2. 换主色
 
-改 \`styles/theme.config.json\` 的 \`primary\`，然后回到仓库根跑：
+这个包不含仓库的生成器 CLI。改主色的完整做法（含 \`ui-theme init\` / \`build\`、
+把配置与产物放进你自己项目）见规范站首页「开始使用」。若只想在本包内改：
 
-\`\`\`bash
-node src/theme/build-theme.mjs
-\`\`\`
+改 \`styles/theme.config.json\` 的 \`primary\`，然后跑
+\`node theme/build-theme.mjs --config=styles/theme.config.json --out=styles\`。
 
 生成器会重算整套色阶并做 23 项校验（11 浅色 + 12 深色）。**不要手工编辑 \`tokens.generated.css\`。**
 
@@ -162,26 +166,26 @@ import { UiModal, UiToast, useToast } from './vue'
 
 组件是 \`.ts\` / \`.vue\` 源码，需要 TypeScript + Vue 3.5+。
 
-### 4. 用图标（纯 HTML）
+### 4. 用图标
 
-\`\`\`html
-<svg class="icon icon--20" aria-hidden="true">
-  <use href="./icons/tabler.svg#i-search"></use>
-</svg>
-\`\`\`
+图标数据已内置进组件，\`<UiIcon name="search" />\` 直接可用，**不需要设路径、
+也不需要复制 \`icons/\`**。\`icons/\` 里的 sprite 保留给不使用 Vue 的场景与
+图标名的检索来源。
 
-品牌 logo 用 \`brands.svg#i-brand-github\`，并加 \`icon--filled\` 类。
-\`<use>\` 指向外部文件时 \`file://\` 下会全部空白，必须走 HTTP 服务。
+自己补的图标用 \`registerIcons()\` 写在项目源码里，重装依赖不会丢。
 
 ## 目录
 
 | 目录 | 内容 | 体积 |
 |---|---|---|
 | \`styles/\` | Foundation CSS + 令牌 | ${kb(size(path.join(OUT, "styles")))} |
-| \`icons/\` | Tabler 329 + Simple Icons 71 | ${kb(size(path.join(OUT, "icons")))} |
+| \`icons/\` | 两套图标 sprite（组件已内置数据，通常无需复制） | ${kb(size(path.join(OUT, "icons")))} |
 | \`fonts/\` | 思源黑体 101 分包 + Geist | ${kb(size(path.join(OUT, "fonts")))} |
-| \`vue/\` | 19 个组件 + 8 个 composable | ${kb(size(path.join(OUT, "vue")))} |
+| \`vue/\` | 组件与 composable 源码 | ${kb(size(path.join(OUT, "vue")))} |
 | \`types/\` | 类型声明 | ${kb(size(path.join(OUT, "types")))} |
+| \`theme/\` | 主题生成器与色彩数学 | ${kb(size(path.join(OUT, "theme")))} |
+
+准确的文件数与组件数见同目录 \`MANIFEST.md\` —— 它由打包脚本算出，不会与内容脱节。
 
 ## 只想要拉丁字体
 
@@ -212,7 +216,8 @@ fs.writeFileSync(
 | fonts | ${fontCount} | ${kb(size(path.join(OUT, "fonts")))} |
 | vue | ${vueCount} | ${kb(size(path.join(OUT, "vue")))} |
 | types | ${typeCount} | ${kb(size(path.join(OUT, "types")))} |
-| **合计** | **${styleCount + iconCount + fontCount + vueCount + typeCount}** | **${kb(size(OUT))}** |
+| theme | ${themeCount} | ${kb(size(path.join(OUT, "theme")))} |
+| **合计** | **${styleCount + iconCount + fontCount + vueCount + typeCount + themeCount}** | **${kb(size(OUT))}** |
 
 ## styles
 

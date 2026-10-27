@@ -35,7 +35,20 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const DIST = path.join(ROOT, "dist-docs");
 
-const WIDTHS = [320, 360, 390, 768, 880, 980, 1024, 1101, 1200, 1280, 1440];
+/* 覆盖手机 / 平板 / 桌面的代表宽度，外加每个断点的**两侧边界**。
+   ⚠️ 断点边界只测一侧等于没测：新栅格是 mobile-first 的五档
+      （sm 640 / md 768 / lg 1024 / xl 1280 / xxl 1440），
+      每档都要测「刚好达到」与「刚好差 1px」两个点。
+      880 是文档外壳自己的断点（窄屏侧栏变覆盖层），也要测两侧。 */
+const WIDTHS = [
+  320, 360, 390,          // 手机
+  639, 640,               // sm 边界
+  767, 768,               // md 边界 + 平板
+  879, 880,               // 文档站外壳边界（侧栏变覆盖层）
+  1023, 1024,             // lg 边界
+  1279, 1280,             // xl 边界
+  1439, 1440,             // xxl 边界
+];
 const HEIGHT = 900;
 
 /* ---------- 页面清单：从 vite.config.ts 读，不另立一份 ---------- */
@@ -125,6 +138,8 @@ async function stopPreview(child) {
    判定「真正」要排除被祖先裁剪的：sprite、滚动容器、pre 里的长代码行
    都会超出右边界，但它们被 overflow 裁住了，不是 bug。 */
 const MEASURE = () => {
+  /* 先复位到顶部：上一档可能留下滚动位置，会让 sticky 的 top 读到负值 */
+  window.scrollTo(0, 0);
   const iw = window.innerWidth;
   const clipped = (el) => {
     let p = el.parentElement;
@@ -147,14 +162,62 @@ const MEASURE = () => {
       });
     }
   }
+  /* 侧栏吸顶检测：把页面滚到下方，看侧栏是否还贴在视口顶部。
+     ⚠️ 只量宽度不够 —— 宽度正确但 position 没生效时，侧栏会跟着页面
+        滚走：视觉上就是「左侧导航没了」，而 DOM 里它一直都在。
+        实测过的错误：`inset: auto` 清掉了 sticky 的 top 偏移。
+
+     ⚠️ 宽度必须在**滚动之前**量：滚动后会多出纵向滚动条，
+        可用宽少 13–17px，侧栏被压到 168–188px，看起来像列宽错了。 */
+  const sidebar = document.querySelector(".docs-root__sidebar");
+  const sidebarWidth = sidebar ? Math.round(sidebar.getBoundingClientRect().width) : 0;
+
+  const scrollYBefore = window.scrollY;
+  window.scrollTo(0, 1200);
+  const sidebarTopAfterScroll = sidebar
+    ? Math.round(sidebar.getBoundingClientRect().top)
+    : null;
+  window.scrollTo(0, scrollYBefore);
+
   return {
     scrollWidth: document.documentElement.scrollWidth,
     innerWidth: iw,
+    sidebarWidth,
+    sidebarTopAfterScroll,
     /* v2 起顶部横导航已删除，页头换成了左栏侧导航 + 工具条。
        这里检查新的外壳结构：侧导航、工具条、页脚。 */
     header: !!document.querySelector(".side-nav"),
     toolbar: !!document.querySelector(".docs-root__toolbar"),
     footer: !!document.querySelector("#docs-footer .site-footer"),
+    /* Foundation 是否真的加载到了。
+       dev 下 @import 由浏览器原生解析，看不出构建期问题；生产构建里
+       Vite 的 @import 内联器会静默丢弃整批带 layer() 的导入 —— 症状是
+       页面结构完整、能滚动、不溢出，只是完全没有样式。这类缺陷
+       「不溢出」的断言查不出来，必须显式探样式是否生效。 */
+    foundation:
+      !!document.querySelector(".container") &&
+      getComputedStyle(document.querySelector(".container")).boxSizing === "border-box" &&
+      getComputedStyle(document.documentElement).getPropertyValue("--color-primary-500").trim() !== "",
+    /* 主内容是否整块落在正常宽度里。
+       检测「某个顶层区块的宽度只有目录那么窄」——这是栅格列数不够时的
+       典型症状：页面里有多个顶层区块，第 2、3 个被排进了 180px 的目录列。
+       结构完整、不溢出、页头页脚也都在，只有宽度塌了。
+       阈值取 300px：正常内容区最窄也在 600 以上，180 左右的只可能是串列。 */
+    narrowBlocks: (() => {
+      const cols = document.querySelector(".docs-columns");
+      if (!cols) return [];
+      return [...cols.children]
+        .filter((el) => !el.classList.contains("docs-columns__toc"))
+        .filter((el) => {
+          const w = el.getBoundingClientRect().width;
+          return w > 0 && w < 300;
+        })
+        .map((el) => ({
+          tag: el.tagName.toLowerCase(),
+          cls: String(el.className || "").split(/\s+/)[0] || "",
+          w: Math.round(el.getBoundingClientRect().width),
+        }));
+    })(),
     offenders: offenders
       .sort((a, b) => b.right - a.right)
       .slice(0, 6),
@@ -231,7 +294,9 @@ async function main() {
 
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: HEIGHT });
-        await page.waitForTimeout(90);
+        /* 等栅格列宽过渡结束：docs.css 给 .docs-root 的 grid-template-columns
+           加了 transition，视口一变会先量到中间值（实测 201px 而非 220px）。 */
+        await page.waitForTimeout(320);
         const m = await page.evaluate(MEASURE);
 
         if (!m.header || !m.toolbar || !m.footer) {
@@ -241,12 +306,54 @@ async function main() {
             reason: `外层未挂载（侧导航 ${m.header ? "✓" : "✗"} / 工具条 ${m.toolbar ? "✓" : "✗"} / 页脚 ${m.footer ? "✓" : "✗"}）`,
           });
         }
+        /* Foundation 丢了不会导致溢出，但整站会「有结构没样式」。
+           只在最大档检查一次，避免同一页报 11 遍。 */
+        if (!m.foundation && width === WIDTHS[WIDTHS.length - 1]) {
+          failures.push({
+            page: name,
+            width,
+            reason: "Foundation 样式未生效（CSS 变量或盒模型探测失败 —— 多半是构建期 @import 被丢弃）",
+          });
+        }
         if (m.scrollWidth > m.innerWidth + 1) {
           failures.push({
             page: name,
             width,
             reason: `横向溢出 ${m.scrollWidth - m.innerWidth}px（页面 ${m.scrollWidth} / 视口 ${m.innerWidth}）`,
             offenders: m.offenders,
+          });
+        }
+        /* 宽档下侧栏必须真的在、且吸顶。
+           两种情况都会让「左侧导航消失」而任何既有断言都不报：
+             · 列宽塌成 0（这里查宽度）
+             · position: sticky 没生效，跟着页面滚走（查滚动后 top） */
+        if (width >= 880) {
+          if (m.sidebarWidth < 200) {
+            failures.push({
+              page: name,
+              width,
+              reason: `侧栏宽度异常（${m.sidebarWidth}px，应约 220）—— 栅格列宽可能没生效`,
+            });
+          } else if (m.sidebarTopAfterScroll !== 0) {
+            failures.push({
+              page: name,
+              width,
+              reason: `侧栏没有吸顶（滚动 1200px 后 top=${m.sidebarTopAfterScroll}）—— position: sticky 未生效`,
+            });
+          }
+        }
+
+        /* 顶层区块被挤进窄列 —— 只在宽档检查（窄屏本来所有区块就是满宽）。
+           症状是页面下半截整体掉进 180px 的目录列：结构完整、不溢出、
+           页头页脚都在，只有宽度塌了，任何既有断言都看不见。 */
+        if (m.narrowBlocks.length && width >= 1024) {
+          const desc = m.narrowBlocks
+            .map((b) => `${b.tag}${b.cls ? "." + b.cls : ""} ${b.w}px`)
+            .join("、");
+          failures.push({
+            page: name,
+            width,
+            reason: `有 ${m.narrowBlocks.length} 个顶层区块宽度异常（${desc}）—— 多半被排进了目录列`,
           });
         }
       }
