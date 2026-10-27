@@ -395,3 +395,278 @@ HTML 先完成解析并渲染第一帧（此时正文是全宽的 `.container`�
 
 - 生成器对 CRLF 文件敏感：`injectShell` 与 Markdown 解析都必须用 `\r?\n`
   或先 `trim()`。本轮有四处替换因写死 `\n` 而静默失败。
+
+<!-- docs-flow:effective -->
+
+> **规则生效点。** 下面第一个条目起，本日志执行「每条对应一份存档」：
+> 每个条目必须有「依据存档」行；没有决策的轮次写 `依据存档：无新决策`。
+> 此标记之前的条目是汇总引用，不为它们补写存档 —— 那等于伪造记录。
+> 规则本体见 `DEVELOPMENT.md` §9。
+
+## 2026-10-26 · 文档站收口与布局修复
+
+**依据存档**：[archive/2026-10-26-文档站收口与布局修复.md](archive/2026-10-26-文档站收口与布局修复.md)
+
+### 新增
+
+- `scripts/lib/component-docs.mjs`：组件文档的解析层，供 `check-components` 与
+  `gen-dev-inventory` 共用 —— 两份各写一遍正则会让两个脚本互相矛盾。
+- `scripts/gen-dev-inventory.mjs`：生成 `DEVELOPMENT.md` §8 的组件清单（含 `--check`）。
+- `scripts/check-docs-truth.mjs`：四条内容级检查（生成块最新 / 无历史叙述 /
+  归属单一 / 存档指针有效），带 `--explain` 打印判定依据。
+- `scripts/new-archive.mjs`（`npm run docs:new`）：建存档 + 追加日志条目。
+- `scripts/install-hooks.mjs` + `.githooks/pre-commit`：挂在 `prepare` 上自动接钩子，
+  提交前跑两条快检查。
+- `docs/src/docs/demos/DemoLanding.vue`、`DemoInstallSteps.vue`：首页的两块活验证演示。
+- `--side-nav-width` / `--side-nav-width-mini` 两个令牌；`UiPageHead` 的 `fluid` 属性。
+- `check-overflow` 新增一条断言：探测 Foundation 是否真的加载到（CSS 变量 + 盒模型）。
+
+### 修改
+
+- `DEVELOPMENT.md`：§6 补命令与两个构建期陷阱；§8 组件清单改为生成块；
+  §9 重写为三类文档的规则正文；§4 补首页的职责边界。
+- `AGENTS.md`：退回纯索引 —— 删除 §3 的六条硬约束正文与 §4 的命令正文，改为指针。
+- `docs/index.html`：重写为「开始使用」。定位与适用判断、运行环境、三分钟接入、
+  换主色、接上之后长这样、分发与授权、常见问题、接下来去哪。
+- `docs/docs.css`：阅读区改为整体居中；目录显隐改用容器查询；窄屏用属性前缀
+  覆盖三态列宽；删除 `.card` 重定义。
+- `docs/README.md`、`README.md`：退回入口，维护规则只留在 `DEVELOPMENT.md`。
+- `src/styles/index.css`：把 `@layer a,b,c;` 移到全部 `@import` 之后 ——
+  它写在前面会让 Vite 静默丢弃整批带 `layer()` 的导入。
+- `src/styles/components-structure.css`：`.side-nav` 宽度改引用公共令牌。
+- 静态卡片统一加 `card--pad`（38 处）；组件页生成器的模板未变，是产物重生成。
+- `starter/`：去掉废弃的 `provideIconSprite()`，深浅色存储键改为 `ui-theme-mode`。
+- `scripts/build-package.mjs`：整包纳入 `theme/`（README 教了用它换主色却没带），
+  包 README 去掉「用图标（纯 HTML）」段与硬编码计数。
+
+### 删除
+
+- `docs/quick-start.html`、`docs/download.html`：并入首页。
+- `docs/demo/download.css`、`docs/src/docs/quick-start.ts`：随页面一并删除。
+- `docs/README.md` 里与 `DEVELOPMENT.md` 重复的维护约定段。
+- `DEVELOPMENT.md §8` 手工维护的「当前缺口」表（7 处与实际相反）。
+
+### 补记（同轮返工）
+
+替换布局区块时把 `.docs-toc__*` 六条规则整段删掉了，页内目录退回浏览器
+默认外观（蓝色带下划线、无竖线、无层级缩进）。同轮修正：
+
+- 恢复 `.docs-toc__title` / `__list` / `__link` / `__item--h3 __link` /
+  `__link:hover` / `__link--active`，默认色降到 `--text-muted`
+  以强化「目录弱于主导航」。
+- 布局从居中版式改为**后台式**：内容左贴边、主内容上限 1120、
+  整块上限 1524（超出后右侧留白停止增长）、正文到目录间隔 64。
+- 正文限宽 860（每行约 61 字），表格 / 代码块 / 卡片吃满 1120。
+- 页脚容器改为跟随主内容左边缘，三种侧栏形态各算一次。
+- 目录显隐阈值改为 1044（含左右留白 2×40），修正漏算导致的
+  「中间一段目录仍显示、正文反被压到 656」。
+- 新增 `scripts/check-docs-classes.mjs`：模板里的 `docs-*` 类必须在
+  `docs.css` / `nav.css` 有定义，已接入 `npm run check`。
+
+### 新增组件（同轮）
+
+- `UiStepTabs` + `StepTabItem` 类型：可点击的步骤导航，tablist 语义、
+  roving tabindex、← →、Home / End、无默认插槽。
+- 样式在 `components-content.css` 的 `.step-tabs*`，与 `.steps` 共用圆点语汇；
+  连接线用 `--border-default`（`--border-subtle` 在 16px 短线段上看不见）。
+- i18n 新增 `stepTabs.label`（zh / en）。
+- 文档页 `docs-dev/components/step-tabs.md`，六段齐全，含「与 `UiSteps` 的区别」。
+- 6 个行为测试：默认选中、点击切换、roving tabindex、方向键循环、
+  Home / End、受控模式、`start` 起始序号。
+- 首页「三分钟接入」改由它承载四步，不再「上面一个步骤条 + 下面平铺四段」。
+
+## 2026-10-27 · 颜色页收口与对比度检查
+
+**依据存档**：[archive/2026-10-27-颜色页收口与对比度检查.md](archive/2026-10-27-颜色页收口与对比度检查.md)
+
+### 新增
+
+- `scripts/check-contrast.mjs`：逐页、浅色 + 深色双模式算文字对比度，
+  低于 3:1 失败、3–4.5:1 提示。已接入 `npm run check:all` 与 `check:contrast`。
+- `scripts/lib/docs-pages.mjs`：页面清单与预览服务的共享实现，
+  `check-overflow` 与 `check-contrast` 共用，避免各维护一份解析。
+- `--color-on-main` 令牌：压在语义色 main 上的文字色，深色模式自动翻成深字。
+- `.prose .note--success` / `--error` / `--info` 三个发布变体
+  （原来只有 `--warn`）。
+
+### 修改
+
+- `docs.css`：裸 `h1–h4 { color }` 不再覆盖自带文字色的表面
+  （`.dark-panel` / `.tint-box` / `.card` / `.demo__darkstage`），
+  修掉「深底上的近黑标题」（实测 1.46:1）。
+- `docs.css`：页内目录的链接与标题改用 `--text-secondary`
+  （`--text-muted` 只有 2.88:1，12px 文字需要 4.5:1）。
+- `docs/demo/colors.css`：文字色样本的底板改为跟随主题，
+  修掉深色模式下「浅字压白底」（1.1:1）。
+- `docs/colors.html`：删 03「配色只有两层」整节；06 语义色压掉两套论证、
+  删 token 表的「值」与「对比度」列、删教用户手写 CSS 的代码块；
+  09 深色模式压成两行指引。整页 14,136 字 → 7,757 字。
+- `docs/theme.html`：删与颜色页重复的 03 整节。
+- `components.css`：`--text-muted` 从四处正文位置撤出（字符计数、滑块刻度、
+  「选填」标记、`btn--danger` 的字色改为 `--color-on-main`）。
+- `layout.html` / `typography.html` / `dark.html`：压缩三处最啰嗦的论证。
+- `check-docs-truth.mjs`：历史叙述检查从「参考文档」扩展到「规范页」，
+  扫描范围 40 + 13 个文件。
+- `check-docs-truth.mjs`：新增小节序号连续性检查 —— 删节后没重排后续编号会失败。
+
+### 删除
+
+- 「副色 / 第二品牌色」概念在全仓的 6 处表述
+  （`colors.html`、`theme.html`、`index.html`、`theme.config.json`、
+  `color-core.mjs`、`build-theme.mjs`）。
+- 颜色页里「为什么不让语义色跟随主色」的明度 / 彩度实测表与两段 note。
+- 三处失效的交叉引用：`theme` 内部「见本页第 06 节」→ 04、
+  `patterns` 的「主题页第 06 节」→ 04、`form` 的「组件页第 04 节」（该节从未存在）
+  → 「各自的组件页」。
+
+## 2026-10-27 · 后台式页脚与回到顶部
+
+**依据存档**：[archive/2026-10-27-后台式页脚与回到顶部.md](archive/2026-10-27-后台式页脚与回到顶部.md)
+
+### 新增
+
+- `UiBackToTop` + 4 个行为测试：悬浮右下角的正圆图标按钮，滚过 400px 出现；
+  Teleport 到 body、passive + rAF 节流、`prefers-reduced-motion` 用瞬时跳转。
+- `--topbar-h` 令牌（48px）：侧栏品牌区、右侧工具条、目录 sticky 偏移
+  与最大高度四处共用。
+- `UiSiteFooter` 的 `compact` 属性：只有一行（品牌 · 版权 · 版本），
+  不渲染链接栏。
+- i18n `backToTop.label`。
+
+### 修改
+
+- `side-nav__brand` 高度 56px → `var(--topbar-h)`，与右侧工具条对齐。
+- `docs.css` 三处硬编码 48px → `var(--topbar-h)`。
+- `DocsFooter`：去掉五个链接分组与 tagline，改为 `compact` 形态。
+- 外壳注入：页脚移进 `.docs-root__body`，成为内容列的最后一个子项；
+  页面源码里的 `<div id="docs-footer">` 由外壳接管并摘除，
+  避免两个同 id 挂载点。
+- `docs/nav.css`：页脚不再按侧栏宽度补缩进（它已在内容列内）。
+
+### 删除
+
+- `FOOTER_GROUPS` 与 `FooterGroup` 接口 —— 页脚链接是左侧导航的第二份展示。
+- 页脚里的「回到顶部」链接。
+
+### 修复（同轮）
+
+- `SideNavNode` mini 态：把图标放进 `UiTooltip` 而不是与它并列。
+  并排时 tooltip 的空包裹盒既让图标偏左半个 gap（实测 4px），
+  本身又是 0×0（hover 命中不了，tooltip 从未出现）。补 1 个测试。
+
+
+- 阅读区从两列栅格改为 `display: block` + 目录绝对定位。
+  页面有多个顶层区块时（`layout.html` 的 `.container` / `<section>` / `.stage`），
+  第 3 个之后的区块会被排进 180px 的目录列，下半截整块塌陷。
+- `check-overflow.mjs` 新增断言：顶层区块宽度 < 300px 即失败，
+  宽档（≥1024）逐页检查。
+
+## 2026-10-27 · 侧栏 mini 模式与浮层修复
+
+**依据存档**：[archive/2026-10-27-侧栏-mini-模式与浮层修复.md](archive/2026-10-27-侧栏-mini-模式与浮层修复.md)
+
+### 新增
+
+- `SideNavList.vue` / `SideNavFlyoutList.vue`：两个中转组件，让
+  `SideNavNode` 与 `SideNavFlyoutItems` 的递归链不出现组件自引用。
+- `.side-nav__flyout-chevron` 等浮层内容样式：此前完全没有，
+  浮层里的项是无样式的原生按钮。
+
+### 修改
+
+- `.side-nav__mode-btn`：改为文字独占整行居中，图标绝对定位到左侧。
+  原来 flex centering 居中的是「图标 + 文字」整体，文字偏右 14px。
+- `SideNavNode`：mini 模式下只渲染浮层一个按钮。原来父项按钮与浮层触发器
+  同时渲染 —— 两个图标 + 一个带 2px outset 边框的原生 button。
+- `SideNavFlyoutItems`：递归渲染，有 children 的项带 `chevron-right`
+  并可展开下一层。原来只渲染一层，点了没反应。
+- `UiSideNav`：新增 `onNodeToggle` / `toggleFlyout`，把 mini 的浮层展开状态
+  与 full 的内联展开分开（共用 `expandedIds` 会让收起再展开时出现意外内联展开）。
+- `UiPopover`：`maxHeight` 从「固定高度 320」改为「上限」；`focus()` 加
+  `preventScroll: true`，修掉「打开菜单时主内容回跳到页顶」。
+- 2 个新测试：mini 下单按钮单图标、浮层三级展开。
+
+### 删除
+
+- `SideNavNode` 里的组件自引用（改为经 `SideNavList` 中转）。
+
+## 2026-10-27 · 栅格改为固定 12 列与 mobile-first
+
+**依据存档**：[archive/2026-10-27-栅格改为固定12列与mobile-first.md](archive/2026-10-27-栅格改为固定12列与mobile-first.md)
+
+### 新增
+
+- 五档断点前缀的一整套跨列类：`sm`(640) / `md`(768) / `lg`(1024) /
+  `xl`(1280) / `xxl`(1440)，每档 `.g-{档}-1…12` 与 `.g-{档}-start-1…11`。
+  连基础类共 138 个。
+- `layout.html` §08 重写为「怎么写响应式」：场景 → 写什么 的速查表，
+  含「覆盖占比的写法」「自己写断点时」「两个不要省的地方」。
+- `layout.html` §07 改为纯断点表（原内容与 §08 重复且过时）。
+- `DEVELOPMENT.md` §11 新增「响应式（栅格）」两条硬约定。
+
+### 修改
+
+- `layout.css` 的 `.grid-12`：**列数恒为 12**，不再 12→8→4。
+  间距改为按档递进（16 → 20 → 24）。
+- `layout.css` 全部 `@media` 从 `max-width` 翻成 `min-width`：
+  `.row--stack`、`.grid-rows-12`、`.stack`、`.section`、四个预设排布。
+- `.grid-products` / `.grid-news` / `.grid-split` / `.grid-auto` 改写为
+  mobile-first（基础档是最窄屏的排法）。
+- `layout.html` §04「① 横向 12 栏」重写：删掉「平板 8 列 / 手机 4 列」
+  两张演示图与「跨列份数随列数变」的整段论证，改成断点前缀表 + 与
+  Bootstrap 一致的写法示例。
+- 页面内所有 `.g-md-8` 演示改为新写法（`.g-12 g-md-8`）。
+
+### 删除
+
+- `layout.html` §08 里的「流式字号 `clamp(24px, 4vw, 44px)`」整行 ——
+  本库字号是固定阶梯，从不用 clamp，列在推荐写法里自相矛盾。
+- `.grid-12` 在 1023 / 767 两档改列数的规则，以及由此派生的
+  「跨列份数换算」说明。
+- `renderGrids()` 里生成「平板 8 格 / 手机 4 格」的两段代码。
+
+## 2026-10-27 · 文档站断点对齐与遮罩修复
+
+**依据存档**：[archive/2026-10-27-文档站断点对齐与遮罩修复.md](archive/2026-10-27-文档站断点对齐与遮罩修复.md)
+
+### 修复
+
+- **窄屏侧栏遮罩只画到 220px 宽**：它渲染在 `.docs-root__sidebar` 内，
+  而那个容器 `position: fixed; width: 220px; overflow: hidden` ——
+  遮罩被裁到侧栏宽，右侧区域不变暗、点击也不关闭导航。
+  改为 Teleport 到 body。（`overflow: hidden` 只裁绘制、不裁命中区，
+  所以点击测试会误判为「正常」。）
+- **宽屏下左侧导航消失（第二个原因）**：宽屏块里用 `inset: auto` 清窄屏的
+  `inset: 0 auto 0 0`，把 `top: 0` 一起清掉了 —— sticky 没有偏移参照，
+  退化成普通元素，侧栏跟着页面滚走（实测滚动 2400px 后 top=-2400）。
+  改为逐项写回 `inset: 0 auto auto 0`。
+- `check-overflow.mjs` 新增两条断言：宽档（≥880）下侧栏宽度必须 ≥200，
+  且滚动 1200px 后 top 必须为 0。并把视口切换后的等待从 90ms 加到 320ms ——
+  `.docs-root` 的 `grid-template-columns` 有 transition，视口一变会先量到
+  中间值（实测 201px 而非 220px），造成假报。
+- **宽屏下左侧导航消失**：`.docs-root` 的列宽只由 `html[data-sidebar-mode]`
+  前缀规则给出，而该属性依赖的 `SIDEBAR_MODE_SCRIPT` 只定义未注入 ——
+  首帧拿不到列宽，栅格塌成单列。给 `.docs-root` 补默认列宽，
+  并把脚本真正写进 `<head>`。
+- `docs.css` 三处旧三态列宽规则与新加的两档规则重复，删掉旧的三处。
+- `nav.css` 全部 `#docs-header` / `.site-nav--docs` 规则是死代码
+  （顶部横导航已删），连带的三个 `max-width` 断点也从未生效。整份重写，
+  只剩品牌标记与页脚挂载点。
+
+### 修改
+
+- `docs.css` 修文档排版的间距缺口：
+  - `h4` 缺 `margin-top`（全站此前没有 h4，所以没暴露）。它紧跟代码块时
+    间距为 0 —— `pre` 只有 `margin-top`、`h4` 只有 `margin-bottom`，
+    两个「单边距」相接就是零间隙。
+  - 新增 `.code-block + .sub` / `.tablewrap + .sub` / `.note + .sub`
+    相邻选择器（12px），替代 16 处行内 `style="margin-top:var(--space-3)"`。
+    ⚠️ 必须写 `.code-block + .sub` 不能写 `pre + .sub`：每个 `<pre>` 在运行时
+    被包进 `.code-block`，`pre` 的兄弟是那层包裹盒，写 pre 永远匹配 0 个。
+- `docs.css` 断点方向改为 mobile-first：
+  - 标题降档：`max-width: 767px` → 基础档写小字 + `min-width: 768px` 放大
+  - 外壳（侧栏变覆盖层）：`max-width: 879px` → 基础档写覆盖层 + `min-width: 880px` 恢复栅格
+  - 现在 `docs/nav.css` 与 `docs/docs.css` 各 0 处 `max-width`
+- `check-overflow.mjs` 视口从 11 档扩到 15 档，覆盖五档栅格断点与外壳断点的
+  **两侧边界**（639/640、767/768、879/880、1023/1024、1279/1280、1439/1440）。
+- `DEVELOPMENT.md` 写明：**外壳断点与栅格档位是两套**，只有方向共享。

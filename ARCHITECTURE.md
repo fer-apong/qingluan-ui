@@ -94,9 +94,10 @@
 │  └─ types/               公共类型
 │
 ├─ docs/                ← 规范站，不发布
-│  ├─ *.html               16 个页面（15 个在顶部导航，图标选择器单独打开）
+│  ├─ *.html               14 个规范页（首页即「开始使用」）
+│  ├─ components/          组件页（由 docs-dev/components/*.md 生成）
 │  ├─ demo/                每页专属的演示样式（不含规范样式）
-│  ├─ src/docs/            Vue 外壳（页头 / 页脚 / 快速开始挂载 + site.ts）
+│  ├─ src/docs/            Vue 外壳（侧栏 / 工具条 / 页内目录 + site.ts）
 │  ├─ docs.css             文档排版（标题阶梯、提示块、代码块）
 │  ├─ nav.css              文档导航补充样式
 │  ├─ color-core.browser.js  生成产物（页面实时计算用）
@@ -329,7 +330,7 @@ npm **不支持**从 git 仓库的子目录安装（只有 `#<commit-ish>` / `#s
 
 ```json
 "dependencies": {
-  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v2.0.0"
+  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v2.1.0"
 }
 ```
 
@@ -340,7 +341,7 @@ import 'ui-standards/styles/tokens.css'
 
 ### 版本策略
 
-- 语义化版本；发布打 tag（`v2.0.0`）
+- 语义化版本；发布打 tag（如 `v2.1.0`）
 - **一个主题一个补丁号。** 同一批未发布的改动合并成一个版本，不按「改了几次」升。
   只有打了 tag 才算发布；升级前先确认上一个版本有没有 tag
 - 破坏性变更：组件 API 改名、令牌改名、移除类
@@ -366,7 +367,7 @@ import 'ui-standards/styles/tokens.css'
 | 5b | P1 组件：Empty、Skeleton、Breadcrumb、List、Steps、Tooltip、Pagination | ✅ 已完成 |
 | 6 | 文档站接入 Vite MPA | ✅ `npm run dev` 开发、`npm run build:docs` 构建；导航已迁 Vue，正文按需迁 |
 | 7 | 新项目模板 | ✅ `starter/` 实测可运行 |
-| 8 | 发布 tag / changelog / 下载页 | ✅ v2.0.0：`scripts/build-package.mjs` + `docs/download.html` |
+| 8 | 发布 tag / changelog / 整包 | ✅ v2.0.0：`scripts/build-package.mjs` 产出 `dist-package/` + zip |
 
 **阶段 2 必须在组件之前。** 如果类型导出或 SSR 打包配置有误，写得越多返工越大。
 

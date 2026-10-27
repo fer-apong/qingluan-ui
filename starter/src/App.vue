@@ -87,7 +87,6 @@ import { ref } from "vue";
 import {
   UiSiteHeader,
   UiIcon,
-  provideIconSprite,
   UiPageHead,
   UiCard,
   UiModal,
@@ -97,9 +96,6 @@ import {
   useToast,
   type TabItem,
 } from "ui-standards";
-
-/* sprite 路径：本地联调用 file: 装包时指向包内目录 */
-provideIconSprite("/node_modules/ui-standards/src/icons");
 
 const openModal = ref(false);
 const toast = useToast();
@@ -127,7 +123,7 @@ function toggleMode(): void {
   const next = effective === "dark" ? "light" : "dark";
   root.setAttribute("data-theme", next);
   try {
-    localStorage.setItem("ui-color-mode", next);
+    localStorage.setItem("ui-theme-mode", next);
   } catch {
     /* 忽略隐私模式写入失败 */
   }
