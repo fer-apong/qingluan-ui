@@ -103,73 +103,220 @@
    四种固定排布（products / news / split / auto）都是从这一层派生
    出来的特例。需要非标准排布时用这一层自己拼，不要新造一套。
 
-   断点分三档，与页面断点表一致：
-     桌面 ≥1024  12 列 · gap 24
-     平板 768–1023  8 列 · gap 20
-     手机 <768    4 列 · gap 16
+   ── 两条不可动摇的规则 ──────────────────────────────────
 
-   ⚠️ 跨列用的是「12 列里的份数」，不是「8 列里的份数」——
-      平板降到 8 列后，span-6 会从「一半」变成「四分之三」。这是
-      grid 的固有行为：列数变了，同样的份数占比必然不同。
-      要精确控制平板下的占比，用 .g-md-* 覆盖（见下）。
+   ① **列数恒为 12，任何宽度都不变。**
+      跨列类说的是「占 12 份里的几份」，所以 .g-6 永远是 50%。
+      列数一变（曾经 12→8→4），同一个类名在不同宽度表达不同比例：
+      用户在平板宽度写两个 .g-6 会得到 6/8 + 6/8 = 150%，直接换行。
+      布局在某个宽度突然崩掉还不报错，这比「多算一次」糟得多。
+
+   ② **断点是 mobile-first：从窄到宽，逐档覆盖。**
+      基础类不带前缀，在所有宽度生效；带前缀的类在「该档及以上」生效。
+      .g-12.g-md-6 = 手机整行、≥768 两列。
+      与 Bootstrap 5 / Tailwind / Ant Design / MUI 同一方向，
+      用户不需要在两套思维之间切换。
+
+   ── 断点表 ─────────────────────────────────────────────
+     前缀    起始宽度    常见设备
+     —       0          手机竖屏（基础类覆盖这一档）
+     sm      640px      手机横屏、小平板
+     md      768px      平板竖屏
+     lg      1024px     笔记本、平板横屏
+     xl      1280px     桌面
+     xxl     1440px     宽屏
+
+   ⚠️ 多个前缀同时命中时，**后声明的赢**（源码顺序即优先级）。
+      所以 .g-12.g-md-6 里 md 覆盖基础；要再覆盖 md，得用 lg 及以上。
+      这正是 mobile-first 的规则：只往上加，不往回退。
+
+   ⚠️ 跨列与起始位都按「12 份」算，不做任何换算。
+      需要精确比例就用这一层；只需要「几等分」用 .row + .col ——
+      那个按项数自动等分，不必算份数。
    ============================================================ */
 
 .grid-12 {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--gap-desktop);
+  /* 基础档按最窄屏给间距，768 与 1024 各放大一档 */
+  gap: var(--gap-mobile);
 }
 
-/* 跨列工具类：1–12 */
-.g-1  { grid-column: span 1; }
-.g-2  { grid-column: span 2; }
-.g-3  { grid-column: span 3; }
-.g-4  { grid-column: span 4; }
-.g-5  { grid-column: span 5; }
-.g-6  { grid-column: span 6; }
-.g-7  { grid-column: span 7; }
-.g-8  { grid-column: span 8; }
-.g-9  { grid-column: span 9; }
-.g-10 { grid-column: span 10; }
-.g-11 { grid-column: span 11; }
-.g-12 { grid-column: span 12; }
+/* ---------- 基础跨列：1–12，所有宽度生效 ---------- */
+.g-1   { grid-column: span 1; }
+.g-2   { grid-column: span 2; }
+.g-3   { grid-column: span 3; }
+.g-4   { grid-column: span 4; }
+.g-5   { grid-column: span 5; }
+.g-6   { grid-column: span 6; }
+.g-7   { grid-column: span 7; }
+.g-8   { grid-column: span 8; }
+.g-9   { grid-column: span 9; }
+.g-10  { grid-column: span 10; }
+.g-11  { grid-column: span 11; }
+.g-12  { grid-column: span 12; }
 
-/* 起始位置偏移（可选，用于不对称布局） */
-.g-start-1  { grid-column-start: 1; }
-.g-start-2  { grid-column-start: 2; }
-.g-start-3  { grid-column-start: 3; }
-.g-start-4  { grid-column-start: 4; }
-.g-start-7  { grid-column-start: 7; }
-.g-start-9  { grid-column-start: 9; }
+/* ---------- 基础起始位：1–11 ---------- */
+/* 12 不考虑：起始第 12 列后只剩 1 格，等于强制换行 */
+.g-start-1   { grid-column-start: 1; }
+.g-start-2   { grid-column-start: 2; }
+.g-start-3   { grid-column-start: 3; }
+.g-start-4   { grid-column-start: 4; }
+.g-start-5   { grid-column-start: 5; }
+.g-start-6   { grid-column-start: 6; }
+.g-start-7   { grid-column-start: 7; }
+.g-start-8   { grid-column-start: 8; }
+.g-start-9   { grid-column-start: 9; }
+.g-start-10  { grid-column-start: 10; }
+.g-start-11  { grid-column-start: 11; }
 
-/* 平板：降到 8 列 */
-@media (max-width: 1023px) {
-  .grid-12 {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: var(--gap-tablet);
-  }
-  /* 平板下的跨列覆盖。用 span 的份数按 8 列算：
-     .g-md-4 = 一半、.g-md-8 = 整行 */
-  .g-md-4 { grid-column: span 4; }
-  .g-md-6 { grid-column: span 6; }
-  .g-md-8 { grid-column: span 8; }
-  /* 桌面跨 9–12 的项在 8 列下撑满整行 */
-  .g-9, .g-10, .g-11, .g-12 { grid-column: span 8; }
+/* ============================================================
+   mobile-first 断点：以下规则在「该档及以上」生效
+   ─────────────────────────────────────────────────────────
+   sm    ≥640px   手机横屏 / 小平板
+   md    ≥768px   平板竖屏
+   lg    ≥1024px   笔记本 / 平板横屏
+   xl    ≥1280px   桌面
+   xxl   ≥1440px   宽屏
+   ============================================================ */
+
+@media (min-width: 640px) {
+  .g-sm-1   { grid-column: span 1; }
+  .g-sm-2   { grid-column: span 2; }
+  .g-sm-3   { grid-column: span 3; }
+  .g-sm-4   { grid-column: span 4; }
+  .g-sm-5   { grid-column: span 5; }
+  .g-sm-6   { grid-column: span 6; }
+  .g-sm-7   { grid-column: span 7; }
+  .g-sm-8   { grid-column: span 8; }
+  .g-sm-9   { grid-column: span 9; }
+  .g-sm-10  { grid-column: span 10; }
+  .g-sm-11  { grid-column: span 11; }
+  .g-sm-12  { grid-column: span 12; }
+
+  .g-sm-start-1   { grid-column-start: 1; }
+  .g-sm-start-2   { grid-column-start: 2; }
+  .g-sm-start-3   { grid-column-start: 3; }
+  .g-sm-start-4   { grid-column-start: 4; }
+  .g-sm-start-5   { grid-column-start: 5; }
+  .g-sm-start-6   { grid-column-start: 6; }
+  .g-sm-start-7   { grid-column-start: 7; }
+  .g-sm-start-8   { grid-column-start: 8; }
+  .g-sm-start-9   { grid-column-start: 9; }
+  .g-sm-start-10  { grid-column-start: 10; }
+  .g-sm-start-11  { grid-column-start: 11; }
 }
 
-/* 手机：降到 4 列，默认全部整行 */
-@media (max-width: 767px) {
-  .grid-12 {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--gap-mobile);
-  }
-  .g-1, .g-2, .g-3, .g-4, .g-5, .g-6,
-  .g-7, .g-8, .g-9, .g-10, .g-11, .g-12 { grid-column: span 4; }
-  .g-md-4, .g-md-6, .g-md-8 { grid-column: span 4; }
-  /* 手机下半宽的项：显式声明，如图文卡并排 */
-  .g-sm-2 { grid-column: span 2; }
-  .g-start-1, .g-start-2, .g-start-3, .g-start-4,
-  .g-start-7, .g-start-9 { grid-column-start: auto; }
+@media (min-width: 768px) {
+  .grid-12 { gap: var(--gap-tablet); }
+
+  .g-md-1   { grid-column: span 1; }
+  .g-md-2   { grid-column: span 2; }
+  .g-md-3   { grid-column: span 3; }
+  .g-md-4   { grid-column: span 4; }
+  .g-md-5   { grid-column: span 5; }
+  .g-md-6   { grid-column: span 6; }
+  .g-md-7   { grid-column: span 7; }
+  .g-md-8   { grid-column: span 8; }
+  .g-md-9   { grid-column: span 9; }
+  .g-md-10  { grid-column: span 10; }
+  .g-md-11  { grid-column: span 11; }
+  .g-md-12  { grid-column: span 12; }
+
+  .g-md-start-1   { grid-column-start: 1; }
+  .g-md-start-2   { grid-column-start: 2; }
+  .g-md-start-3   { grid-column-start: 3; }
+  .g-md-start-4   { grid-column-start: 4; }
+  .g-md-start-5   { grid-column-start: 5; }
+  .g-md-start-6   { grid-column-start: 6; }
+  .g-md-start-7   { grid-column-start: 7; }
+  .g-md-start-8   { grid-column-start: 8; }
+  .g-md-start-9   { grid-column-start: 9; }
+  .g-md-start-10  { grid-column-start: 10; }
+  .g-md-start-11  { grid-column-start: 11; }
+}
+
+@media (min-width: 1024px) {
+  .grid-12 { gap: var(--gap-desktop); }
+
+  .g-lg-1   { grid-column: span 1; }
+  .g-lg-2   { grid-column: span 2; }
+  .g-lg-3   { grid-column: span 3; }
+  .g-lg-4   { grid-column: span 4; }
+  .g-lg-5   { grid-column: span 5; }
+  .g-lg-6   { grid-column: span 6; }
+  .g-lg-7   { grid-column: span 7; }
+  .g-lg-8   { grid-column: span 8; }
+  .g-lg-9   { grid-column: span 9; }
+  .g-lg-10  { grid-column: span 10; }
+  .g-lg-11  { grid-column: span 11; }
+  .g-lg-12  { grid-column: span 12; }
+
+  .g-lg-start-1   { grid-column-start: 1; }
+  .g-lg-start-2   { grid-column-start: 2; }
+  .g-lg-start-3   { grid-column-start: 3; }
+  .g-lg-start-4   { grid-column-start: 4; }
+  .g-lg-start-5   { grid-column-start: 5; }
+  .g-lg-start-6   { grid-column-start: 6; }
+  .g-lg-start-7   { grid-column-start: 7; }
+  .g-lg-start-8   { grid-column-start: 8; }
+  .g-lg-start-9   { grid-column-start: 9; }
+  .g-lg-start-10  { grid-column-start: 10; }
+  .g-lg-start-11  { grid-column-start: 11; }
+}
+
+@media (min-width: 1280px) {
+  .g-xl-1   { grid-column: span 1; }
+  .g-xl-2   { grid-column: span 2; }
+  .g-xl-3   { grid-column: span 3; }
+  .g-xl-4   { grid-column: span 4; }
+  .g-xl-5   { grid-column: span 5; }
+  .g-xl-6   { grid-column: span 6; }
+  .g-xl-7   { grid-column: span 7; }
+  .g-xl-8   { grid-column: span 8; }
+  .g-xl-9   { grid-column: span 9; }
+  .g-xl-10  { grid-column: span 10; }
+  .g-xl-11  { grid-column: span 11; }
+  .g-xl-12  { grid-column: span 12; }
+
+  .g-xl-start-1   { grid-column-start: 1; }
+  .g-xl-start-2   { grid-column-start: 2; }
+  .g-xl-start-3   { grid-column-start: 3; }
+  .g-xl-start-4   { grid-column-start: 4; }
+  .g-xl-start-5   { grid-column-start: 5; }
+  .g-xl-start-6   { grid-column-start: 6; }
+  .g-xl-start-7   { grid-column-start: 7; }
+  .g-xl-start-8   { grid-column-start: 8; }
+  .g-xl-start-9   { grid-column-start: 9; }
+  .g-xl-start-10  { grid-column-start: 10; }
+  .g-xl-start-11  { grid-column-start: 11; }
+}
+
+@media (min-width: 1440px) {
+  .g-xxl-1   { grid-column: span 1; }
+  .g-xxl-2   { grid-column: span 2; }
+  .g-xxl-3   { grid-column: span 3; }
+  .g-xxl-4   { grid-column: span 4; }
+  .g-xxl-5   { grid-column: span 5; }
+  .g-xxl-6   { grid-column: span 6; }
+  .g-xxl-7   { grid-column: span 7; }
+  .g-xxl-8   { grid-column: span 8; }
+  .g-xxl-9   { grid-column: span 9; }
+  .g-xxl-10  { grid-column: span 10; }
+  .g-xxl-11  { grid-column: span 11; }
+  .g-xxl-12  { grid-column: span 12; }
+
+  .g-xxl-start-1   { grid-column-start: 1; }
+  .g-xxl-start-2   { grid-column-start: 2; }
+  .g-xxl-start-3   { grid-column-start: 3; }
+  .g-xxl-start-4   { grid-column-start: 4; }
+  .g-xxl-start-5   { grid-column-start: 5; }
+  .g-xxl-start-6   { grid-column-start: 6; }
+  .g-xxl-start-7   { grid-column-start: 7; }
+  .g-xxl-start-8   { grid-column-start: 8; }
+  .g-xxl-start-9   { grid-column-start: 9; }
+  .g-xxl-start-10  { grid-column-start: 10; }
+  .g-xxl-start-11  { grid-column-start: 11; }
 }
 
 /* ============================================================
@@ -245,12 +392,17 @@
 .col-grow-11 { --col-grow: 11; }
 .col-grow-12 { --col-grow: 12; }
 
-@media (max-width: 767px) {
-  .row { gap: var(--gap-mobile); }
-  /* 手机上默认竖排 —— 一行挤两个以上的等分项在中文里读不清。
-     要并排保留半宽时显式加 .col--keep。 */
-  .row--stack > .col,
-  .row--stack > .col-auto { flex: 1 1 100%; }
+/* 基础档 = 最窄屏 */
+.row--stack > .col,
+.row--stack > .col-auto { flex: 1 1 100%; }
+/* 手机上保留半宽的项 */
+.row--stack > .col--keep { flex: 1 1 0; }
+
+/* ≥768 恢复横排 —— 逐项还原各自的默认 flex，不能统一写 1 1 0 */
+@media (min-width: 768px) {
+  .row { gap: var(--gap-desktop); }
+  .row--stack > .col { flex: 1 1 0; }
+  .row--stack > .col-auto { flex: 0 0 auto; }
   .row--stack > .col--keep { flex: 1 1 0; }
 }
 
@@ -303,18 +455,42 @@
 .r-start-7  { grid-row-start: 7; }
 .r-start-9  { grid-row-start: 9; }
 
-/* 窄屏：纵向等分失去意义（高度本来就紧张），
-   回收成按内容高度逐块堆叠，顺序不变。 */
-@media (max-width: 767px) {
+/* 基础档：纵向等分失去意义（高度本来就紧张），按内容高度逐块堆叠。
+   只有屏幕够大、容器高度确定时才切成 12 行等分。 */
+.grid-rows-12 {
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+  gap: var(--gap-mobile);
+}
+.r-1, .r-2, .r-3, .r-4, .r-5, .r-6,
+.r-7, .r-8, .r-9, .r-10, .r-11, .r-12 { grid-row: auto; }
+.r-start-1, .r-start-2, .r-start-3, .r-start-4,
+.r-start-7, .r-start-9 { grid-row-start: auto; }
+
+@media (min-width: 768px) {
   .grid-rows-12 {
-    grid-template-rows: none;
+    grid-template-rows: repeat(12, minmax(0, 1fr));
     grid-auto-rows: auto;
-    gap: var(--gap-mobile);
+    gap: var(--gap-desktop);
   }
-  .r-1, .r-2, .r-3, .r-4, .r-5, .r-6,
-  .r-7, .r-8, .r-9, .r-10, .r-11, .r-12 { grid-row: auto; }
-  .r-start-1, .r-start-2, .r-start-3, .r-start-4,
-  .r-start-7, .r-start-9 { grid-row-start: auto; }
+  .r-1  { grid-row: span 1; }
+  .r-2  { grid-row: span 2; }
+  .r-3  { grid-row: span 3; }
+  .r-4  { grid-row: span 4; }
+  .r-5  { grid-row: span 5; }
+  .r-6  { grid-row: span 6; }
+  .r-7  { grid-row: span 7; }
+  .r-8  { grid-row: span 8; }
+  .r-9  { grid-row: span 9; }
+  .r-10 { grid-row: span 10; }
+  .r-11 { grid-row: span 11; }
+  .r-12 { grid-row: span 12; }
+  .r-start-1 { grid-row-start: 1; }
+  .r-start-2 { grid-row-start: 2; }
+  .r-start-3 { grid-row-start: 3; }
+  .r-start-4 { grid-row-start: 4; }
+  .r-start-7 { grid-row-start: 7; }
+  .r-start-9 { grid-row-start: 9; }
 }
 
 /* ============================================================
@@ -334,7 +510,7 @@
 .stack {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-desktop);
+  gap: var(--gap-mobile);
   min-height: 0;
 }
 
@@ -370,72 +546,89 @@
   flex: 0 0 auto;
 }
 
-@media (max-width: 767px) {
-  .stack { gap: var(--gap-mobile); }
+@media (min-width: 768px) {
+  .stack { gap: var(--gap-desktop); }
 }
 
 /* ============================================================
    固定排布 —— 常用场景的预设，由上面的 12 栅格派生
    ============================================================ */
 
-/* 产品品类：桌面 4 列 / 平板 2 列 / 手机 2 列 */
+/* ---------- 预设排布 ----------
+   这四个是「有明确语义的固定排布」，与栅格工具类的分工：
+     .grid-*   写死在组件/页面里，表达「这个区块就是这种排法」
+     .g-*      需要按断点精调占比时用
+
+   它们**会按断点变列数** —— 这是职责不是缺陷：品类卡、新闻列表
+   在手机上一行放 4 张根本读不了。栅格工具类相反，列数恒定。
+
+   全部 mobile-first：基础档是最窄屏的排法，往上逐档加密。 */
+
+/* 产品品类：手机 2 列 → ≥768 平板 2 列（不变）→ ≥1024 4 列 */
 .grid-products {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--gap-desktop);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-mobile);
 }
-@media (max-width: 1023px) {
-  /* 平板放 4 列时每张卡只有约 160px，太窄 —— 2 列才是合理的 */
-  .grid-products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-tablet); }
+@media (min-width: 768px) {
+  .grid-products { gap: var(--gap-tablet); }
 }
-@media (max-width: 767px) {
-  .grid-products { gap: var(--gap-mobile); }
+@media (min-width: 1024px) {
+  .grid-products { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-desktop); }
 }
 
-/* 新闻动态：3 列 */
-/* 新闻动态：桌面 3 列 / 平板 2 列 / 手机 1 列
+/* 新闻动态：手机 1 列 → ≥768 2 列 → ≥1024 3 列
    minmax(0, 1fr) 而不是 1fr：1fr 的隐含 min-width 是 auto，
    长中文标题会把格子撑破、容器横向溢出。 */
 .grid-news {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gap-desktop);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-mobile);
 }
-@media (max-width: 1023px) {
+@media (min-width: 768px) {
   .grid-news { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-tablet); }
 }
-@media (max-width: 767px) {
-  .grid-news { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) {
+  .grid-news { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-desktop); }
 }
 
-/* 图文大卡：左右对分 */
+/* 图文大卡：手机上下堆叠 → ≥768 左右对分 */
 .grid-split {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
 }
-@media (max-width: 767px) {
-  .grid-split { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) {
+  .grid-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* 自动列数：不需要任何断点，容器够宽就多排 */
+/* 自动列数：不需要任何断点，容器够宽就多排。
+   ⚠️ minmax(min(200px, 100%), 1fr) 里的 min() 不能省：
+      只写 minmax(200px, 1fr) 时，容器窄于 200px 会横向溢出；
+      套上 min() 后下限自动降到容器宽度，窄屏不再破版。 */
 .grid-auto {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-  gap: var(--gap-desktop);
+  gap: var(--gap-mobile);
+}
+@media (min-width: 768px) {
+  .grid-auto { gap: var(--gap-tablet); }
+}
+@media (min-width: 1024px) {
+  .grid-auto { gap: var(--gap-desktop); }
 }
 
 /* ============================================================
    区块节奏
    ============================================================ */
 .section {
-  padding-block: var(--space-section);
+  padding-block: var(--space-section-sm);
 }
-@media (max-width: 1023px) {
+@media (min-width: 768px) {
   .section { padding-block: var(--space-section-md); }
 }
-@media (max-width: 767px) {
-  .section { padding-block: var(--space-section-sm); }
+@media (min-width: 1024px) {
+  .section { padding-block: var(--space-section); }
 }
 
 /* ============================================================
