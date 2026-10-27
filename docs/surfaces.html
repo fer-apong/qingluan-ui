@@ -23,7 +23,7 @@
   <section>
     <h2>01 边框</h2>
     <p class="sub">宽度只有两档，颜色按层级分四档，样式只用实线。</p>
-    <div class="card">
+    <div class="card card--pad">
       <div class="vrow">
         <span class="lb">1px · subtle</span>
         <span class="dm"><span style="display:block;width:100%;height:52px;border:1px solid var(--border-subtle);border-radius:8px"></span></span>
@@ -134,7 +134,7 @@
   <section>
     <h2>02 圆角</h2>
     <p class="sub">八档刻度，但实现时用语义那一组。16px 是卡片的主力值：足够圆润，又不至于失去矩形感；再往上就该用整幅大卡的 20px 了。</p>
-    <div class="card">
+    <div class="card card--pad">
       <div class="radius-grid">
         <div class="radius-item">
           <span class="rbox" style="border-radius:4px"></span>
@@ -255,7 +255,7 @@
   <section>
     <h2>03 阴影</h2>
     <p class="sub">五档海拔。核心手法是<b>透明度极低</b>（0.04–0.16）、多层叠加，靠层次感而不是靠暗度。</p>
-    <div class="card" style="background:var(--surface-page)">
+    <div class="card card--pad" style="background:var(--surface-page)">
       <div class="vrow">
         <span class="lb">shadow-xs</span>
         <span class="dm"><span style="display:block;width:100%;height:52px;background:var(--surface-card);border-radius:8px;box-shadow:var(--shadow-xs)"></span></span>
@@ -324,7 +324,7 @@
   <section>
     <h2>04 间距</h2>
     <p class="sub">4px 步进。中文界面里够细，又不会碎成一堆 2px 的微调。</p>
-    <div class="card">
+    <div class="card card--pad">
       <div class="vrow"><span class="lb">--space-1 · 4</span><span class="dm"><span class="spacebar" style="width:4px"></span></span><span class="sp">图标与文字间微调</span></div>
       <div class="vrow"><span class="lb">--space-2 · 8</span><span class="dm"><span class="spacebar" style="width:8px"></span></span><span class="sp">行内元素间距</span></div>
       <div class="vrow"><span class="lb">--space-3 · 12</span><span class="dm"><span class="spacebar" style="width:12px"></span></span><span class="sp">表单控件之间</span></div>
@@ -593,7 +593,7 @@
         </tbody>
       </table>
     </div>
-    <p class="sub" style="margin-top:var(--space-3)">判断标准很简单：<b>这个类是在说「它是什么」，还是在说「它长什么样」。</b>
+    <p class="sub">判断标准很简单：<b>这个类是在说「它是什么」，还是在说「它长什么样」。</b>
       前者可以有，后者不行。<code>.card--interactive</code> 说的是「这张卡可点」，它的 hover 效果由规范决定；
       <code>.shadow-lg</code> 只说了「阴影大一点」，没有任何语义。</p>
 

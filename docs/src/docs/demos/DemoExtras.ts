@@ -6,6 +6,8 @@ import {
   UiBreadcrumb,
   UiList,
   UiSteps,
+  UiStepTabs,
+  UiBackToTop,
   UiTooltip,
   UiIcon,
   UiProse,
@@ -161,6 +163,49 @@ export const DemoSteps = defineComponent({
   },
 });
 
+/* ---------- 步骤导航（可点击 + 面板） ---------- */
+export const DemoStepTabs = defineComponent({
+  setup() {
+    /* 用组件自己的非受控状态：演示要能点，不能让文档站替它管 modelValue */
+    const steps = [
+      { id: "fill", label: "填写资料" },
+      { id: "confirm", label: "确认信息" },
+      { id: "submit", label: "提交审核" },
+    ];
+    const panels: Record<string, string> = {
+      fill: "第一步：填写标题、描述与负责人。",
+      confirm: "第二步：核对信息。这里可以放只读摘要。",
+      submit: "第三步：提交后进入审核队列。",
+    };
+
+    return () =>
+      h(
+        UiStepTabs,
+  UiBackToTop,
+        { steps, label: "发布流程" },
+        Object.fromEntries(
+          steps.map((s) => [s.id, () => h("p", { class: "sub" }, panels[s.id]!)]),
+        ),
+      );
+  },
+});
+
+/* ---------- 回到顶部 ---------- */
+export const DemoBackToTop = defineComponent({
+  setup() {
+    /* 演示里不能真让它 Teleport 到 body 去抢真实页面的滚动 ——
+       那样截图里会多一个气泡，且和学生真实使用时的位置不一致。
+       这里画一个静态的正圆按钮，尺寸与样式完全一致，
+       行为由右侧那段可复制代码负责。 */
+    return () =>
+      h("div", { class: "cdemo__row" }, [
+        h("button", { class: "back-to-top back-to-top--visible", type: "button", "aria-label": "回到顶部", style: "position:static" },
+          [h(UiIcon, { name: "arrow-up", size: 20 })]),
+        h("span", { class: "sub" }, "滚过 400px 后出现，悬浮在视口右下角"),
+      ]);
+  },
+});
+
 /* ---------- 文字提示 ---------- */
 export const DemoTooltip = defineComponent({
   setup() {
@@ -196,7 +241,7 @@ export const DemoProse = defineComponent({
     return () =>
       h(UiProse, null, {
         default: () => [
-          h("h2", null, "快速开始"),
+          h("h2", null, "长文排版"),
           h("p", null, "正文段落。prose 给标题、段落、列表、引用套上统一的排版规则。"),
           h("ul", null, [h("li", null, "列表项一"), h("li", null, "列表项二")]),
         ],

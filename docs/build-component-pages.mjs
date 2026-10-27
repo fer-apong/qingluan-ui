@@ -52,7 +52,7 @@ const CATEGORIES = [
     title: "结构与导航",
     slugs: [
       "site-header", "site-footer", "page-head", "card", "prose",
-      "side-nav", "breadcrumb", "list", "steps",
+      "side-nav", "breadcrumb", "list", "steps", "step-tabs", "back-to-top",
     ],
   },
   {

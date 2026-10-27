@@ -32,8 +32,11 @@
 .cs-demo{font-size:var(--fs-sm);overflow-wrap:anywhere}
 .cs-demo a{color:var(--text-brand)}
 .cs-src{white-space:nowrap;font-size:var(--fs-xs);color:var(--text-secondary)}
-.cs-media{color:var(--text-muted)}
-.cs-none{color:var(--text-muted);font-weight:400}
+.cs-media{color:var(--text-secondary)}
+/* 「未演示 / — / 同上」是表格里的占位标记。用 --text-secondary 而不是
+   --text-muted：#949494 压页面底只有 2.88:1，12px 也要 4.5:1 ——
+   check-contrast.mjs 会判失败。占位的「淡」靠字形（不加重）表达即可。 */
+.cs-none{color:var(--text-secondary);font-weight:400}
 
 /* 片段：等宽 + 可换行，过长的截断由生成脚本处理 */
 .cs-snippet{display:inline-block;margin-top:5px;padding:2px 6px;border-radius:var(--radius-xs);background:var(--surface-subtle);font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-body);overflow-wrap:anywhere}

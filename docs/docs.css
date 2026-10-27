@@ -75,7 +75,24 @@ h4 {
   line-height: 1.4;
   font-weight: 600;
   color: var(--text-heading);
+  /* ⚠️ 必须有 margin-top。h3 有、h4 没有时，紧跟代码块的小标题会贴上去 ——
+     pre 只有 margin-top 没有 margin-bottom，两个「单边距」相接时间距就是 0。
+     实测：把代码块后面那个 h4 顶死了。 */
+  margin-top: var(--space-6);
   margin-bottom: var(--space-1);
+}
+
+/* ⚠️ 发布组件自带文字色时，上面的裸标签规则必须让路。
+
+   本文件不在 @layer 里，而 src/styles 声明了层 —— 无层规则稳定赢过
+   分层规则，与选择器权重无关。所以 `h3 { color: var(--text-heading) }`
+   会把 .dark-panel 里继承来的浅色标题改成近黑色：深底深字，实测 1.46:1。
+
+   不去枚举所有组件，只列「会自己设文字色的表面」。漏掉的由
+   check-contrast.mjs 兜底 —— 它逐页在浅色与深色两种模式下算对比度，
+   低于 3:1 直接失败。 */
+.container :is(.dark-panel, .tint-box, .card, .demo__darkstage) :is(h1, h2, h3, h4) {
+  color: inherit;
 }
 
 /* 小节内的「说明性标题」：层级仍是 h3，但视觉上只比正文高半档。
@@ -111,19 +128,35 @@ h3.subhead {
   color: var(--text-secondary);
 }
 
+/* 紧跟在代码块 / 表格 / 提示块后面的说明文字，间距比默认大一档。
+   ⚠️ 这一条替代了 16 处行内 style="margin-top:var(--space-3)"。
+      行内补丁的代价：改一次间距要改 6 个页面 16 处，而且没人知道
+      这 16 处是不是同一种情况 —— 事实上它们全是「代码块后面的说明」。 */
+/* ⚠️ 第一个选择器是 .code-block + .sub 而不是 pre + .sub：
+   每个 <pre> 在运行时会被包进一层 .code-block（复制按钮需要定位上下文），
+   所以 pre 的兄弟节点是那层包裹盒，不是 .sub。写 pre + .sub 永远匹配 0 个。 */
+.code-block + .sub,
+.tablewrap + .sub,
+.note + .sub {
+  margin-top: var(--space-3);
+}
+
 section {
   margin-top: var(--space-14);
 }
 
 /* ------------------------------------------------------------
    卡片与提示块
+   ------------------------------------------------------------
+   ⚠️ 这里**不要**定义 .card。
+
+   src/styles 声明了 @layer，而本文件不在任何层里 —— 无层规则稳定
+   赢过分层规则。以前这里写了一份 .card { padding: 24 }, 结果库里
+   .card--flat 的「去掉背景与边框」在文档站全部失效，演示写着
+   「flat 去掉边框与背景」而三张卡长得一模一样。
+
+   静态卡片一律用库的类：class="card card--pad"。
    ------------------------------------------------------------ */
-.card {
-  background: var(--surface-card);
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-card);
-  padding: var(--space-card);
-}
 
 .note {
   margin-top: var(--space-4);
@@ -211,14 +244,26 @@ span.mid {
    标题阶梯整体降一档：44px 在手机上会占满整行、断行难看。
    这里只换字号，间距交给 token。
    ------------------------------------------------------------ */
-@media (max-width: 767px) {
-  h1 { font-size: var(--fs-h2); }
-  h2 { font-size: var(--fs-h3); }
-  h3 { font-size: var(--fs-h4); }
+/* 窄屏标题降一档。
+   ⚠️ 与发布层的 md 档（768）同一个分界，方向统一为 mobile-first：
+      基础档写窄屏值，≥768 再放大。反过来写（max-width: 767）虽然
+      区间等价，但会让文档站与发布层出现两种方向。 */
+h1 { font-size: var(--fs-h2); }
+h2 { font-size: var(--fs-h3); }
+h3 { font-size: var(--fs-h4); }
 
-  .head { padding-top: var(--space-8); }
+.head { padding-top: var(--space-8); }
 
-  .lead { font-size: var(--fs-body); }
+.lead { font-size: var(--fs-body); }
+
+@media (min-width: 768px) {
+  h1 { font-size: var(--fs-h1); }
+  h2 { font-size: var(--fs-h2); }
+  h3 { font-size: var(--fs-h3); }
+
+  .head { padding-top: var(--space-12); }
+
+  .lead { font-size: var(--fs-lead); }
 }
 
 /* ============================================================
@@ -285,29 +330,38 @@ span.mid {
 }
 
 /* ============================================================
-   文档站布局：左栏导航 + 右栏（工具条 + 正文/目录）
+   文档站布局：左栏导航 + 右栏（工具条 + 阅读区）
    ------------------------------------------------------------
-   由 main.ts 在运行时包裹生成，16 个页面源码里仍只有正文。
+   页面源码里仍然只有正文；外壳由 docs/vite.config.ts 在构建期注入。
 
-   ┌──────────┬──────────────────────────────┐
-   │ 品牌      │ 工具条 版本 · 明暗            │
-   │ 导航      ├──────────────────┬───────────┤
-   │ (sticky)  │ 正文             │ 本页目录   │
-   └──────────┴──────────────────┴───────────┘
+   ┌──────────┬────────────────────────────────────────┐
+   │ 品牌      │ 工具条 版本 · 明暗                      │
+   │ 导航      ├───────────────────────┬────────────────┤
+   │ (sticky)  │ 主内容（左贴边）        │ 本页目录        │
+   └──────────┴───────────────────────┴────────────────┘
 
-   ⚠️ 左栏与右栏目录都用 position: sticky。
-      前提是祖先链上没有 overflow 非 visible 的容器 ——
-      docs.css 顶部 html 的 overflow-x 必须是 clip 而不是 hidden。
+   主体是后台式：内容左贴边、有宽度上限、右侧留白。
+   不居中 —— 文档站是工具，不是宣传页；居中会在左边多出一条无功能的留白，
+   且与使用方项目自己的后台排版不一致。
+
+   ⚠️ 尺寸变量定义在下面的 .docs-columns 上，正文列与目录列都从那里取。
+   ⚠️ 左栏与页内目录都用 position: sticky。前提是祖先链上没有
+      overflow 非 visible 的容器 —— docs.css 顶部 html 的 overflow-x
+      必须是 clip 而不是 hidden。
+   ⚠️ .docs-root 不再设 max-width。原先的 1600px 上限会让整页在大屏
+      居中，与「左贴边」冲突；宽度控制交给 .docs-columns。
    ============================================================ */
 .docs-root {
   display: grid;
-  /* 第一列宽度显式跟随侧栏三态。不能写 auto / max-content：
-     两者都会被内部内容（菜单文字）撑住，mini / hidden 收起时列宽不变。
-     数值与 .side-nav 的 --side-nav-w 保持一致。 */
-  grid-template-columns: 220px minmax(0, 1fr);
+  /* ⚠️ 这里必须有默认列宽，不能只留给 html[data-sidebar-mode] 的规则。
+
+     那个属性由 <head> 的内联脚本写入，脚本执行前页面已经有一帧。
+     没有默认值时 grid-template-columns 是 none，首帧会塌成一整列 ——
+     表现为「打开页面时左侧导航不在，然后突然跳出来」。
+
+     默认值取 full 态：它是最常见的形态，也是脚本未执行时的安全值。 */
+  grid-template-columns: var(--side-nav-width) minmax(0, 1fr);
   transition: grid-template-columns var(--motion-move);
-  max-width: 1600px;
-  margin-inline: auto;
   min-height: 100vh;
 }
 
@@ -328,6 +382,11 @@ span.mid {
   display: flex;
   flex-direction: column;
   min-width: 0;
+
+  /* 目录显隐按「正文区实际可用宽」判定，不按视口宽 ——
+     侧栏 full / mini / hidden 三种形态下同一个视口宽度会给出
+     三种不同的可用宽，写视口断点必然有一种是错的。 */
+  container-type: inline-size;
 }
 
 .docs-root__toolbar {
@@ -337,7 +396,8 @@ span.mid {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  height: 48px;
+  /* 与侧栏品牌区同高（--topbar-h），两条底边连成一条线 */
+  height: var(--topbar-h);
   padding: 0 var(--space-5);
   background: var(--surface-page);
   border-bottom: var(--border-width) solid var(--border-subtle);
@@ -361,14 +421,6 @@ span.mid {
 
 .docs-toolbar__nav-btn { margin-right: auto; }
 
-/* 侧栏三态时同步栅格列宽。
-   ⚠️ 用 html[data-sidebar-mode] 而不是 :has(.side-nav--hidden)：
-      :has() 要等 Vue 把组件挂上才成立，那时首帧已经画完 ——
-      存了 mini/hidden 的用户会看到正文先占满、再缩回。
-      这个属性由 <head> 里的内联脚本在首次绘制前写入。 */
-html[data-sidebar-mode="mini"] .docs-root { grid-template-columns: 56px minmax(0, 1fr); }
-html[data-sidebar-mode="hidden"] .docs-root { grid-template-columns: 0 minmax(0, 1fr); }
-
 /* 侧栏占位：首帧的骨架，Vue 挂载时整块替换 */
 .docs-root__sidebar > .side-nav--placeholder { pointer-events: none; }
 .side-nav__placeholder-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
@@ -384,51 +436,119 @@ html[data-sidebar-mode="hidden"] .docs-root { grid-template-columns: 0 minmax(0,
 .side-nav__placeholder-rows::before { height: 240px; }
 .side-nav__placeholder-rows::after { display: none; }
 
-/* ---------- 正文 + 页内目录 ---------- */
+/* ---------- 阅读区（后台式：左贴边，不居中） ----------
+   ┌──────────┬──────────────────────────────────────────┐
+   │ 品牌      │ 工具条 版本 · 明暗                        │
+   │ 导航      ├────────────────────────┬─────────────────┤
+   │ (sticky)  │ 主内容（≤1120）         │ 本页目录（180）  │
+   └──────────┴────────────────────────┴─────────────────┘
+
+   为什么不再居中：文档站的主体是后台式工具，内容左贴边、右侧留白，
+   与使用方项目自己的后台排版一致。居中版式会让左侧多出一条
+   无功能的留白，读起来像宣传页而不是工具。
+
+   ⚠️ 页内目录**不参与栅格**，用绝对定位钉在右侧。
+      原因：单个页面里不只有一个顶层区块 —— `layout.html` 刻意保留了
+      一个通栏的 `.stage`（它要按视口宽度演示 .container 的行为）。
+      目录如果是栅格列，第二个、第三个子元素会依次排进那一列，
+      页面上半截正常、下半截整块掉进 180px 的窄栏里。
+      绝对定位让目录脱离内容流，页面里有多少个顶层区块都不影响它。
+
+   ⚠️ 三个尺寸只在这里定义一次，下面全部引用。 */
 .docs-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-  padding: 0 var(--space-5);
+  --docs-content-max: 1120px;   /* 主内容列宽上限（表格 / 代码块吃满它） */
+  --docs-prose-max: 860px;      /* 段落行宽上限（每行约 61 字） */
+  --docs-toc-w: 180px;          /* 页内目录列宽 */
+  --docs-toc-gap: var(--space-16);  /* 正文到目录的间隔 */
+  --docs-gutter: var(--space-10);   /* 主内容左右留白 */
+
+  position: relative;
+  display: block;
   min-width: 0;
+
+  /* 左贴边：不写 margin-inline: auto。
+     上限 = 主内容 + 间隔 + 目录 + 左右留白 + 右侧一档呼吸空间。
+     超过后在右侧停住，不再无限留白 —— 2560 下右侧不会空出 700+ px。 */
+  max-width: calc(
+    var(--docs-content-max) + var(--docs-toc-gap) + var(--docs-toc-w) +
+    2 * var(--docs-gutter) + var(--space-20)
+  );
+  margin-inline: 0;
+  padding: 0 var(--docs-gutter);
 }
 
-@media (min-width: 1100px) {
+/* 目录可见时，给内容区右侧让出目录宽度。
+   用 padding 而不是栅格列：内容区里可以有任意多个顶层区块，
+   它们都会落在同一条正常的 1fr 宽度里。 */
+@container (min-width: 1044px) {
   .docs-columns {
-    grid-template-columns: minmax(0, 1fr) 180px;
+    padding-right: calc(var(--docs-toc-gap) + var(--docs-toc-w) + var(--docs-gutter));
   }
 }
 
-/* 正文容器不再自己限宽居中：宽度由栅格列决定 */
+/* 可用宽不足时不显示目录 —— 宁可没有目录，也不把正文压到 720 以下。
+   1044 = 正文最低 720 + 间隔 64 + 目录 180 + 左右留白 2×40。 */
+@container (max-width: 1043.98px) {
+  .docs-columns__toc { display: none; }
+}
+
+/* 主内容：所有顶层区块（.container / .stage / 演示带）共用同一宽度上限。 */
 .docs-columns > .container {
-  max-width: 860px;
+  width: 100%;
+  max-width: var(--docs-content-max);
   margin-inline: 0;
   padding-inline: 0;
   min-width: 0;
   padding-block: var(--space-6);
 }
 
-/* ---------- 页内目录 ---------- */
+/* 正文限宽：段落类元素只占 860，让每行落在可读区间。
+   表格 / 代码块 / 卡片 / 演示件**不在此列** —— 它们需要宽度，
+   吃满 1120；这形成了一个刻意的「正文窄、数据宽」的参差。
+
+   ⚠️ 列 ul/ol 时排除 .md-list：组件页的 Markdown 列表由生成器给出，
+      已经带自己的缩进与容器宽度，再套一层限宽会把列表截断在半途。 */
+.docs-columns > .container :is(p, ul:not(.md-list), ol:not(.md-list), .note, .lead, .sub) {
+  max-width: var(--docs-prose-max);
+}
+
+/* ---------- 页内目录 ----------
+   绝对定位钉在阅读区右侧，不参与内容流 —— 页面里有多少个顶层区块都不影响。
+   top 要加 --topbar-h：工具条是 sticky 的，目录必须从它下方开始。
+
+   ⚠️ 粘住的不是目录本身，而是它内部那一列：
+      外层 .docs-columns__toc 已经 absolute，absolute 元素的高度由内容决定，
+      它自己没有可滚动的富余，sticky 无从生效。所以外层只负责定位，
+      sticky 交给内层 .docs-toc。 */
 .docs-columns__toc {
-  position: sticky;
-  top: calc(48px + var(--space-4));
-  align-self: start;
-  max-height: calc(100vh - 48px - var(--space-8));
-  overflow-y: auto;
+  position: absolute;
+  top: 0;
+  right: var(--docs-gutter);
+  bottom: 0;
+  width: var(--docs-toc-w);
   padding-block: var(--space-6);
+}
+
+.docs-toc {
+  position: sticky;
+  top: calc(var(--topbar-h) + var(--space-4));
+  max-height: calc(100vh - var(--topbar-h) - var(--space-8));
+  overflow-y: auto;
   scrollbar-width: thin;
 }
 
-/* 窄屏隐藏目录 */
-@media (max-width: 1099px) {
-  .docs-columns__toc { display: none; }
-}
+/* 目录的层级要弱于主导航：主导航项是 14px、有图标、有激活底色；
+   目录是 12px 无图标、靠字号与颜色区分层级。
 
+   ⚠️ 颜色只能用 --text-secondary，不能用 --text-muted。
+      --text-muted(#949494) 压页面底只有 2.88:1，12px 文字属于正文档，
+      需要 4.5:1 —— check-contrast.mjs 会直接判失败。
+      层级靠「字号小一档 + 无图标 + 无底色」表达已经足够。 */
 .docs-toc__title {
   display: block;
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
-  color: var(--text-muted);
+  color: var(--text-secondary);
   padding: 0 var(--space-2);
   margin-bottom: var(--space-2);
   letter-spacing: .04em;
@@ -455,12 +575,13 @@ html[data-sidebar-mode="hidden"] .docs-root { grid-template-columns: 0 minmax(0,
   margin-left: -1px;
 }
 
+/* 二级目录：更小一档 + 缩进，靠字号与缩进表达层级 */
 .docs-toc__item--h3 .docs-toc__link {
   padding-left: var(--space-4);
   font-size: var(--fs-xs);
 }
 
-.docs-toc__link:hover { color: var(--text-heading); }
+.docs-toc__link:hover { color: var(--text-secondary); }
 
 .docs-toc__link--active {
   color: var(--text-brand);
@@ -468,17 +589,105 @@ html[data-sidebar-mode="hidden"] .docs-root { grid-template-columns: 0 minmax(0,
   font-weight: var(--fw-medium);
 }
 
-/* 窄屏：侧栏覆盖在内容上，不挤压正文 */
-@media (max-width: 879px) {
-  .docs-root { grid-template-columns: minmax(0, 1fr); }
+/* ---------- 窄屏 / 宽屏：侧栏的两种存在方式 ----------
+   mobile-first：基础档写「窄屏」，min-width 之后才变回三态栅格。
+
+   ⚠️ 这里有个必须带属性前缀的原因：宽屏的三态列宽规则
+      （html[data-sidebar-mode="hidden"] .docs-root，权重 0,2,1）
+      会赢过裸的 .docs-root（0,1,0）。窄屏下侧栏是 position: fixed
+      不占栅格，一旦 first column 仍是 0，正文会被塞进 0 宽那一列，
+      整页塌成一条竖线（实测过的错误）。所以基础档也带属性前缀，
+      靠源码顺序压过三态规则。
+
+   ⚠️ 断点 880 不是栅格档位。它由「侧栏 220 + 正文最低可读宽」
+      推出来，与 sm/md/lg/xl/xxl 没有对应关系，不要改成一个漂亮的
+      整数去「对齐栅格」。 */
+/* 基础档（窄屏）：单列，侧栏变覆盖层。
+   ⚠️ 这条选择器要压过第一个 .docs-root 的默认列宽（同为 0,1,0 类），
+      所以必须靠源码顺序 —— 它是后写的，同权重后者赢。 */
+.docs-root {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.docs-root__sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  height: 100vh;
+  z-index: var(--z-modal);
+  box-shadow: var(--shadow-pop);
+}
+
+/* 窄屏：侧栏是覆盖层，主内容占满整宽 */
+.docs-columns {
+  --docs-gutter: var(--space-6);
+  max-width: none;
+}
+
+/* 窄屏不需要「正文窄、数据宽」的参差 —— 可用宽本来就接近正文行宽，
+   再限宽会让段落和表格边缘对不齐，反而更乱。 */
+.docs-columns > .container :is(p, ul:not(.md-list), ol:not(.md-list), .note, .lead, .sub) {
+  max-width: none;
+}
+
+/* ---------- 宽屏：侧栏回到栅格，正文恢复限宽 ---------- */
+@media (min-width: 880px) {
+  html[data-sidebar-mode] .docs-root {
+    grid-template-columns: var(--side-nav-width) minmax(0, 1fr);
+    max-width: none;
+  }
+  html[data-sidebar-mode="mini"] .docs-root {
+    grid-template-columns: var(--side-nav-width-mini) minmax(0, 1fr);
+  }
+  html[data-sidebar-mode="hidden"] .docs-root {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
 
   .docs-root__sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
+    /* ⚠️ 不能用 `inset: auto` 去「清掉」窄屏的 inset ——
+       它是 top/right/bottom/left 的简写，会连 top: 0 一起清掉。
+       sticky 没有 top 偏移就退化成普通元素，侧栏跟着页面滚走
+       （实测滚动 2400px 后 top: -2400，视觉上就是「左侧导航没了」）。
+       窄屏设的是 `inset: 0 auto 0 0`，这里逐项覆盖回去。 */
+    position: sticky;
+    inset: 0 auto auto 0;
     height: 100vh;
-    z-index: var(--z-modal);
-    box-shadow: var(--shadow-pop);
+    z-index: var(--z-sticky);
+    box-shadow: none;
   }
+
+  .docs-columns {
+    --docs-gutter: var(--space-10);
+    max-width: calc(
+      var(--docs-content-max) + var(--docs-toc-gap) + var(--docs-toc-w) +
+      2 * var(--docs-gutter) + var(--space-20)
+    );
+  }
+
+  .docs-columns > .container :is(p, ul:not(.md-list), ol:not(.md-list), .note, .lead, .sub) {
+    max-width: var(--docs-prose-max);
+  }
+}
+
+/* ---------- 页脚（后台式，贴在右侧内容列底部） ----------
+   页脚在 .docs-root__body 内，是 flex 列的最后一个子项。
+   margin-top: auto 把它压到列底 —— 内容短于一屏时也不会浮在中间。
+
+   左右留白与主内容一致（--docs-gutter 定义在 .docs-columns 上，
+   这里读不到，所以直接复用同一个令牌值），保证页脚文字
+   与正文左边缘对齐。 */
+.docs-root__body > #docs-footer > .site-footer {
+  margin-top: auto;
+}
+
+.docs-root__body > #docs-footer > .site-footer > .container {
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: var(--docs-gutter, var(--space-6));
+}
+
+/* 页脚与主内容之间留一条分隔线，替代原先「深色大块」的视觉边界 */
+.docs-root__body > #docs-footer > .site-footer {
+  border-top: var(--border-width) solid var(--border-subtle);
 }
 
 /* 窄屏侧栏覆盖层的遮罩（由 DocsSidebar 渲染） */

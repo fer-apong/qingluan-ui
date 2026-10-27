@@ -67,9 +67,9 @@ node src/theme/build-theme.mjs</pre>
     <p class="sub" style="margin-top:var(--space-2)">色阶、<span class="mono">--action-primary</span>、
       <span class="mono">--text-on-primary</span>、<span class="mono">--text-brand</span>、
       <span class="mono">--border-brand</span> 都在这一步算出来 —— 不要手改生成文件。
-      用 npm 装到别的项目时，命令换成
-      <span class="mono">node node_modules/ui-standards/src/theme/build-theme.mjs --config=ui.config.json --out=src/styles</span>，
-      详见「快速开始」第 04 节。</p>
+      在自己的项目里改用 <span class="mono">npx ui-theme init</span> 与
+      <span class="mono">npx ui-theme build</span>，配置与产物都落在项目内，
+      详见<a class="link-brand" href="index.html">「开始使用」</a>。</p>
 
     <h3 class="subhead">文字色是算出来的，不是挑出来的</h3>
     <p class="sub">主色深浅一变，压在上面的字就该跟着换。规则是<b>白色优先、以 3:1 为翻转线</b>：
@@ -140,27 +140,7 @@ node src/theme/build-theme.mjs</pre>
   </section>
 
   <section>
-    <h2>03 配色只有两层</h2>
-    <p class="sub">主色色阶 + 中性灰阶。状态提示由语义色承担，没有第三个品牌色。</p>
-    <div class="note">
-      <b>不设副色（第二品牌色）是刻意的决定，不是还没做。</b>原因是它解决不了它声称要解决的问题：
-      <br><br>
-      ① <b>需要第二种颜色的场合只有两类</b>——状态提示（成功／警告／错误／信息，由语义色承担）和图表多序列。
-      后者需要 5–8 个可区分颜色，一个副色撑不起来，该做专门的分类色板。
-      <br><br>
-      ② <b>「这个元素该用主色还是副色」没有判断标准。</b>没有规则能推出「次要按钮该用副色」——
-      一旦引入副色，每做一个组件都要多一次这种无法论证的选择，而且不同人会选得不一样。
-      <br><br>
-      ③ <b>维护面翻倍。</b>换主色时副色要跟着重算，每个对比度要重测，浅色主色下副色还可能发浑
-      （低彩度的冷色也会发灰发浑），得再引入一套避让算法。
-      <br><br>
-      确有项目需要第二品牌色时，<b>不要往色阶里加</b>——单独定义一组有明确语义的强调色，
-      与语义色同级：色值写死、不参与主色推导、按它自己的用途命名。
-    </div>
-  </section>
-
-  <section>
-    <h2>04 中性色阶与品牌暗面</h2>
+    <h2>03 中性色阶与品牌暗面</h2>
     <p class="sub">底色不用纯白，卡片才用纯白，白卡片自然浮起来。暗面不用纯黑，而是带主色相的同源深色 —— 纯黑配品牌色有割裂感。</p>
     <div class="note">
       <b>三档 ink 各有明确职责，明度步进 0.12（与中性灰阶深端对齐）：</b>
@@ -219,9 +199,9 @@ node src/theme/build-theme.mjs</pre>
   </section>
 
   <section>
-    <h2>05 文字色</h2>
+    <h2>04 文字色</h2>
     <p class="sub">四级层次。弱化色只用于占位符和禁用态，不用于正文。</p>
-    <div class="card">
+    <div class="card card--pad">
       <div class="txtrow">
         <span class="lv">标题</span>
         <span class="lx" style="color:var(--text-heading);font-size:var(--fs-h4);font-weight:var(--fw-semibold)">公司简介</span>
@@ -279,10 +259,10 @@ node src/theme/build-theme.mjs</pre>
   </section>
 
   <section>
-    <h2>06 语义色（固定，不参与主色推导）</h2>
+    <h2>05 语义色（固定，不参与主色推导）</h2>
     <p class="sub">成功／警告／错误／信息是<b>约定</b>，不是装饰。绿色代表好、红色代表坏是跨文化的普遍认知，所以它们的色相写死，不跟着主色变。</p>
 
-    <div class="card" style="margin-top:var(--space-4)">
+    <div class="card card--pad" style="margin-top:var(--space-4)">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
         <div>
           <div style="font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:8px">成功 · SUCCESS · 色相 150°</div>
@@ -291,8 +271,8 @@ node src/theme/build-theme.mjs</pre>
             <div style="color:var(--color-success-text);font-size:var(--fs-sm);margin-top:4px;opacity:.85">3 个工作日内回复</div>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
-            <span style="background:var(--color-success-main);color:#fff;font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
-            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">main 上白字 4.36:1</span>
+            <span style="background:var(--color-success-main);color:var(--color-on-main);font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
+            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">字压 main 4.36:1</span>
           </div>
         </div>
 
@@ -303,8 +283,8 @@ node src/theme/build-theme.mjs</pre>
             <div style="color:var(--color-warning-text);font-size:var(--fs-sm);margin-top:4px;opacity:.85">建议提前下单</div>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
-            <span style="background:var(--color-warning-main);color:#fff;font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
-            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">main 上白字 3.70:1</span>
+            <span style="background:var(--color-warning-main);color:var(--color-on-main);font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
+            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">字压 main 3.70:1</span>
           </div>
         </div>
 
@@ -315,8 +295,8 @@ node src/theme/build-theme.mjs</pre>
             <div style="color:var(--color-error-text);font-size:var(--fs-sm);margin-top:4px;opacity:.85">请核对后重新输入</div>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
-            <span style="background:var(--color-error-main);color:#fff;font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
-            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">main 上白字 5.40:1</span>
+            <span style="background:var(--color-error-main);color:var(--color-on-main);font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
+            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">字压 main 5.40:1</span>
           </div>
         </div>
 
@@ -327,102 +307,54 @@ node src/theme/build-theme.mjs</pre>
             <div style="color:var(--color-info-text);font-size:var(--fs-sm);margin-top:4px;opacity:.85">查看完整产品清单</div>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
-            <span style="background:var(--color-info-main);color:#fff;font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
-            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">main 上白字 4.88:1</span>
+            <span style="background:var(--color-info-main);color:var(--color-on-main);font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
+            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">字压 main 4.88:1</span>
           </div>
         </div>
       </div>
     </div>
 
-    <pre><span class="c">&lt;!-- 标签：三类状态都有现成的修饰类 --&gt;</span>
+    <pre><span class="c">&lt;!-- 标签：状态色是现成的修饰类，不要自己配 background --&gt;</span>
 &lt;span class=<span class="k">"tag tag--success"</span>&gt;已通过&lt;/span&gt;
 &lt;span class=<span class="k">"tag tag--warning"</span>&gt;库存不足&lt;/span&gt;
 &lt;span class=<span class="k">"tag tag--error"</span>&gt;已驳回&lt;/span&gt;
 
-<span class="c">&lt;!-- 提示块：正文区域用 .note--warn；其余状态沿用同一对语义色 --&gt;</span>
+<span class="c">&lt;!-- 提示块：.note--* 四个变体都有，放在 .prose 里生效 --&gt;</span>
+&lt;div class=<span class="k">"note note--success"</span>&gt;产品资料已提交&lt;/div&gt;
 &lt;div class=<span class="k">"note note--warn"</span>&gt;库存不足 200 件&lt;/div&gt;
 
-&lt;div class=<span class="k">"note note--success"</span>&gt;产品资料已提交&lt;/div&gt;
+<span class="c">&lt;!-- 不要在 main 上用白字压小号正文：警告 main 上白字只有 3.70:1，仅够大字。</span>
+<span class="c">     实心提示请用 --color-on-main 作字色，深色模式下它会自动翻成深字。 --&gt;</span>
+&lt;span style=<span class="k">"background:var(--color-warning-main);color:var(--color-on-main)"</span>&gt;即将截止&lt;/span&gt;</pre>
 
-<span class="c">&lt;!-- 需要更强的实心提示时，深色文字压在浅底上；不要反过来用白字压 main：
-     警告 main 上白字只有 3.70:1，仅够大字 --&gt;</span>
-&lt;div class=<span class="k">"note note--warn"</span>&gt;库存不足 200 件&lt;/div&gt;</pre>
-    <pre><span class="c">/* .note--success 目前没有发布版（只有 .note--warn），
-   需要时照 warn 的写法加一条：同样的内边距与圆角，换语义色。 */</span>
-<span class="k">.note--success</span> {
-  background: <span class="k">var(--color-success-bg)</span>;
-  color: <span class="k">var(--color-success-text)</span>;
-  border-left: 3px solid <span class="k">var(--color-success-main)</span>;
-}</pre>
 
     <div class="note warn">
-      <b>为什么不把它们也从主色推导。</b>把「错误」做成主色的互补色，会出这样的问题：
+      <b>语义色有两个使用限制。</b>
       <br><br>
-      · <b>主色是绿</b>时，「错误」推导成藕荷紫 —— 用户读不出这是报错<br>
-      · <b>主色是红</b>时，主色本身≈「错误」色 —— 主按钮和报错长得一样<br>
-      · <b>主色是橙</b>时，「错误」推导成褐色 —— 和主色太像，分不出强调还是报错
+      ① <b>色相写死，不要改。</b>把它做成主色的互补色会出问题：主色是绿时「错误」变成藕荷紫，
+      用户读不出这是报错；主色是红时主按钮和报错长得一样。
       <br><br>
-      所以语义色<b>写死色相</b>，只按主题的明度体系微调。它们放在 <span class="mono">tokens.css</span>（手工维护），而不是 <span class="mono">tokens.generated.css</span>（自动生成）——这个位置本身就说明了它们不参与推导。
-    </div>
-
-    <h3>为什么不让语义色跟随主色调整</h3>
-    <p class="sub">曾经考虑过「基本色调不变，明度和彩度跟着主色自动调」。实测后否定——两条路都是堵死的。</p>
-
-    <div class="tablewrap" style="margin-top:var(--space-3)">
-      <table>
-        <thead><tr><th>角色</th><th class="mono">明度 L</th><th class="mono">彩度 C</th><th class="mono">白字压 main</th><th class="mono">提亮余量（到 3:1）</th></tr></thead>
-        <tbody>
-          <tr><td>成功 150°</td><td class="mono">0.561</td><td class="mono">0.136</td><td class="mono">4.36:1</td><td class="mono">+0.094</td></tr>
-          <tr><td>警告 80°</td><td class="mono">0.620</td><td class="mono">0.128</td><td class="mono no">3.70:1</td><td class="mono no">+0.050</td></tr>
-          <tr><td>错误 27°</td><td class="mono">0.544</td><td class="mono">0.165</td><td class="mono">5.40:1</td><td class="mono">+0.141</td></tr>
-          <tr><td>信息 255°</td><td class="mono">0.550</td><td class="mono">0.140</td><td class="mono">4.88:1</td><td class="mono">+0.120</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="note warn">
-      <b>明度：被对比度封死。</b>四个语义色的明度已经落在 <b>0.544–0.620</b> 这段很窄的区间里：
-      往上提一点，白字压 main 就会跌破 3:1；警告色只剩 <b>+0.050</b> 的空间，提亮半档就不再适合压白字。
-      往下调虽然白字更清楚，但颜色会发闷、和深色文字混在一起，失去状态色该有的跳动感。
-      <br><br>
-      <b>彩度：会踩进浑浊区。</b>错误色（27°）和警告色（80°）<b>都在浑浊区 [0°,130°] 内</b>。
-      降彩度就会变褐——红色变成土褐、琥珀变成灰褐，用户读不出这是状态色。
-    </div>
-    <div class="note">
-      <b>根本原因：语义色不该「融入」，它该「跳出来」。</b>状态提示的职责是让人注意到，不是融入背景。让它跟主色协调，等于主动削弱它的功能。
-      <br><br>
-      <b>而且语义色是小面积、孤立出现的</b>——一个「库存不足」标签不会贴在主按钮旁边，同时对比的语境很少发生，协调性本就不是问题。
-      <br><br>
-      <b>顺带一个发现：</b>当前语义色的彩度均值 <span class="mono">0.142</span>，明显高于默认主色的 <span class="mono">0.088</span>。
-      状态色本来就该比品牌色更饱和，这是它们能「跳出来」的原因，不是需要被抹平的差异。
-    </div>
-
-    <div class="note warn" style="margin-top:var(--space-4)">
-      <b>一个必须遵守的使用限制：警告色 <span class="mono">#ae7c00</span> 上压白字只有 3.70:1。</b>
-      <br>
-      够图标和大字，<b>不够小号正文</b>。所以警告类元素只有两种正确写法：
-      <br>· 用 <span class="mono">bg + text</span> 组合：<span class="mono">#fff0d7</span> 底 + <span class="mono">#775300</span> 字（6.19:1）
-      <br>· 或者白字放大到 18px 以上
-      <br><br>
-      这是黄色的固有限制——黄要够暗才能压白字，但太暗就不像黄色了。<b>无解，只能靠用法规避。</b>
+      ② <b>警告色 main 上不要压小号白字</b>（3.70:1，只够图标与大字）。
+      警告类元素用 <code>bg + text</code> 这一对，或把字号提到 18px 以上。
     </div>
 
     <div class="tablewrap" style="margin-top:var(--space-4)">
       <table>
-        <thead><tr><th>Token</th><th>值</th><th>用途</th><th>对比度</th></tr></thead>
+        <thead><tr><th>Token</th><th>用途</th></tr></thead>
         <tbody>
-          <tr class="ours"><td>--color-success-bg / main / text</td><td class="mono">#e0fae4 / #278a47 / #0b5d2a</td><td>提交成功、库存充足、操作完成</td><td class="mono ok">text@bg 7.26:1</td></tr>
-          <tr><td>--color-warning-bg / main / text</td><td class="mono">#fff0d7 / #ae7c00 / #775300</td><td>库存不足、即将截止、需注意</td><td class="mono ok">text@bg 6.19:1</td></tr>
-          <tr><td>--color-error-bg / main / text</td><td class="mono">#ffebe8 / #bd3d37 / #89211e</td><td>校验失败、优惠码无效、提交出错</td><td class="mono ok">text@bg 7.96:1</td></tr>
-          <tr><td>--color-info-bg / main / text</td><td class="mono">#e7f1ff / #3072c1 / #194d8a</td><td>通知、提示、补充说明</td><td class="mono ok">text@bg 7.46:1</td></tr>
+          <tr class="ours"><td>--color-success-bg / main / text</td><td>提交成功、库存充足、操作完成</td></tr>
+          <tr><td>--color-warning-bg / main / text</td><td>库存不足、即将截止、需注意</td></tr>
+          <tr><td>--color-error-bg / main / text</td><td>校验失败、优惠码无效、提交出错</td></tr>
+          <tr><td>--color-info-bg / main / text</td><td>通知、提示、补充说明</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <section>
-    <h2>07 组件示例</h2>
+    <h2>06 组件示例</h2>
     <p class="sub">这套色落到实际控件上的样子。</p>
-    <div class="card">
+    <div class="card card--pad">
       <div class="grid2">
         <div>
           <div class="lab">按钮</div>
@@ -490,7 +422,7 @@ node src/theme/build-theme.mjs</pre>
   </section>
 
   <section>
-    <h2>08 用色决策表</h2>
+    <h2>07 用色决策表</h2>
     <p class="sub">做界面时直接查这张表。<b>不要临时挑颜色</b>——每个角色都已定好，挑了就会出现同一种用途三个色值的情况。</p>
 
     <h3>表面</h3>
@@ -583,19 +515,13 @@ node src/theme/build-theme.mjs</pre>
   </section>
 
   <section>
-    <h2>09 深色模式</h2>
-    <p class="sub">深色模式已从「存档方案」升级为正式规范，单独一页。</p>
+    <h2>08 深色模式</h2>
+    <p class="sub">本页只讲浅色取值。深色方案见
+      <a class="link-brand" href="dark.html">「深色」页</a> —— 表面分层、文字取色、
+      边框、阴影、语义色调整、图片处理都在那里。</p>
     <div class="note">
-      <b>深色模式见 <a href="dark.html" style="color:var(--text-brand);font-weight:600">「深色」页</a>。</b>
-      它把浅色主题回答过的每个问题重新问了一遍：表面怎么分层、文字怎么取、边框还能不能用、
-      阴影还有没有效、语义色要不要重调、图片怎么处理。放在「颜色」页里等于在一个主题的页面里塞进第二个主题，
-      所以拆成独立一页。
-      <br><br>
-      <b>本页（颜色）只讲浅色模式的取值。</b>深色模式的取值由
-      <span class="mono">color-core.mjs</span> 的 <span class="mono">buildDarkVars()</span> 算出，
-      跟着主色走 —— 换主色时浅色与深色两套一起重算，不再是当年那张只对某一个主色有效的手写存档表。
-      <br><br>
-      想看实际效果：点右上角的开关，或到「深色」页第 11 节切换三种模式。
+      深色取值由生成器算出，跟着主色走：换主色时浅色与深色两套一起重算。
+      想直接看效果，点右上角的明暗开关。
     </div>
   </section>
 

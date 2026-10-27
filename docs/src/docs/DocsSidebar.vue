@@ -1,11 +1,18 @@
 <template>
-  <!-- 窄屏覆盖层：点遮罩关闭 -->
-  <div
-    v-if="sidebarIsOverlay"
-    class="docs-overlay"
-    aria-hidden="true"
-    @click="closeSidebar"
-  ></div>
+  <!-- 窄屏覆盖层：点遮罩关闭。
+       ⚠️ 必须 Teleport 到 body。本组件的挂载点是 .docs-root__sidebar，
+          它 position: fixed + width: 220px + overflow: hidden ——
+          遮罩留在这里会被裁到 220px 宽：右侧区域视觉上没有变暗，
+          点上去也不会关闭导航（实测 390 视口只画到 220）。
+          挂到 body 后它按视口铺满，与侧栏的裁剪无关。 -->
+  <Teleport to="body">
+    <div
+      v-if="sidebarIsOverlay"
+      class="docs-overlay"
+      aria-hidden="true"
+      @click="closeSidebar"
+    ></div>
+  </Teleport>
 
   <UiSideNav
     ref="sideNavRef"
@@ -45,7 +52,7 @@ const props = defineProps<{ currentFile: string }>();
 
 /** 分组边界用文件名划定。改导航顺序时这里同步改一次。 */
 const GROUPS: Array<{ id: string; title: string; files: string[] }> = [
-  { id: "start", title: "入门", files: ["index.html", "quick-start.html", "download.html"] },
+  { id: "start", title: "入门", files: ["index.html"] },
   {
     id: "basic",
     title: "基础",

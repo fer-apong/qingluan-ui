@@ -46,7 +46,6 @@ const componentPages = fs.existsSync(path.join(repoRoot, "docs", "components"))
 
 const PAGES = [
   "index",
-  "quick-start",
   "colors",
   "layout",
   "typography",
@@ -60,7 +59,6 @@ const PAGES = [
   "classes",
   "icon-picker",
   "patterns",
-  "download",
   ...componentPages,
 ];
 
@@ -108,6 +106,9 @@ const SHELL_OPEN = [
 const SHELL_CLOSE = [
   '      <div class="docs-columns__toc" id="docs-toc"></div>',
   "    </div>",
+  /* 页脚放进右侧内容列，贴在主内容底部 —— 后台式结构。
+     左侧导航因此可以顶天立地，页脚也不再是整条通栏的深色大块。 */
+  '    <div class="docs-footer" id="docs-footer"></div>',
   "  </div>",
   "</div>",
 ].join("\n");
@@ -121,6 +122,14 @@ function injectShell(html: string, warn: (msg: string) => void): string {
   /* 主题初始化：必须在样式之后、内容之前。幂等判断避免插入两次。 */
   if (!out.includes("ui-theme-mode") && out.includes("</head>")) {
     out = out.replace("</head>", `  <script>${THEME_INIT_SCRIPT}</script>\n</head>`);
+  }
+
+  /* 侧栏三态：这个脚本常量一直存在但从未被注入，属性要等 shell-state.ts
+     在模块加载时才写 —— 那时首帧已经画过。没有 data-sidebar-mode 时栅格
+     拿不到三态列宽，宽屏首帧会塌成单列（表现为「左侧导航闪一下才出现」）。
+     与主题脚本一起写进 <head>，在内容之前。 */
+  if (!out.includes("docs-sidebar-mode") && out.includes("</head>")) {
+    out = out.replace("</head>", `  <script>${SIDEBAR_MODE_SCRIPT}</script>\n</head>`);
   }
 
   const openIndex = out.indexOf('<div class="container">');

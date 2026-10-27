@@ -1,14 +1,15 @@
 /* ============================================================
-   规范站文档外壳 · 导航补充
-   ─────────────────────────────────────────────────────────
+   规范站文档外壳 · 补充样式
+   ---------------------------------------------------------
    只服务「规范文档」本身，正式项目不引入。
 
-   历史：这一层原本是 nav.css，定义了整套 .specnav 独立导航。
-   现在导航改用 UiSiteHeader + site-nav--docs 变体（与产品导航
-   同一套结构），所以这里只剩文档站特有的少量补充。
+   ⚠️ 这里**不放导航结构样式**。文档站的导航是框架组件
+      （UiSideNav / DocsToolbar），样式在 src/styles 里。
+      在本文件重写一份就是第二套实现，迟早分叉。
 
-   ⚠️ 不要在这里重新定义导航结构 —— 那会让「文档导航」
-      又变回第二套实现，回到这次重构前的问题。
+   ⚠️ 这里**不设断点**。文档站外壳唯一的断点（窄屏侧栏变覆盖层）
+      在 docs.css 的 .docs-root 一节。本文件只剩品牌标记与挂载点，
+      它们没有响应式行为。
    ============================================================ */
 
 .docs-brand-mark {
@@ -22,92 +23,21 @@
 
 .docs-brand-text { white-space: nowrap; }
 
-.docs-version {
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.docs-mode { flex: none; width: 32px; height: 32px; }
-
-/* 窄屏收起品牌文字与版本号，给导航让位。
-   ⚠️ 必须限定在页头里 —— 页脚也用 .docs-brand-text，
-      不加范围会在窄屏把页脚品牌名一起藏掉。 */
-@media (max-width: 880px) {
-  #docs-header .docs-brand-text,
-  #docs-header .docs-version { display: none; }
-}
-
-/* 15 项实测：桌面档（14px / 8·12 内边距）全宽 836px，
-   加上品牌区与操作区，可用宽低于约 1200px 就放不下。
-   紧凑档（12px / 6·7 内边距）全宽 618px。
-   ⚠️ 断点必须设在 1200，不能设 1100 —— 实测 1101–1199px 这一段
-      桌面档已经溢出，而紧凑档还没接管，导航会白白滚动起来。
-   再窄下去（约 940px 以下）开始横向滚动，这是刻意的普通行为：
-   十几个平级链接塞进抽屉反而更难找。 */
-.site-nav--docs { gap: var(--space-1); }
-
-@media (max-width: 1200px) {
-  .site-nav--docs .site-nav__link {
-    padding: 6px 7px;
-    min-height: 36px;
-    font-size: var(--fs-sm);
-  }
-}
-
 /* ============================================================
    Vue 挂载点
-   ─────────────────────────────────────────────────────────
+   ---------------------------------------------------------
    ⚠️ display: contents 是必需的，不是优化。
 
-   Vue 把 <UiSiteHeader> 渲染进 <div id="docs-header">。如果这个
-   div 保留盒子，它就变成 header 的包含块 —— 而它的高度只有
-   页头那么高。sticky 只能在包含块内移动，没有可移动空间，
-   于是 position: sticky 完全失效（实测 top 会一路变成负值）。
-
-   用 display: contents 把包裹盒从布局里去掉，header 就等价于
-   body 的直接子元素，包含块变成整页，吸顶恢复。
+   页脚组件要直接参与 .docs-root__body 的 flex 布局。挂载点若保留
+   盒子，就多出一层包裹 —— 页脚与内容之间会多一条间隙，而且
+   margin-top: auto 作用在包裹盒上而不是页脚本身。
    ============================================================ */
-#docs-header { display: contents; }
-
-/* 页脚挂载点同理：footer 要直接是 body 的子元素，
-   才能撑满整行做 ink 底色。保留包裹盒会让它只占内容宽。 */
 #docs-footer { display: contents; }
 
-/* ------------------------------------------------------------
-   ⚠️ 选择器必须是 #docs-header > .site-header，不能写
-      body > header.site-header。
-
-   Vue 把组件渲染进 <div id="docs-header"> 内部，DOM 上 header
-   是那个 div 的子元素；display: contents 只把包裹盒从**布局**
-   里去掉，不改变选择器匹配。写成 body > header 时，这一整组
-   规则从 1.2.0 改用 Vue 挂载起就一条都没生效 —— 表现为页头
-   一直是 64px、窄屏品牌文字不收、导航不收紧。
-   ------------------------------------------------------------ */
-
-/* ⚠️ 不要给页脚 margin-top 清零。
-      正文的 section 只有 margin-top，没有下内边距 —— 清零后
-      最后一个区块会直接贴着页脚（实测过的错误做法）。
-      页脚自身的响应式上边距在 components-structure.css 里。 */
-#docs-footer > .site-footer > .container { max-width: 1280px; }
-
-/* 文档导航 15 项很占宽，品牌与版本文案都要收紧 */
-#docs-header > .site-header .site-header__inner { gap: var(--space-2); }
-#docs-header > .site-header .site-header__logo { gap: 6px; font-size: var(--fs-ui); }
-/* 文档导航项数多、宽度紧张，靠 gap:0 省空间。
-   但 gap:0 时相邻项会直接贴边 —— 此时必须用直角，
-   否则两个圆角相切，激活项与相邻项之间会出现一个凹槽
-   （实测踩到过：激活「颜色」时，右边缘与「布局」之间像被咬掉一块）。
-   要么直角贴边，要么留够间隔用圆角，不能既贴边又圆角。 */
-#docs-header > .site-header .site-nav--docs { margin-left: 0; gap: 0; }
-#docs-header > .site-header .site-nav--docs .site-nav__link { border-radius: 0; }
-
-/* 文档站是单行 + 吸顶，比产品页头略矮 */
-#docs-header > .site-header { height: 56px; }
-#docs-header > .site-header .site-header__inner { height: 56px; max-width: 1280px; }
-
-@media (max-width: 980px) {
-  #docs-header > .site-header,
-  #docs-header > .site-header .site-header__inner { height: 52px; }
+/* 页脚在内容列内，宽度跟随列，不需要按侧栏宽度补缩进。
+   左右留白由 docs.css 的 .docs-columns 统一给。 */
+#docs-footer > .site-footer > .container {
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: 0;
 }

@@ -42,9 +42,11 @@ tr.ours td:first-child{color:var(--text-on-tint);font-weight:600}
   .txtrow>span:nth-child(4){grid-column:3;grid-row:2}
 }
 .txtrow:last-child{border-bottom:0}
-/* 文字色样本的底板：始终浅色 —— 样本展示的是浅色模式的取色，
-   底板跟着深色模式变会让「#0a0a0a 标题」压在深底上，读不出来。 */
-.txtrow .lx{background:var(--color-neutral-0);border:1px solid var(--color-neutral-200);border-radius:8px;padding:8px 10px;font-size:var(--fs-ui)}
+/* 文字色样本的底板：跟随主题。
+   ⚠️ 不能固定成 --color-neutral-0（恒为白）：样本里的文字用的是
+   --text-heading / --text-body 这类会随主题翻转的令牌，深色模式下
+   就变成「浅字压白底」，实测 1.1:1。底板跟主题走，样本才代表真实取值。 */
+.txtrow .lx{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:8px;padding:8px 10px;font-size:var(--fs-ui)}
 .txtrow .lv{font-size:var(--fs-sm);color:var(--text-muted)}
 .cr{font-family:var(--font-mono);font-size:var(--fs-sm);text-align:right}
 .pass{color:var(--color-success-text)}

@@ -96,50 +96,7 @@
   </section>
 
   <section>
-    <h2>03 配色只有两层</h2>
-    <div class="note" style="margin-top:var(--space-4)">
-      <b>本规范不设副色。</b>配色是 <b>主色色阶 + 中性灰阶 + 语义色</b>，没有第三个品牌色。
-      <br><br>
-      历史上实现过六种副色推导模式（互补 / 三分 / 同色相降彩度 / 分裂互补 / 自动避浑浊区 / 固定值），
-      实测结论是<b>没有任何一个固定角度对所有主色都给出好看的副色</b>，于是又引入避让算法 ——
-      这套复杂度换来的，只是一个「不知道该往哪用」的第三色。
-      <br><br>
-      <b>已全部移除。</b>需要第二品牌色时，单独定义一组有明确语义的强调色，
-      与语义色同级：色值写死、不参与主色推导、按用途命名。完整理由见
-      <a href="colors.html" style="color:var(--text-brand);font-weight:600">「颜色」页第 03 节</a>。
-    </div>
-  </section>
-
-  <section>
-    <h2>04 推导规则</h2>
-    <p class="sub">理解了这几条，就知道换个主色会发生什么。</p>
-
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>部分</th><th>怎么来的</th><th>是否随主色变</th></tr></thead>
-        <tbody>
-          <tr><td>主色阶 50–900</td><td>主色落在 500；往上向近白插值并降饱和，往下向近黑插值并略收饱和</td><td>变</td></tr>
-          <tr><td>品牌暗面 ink 700–900</td><td>固定明度 0.42 / 0.30 / 0.18，彩度固定 0.028（越界按色域裁剪）；只用于有界深色块</td><td>变</td></tr>
-          <tr><td>实心面上的文字色</td><td>白字压 500 达 3:1 用白字，否则翻成深色</td><td>变</td></tr>
-          <tr><td>动作色 / 品牌文字 / 焦点环</td><td>按对比度底线自动选到合适的档位</td><td>变</td></tr>
-          <tr><td>中性灰阶 0–900</td><td>固定值，不含品牌信息</td><td><b>不变</b></td></tr>
-          <tr><td>边框 / 圆角 / 阴影 / 间距</td><td>固定刻度</td><td><b>不变</b></td></tr>
-          <tr><td>字体栈</td><td>固定</td><td><b>不变</b></td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="note">
-      <b>为什么用 OKLCH 而不是 HSL。</b>HSL 调明度时色相会漂移——同一个色相在深浅两端的观感并不一致；而且不同色相在同一 L 值下的感知亮度差很多（黄色的 50% 亮度看起来远亮于蓝色的 50%）。OKLCH 是感知均匀的，所以换任何主色，色阶的明暗过渡都不会崩。
-      <br><br>
-      <b>色阶越界怎么办。</b>有些主色（比如很亮的黄）在高饱和下超出 sRGB 色域，直接输出会在不同屏幕上显示不一致。生成器会自动二分降低饱和度直到回到色域内，保证输出的每个色值都是安全的。
-      <br><br>
-      <b>暗端不是写死的。</b>主色偏亮时，它下方给色阶留的空间多、上方少。所以 900 档的明度是按主色明度反算出来的，让深浅两段的步进尽量相等，再限制在 0.14–0.32 之间。<b>实测常规色相下步进比接近 1.0</b>（完全均匀）。
-    </div>
-  </section>
-
-  <section>
-    <h2>05 怎么用</h2>
+    <h2>03 怎么用</h2>
     <p class="sub">三步。生成器不需要装任何依赖，用 Node 直接跑。</p>
     <div class="flow">
       <div class="st">
@@ -179,7 +136,7 @@
   </section>
 
   <section>
-    <h2>06 一个必须知道的陷阱</h2>
+    <h2>04 一个必须知道的陷阱</h2>
     <p class="sub">主色做成可配置之后，会遇到一个平时碰不到、碰到又极难排查的问题。</p>
 
     <div class="note warn">
@@ -229,7 +186,7 @@ document.documentElement.classList.remove(<span class="k">'theme-switching'</spa
   </section>
 
   <section>
-    <h2>07 校验机制</h2>
+    <h2>05 校验机制</h2>
     <p class="sub">生成器会在写文件前跑二十三项检查（含十二项深色专属）。任一项不过就退出并说明原因，不会悄悄产出一个不可用的色板。</p>
     <div class="tablewrap">
       <table>
@@ -322,7 +279,7 @@ document.documentElement.classList.remove(<span class="k">'theme-switching'</spa
       if (b.hasAttribute("data-reset")) {
         window.ThemeLive.reset();
       } else {
-        // 复用运行时：内部已经带了过渡守卫（见本页第 06 节）
+        // 复用运行时：内部已经带了过渡守卫（见本页第 04 节）
         window.ThemeLive.apply(b.getAttribute("data-hex"), { persist: true });
       }
       render();

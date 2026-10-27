@@ -3,6 +3,7 @@ import DocsFooter from "./DocsFooter.vue";
 import DocsSidebar from "./DocsSidebar.vue";
 import DocsToolbar from "./DocsToolbar.vue";
 import DocsToc from "./DocsToc.vue";
+import { UiBackToTop } from "@/vue";
 import { FORM_DEMOS } from "./demos";
 import { COMPONENT_NAV } from "./component-nav";
 
@@ -239,6 +240,14 @@ function mountLayout(): void {
   createApp(DocsToc).mount(tocHost);
 }
 
+/* 回到顶部：Teleport 到 body，所以不需要挂载点容器。
+   它自己判断滚动位置，文档站不参与状态管理。 */
+function mountBackToTop(): void {
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  createApp(UiBackToTop).mount(host);
+}
+
 function mountShell(): void {
   const footer = document.getElementById("docs-footer");
   if (footer) createApp(DocsFooter).mount(footer);
@@ -248,6 +257,7 @@ function mountShell(): void {
   mountDemoIslands();
   mountComponentIndex();
   mountCopyButtons();
+  mountBackToTop();
 }
 
 if (document.readyState === "loading") {

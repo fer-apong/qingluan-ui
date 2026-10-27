@@ -8,12 +8,15 @@ import DemoSegmented from "./DemoSegmented.vue";
 import DemoTabs from "./DemoTabs.vue";
 import DemoStepper from "./DemoStepper.vue";
 import DemoPagination from "./DemoPagination.vue";
+import DemoLanding from "./DemoLanding.vue";
+import DemoInstallSteps from "./DemoInstallSteps.vue";
 import {
   DemoBreadcrumb, DemoCard, DemoDrawer, DemoEmpty, DemoIcon, DemoList,
   DemoModal, DemoPageHead, DemoPopover, DemoProse, DemoSkeleton, DemoSteps,
   DemoTooltip, DemoToast, DemoVisuallyHidden,
   DemoUpload, DemoSlider, DemoCardSelect, DemoMultiSelect, DemoDatePicker,
   DemoSiteHeader, DemoSiteFooter, DemoSideNav, DemoThemeToggle, DemoLocaleProvider,
+  DemoStepTabs, DemoBackToTop,
 } from "./DemoExtras";
 
 /* ============================================================
@@ -42,6 +45,10 @@ export const FORM_DEMOS: Record<string, unknown> = {
   stepper: DemoStepper,
   pagination: DemoPagination,
 
+  /* 首页的「接上之后长这样」：字体 / 图标 / 控件 / 令牌四件事的活验证 */
+  landing: DemoLanding,
+  "steps-install": DemoInstallSteps,
+
   /* 其余组件：结构简单或需要触发状态的，统一放在 DemoExtras */
   empty: DemoEmpty,
   skeleton: DemoSkeleton,
@@ -49,6 +56,8 @@ export const FORM_DEMOS: Record<string, unknown> = {
   breadcrumb: DemoBreadcrumb,
   list: DemoList,
   steps: DemoSteps,
+  "step-tabs": DemoStepTabs,
+  "back-to-top": DemoBackToTop,
   tooltip: DemoTooltip,
   icon: DemoIcon,
   prose: DemoProse,

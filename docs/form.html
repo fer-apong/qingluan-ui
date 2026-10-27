@@ -35,7 +35,7 @@
     </div>
 
     <h3>两列布局</h3>
-    <p class="sub" style="margin-top:var(--space-3)">两列在手机断点自动变单列。字段少于 4 个时用单列——两列会显得空旷。</p>
+    <p class="sub">两列在手机断点自动变单列。字段少于 4 个时用单列——两列会显得空旷。</p>
 
     <pre><span class="c">&lt;!-- 字段结构：标签 → 控件 → 帮助/错误。四者都在 .field 里 --&gt;</span>
 &lt;div class=<span class="k">"field"</span>&gt;
@@ -709,7 +709,7 @@
           <div class="casc__item" aria-selected="false">顺义区</div>
         </div>
       </div>
-      <p class="sub" style="margin-top:var(--space-3)">三列联动。选中项用品牌色浅底标出，右侧 <span class="mono">›</span> 提示还有下一级。手机端自动变纵向堆叠。</p>
+      <p class="sub">三列联动。选中项用品牌色浅底标出，右侧 <span class="mono">›</span> 提示还有下一级。手机端自动变纵向堆叠。</p>
     </div>
     <div class="note">
       <b>省市区数据的处理：</b>可以用 <code>china-area-data</code> 这类现成数据集，也可以让后端提供一个 <code>/api/regions?parent=110000</code> 的懒加载接口。<b>懒加载更好</b>——完整省市区数据约 3000 条，一次全载会拖慢首屏，而用户通常只用得到一个省的数据。
@@ -779,7 +779,7 @@
     <h3>加载骨架</h3>
     <div class="demo demo--plain">
       <div class="demo__grid">
-        <div class="card skeleton-card">
+        <div class="card card--pad skeleton-card">
           <div class="skeleton skeleton--media"></div>
           <div class="skeleton-card__body">
             <div class="skeleton skeleton--line"></div>
@@ -972,7 +972,7 @@ toast.error(<span class="k">"网络异常，请稍后重试"</span>);
           添加
         </label>
       </div>
-      <p class="sub" style="margin-top:var(--space-3)">悬停显示删除按钮，上传中显示遮罩加转圈。</p>
+      <p class="sub">悬停显示删除按钮，上传中显示遮罩加转圈。</p>
     </div>
 
     <div class="note">
@@ -1205,7 +1205,7 @@ range2.style.setProperty(<span class="k">'--range-to'</span>, (1 - high / max) *
           <tr class="hl"><td>步骤条</td><td class="mono">UiSteps</td><td>已完成 / 当前 / 未开始三态</td></tr>
           <tr><td>面包屑</td><td class="mono">UiBreadcrumb</td><td><code>nav</code> + <code>ol</code> 语义结构</td></tr>
           <tr><td>进度条</td><td class="mono">.progress</td><td>纯 CSS 类，含不确定态 <code>.progress--indeterminate</code></td></tr>
-          <tr><td>空状态 / 骨架 / 列表 / 分页</td><td class="mono">UiEmpty / UiSkeleton / UiList / UiPagination</td><td>契约见「组件」页第 04 节</td></tr>
+          <tr><td>空状态 / 骨架 / 列表 / 分页</td><td class="mono">UiEmpty / UiSkeleton / UiList / UiPagination</td><td>契约见各自的组件页</td></tr>
         </tbody>
       </table>
     </div>

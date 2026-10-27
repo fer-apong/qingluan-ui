@@ -1,67 +1,183 @@
 /* ============================================================
-   演示样式 · index
-   ─────────────────────────────────────────────────────────
-   仅服务于本页的演示件（色板、栅格可视化、层级示意图等）。
-   正式项目不引入这个目录。
+   演示样式 · index（开始使用）
+   ---------------------------------------------------------
+   只服务首页的几块版面：适合/不适合对照、文件清单、下一步入口、
+   以及两块活验证演示。
 
    规范样式在 src/styles/ —— 改设计值去那里，不要在这里加。
+   ⚠️ 这里只摆位置，不重新定义卡片的边框/圆角/内边距：
+      那些来自库的 .card / .card--pad，自己写一份会把它压掉
+      （本文件不在 @layer 里，无层规则赢过分层规则）。
    ============================================================ */
 
-.hero{padding:64px 0 40px}
-.meta{display:flex;gap:26px;flex-wrap:wrap;margin-top:22px;font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary)}
-.meta b{color:var(--text-heading);font-weight:600}
-
-
-/* 分组标题：横跨整行，把 12 张卡按「读这一页时你在解决什么问题」分成四组 */
-.cards__group{grid-column:1/-1;display:flex;align-items:baseline;gap:var(--space-3);margin:var(--space-2) 0 0;padding-bottom:var(--space-2);border-bottom:1px solid var(--border-subtle);font-size:var(--fs-h4);font-weight:600;color:var(--text-heading)}
-.cards__group:first-child{margin-top:0}
-.cards__group span{font-size:var(--fs-ui);font-weight:400;color:var(--text-secondary)}
-
-/* 规范页卡片
-   ⚠️ 列宽用 min(300px, 100%) 而不是 300px：
-      320px 视口下容器只有 305px 内容宽，minmax(min(300px,100%),1fr) 仍会
-      按 300px 排一整列，卡片右边直接顶出视口 4px（实测 324 > 320）。 */
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:var(--space-5);margin-top:var(--space-5)}
-.pg{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:var(--space-card);text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:border-color var(--motion-move), box-shadow var(--motion-move), transform var(--motion-move)}
-.pg:hover{border-color:var(--color-primary-300);box-shadow:var(--shadow-card);transform:translateY(-2px)}
-.pg .no{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-brand);font-weight:600;letter-spacing:.04em}
-.pg .tt{font-size:var(--fs-h4);font-weight:600;color:var(--text-heading);margin-top:8px;letter-spacing:-.01em}
-.pg .dd{font-size:var(--fs-ui);color:var(--text-secondary);line-height:1.7;margin-top:8px}
-.pg .list{margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle);list-style:none;display:flex;flex-direction:column;gap:6px}
-.pg .list li{font-size:var(--fs-ui);color:var(--text-body);padding-left:16px;position:relative;line-height:1.6}
-.pg .list li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--border-default)}
-.pg .go{margin-top:18px;font-size:var(--fs-ui);font-weight:600;color:var(--text-brand)}
-.pg.archive{background:var(--surface-subtle);border-style:dashed}
-.pg.archive .no{color:var(--text-secondary)}
-.pg.archive .go{color:var(--text-secondary)}
-
-/* 速查表 */
-td:first-child{color:var(--text-secondary);white-space:nowrap}
-
-/* 色板条 */
-.swatchbar{display:flex;height:34px;border-radius:8px;overflow:hidden;margin-top:14px;border:1px solid var(--border-subtle)}
-.swatchbar i{flex:1}
-
-/* 文件清单 */
-.files{margin-top:16px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;overflow:hidden}
-.files .r{display:grid;grid-template-columns:230px 1fr;gap:16px;padding:12px 18px;border-bottom:1px solid var(--border-subtle);font-size:var(--fs-ui)}
-.files .r:last-child{border-bottom:0}
-.files .r .p{font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--text-brand);font-weight:500}
-.files .r .d{color:var(--text-secondary);line-height:1.65}
-@media(max-width:820px){
-  .hero{padding:40px 0 28px}
-  .files .r{grid-template-columns:1fr;gap:4px}
+/* ---------- 适合 / 不适合 ---------- */
+.pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
 }
 
-/* ============================================================
-   快速开始 · 08 活验证
-   ============================================================ */
-.quick-icons__inner{display:flex;flex-direction:column;gap:var(--space-5);margin-top:var(--space-3)}
-.quick-icons__row{display:flex;flex-direction:column;gap:var(--space-2)}
-.quick-icons__lab{font-size:var(--fs-sm);color:var(--text-secondary)}
-.quick-icons__items{display:flex;flex-wrap:wrap;gap:var(--space-3)}
-.quick-icons__item{display:inline-flex;align-items:center;gap:var(--space-2);padding:6px 10px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-card);color:var(--text-body)}
-.quick-icons__item code{font-size:var(--fs-sm);color:var(--text-secondary);background:none;padding:0}
+.pick__item {
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
 
-.quick-comps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:var(--space-4);margin-top:var(--space-3)}
-.quick-comps__wide{grid-column:1/-1}
+/* 左侧色条表达「可用 / 不可用」，不靠背景色 —— 深色模式下
+   浅底会变成刺眼的一块，而色条只占 3px，两种模式都稳。 */
+.pick__item--yes { border-left: 3px solid var(--color-success-main); }
+.pick__item--no  { border-left: 3px solid var(--border-strong); }
+
+.pick__tag {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: .04em;
+  color: var(--text-secondary);
+}
+
+.pick__item--yes .pick__tag { color: var(--color-success-text); }
+
+.pick__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--fs-ui);
+  line-height: 1.65;
+  color: var(--text-body);
+}
+
+.pick__list li {
+  padding-left: var(--space-4);
+  position: relative;
+}
+
+.pick__list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--border-default);
+}
+
+/* ---------- 文件清单 ---------- */
+.filelist {
+  margin-top: var(--space-3);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--surface-card);
+}
+
+.filelist__row {
+  display: grid;
+  grid-template-columns: 7em 1fr;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  font-size: var(--fs-ui);
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.filelist__row:last-child { border-bottom: 0; }
+
+.filelist__path {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-brand);
+  background: none;
+  padding: 0;
+}
+
+@media (max-width: 640px) {
+  .filelist__row { grid-template-columns: 1fr; gap: var(--space-1); }
+}
+
+/* ---------- 下一步入口 ---------- */
+.next {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.next__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color var(--motion-color), box-shadow var(--motion-move);
+}
+
+.next__item:hover {
+  border-color: var(--border-brand);
+  box-shadow: var(--shadow-card);
+}
+
+.next__item:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.next__title {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+}
+
+.next__desc {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* ---------- 活验证：接上之后长这样 ---------- */
+.landing-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
+
+.landing-demo__row {
+  display: grid;
+  grid-template-columns: 6em 1fr;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.landing-demo__label {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.landing-demo__icons,
+.landing-demo__states {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.landing-demo__field { max-width: 320px; }
+
+@media (max-width: 640px) {
+  .landing-demo__row { grid-template-columns: 1fr; gap: var(--space-2); }
+}
