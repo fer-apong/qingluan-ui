@@ -1,7 +1,10 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
+import { nextTick } from "vue";
 import UiPagination from "../components/UiPagination.vue";
 import UiSteps from "../components/UiSteps.vue";
+import UiStepTabs from "../components/UiStepTabs.vue";
+import UiBackToTop from "../components/UiBackToTop.vue";
 import UiBreadcrumb from "../components/UiBreadcrumb.vue";
 import UiEmpty from "../components/UiEmpty.vue";
 import UiSkeleton from "../components/UiSkeleton.vue";
@@ -88,6 +91,121 @@ describe("UiSteps", () => {
     const w = track(mount(UiSteps, { props: { items, active: 99 } }));
     const current = w.find('[aria-current="step"]');
     expect(current.text()).toContain("完成");
+  });
+});
+
+describe("UiStepTabs", () => {
+  const steps = [
+    { id: "a", label: "第一步" },
+    { id: "b", label: "第二步" },
+    { id: "c", label: "第三步" },
+  ];
+
+  /* 面板一律走具名插槽 —— 组件不提供默认插槽，避免「切了但内容不变」 */
+  const slots = {
+    a: () => "面板A",
+    b: () => "面板B",
+    c: () => "面板C",
+  };
+
+  it("默认选中第一项，只显示它的面板", () => {
+    const w = track(mount(UiStepTabs, { props: { steps }, slots }));
+    const tabs = w.findAll(".step-tabs__tab");
+    expect(tabs).toHaveLength(3);
+    expect(tabs[0]?.attributes("aria-selected")).toBe("true");
+    expect(tabs[1]?.attributes("aria-selected")).toBe("false");
+
+    /* 面板用 v-show：非当前面板仍在 DOM 里、只是 display:none。
+       所以既不能断言 wrapper.text() 不含它的文字，也不能依赖
+       isVisible() —— 它在 happy-dom 下对 v-show 的判定不可靠（实测
+       display:none 的元素仍返回 true）。直接断言 style 属性最准。 */
+    const panels = w.findAll(".step-tabs__panel");
+    expect(panels).toHaveLength(3);
+    expect(panels[0]?.attributes("style")).toBeUndefined();
+    expect(panels[1]?.attributes("style")).toContain("display: none");
+    expect(panels[2]?.attributes("style")).toContain("display: none");
+  });
+
+  it("点击切换并发出 update:modelValue", async () => {
+    const w = track(mount(UiStepTabs, { props: { steps }, slots }));
+    await w.findAll(".step-tabs__tab")[2]?.trigger("click");
+    expect(w.emitted("update:modelValue")?.[0]).toEqual(["c"]);
+    expect(w.find('[aria-selected="true"]').text()).toContain("第三步");
+  });
+
+  it("roving tabindex：只有当前项可 Tab 聚焦", () => {
+    const w = track(mount(UiStepTabs, { props: { steps }, slots }));
+    const tabs = w.findAll(".step-tabs__tab");
+    expect(tabs[0]?.attributes("tabindex")).toBe("0");
+    expect(tabs[1]?.attributes("tabindex")).toBe("-1");
+    expect(tabs[2]?.attributes("tabindex")).toBe("-1");
+  });
+
+  it("方向键循环切换，Home/End 跳首尾", async () => {
+    const w = track(mount(UiStepTabs, { props: { steps }, slots, attachTo: document.body }));
+    const tabs = w.findAll(".step-tabs__tab");
+    await tabs[0]?.trigger("keydown", { key: "ArrowLeft" });
+    expect(w.emitted("update:modelValue")?.[0]).toEqual(["c"]);
+    await tabs[0]?.trigger("keydown", { key: "End" });
+    expect(w.emitted("update:modelValue")?.[1]).toEqual(["c"]);
+    await tabs[2]?.trigger("keydown", { key: "Home" });
+    expect(w.emitted("update:modelValue")?.[2]).toEqual(["a"]);
+  });
+
+  it("受控时以 modelValue 为准", () => {
+    const w = track(mount(UiStepTabs, { props: { steps, modelValue: "b" }, slots }));
+    expect(w.find('[aria-selected="true"]').text()).toContain("第二步");
+    expect(w.text()).toContain("面板B");
+  });
+
+  it("start 控制起始序号", () => {
+    const w = track(mount(UiStepTabs, { props: { steps, start: 0 }, slots }));
+    expect(w.find(".step-tabs__marker").text()).toBe("0");
+  });
+});
+
+describe("UiBackToTop", () => {
+  /* ⚠️ 按钮被 Teleport 到 body，wrapper.find 只在组件根内找 ——
+     必须用 document.querySelector 拿真实 DOM。 */
+  const btn = () => document.querySelector<HTMLElement>(".back-to-top");
+
+  afterEach(() => {
+    /* 滚动位置是全局状态，用例之间会串 */
+    Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+  });
+
+  it("初始隐藏，滚动超过阈值后出现", async () => {
+    track(mount(UiBackToTop, { props: { offset: 400 }, attachTo: document.body }));
+    await nextTick();
+    expect(btn()?.style.display).toBe("none");
+
+    Object.defineProperty(window, "scrollY", { value: 500, configurable: true });
+    window.dispatchEvent(new Event("scroll"));
+    await new Promise((r) => requestAnimationFrame(() => r(null)));
+    await nextTick();
+    expect(btn()?.style.display ?? "").not.toBe("none");
+  });
+
+  it("有可访问名称", async () => {
+    track(mount(UiBackToTop, { attachTo: document.body }));
+    await nextTick();
+    expect(btn()?.getAttribute("aria-label")).toBeTruthy();
+  });
+
+  it("是 type=button 的正圆按钮", async () => {
+    track(mount(UiBackToTop, { attachTo: document.body }));
+    await nextTick();
+    expect(btn()?.getAttribute("type")).toBe("button");
+    expect(btn()?.classList.contains("back-to-top")).toBe(true);
+  });
+
+  it("点击后回到顶部", async () => {
+    track(mount(UiBackToTop, { attachTo: document.body }));
+    await nextTick();
+    const spy = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    btn()?.click();
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
   });
 });
 

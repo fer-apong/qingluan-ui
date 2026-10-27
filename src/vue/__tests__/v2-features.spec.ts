@@ -408,6 +408,86 @@ describe("UiSideNav", () => {
     expect(parent.classes()).toContain("side-nav__item--active");
   });
 
+  /* mini 模式下曾经渲染两个按钮：父项按钮 + 浮层触发器。
+     父项按钮自带图标，浮层触发器又画一个，视觉上是「多出来一个图标」，
+     而且触发器是没有样式的原生 button（2px outset 边框）。
+     现在 mini 下只渲染浮层这一个按钮。 */
+  it("mini 模式下父级项只有一个可点按钮、不重复渲染图标", () => {
+    const wrapper = mount(UiSideNav, {
+      props: { groups, activeId: "", mode: "mini" },
+    });
+    const parents = wrapper.findAll(".side-nav__parent");
+    expect(parents.length).toBeGreaterThan(0);
+    for (const p of parents) {
+      /* 父级容器下的直接按钮只有浮层触发器一个 */
+      expect(p.findAll(":scope > button")).toHaveLength(1);
+      expect(p.findAll(":scope > button svg")).toHaveLength(1);
+    }
+  });
+
+  /* mini 下 tooltip 必须包住图标。
+     曾经把 UiTooltip 写成图标的兄弟节点：它渲染的空 <span> 有两个问题 ——
+       ① 作为 flex 子项参与居中，图标被挤左半个 gap（实测偏 4px）
+       ② 尺寸 0×0，hover 永远命中不了，tooltip 一次都不出现 */
+  it("mini 下 tooltip 包住图标，不是独立空节点", () => {
+    const wrapper = mount(UiSideNav, {
+      props: { groups, activeId: "", mode: "mini" },
+    });
+    const items = wrapper.findAll(".side-nav__item:not(.side-nav__item--parent)");
+    for (const item of items) {
+      const ref = item.find(".tooltip-ref");
+      expect(ref.exists()).toBe(true);
+      /* 图标在 tooltip 包裹盒**内部** */
+      expect(ref.find("svg.icon").exists()).toBe(true);
+      /* 包裹盒里除了图标没有别的空节点参与布局 */
+      expect(item.element.children).toHaveLength(1);
+    }
+  });
+
+  /* 浮层内支持任意层级：有 children 的项带 chevron 图标，
+     点开后在同一面板里向下展开下一层。 */
+  it("浮层里有子级的项带 chevron，点击后展开下一层", async () => {
+    const deep = [
+      {
+        id: "g",
+        items: [
+          {
+            id: "a",
+            label: "一级",
+            icon: "box",
+            children: [
+              {
+                id: "b",
+                label: "二级",
+                children: [
+                  { id: "c1", label: "三级甲" },
+                  { id: "c2", label: "三级乙" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ];
+    const wrapper = mount(UiSideNav, { props: { groups: deep, activeId: "", mode: "mini" }, attachTo: document.body });
+    await wrapper.get("button.side-nav__flyout").trigger("click");
+    await nextTick();
+
+    /* 浮层 Teleport 到 body，用 document 查 */
+    const panel = document.querySelector(".popover");
+    expect(panel).toBeTruthy();
+    const chevron = panel!.querySelector(".side-nav__flyout-chevron");
+    expect(chevron).toBeTruthy();
+
+    expect(panel!.querySelector(".side-nav__flyout-nested")).toBeNull();
+    /* chevron 是 SVG，没有 click()；点它所在的按钮 */
+    (chevron!.closest("button") as HTMLButtonElement).click();
+    await nextTick();
+    await nextTick();
+    expect(panel!.querySelector(".side-nav__flyout-nested")).toBeTruthy();
+    expect(panel!.querySelectorAll(".side-nav__flyout-nested button")).toHaveLength(2);
+  });
+
   it("禁用的项不可点击", async () => {
     const wrapper = mount(UiSideNav, {
       props: {
