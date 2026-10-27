@@ -79,18 +79,25 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：本批改动已全部落地，`npm run check:all` 通过，待提交
+- 工作区：干净，与 `v2.1.0` 一致
 - 进行中：无
-- 版本：`2.1.0`（`package.json`），已写 `CHANGELOG.md` 的 2.1.0 段，**未打 tag**
+- 版本：`2.1.0` 已发布（tag 打在发布提交上）。本批是结构性修正：
+  栅格改为固定 12 列 + mobile-first，新增两个组件，文档流三类落地。
+  详见 `CHANGELOG.md` 的 2.1.0 段（含「破坏性变更：栅格」的迁移方法）
 - 方向：**有取舍的 Vue 3 组件工具包**。不要重新提出纯 HTML / Vue 2 版本或
-  跨框架行为层 —— 依据与否决项见 `docs-dev/archive/2026-10-26-v2-component-toolkit.md`
+  跨框架行为层 —— 依据与否决项见 `docs-dev/archive/2026-10-26-v2-component-toolkit.md`。
+  **也不要重提「列数随断点变」的栅格模型** —— 见
+  `docs-dev/archive/2026-10-27-栅格改为固定12列与mobile-first.md`
 - 文档流：三类文档（参考 / 存档 / 日志）的规则在 `DEVELOPMENT.md` §9，
   由 `scripts/check-docs-truth.mjs` 强制；钩子由 `npm install` 自动接上
-- 文档站：首页是「开始使用」—— 定位、环境、接入、验收、分发都在这一页。
-  页数与组件数不写在这里，跑 `npm run check` 看输出
+- 文档站：首页是「开始使用」；阅读区是后台式（左贴边、主内容 1120、
+  页内目录绝对定位）。外壳断点 880 与栅格五档是两套，只有方向共享
 - 组件页：`docs-dev/components/*.md` 是唯一源，`docs/components/*.html`
   由 `npm run build:component-pages` 生成，**不要手改产物**
 - 已知待办：
   ① 文档站双语（组件内置文案已可切，站点本身仍是中文）
   ② 演示岛 `data-demo` 写错名字只警告，不阻断构建
   ③ 生成器对 CRLF 敏感 —— 新增的字符串匹配一律用行尾可选的正则或先 `trim()`
+  ④ `.g-xl-*` / `.g-xxl-*` 无演示，`classes.html` 里标为「未演示」
+  ⑤ `docs/demo/*.css` 仍有 2 处 `max-width`（仅演示件，不进发布包）
+  ⑥ 文档站里还有 7 处行内 `margin-top` 是个别调整，未收敛
