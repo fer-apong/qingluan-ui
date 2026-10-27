@@ -663,7 +663,8 @@
 
 .side-nav__item--active {
   background: var(--surface-tint);
-  color: var(--text-brand);
+  /* tint 底上的字用 --text-on-tint：深色下 text-brand 只有 2.59:1 */
+  color: var(--text-on-tint);
   font-weight: var(--fw-medium);
 }
 
@@ -803,7 +804,11 @@ button.side-nav__flyout:hover { background: var(--surface-subtle); }
 
 .side-nav__item--flyout.side-nav__item--active {
   background: var(--surface-tint);
-  color: var(--text-brand);
+  /* ⚠️ 用 --text-on-tint 不是 --text-brand。
+     深色下 surface-tint 是 #4b4e4d（中间灰），text-brand 是 #6fafac，
+     只有 2.59:1；text-on-tint 在那里是 #f4f4f4（7.65:1）。
+     --text-brand 配的是「页面底 / 卡片底」，不是 tint 底。 */
+  color: var(--text-on-tint);
   font-weight: var(--fw-medium);
 }
 
