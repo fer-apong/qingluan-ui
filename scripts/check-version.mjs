@@ -104,7 +104,63 @@ for (const rel of MARK_FILES) {
     }
   }
 }
+/* ---------- 3b. CHANGELOG 的历史条目不能消失 ---------- */
 
+/* 本轮真出过事：一次脚本化的段落重组把 CHANGELOG 从 1031 行截到 212 行，
+   1.0.0–1.4.4 共 10 个版本条目整体丢失。事后靠 git 才找回来。
+
+   ⚠️ 不能用「和 HEAD 的条目数比」当判据 —— 这条本身也会被提交，
+      一旦损坏版进了版本库，基线就跟着坏了（实际发生过：HEAD 只剩 2 条，
+      工作区 13 条，怎么删都「比 HEAD 多」）。
+
+   可靠判据是「唯一真值」：从 git 历史里收集所有出现过的版本号，
+   要求当前 CHANGELOG 里每一个都还在。少一个就是丢了一段历史。 */
+{
+  const changelog = read("CHANGELOG.md");
+  if (changelog) {
+    const present = new Set(
+      [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\]/gm)].map((m) => m[1]),
+    );
+
+    /* 从全部提交历史里收集出现过的版本号（去重，忽略拿不到的情况） */
+    const seen = new Set();
+    try {
+      const files = execFileSync("git", ["log", "--format=", "--name-only", "--", "CHANGELOG.md"], {
+        cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
+      });
+      const commits = execFileSync("git", ["log", "--format=%H", "--", "CHANGELOG.md"], {
+        cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
+      })
+        .trim()
+        .split("\n")
+        .filter(Boolean);
+
+      for (const sha of commits.slice(0, 60)) {
+        let prev = "";
+        try {
+          prev = execFileSync("git", ["show", `${sha}:CHANGELOG.md`], {
+            cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
+          });
+        } catch {
+          continue;
+        }
+        for (const m of prev.matchAll(/^## \[(\d+\.\d+\.\d+)\]/gm)) seen.add(m[1]);
+      }
+      void files;
+    } catch {
+      /* git 不可用时不判失败 */
+    }
+
+    const missing = [...seen].filter((v) => !present.has(v));
+    if (missing.length) {
+      errors.push(
+        `CHANGELOG.md 缺少这些历史版本条目：${missing.join(", ")} —— 它们曾出现在版本库里`,
+      );
+    }
+  }
+}
+
+/* ---------- 4. 发布包版本 ---------- */
 /* ---------- 4. 发布包版本 ---------- */
 
 const distVersion = read("dist-package/VERSION");

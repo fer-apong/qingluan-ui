@@ -1,3 +1,945 @@
+# 更新日志
+
+格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
+版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+## [1.0.0] - 2026-10-19
+
+首个可用版本。Foundation CSS 与 Vue 3 组件库同时发布。
+
+### 新增
+
+**Foundation（`ui-standards/styles`）**
+
+- 单入口 `index.css`，按固定顺序 `@import` 六层
+- `@layer` 显式分层：`reset, tokens, layout, components, utilities, overrides`
+- 层叠令牌：`--z-sticky` / `--z-overlay` / `--z-modal` / `--z-toast`
+- `--sticky-offset` 吸顶偏移变量
+- 行为工具类：`u-sticky` / `u-scroll-x` / `u-overscroll-contain` / `u-no-scroll` / `u-truncate` / `u-sr-only` / `u-fixed`
+- 结构组件样式：`page-head` / `site-header` / `site-nav` / `card` / `prose`
+- 浮层组件样式：`modal` / `drawer` / `popover` / `dropdown` / `toast`
+
+**Vue 组件（`ui-standards`）**
+
+| 组件 | 说明 |
+|---|---|
+| `UiModal` | 原生 `<dialog>` + 焦点陷阱 + 滚动锁 + 焦点还原 |
+| `UiDrawer` | 侧边抽屉，左/右可配置 |
+| `UiPopover` | 基于 `@floating-ui/vue`，支持 `auto` 自动翻转 |
+| `UiTabs` | WAI-ARIA Tabs 模式，roving tabindex |
+| `UiToast` | 全局队列，最多同时 3 条 |
+| `UiCard` | 卡片，可点击时渲染成 `<a>` |
+| `UiPageHead` | 页面标题区 |
+| `UiSiteHeader` | 产品页头，三种形态 |
+| `UiVisuallyHidden` | 仅读屏可见 |
+
+**Composables**
+
+- `useFocusTrap` — 焦点锁在容器内，关闭时还原
+- `useDismiss` — 点击外部 / Esc / 焦点离开关闭
+- `useScrollLock` — 滚动锁，支持嵌套
+- `useSticky` — 吸附状态检测（含 overflow 祖先诊断）
+- `useToast` — 轻提示队列
+
+**工程**
+
+- Vite + TypeScript + `vue-tsc`，产出 ESM/CJS + `.d.ts`
+- 19 个测试（组件挂载、SSR 渲染、行为逻辑）
+- `docs/vite.config.ts`：规范站 MPA 构建
+- `starter/`：Vite + Vue 3 + TS 新项目模板
+- `ARCHITECTURE.md`：架构约定（两条轴、目录、命名、SSR 规则）
+
+### 变更
+
+- CSS 从 `docs/` 移到 `src/styles/`，与规范站分离
+- 字体路径随之调整（102 处）
+- 页面引用从 8 条 `<link>` 简化为 3 条
+- 规范站页面全部对齐字号阶梯（h1 44 / h2 32 / h3 24）
+
+### 修复
+
+- 等宽字体栈缺中文字体，导致中文回落宋体（实测墨量 2585 vs 思源 3991）
+- `td.ok` / `td.no` 选择器从未生效（后代选择器 vs 直接类名）
+- 深色模式高亮行首列对比度 3.33:1，改用 `--text-on-tint`
+- `.warn` 提示块深色模式浅底浅字
+- 深色语义色压高亮表面不足 4.5:1，各提亮一档
+- 导航 11 项时断点不够（需 937px，原设 880px）
+- 布局页演示工具栏与提示行误通栏
+- `colors.html` 残留无选择器的 CSS 规则（Vite 构建时才暴露）
+
+### 已知限制
+
+- 图标包未发布，组件内部内联 SVG
+- 字体默认全量包含（4.6 MB），暂无「仅拉丁」轻量包
+- 规范站仍为静态 HTML，Vite MPA 已就绪但未逐页迁移
+
+## [1.1.0] - 2026-10-19
+
+图标系统从手绘 sprite 换成专业图标库。
+
+### 新增
+
+**图标资产**
+
+- `src/icons/tabler.svg`：Tabler Icons 精选 329 个界面图标（MIT）
+- `src/icons/brands.svg`：Simple Icons 精选 71 个品牌 logo（CC0）
+- `src/icons/manifest.json`：图标清单、分类与授权信息
+- `scripts/build-icons.mjs`：生成器，支持 `--list` 搜索 / `--add` 追加 / `--full` 全量
+
+**组件**
+
+- `UiIcon`：界面图标与品牌 logo 统一入口，按 `brand` 属性自动切换描边/填充渲染
+- `provideIconSprite()` / `useIconSprite()`：应用根注入 sprite 路径，SSR 安全
+
+### 变更
+
+- 移除手绘的 `docs/icons.svg`（41 个图标）
+- `UiModal` / `UiDrawer` / `UiToast` 的关闭图标改用 `UiIcon`
+- 「图标」页重写为 12 节：来源、发布策略、规格、组件接口、尺寸、两个图标墙、用法、无障碍、扩充流程、授权、业务映射
+
+### 说明
+
+- 精选集 400 个图标，原始 170 KB / gzip 47 KB；全量 10,025 个为 6.9 MB，不发布
+- 品牌 logo 与界面图标分两套 sprite：前者 fill 填充、后者 stroke 描边，混在一起会互相破坏
+- 运行时不依赖 `api.iconify.design`，全部为本地文件
+
+## [1.2.0] - 2026-10-19
+
+规范站开始用自己的组件，导航从 11 份重复实现收归一处。
+
+### 新增
+
+- `UiProse`：长文本排版容器，带 `narrow` / `full` 宽度开关
+- `UiSiteHeader` 新增 `sticky` 属性：单行式时整个页头吸顶
+- `docs/src/docs/DocsHeader.vue`：规范站导航，含 11 项链接、当前页高亮、版本号、深浅色开关
+- `docs/src/docs/main.ts`：文档外壳入口，只挂载导航，正文保持静态
+- `docs/vite.docs.config.ts`：把文档外壳预打包成自包含 bundle
+
+### 变更
+
+- 11 个页面的 60 行静态导航 + 30 行内联脚本，替换为一行挂载点 `<div id="docs-header">`
+- `nav.css` 从「整套 .specnav 独立导航」改为「文档站特有的少量补充」
+- 导航改用 `site-nav--docs` 变体，与产品导航同一套结构
+- 版本号、当前页高亮改为单一数据源（`DocsHeader.vue`）
+
+### 修复
+
+- 挂载点的 div 会成为 sticky 的包含块，导致吸顶完全失效；用 `display: contents` 消除包裹盒
+- 预打包未定义 `process.env.NODE_ENV`，浏览器里抛 `process is not defined` 导致整包不执行
+- 单行式页头的导航与品牌间距、操作区未右对齐
+
+### 说明
+
+- 文档外壳预打包为 `docs/dist/docs-header.js`（102 KB / gzip 32 KB），不引入 dev server
+- 改导航后需跑 `npm run build:docs-header`；开发时用 `npm run watch:docs-header`
+
+## [1.2.1] - 2026-10-19
+
+规范站开发方式改为标准 `npm run dev`。
+
+### 变更
+
+- `npm run dev` 启动 Vite 开发服务器（`http://127.0.0.1:5189/docs/index.html`），改组件、CSS、页面都热更新
+- 移除「预打包成自包含 bundle」的方案（`vite.docs.config.ts`、`build:docs-header`、`watch:docs-header`）
+- `serve.vbs` / `serve.cjs` 降级为「不装依赖时的备用静态预览」，不再是主路径
+
+### 修复
+
+- Vite 的 `root` 改为仓库根，URL 保持 `/docs/*.html` 不变（此前误设为 `docs/`，路径变成 `/*.html`）
+- 显式绑定 `127.0.0.1`，避免 Windows 上 `localhost` 解析到 `::1` 导致 `http://127.0.0.1:5189` 连不上
+- 补根地址重定向（`/` → `/docs/index.html`）
+- 构建时把 `src/icons` 拷到 `dist-docs/src/icons`，否则生产环境 <use> 引用失效
+
+### 说明
+
+之前选择预打包的理由是「双击就能看」，但代价是改导航必须手动重跑构建。
+实际使用中 HMR 的价值远大于免安装，因此改回标准开发流。
+
+## [1.3.0] - 2026-10-19
+
+补齐 P1 内容展示组件。
+
+### 新增
+
+| 组件 | 说明 |
+|---|---|
+| `UiEmpty` | 空状态：标题 + 说明 + 操作入口 |
+| `UiSkeleton` | 骨架屏，支持任意尺寸与圆角档位 |
+| `UiBreadcrumb` | 面包屑，`<nav>` + `<ol>` 语义结构 |
+| `UiList` | 列表，支持分隔线、图标、右侧元信息、整项可点击 |
+| `UiSteps` | 步骤条，已完成/当前/未开始三态 |
+| `UiTooltip` | 文字提示，hover + focus 双触发，Esc 关闭 |
+| `UiPagination` | 分页，首尾固定 + 当前页 ±1 + 省略号 |
+
+新增样式文件 `components-content.css`，含描述列表 `.desc-list`、
+进度条不确定态 `.progress--indeterminate`。
+
+### 修复
+
+- `.toast` 在两处定义冲突（`components.css` 与 `components-overlay.css`），
+  后者覆盖前者导致 `__title` / `__desc` 失去样式。合并为一处。
+- Toast 在深色模式下是深底配深字（用 `--text-inverse` 会翻转，
+  而 `--surface-dark` 不翻转）。改为恒用浅色文字，对比度 13.55:1。
+- 面包屑 `<ol>` 默认带序号，需显式清除
+- 列表项的 `.list__title` / `.list__desc` 是 `span`，默认 inline
+  导致标题与说明挤在一行
+
+## [1.3.1] - 2026-10-19
+
+修复从根地址进入首页时，所有模块卡片链接 404。
+
+### 修复
+
+- 根地址重定向改为真正的 302。之前只改写内部 `req.url`，
+  浏览器地址栏仍停在 `/`，页面里的相对链接解析成 `/colors.html`
+  而非 `/docs/colors.html`，全部 404。
+- 首页「图标」卡片文案过期（仍写 41 个手绘图标），更新为
+  Tabler 329 + Simple Icons 71 的说明。
+- 首页文件清单移除已删除的 `theme-live.js`。
+- 「图标集扩充」一行同样改为新方案。
+
+### 验证
+
+从根地址逐个点击 10 个模块卡片，全部正确跳转到
+`/docs/*.html`，新页面导航正常挂载。
+
+## [1.4.0] - 2026-10-19
+
+完成架构文档列出的全部结构变更。
+
+### 变更
+
+**目录**
+
+- `general/` → `docs/`，与 ARCHITECTURE.md 约定一致
+- 全部引用同步（22 个文件，含 scripts、serve、README、Vite 配置）
+
+**演示样式外置**
+
+- 11 页共 581 行内联 `<style>` 拆到 `docs/demo/*.css`
+- 页面里不再有任何内联样式
+
+**文档结构**
+
+- 新增「组件」页：18 个组件的属性、事件、无障碍要求、6 个 composable、
+  7 条开发约定
+- 新增「下载」页：整包 / 仅拉丁 / git 依赖三种接入方式
+- 新增「快速开始」页：用 `UiProse` 真实渲染，作为组件可用性的活验证
+- 首页补充「两条轴」说明（资产轴 / 文档轴）
+- 导航从 11 项扩到 14 项
+
+**资产**
+
+- `prose` 拆为独立文件 `src/styles/prose.css`（不再藏在 components 里）
+- 新增 `src/styles/latin.css`：不含中文字体的轻量入口（省 4.6 MB）
+- 新增 `scripts/build-package.mjs`：产出 `dist-package/` + zip
+- `src/vue/index.ts` 顶部声明公共 API 已冻结
+
+### 修复
+
+- 导航 13 项时 1100px 以下开始横向滚动，补中间断点
+- `dist-docs/` 构建残留旧目录，`emptyOutDir` 生效后产物结构正确
+
+### 验证
+
+- 14 页 × 5 档宽度 = 70 个组合全部通过
+- 生产构建产物单独起服务验证：导航、UiProse、演示样式均正常
+
+## [1.4.1] - 2026-10-19
+
+清理结构变更遗留的过期内容。
+
+### 修复
+
+- 删除无引用的旧 `docs/icons.svg`（1.1.0 起已换成 Tabler + Simple Icons）
+- `docs/README.md`：图标页描述、41 个手绘图标的残留引用、新增三页的清单
+- `download.html`：git 依赖 tag 与版本表补到 v1.4.0
+
+## [1.4.2] - 2026-10-20
+
+修正首页卡片的分组与顺序。
+
+### 修复
+
+原「基础」组漏了图标，而且分组本身有混淆：`theme` / `dark` 讲的是颜色体系
+的推导与适配，`form` 是可复用组件，两者都不该归进「应用」。
+
+调整为四组，依据是「读这一页时你在解决什么问题」：
+
+| 组 | 页面 | 解决什么 |
+|---|---|---|
+| 基础 | 颜色 / 布局 / 字体 / 表面 / **图标** | 有哪些刻度和选型，不能改 |
+| 体系 | 主题 / 深色 | 颜色体系怎么推导、怎么适配深色 |
+| 组件 | 表单 / 组件契约 | 可复用 UI 的类名与组件 API |
+| 指南 | 图片 / 实现要点 | 具体场景怎么用，会踩什么坑 |
+
+### 变更
+
+- 首页卡片重排并重新编号（图标 05、主题 06、深色 07、表单 08、组件 09）
+- 导航顺序同步，与卡片编号一致
+- 「两条轴」说明按新分组重写，并补上分组依据
+
+## [1.4.3] - 2026-10-22
+
+一次集中校对与补齐：内容纠正、页脚、快速开始重写、图标内置、栅格纵向原语。
+本版本之前曾拆成 1.4.3–1.6.1 多个版本号，均已合并到这里 —— 它们从未打 tag 发布，
+按「一个页面/一个主题 0.0.1」的约定不应占多个版本。
+
+### 结构
+
+**全站补页脚**
+
+此前 14 个页面到正文结束就直接收尾，规范里写的「ink-800 页脚」从未落地。
+
+- 新增 `UiSiteFooter`：品牌区 + 链接栏（默认插槽）+ 底栏（meta 插槽），
+  属性 `tagline` / `copyright` / `home` / `navLabel`；组件总数 18 → 19
+- `site-footer` 样式：背景固定 `--color-ink-800`（不用 `--surface-dark`，
+  它在深色模式下会变成比页面更亮的抬升面），五栏 → 1023px 三栏 → 767px 五等分
+- 14 页统一插入 `<div id="docs-footer">` 挂载点，与页头同一机制
+- 新增 `docs/src/docs/site.ts`：导航、页脚分组、版本号合并为单一数据源
+
+**栅格补齐纵向两套**
+
+此前只有横向原语，BI 大屏需要的纵向分区无处可用。
+
+| 类 | 作用 | 对应横向 |
+|---|---|---|
+| `.grid-rows-12` | 纵向 12 等分容器（需确定高度） | `.grid-12` |
+| `.r-1 … .r-12` | 跨行份数 | `.g-1 … .g-12` |
+| `.stack` | 纵向容器，等分剩余高度 | `.row` |
+| `.stack__item` | 参与等分，`--stack-grow` 给比例 | `.col` |
+| `.stack__auto` | 按内容高度，不参与等分 | `.col-auto` |
+
+`.grid-12` 与 `.grid-rows-12` 可同时使用得到 12×12 网格。窄屏下纵向等分
+自动失效，回收为按内容高堆叠。
+
+**图标内置**
+
+`UiIcon` 不再依赖使用方调 `provideIconSprite('/node_modules/…')`。
+新增 `scripts/build-icon-data.mjs`，从两套 sprite 生成
+`src/icons/data.generated.ts`（329 界面 + 71 品牌），组件用 `v-html` 直接渲染。
+新增 `registerIcons()` / `hasIcon()` / `getIconMarkup()`，自定义图标写在使用方
+源码里，重装依赖不丢。`provideIconSprite` / `useIconSprite` 标记废弃
+（保留导出以遵守 v1.3.1 的 API 冻结承诺）。
+
+**生成器支持指定输入输出**
+
+```
+node node_modules/ui-standards/docs/build-theme.mjs --config=ui.config.json --out=src/styles
+```
+
+配置与产物都可放在使用方项目里，不再写进 `node_modules`；跑完会打印
+「下一步该在哪两行引入」。
+
+### 修复
+
+**内容与实现不一致**
+
+- 首页与 `README` 仍是 `v1.0 / 2026-10-12`；生成器校验项统一为
+  「20 项（11 浅色 + 9 深色）」；导航宽度按 14 项重算
+- `download.html` 整包 4.9 → 4.8 MB、字体 4.4 → 4.6 MB、CSS 16 → 14 个
+- `colors.html` 语义色论证仍按旧橙色主色取证（L 0.681 / C 0.179），
+  按默认青绿重算（L 0.531 / C 0.088）
+- 深色页次要文字对比度 1.87:1 → 实测 3.52:1
+- `components.html` 补 `UiPopover.maxHeight`、`UiTooltip.offset`、
+  `UiDrawer.restoreFocus`；开发约定补「Teleport 挂载后解析」「渲染期禁用随机数/当前时间」
+- `UiEmpty` 默认图标 `file-search` 不在精选集，换成 `list-search`
+- 表单页日历按真实月历重排（原日期与星期对不上），字数计数 9/200 → 8/200
+- 表单页补控件覆盖清单，已由组件实现的控件不再列为「还没做」
+
+**渲染缺陷**
+
+- 表格高亮行与表头撞色：`tr.hl` 用 `primary-50`、表头用 `neutral-100`，
+  明度几乎相同；深色下更是同一个 `ink-700`。拆成两档 ——
+  `--surface-tint`（大面积提示块，保持低饱和）与
+  `--surface-tint-2`（小面积高亮行，按品牌色相单算），生成器加校验
+- 导航「贴边又圆角」：文档导航 `gap: 0` 却保留 8px 圆角，激活项与相邻项
+  之间出现凹槽。改直角贴边；分页 4→8px、药丸标签与筛选标签 8→12px
+- 窄屏隐藏品牌文字的规则是全局选择器，把页脚品牌名一起藏掉
+- 页脚与正文贴边：`margin-top` 被清零，而页面 `section` 只有 margin-top
+- 页脚分组标题 12px 小于链接 14px，出现「内容比标题大」的倒挂
+- `nav.css` 的 `body > header.site-header` 整组选择器从 1.2.0 改用 Vue 挂载起
+  从未生效（组件渲染在 `#docs-header` 内部，不是 body 直接子元素），
+  导致页头一直 64px、窄屏品牌文字不收起、手机端品牌名与导航重叠
+- `.stack__item` 比例失真：`flex-basis: 0` 在 `border-box` 下基数取
+  padding + border，上下内边距让标称 2:1 实际变成 1.58:1（87/55）
+- 图标在构建产物里静默消失：`<use href="data:…#id">` 取不到 symbol
+  （bbox 恒为 0×0）；sprite 里写死的 `stroke-width="2"` 还压过了 CSS 的 1.5/1.25
+- npm 包缺 `dist/`：`.gitignore` 排除且无 `prepare` 脚本，
+  `git archive` 验证快照里 `dist/` 为 0 个文件。已加 `"prepare": "npm run build"`
+- 生成器与 `tokens.css` 注释的配置路径写成 `docs/theme.config.json`，
+  实际是 `src/styles/theme.config.json`
+
+**示例与文案**
+
+- 去掉种子/种植行业残留：`袋` → `件`、`追溯码` → `优惠码`、
+  `试验田青/作物绿/丰收红` → 通用色名；图片页「果/叶/根」→「上/中/下」
+- 主按钮阴影说明改用 `rgb(var(--color-action-rgb) / 0.16)`
+- 删除「不是 docs/theme.config.json，那个路径不存在」这类无信息量的表述
+
+**布局页：常用布局补代码、页面头部迁到组件页**
+
+- 「常用布局」8 个示例全部补上可复制的结构代码，类名与演示一致
+- 「09 页面头部」移到「组件」页，改为「08 页面骨架：页头 + 页脚」，
+  与 `UiSiteHeader` / `UiSiteFooter` 的属性契约放在一起
+- 修正 `.col-auto` 示例：按钮未包 `.col-auto` 却配了「要包一层」的注释，
+  示例自身的说明也引用了未出现的 `.row--fit`
+- **新增 `.col-grow-1 … .col-grow-12`**：此前比例系数只能写行内
+  `style="--col-grow:2"`，是全站唯一必须用行内样式的布局写法，在启用 CSP
+  （`style-src` 不含 `unsafe-inline`）的项目里会被直接拦截。现在改为类，
+  CSS 变量保留给 >12 或运行时计算的值
+- **「任意比例」独立成节**（布局页第 05 节），不再埋在 ② 里。12 栅格每格 8.33%，
+  客户要 30:70 时只能取 33:67 或 25:75，缩一格就跳 8 个点 —— 这正是系数原语的价值。
+  新节讲清五件事：
+  - **怎么理解**：容器不预设列数，子项按系数直接切，没有「第几列」也没有「等分」中间步骤
+  - **实际用例**：客户要 30:70，对比栅格的 33:67 / 25:75
+  - **与 12 栅格的差异**：列数、粒度、跨行、偏移、响应式七个维度对照
+  - **什么比例该用哪个**：化简后各项之和能否整除 12
+  - **系数大于 12**：先约分，约不动才写变量
+  原 4:7:1 示例已移除（4+7+1=12，本就是栅格整数份，证明不了必要性）
+- 比例演示的内边距移到内层 —— 加在 `.col` 上会让 3:7 实测变成 31:69，
+  正是本节记录的「左右内边距改变实际比例」那条限制
+- **删除 `.row--fit`**：它与 `.col` 的默认值完全相同（`flex: 1 1 0`），
+  唯一差别是强制忽略 `--col-grow` —— 而不设变量本来就不受影响。
+  原注释「一侧按内容、一侧吃掉剩余」也与选择器不符（它只改 `.col`）。
+  无不可替代的用途，已从 `layout.css` 移除
+- 维护约定新增两条：演示与代码必须成对；规范页写最终结果、不写改动过程
+
+**字体页：按「演示与代码成对」规则过了一遍**
+
+- **修正事实错误**：原文说两个字体都是「wght 100–900」，但 `fonts.css` 里思源
+  是 `font-weight: 400 700`，只有 Geist 是 100–900
+- **解决 425 与「四档」的矛盾**：第 02 节用 425 做中英等粗补偿，第 06 节却说
+  「只用四档」，读起来自相矛盾。现在明确 425 不属于层级档位、只做光学补偿，
+  并给出实现代码
+- **实测数据过期**：本页实际加载 19 个中文分包、1123 KB，原文写 14 个 / 880 KB。
+  已按实测更新，并说明「字体栈对照」那一组数字为何不同（固定文字 vs 本页全文）
+- `fonts.css` 单独引入与「只引 index.css」冲突，改为引 `index.css`
+- 引用不存在的「本页上方那组示例」→ 改为准确的「本节开头的选字演示」
+- 03 / 04 / 05 / 06 / 07 节补代码 —— 全部是 **HTML 用法**，不是 CSS 定义：
+  页面怎么引入、元素用哪个标签或类，而不是 `@font-face` 与 `font-size` 怎么写。
+  11 个代码块中 9 个为 HTML；保留的两处是苹方排序的正反对比（避坑信息）
+  与量字体度量的控制台脚本
+- 去掉「旧栈 / 修正后 / 最刺眼的一处」这类改动叙述
+- 示例文案里的「14 个」与分包数撞车，改为「12 项」
+
+**表面页：按「演示与代码成对」规则过了一遍**
+
+- **过期色值**：`--surface-dark` 仍写 `#202525`，实际是 `#1C3231`
+- **错误尺寸**：按钮「内边距 10/18」、输入框「内边距 11/13」与实现不符 ——
+  实际是 `padding: 0 16`（按钮）与 `0 12`（输入框），高度 40
+- **缺一档间距**：演示只列了 12 档，token 有 13 档，补上 `--space-14 · 56`
+- **深色模式取值未说明**：边框表给的是浅色值，深色下前三档被覆盖成半透明白。
+  已补说明并指向「深色」页
+- 01 边框 / 02 圆角 / 03 阴影 / 04 间距 / 05 配方全部补**HTML 用法**示例
+  （不是 CSS 变量定义）—— 每个代码块列出可直接照抄的结构与现成类名，
+  33 个类名逐一核对过，全部在样式表中存在
+- 02 圆角的八档演示从「一行一个」改为一行八格：高度从约 750px 降到 122px，
+  且八档横向并排才看得出递进差别。`--radius-full` 用扁长条呈现，
+  否则 999px 在正方形里就是个圆，与 16px 无法区分
+- 去掉「实测踩过的两处」「已改为直角 / 已提到 8px」这类改动交代，
+  改为陈述规则与易错点
+- 「发丝线」那段自我解释（浏览器缩放导致读数 0.8px）改为直接给结论
+
+**新增字重 token 与行内文字层**
+
+- `--fw-regular/medium/semibold/bold`（400/500/600/700），发布资产里 46 处裸数字
+  全部改为引用 token
+- `src/styles/text.css`（新，随 `index.css` 与 `latin.css` 引入）：
+  - 接管四个语义标签的浏览器默认：`<strong>` 700→600、`<em>` 斜体→不倾斜、
+    `<small>` 0.833em→12px、`<mark>` 黄底→品牌浅底
+  - 新增 `.text-strong` / `.text-em` / `.text-mark` / `.text-larger` / `.text-mono`
+  - `.text-larger` 强制 `line-height: 1` —— 行内放大不压行高时，行盒按字号撑开
+    （实测 44px 会让 28px 的行变成 105px）
+  - 不提供 `.text-h1` 这类按尺寸命名的类：会鼓励用 div 冒充标题，丢失语义
+
+**字号体系：每档都给出写法**
+
+- 「字体」页 06 节的 10 个字号档全部改成四列（token / 示例 / 用在哪 / 怎么写），
+  10/10 有对应写法
+- 补「display 这档具体怎么写」：结构 + 样式两段代码，并说明大字号必须
+  配 `--lh-display`（1.15）与 `letter-spacing: -0.02em`
+- 补「一行里强调几个字」「语义标签已接管默认样式」两节
+
+**全站演示与代码对应性审计（14 页）**
+
+按子代理审计结果逐项修复：
+
+- `components.html`：三层式页头演示的 `.shell` 样式从未加载（只引了空的
+  `demo/components.css`），演示实际是坏的 —— 已引入 `demo/layout.css`
+- `surfaces.html` / `colors.html` / `theme.html`：徽章与胶囊演示用了未发布的
+  `.badge` / `.tagline` / `.pill`，读者复制后无样式 —— 全部改用 `.tag` / `.tag--brand`
+  / `.btn--pill`
+- `form.html`：28 个演示、0 个代码块 —— 补 15 个 HTML 结构示例，覆盖表单结构、
+  输入框、文本域、下拉、复选、开关、按钮、按钮组、标签页、日期、级联、反馈、
+  上传、步进器、滑块
+- `form.html` 的 `.dp*`（日历）、`.casc*`（级联）、`.pop*`（下拉面板）只存在于演示样式，
+  已在对应位置明确标注「不随包发布」并给出替代方案（原生 `input[type=date]`、
+  三个原生 select、`UiPopover` 组件）
+- `images.html`：焦点三态、降级三态、hero 结构补齐；`.hero` 明确为项目自定义
+  容器而非发布类
+- `icons.html`：五档尺寸补齐代码；sprite 路径由不存在的 `/icons/` 改为 `/src/icons/`
+- `layout.html`：`.r-start-*` / `.g-start-*` 清单改为实际存在的六档（1/2/3/4/7/9）；
+  `.grid-*` 预设的交叉引用从「见第 06 节」改为指向选型速查表
+- `dark.html`：补防闪烁脚本、`setMode()`、`prefers-color-scheme` 监听的完整代码
+- `patterns.html`：补 z-index 四档、横向溢出正反例、玻璃不透明度三处代码
+- 全站代码块类名逐一比对样式表：除文档里作为「不提供」示例的 `.text-h1` 外，
+  无缺失
+
+**字体页：把「只有代码」的段落补上实物**
+
+- 「一行里强调几个字」只有代码块和表格、没有渲染结果 —— 补实际段落，
+  三句话依次用到 `.text-strong` / `.text-mark` / `.text-em` / `.text-larger` /
+  `.text-mono`，与下方代码逐句对应
+- 「语义标签已接管默认样式」同样只有表格 —— 补 `<strong>` / `<em>` /
+  `<small>` / `<mark>` 原样写、不加类的渲染结果
+- 「display 这档具体怎么写」只有两段代码 —— 补首屏主视觉的实际渲染，
+  实测 56px / 行高 64.4 / 字距 -1.12px / 按钮 48px
+- 「等宽栈必须显式带上中文字体」只有文字论证 —— 补同字号对照：
+  `monospace` 与 `--font-mono` 各渲染一次，汉字分别落到宋体与黑体
+- 「为什么不把中文声明为 100–900」只有墨量数字 —— 补五档同字号渲染，
+  现场看到 200≡400、900≡700（canvas 实测墨量 4451/4451、6506/6506）
+- `docs/demo/typography.css`：演示块不再给 `p` 写死字号行高 ——
+  演示样式未进 `@layer`，写了会压过 `.page-head__lead`（18px 被压成 16px），
+  演示与代码不符
+- display 的示例代码补手机档：只写 56px 时，390px 屏上一行只放得下 6 个字；
+  演示同步加 `@media (max-width: 767px) { font-size: var(--fs-h1) }`，
+  实测 390px 下 44px / 行高 52.8，桌面 56px / 64.4
+
+**删掉「参考站实测对照」，清理原项目残留**
+
+「表面」页第 06 节整节删除。它比的是瑞克斯旺（种子公司）与 Firecrawl
+两家的实测数据 —— 前者与通用 UI 规范毫无关系，是原项目遗留；
+把第三方站点的量测值写进可复用规范也不成立：这些数值不是规范的依据，
+只是当年选型时看过的材料。
+
+同一批表述还散在 6 个页面和 2 个样式文件里，一并清掉，
+把「因为别人这么做」换成「因为这个原因」：
+
+| 位置 | 原文 | 现在 |
+|---|---|---|
+| `surfaces.html` 开头 | 两个参考站的共同做法是极度克制 | 本规范的取值原则是极度克制 |
+| `surfaces.html` 02 圆角 | 两个参考站不约而同都用 16px | 足够圆润，又不至于失去矩形感 |
+| `surfaces.html` 03 阴影 | 这是从参考站扒到的做法 | 直接给理由，不提来源 |
+| `index.html` 速查表 | 两个参考站不约而同都用 16px | 每档对应一层控件 |
+| `layout.html` 容器一节 | 为什么最小宽度是 1280，不是英文参考站的 1112 | 为什么最小宽度是 1280；对照表删掉参考站一列，改为「本规范 / 为什么是这个值」 |
+| `images.html` 4 处 | 参考站实测：品类图 15 处全是 164×164 等 | 只留结论（方形对各类主体都友好），删掉采样数字 |
+| `form.html` 开关 | 尺寸对齐 Firecrawl 实测 | 直接给尺寸与理由 |
+| `dark.html` 判据表 | 参考站 / 同行业头部 | 同行现状 / 同类产品 |
+| `typography.html` 05 | 最接近我们参考的网站（Firecrawl）所用字体 | 以 Suisse Int'l 为度量基准，不绑定具体站点 |
+| `tokens.css` 4 处、`components.css` 1 处 | 手法来自 Firecrawl 实测 / 两个参考站实测 | 直接陈述取值与手法 |
+
+表面页章节号顺延：原 07「为什么没有视觉工具类」改为 06，
+`colors.html` 里的交叉引用同步更新。
+
+**统一「表面写法」：不再用行内 style 表达外观**
+
+文档里的代码块此前大量用 `style="background:var(--surface-dark);…"` 展示表面，
+与「不提供视觉工具类、样式固化在元素里」的立场自相矛盾 —— 读者照着抄就会写出
+一堆行内样式，在启用 CSP 的项目里还会被直接拦截。本轮统一为
+「类名 + 样式表定义」两段式。
+
+新增发布组件（`components-structure.css`）：
+
+- `.dark-panel` + `__title` / `__text`：局部深色区块。背景 `--surface-dark`、
+  描边 `--ring-dark`、圆角 `--radius-card`、内边距 `--space-6`；
+  文字压到 `neutral-100/300`，对比度 7.6–12.3:1
+- `.tint-box` + `__title` / `__text`：浅底高亮块。背景 `--surface-tint`、
+  文字 `--text-on-tint` 由生成器保证配对
+
+新增布局与行为类：
+
+- `.row--center`：一行里高度不同的项垂直居中（表单日期区间用）
+- `.stack-grow-1 … 12`：纵向比例，对应横向的 `.col-grow-*`
+- `.input-wrap--chips` / `--select` / `--clear`：多选标签容器、带箭头的下拉、
+  带清除按钮的输入框
+- `.skeleton--media` / `--line` / `--line-sm` / `--line-xs`：骨架屏基础形状
+- `.field__hint--success`：成功态提示
+- `.link-brand`：品牌色链接（`text.css`），产品页的裸 `<a>` 也有颜色了
+- `.progress` 改为读 `--pct`，`.range2__fill` 改为读 `--range-from/to`，
+  `.range2` 的 `z-index` 收进样式表 —— 页面只传变量，不写样式属性
+
+文档改动：
+
+- `surfaces.html` 01 / 02 / 05：边框、圆角、深色面三段改为类名写法，
+  并补「为什么没有视觉工具类」第 07 节（Bootstrap 式写法对照表、
+  三条不提供的理由、判断标准「说的是它是什么，还是它长什么样」）
+- `colors.html` 02 / 04 / 05 / 06：主色阶、表面、文字色、语义色四段同上；
+  演示从 `.tintcard` / `.dark` 换成发布组件 `.tint-box` / `.dark-panel`
+- `dark.html` 07：按钮文字翻转改为 `.solid-brand` 类 + 反例类
+- `patterns.html` 04：横向溢出正反例改为 `.chips` / `.ovf--wrong`
+- `layout.html` 07 / 04：固定高度从行内 `height` 改为 `.board` / `.fill-parent` /
+  `.board--screen`；`--stack-grow:2` 改为 `.stack-grow-2`
+- `form.html`：日期区间、多选、下拉、清除、骨架屏、进度条、滑块全部改为类
+- `typography.html`：自建区块示例改为「类名 + 一行样式定义」
+- 剩余 5 处行内 `style` 均为运行时值（`--pct` / `--slider-pct` /
+  `--range-from` / `--col-grow`）或刻意的反例（`font-weight:200/900`）
+
+**字重章节改为「真实控件」**
+
+第 07 节原先给每档字重硬配一段代码，把「一个元素」当成了「一个类」——
+字重并没有独立类，一档字重要落到好几个元素上，写成标签清单反而看不清对应关系。
+
+- 上方四档示例恢复为纯视觉对比（去掉右侧代码列），只讲粗细本身
+- 新增「四档字重分别落在哪些控件上」：每行放**真实控件**而不是加字重的假文字 ——
+  400 用正文段落 / `.input` / 真实 `<table>` 的 `td`，500 用 `.btn` / `.tag` /
+  `.field__label` / `.tabs__tab`，600 用 `<h3>` 标题 / `.card__title` / `<strong>`，
+  700 用 `.file__icon` / `.field__error` / `.img-credit`
+- 700 那三处粗的其实是 `::before` 里 10px 的单字（后面正文仍是 400），
+  逐项加了说明，避免看着像是整句加粗
+- **修正事实错误**：`<th>` 实际是 600，原文和表格都写成 500；
+  700 也不是「没有组件用」—— `.file__icon`、`.field__error::before`、
+  `.img-credit::before` 都在用，只是限于小徽标
+- 表格补全承担各档字重的元素清单，并写明「自己写只在全新区块时才需要」
+
+**第二轮审计（剩余缺口）**
+
+- `icons.html`：副标题承诺「点名字复制 `name` 值」，但墙上的脚本只写了
+  `title`，从未绑定点击 —— 已实现点击复制（整格为 `<button>`，可 Tab 聚焦，
+  成功时图标与名字变绿并显示「已复制」，1.2s 后复原）；
+  `navigator.clipboard` 不可用时退回临时 `textarea`
+- `icons.html` 的 12 类计数相加是 333，而实际图标 329 —— `layout-rows`、
+  `printer`、`circle-check`、`circle-x` 跨两类重复。已按主用途归到一类，
+  并在 `build-icons.mjs` 加重复检查（重复即构建失败），现在 12 类相加 = 329
+- `surfaces.html` 05：深色面与空状态演示用 `.darkcard` / `.dashbox`，代码块却写
+  `.site-footer` / `.empty`，两边对不上。演示改用 `--surface-dark` + `--ring-dark`
+  与真实的 `.empty`，并删掉这两个演示专用类
+- `colors.html` 07：品牌暗面演示用未发布的 `.dark`，代码里没有对应写法 ——
+  改为 `--surface-dark`，代码块补完整结构（背景 / 标题 / 正文 / 按钮）
+- `colors.html` 02 / 04 / 05 / 06：主色阶、中性色阶、文字色、语义色四节都只有色板，
+  没有「怎么写」。各补一段可照抄的 HTML：
+  02 用语义 token 表达用途（`--text-brand` / `--border-brand` / `.tag--brand`）、
+  04 表面按层级取 `--surface-page` / `--surface-subtle` / `--surface-card` /
+  `--surface-dark`、05 四级文字 token 与反白写法、
+  06 `.tag--success/warning/error` 与 `.note--warn`
+- `colors.html` 01：试色之后没有落地步骤，补 `theme.config.json` 改哪一行、
+  生成器怎么跑、哪些 token 由它算出来
+- `docs/demo/colors.css`：删除 `--p-*` / `--n-*` / `--ink-*` 三组短别名与
+  未被引用的 `.badge` / `.pill`，演示直接用 tokens.css 的变量名；
+  深色面改与代码块同源（`--surface-dark` + `--color-neutral-100/300`）
+- `layout.html` 07：四档断点只有表格、没有代码。补「用现成断点类」与
+  「自己写媒体查询」两段，并写明 `@media` 条件里不能用 `var()`
+- `layout.html` 09：五根节奏条里有两根写的是值域（16–24 / 20–24），落不到 token。
+  改为三根与 `--space-section*` 一一对应，区块内部间距另用表格给出准确 token
+  （`--space-card` 24、`--space-4` 16、标题前 40/32/24）
+- `images.html` 05：五种格式没有代码。补 `<picture>` + AVIF/WebP/JPEG 三级降级、
+  单格式 WebP、SVG 引用三段
+- `dark.html` 07：按钮文字翻转只有两个色块、没有代码。补 `--action-primary` +
+  `--text-on-primary` 配对写法与写死 `#fff` 的反例
+- `patterns.html` 09：「吸顶时用过渡不用 display」只有文字。补宽度 + 透明度
+  过渡的完整写法，含 `prefers-reduced-motion` 降级
+
+**新增「类名速查」页：全量类名清单**
+
+基础页此前都是抽样演示 —— 读者看得到 `.card`、`.btn`，但不知道一共还有哪些类、
+某个类叫什么、某个效果该写哪个类。补一份全量清单。
+
+关键在于**不能手写**：手写的速查表会在某次改样式后失真，而失真的速查表比没有更糟
+（读者照着写类名，结果没效果）。所以做成从样式表生成的：
+
+- `scripts/build-class-index.mjs` 解析 `src/styles` 下 9 个发布样式表，
+  按 `====` 大分节分组，输出 `docs/classes.json` 与 `docs/classes.html` 的表格
+- 每个类给出四项：类名、样式表里该类上方的注释 + 演示页里的简化片段、
+  在哪几个页面有真实渲染、文件名与行号
+- 「有演示」的判定只算 `<pre>` 之外的真实渲染，并额外扫描
+  `src/vue/components/*.vue`，把页头、页脚这类由 Vue 渲染的类也算作已演示
+- `npm run check` 现在会跑 `--check`，样式表改了而速查表没重新生成会直接报错
+
+覆盖度从 0 提到 **268 / 360**。剩下 92 个未演示的，绝大多数是连续档位
+（`.g-1`…`.g-12`、`.r-*`、`.stack-grow-*`、`.col-grow-*`），
+页面只列常用几档，按规律类推即可；其余在「未演示」行里注明了用途。
+
+**注释拼行缺标点**
+
+速查表的说明来自样式表注释，生成器把多行拼成一行。原先一律用空格连接，
+「…col-grow-5」和下一行「等分不需要这些类」就拼成了
+「…col-grow-5 等分不需要这些类」，读起来像漏了句号。
+
+根因在源注释本身少了个句号（`layout.css` 里 `.col-grow-*` 那段），已补上；
+同时把生成器的拼接规则改为按行尾判断：行尾是中文就直接接下一行，
+是拉丁字符或代码符号才补空格 —— 否则「而且」和「启用」之间会被插入空格。
+
+**类名速查表的三处显示问题**
+
+- 说明列被硬截断在 72 字，长注释停在「而且这」这种地方。改为整段保留、
+  由 CSS 换行 —— 注释是写给下一个读代码的人的，截断等于把信息毁掉
+- 类名列设了 `white-space: nowrap` 而表格是自动布局，说明列里的长 token
+  （`.col-grow-2 .col-grow-3`）把整列撑开，视觉上文字压到相邻格上。
+  改为 `table-layout: fixed` + `th` 定宽（180 / 150 / 170），
+  说明列加 `overflow-wrap: anywhere`
+- 连续几行共用同一段注释时（`.col-grow-1` 到 `.col-grow-12` 共 11 行），
+  重复的说明改为「同上」，但仍保留在 `data-note` 里，搜索照样命中
+
+**新增「图标选择器」：从 10,025 个图标里挑，导出成项目自己的文件**
+
+精选集 400 个之外要加图标，此前只能靠 `--list` 搜名字、手工抄 `<path>`。
+补一个可视化选择器：搜索 → 点选 → 导出 `my-icons.ts`，放进项目 `src/icons/`
+后 `registerIcons()` 一次即可。**导出的是你自己的源码文件，重装依赖、升级版本都不丢**。
+
+- `docs/icon-picker.html`：按需分片加载。名字索引（143 KB）一次拉完用于搜索，
+  点开哪一片才拉哪一片的内容；「加载更多」每次追加 240 个
+- 选中项存 localStorage，刷新、切库往返都保持；底部清单可逐个移除
+- 导出按界面 / 品牌分两组，品牌那组走 `{ brand: true }` 注册
+- `scripts/build-icon-catalog.mjs`：从 `@iconify-json/*` 生成 `docs/icon-data/`
+  - **按字节预算切片而不是按个数** —— Tabler 平均每条 286 字节、
+    Simple Icons 是 1,237 字节，按固定 400 个切会让品牌片达到 481 KB。
+    改为每片 120 KB 预算后，两套都稳定在 120 KB（gzip 22 / 49 KB）
+  - 生成时剥掉路径上的 `stroke-width`，与 `build-icon-data.mjs` 保持一致，
+    否则选择器里看到的粗细和实际用起来不一样
+- `icon-data/` 不进版本库（58 个文件 6.6 MB，纯构建产物）；
+  `npm run dev` / `build:docs` 前自动生成
+
+**图标页第 10 节重写为「添加图标」**
+
+原第 02 节里的三行命令删掉，改为跳转链接；第 10 节成为唯一入口，
+开头先给判断表（只给本项目用 / 进图标库共享），两种情况各自的代码写在哪、
+重装依赖会不会丢，一目了然。
+
+顺带修正一处会误导人的说法：原文写「`--add` 追加后提交产物」，
+但 `--add` 只是本次生成的临时参数，下次不带就没了。要长期保留必须写进
+`UI_ICONS` 列表。现在按四步写清，并说明「只跑 `build-icons.mjs` 不够，
+还要跑 `build-icon-data.mjs`」。
+
+**图标组件属性表重写**
+
+六个属性原来只有一行短语，`strokeWidth` 只写「仅界面图标生效」——
+读者不知道它是什么、单位是什么、什么时候该改。现在逐项说明：
+
+- `name` / `size`：写错不报错的行为、传五档之外的值的实际结果
+- `brand` / `filled`：两者都涉及「描边 vs 填充」，讲清为什么必须显式声明，
+  以及给普通线性图标加 `filled` 会变成黑块
+- `label`：只在图标独立承担含义时传，旁边有文字时必须留空，否则念两遍
+- `strokeWidth`：单位是 24×24 坐标系而非屏幕像素（1.5 在 20px 显示时约 1.25
+  屏幕像素），所以 `.icon--48` 内置降到 1.25；一般不要传
+
+删掉「为什么不走 `<use>` + 外部 sprite」整段，只保留其中防误用的一条：
+纯 HTML 写法在 `file://` 下会全部空白。这条挪到第 08 节。
+
+**修深色模式下「浅底浅字」的选中态**
+
+图标选择器的选中格用了 `--color-primary-50` 做底色。它是**固定色阶**，
+深色模式下不会翻转（仍是浅薄荷 `#bae5e2`），而图标与名字取的是
+`--text-brand` / `--text-heading` 这类会翻转的 token —— 结果就是浅底配浅字，
+选中效果几乎看不见。
+
+改用成对的语义 token `--surface-tint-2` + `--text-on-tint`，由生成器保证
+两种模式的对比度：浅色 4.93:1、深色 8.83:1。
+
+同一批问题还散在另外四处，一并修掉：
+
+| 位置 | 原值 | 现值 |
+|---|---|---|
+| 表单页下拉选中项 | `primary-50` / `primary-900` | `--surface-tint-2` / `--text-on-tint` |
+| 表单页级联选中项 | `primary-50` / `primary-900` | 同上 |
+| 表单页日期区间中段 | `primary-100` / `primary-900` | 同上 |
+| 表单页勾选框 | 写死 `#fff` | `--text-on-primary` |
+| 图片页比例示意框 | `primary-50` + `primary-400` 边 | `--surface-tint-2` + `--border-brand` |
+| 字体页中文对比卡 | `primary-100` / `primary-900` | `--surface-tint-2` / `--text-on-tint` |
+| 字体页拉丁 / 数字卡 | `neutral-200` / `neutral-900` | `--surface-subtle` / `--text-heading` |
+
+实测（`data-theme` 强制两种模式）：表单选中项 4.93 / 8.83，日期区间
+5.03 / 5.64，字体页三卡 4.93–18.0 / 7.56–8.83，全部达标。
+
+**为什么固定色阶不能做底**：`--color-primary-*` 是色阶本身，只在一个模式下
+有意义；凡是要承载文字的地方，底色与文字必须成对取自语义层
+（`--surface-tint*` / `--text-on-tint`），才能跟着模式一起翻转。
+
+**图标选择器改为新窗口打开**
+
+图标页的入口链接加了 `target="_blank" rel="noopener"`，
+正文也写明「会在新窗口打开」—— 挑图标时多半要对照旁边那页的写法，
+跳走再返回会丢掉浏览位置。
+
+**清掉两处「改动记录」式表述**
+
+`provideIconSprite` / `useIconSprite` 的废弃说明出现在图标页与组件页，
+写的是「保留导出仅为兼容旧代码」—— 这是在向读者交代我们的处理过程，
+不是使用信息。按「使用文档只写最终结果」的约定一并删除
+（导出仍在 `src/vue/index.ts` 里，调用不报错，只是文档不再提）。
+
+**两个索引生成器的 `--check` 修复**
+
+`build-class-index.mjs` 与 `build-icon-catalog.mjs` 的产物里都写了生成日期，
+导致 `--check` 每到第二天就报「不同步」而内容其实没变。已去掉日期字段。
+
+**组件页补静态结构演示**
+
+此前 Modal / Drawer / Popover / Breadcrumb / List / Steps 六组只有属性表格，
+没有可看的结构。现在各补一段能直接渲染的静态示例（`<dialog>` 上写死 `open`），
+配对应的代码块，类名与真实组件完全一致：
+
+- 浮层：Modal（head / body / foot）、Drawer（右侧）、Popover（含 `--plain`）、
+  Dropdown（含 `--danger` 与分隔线）
+- 内容：Breadcrumb、List（含图标 / 说明 / 元信息 / 可点击项）、Steps（三种状态）、
+  描述列表
+
+**表面页补状态标签**
+
+徽章演示从两种（品牌 / 中性）扩到五种，补上 `.tag--success` / `--warning` / `--error`。
+
+### 文档重写
+
+**「快速开始」整页重写**，每节写清「在哪个目录、敲什么命令、看到什么算成功」：
+判断表 → 两个目录树对照 → 三种取代码方式 → 启动文档站 → 接入（样式 / 样式+组件
+两条路各自四步）→ 换主色五步 → 组件速览与扩充图标 → 五项验收 → 常见问题 →
+三块活验证（UiProse 长文、17 个图标、组件样例）。
+
+**「布局」页第 04 节重写**为「栅格系统：四类」：四类总览表 → ① 横向 12 栏 →
+② 横向任意等分 → ③ 纵向 12 行 → ④ 纵向任意等分 → 混用规则（嵌套合法 /
+同层静默失效）→ 二维 12×12 大屏示例 → 选型速查。并说明为何叫 `rows` 不叫
+`column`（CSS 的 `columns` 是横向，与中文直觉相反）。
+
+**新增两条硬约束**
+
+- 「表面」页与「实现要点」页：相邻色块要么直角贴边、要么间距 ≥ 圆角半径
+- 「组件」页：`site-footer` 背景为何固定 ink-800 而非语义表面
+
+### 变更
+
+- `tokens.css` 补 `color-scheme` 三条规则；触摸设备下输入框与按钮补到 44px
+- 首页卡片增加四组可见的分组标题
+- 构建产物：`dist/ui-standards.js` 264 KB → 205 KB（gzip 63 → 59 KB），无 data URI
+
+### 修复（窄屏与一致性）
+
+**窄屏横向溢出**
+
+- `form.html` 320px 下整页宽 404px：分页条 9 项不换行；多选下拉演示用行内
+  `max-width:280px` 压掉了样式表的 `max-width:100%`；演示网格 `minmax(266px,1fr)`
+  在 305px 内容宽里仍按 266px 排。三处一并修掉，分页条改为 `flex-wrap: wrap`
+- `index.html` 320px 下 324px：卡片网格 `minmax(300px,1fr)` 同样高于可用宽。
+  全部 `auto-fit` 网格的固定下限改为 `minmax(min(Npx, 100%), 1fr)`
+- 首页卡片、演示块的 26px / 20px 等刻度外间距改为 `--space-*`
+
+**导航断点**
+
+- 15 项导航实测：桌面档全宽 836px，1101–1199px 区间桌面档已溢出、
+  紧凑档还没接管，导航白白滚动。断点从 1100 收到 1200，并合并
+  980px 那档「屏幕越窄内边距越大」的反向设置
+
+**文档结构**
+
+- `docs/config-spec.md` 第 6.4 节后有一段残缺表格（只有 `---|---|` 分隔行，
+  没有表头与开头），补成完整的 6.5 节
+- 页面数量口径统一：导航 15 项（`index` 起 15 页），`docs/*.html` 16 页
+  （另含单独打开的 `icon-picker.html`）。README / ARCHITECTURE / 快速开始 /
+  main.ts / vite.config / nav.css / patterns 同步
+- 93 处 `<h3 style="margin-top:Npx">` 覆盖删除，交回 `docs.css` 的 `--space-6`；
+  其余行内间距统一改为 `var(--space-*)`
+
+**版本与发布物**
+
+- `starter/package.json` 仍锁 `#v1.4.2`，读者按模板装会拿到旧版 —— 升到 `v1.4.3`
+- 新增 `scripts/check-version.mjs`：以 `package.json` 为唯一来源，核对
+  `site.ts`、所有 `#vX.Y.Z` 安装 tag、首页版本标记。已并入 `npm run check`
+- `dist-package/` 与 `dist-package.zip` 重建（此前是 1.4.0 的旧产物，
+  且不含 `data.generated.ts`）。打包脚本生成的 README 同步修正：
+  校验项 11 → 20、移除已废弃的 `provideIconSprite` 示例、组件数 18 → 19
+- 下载页体积按实测更新：整包 4.6 MB、`styles/` 15 个 CSS 271 KB、
+  `icons/` 338 KB、`vue/` 74 KB
+- `scripts/build-class-index.mjs` 换行归一化：parser 的 `\n` 分支只递增行号、不压空白，
+  而 `space`/`\t` 分支会补空格，于是跨行选择器在 LF 工作区产出 `.a,.b`、
+  在 CRLF 工作区产出 `.a, .b` —— `--check` 的结果取决于机器的换行符，
+  表现为「什么都没改却报不同步」。现在两种换行产出同一份索引
+
+**新增 `AGENTS.md`**
+
+对话起始索引：三十秒摘要、按任务选读哪份文档、六条硬约束、改完必跑的命令、
+文档规矩、当前状态、不要做的事。**只做索引不复制数值** —— 数值仍只有
+`src/styles` 一个真相源。§6 是状态快照，基线由 `check-version.mjs` 自动推导并报警过期。
+
+**窄屏视觉回归（`npm run check:overflow`）**
+
+此前 16 页 × 11 档宽度只能靠手工在浏览器里拉视口测量，每改一次就重新变成未知。
+新增 `scripts/check-overflow.mjs`（Playwright）：
+
+- 跑**生产构建产物**（`dist-docs`），不是 dev server —— dev 的路由与样式口径和线上不同，
+  而这类 bug 恰好出在宽度口径上
+- 自动起临时 preview 服务、用完关掉；也可用 `--base` 指向已有服务
+- 页面清单直接解析 `docs/vite.config.ts` 的 `PAGES`，不另立第三份清单
+- 逐档检查 `scrollWidth`，并排除被祖先 `overflow` 裁剪的元素（sprite、`pre` 长行）
+- 同时检查页头页脚挂载、监听 `pageerror`
+- 已并入 `npm run check:all`（check → typecheck → test → check:overflow）
+- 注入回归实测：把首页卡片网格改回 `minmax(300px,1fr)` 后脚本以非零码失败并
+  指出 `index @ 320px — 横向溢出 4px`；还原后恢复全绿
+
+**它第一次运行就抓到三个页面脚本报错**
+
+`docs/colors.html`、`theme.html`、`dark.html` 用普通 `<script src>` 引入
+`color-core.browser.js` 与 `theme-live.js`，但这两个文件从未被拷进构建产物。
+Vite 只处理 `<script type="module">`，普通 script 既不解析也不拷贝。
+
+结果：生产环境里 `window.ThemeLive` 是 `undefined`，三页的实时换色整段不执行 ——
+页面照常渲染，只是功能没生效，肉眼看不出来；dev server 直接服务 `docs/` 目录，
+所以开发时一切正常。已在 `docs/vite.config.ts` 的 `closeBundle` 补上拷贝。
+
+### 验证
+
+- `npm run check:all`（check → typecheck → 40 项测试 → 176 个视口组合）全部通过
+- 16 页 × 11 档宽度（320 / 360 / 390 / 768 / 880 / 980 / 1024 / 1101 / 1200 / 1280 / 1440）
+  实测无横向溢出、页头页脚均挂载；生产构建产物由 `check:overflow` 自动复测
+- 视觉回归的有效性反向验证过：注入一处 `minmax(300px,1fr)` 后脚本以非零码失败并
+  定位到 `index @ 320px`，还原后恢复通过
+- 补上两个浏览器脚本的拷贝后，颜色 / 主题 / 深色三页的 `ThemeLive` 恢复正常，
+  `pageerror` 清零
+- 页脚 320–1280px 七档实测：无横向溢出、无标签折行、页头无重叠
+- 纵向 12 等分 12 项等高；2:1 比例实测 1.94（差值为上下边框）；12×12 大屏 2/5/5 行正确
+- 换主色实测：项目目录生成后删掉 `node_modules`，配置与色阶均保留
+- 08 节 17 个图标全部渲染出实际图形（getBBox > 0）
+
+## [1.4.4] - 2026-10-23
+
+深色画布不再继承主色色相。此前深色表面由主色推导，大面积极化：红主色下
+页面底 `#210907`、卡片 `#4a1f19`，整屏读作酒红，品牌色被推到约 95% 的面积，
+而它在浅色模式只占不到 5%。
+
+### 推导层
+
+- 新增 `buildDarkSurfaces()`：页面 / 卡片 / 次级表面改为固定明度
+  0.18 / 0.30 / 0.42 + 恒定彩度 0.004，与 iOS `#1C1C1E`、Material 3
+  `#1C1B1F` 同一量级。彩度恒定是必要的 —— 可达彩度随明度上升，按比例取
+  会让抬升的表面同时变艳，层级凭空多出一条朝彩色方向的通道
+- `buildInk()` 彩度改为绝对预算 0.028（越界按色域裁剪），只用于页脚、
+  `.dark-panel`、Toast / Tooltip 这类有界深色块
+- 页面底与 `--surface-dark` 的注释重写：旧注释称「用 ink-900 而非
+  primary-900 就不会是品牌色的副作用」，但 ink-900 只固定了明度，
+  色相仍跟着主色走
+
+**为什么必须改**：语义色块与页面底的亮度对比只有 1.14:1，色相是唯一
+可用的区分通道。红色方案下 error 与页面底色相差仅 2°、
+`--surface-tint-2` 与 `--color-error-bg` 相差 0.1°，「这里出错了」无法表达。
+且彩度取「该明度下色域上限的 55%」时，可达上限随色相差异极大 ——
+同一套规则下青 0.018、紫 0.055，浓度漂移三倍，换主色后观感不可预期。
+
+### 组件
+
+修掉深色下不翻转的固定色阶（18 处）：
+
+- 次按钮 `.btn--secondary` 底色与悬停 / 按下态改用
+  `--action-neutral*`：`#f4f4f4` 底 + `#d9d9d9` 字只有 1.28:1
+- 品牌标签 `.tag--brand`、文件图标改用 `--surface-tint-2`：
+  `primary-100` 底 + 深色模式的浅字只有 1.24:1
+- 悬停 / 选中底由 `--color-primary-50` 改用 `--surface-tint`：
+  深色下那档是近白色
+- 开关轨道改用 `--control-track` / `--control-track-hover`，
+  禁用且选中态改用 `--control-disabled`
+- 空状态、上传区的虚线框改用 `--border-default`；
+  滑块禁用边框改用 `--border-strong`
+- 新增 4 个语义令牌：`--action-neutral-active`、`--control-track`、
+  `--control-track-hover`、`--control-disabled`。浅色下解析为原色阶值，
+  逐项核对过，取值不变
+
+### 校验
+
+- 深色新增两条：表面彩度 ≤0.01（画布不被品牌色染色）、
+  表面彩度不随明度递增（层级只走亮度一条通道）
+- 校验项总数 21 → 23（11 浅色 + 12 深色）。文档此前写的「20 项」已过时，一并更正
+
+### 文档
+
+- `dark.html` 第 03 节重写（表面：近中性阶梯；品牌暗面只用于有界色块）
+- 核心决策速查、主题页的推导表、常见错误清单同步更新
+
 ## [2.1.0] - 2026-10-26
 
 文档站结构与文档维护机制，另修正一处栅格模型错误。公共 API 只有新增。
@@ -114,7 +1056,6 @@
   侧栏三态下同一个视口宽度会给出三种不同的可用宽。
 - **`README.md` 与 `docs/README.md` 退回入口**：维护规则只在 `DEVELOPMENT.md`
   存在一份，避免同一约束在两处各说一套。
-
 
 ## [2.0.0] - 2026-10-26
 
