@@ -35,9 +35,22 @@
 
 registerMyIcons()</pre>
 
-    <p class="sub">之后 <code>&lt;UiIcon name="rocket" /&gt;</code> 即可用 ——
-      没有类名，名字就是唯一标识。要补图标时点「导入已有文件」选回上次的文件，
-      接着挑，再导出覆盖同一个文件。</p>
+    <p class="sub">之后在任意组件里按名字取用。<b>没有类名</b> —— 图标是 SVG，
+      名字就是唯一标识，尺寸与颜色由组件管：</p>
+
+    <pre>&lt;UiIcon name=<span class="k">"rocket"</span> /&gt;                    <span class="c">&lt;!-- 刚挑的界面图标 --&gt;</span>
+&lt;UiIcon name=<span class="k">"rocket"</span> :size=<span class="k">"24"</span> /&gt;           <span class="c">&lt;!-- 换尺寸 --&gt;</span>
+&lt;UiIcon name=<span class="k">"my-brand"</span> brand /&gt;            <span class="c">&lt;!-- 挑的品牌 logo --&gt;</span>
+&lt;UiIconButton icon=<span class="k">"rocket"</span> label=<span class="k">"启动"</span> /&gt;  <span class="c">&lt;!-- 做成按钮 --&gt;</span>
+
+<span class="c">&lt;!-- 放在按钮、表格、空状态里都一样 --&gt;</span>
+&lt;button class=<span class="k">"btn btn--primary"</span> type=<span class="k">"button"</span>&gt;
+  &lt;UiIcon name=<span class="k">"rocket"</span> /&gt;
+  启动
+&lt;/button&gt;</pre>
+
+    <p class="sub">要补图标时点「导入已有文件」选回上次的文件，接着挑，
+      再导出覆盖同一个文件。</p>
 
     <div class="note warn">
       这个页面只在规范仓库里可用，不随 npm 包发布。
