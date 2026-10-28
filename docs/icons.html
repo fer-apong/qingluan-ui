@@ -232,14 +232,14 @@
     <h2>06 界面图标（Tabler · 329 个）</h2>
     <p class="sub">按 12 类组织，每类数量相加等于总数。点任意图标复制 <code>name</code> 值，
       直接填进 <code>UiIcon name="…"</code>。完整清单见 <span class="mono">src/icons/manifest.json</span>。</p>
-    <div id="iconWall"></div>
+    <div data-demo="icon-wall"></div>
   </section>
 
   <section>
     <h2>07 品牌 logo（Simple Icons · 71 个）</h2>
     <p class="sub">品牌图标是填充路径，渲染方式与界面图标不同——组件用 <code>brand</code> 属性切换。
       同样可以点击复制名字。</p>
-    <div id="brandWall"></div>
+    <div data-demo="brand-wall"></div>
     <div class="note">
       <b>品牌 logo 的颜色是约定俗成的，不要随意改。</b>微信绿、支付宝蓝、GitHub 黑都是品牌资产的一部分。
       需要表达「官方渠道」时用品牌色，<b>纯装饰场景</b>才用 <code>currentColor</code> 跟随文字色。
@@ -307,48 +307,75 @@
     <h2>10 添加图标</h2>
     <p class="sub">内置的是精选集。缺图标时在自己的项目里补，<b>不需要改依赖包</b>。</p>
 
-    <div class="note">
-      <b>要一次挑一批？用图标选择器。</b>
-      <a href="icon-picker.html" class="link-brand" target="_blank" rel="noopener">打开图标选择器</a> ——
-      两个库合计 10,025 个图标都能搜到，勾选后导出成一个
-      <code>my-icons.ts</code>，放进项目 <code>src/icons/</code> 再注册一次即可。
-      导出文件在你自己的源码里，重装依赖不会丢。
-      <br><br>
-      <b>会在新窗口打开</b>，方便一边翻这一页的写法、一边挑图标。
+    <h3>用图标选择器（推荐）</h3>
+    <p class="sub">两个库合计 10,025 个图标，搜名字、点选、导出成一个文件。
+      在规范站根目录打开
+      <a href="icon-picker.html" class="link-brand" target="_blank" rel="noopener">图标选择器</a>
+      （新窗口，方便一边翻这一页一边挑）。</p>
+    <ol>
+      <li><b>搜</b>：输入名字片段，如 <code>lock</code>、<code>arrow</code>。</li>
+      <li><b>点</b>：点卡片选中，再点取消。顶部标「内置」的精选集里已经有了，一般不用再选。</li>
+      <li><b>导出</b>：点「导出文件」，得到 <code>my-icons.ts</code>。</li>
+      <li><b>放进项目</b>：把文件放到 <code>src/icons/</code>，在入口注册一次（见下）。</li>
+    </ol>
+    <p class="sub"><b>以后要补图标，别重新挑一遍：</b>点「导入已有文件」选中上次的
+      <code>my-icons.ts</code>，清单会恢复，接着挑，再导出覆盖同一个文件即可。
+      选中状态存在这台浏览器里，换浏览器或清缓存会丢，所以导出的文件是唯一的凭据。</p>
+
+    <h3>注册</h3>
+    <pre><span class="c">// src/main.ts —— 在应用入口调用一次</span>
+<span class="k">import</span> { registerIcons } from <span class="c">'ui-standards'</span>
+<span class="k">import</span> { MY_ICONS, MY_BRAND_ICONS } from <span class="c">'./icons/my-icons'</span>
+
+registerIcons(MY_ICONS)
+registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
+    <p class="sub">之后 <span class="mono">&lt;UiIcon name="rocket" /&gt;</span> 直接可用。
+      品牌 logo 必须带 <span class="mono">brand</span> 属性 —— 它是填充路径，
+      按描边渲染会多出一圈边。</p>
+    <div class="note warn">
+      <b>必须在使用之前注册。</b>在应用入口同步调用，不要等接口返回或路由切换后再注册 ——
+      已渲染的图标不会回头更新。
     </div>
 
-    <p class="sub">在项目入口调用 <code>registerIcons()</code>。<b>图标数据写在你的源码里</b>，
-      不进 <span class="mono">node_modules</span>，所以重装依赖、升级版本都不会丢。</p>
-    <pre><span class="c">// 你的项目：src/main.ts 或 App.vue 的 script setup</span>
-<span class="k">import</span> { registerIcons } from <span class="c">'ui-standards'</span>
-
-registerIcons({
+    <h3>手动加一两个</h3>
+    <p class="sub">不打开选择器也能加。从
+      <a href="https://tabler.io/icons" target="_blank" rel="noopener" class="link-brand">tabler.io/icons</a>
+      找到图标，复制 SVG 里 <span class="mono">&lt;path&gt;</span> 那部分，<b>去掉
+      <span class="mono">stroke-width</span> 属性</b>。</p>
+    <pre>registerIcons({
   <span class="k">'shield-check'</span>: <span class="k">'&lt;path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/&gt;&lt;path d="M9 12l2 2 4-4"/&gt;'</span>,
 })
 
-<span class="c">// 品牌 logo 走填充渲染，加第二个参数</span>
+<span class="c">// 非 24×24 视框：传对象，把视框一起给出</span>
 registerIcons({
-  <span class="k">'my-brand'</span>: <span class="k">'&lt;path fill="currentColor" d="…"/&gt;'</span>,
-}, { brand: true })</pre>
-    <p class="sub">之后直接 <span class="mono">&lt;UiIcon name="shield-check" /&gt;</span> 即可。
-      同名会覆盖内置图标，所以也能用来替换某个不合适的图标。</p>
+  <span class="k">'wide'</span>: { body: <span class="k">'&lt;path d="…"/&gt;'</span>, viewBox: <span class="k">'0 0 32 24'</span> },
+}, { brand: <span class="k">true</span> })</pre>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>要写什么</th><th>怎么给</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>普通图标</td><td>名字 → 标记字符串，默认 24×24 视框</td></tr>
+          <tr><td>别的视框</td><td>名字 → <code>{ body, viewBox }</code></td></tr>
+          <tr><td>品牌 logo</td><td>第二个参数 <code>{ brand: true }</code></td></tr>
+          <tr><td>实心图标</td><td>标记里带 <code>fill="currentColor"</code> 即可，组件自动按填充渲染</td></tr>
+          <tr class="no"><td>拼错名字</td><td>渲染空白，控制台会警告一次</td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="note">
-      <b>标记从哪来：</b>在
-      <a href="https://tabler.io/icons" target="_blank" rel="noopener" class="link-brand">tabler.io/icons</a>
-      搜到图标后，复制它 SVG 里 <span class="mono">&lt;path&gt;</span> 那部分。
-      <b>先去掉 <span class="mono">stroke-width</span> 属性</b> —— 它写在元素上会压过 CSS 的描边控制，
-      导致这个图标一律按 2px 渲染，与旁边的图标不一致。
+      <b>同名会覆盖内置图标。</b>用来替换某个不合适的图标时很有用，
+      但也会永久遮住库里的那一份 —— 以后库改进这个图标，你收不到。
+      选择器里标「内置」的格子就是这个意思。
       <br><br>
       <b>不要自己画。</b>先在 Tabler 里换几个关键词搜，6000 多个图标绝大多数概念都有对应表达。
       也不要去 Simple Icons 里凑 —— 那是品牌库，只有公司 / 产品 logo。
     </div>
 
     <div class="note">
-      <b>常见图标不必额外添加。</b>第 06、07 节的图标墙就是当前全部可用的名字，
-      点任意图标即可复制 <code>name</code>。要批量搜名字用上面的图标选择器 ——
-      它覆盖两个库的全量，不限于精选集。
-    </div>
+      <b>查自己加了哪些。</b><code>listIcons()</code> 返回已注册的全部名字（含内置），
+      <code>hasIcon(name)</code> 查单个是否存在。</div>
   </section>
 
   <section>
@@ -407,88 +434,6 @@ registerIcons({
   </section>
 
 </div>
-<script>
-/* 图标墙：从生成产物 manifest.json 读取清单渲染。
-   不用手写 400 个 div —— 清单变了页面自动跟着变。 */
-(async function () {
-  var sprite = '../src/icons';
-  try {
-    var res = await fetch(sprite + '/manifest.json');
-    var m = await res.json();
-
-    function cell(name, brand) {
-      var id = brand ? 'i-brand-' + name : 'i-' + name;
-      var file = brand ? 'brands.svg' : 'tabler.svg';
-      var cls = 'icon icon--24' + (brand ? ' icon--filled' : '');
-      return '<button type="button" class="icon-cell" data-name="' + name + '" title="复制 ' + name + '">' +
-        '<svg class="' + cls + '" aria-hidden="true"><use href="' + sprite + '/' + file + '#' + id + '"></use></svg>' +
-        '<span class="nm">' + name + '</span></button>';
-    }
-
-    /* 复制失败时不要静默：先把结果写在图标下方，再复原。 */
-    function flash(btn, shown) {
-      var label = btn.querySelector('.nm');
-      var name = btn.getAttribute('data-name');
-      btn.classList.add('is-copied');
-      label.textContent = shown;
-      clearTimeout(btn._timer);
-      btn._timer = setTimeout(function () {
-        btn.classList.remove('is-copied');
-        label.textContent = name;
-      }, 1200);
-    }
-
-    /* navigator.clipboard 只在 https / localhost 下存在，
-       非安全上下文（局域网 http）会退回临时 textarea。 */
-    function copyText(text) {
-      if (navigator.clipboard) {
-        return navigator.clipboard.writeText(text);
-      }
-      return new Promise(function (resolve, reject) {
-        var area = document.createElement('textarea');
-        area.value = text;
-        area.setAttribute('readonly', '');
-        area.style.cssText = 'position:fixed;top:-1000px;opacity:0';
-        document.body.appendChild(area);
-        area.select();
-        var ok = false;
-        try { ok = document.execCommand('copy'); } catch (err) {}
-        document.body.removeChild(area);
-        ok ? resolve() : reject(new Error('copy failed'));
-      });
-    }
-
-    document.addEventListener('click', function (e) {
-      var btn = e.target.closest ? e.target.closest('.icon-cell') : null;
-      if (!btn) return;
-      copyText(btn.getAttribute('data-name')).then(
-        function () { flash(btn, '已复制'); },
-        function () { flash(btn, '复制失败'); },
-      );
-    });
-
-    var uiWall = document.getElementById('iconWall');
-    if (uiWall) {
-      var cats = m.categories || {};
-      uiWall.innerHTML = Object.keys(cats).map(function (group) {
-        var names = cats[group];
-        if (!names || !names.length) return '';
-        return '<h3 class="icon-group">' +
-          group + ' · ' + names.length + '</h3>' +
-          '<div class="icon-wall">' + names.map(function (n) { return cell(n, false); }).join('') + '</div>';
-      }).join('');
-    }
-
-    var brandWall = document.getElementById('brandWall');
-    if (brandWall) {
-      brandWall.innerHTML = '<div class="icon-wall">' +
-        (m.icons.brand || []).map(function (n) { return cell(n, true); }).join('') + '</div>';
-    }
-  } catch (e) {
-    console.warn('图标清单加载失败：', e);
-  }
-})();
-</script>
 <!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
 <div id="docs-footer"></div>
 

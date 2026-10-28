@@ -55,6 +55,19 @@
 }
 .ip-cell.is-on .ip-cell__name{color:var(--text-on-tint)}
 
+/* 「内置」角标：这一格的名字精选集里已经有了。
+   不是禁止选，只是提醒 —— 选了会导出一份遮蔽内置图标的副本，
+   以后库里改进这个图标就收不到了。
+   用绝对定位压在格子右上角，不占网格高度（占了会让每格高度不齐）。 */
+.ip-cell{position:relative}
+.ip-cell__builtin{
+  position:absolute;top:4px;right:4px;
+  padding:0 4px;border-radius:var(--radius-xs);
+  font-size:var(--fs-xs);line-height:14px;
+  background:var(--surface-subtle);color:var(--text-secondary);
+}
+.ip-cell.is-on .ip-cell__builtin{background:var(--surface-card);color:var(--text-brand)}
+
 .ip-empty{
   grid-column:1/-1;padding:26px 0;text-align:center;
   font-size:var(--fs-ui);color:var(--text-secondary);
@@ -68,10 +81,18 @@
 .ip-sel-list{display:flex;flex-wrap:wrap;gap:8px}
 .ip-chip{
   display:inline-flex;align-items:center;gap:6px;
-  padding:4px 4px 4px 10px;
+  padding:4px 4px 4px 8px;
   border:1px solid var(--border-subtle);border-radius:var(--radius-pill);
   background:var(--surface-subtle);
   font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--text-body);
+}
+/* chip 里画出图标本身 —— 只给名字的话，挑完隔一天就认不出挑了什么 */
+.ip-chip .icon{color:var(--text-heading);flex:none}
+.ip-chip__name{white-space:nowrap}
+.ip-chip__builtin{
+  padding:0 4px;border-radius:var(--radius-xs);
+  background:var(--surface-card);color:var(--text-secondary);
+  font-size:var(--fs-xs);
 }
 .ip-chip__x{
   width:20px;height:20px;border:0;border-radius:50%;

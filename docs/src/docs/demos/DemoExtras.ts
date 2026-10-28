@@ -1,4 +1,5 @@
 import { defineComponent, h, ref } from "vue";
+import IconWall from "./IconWall.vue";
 import {
   UiEmpty,
   UiSkeleton,
@@ -326,6 +327,16 @@ export const DemoIconSizes = defineComponent({
         ),
       ]);
   },
+});
+
+/* ---------- 图标墙（图标页 06 / 07 节） ----------
+   演示岛只能按名字挂载、不能传 props，所以两个库各包一层。 */
+export const DemoIconWall = defineComponent({
+  setup: () => () => h(IconWall, { set: "ui" }),
+});
+
+export const DemoBrandWall = defineComponent({
+  setup: () => () => h(IconWall, { set: "brand" }),
 });
 
 /* ---------- 长文本排版 ---------- */

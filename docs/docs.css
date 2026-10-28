@@ -512,6 +512,29 @@ h3 { font-size: var(--fs-h4); }
   max-width: var(--docs-prose-max);
 }
 
+/* 正文列表 —— 基础层把所有元素的 padding 清零了，列表的缩进与
+   标记位也在其中。不补回来，序号和圆点会跑到内容框外面，看不见。
+
+   ⚠️ 只作用于正文直属列表：.md-list 由 components-page.css 管，
+      .pick__list 之类有自己的排版，都不能被这里覆盖。 */
+.docs-columns > .container :is(ul, ol):not(.md-list, .pick__list, .tab-list, [class*="__list"]) {
+  padding-left: var(--space-6);
+  margin-block: var(--space-3);
+  font-size: var(--fs-ui);
+  line-height: 1.75;
+  color: var(--text-body);
+}
+
+.docs-columns > .container :is(ul, ol):not(.md-list, .pick__list, .tab-list, [class*="__list"]) > li + li {
+  margin-top: var(--space-2);
+}
+
+/* 嵌套一层：外层的编号与内层的圆点要能区分 */
+.docs-columns > .container :is(ul, ol) :is(ul, ol) {
+  margin-block: var(--space-2);
+  padding-left: var(--space-6);
+}
+
 /* ---------- 页内目录 ----------
    绝对定位钉在阅读区右侧，不参与内容流 —— 页面里有多少个顶层区块都不影响。
    top 要加 --topbar-h：工具条是 sticky 的，目录必须从它下方开始。
