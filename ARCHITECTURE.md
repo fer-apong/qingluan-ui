@@ -240,7 +240,7 @@ base → fonts → fonts-latin → tokens → layout → components
 | API 风格 | `<script setup>` + Composition API |
 | 构建 | Vite，产出 ESM + `.d.ts` |
 | 定位引擎 | `@floating-ui/vue@2.0.1`（MIT，内部依赖，不对外暴露） |
-| 图标 | Tabler Icons（界面，MIT）+ Simple Icons（品牌，CC0）；构建期生成本地 sprite |
+| 图标 | Tabler Icons（界面，MIT）+ Simple Icons（品牌，CC0）；构建期生成本地 sprite。使用方可用 `registerIcons()` 补充自己的图标 |
 | 交付 | git 依赖，版本打 tag |
 
 ### 样式不允许 scoped

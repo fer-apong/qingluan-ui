@@ -1,6 +1,7 @@
 # UiIcon 图标
 
 内置 Tabler 与 Simple Icons 两套图标，`import` 即用，不需要配置 sprite 路径。
+缺图标时用 `registerIcons()` 在自己的项目里补，见第六段。
 
 ## ① 外观
 
@@ -21,6 +22,9 @@ import { UiIcon } from "ui-standards";
 
   <!-- 只有图标、没有文字时：必须给 label -->
   <UiIcon name="x" :size="20" label="关闭" />
+
+  <!-- 品牌 logo：传 brand -->
+  <UiIcon name="github" :size="24" brand />
 </template>
 ```
 
@@ -28,12 +32,12 @@ import { UiIcon } from "ui-standards";
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `name` | `string` | — | **必需**。Tabler 名（`search`）或品牌名（`github`） |
+| `name` | `string` | — | **必需**。内置名有类型提示；自注册的名字直接写 |
 | `size` | `16 \| 20 \| 24 \| 32 \| 48` | `20` | 对应 `.icon--*` 尺寸类 |
-| `brand` | `boolean` | `false` | 品牌 logo，走填充渲染 |
-| `filled` | `boolean` | `false` | Tabler 的实心变体 |
+| `brand` | `boolean` | `false` | 从品牌表查找（填充渲染） |
+| `filled` | `boolean` | 自动判断 | 强制按填充渲染。标记里带 `fill="currentColor"` 且无 `stroke=` 时自动为真 |
 | `label` | `string` | — | 可访问名称。只有图标没有文字时必传 |
-| `strokeWidth` | `number` | `1.5` | 描边粗细；48px 大图标建议 `1.25` |
+| `strokeWidth` | `number` | `1.5` | 描边粗细；48px 大图标建议 `1.25`。填充图标上无效 |
 
 ## ④ 事件与插槽
 
@@ -50,6 +54,10 @@ import { UiIcon } from "ui-standards";
 - **不做旋转/脉冲等动画。** 动效由使用方的 CSS 负责。
 - **不用外部 sprite。** 图标数据已内联进 JS 包（约 150 KB 原始），
   换取 `import` 即用、不需要部署 sprite 文件。代价是包体积。
-- **不覆盖全部图标集。** 内置的是精选集；缺图标时用 `registerIcons()`
-  补充，或直接用内联 `<svg>`。
+- **内置的是精选集。** 缺图标用 `registerIcons()` 补：名字 → 标记字符串，
+  默认 24×24 视框；别的视框传 `{ body, viewBox }`；品牌加 `{ brand: true }`。
+  必须在应用入口同步注册，不能等接口返回或路由切换 —— 已渲染的图标不会回头更新。
+- **同名会覆盖内置图标。** 用来替换某个图标时有用，但也会遮住库里的那一份。
 - **品牌图标必须传 `brand`。** 品牌是填充路径，用描边渲染会多出一圈边。
+- **名字拼错不报错。** 渲染为空，控制台警告一次。内置名有类型提示，
+  自注册的名字没有 —— 用 `hasIcon(name)` 查。

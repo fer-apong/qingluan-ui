@@ -99,6 +99,42 @@ import { UiModal } from 'ui-standards'
 
 完整步骤（含验收清单、换主色、常见问题）见文档站首页「开始使用」。
 
+## 图标
+
+内置 329 个界面图标（Tabler，MIT）与 71 个品牌 logo（Simple Icons，CC0）。
+名字有类型提示，选到即用：
+
+```vue
+<UiIcon name="search" :size="20" />
+<UiIcon name="github" :size="24" brand />
+```
+
+完整名字清单见 [`src/icons/manifest.json`](src/icons/manifest.json)
+（`icons.ui` / `icons.brand` 两个数组）。
+
+**缺图标时在自己的项目里补，不需要改依赖包：**
+
+```ts
+// src/main.ts —— 在应用入口同步调用，不能等接口返回或路由切换后再注册
+import { registerIcons } from 'ui-standards'
+import { MY_ICONS, MY_BRAND_ICONS } from './icons/my-icons'
+
+registerIcons(MY_ICONS)
+registerIcons(MY_BRAND_ICONS, { brand: true })
+```
+
+`my-icons.ts` 由文档站的图标选择器导出 —— 两个库合计 10,025 个图标，
+可搜索、可分批追加（把上次导出的文件导回去接着挑）。
+在规范站打开 `/docs/icon-picker.html`。
+
+手动加一两个也行：从 [tabler.io/icons](https://tabler.io/icons) 复制 SVG 里的
+`<path>` 部分，**去掉 `stroke-width` 属性**，然后
+`registerIcons({ 'my-icon': '<path d="…"/>' })`。
+非 24×24 视框传 `{ body, viewBox }`。
+
+查询自己加了哪些：`listIcons()` / `hasIcon(name)`。
+细节见文档站「图标」页第 10 节。
+
 ## 版本
 
 唯一来源是 `package.json` 的 `version`。发版内容见 [`CHANGELOG.md`](CHANGELOG.md)。
