@@ -44,25 +44,17 @@
     </div>
 
     <h3>导出之后怎么接</h3>
-    <p class="sub">假设你把文件放到了 <span class="mono">src/icons/my-icons.ts</span>：</p>
-    <pre><span class="c">// src/icons/my-icons.ts —— 选择器导出的文件，内容形如</span>
-<span class="k">export const</span> MY_ICONS = {
-  <span class="k">'rocket'</span>: <span class="k">'&lt;path d="…"/&gt;'</span>,
-  <span class="k">'compass'</span>: <span class="k">'&lt;path d="…"/&gt;'</span>,
-}
+    <p class="sub">把文件放到 <span class="mono">src/icons/my-icons.ts</span>，在应用入口调一次
+      <code>registerMyIcons()</code> —— 文件里已经带好了这个函数，
+      界面图标与品牌图标一起注册，<b>不需要逐个注册</b>。</p>
+    <pre><span class="c">// src/main.ts —— 在应用入口调用一次</span>
+<span class="k">import</span> { registerMyIcons } from <span class="c">'./icons/my-icons'</span>
 
-<span class="c">// 品牌 logo 单独一组（走填充渲染）</span>
-<span class="k">export const</span> MY_BRAND_ICONS = {
-  <span class="k">'my-brand'</span>: <span class="k">'&lt;path fill="currentColor" d="…"/&gt;'</span>,
-}</pre>
-    <pre><span class="c">// src/main.ts —— 在应用入口注册一次</span>
-<span class="k">import</span> { registerIcons } from <span class="k">'ui-standards'</span>
-<span class="k">import</span> { MY_ICONS, MY_BRAND_ICONS } from <span class="k">'./icons/my-icons'</span>
-
-registerIcons(MY_ICONS)
-registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
-    <p class="sub">之后 <span class="mono">&lt;UiIcon name="rocket" /&gt;</span> 就能用了。
-      图标数据在你的源码里，<b>不依赖 node_modules</b>。</p>
+registerMyIcons()</pre>
+    <p class="sub">之后 <span class="mono">&lt;UiIcon name="rocket" /&gt;</span> 就能用。
+      <b>没有类名</b> —— 名字就是唯一标识。</p>
+    <p class="sub">图标数据在你的源码里，<b>不依赖 node_modules</b>：
+      重装依赖、升级版本都不会丢。</p>
   </section>
 
   <section>
@@ -74,6 +66,12 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
         <button class="ip-tab is-active" type="button" role="tab" aria-selected="true" data-set="ui">界面图标</button>
         <button class="ip-tab" type="button" role="tab" aria-selected="false" data-set="brand">品牌 logo</button>
       </div>
+      <!-- 精选集里已有的图标不可选。留这个开关是因为搜常见词时它们能占掉
+           一半结果，看着碍事；关掉只是把它们藏起来，不影响可选范围。 -->
+      <label class="ip-toggle">
+        <input id="ipHideBuiltin" type="checkbox">
+        <span>隐藏内置</span>
+      </label>
     </div>
 
     <p class="sub" id="ipStatus" aria-live="polite">正在加载图标库…</p>
@@ -173,6 +171,7 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
      几秒后自动回到图标条 —— 这两件事不该抢同一块位置。 */
   var barMessage = "";
   var resetBtn = document.getElementById("ipReset");
+  var hideBuiltinEl = document.getElementById("ipHideBuiltin");
   var tabs = Array.prototype.slice.call(document.querySelectorAll(".ip-tab"));
 
   var state = {
@@ -185,7 +184,8 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
     shown: 0,
     query: "",
     selected: {},   // { 'ui:lock': { body: '<path …/>' } }
-    builtin: {},    // { 'ui:search': true } —— 精选集里已有的
+    builtin: {},    // { 'ui:search': true } —— 精选集里已有的，不可选
+    hideBuiltin: false,
   };
 
   /* ---------- 选中项持久化 ---------- */
@@ -312,11 +312,24 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
     return ensureBodies(set, slice).then(function () {
       var html = slice.map(function (name) {
         var k = keyOf(set, name);
-        var on = state.selected[k] ? " is-on" : "";
-        var builtin = state.builtin[k] ? '<span class="ip-cell__builtin" title="精选集里已有，不需要自己加">内置</span>' : "";
-        return '<button type="button" class="ip-cell' + on + '" role="option" aria-selected="' + (!!state.selected[k]) +
-          '" data-name="' + name + '" title="' + name + '">' +
-          iconSVG(set, bodyOf(set, name), 24) + builtin +
+        var isBuiltin = !!state.builtin[k];
+        var on = !isBuiltin && state.selected[k];
+
+        /* 内置的已随包发布，不需要再导出一份副本 —— 导出只会遮蔽内置图标，
+           以后库里改进它，使用方收不到。所以整格不可选。
+
+           用 aria-disabled 而不是 disabled：仍可聚焦、仍会被读屏念出来，
+           使用者才知道「这个不用加」，而不是遇到一个凭空不能点的格子。 */
+        var cls = "ip-cell" + (isBuiltin ? " is-builtin" : on ? " is-on" : "");
+        var aria = isBuiltin
+          ? ' aria-disabled="true"'
+          : ' aria-selected="' + (on ? "true" : "false") + '" data-name="' + name + '"';
+        var title = isBuiltin ? name + "（已内置，无需添加）" : name;
+        var badge = isBuiltin ? '<span class="ip-cell__builtin">已内置</span>' : "";
+
+        return '<button type="button" class="' + cls + '" role="option"' + aria +
+          ' title="' + title + '">' +
+          badge + iconSVG(set, bodyOf(set, name), 24) +
           '<span class="ip-cell__name">' + name + "</span></button>";
       }).join("");
       gridEl.insertAdjacentHTML("beforeend", html);
@@ -331,10 +344,17 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
     var loaded = state.shown;
     var lib = state.libs[state.set];
     var all = lib ? lib.names.length : 0;
+    var builtinInResult = state.filtered.filter(function (n) {
+      return state.builtin[keyOf(state.set, n)];
+    }).length;
+
+    var tail = builtinInResult
+      ? "（其中 " + builtinInResult + " 个已内置，不可选）"
+      : "";
     if (state.query) {
-      statusEl.textContent = "搜索「" + state.query + "」命中 " + total + " 个，已显示 " + loaded + " 个";
+      statusEl.textContent = "搜索「" + state.query + "」命中 " + total + " 个，已显示 " + loaded + " 个" + tail;
     } else {
-      statusEl.textContent = "共 " + all + " 个，已显示 " + loaded + " 个";
+      statusEl.textContent = "共 " + all + " 个，已显示 " + loaded + " 个" + tail;
     }
   }
 
@@ -342,9 +362,13 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
     var lib = state.libs[state.set];
     if (!lib) return;
     var q = state.query.toLowerCase();
-    state.filtered = q
+    var names = q
       ? lib.names.filter(function (n) { return n.indexOf(q) >= 0; })
       : lib.names.slice();
+    if (state.hideBuiltin) {
+      names = names.filter(function (n) { return !state.builtin[keyOf(state.set, n)]; });
+    }
+    state.filtered = names;
     return renderGrid(true);
   }
 
@@ -352,7 +376,11 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
   gridEl.addEventListener("click", function (e) {
     var cell = e.target.closest(".ip-cell");
     if (!cell) return;
+    /* 内置格没有 data-name，且带 aria-disabled —— 点它什么都不发生。
+       这里再判一次，防止将来改了模板却漏了守卫。 */
+    if (cell.classList.contains("is-builtin")) return;
     var name = cell.getAttribute("data-name");
+    if (!name) return;
     var k = keyOf(state.set, name);
     if (state.selected[k]) {
       delete state.selected[k];
@@ -521,11 +549,14 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
   }
 
   function mergeImported(parsed) {
-    var added = 0, known = 0;
+    var added = 0, known = 0, builtin = 0;
     [["ui", parsed.ui], ["brand", parsed.brand]].forEach(function (pair) {
       var set = pair[0], map = pair[1] || {};
       Object.keys(map).forEach(function (name) {
         var k = keyOf(set, name);
+        /* 旧文件里可能含已内置的名字（那时候还能选）。跳过并报出来，
+           而不是悄悄丢掉 —— 使用者需要知道那一项已经不用自己带了。 */
+        if (state.builtin[k]) { builtin++; return; }
         if (state.selected[k]) { known++; return; }
         state.selected[k] = { body: map[name] };
         added++;
@@ -539,7 +570,7 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
       var cell = gridEl.querySelector('.ip-cell[data-name="' + nameOf(k) + '"]');
       if (cell) { cell.classList.add("is-on"); cell.setAttribute("aria-selected", "true"); }
     });
-    return { added: added, known: known };
+    return { added: added, known: known, builtin: builtin };
   }
 
   importBtn.addEventListener("click", function () { importEl.click(); });
@@ -551,7 +582,10 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
     reader.onload = function () {
       try {
         var result = mergeImported(parseExported(String(reader.result || "")));
-        flashBar("导入 " + result.added + " 个" + (result.known ? "，" + result.known + " 个已在清单里" : ""));
+        var notes = [];
+        if (result.known) notes.push(result.known + " 个已在清单里");
+        if (result.builtin) notes.push(result.builtin + " 个已内置、不用自己带");
+        flashBar("导入 " + result.added + " 个" + (notes.length ? "，" + notes.join("，") : ""));
       } catch (err) {
         flashBar("导入失败：文件读不出图标数据，确认是这里导出的 my-icons.ts");
       }
@@ -571,7 +605,6 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
     var keys = Object.keys(state.selected);
     var uiNames = keys.filter(function (k) { return k.indexOf("ui:") === 0; }).map(nameOf);
     var brandNames = keys.filter(function (k) { return k.indexOf("brand:") === 0; }).map(nameOf);
-    var overrides = keys.filter(function (k) { return state.builtin[k]; });
 
     /* 进度和结果都写在常驻操作条上：点导出时视线在底部，
        statusEl 在 02 节，看不到。 */
@@ -589,14 +622,18 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
         " * 项目自选图标 —— 由「通用 UI 规范 · 图标选择器」导出",
         " * ------------------------------------------------------------",
         " * 用法：",
-        " *   import { MY_ICONS, MY_BRAND_ICONS } from './icons/my-icons'",
-        " *   registerIcons(MY_ICONS)",
-        " *   registerIcons(MY_BRAND_ICONS, { brand: true })",
+        " *   import { registerMyIcons } from './icons/my-icons'",
+        " *   registerMyIcons()      // 在应用入口调用一次",
+        " *",
+        " * 之后 <UiIcon name=\"rocket\" /> 即可用。图标不占类名 ——",
+        " * 名字就是唯一标识，没有为每个图标生成 CSS 类。",
         " *",
         " * 数据写在你自己的源码里，重装依赖、升级版本都不会丢。",
         " * 补图标：把本文件导回图标选择器，接着挑，再导出覆盖本文件。",
         ...sources,
         " * ============================================================ */",
+        "",
+        "import { registerIcons } from 'ui-standards'",
         "",
         "export const MY_ICONS: Record<string, string> = {",
         uiNames.length ? toTs(ui) : "",
@@ -604,6 +641,12 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
         "",
         "export const MY_BRAND_ICONS: Record<string, string> = {",
         brandNames.length ? toTs(brand) : "",
+        "}",
+        "",
+        "/** 注册本文件的全部图标。在应用入口同步调用一次即可。 */",
+        "export function registerMyIcons(): void {",
+        "  registerIcons(MY_ICONS)",
+        "  registerIcons(MY_BRAND_ICONS, { brand: true })",
         "}",
         "",
       ];
@@ -616,10 +659,7 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
       document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
 
-      var tail = overrides.length
-        ? "（其中 " + overrides.length + " 个覆盖了内置图标）"
-        : "";
-      flashBar("已导出 " + keys.length + " 个图标" + tail);
+      flashBar("已导出 " + keys.length + " 个图标");
       statusEl.textContent = "已导出 " + keys.length + " 个图标";
     });
   });
@@ -647,6 +687,11 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
   });
 
   moreBtn.addEventListener("click", function () { renderGrid(false); });
+
+  hideBuiltinEl.addEventListener("change", function () {
+    state.hideBuiltin = !!hideBuiltinEl.checked;
+    applyFilter();
+  });
 
   resetBtn.addEventListener("click", function () {
     if (!selCount()) return;

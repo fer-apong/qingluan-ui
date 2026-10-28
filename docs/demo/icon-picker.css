@@ -55,18 +55,39 @@
 }
 .ip-cell.is-on .ip-cell__name{color:var(--text-on-tint)}
 
-/* 「内置」角标：这一格的名字精选集里已经有了。
-   不是禁止选，只是提醒 —— 选了会导出一份遮蔽内置图标的副本，
-   以后库里改进这个图标就收不到了。
-   用绝对定位压在格子右上角，不占网格高度（占了会让每格高度不齐）。 */
+/* 内置格：不可选。精选集里已经有了，再导出一份只会遮蔽内置图标 ——
+   以后库里改进它，使用方收不到。整格降低对比 + 划掉名字，
+   让「不可点」在视觉上也成立，而不是点了没反应。
+
+   ⚠️ 不能用 opacity 压整体：图标本身要能看清（使用者需要判断
+      是不是同一个图标）。只压边框与名字。 */
 .ip-cell{position:relative}
+.ip-cell.is-builtin{
+  cursor:default;
+  border-style:dashed;
+  background:transparent;
+}
+.ip-cell.is-builtin:hover{border-color:var(--border-subtle)}
+.ip-cell.is-builtin .icon{color:var(--text-secondary)}
+.ip-cell.is-builtin .ip-cell__name{
+  color:var(--text-secondary);
+  text-decoration:line-through;
+}
 .ip-cell__builtin{
   position:absolute;top:4px;right:4px;
   padding:0 4px;border-radius:var(--radius-xs);
   font-size:var(--fs-xs);line-height:14px;
   background:var(--surface-subtle);color:var(--text-secondary);
 }
-.ip-cell.is-on .ip-cell__builtin{background:var(--surface-card);color:var(--text-brand)}
+
+/* 「隐藏内置」开关。搜索常见词时内置格能占掉一半结果，
+   看着碍事；默认关着 —— 先让人看到「这些已经不用自己加」。 */
+.ip-toggle{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:var(--fs-ui);color:var(--text-secondary);
+  cursor:pointer;user-select:none;
+}
+.ip-toggle input{accent-color:var(--color-primary-500);cursor:pointer}
 
 .ip-empty{
   grid-column:1/-1;padding:26px 0;text-align:center;
