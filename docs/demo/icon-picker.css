@@ -61,7 +61,7 @@
 }
 .ip-more{display:flex;justify-content:center;margin-top:18px}
 
-/* 已选清单 */
+/* 已选清单（03 节） */
 .ip-selected{margin-top:14px;display:flex;flex-direction:column;gap:14px}
 .ip-sel-group{display:flex;flex-direction:column;gap:8px}
 .ip-sel-lab{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary)}
@@ -81,10 +81,52 @@
 }
 .ip-chip__x:hover{background:var(--color-error-bg);color:var(--color-error-text)}
 
-.ip-actions{display:flex;align-items:center;gap:12px;margin-top:18px}
-.ip-hint{font-size:var(--fs-sm);color:var(--text-secondary)}
+/* 底部常驻操作条。
+   sticky 而不是 fixed：fixed 会盖住页脚与滚动内容，且要自己算左右偏移
+   （侧栏 full / mini / hidden 三态各不相同）。sticky 只在自己的包含块里吸底，
+   到页面末尾自然回到内容流，不需要知道侧栏多宽。
+
+   ⚠️ 包含块必须够高：它是 .container 的最后一个子元素，吸底范围覆盖整页。
+      放进 section 03 里就只在那一小段生效 —— 滚图标网格时看不到。
+   ⚠️ z-index 只能到 --z-sticky：必须低于抽屉与 Toast，否则弹层打开时
+      会浮在遮罩上方，用户点到一块实际不可见的东西。 */
+.ip-bar{
+  position:sticky;bottom:0;
+  z-index:var(--z-sticky);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin-top:20px;
+  padding:10px 14px;
+  border:1px solid var(--border-subtle);
+  border-radius:var(--radius-media);
+  background:var(--surface-card);
+  box-shadow:var(--shadow-pop);
+}
+.ip-bar__info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ip-bar__count{font-size:var(--fs-ui);font-weight:var(--fw-medium);color:var(--text-heading)}
+.ip-bar__names{
+  font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);
+  /* 名字串会很长：单行省略。完整清单在 03 节，这里只做「加进去了」的确认 */
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.ip-bar__actions{display:flex;align-items:center;gap:8px;flex:none}
 
 @media(max-width:640px){
   .ip-grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
   .ip-toolbar .input{max-width:none}
+  /* 窄屏把操作条压成两行：名字一行、按钮一行，按钮不缩 */
+  .ip-bar{flex-direction:column;align-items:stretch;gap:8px}
+  .ip-bar__actions{justify-content:flex-end}
+}
+
+/* 「回到顶部」气泡与操作条抢同一个右下角。
+   窄屏下操作条横跨整个内容宽，气泡会正好压住「导出文件」。
+   抬升量由页面脚本写进 --ip-bar-h（ResizeObserver 实测操作条高度）——
+   写死 56 / 96 这类数字会在名字换行、语言变化时失准。 */
+body:has(.ip-bar) .back-to-top {
+  inset-block-end: calc(var(--space-6) + var(--ip-bar-h, 56px) + var(--space-2));
+}
+@media (max-width: 640px) {
+  body:has(.ip-bar) .back-to-top {
+    inset-block-end: calc(var(--space-4) + var(--ip-bar-h, 96px) + var(--space-2));
+  }
 }

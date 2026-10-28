@@ -10,6 +10,14 @@
 .cdemo__lab{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:8px}
 .cdemo__row{background:var(--surface-page);border:1px solid var(--border-subtle);border-radius:var(--radius-media);padding:20px;overflow:hidden}
 
+/* 横排演示：一行几个东西并排（图标尺寸、按钮组、开关 + 说明）。
+   ⚠️ .cdemo__row 本身是 block —— 里面写 gap / align-items 没有任何效果。
+      这条坑踩过：演示岛只给 gap 不写 display，间距静默消失，
+      看起来像「组件没样式」。要让子元素横排就加这个修饰类，
+      不要在 TS 里写行内 flex。 */
+.cdemo__row--inline{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)}
+.cdemo__row--stack{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3)}
+
 /* 静态示例：dialog 的 open 已写死，去掉它自带的居中与遮罩，
    只保留对话框本体，否则会盖住整页。 */
 .cdemo__dialog,.cdemo__drawer{

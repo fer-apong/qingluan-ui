@@ -40,7 +40,7 @@
       <b>这个页面只在规范仓库里可用，不会随 npm 包发布。</b>
       它是个「挑一次、拷走、以后不再用」的工具 ——
       为了它让每个使用方多下载几 MB 图标数据不划算。
-      使用方需要加图标时，按「图标」页第 10 节的「情况一」在自己项目里注册。
+      使用方需要加图标时，按「图标」页第 10 节在自己项目里注册。
     </div>
 
     <h3>导出之后怎么接</h3>
@@ -74,7 +74,6 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
         <button class="ip-tab is-active" type="button" role="tab" aria-selected="true" data-set="ui">界面图标</button>
         <button class="ip-tab" type="button" role="tab" aria-selected="false" data-set="brand">品牌 logo</button>
       </div>
-      <button id="ipReset" class="btn btn--outline btn--sm" type="button">清空选择</button>
     </div>
 
     <p class="sub" id="ipStatus" aria-live="polite">正在加载图标库…</p>
@@ -88,13 +87,31 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
 
   <section>
     <h2>03 已选</h2>
-    <p class="sub">这些是你挑出来的图标，<b>存在这台浏览器里</b> —— 换浏览器或清缓存会丢，所以挑完尽快导出。</p>
+    <p class="sub">这些是你挑出来的图标，<b>存在这台浏览器里</b> —— 换浏览器或清缓存会丢，所以挑完尽快导出。
+      下面的清单可以逐个移除；底部的操作条会跟着滚动，随时能看到选中了几个、导出。</p>
     <div id="ipSelected" class="ip-selected"></div>
-    <div class="ip-actions">
-      <button id="ipExport" class="btn btn--primary" type="button">导出文件</button>
-      <span class="ip-hint" id="ipExportHint">选中图标后可导出</span>
-    </div>
   </section>
+
+  <!-- 操作条：sticky 贴视口底部。
+       放在 .container 末尾（而不是 section 03 里面）—— sticky 的活动范围受
+       包含块限制，塞进 section 03 就只能在页面最底部那一小段里吸底，
+       滚图标网格时根本看不到。作为 .container 的最后一个子元素，
+       它的自然位置在整页末尾，于是从第一屏起就吸在视口底部，
+       滚到底时自然落回内容流，不会盖住页脚。 -->
+  <div class="ip-bar">
+    <!-- aria-live 只挂在计数上：
+         每次点选都念一遍最多 6 个名字太吵，而完整清单在 03 节里，
+         读屏用户需要细节时去那里读。按钮不进 live region ——
+         否则每次选中都会把「清空、导出文件」也念一遍。 -->
+    <div class="ip-bar__info">
+      <span class="ip-bar__count" id="ipCount" aria-live="polite">还没选中图标</span>
+      <span class="ip-bar__names" id="ipNames" aria-hidden="true">在网格里点一下即可加入</span>
+    </div>
+    <div class="ip-bar__actions">
+      <button id="ipReset" class="btn btn--outline btn--sm" type="button">清空</button>
+      <button id="ipExport" class="btn btn--primary btn--sm" type="button" disabled>导出文件</button>
+    </div>
+  </div>
 
 </div>
 <!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
@@ -131,7 +148,8 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
   var moreBtn = document.getElementById("ipMore");
   var selectedEl = document.getElementById("ipSelected");
   var exportBtn = document.getElementById("ipExport");
-  var exportHint = document.getElementById("ipExportHint");
+  var countEl = document.getElementById("ipCount");
+  var namesEl = document.getElementById("ipNames");
   var resetBtn = document.getElementById("ipReset");
   var tabs = Array.prototype.slice.call(document.querySelectorAll(".ip-tab"));
 
@@ -302,21 +320,38 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
     renderSelected();
   });
 
-  /* ---------- 已选清单 ---------- */
+  /* ---------- 已选清单 ----------
+     两处要同步：03 节里的可移除清单，和底部常驻操作条。
+     操作条是滚动画布时的唯一反馈 —— 挑图标时视线在网格上，
+     没人在每点一次之后把页面滚回底部确认一下。 */
   function renderSelected() {
     var keys = Object.keys(state.selected);
-    if (!keys.length) {
-      selectedEl.innerHTML = '<p class="ip-empty">还没有选中任何图标。在上面的网格里点一下即可。</p>';
-      exportBtn.disabled = true;
-      exportHint.textContent = "选中图标后可导出";
-      return;
-    }
-    exportBtn.disabled = false;
-    exportHint.textContent = "共 " + keys.length + " 个";
 
     /* 按库分组，保证导出时两类分开 */
     var ui = keys.filter(function (k) { return k.indexOf("ui:") === 0; }).map(function (k) { return k.slice(3); });
     var brand = keys.filter(function (k) { return k.indexOf("brand:") === 0; }).map(function (k) { return k.slice(6); });
+
+    /* 底部操作条 */
+    if (!keys.length) {
+      countEl.textContent = "还没选中图标";
+      namesEl.textContent = "在网格里点一下即可加入";
+      exportBtn.disabled = true;
+      resetBtn.disabled = true;
+    } else {
+      countEl.textContent = "已选 " + keys.length + " 个";
+      /* 名字串太长会顶开布局：只展示前 6 个，其余折叠成「等 N 个」，
+         完整清单在 03 节。 */
+      var shown = keys.slice(0, 6).map(function (k) { return k.split(":")[1]; });
+      namesEl.textContent = shown.join("、") + (keys.length > 6 ? " 等 " + keys.length + " 个" : "");
+      exportBtn.disabled = false;
+      resetBtn.disabled = false;
+    }
+
+    /* 03 节的详细清单 */
+    if (!keys.length) {
+      selectedEl.innerHTML = '<p class="ip-empty">还没有选中任何图标。在上面的网格里点一下即可。</p>';
+      return;
+    }
 
     selectedEl.innerHTML =
       '<div class="ip-sel-group"><span class="ip-sel-lab">界面图标 ' + ui.length + '</span>' +
@@ -355,7 +390,9 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
     var uiNames = keys.filter(function (k) { return k.indexOf("ui:") === 0; }).map(function (k) { return k.slice(3); });
     var brandNames = keys.filter(function (k) { return k.indexOf("brand:") === 0; }).map(function (k) { return k.slice(6); });
 
-    statusEl.textContent = "正在准备导出…";
+    /* 导出进度和结果都写在常驻操作条上。
+       statusEl 在 02 节，用户点了导出时视线在底部，看不到那一行。 */
+    countEl.textContent = "正在准备导出…";
     Promise.all([
       uiNames.length ? loadBodies("ui", uiNames) : Promise.resolve({}),
       brandNames.length ? loadBodies("brand", brandNames) : Promise.resolve({}),
@@ -391,6 +428,7 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
       a.click();
       document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      countEl.textContent = "已导出 " + keys.length + " 个图标";
       statusEl.textContent = "已导出 " + keys.length + " 个图标";
     });
   });
@@ -457,6 +495,22 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
       prepareLib(state.set).then(applyFilter).then(updateStatus);
     });
   });
+
+  /* ---------- 操作条高度 → CSS 变量 ----------
+     「回到顶部」气泡与操作条都占右下角。气泡在组件里是 fixed 定位，
+     不知道这里有一条 70–120px 高的常驻条，会正好压住「导出文件」。
+     实测高度写进 --ip-bar-h，由 icon-picker.css 用来抬升气泡。
+     用 ResizeObserver 而不是写死数字：名字串换行、窄屏两行、
+     字号变化都会改变高度，写死的值必然在某个情况下失准。 */
+  if (window.ResizeObserver) {
+    var barEl = document.querySelector(".ip-bar");
+    new ResizeObserver(function () {
+      /* 用 border-box 实测高度，不用 contentRect —— 它不含内边距与边框，
+         算出来的值会偏小，气泡仍会压住操作条一角。 */
+      var h = Math.round(barEl.getBoundingClientRect().height);
+      document.documentElement.style.setProperty("--ip-bar-h", h + "px");
+    }).observe(barEl);
+  }
 
   /* ---------- 启动 ---------- */
   loadSelected();
