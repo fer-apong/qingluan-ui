@@ -210,7 +210,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 <!-- gen:inventory:start -->
 <!-- 由 npm run gen:inventory 生成，勿手改。新增组件后重跑。 -->
 
-39 个组件，39 个六段齐全，39 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
+40 个组件，40 个六段齐全，40 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
 
 **表单字段**
 
@@ -279,6 +279,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 | 组件 | 文档页 | 六段 | 演示岛 |
 |---|---|---|---|
 | `UiIcon` | `icon.md` | ✓ | ✓ |
+| `UiIconButton` | `icon-button.md` | ✓ | ✓ |
 | `UiVisuallyHidden` | `visually-hidden.md` | ✓ | ✓ |
 
 <!-- gen:inventory:end -->
@@ -298,6 +299,32 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 
 **每个演示岛会拿到独立的 `idPrefix`** —— 多个 `createApp` 各自从 0 开始编号，
 不设前缀会让不同岛的字段撞 id，标签的 `for` 指向别处的输入框。
+
+### 给精选集加图标（维护者）
+
+使用方加图标是 `registerIcons()`，写在文档站「图标」页第 10 节。**下面这套
+只属于维护者** —— 它改的是随包发布的精选集，会进所有使用方的包里，需要发版。
+放在这里而不是文档站：使用方读它没有用，只会多一个「我是不是该改依赖包」的犹豫。
+
+```bash
+# 1. 把名字写进 scripts/build-icons.mjs 的 UI_ICONS 分类列表（长期生效的唯一位置）
+# 2. 重新生成 sprite 与清单
+node scripts/build-icons.mjs
+# 3. 重新生成组件读取的图标数据 —— 漏了这步组件渲染不出来
+node scripts/build-icon-data.mjs
+# 4. 提交 src/icons/*.svg、manifest.json、data.generated.ts
+```
+
+| 参数 | 用途 | 能不能作为长期方案 |
+|---|---|---|
+| `--list=<正则>` | 在 6,286 + 3,739 个名字里搜 | 是，只读 |
+| `--add=a,b` | 本次生成临时追加几个 | **否**，下次不带它就消失 |
+| `--full` | 打全量 Tabler（2.1 MB / gzip 340 KB） | 否，应急出口 |
+
+两个生成脚本可复现：同输入跑两遍，`tabler.svg` / `brands.svg` /
+`data.generated.ts` 逐字节相同（`manifest.json` 里的 `generated`
+时间戳除外）。`data.generated.ts` 的文件头由 `build-icon-data.mjs`
+里的模板拼出，**改注释要改模板再重跑**，不要直接编辑产物。
 
 ---
 

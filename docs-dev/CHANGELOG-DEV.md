@@ -735,3 +735,65 @@ HTML 先完成解析并渲染第一帧（此时正文是全宽的 `.container`�
 - `check-overflow.mjs` 视口从 11 档扩到 15 档，覆盖五档栅格断点与外壳断点的
   **两侧边界**（639/640、767/768、879/880、1023/1024、1279/1280、1439/1440）。
 - `DEVELOPMENT.md` 写明：**外壳断点与栅格档位是两套**，只有方向共享。
+
+## 2026-10-28 · 图标页收口与 UiIconButton
+
+**依据存档**：[archive/2026-10-28-图标页收口与-UiIconButton.md](archive/2026-10-28-图标页收口与-UiIconButton.md)
+
+### 新增
+
+| 项 | 内容 |
+|---|---|
+| `UiIconButton` | 纯图标按钮。`icon` + `label` 必填，`size` md/sm 只改盒子（图标恒 20px），`tone` neutral/danger，`type` 默认 `button` |
+| `.icon-btn--danger` | 破坏性操作的图标按钮配色。只换颜色，不动尺寸与点击区域 |
+| `docs-dev/components/icon-button.md` | 六段契约 + 演示岛 `icon-button` |
+| `DEVELOPMENT.md` §8 末「给精选集加图标（维护者）」 | 三个生成脚本的用法、`--add` / `--full` 的适用边界、可复现性说明 |
+
+演示岛新增三个：`icon-interface`（04 组件接口，六个属性各一个渲染样例）、
+`icon-sizes`（05 尺寸，替换原先手写的 `<svg><use>`）、`icon-button`（08 用法）。
+
+### 修改
+
+- **图标页 04 节补演示**：原文只有一段代码，讲的就是「五个属性各长什么样」，
+  却一个都没渲染。
+- **图标页 05 节改为演示岛**：原为手写 `<svg class="icon icon--16"><use
+  href="../src/icons/tabler.svg#i-search">`，图标改名后不会有人发现它是空的。
+- **图标页 09 无障碍**：纯图标按钮的推荐写法从 `aria-label="…"` 改为
+  `UiIconButton label="…"`；补一句 `label` 必填、漏了在类型检查阶段报错。
+- **图标选择器「已选」改为底部常驻操作条**：`.container` 的最后一个子元素 +
+  `position: sticky; bottom: 0`。选中数 / 已选名字 / 清空 / 导出同条显示。
+  包含块必须够高 —— 塞进 section 03 就只在页面最底部那一小段吸底。
+- **选择器「清空」从工具栏挪到操作条**，并在无选中时一并禁用。
+- **回到顶部气泡在图标选择器页抬升**：操作条占着右下角，气泡会压住「导出文件」。
+  抬升量由 `ResizeObserver` 实测写进 `--ip-bar-h`，不写死数字。
+- **表单页两处 `<use href="…/tabler.svg#i-…">` 改为 `<UiIcon>`**
+  （输入框图标、按钮图标）。
+- **演示岛摆位改为行内 `display:flex; flex-wrap:wrap`**：`docs/demo/components.css`
+  的 `.cdemo__row` 只给了背景与内边距，没有 `display: flex`。图标页三个演示的
+  间距、居中此前靠 `gap` 属性（在非 flex 容器里无效）。同页的
+  `DemoThemeToggle` / `DemoLocaleProvider` 有同样问题，一并补上。
+- **图标页尺寸演示的档位名改用 `--text-heading`**：原用 `--text-muted`
+  （#949494），在页面底上只有 2.88:1，12px 文字按正文标准需要 4.5:1，
+  `check-contrast` 判失败。现在档位名用 heading + medium，用途说明用 secondary。
+
+### 删除
+
+- **图标页 08 节的「纯 HTML」整段**（`<svg><use href="/src/icons/…">` ×2）。
+  本库是 Vue 3 + 构建工具，使用方一定要构建；`docs/` 自身也跑在 Vite 上。
+  这段给出的是不存在的第二条路。
+- **全站 `file://` 论断**（5 处）：组件「双击 html 也能显示」、纯 HTML 在
+  `file://` 下空白、选择器的 http 提示、`UiIcon.vue` 与
+  `build-icon-data.mjs` / `data.generated.ts` 注释里的同一条理由。
+  理由里换成仍然成立的两条：Vite 内联成 data URI 后 `<use>` 取不到 symbol
+  （实测 bbox 0×0）、`<use>` 要求使用方部署 sprite 文件。
+- **图标页 10 节的「情况二：进图标库共享」与「先查名字」里的仓库脚本用法**。
+  `scripts/build-icons.mjs` 不在 npm 包里，使用方读了只会多一个
+  「我是不是该改依赖包」的疑问。维护者流程移到 `DEVELOPMENT.md`。
+- **选择器的 `.ip-actions` / `.ip-hint`** 两个类：功能并入 `.ip-bar`。
+- **表单页 toast 段的「静态页」措辞**：「只有静态 HTML 能做」改为
+  「要自己写结构」；组件页 toast 的「在静态页面里手写」改为「在自定义结构里手写」。
+
+### 顺带校正
+
+- 图标页与组件页里 `UiIcon name="close"` 改为 `name="x"` —— `close`
+  不在精选集的 329 个界面图标里，照着写会渲染空白。文档自己在教一个错误的名字。
