@@ -300,33 +300,45 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 **每个演示岛会拿到独立的 `idPrefix`** —— 多个 `createApp` 各自从 0 开始编号，
 不设前缀会让不同岛的字段撞 id，标签的 `for` 指向别处的输入框。
 
-### 给精选集加图标（维护者）
+### 图标（两层）
 
-使用方加图标是 `registerIcons()`，写在文档站「图标」页第 10 节。**下面这套
-只属于维护者** —— 它改的是随包发布的精选集，会进所有使用方的包里，需要发版。
-放在这里而不是文档站：使用方读它没有用，只会多一个「我是不是该改依赖包」的犹豫。
+| 层 | 谁在用 | 加图标的方式 |
+|---|---|---|
+| 使用方 | 装了包的项目 | `registerIcons()` 写在自己源码里。文档站「图标」页第 10 节 |
+| 维护者 | 本仓库 | 改 `UI_ICONS` 清单 + 跑三个生成脚本，进发布包 |
+
+使用方的流程（也是文档站要写清的）：图标选择器挑 → 导出 `my-icons.ts` →
+放进项目 → 入口 `registerIcons()`。补图标时把上次的文件导回选择器接着挑。
+
+**维护者这边：**
 
 ```bash
-# 1. 把名字写进 scripts/build-icons.mjs 的 UI_ICONS 分类列表（长期生效的唯一位置）
-# 2. 重新生成 sprite 与清单
-node scripts/build-icons.mjs
-# 3. 重新生成组件读取的图标数据 —— 漏了这步组件渲染不出来
-node scripts/build-icon-data.mjs
-# 4. 提交 src/icons/*.svg、manifest.json、data.generated.ts
+# 1. 把名字写进 scripts/build-icons.mjs 的 UI_ICONS 分类列表
+node scripts/build-icons.mjs        # 2. sprite + manifest
+node scripts/build-icon-data.mjs    # 3. 组件读的图标数据 + 名字联合类型
+# 4. 提交 src/icons/ 下的 svg、manifest.json、data.generated.ts
 ```
 
-| 参数 | 用途 | 能不能作为长期方案 |
+| 参数 | 用途 | 长期方案 |
 |---|---|---|
 | `--list=<正则>` | 在 6,286 + 3,739 个名字里搜 | 是，只读 |
-| `--add=a,b` | 本次生成临时追加几个 | **否**，下次不带它就消失 |
+| `--add=a,b` | 本次生成临时追加 | **否**，下次不带就消失 |
 | `--full` | 打全量 Tabler（2.1 MB / gzip 340 KB） | 否，应急出口 |
 
-两个生成脚本可复现：同输入跑两遍，`tabler.svg` / `brands.svg` /
-`data.generated.ts` 逐字节相同（`manifest.json` 里的 `generated`
-时间戳除外）。`data.generated.ts` 的文件头由 `build-icon-data.mjs`
-里的模板拼出，**改注释要改模板再重跑**，不要直接编辑产物。
+**三个生成脚本各自守一条不变量：**
+
+- `build-icons.mjs` 在 `tabler.svg` 头里写 Tabler 的版权声明（MIT 强制要求）。
+- `build-icon-data.mjs` 断言内置图标全是 24×24 视框 —— 内置数据只存标记，
+  视框统一按 24×24 处理。混进别的视框会静默变形，所以在这里拦住。
+- `build-icon-catalog.mjs` 断言两个全量库同样是 24×24，理由同上
+  （选择器导出的文件也只写名字 → 标记）。
+
+`data.generated.ts` 的文件头与名字联合类型都由模板拼出，**改注释要改模板
+再重跑**，不要直接编辑产物。
 
 ---
+
+## 9. 文档体系（三类）---
 
 ## 9. 文档体系（三类）
 

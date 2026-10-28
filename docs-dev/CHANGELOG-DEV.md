@@ -736,6 +736,58 @@ HTML 先完成解析并渲染第一帧（此时正文是全宽的 `.container`�
   **两侧边界**（639/640、767/768、879/880、1023/1024、1279/1280、1439/1440）。
 - `DEVELOPMENT.md` 写明：**外壳断点与栅格档位是两套**，只有方向共享。
 
+## 2026-10-28 · 自注册图标：闭环
+
+**依据存档**：[archive/2026-10-28-自注册图标闭环.md](archive/2026-10-28-自注册图标闭环.md)
+
+### 新增
+
+| 项 | 内容 |
+|---|---|
+| `registerIcons` 对象形态 | `{ body, viewBox }`，支持非 24×24 视框。字符串形态仍是最短写法 |
+| `getIcon()` | 返回 `{ body, viewBox }`，供上游工具用 |
+| `listIcons()` | 已注册的全部名字（含内置），回答「我加了哪些」 |
+| `DEFAULT_VIEW_BOX` | 常量 `"0 0 24 24"` |
+| `BuiltinIconName` 等三个类型 | 从 `data.generated.ts` 生成，`UiIcon.name` 与 `UiIconButton.icon` 都用了 |
+| 选择器「导入已有文件」 | 读回上次导出的 `my-icons.ts`（.ts / .js / .json），合并进已选 |
+| 选择器「内置」标记 | 网格与 chip 都标出精选集里已有的名字 |
+
+### 修改
+
+- **`registerIcons` 改成响应式。** 表从普通对象改成 `Map` + 一个版本 ref，
+  `getIcon` / `hasIcon` / `listIcons` 都读它。此前挂载之后再注册，表里查得到
+  但 DOM 不更新 —— 异步注册（接口返回、路由懒加载）会静默失败。
+- **`UiIcon` 自动识别填充图标。** 规则：标记里带 `fill="currentColor"` 且
+  不含 `stroke=` 即按填充渲染。内置 9 个 `-filled` 全部命中，329 个线性图标
+  零误判。`filled` 属性改为可选，显式传值时压过自动判断。
+- **`UiIcon` 用 `getIcon()` 的 viewBox 渲染**，不再写死 `0 0 24 24`。
+- **`UiIcon` 名查找失败时 `console.warn` 一次**（同一名字只警告一次）。
+- **图标墙改由 `UiIcon` 渲染**（新增 `docs/src/docs/demos/IconWall.vue`，
+  以及 `DemoIconWall` / `DemoBrandWall` 两个包装）。此前手写 `<svg><use>`，
+  `-filled` 图标被 `.icon` 描一圈边，展示的比实际用上去胖一号。
+- **图标选择器的选中项连标记一起存**（`localStorage` v2 键，读取时兼容 v1）。
+  只存名字的话，刷新后已选清单画不出图标 —— 对应分片可能一个都没拉过。
+  从 v1 迁移过来的选中项会在启动时补拉一次。
+- **选择器导出的文件带版权声明**：Tabler 那行写全 `Copyright (c) 2020-2026
+  Paweł Kuna`，品牌图标单独一行说明 CC0。
+- **`tabler.svg` 文件头补版权声明**：原头只写了「授权：MIT（需保留版权声明）」，
+  却没有声明本身。MIT 要求版权声明随副本分发。
+- **`README.md` 新增「图标」一节**：内置名字清单的位置、`registerIcons` 用法、
+  选择器地址、`listIcons` / `hasIcon`。此前包内两份文档一个字都没提图标能力。
+- **文档站正文列表补样式。** 基础层 `* { padding: 0 }` 把列表的缩进一起清了，
+  序号和圆点跑到内容框外看不见。`docs.css` 补 `ul`/`ol` 的 `padding-left`、
+  项间距与嵌套缩进，排除 `.md-list` / `.pick__list` 等自带排版的列表。
+
+### 删除
+
+- `docs/icon-picker.html` 里整段图标墙内联脚本（由 `IconWall.vue` 取代）。
+
+### 顺带校正
+
+- `.ip-cell` 的「内置」角标与 chip 内图标让选择器的视觉语言与图标墙一致。
+- `docs/demo/icons.css` 的尺寸说明改用 `--text-heading` / `--text-secondary`
+  两档，不再用 `--text-muted`（页面底上 2.88:1，12px 正文不够）。
+
 ## 2026-10-28 · 图标页收口与 UiIconButton
 
 **依据存档**：[archive/2026-10-28-图标页收口与-UiIconButton.md](archive/2026-10-28-图标页收口与-UiIconButton.md)
