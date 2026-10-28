@@ -296,82 +296,86 @@
 
   <section>
     <h2>04 间距</h2>
-    <p class="sub">4px 步进。中文界面里够细，又不会碎成一堆 2px 的微调。</p>
+    <p class="sub"><b>本库不提供间距工具类。</b>没有 <code>.p-4</code>、<code>.mt-3</code>、<code>.gap-2</code>
+      这种类 —— 间距已经写在元素与组件里，你用类名就自动得到，不需要自己调。
+      下面按「什么元素用什么间距」列，每行都指向能直接用的东西。</p>
+
+    <div class="note">
+      <b>为什么不做间距工具类。</b>工具类会把「间距刻度」变成一双手可以随意拨的旋钮：
+      这里 <code>.mt-3</code>、那里 <code>.mt-5</code>，几轮下来页面上出现十几个不同的间距，
+      节奏就没了。把间距固定在组件里，改一次全站跟着变 —— 这和「不提供视觉工具类」
+      是同一条立场（见本页第 06 节）。
+    </div>
+
+    <h3>落到元素上 —— 用哪个类，得到多少</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>元素 / 组件</th><th>类</th><th class="num">间距</th><th>是哪儿</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>卡片</td><td class="mono">.card--pad</td><td class="num">24</td><td>四边内边距（<code>--space-card</code>）</td></tr>
+          <tr><td>卡片标题→正文</td><td class="mono">.card__text</td><td class="num">8</td><td>上外边距</td></tr>
+          <tr class="hl"><td>表单字段</td><td class="mono">.field</td><td class="num">8</td><td>标签 / 控件 / 提示之间的间隙</td></tr>
+          <tr><td>按钮内图标→文字</td><td class="mono">.btn</td><td class="num">8</td><td>内间隙</td></tr>
+          <tr class="hl"><td>侧栏项图标→文字</td><td class="mono">.side-nav__item</td><td class="num">8</td><td>内间隙</td></tr>
+          <tr><td>等分栅格</td><td class="mono">.row</td><td class="num">24 / 16</td><td>桌面 24，&lt;768 降到 16</td></tr>
+          <tr class="hl"><td>12 栅格</td><td class="mono">.grid-12</td><td class="num">16 / 20 / 24</td><td>随断点递进：手机 16 → 平板 20 → 笔记本 24</td></tr>
+          <tr><td>区块节奏</td><td class="mono">.section</td><td class="num">56 / 80 / 120</td><td>上下留白，随断点递进（<code>--space-section</code>）</td></tr>
+          <tr class="hl"><td>页面标题区</td><td class="mono">.page-head</td><td class="num">48 / 8</td><td>上 48、下 8（<code>--space-12</code> / <code>--space-2</code>）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>这些间距长什么样</h3>
+    <p class="sub">同一个卡片，三处间距直接标在图上。虚线框内是内容盒，框外那一圈就是内边距。</p>
+    <div class="anatomy">
+      <div class="anatomy__tags">
+        <span class="anatomy__tag">padding 24 · 卡片内边距</span>
+        <span class="anatomy__tag">8 · 标题到正文</span>
+        <span class="anatomy__tag">24 · 相邻卡片之间（栅格 gap）</span>
+      </div>
+      <div class="anatomy__stage">
+        <div class="anatomy__box">
+          <h4 class="anatomy__title">专注产品研发</h4>
+          <p class="anatomy__text">型号 A1 · 标准版 · 升级版。虚线框是内容盒，框外那一圈是 24px 内边距；标题与正文之间 8px。</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>刻度本身</h3>
+    <p class="sub">4px 步进，十三档。这一组是<b>原料</b>，只在自建区块里直接用；
+      用现成组件时不需要碰它。</p>
     <div class="card card--pad">
-      <div class="vrow"><span class="lb">--space-1 · 4</span><span class="dm"><span class="spacebar" style="width:4px"></span></span><span class="sp">图标与文字间微调</span></div>
-      <div class="vrow"><span class="lb">--space-2 · 8</span><span class="dm"><span class="spacebar" style="width:8px"></span></span><span class="sp">行内元素间距</span></div>
-      <div class="vrow"><span class="lb">--space-3 · 12</span><span class="dm"><span class="spacebar" style="width:12px"></span></span><span class="sp">表单控件之间</span></div>
+      <div class="vrow"><span class="lb">--space-1 · 4</span><span class="dm"><span class="spacebar" style="width:4px"></span></span><span class="sp">图标与文字之间的光学微调</span></div>
+      <div class="vrow"><span class="lb">--space-2 · 8</span><span class="dm"><span class="spacebar" style="width:8px"></span></span><span class="sp"><b>最常用的一档</b>：行内元素、字段内间隙</span></div>
+      <div class="vrow"><span class="lb">--space-3 · 12</span><span class="dm"><span class="spacebar" style="width:12px"></span></span><span class="sp">紧凑堆叠</span></div>
       <div class="vrow"><span class="lb">--space-4 · 16</span><span class="dm"><span class="spacebar" style="width:16px"></span></span><span class="sp">垂直堆叠的段落</span></div>
       <div class="vrow"><span class="lb">--space-5 · 20</span><span class="dm"><span class="spacebar" style="width:20px"></span></span><span class="sp">标题到正文</span></div>
       <div class="vrow"><span class="lb">--space-6 · 24</span><span class="dm"><span class="spacebar" style="width:24px"></span></span><span class="sp"><b>卡片内边距、栅格间距</b></span></div>
       <div class="vrow"><span class="lb">--space-8 · 32</span><span class="dm"><span class="spacebar" style="width:32px"></span></span><span class="sp">区块内大分组</span></div>
       <div class="vrow"><span class="lb">--space-10 · 40</span><span class="dm"><span class="spacebar" style="width:40px"></span></span><span class="sp">大分组之间</span></div>
-      <div class="vrow"><span class="lb">--space-12 · 48</span><span class="dm"><span class="spacebar" style="width:48px"></span></span><span class="sp">页面级分组</span></div>
+      <div class="vrow"><span class="lb">--space-12 · 48</span><span class="dm"><span class="spacebar" style="width:48px"></span></span><span class="sp">页面级分组、页面标题区上留白</span></div>
       <div class="vrow"><span class="lb">--space-14 · 56</span><span class="dm"><span class="spacebar" style="width:56px"></span></span><span class="sp">手机端区块上下留白</span></div>
-      <div class="vrow"><span class="lb">--space-16 · 64</span><span class="dm"><span class="spacebar" style="width:64px"></span></span><span class="sp">区块内边距（大屏）</span></div>
-      <div class="vrow"><span class="lb">--space-20 · 80</span><span class="dm"><span class="spacebar" style="width:80px"></span></span><span class="sp">紧凑区块的上下留白</span></div>
-      <div class="vrow"><span class="lb">--space-30 · 120</span><span class="dm"><span class="spacebar" style="width:120px"></span></span><span class="sp"><b>区块上下留白（桌面）</b></span></div>
+      <div class="vrow"><span class="lb">--space-16 · 64</span><span class="dm"><span class="spacebar" style="width:64px"></span></span><span class="sp">大块内边距</span></div>
+      <div class="vrow"><span class="lb">--space-20 · 80</span><span class="dm"><span class="spacebar" style="width:80px"></span></span><span class="sp">平板端区块上下留白</span></div>
+      <div class="vrow"><span class="lb">--space-30 · 120</span><span class="dm"><span class="spacebar" style="width:120px"></span></span><span class="sp"><b>桌面端区块上下留白</b></span></div>
     </div>
 
-    <h3>语义别名 —— 实现时用这一组</h3>
-    <p class="sub">刻度是原料，语义别名是配方。写样式时优先用别名，含义清楚，将来整体调整也只改一处。</p>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>Token</th><th>值</th><th>用在哪</th></tr></thead>
-        <tbody>
-          <tr><td class="k">--space-inline</td><td>8px</td><td>行内元素：图标与文字、标签之间</td></tr>
-          <tr><td class="k">--space-field</td><td>12px</td><td>表单控件之间</td></tr>
-          <tr><td class="k">--space-stack</td><td>16px</td><td>垂直堆叠的段落、列表项</td></tr>
-          <tr><td class="k">--space-grid</td><td>24px</td><td>栅格间距（与 layout.css 一致）</td></tr>
-          <tr><td class="k">--space-card</td><td>24px</td><td>卡片内边距</td></tr>
-          <tr><td class="k">--space-block</td><td>32px</td><td>区块内的大分组间距</td></tr>
-          <tr><td class="k">--space-section</td><td>120 / 80 / 56</td><td>区块上下留白，随断点变化（见布局规范）</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <pre><span class="c">&lt;!-- 十三档刻度：4 → 120，与上方演示逐条对应。
-     页面侧优先用语义别名；刻度只在自建区块里直接用 --&gt;</span>
-
-<span class="c">/* 刻度（原名 · 值 · 典型用途） */</span>
-<span class="k">--space-1</span>:  4px;    <span class="c">/* 图标与文字间微调 */</span>
-<span class="k">--space-2</span>:  8px;    <span class="c">/* 行内元素间距 */</span>
-<span class="k">--space-3</span>:  12px;   <span class="c">/* 表单控件之间 */</span>
-<span class="k">--space-4</span>:  16px;   <span class="c">/* 垂直堆叠的段落 */</span>
-<span class="k">--space-5</span>:  20px;   <span class="c">/* 标题到正文 */</span>
-<span class="k">--space-6</span>:  24px;   <span class="c">/* 卡片内边距、栅格间距 */</span>
-<span class="k">--space-8</span>:  32px;   <span class="c">/* 区块内大分组 */</span>
-<span class="k">--space-10</span>: 40px;   <span class="c">/* 大分组之间 */</span>
-<span class="k">--space-12</span>: 48px;   <span class="c">/* 页面级分组 */</span>
-<span class="k">--space-14</span>: 56px;   <span class="c">/* 手机端区块上下留白 */</span>
-<span class="k">--space-16</span>: 64px;   <span class="c">/* 区块内边距（大屏） */</span>
-<span class="k">--space-20</span>: 80px;   <span class="c">/* 紧凑区块的上下留白 */</span>
-<span class="k">--space-30</span>: 120px;  <span class="c">/* 区块上下留白（桌面） */</span>
-
-<span class="c">/* 页面侧：能用语义别名就用别名 */</span>
-&lt;div class=<span class="k">"field"</span>&gt;          <span class="c">/* gap: --space-field (12) */</span>
-  &lt;label class=<span class="k">"field__label"</span>&gt;联系人&lt;/label&gt;
-  &lt;input class=<span class="k">"input"</span>&gt;
-  &lt;span class=<span class="k">"field__hint"</span>&gt;用于接收通知&lt;/span&gt;   <span class="c">/* 标签→控件 8，控件→提示 8 */</span>
-&lt;/div&gt;
-
-&lt;div class=<span class="k">"card card--pad"</span>&gt;      <span class="c">/* padding: --space-card (24) */</span>
-  &lt;h3 class=<span class="k">"card__title"</span>&gt;标题&lt;/h3&gt;
-  &lt;p class=<span class="k">"card__text"</span>&gt;正文&lt;/p&gt;                <span class="c">/* 标题→正文 8 */</span>
-&lt;/div&gt;
-
-&lt;div class=<span class="k">"grid-12"</span>&gt;               <span class="c">/* gap: --space-grid (24) */</span>
-&lt;div class=<span class="k">"row"</span>&gt;                    <span class="c">/* gap: --space-grid (24) */</span>
-&lt;section class=<span class="k">"section"</span>&gt;          <span class="c">/* 120 / 80 / 56，断点内置 */</span>
-
-<span class="c">/* 自建区块需要唯一值时，直接用刻度，不要写 18px 这种 */</span>
+    <h3>自己写样式时</h3>
+    <pre><span class="c">/* 自建区块：用刻度，不要写死 px */</span>
 <span class="k">.custom-block</span> {
   padding-block: var(--space-8);        <span class="c">/* 32 */</span>
   margin-top: var(--space-12);          <span class="c">/* 48 */</span>
 }
 <span class="k">.custom-block__title</span> { margin-bottom: var(--space-5); }  <span class="c">/* 20 标题到正文 */</span></pre>
 
-    <div class="note">
-      <b>没有 2px、6px、10px 这些值，也不要有。</b>一旦允许用刻度外的数字，间距就会慢慢失去节奏——这里 7px、那里 13px，页面看着「说不清哪里不对」但就是不整齐。需要微调时用 <code>calc()</code> 基于刻度算，不要把值写死。
+    <div class="note warn">
+      <b>布局间距只走刻度</b>（4 的倍数，十三档里挑）。写 18px、26px 这种值，
+      间距就会慢慢失去节奏 —— 这里 7px、那里 13px，页面看着「说不清哪里不对」但就是不整齐。
+      <br><br>
+      <b>组件内部的字形补偿是例外，但只准留在组件样式里。</b>为了让图标与 14px
+      文字视觉对齐、为了让胶囊标签看起来不满不扁，组件里会有 1–3px 的微调
+      （例如标记块的内边距、徽章的上下留白）。这些是<b>光学补偿</b>，不是布局节奏 ——
+      它们必须写在组件自己的样式里，不要复制到页面中。
     </div>
   </section>
 

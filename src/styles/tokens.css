@@ -276,13 +276,17 @@
   --space-20: 80px;
   --space-30: 120px;
 
-  /* 语义间距 —— 实现时用这一组 */
-  --space-inline: var(--space-2);   /* 8  行内元素：图标与文字、标签之间 */
-  --space-field:  var(--space-3);   /* 12 表单控件之间 */
-  --space-stack:  var(--space-4);   /* 16 垂直堆叠的段落、列表项 */
+  /* 语义间距 —— 只保留有实际使用方的三个。
+     ⚠️ 不再定义 --space-inline / --space-field / --space-stack / --space-block：
+        标称「实现时用这一组」，实际库里 0 引用 —— 组件用的是原始刻度
+        （var(--space-3) 之类，52 处）。留着它们只会让人以为该用别名。
+
+        别名只在**组件真的引用它**时才存在。要加新的，先找到消费者。
+        完整刻度见上方 --space-1 … --space-30。 */
   --space-grid:   var(--space-6);   /* 24 栅格间距（与 layout.css 一致） */
   --space-card:   var(--space-6);   /* 24 卡片内边距 */
-  --space-block:  var(--space-8);   /* 32 区块内的大分组间距 */
+  --space-section: var(--space-30); /* 区块上下留白（.section，断点内降档） */
+
 
   /* ============================================================
      动效

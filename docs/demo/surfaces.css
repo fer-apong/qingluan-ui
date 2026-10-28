@@ -55,3 +55,66 @@
 /* 卡片悬浮态：代码块里写的是 a.card--interactive，
    静态演示不能真的 hover，所以用这个类把「悬浮后」的样子固定下来。 */
 .card--hover{border-color:transparent;box-shadow:var(--shadow-card)}
+
+/* ============================================================
+   间距解剖图
+   ------------------------------------------------------------
+   一个真实卡片，把三处间距标出来。
+   为什么需要它：上面那条「尺子」只说明相对大小，看不出「这个值用在哪里」。
+   而这一节的核心正是「什么元素用什么间距」。
+
+   ⚠️ 标注必须画在**容器内部**。
+      第一版把标签用 transform 放到容器外侧（-100% / 100%），
+      结果整块被裁掉 —— 父容器没有留出空间，三个标注全看不见。
+      现在全部放进内容盒里，用背景色压住文字也不影响读数。
+   ============================================================ */
+.anatomy{margin-top:var(--space-5)}
+.anatomy__stage{
+  position:relative;
+  padding:var(--space-6);              /* 卡片内边距，与 .card--pad 一致 */
+  border:var(--border-width) solid var(--border-subtle);
+  border-radius:var(--radius-card);
+  background:var(--surface-card);
+}
+/* 虚线框标出内容盒边界，框外那一圈就是内边距 */
+.anatomy__box{
+  position:relative;
+  padding:var(--space-3) 0 0;
+  border:1px dashed var(--border-brand);
+  border-radius:var(--radius-sm);
+}
+.anatomy__title{
+  margin:0;
+  padding:0 var(--space-3);
+  font-size:var(--fs-h4);
+  font-weight:var(--fw-semibold);
+  color:var(--text-heading);
+}
+/* 标题到正文：8px，与 .card__text 的 margin-top 一致 */
+.anatomy__text{
+  margin:var(--space-2) 0 0;
+  padding:0 var(--space-3) var(--space-3);
+  font-size:var(--fs-ui);
+  line-height:1.7;
+  color:var(--text-secondary);
+}
+/* 标注小标签：贴在容器内，不伸出边界 */
+.anatomy__tag{
+  display:inline-block;
+  font-family:var(--font-mono);
+  font-size:var(--fs-xs);
+  color:var(--text-brand);
+  background:var(--surface-tint);
+  border:var(--border-width) solid var(--border-brand);
+  border-radius:var(--radius-pill);
+  padding:1px 7px;
+  margin-bottom:var(--space-2);
+  white-space:nowrap;
+}
+/* 三个标注排成一行，标在卡片上方 */
+.anatomy__tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--space-2);
+  margin-bottom:var(--space-3);
+}
