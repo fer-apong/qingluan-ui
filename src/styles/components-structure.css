@@ -926,11 +926,33 @@ button.side-nav__flyout:hover { background: var(--surface-subtle); }
    与完整形态共用 .site-footer__bottom 的分隔线与字号，
    区别只是「品牌从上方移到行内」。不新造一套字号或间距。 */
 .site-footer--compact {
-  /* 后台式页脚不参与「区块节奏」，它的上边距由外框（内容列）控制 ——
-     完整形态的 --space-section（120px）在这里会撑出一条突兀的空白。 */
+  /* 后台式页脚：它是内容列的最后一条，不是「页面的最深一层」——
+     所以背景与文字跟随明暗，和顶部工具条同一个取法（都是 --surface-page）。
+
+     ⚠️ 完整形态（非 compact）仍然固定用 ink-800。那是刻意的：
+        产品页脚在深浅两种模式下都该是最深的一层，理由见 .site-footer 的注释。
+        两种形态的视觉意图不同，不要互相套用。 */
+  background: var(--surface-page);
+  color: var(--text-secondary);
+  border-top: var(--border-width) solid var(--border-subtle);
+
+  /* 高度对齐左侧「收起导航」那一条，两边的顶边线才能连成一条。
+     侧栏底部区 = 按钮 32 + 上下内边距 2×8 + 上边框 1 = 49。
+     这里用同样的算式而不是写死 49px —— 按钮尺寸改了这一起跟着改。 */
+  min-height: calc(var(--control-h-sm) + 2 * var(--space-2) + var(--border-width));
+  display: flex;
+  align-items: center;
   margin-top: 0;
-  padding: var(--space-5) 0;
+  padding: var(--space-2) 0;
 }
+
+/* compact 形态下的文字色：完整形态那套是为深底配的浅字，
+   放在浅底上会看不见，必须整体换成语义文字色。 */
+.site-footer--compact .site-footer__logo { color: var(--text-heading); }
+.site-footer--compact .site-footer__copy { color: var(--text-secondary); }
+.site-footer--compact .site-footer__legal { color: var(--text-secondary); }
+.site-footer--compact .site-footer__link { color: var(--text-secondary); }
+.site-footer--compact .site-footer__link:hover { color: var(--text-heading); }
 
 .site-footer__bottom--compact {
   margin-top: 0;

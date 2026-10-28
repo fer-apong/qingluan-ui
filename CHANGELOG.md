@@ -957,6 +957,10 @@ Vite 只处理 `<script type="module">`，普通 script 既不解析也不拷贝
     某篇文档时，父级与子级会同时是两个实心块。
   - 选中项里的 badge 改为白底品牌字。原用 `--action-primary`，浅色下与
     选中块底色相同，整个融掉。
+- **`compact` 页脚改为跟随明暗**：此前整套颜色是深色方案的值（背景固定
+  `--color-ink-800`），移到内容列后成了浅色页面里的一块深色。
+  现用 `--surface-page` + 语义文字色；高度与左侧「收起导航」条对齐。
+  完整形态页脚不受影响 —— 它仍固定深色，那是产品页脚的刻意选择。
 - **删掉 4 个死别名** `--space-inline` / `--space-field` / `--space-stack` /
   `--space-block`：标称「实现时用这一组」，实际库里 0 引用，组件用的是原始刻度。
   只保留有消费者的 `--space-grid` / `--space-card` / `--space-section`。
