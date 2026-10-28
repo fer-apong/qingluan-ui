@@ -20,6 +20,12 @@
 
    行高：行内放大的 .text-larger 必须同时压行高（line-height: 1），
    否则行盒按字号撑开。这是行内排版与块级排版的关键差别。
+
+   内边距：行内元素的上下 padding 不参与行盒计算，只向外溢出。
+   所以 .text-mark 的 2px 上下内边距不会撑高段落（实测块高 25px、行高 28px），
+   但反过来也意味着它不会自己腾空间 —— 字号小到行高接近块高时就会压行。
+   ⚠️ 12px 及以下字号不要用 .text-mark：那里行高通常 18–20px，25px 的
+   色块会盖住上下两行。需要在小字里做强调，用 .text-em（只改颜色，不加底）。
    ============================================================ */
 
 /* ---------- 语义标签：接管浏览器默认 ----------
@@ -48,7 +54,18 @@ small {
 }
 
 mark {
-  padding: 0 2px;
+  /* ⚠️ 上下必须有 padding，不能只留左右。
+     行内背景块的高度等于文字实际高度（16px 字号下 21px），上下为 0 时
+     色块严丝合缝地贴着字形，看起来「被字撑满」。实测三档对比：
+       0 2px   → 块 21px，贴死
+       2px 6px → 块 25px，有呼吸（选这一档）
+       4px 8px → 块 29px，已接近块级标签，不像行内强调了
+
+     行内元素的上下 padding 不参与行盒计算，只向外溢出 —— 所以块高
+     25px < 行高 28px 时，段落行高完全不受影响（实测未撑高）。
+     ⚠️ 12px 及以下字号不要用：那里行高通常只有 18–20px，
+        25px 的色块会压到相邻行。见 text 组件页的边界段。 */
+  padding: 2px 6px;
   border-radius: var(--radius-xs);
   background: var(--surface-tint-2);
   color: var(--text-on-tint);
@@ -70,7 +87,7 @@ mark {
 
 /* 高亮标记：浅底深字。深色模式下自动翻转（见 --surface-tint-2） */
 .text-mark {
-  padding: 0 2px;
+  padding: 2px 6px;   /* 与 mark 标签保持一致，改一处要同时改另一处 */
   border-radius: var(--radius-xs);
   background: var(--surface-tint-2);
   color: var(--text-on-tint);

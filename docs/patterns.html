@@ -126,30 +126,63 @@
   </section>
 
   <section>
-    <h2>03 相邻色块：圆角与间距只能选一个</h2>
-    <p class="sub">这条属于「不报错但会坏」：两个块都有底色时，<b>贴着放</b>和<b>带圆角</b>
-      只允许同时存在一个。两个圆角在接缝处相切，会形成一个肉眼可见的凹槽。</p>
+    <h2>03 相邻色块的三种形态</h2>
+    <p class="sub">两块都有底色又挨在一起时，只有三种成立形态。<b>唯一真正出错的是「<code>gap: 0</code>
+      却保留圆角」</b> —— 两个圆角相切，接缝处挤出一个尖角缺口。</p>
 
     <div class="tablewrap">
       <table>
-        <thead><tr><th>形态</th><th>写法</th><th>结果</th></tr></thead>
+        <thead><tr><th>形态</th><th>写法</th><th>观感</th><th>适合</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>直角贴边</td><td><code>gap: 0</code> + <code>border-radius: 0</code></td><td class="ok">接缝是直线，用底色差或分隔线区分</td></tr>
-          <tr class="hl"><td>圆角留缝</td><td><code>gap ≥ 圆角半径</code></td><td class="ok">两块视觉上独立</td></tr>
-          <tr class="no"><td>贴边 + 圆角</td><td><code>gap: 0</code> 却保留圆角</td><td class="no">接缝出现凹槽</td></tr>
+          <tr class="hl"><td>直角贴边</td><td><code>gap: 0</code> + <code>border-radius: 0</code></td><td>连续条带，靠底色差或分隔线分区</td><td>按钮组、表格、紧邻的导航块</td></tr>
+          <tr class="hl"><td>细缝分隔</td><td><code>gap: 1–2px</code> + 圆角</td><td>一整条被细线切开，仍有连续感</td><td>分段控件、导航项、标签栏</td></tr>
+          <tr class="hl"><td>彼此独立</td><td><code>gap ≥ 4px</code> + 圆角</td><td>两个独立块</td><td>分页、卡片网格、药丸标签</td></tr>
+          <tr class="no"><td>贴边 + 圆角</td><td><code>gap: 0</code> 却保留圆角</td><td class="no">接缝出现凹槽</td><td class="no">任何情况下都不要</td></tr>
         </tbody>
       </table>
     </div>
+    <!-- 四形态并排：差异只来自 gap 与圆角，控件本身同构 -->
+    <div class="segset">
+      <div class="segrow segrow--flat">
+        <div class="segrow__lab">直角贴边 · gap 0 + radius 0</div>
+        <div class="segrow__bar"><span>日</span><span>周</span><span>月</span><span>年</span></div>
+      </div>
+      <div class="segrow segrow--hair1">
+        <div class="segrow__lab">细缝 · gap 1px + radius 8</div>
+        <div class="segrow__bar"><span>日</span><span>周</span><span>月</span><span>年</span></div>
+      </div>
+      <div class="segrow segrow--hair2">
+        <div class="segrow__lab">细缝 · gap 2px + radius 8</div>
+        <div class="segrow__bar"><span>日</span><span>周</span><span>月</span><span>年</span></div>
+      </div>
+      <div class="segrow segrow--sep">
+        <div class="segrow__lab">彼此独立 · gap 8px + radius 8</div>
+        <div class="segrow__bar"><span>日</span><span>周</span><span>月</span><span>年</span></div>
+      </div>
+      <div class="segrow segrow--bad">
+        <div class="segrow__lab">✗ gap 0 却保留圆角 —— 接缝挤出尖角缺口</div>
+        <div class="segrow__bar"><span>日</span><span>周</span><span>月</span><span>年</span></div>
+      </div>
+    </div>
+
+    <div class="note">
+      <b>细缝那一档的 1px 是下限，不是精确值。</b>高分屏上 1px 会渲染成 2–3 个设备像素，
+      看起来比设计稿上粗一档；<code>1–2px</code> 这个区间在 1x / 2x / 3x 屏上观感最接近。
+      <br><br>
+      <b>三档之间没有优劣。</b>细缝和独立是两种视觉语言：细缝读作「一整条被切开」，
+      独立读作「几个并列的物件」。选哪个取决于这一组东西在语义上是连续的还是并列的。
+    </div>
 
     <div class="note warn">
-      <b>这个坑在本规范里出现过两次，都是「为了省空间把 gap 设成 0，但忘了改圆角」：</b>
+      <b>问题只会出在 <code>gap: 0</code>：</b>两个圆角在接缝处相切，中间挤出的那个尖角缺口
+      看起来像被咬掉一块。本规范里踩过两次，都是「为了省空间把 gap 设成 0，但忘了改圆角」：
       <br><br>
       · 文档导航 15 项，<code>gap: 0</code> 配 8px 圆角 → 激活项右侧出现凹槽
       <br>
-      · 分页间隔 4px 配 8px 圆角 → 当前页实心块与相邻项相切
+      · 分页曾用 4px 间隔配 8px 圆角 → 当前页实心块与相邻项相切（现已改为 8px）
       <br><br>
-      <b>排查方法：</b>在 DevTools 里选中带底色的项，看 <code>gap</code> 与 <code>border-radius</code>
-      两个值 —— 只要 <code>gap &lt; border-radius</code> 就一定会出问题。
+      <b>排查方法：</b>在 DevTools 里选中带底色的项，看 <code>gap</code> 与 <code>border-radius</code> 两个值 ——
+      <b><code>gap</code> 为 0 而圆角非 0</b> 才会坏；gap 是 1px 还是 8px 只影响观感，不影响对错。
     </div>
   </section>
 

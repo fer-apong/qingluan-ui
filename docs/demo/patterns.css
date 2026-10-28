@@ -71,3 +71,37 @@ button.fitbtn .txt{font-size:var(--fs-ui);margin-top:8px;color:var(--text-headin
 .hit__dot[aria-current="true"]::before{background:var(--color-primary-500)}
 .hit__dot::after{content:"";position:absolute;left:0;right:0;top:-15px;bottom:-15px}
 .hit__dot--wide::after{left:-11px;right:-11px}
+
+/* ============================================================
+   相邻色块三形态
+   ------------------------------------------------------------
+   四行并列：直角贴边 / 细缝 1px / 细缝 2px / 独立 8px / 错误示例。
+   都画成同一种控件（分段条），这样差异只来自 gap 与圆角。
+   ============================================================ */
+.segset{display:flex;flex-direction:column;gap:14px;margin-top:var(--space-4)}
+.segrow__lab{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:6px}
+.segrow__bar{display:flex}
+.segrow__bar span{
+  flex:1;height:34px;display:flex;align-items:center;justify-content:center;
+  font-size:var(--fs-ui);background:var(--surface-subtle);color:var(--text-body);
+}
+.segrow__bar span:nth-child(2){background:var(--action-primary);color:var(--text-on-primary)}
+
+/* 直角贴边：无圆角、无间隔，靠底色差分区 */
+.segrow--flat .segrow__bar{gap:0}
+.segrow--flat .segrow__bar span{border-radius:0}
+
+/* 细缝：1px 与 2px，圆角保留 */
+.segrow--hair1 .segrow__bar{gap:1px}
+.segrow--hair2 .segrow__bar{gap:2px}
+.segrow--hair1 .segrow__bar span,
+.segrow--hair2 .segrow__bar span{border-radius:var(--radius-md)}
+
+/* 独立 */
+.segrow--sep .segrow__bar{gap:var(--space-2)}
+.segrow--sep .segrow__bar span{border-radius:var(--radius-md)}
+
+/* 错误：gap 0 却保留圆角 —— 接缝处出现尖角缺口 */
+.segrow--bad .segrow__bar{gap:0}
+.segrow--bad .segrow__bar span{border-radius:var(--radius-md)}
+.segrow--bad .segrow__lab{color:var(--color-error-text)}
