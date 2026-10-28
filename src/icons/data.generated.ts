@@ -6,9 +6,10 @@
  *   src/icons/brands.svg   品牌 logo 71 个（CC0）
  *
  * 为什么把符号内容内联成字符串：
- *   <use href="外部 sprite.svg#id"> 在三种场景下失效 ——
- *   file:// 被 CORS 拦截、库构建时资源被内联成 data URI 后取不到
- *   fragment（实测 bbox 0×0）、部分浏览器对跨文档 fragment 支持不稳。
+ *   <use href="外部 sprite.svg#id"> 在两种场景下失效 ——
+ *   库构建时资源被内联成 data URI 后取不到 fragment（实测 bbox 0×0）、
+ *   部分浏览器对跨文档 fragment 支持不稳。而且 <use> 还要求使用方
+ *   把 sprite 部署到可访问路径，组件就做不到「引进来就能用」。
  *   直接把符号内容渲染进 DOM 就没有这些问题，使用方也不需要复制文件。
  *
  * 改图标：跑 node scripts/build-icons.mjs 重新生成 sprite，再跑

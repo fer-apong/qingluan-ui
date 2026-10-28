@@ -20,7 +20,7 @@ import { UiIcon } from "ui-standards";
   <UiIcon name="search" :size="20" />
 
   <!-- 只有图标、没有文字时：必须给 label -->
-  <UiIcon name="close" :size="20" label="关闭" />
+  <UiIcon name="x" :size="20" label="关闭" />
 </template>
 ```
 
@@ -41,15 +41,15 @@ import { UiIcon } from "ui-standards";
 
 ## ⑤ 交互与键盘
 
-- 图标本身不可聚焦、不可点击。需要点击请外面包 `.icon-btn` 并给 `aria-label`。
+- 图标本身不可聚焦、不可点击。要能点请用 `UiIconButton`（或 `.icon-btn` 包一层并给 `aria-label`）。
 - 读屏：有 `label` 时 `role="img"` 并朗读该名称；无 `label` 时 `aria-hidden="true"`，
   完全跳过。
 
 ## ⑥ 边界
 
 - **不做旋转/脉冲等动画。** 动效由使用方的 CSS 负责。
-- **不能引用外部 sprite。** 图标数据已内联进 JS 包（约 150 KB 原始），
-  换取 `import` 即用、`file://` 下也能渲染。代价是包体积。
+- **不用外部 sprite。** 图标数据已内联进 JS 包（约 150 KB 原始），
+  换取 `import` 即用、不需要部署 sprite 文件。代价是包体积。
 - **不覆盖全部图标集。** 内置的是精选集；缺图标时用 `registerIcons()`
   补充，或直接用内联 `<svg>`。
 - **品牌图标必须传 `brand`。** 品牌是填充路径，用描边渲染会多出一圈边。

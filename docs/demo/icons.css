@@ -33,7 +33,12 @@ td:first-child{color:var(--text-secondary);white-space:nowrap}
 .size-row{display:flex;align-items:flex-end;gap:28px;flex-wrap:wrap;margin-top:8px}
 .size-row .it{display:flex;flex-direction:column;align-items:center;gap:7px}
 .size-row .box{display:flex;align-items:center;justify-content:center;border:1px dashed var(--color-neutral-300);border-radius:var(--radius-sm);background:var(--surface-subtle)}
-.size-row .lb{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary)}
+/* 档位名用 heading、用途说明用 secondary。
+   两者都不能用 --text-muted：它在页面底（#f9f9f9）只有 2.88:1，
+   12px 文字按正文标准需要 4.5:1，check-contrast 会判失败。
+   层级靠颜色 + 字重一起表达，不靠把一档压到不可读。 */
+.size-row .lb{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-heading);font-weight:var(--fw-medium)}
+.size-row .lb--note{color:var(--text-secondary);font-weight:var(--fw-regular)}
 
 /* 多端 hero 模拟 */
 .viewport-sim{position:relative;border:1px solid var(--border-subtle);border-radius:var(--radius-media);overflow:hidden;background:var(--surface-card)}

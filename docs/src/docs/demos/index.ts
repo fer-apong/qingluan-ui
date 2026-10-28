@@ -16,7 +16,7 @@ import {
   DemoTooltip, DemoToast, DemoVisuallyHidden,
   DemoUpload, DemoSlider, DemoCardSelect, DemoMultiSelect, DemoDatePicker,
   DemoSiteHeader, DemoSiteFooter, DemoSideNav, DemoThemeToggle, DemoLocaleProvider,
-  DemoStepTabs, DemoBackToTop,
+  DemoStepTabs, DemoBackToTop, DemoIconButton, DemoIconInterface, DemoIconSizes,
 } from "./DemoExtras";
 
 /* ============================================================
@@ -60,6 +60,9 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "back-to-top": DemoBackToTop,
   tooltip: DemoTooltip,
   icon: DemoIcon,
+  "icon-button": DemoIconButton,
+  "icon-interface": DemoIconInterface,
+  "icon-sizes": DemoIconSizes,
   prose: DemoProse,
   "page-head": DemoPageHead,
   "visually-hidden": DemoVisuallyHidden,

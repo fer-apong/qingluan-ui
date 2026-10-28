@@ -8,6 +8,9 @@
 <link rel="stylesheet" href="docs.css">
 <link rel="stylesheet" href="nav.css">
 <link rel="stylesheet" href="demo/icons.css">
+<!-- 演示岛由 DemoExtras 渲染，摆位用的 .cdemo__row 在这个文件里。
+     漏了它，演示会紧贴边框、图标之间没有间距。 -->
+<link rel="stylesheet" href="demo/components.css">
 </head>
 <body>
 
@@ -75,12 +78,13 @@
     </div>
 
     <div class="note">
-      <b>组件已经把 sprite 的内容内联渲染，不存在外部引用问题。</b>
-      <code>UiIcon</code> 把符号内容直接渲染进 DOM，所以 <code>file://</code> 双击打开也能显示，
-      也不需要在项目里复制图标文件或配置路径。
+      <b>组件已经把图标内容直接渲染进 DOM，不存在外部引用。</b>
+      <code>UiIcon</code> 把符号内容作为内联 SVG 渲染，所以既不需要复制图标文件，
+      也不需要配置 sprite 路径 —— <code>import</code> 之后 <code>name</code> 就能用。
       <br><br>
-      页面里手写 <code>&lt;use href="路径/tabler.svg#i-search"&gt;</code> 仍然可以，
-      但那种写法在 <code>file://</code> 下会被 CORS 拦掉 —— 用组件就没这个问题。
+      这同时解决了一个构建问题：Vite 打库时会把外部 sprite 内联成
+      <code>data:</code> URI，而 <code>&lt;use href="data:…#id"&gt;</code> 取不到
+      symbol（实测 bbox 恒为 0×0）。内联渲染绕开了这一整类问题。
     </div>
   </section>
 
@@ -107,7 +111,7 @@
 
     <p class="sub">精选集里没有需要的图标时，
       <b><a href="#add-icons">见第 10 节「添加图标」</a></b> ——
-      按「只给本项目用」和「进图标库共享」两种情况分别给了做法。
+      在自己的项目里注册，不需要改依赖包。
       这一节的结论只有一条：<b>不要把全量打进包里</b>。</p>
   </section>
 
@@ -140,15 +144,19 @@
   <section>
     <h2>04 组件接口</h2>
     <p class="sub">组件是 <code>UiIcon</code>，从包根导出。<b>零配置</b>：
-      两套 sprite 的内容由 <span class="mono">scripts/build-icon-data.mjs</span> 预处理成
-      图标数据，随组件一起打包，引入即可用 —— 不需要复制文件，也不需要指定路径。</p>
+      图标数据由 <span class="mono">scripts/build-icon-data.mjs</span> 预处理后
+      随组件一起打包，引入即可用 —— 不需要复制文件，也不需要指定路径。
+      下面每个图标都由真实组件渲染，标注即属性。</p>
+
+    <div data-demo="icon-interface"></div>
 
     <pre><span class="c">// 任意组件 —— 只需 import，没有额外配置</span>
 <span class="k">import</span> { UiIcon } <span class="k">from</span> <span class="c">'ui-standards'</span>
 &lt;UiIcon name=<span class="c">"search"</span> /&gt;                    <span class="c">&lt;!-- 界面图标，默认 20px --&gt;</span>
 &lt;UiIcon name=<span class="c">"search"</span> :size=<span class="c">"24"</span> /&gt;
 &lt;UiIcon name=<span class="c">"github"</span> brand /&gt;               <span class="c">&lt;!-- 品牌 logo --&gt;</span>
-&lt;UiIcon name=<span class="c">"close"</span> label=<span class="c">"关闭"</span> /&gt;          <span class="c">&lt;!-- 无文字时必须给 label --&gt;</span>
+&lt;UiIcon name=<span class="c">"star-filled"</span> filled /&gt;         <span class="c">&lt;!-- 实心变体，不要描边 --&gt;</span>
+&lt;UiIcon name=<span class="c">"x"</span> label=<span class="c">"关闭"</span> /&gt;          <span class="c">&lt;!-- 无文字时必须给 label --&gt;</span>
 &lt;UiIcon name=<span class="c">"alert-triangle"</span> :stroke-width=<span class="c">"1.25"</span> /&gt;</pre>
 
     <div class="tablewrap">
@@ -206,54 +214,13 @@
     <h2>05 尺寸</h2>
     <p class="sub">五个尺寸，名称即像素。<b>没有别的值</b> —— 尺寸一散，图标与文字、控件的比例关系就失控。</p>
 
-    <div class="demo">
-      <div class="size-row">
-        <div class="it">
-          <div class="box" style="width:56px;height:56px">
-            <svg class="icon icon--16" aria-hidden="true"><use href="../src/icons/tabler.svg#i-search"></use></svg>
-          </div>
-          <span class="lb">16px</span>
-          <span class="lb" style="color:var(--text-muted)">表格内、紧凑标签</span>
-        </div>
-        <div class="it">
-          <div class="box" style="width:56px;height:56px">
-            <svg class="icon icon--20" aria-hidden="true"><use href="../src/icons/tabler.svg#i-search"></use></svg>
-          </div>
-          <span class="lb">20px 默认</span>
-          <span class="lb" style="color:var(--text-muted)">正文内、说明文字</span>
-        </div>
-        <div class="it">
-          <div class="box" style="width:64px;height:64px">
-            <svg class="icon icon--24" aria-hidden="true"><use href="../src/icons/tabler.svg#i-search"></use></svg>
-          </div>
-          <span class="lb">24px</span>
-          <span class="lb" style="color:var(--text-muted)">按钮内、列表项</span>
-        </div>
-        <div class="it">
-          <div class="box" style="width:72px;height:72px">
-            <svg class="icon icon--32" aria-hidden="true"><use href="../src/icons/tabler.svg#i-search"></use></svg>
-          </div>
-          <span class="lb">32px</span>
-          <span class="lb" style="color:var(--text-muted)">空状态</span>
-        </div>
-        <div class="it">
-          <div class="box" style="width:88px;height:88px">
-            <svg class="icon icon--48" aria-hidden="true"><use href="../src/icons/tabler.svg#i-search"></use></svg>
-          </div>
-          <span class="lb">48px</span>
-          <span class="lb" style="color:var(--text-muted)">大空状态、功能入口</span>
-        </div>
-      </div>
-    </div>
+    <div data-demo="icon-sizes"></div>
     <pre><span class="c">&lt;!-- 五档尺寸，与上方演示一一对应。用 UiIcon 时传 size --&gt;</span>
 &lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"16"</span> /&gt;   <span class="c">&lt;!-- 表格内、紧凑标签 --&gt;</span>
 &lt;UiIcon name=<span class="k">"search"</span> /&gt;              <span class="c">&lt;!-- 20 默认，正文内 --&gt;</span>
 &lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"24"</span> /&gt;   <span class="c">&lt;!-- 按钮内、列表项 --&gt;</span>
 &lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"32"</span> /&gt;   <span class="c">&lt;!-- 空状态 --&gt;</span>
-&lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"48"</span> /&gt;   <span class="c">&lt;!-- 大空状态、功能入口 --&gt;</span>
-
-<span class="c">&lt;!-- 纯 HTML 时用对应的类，尺寸类名即像素 --&gt;</span>
-&lt;svg class=<span class="k">"icon icon--48"</span> aria-hidden=<span class="k">"true"</span>&gt;&lt;use href=<span class="k">"…/tabler.svg#i-search"</span>&gt;&lt;/use&gt;&lt;/svg&gt;</pre>
+&lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"48"</span> /&gt;   <span class="c">&lt;!-- 大空状态、功能入口 --&gt;</span></pre>
 
     <div class="note">
       <b>尺寸是图标唯一的样式参数。</b>颜色由 <code>currentColor</code> 继承父元素，不需要单独设；
@@ -283,40 +250,29 @@
 
   <section>
     <h2>08 用法</h2>
+    <p class="sub">两种用法，按图标是否独立承担含义来选。</p>
 
-    <h3>组件（推荐）</h3>
-    <pre>&lt;UiIcon name=<span class="k">"search"</span> /&gt;
-&lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"24"</span> /&gt;
-&lt;UiIcon name=<span class="k">"github"</span> brand /&gt;</pre>
-
-    <h3>纯 HTML</h3>
-    <p class="sub">规范站和不需要 Vue 的静态页可以直接写。</p>
-    <pre><span class="c">&lt;!-- 界面图标 --&gt;</span>
-&lt;svg class=<span class="k">"icon icon--20"</span> aria-hidden=<span class="k">"true"</span>&gt;
-  &lt;use href=<span class="k">"/src/icons/tabler.svg#i-search"</span>&gt;&lt;/use&gt;
-&lt;/svg&gt;
-
-<span class="c">&lt;!-- 品牌 logo --&gt;</span>
-&lt;svg class=<span class="k">"icon icon--24 icon--filled"</span> aria-hidden=<span class="k">"true"</span>&gt;
-  &lt;use href=<span class="k">"/src/icons/brands.svg#i-brand-github"</span>&gt;&lt;/use&gt;
-&lt;/svg&gt;</pre>
-
-    <h3>图标按钮</h3>
-    <p class="sub">图标本身 20px 太小，必须包一层可点区域。<code>.icon-btn</code> 已内置 40px（触摸设备 44px）。</p>
-    <pre>&lt;button class=<span class="k">"icon-btn"</span> type=<span class="k">"button"</span> aria-label=<span class="k">"搜索"</span>&gt;
-  &lt;svg class=<span class="k">"icon icon--20"</span> aria-hidden=<span class="k">"true"</span>&gt;
-    &lt;use href=<span class="k">"/src/icons/tabler.svg#i-search"</span>&gt;&lt;/use&gt;
-  &lt;/svg&gt;
+    <h3>带文字的图标</h3>
+    <p class="sub">图标只是辅助说明，含义由旁边的文字承担。此时<b>不要</b>给 <code>label</code>，
+      组件会自动加 <code>aria-hidden</code>，读屏直接跳过。</p>
+    <pre>&lt;button class=<span class="k">"btn btn--primary"</span> type=<span class="k">"button"</span>&gt;
+  &lt;UiIcon name=<span class="k">"plus"</span> /&gt;
+  新建产品
 &lt;/button&gt;</pre>
 
+    <h3>纯图标按钮</h3>
+    <p class="sub">图标独占一个按钮，没有可见文字。用 <code>UiIconButton</code> ——
+      点击区域、<code>type="button"</code>、可访问名称由组件一并处理。
+      上面的「点了 N 次」只是让你看到点击确实生效，不属于组件的 API。</p>
+    <div data-demo="icon-button"></div>
+    <pre>&lt;UiIconButton icon=<span class="k">"search"</span> label=<span class="k">"搜索"</span> /&gt;
+&lt;UiIconButton icon=<span class="k">"settings"</span> label=<span class="k">"设置"</span> size=<span class="k">"sm"</span> /&gt;
+&lt;UiIconButton icon=<span class="k">"trash"</span> label=<span class="k">"删除这条记录"</span> tone=<span class="k">"danger"</span> /&gt;
+&lt;UiIconButton icon=<span class="k">"copy"</span> label=<span class="k">"复制"</span> :disabled=<span class="k">"true"</span> /&gt;</pre>
+
     <div class="note warn">
-      <b>纯 HTML 写法只在 http(s) 下可用，<code>file://</code> 打开会全部空白。</b>
-      浏览器把外部 sprite 当跨源资源拦掉，且不报错。要双击本地文件就能看，
-      必须用组件（<code>UiIcon</code> 把图标内容直接渲染进 DOM，没有外部引用）。
-      <br><br>
-      <b>图标名写错同样不会报错，只是显示空白。</b><code>&lt;use&gt;</code> 引用一个不存在的
-      id 时浏览器静默忽略，控制台没有错误。改完图标一定要<b>看一眼页面</b>，
-      或对照第 06、07 节的图标墙。
+      <b>图标名写错不会报错，只是显示空白。</b>内置图标按名字查表，查不到就渲染空内容 ——
+      控制台没有错误。改完图标一定要<b>看一眼页面</b>，或对照第 06、07 节的图标墙。
     </div>
   </section>
 
@@ -327,16 +283,16 @@
         <thead><tr><th>场景</th><th>写法</th><th>为什么</th></tr></thead>
         <tbody>
           <tr class="hl"><td>装饰性图标<br><span class="mono" style="font-size:var(--fs-sm)">旁边已有文字</span></td><td class="mono">aria-hidden="true"</td><td>读屏软件会念 SVG 的标题，不隐藏就会<strong>把「搜索」念两遍</strong></td></tr>
-          <tr class="hl"><td>纯图标按钮</td><td class="mono">aria-label="搜索"</td><td>没有文字标签时，<strong>aria-label 是唯一的可访问名称</strong>。漏了读屏软件只会念「按钮」</td></tr>
+          <tr class="hl"><td>纯图标按钮</td><td class="mono">UiIconButton label="搜索"</td><td>没有文字标签时，<strong>aria-label 是唯一的可访问名称</strong>。漏了读屏软件只会念「按钮」</td></tr>
           <tr><td>图标单独表达状态</td><td>图标 + 文字</td><td><strong>不要只靠图标和颜色表达状态</strong>——色盲用户看不出红绿差别</td></tr>
-          <tr><td>点击区域</td><td>≥40px（触摸设备 44px）</td><td>图标本身 20px 太小，外面要包一层可点区域。<code>.icon-btn</code> 已内置</td></tr>
+          <tr><td>点击区域</td><td>≥40px（触摸设备 44px）</td><td>图标本身 20px 太小，外面要包一层可点区域。<code>UiIconButton</code> 已内置</td></tr>
         </tbody>
       </table>
     </div>
     <div class="note">
       <b>组件已经处理了默认值：</b><code>UiIcon</code> 没传 <code>label</code> 时自动加 <code>aria-hidden="true"</code>；
       传了 <code>label</code> 时自动加 <code>role="img"</code> 和 <code>aria-label</code>。
-      用组件就不容易漏。
+      <code>UiIconButton</code> 的 <code>label</code> 是必填属性，漏了在类型检查阶段就报错。
     </div>
     <div class="note warn">
       <b>「图标 + 颜色」不能单独承载状态。</b>比如用红色表示不通过、绿色表示通过——<b>色盲用户看不出区别</b>。
@@ -349,28 +305,7 @@
 
   <section id="add-icons">
     <h2>10 添加图标</h2>
-    <p class="sub">精选集之外的图标有两种加法。<b>先判断是给谁用</b> —— 这一步决定代码写在哪，
-      也决定重装依赖后会不会丢。</p>
-
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>情况</th><th>代码写在哪</th><th>重装依赖</th><th>谁能用</th></tr></thead>
-        <tbody>
-          <tr class="hl">
-            <td><b>只给本项目用</b></td>
-            <td>你的源码，调 <code>registerIcons()</code></td>
-            <td class="ok">保留</td>
-            <td>只有这个项目</td>
-          </tr>
-          <tr>
-            <td>进图标库共享</td>
-            <td>规范仓库里的 <code>UI_ICONS</code> 清单</td>
-            <td class="ok">保留</td>
-            <td>所有使用方，需发版</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <p class="sub">内置的是精选集。缺图标时在自己的项目里补，<b>不需要改依赖包</b>。</p>
 
     <div class="note">
       <b>要一次挑一批？用图标选择器。</b>
@@ -382,17 +317,6 @@
       <b>会在新窗口打开</b>，方便一边翻这一页的写法、一边挑图标。
     </div>
 
-    <h3>先查名字</h3>
-    <p class="sub">两种加法都要先确认图标叫什么。搜索支持正则，覆盖两个库全部
-      6,286 + 3,739 个图标：</p>
-    <pre><span class="c"># 当前目录：规范仓库根目录</span>
-node scripts/build-icons.mjs --list=lock
-node scripts/build-icons.mjs --list="^brand-"
-node scripts/build-icons.mjs --list="arrow-(left|right)"</pre>
-    <p class="sub">也能直接看 <span class="mono">src/icons/manifest.json</span> 的
-      <span class="mono">icons.ui</span> / <span class="mono">icons.brand</span> —— 那里是当前精选集。</p>
-
-    <h3>情况一：只给本项目用</h3>
     <p class="sub">在项目入口调用 <code>registerIcons()</code>。<b>图标数据写在你的源码里</b>，
       不进 <span class="mono">node_modules</span>，所以重装依赖、升级版本都不会丢。</p>
     <pre><span class="c">// 你的项目：src/main.ts 或 App.vue 的 script setup</span>
@@ -420,39 +344,10 @@ registerIcons({
       也不要去 Simple Icons 里凑 —— 那是品牌库，只有公司 / 产品 logo。
     </div>
 
-    <h3>情况二：进图标库，给所有使用方共享</h3>
-    <p class="sub">这要在规范仓库里改，会进入发布产物，所以需要走一次发版。共四步：</p>
-    <pre><span class="c"># 1. 把图标名加进 scripts/build-icons.mjs 的 UI_ICONS 分类列表
-#    例如 action 组里加一行 "rocket"，或 navigation 组里加 "compass"</span>
-
-<span class="c"># 2. 重新生成 sprite 与清单</span>
-node scripts/build-icons.mjs
-
-<span class="c"># 3. 重新生成组件用的图标数据（这一步不能漏，见下方警告）</span>
-node scripts/build-icon-data.mjs
-
-<span class="c"># 4. 提交产物：src/icons/*.svg、src/icons/manifest.json、
-#    src/icons/data.generated.ts</span></pre>
-
-    <div class="note warn">
-      <b><code>--add=</code> 不能用来长期加图标。</b>
-      它是本次生成的临时参数：<code>node scripts/build-icons.mjs --add=rocket</code>
-      出来的产物里有 rocket，但下次不带 <code>--add</code> 重新生成就没了。
-      <b>要长期保留必须写进 <code>UI_ICONS</code> 列表</b>（上面的第 1 步）。
-      <br><br>
-      <b>只跑 <code>build-icons.mjs</code> 不够。</b>它只产出 sprite 与清单，
-      组件读的是 <code>data.generated.ts</code> —— 少了第 3 步的话，
-      图标在 sprite 里存在、<code>UiIcon</code> 却渲染不出来。
-      <br><br>
-      <b>三个产物都要提交。</b><code>src/icons/*</code> 是构建产物但必须进版本库：
-      使用方从 git 装包时不会跑我们的构建脚本，拿到的必须是已经生成好的文件。
-    </div>
-
     <div class="note">
-      <b><code>--full</code> 是应急出口，不要常规使用。</b>
-      <span class="mono">node scripts/build-icons.mjs --full</span> 会把 6,286 个界面图标
-      全部打进去（2.1 MB，gzip 340 KB）。只有「要什么图标都还不确定、先把全量摆出来看看」时才用，
-      定下来之后应该退回精选集 + 逐个加。
+      <b>常见图标不必额外添加。</b>第 06、07 节的图标墙就是当前全部可用的名字，
+      点任意图标即可复制 <code>name</code>。要批量搜名字用上面的图标选择器 ——
+      它覆盖两个库的全量，不限于精选集。
     </div>
   </section>
 
@@ -544,7 +439,7 @@ node scripts/build-icon-data.mjs
     }
 
     /* navigator.clipboard 只在 https / localhost 下存在，
-       用 file:// 直接打开时会退回临时 textarea。 */
+       非安全上下文（局域网 http）会退回临时 textarea。 */
     function copyText(text) {
       if (navigator.clipboard) {
         return navigator.clipboard.writeText(text);
@@ -590,7 +485,7 @@ node scripts/build-icon-data.mjs
         (m.icons.brand || []).map(function (n) { return cell(n, true); }).join('') + '</div>';
     }
   } catch (e) {
-    console.warn('图标清单加载失败（用 file:// 打开时会发生）：', e);
+    console.warn('图标清单加载失败：', e);
   }
 })();
 </script>

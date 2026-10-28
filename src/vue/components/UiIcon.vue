@@ -39,10 +39,11 @@ import { getIconMarkup } from "../composables/useIconRegistry";
    scripts/build-icon-data.mjs 从两套 sprite 生成。
 
    ⚠️ 为什么把符号内容直接渲染进 DOM，而不是 <use href="…#id">：
-      · file:// 下外部 sprite 会被 CORS 拦掉，图标全空白
       · 库构建时资源被内联成 data URI，而 <use href="data:…#id">
         取不到 symbol —— 实测 bbox 恒为 0×0，图标静默消失
       · 跨文档 fragment 在部分浏览器上支持不稳定
+      · <use> 要求使用方把 sprite 文件部署到某个可访问路径，
+        组件就做不到「引进来就能用」
    内联渲染同时避开这三点，也不需要任何运行时配置或复制文件。
 
    代价是图标数据进了 JS 包（约 150 KB 原始），换来的是一条

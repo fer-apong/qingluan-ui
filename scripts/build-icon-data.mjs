@@ -6,10 +6,10 @@
    输出：src/icons/data.generated.ts（图标名 → 符号内部 SVG 标记）
 
    为什么不再用 <use href="sprite.svg#id">：
-     · 外部 sprite 在 file:// 下会被 CORS 拦掉
      · 库构建时 Vite 会把资源内联成 data URI，而
        <use href="data:…#id"> 取不到 symbol（实测 bbox 为 0×0）
      · <use> 引用跨文档 fragment 在部分浏览器上不可靠
+     · <use> 要求使用方把 sprite 部署到可访问路径，组件做不到「引进来就能用」
    直接把符号内容渲染进 DOM，以上三个问题同时消失，
    也不需要使用方复制任何文件。
 
@@ -75,9 +75,10 @@ const banner = `/* ============================================================
  *   src/icons/brands.svg   品牌 logo ${Object.keys(brandIcons).length} 个（CC0）
  *
  * 为什么把符号内容内联成字符串：
- *   <use href="外部 sprite.svg#id"> 在三种场景下失效 ——
- *   file:// 被 CORS 拦截、库构建时资源被内联成 data URI 后取不到
- *   fragment（实测 bbox 0×0）、部分浏览器对跨文档 fragment 支持不稳。
+ *   <use href="外部 sprite.svg#id"> 在两种场景下失效 ——
+ *   库构建时资源被内联成 data URI 后取不到 fragment（实测 bbox 0×0）、
+ *   部分浏览器对跨文档 fragment 支持不稳。而且 <use> 还要求使用方
+ *   把 sprite 部署到可访问路径，组件就做不到「引进来就能用」。
  *   直接把符号内容渲染进 DOM 就没有这些问题，使用方也不需要复制文件。
  *
  * 改图标：跑 node scripts/build-icons.mjs 重新生成 sprite，再跑

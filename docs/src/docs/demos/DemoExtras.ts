@@ -10,6 +10,7 @@ import {
   UiBackToTop,
   UiTooltip,
   UiIcon,
+  UiIconButton,
   UiProse,
   UiPageHead,
   UiVisuallyHidden,
@@ -198,7 +199,7 @@ export const DemoBackToTop = defineComponent({
        这里画一个静态的正圆按钮，尺寸与样式完全一致，
        行为由右侧那段可复制代码负责。 */
     return () =>
-      h("div", { class: "cdemo__row" }, [
+      h("div", { class: "cdemo__row cdemo__row--inline" }, [
         h("button", { class: "back-to-top back-to-top--visible", type: "button", "aria-label": "回到顶部", style: "position:static" },
           [h(UiIcon, { name: "arrow-up", size: 20 })]),
         h("span", { class: "sub" }, "滚过 400px 后出现，悬浮在视口右下角"),
@@ -210,7 +211,7 @@ export const DemoBackToTop = defineComponent({
 export const DemoTooltip = defineComponent({
   setup() {
     return () =>
-      h("div", { class: "cdemo__row" }, [
+      h("div", { class: "cdemo__row cdemo__row--inline" }, [
         h(UiTooltip, { content: "复制到剪贴板" }, {
           default: () =>
             h("button", { class: "icon-btn", type: "button", "aria-label": "复制" }, [
@@ -225,12 +226,104 @@ export const DemoTooltip = defineComponent({
 export const DemoIcon = defineComponent({
   setup() {
     return () =>
-      h("div", { class: "cdemo__row", style: "gap: var(--space-4); align-items: center" }, [
+      h("div", { class: "cdemo__row cdemo__row--inline", style: "gap: var(--space-4)" }, [
         h(UiIcon, { name: "search", size: 16 }),
         h(UiIcon, { name: "search", size: 20 }),
         h(UiIcon, { name: "search", size: 24 }),
         h(UiIcon, { name: "search", size: 32 }),
         h(UiIcon, { name: "search", size: 48 }),
+      ]);
+  },
+});
+
+/* ---------- 图标按钮 ----------
+   两档尺寸 + 危险态 + 禁用一起摆，比只摆一个更能看出差别。
+   点击要真能响应 —— 演示里看起来可点的东西必须真能点。 */
+export const DemoIconButton = defineComponent({
+  setup() {
+    const count = ref(0);
+    return () =>
+      h("div", { class: "cdemo__row cdemo__row--inline" }, [
+        h(UiIconButton, {
+          icon: "search",
+          label: "搜索",
+          onClick: () => (count.value += 1),
+        }),
+        h(UiIconButton, {
+          icon: "settings",
+          label: "设置",
+          size: "sm",
+          onClick: () => (count.value += 1),
+        }),
+        h(UiIconButton, {
+          icon: "trash",
+          label: "删除这条记录",
+          tone: "danger",
+          onClick: () => (count.value += 1),
+        }),
+        h(UiIconButton, { icon: "copy", label: "复制", disabled: true }),
+        h("span", { class: "sub" }, `点了 ${count.value} 次`),
+      ]);
+  },
+});
+
+/* ---------- 组件接口（图标页 04 节） ----------
+   这一节原本只有一段代码没有任何渲染结果 —— 讲的就是「这五个属性
+   各长什么样」，却看不到样子。每个格子上面是效果、下面是产生它的属性，
+   与旁边那段可复制代码一一对应。 */
+export const DemoIconInterface = defineComponent({
+  setup() {
+    const item = (caption: string, ...nodes: unknown[]) =>
+      h("div", { class: "demo__item" }, [
+        h("span", { class: "demo__lab" }, caption),
+        h("div", { style: "display:flex; align-items:center; gap:var(--space-4); min-height:32px" }, nodes),
+      ]);
+
+    return () =>
+      h("div", { class: "cdemo__row" }, [
+        h("div", { class: "demo__grid" }, [
+          item("name=\"search\"　默认 20px", h(UiIcon, { name: "search" })),
+          item(":size=\"24\"", h(UiIcon, { name: "search", size: 24 })),
+          item("name=\"github\" brand", h(UiIcon, { name: "github", brand: true, size: 24 })),
+          item("name=\"star-filled\" filled", h(UiIcon, { name: "star-filled", filled: true, size: 24 })),
+          item("label=\"关闭\"", h(UiIcon, { name: "x", label: "关闭", size: 24 })),
+          item(":stroke-width=\"1.25\"", h(UiIcon, { name: "alert-triangle", strokeWidth: 1.25, size: 24 })),
+        ]),
+      ]);
+  },
+});
+
+/* ---------- 尺寸（图标页 05 节） ----------
+   每个尺寸放在虚线框里，框宽比图标大一号 —— 一眼能看出相对大小。
+   之前这段是手写 <svg><use href="…sprite.svg#id">，与「演示由组件
+   产出」的规矩冲突，且图标改名时不会有人发现它空了。 */
+const ICON_SIZE_NOTES: Array<[16 | 20 | 24 | 32 | 48, string, string]> = [
+  [16, "16px", "表格内、紧凑标签"],
+  [20, "20px 默认", "正文内、说明文字"],
+  [24, "24px", "按钮内、列表项"],
+  [32, "32px", "空状态"],
+  [48, "48px", "大空状态、功能入口"],
+];
+
+export const DemoIconSizes = defineComponent({
+  setup() {
+    return () =>
+      h("div", { class: "cdemo__row" }, [
+        h(
+          "div",
+          { class: "size-row" },
+          ICON_SIZE_NOTES.map(([size, label, note]) =>
+            h("div", { class: "it" }, [
+              h(
+                "div",
+                { class: "box", style: `width:${size + 40}px;height:${size + 40}px` },
+                [h(UiIcon, { name: "search", size })],
+              ),
+              h("span", { class: "lb" }, label),
+              h("span", { class: "lb lb--note" }, note),
+            ]),
+          ),
+        ),
       ]);
   },
 });
@@ -263,7 +356,7 @@ export const DemoPageHead = defineComponent({
 export const DemoVisuallyHidden = defineComponent({
   setup() {
     return () =>
-      h("div", { class: "cdemo__row" }, [
+      h("div", { class: "cdemo__row cdemo__row--inline" }, [
         h("button", { class: "btn btn--outline", type: "button" }, [
           "按钮",
           h(UiVisuallyHidden, null, { default: () => "，打开筛选面板" }),
@@ -278,7 +371,7 @@ export const DemoModal = defineComponent({
   setup() {
     const open = ref(false);
     return () =>
-      h("div", { class: "cdemo__row" }, [
+      h("div", { class: "cdemo__row cdemo__row--inline" }, [
         h("button", { class: "btn btn--primary", type: "button", onClick: () => (open.value = true) }, "打开对话框"),
         h(UiModal, {
           open: open.value,
@@ -300,7 +393,7 @@ export const DemoDrawer = defineComponent({
   setup() {
     const open = ref(false);
     return () =>
-      h("div", { class: "cdemo__row" }, [
+      h("div", { class: "cdemo__row cdemo__row--inline" }, [
         h("button", { class: "btn btn--outline", type: "button", onClick: () => (open.value = true) }, "打开抽屉"),
         h(UiDrawer, {
           open: open.value,
@@ -558,7 +651,7 @@ export const DemoSideNav = defineComponent({
 export const DemoThemeToggle = defineComponent({
   setup() {
     return () =>
-      h("div", { class: "cdemo__row", style: "gap: var(--space-4); align-items: center" }, [
+      h("div", { class: "cdemo__row cdemo__row--inline", style: "gap: var(--space-4)" }, [
         h(UiThemeToggle),
         h("span", { class: "sub" }, "点一下循环：浅色 → 深色 → 跟随系统。偏好存在 localStorage。"),
       ]);
@@ -570,7 +663,7 @@ export const DemoLocaleProvider = defineComponent({
   setup() {
     const locale = ref<"zh-CN" | "en">("zh-CN");
     return () =>
-      h("div", { class: "cdemo__row", style: "flex-direction: column; gap: var(--space-3); align-items: flex-start" }, [
+      h("div", { class: "cdemo__row cdemo__row--stack" }, [
         h("div", { style: "display: flex; gap: var(--space-2)" }, [
           h("button", {
             class: locale.value === "zh-CN" ? "btn btn--primary btn--sm" : "btn btn--outline btn--sm",

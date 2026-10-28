@@ -97,7 +97,7 @@
 
 <span class="c">&lt;!-- 带图标 --&gt;</span>
 &lt;div class=<span class="k">"input-wrap"</span>&gt;
-  &lt;span class=<span class="k">"input-wrap__icon"</span>&gt;&lt;svg class=<span class="k">"icon icon--16"</span>&gt;&lt;use href=<span class="k">"…/tabler.svg#i-search"</span>&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
+  &lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"16"</span> /&gt;
   &lt;input class=<span class="k">"input"</span> placeholder=<span class="k">"搜索产品、编号"</span>&gt;
 &lt;/div&gt;
 
@@ -432,7 +432,7 @@
 
 <span class="c">&lt;!-- 带图标 / 纯图标 / 全宽 --&gt;</span>
 &lt;button class=<span class="k">"btn btn--primary"</span>&gt;
-  &lt;svg class=<span class="k">"icon icon--20"</span>&gt;&lt;use href=<span class="k">"…/tabler.svg#i-plus"</span>&gt;&lt;/use&gt;&lt;/svg&gt;
+  &lt;UiIcon name=<span class="k">"plus"</span> /&gt;
   添加产品
 &lt;/button&gt;
 &lt;button class=<span class="k">"btn btn--outline btn--icon"</span> aria-label=<span class="k">"更多"</span>&gt;…&lt;/button&gt;
@@ -823,7 +823,7 @@ toast.success(<span class="k">"提交成功，我们会在 3 个工作日内联�
 toast.warning(<span class="k">"库存不足，当前仅剩 120 件"</span>);
 toast.error(<span class="k">"网络异常，请稍后重试"</span>);
 
-<span class="c">&lt;!-- ⑤ 静态页的两段式提示：标题 + 说明，直接写结构 --&gt;</span>
+<span class="c">&lt;!-- ⑤ 两段式提示：标题 + 说明，自己写结构 --&gt;</span>
 &lt;div class=<span class="k">"toast toast--success"</span>&gt;
   &lt;div&gt;
     &lt;div class=<span class="k">"toast__title"</span>&gt;提交成功&lt;/div&gt;
@@ -832,12 +832,12 @@ toast.error(<span class="k">"网络异常，请稍后重试"</span>);
 &lt;/div&gt;</pre>
 
     <div class="note warn">
-      <b>两段式提示只有静态 HTML 能做。</b><code>UiToast</code> 的
+      <b>两段式提示要自己写结构。</b><code>UiToast</code> 的
       <span class="mono">useToast</span> 接口只接受一条 <span class="mono">message</span>，
       渲染成单个 <span class="mono">.toast__text</span>；CSS 里的
       <span class="mono">.toast__title</span> / <span class="mono">.toast__desc</span>
-      是给静态页面用的。需要「短标题 + 一句解释」的运行时提示时，把两句话合成一条 message，
-      或用 <span class="mono">.toast__title</span> 结构自己渲染。
+      是给自定义结构用的。需要「短标题 + 一句解释」的运行时提示时，把两句话合成一条 message，
+      或在模板里直接写 <span class="mono">.toast__title</span> 结构。
     </div>
 
     <h3>分页</h3>
