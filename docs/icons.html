@@ -20,81 +20,69 @@
 
   <div class="head">
     <h1>图标</h1>
-    <p class="lead">图标来自两个专业库：<b>Tabler Icons</b>（界面图标，MIT）与 <b>Simple Icons</b>（品牌 logo，CC0）。
-      精选 400 个生成本地 sprite，两套 sprite 合计约 170 KB、gzip 后约 47 KB —— 不联网、不依赖运行时 API。
-      统一 24×24 视框、<code>currentColor</code> 继承，界面图标 1.5px 描边。</p>
+    <p class="lead">Tabler Icons（界面图标，MIT）与 Simple Icons（品牌 logo，CC0），
+      精选 400 个随包发布。24×24 视框、<code>currentColor</code> 继承，界面图标 1.5px 描边。
+      不联网、不依赖运行时 API。</p>
   </div>
 
   <section>
-    <h2>01 图标从哪来：两套库，两个用途</h2>
-    <p class="sub">图标来自两个专业库，我们只负责<b>筛选、规格统一和渲染</b>。</p>
+    <h2>01 两个库，两种绘制</h2>
 
     <div class="tablewrap">
       <table>
-        <thead><tr><th>用途</th><th>图标库</th><th class="num">可选数量</th><th>授权</th><th>为什么选它</th></tr></thead>
+        <thead><tr><th>用途</th><th>库</th><th class="num">可选</th><th>授权</th><th>绘制</th></tr></thead>
         <tbody>
           <tr class="hl">
             <td class="k">界面图标</td>
             <td><b>Tabler Icons</b></td>
             <td class="num">6,286</td>
             <td class="ok">MIT</td>
-            <td>24×24 网格、线性描边、端点统一，和本规范的绘制基线一致</td>
+            <td>stroke 描边，24×24 网格、端点统一</td>
           </tr>
           <tr class="hl">
             <td class="k">品牌 logo</td>
             <td><b>Simple Icons</b></td>
             <td class="num">3,739</td>
             <td class="ok">CC0 1.0</td>
-            <td>覆盖面最广，含微信 / 微博 / 支付宝 / B站 / 小红书 / 淘宝等中国平台</td>
+            <td>fill 填充，含微信 / 支付宝 / B站 / 小红书等</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <div class="note">
-      <b>为什么必须分成两套，不能合成一套。</b>
-      <br><br>
-      界面图标是 <b>stroke 描边</b>（<code>fill="none" stroke="currentColor"</code>），
-      品牌 logo 是 <b>fill 填充</b>（<code>fill="currentColor"</code>）。
-      两者绘制方式相反：给填充路径套 <code>stroke-width</code> 会描出一圈多余的边，
-      给描边路径套 <code>fill</code> 会糊成一团黑块。
-      <br><br>
-      所以 sprite 分成 <code>tabler.svg</code> 与 <code>brands.svg</code>，
-      组件按 <code>brand</code> 属性自动切换渲染方式，调用方不需要关心。
+    <div class="note warn">
+      <b>品牌图标必须带 <code>brand</code>。</b>两套绘制方式相反 ——
+      给填充路径描边会多出一圈，给描边路径填充会糊成黑块。
+      组件按 <code>brand</code> 切换渲染，界面图标不用管。
     </div>
 
-    <h3>为什么不在运行时调 API</h3>
-    <p class="sub">Iconify 提供了 <code>@iconify/vue</code>，可以直接 <code>&lt;Icon icon="tabler:search" /&gt;</code>。
-      它默认从 <code>api.iconify.design</code> 拉取图标 —— 那是<b>外网依赖</b>。</p>
+    <h3>为什么不用运行时 API</h3>
+    <p class="sub"><code>@iconify/vue</code> 默认从 <code>api.iconify.design</code> 取图标，
+      是外网依赖。设计系统不能假设使用方联网。</p>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>方案</th><th>首屏</th><th>离线可用</th><th>结论</th></tr></thead>
+        <thead><tr><th>方案</th><th>离线</th><th>结论</th></tr></thead>
         <tbody>
-          <tr class="no"><td class="k">运行时 API</td><td class="no">多一次跨域请求</td><td class="no">否</td><td>不可用 —— 设计系统不能假设使用方联网</td></tr>
-          <tr class="hl"><td class="k">构建期生成本地 sprite</td><td class="ok">随页面加载</td><td class="ok">是</td><td><b>采用</b>：一次生成，永久复用</td></tr>
-          <tr><td class="k">逐个 import 图标组件</td><td class="ok">按需</td><td class="ok">是</td><td>可行，但每个图标进 JS 包，且无法用 CSS 统一描边</td></tr>
+          <tr class="no"><td class="k">运行时 API</td><td class="no">否</td><td>不可用</td></tr>
+          <tr class="hl"><td class="k">构建期生成本地数据</td><td class="ok">是</td><td><b>采用</b></td></tr>
+          <tr><td class="k">逐个 import 图标组件</td><td class="ok">是</td><td>每个图标进 JS 包，无法统一描边</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="note">
-      <b>组件已经把图标内容直接渲染进 DOM，不存在外部引用。</b>
-      <code>UiIcon</code> 把符号内容作为内联 SVG 渲染，所以既不需要复制图标文件，
-      也不需要配置 sprite 路径 —— <code>import</code> 之后 <code>name</code> 就能用。
-      <br><br>
-      这同时解决了一个构建问题：Vite 打库时会把外部 sprite 内联成
-      <code>data:</code> URI，而 <code>&lt;use href="data:…#id"&gt;</code> 取不到
-      symbol（实测 bbox 恒为 0×0）。内联渲染绕开了这一整类问题。
+      <b>图标内容直接渲染进 DOM，没有外部引用。</b>不需要复制图标文件，也不需要配置
+      sprite 路径。<code>&lt;use href="data:…#id"&gt;</code> 在库构建后会取不到 symbol，
+      内联渲染绕开这一整类问题。
     </div>
   </section>
 
   <section>
-    <h2>02 发布策略：精选集，不是全量</h2>
-    <p class="sub">图标库里有一万多个，全量打进包里是不可接受的。实测数据如下。</p>
+    <h2>02 精选集，不是全量</h2>
 
     <div class="tablewrap">
       <table>
-        <thead><tr><th>范围</th><th class="num">图标数</th><th class="num">原始体积</th><th class="num">gzip</th><th>是否发布</th></tr></thead>
+        <thead><tr><th>范围</th><th class="num">图标数</th><th class="num">原始</th><th class="num">gzip</th><th>随包发布</th></tr></thead>
         <tbody>
           <tr class="hl"><td class="k">精选集（默认）</td><td class="num">400</td><td class="num">170 KB</td><td class="num">47 KB</td><td class="ok"><b>是</b></td></tr>
           <tr><td class="k">Tabler 全量</td><td class="num">6,286</td><td class="num">2.1 MB</td><td class="num">340 KB</td><td class="no">否</td></tr>
@@ -103,60 +91,47 @@
       </table>
     </div>
 
-    <div class="note">
-      <b>精选集覆盖 95% 的日常场景。</b>329 个界面图标按 12 类组织：导航、搜索筛选、操作、状态、
-      用户权限、媒体文件、数据图表、通信、设备系统、商务、时间、杂项；再加 71 个品牌 logo
-      （国际平台 / 中国平台 / 开发协作 / 云服务）。
-    </div>
-
-    <p class="sub">精选集里没有需要的图标时，
-      <b><a href="#add-icons">见第 10 节「添加图标」</a></b> ——
-      在自己的项目里注册，不需要改依赖包。
-      这一节的结论只有一条：<b>不要把全量打进包里</b>。</p>
+    <p class="sub">329 个界面图标按 12 类组织：导航、搜索筛选、操作、状态、用户权限、媒体文件、
+      数据图表、通信、设备系统、商务、时间、杂项；另有 71 个品牌 logo。
+      缺图标见 <a href="#add-icons" class="link-brand">第 10 节</a>，不要把全量打进包里。</p>
   </section>
 
   <section>
-    <h2>03 规格：由库保证，我们只做约束</h2>
-    <p class="sub">手绘时代要逐项规定视框、描边、端点；现在这些都交给库，我们只规定<b>显示尺寸与颜色继承</b>。</p>
+    <h2>03 规格</h2>
 
     <div class="tablewrap">
       <table>
         <thead><tr><th>项</th><th>值</th><th>由谁保证</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>视框</td><td class="mono">0 0 24 24</td><td>Tabler / Simple Icons 原生一致</td></tr>
+          <tr class="hl"><td>视框</td><td class="mono">0 0 24 24</td><td>两套库原生一致</td></tr>
           <tr><td>描边</td><td class="mono">1.5px</td><td>CSS 统一设置，不写在图标数据里</td></tr>
           <tr class="hl"><td>端点与连接</td><td class="mono">round</td><td>Tabler 原生；CSS 兜底</td></tr>
           <tr><td>颜色</td><td class="mono">currentColor</td><td>两套库都只输出 <code>currentColor</code></td></tr>
           <tr><td>对齐</td><td class="mono">vertical-align: -0.15em</td><td>CSS，与相邻文字基线对齐</td></tr>
-          <tr class="no"><td>不要在图标数据里写死颜色</td><td>—</td><td>会破坏主题切换与深色模式</td></tr>
+          <tr class="no"><td>图标数据里写死颜色</td><td>—</td><td>会破坏主题切换与深色模式</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="note">
-      <b>描边粗细只影响界面图标。</b>品牌 logo 是填充路径，没有描边概念 —— 组件内部按 <code>brand</code>
-      属性切换，不用手动处理。
-      <br><br>
-      <b>48px 大图标把描边降到 1.25。</b>同样的 1.5px 在放大后视觉上会变粗，这一档已经写进 <code>.icon--48</code>。
+      品牌 logo 是填充路径，没有描边可调。<code>48px</code> 一档描边降到 1.25，
+      已写进 <code>.icon--48</code>。
     </div>
   </section>
 
   <section>
     <h2>04 组件接口</h2>
-    <p class="sub">组件是 <code>UiIcon</code>，从包根导出。<b>零配置</b>：
-      图标数据由 <span class="mono">scripts/build-icon-data.mjs</span> 预处理后
-      随组件一起打包，引入即可用 —— 不需要复制文件，也不需要指定路径。
-      下面每个图标都由真实组件渲染，标注即属性。</p>
+    <p class="sub"><code>UiIcon</code>，从包根导出，零配置。下面每个图标由真实组件渲染，标注即属性。</p>
 
     <div data-demo="icon-interface"></div>
 
-    <pre><span class="c">// 任意组件 —— 只需 import，没有额外配置</span>
-<span class="k">import</span> { UiIcon } <span class="k">from</span> <span class="c">'ui-standards'</span>
-&lt;UiIcon name=<span class="c">"search"</span> /&gt;                    <span class="c">&lt;!-- 界面图标，默认 20px --&gt;</span>
+    <pre><span class="k">import</span> { UiIcon } <span class="k">from</span> <span class="c">'ui-standards'</span>
+
+&lt;UiIcon name=<span class="c">"search"</span> /&gt;                <span class="c">&lt;!-- 默认 20px --&gt;</span>
 &lt;UiIcon name=<span class="c">"search"</span> :size=<span class="c">"24"</span> /&gt;
-&lt;UiIcon name=<span class="c">"github"</span> brand /&gt;               <span class="c">&lt;!-- 品牌 logo --&gt;</span>
-&lt;UiIcon name=<span class="c">"star-filled"</span> filled /&gt;         <span class="c">&lt;!-- 实心变体，不要描边 --&gt;</span>
-&lt;UiIcon name=<span class="c">"x"</span> label=<span class="c">"关闭"</span> /&gt;          <span class="c">&lt;!-- 无文字时必须给 label --&gt;</span>
+&lt;UiIcon name=<span class="c">"github"</span> brand /&gt;           <span class="c">&lt;!-- 品牌 logo --&gt;</span>
+&lt;UiIcon name=<span class="c">"star-filled"</span> /&gt;          <span class="c">&lt;!-- 实心：自动按填充渲染 --&gt;</span>
+&lt;UiIcon name=<span class="c">"x"</span> label=<span class="c">"关闭"</span> /&gt;        <span class="c">&lt;!-- 无文字时必须给 label --&gt;</span>
 &lt;UiIcon name=<span class="c">"alert-triangle"</span> :stroke-width=<span class="c">"1.25"</span> /&gt;</pre>
 
     <div class="tablewrap">
@@ -165,105 +140,73 @@
         <tbody>
           <tr class="hl">
             <td class="k">name</td><td class="mono">string</td><td>必填</td>
-            <td>图标名。<b>界面图标用 Tabler 名</b>（<code>search</code>、<code>alert-triangle</code>），
-              <b>品牌用 Simple Icons 名</b>（<code>github</code>、<code>wechat</code>）。
-              名字必须与精选集一致 —— 写错不报错，只是渲染成空白（见第 06、07 节的图标墙）。</td>
+            <td>图标名。内置名有类型提示；自注册的名字直接写（见第 10 节）</td>
           </tr>
           <tr>
             <td class="k">size</td><td class="mono">16 | 20 | 24 | 32 | 48</td><td class="mono">20</td>
-            <td>图标的<b>宽高，单位 px</b>。是绝对值，不随父级字号缩放 —— 所以同一个图标在正文、
-              按钮、大空状态里要显式换档，不会自动适配。<b>只有这五档</b>：传别的值不报错，
-              但没有对应样式类，实际会落回 20px。</td>
+            <td>宽高，绝对像素，不随父级字号缩放。只有五档，别的值落回 20</td>
           </tr>
           <tr>
             <td class="k">brand</td><td class="mono">boolean</td><td class="mono">false</td>
-            <td>是否<b>按品牌 logo 渲染</b>。品牌库是纯填充路径，界面图标是描边路径，两套绘制方式相反
-              （给填充路径描边会多出一圈，给描边路径填充会糊成一团），所以必须显式声明走哪套。
-              用了 <code>brand</code> 就不需要再传 <code>filled</code>。</td>
+            <td>从品牌表查找，按填充渲染</td>
           </tr>
           <tr>
-            <td class="k">filled</td><td class="mono">boolean</td><td class="mono">false</td>
-            <td>是否<b>关掉描边、只按填充渲染</b>。用于 Tabler 带 <code>-filled</code> 后缀的实心图标
-              （<code>star-filled</code>、<code>heart-filled</code>）：这类图标本身是填充路径，
-              但 <code>.icon</code> 默认会给所有图标描 1.5 的边，叠在实心图形上会让它胖一圈、边缘发毛。
-              <b>普通线性图标加这个属性会变成一个黑块</b>，不要乱加。</td>
+            <td class="k">filled</td><td class="mono">boolean</td><td>自动</td>
+            <td>强制按填充渲染。标记里带 <code>fill="currentColor"</code> 且无
+              <code>stroke=</code> 时自动为真，一般不用传</td>
           </tr>
           <tr class="hl">
             <td class="k">label</td><td class="mono">string</td><td class="mono">''</td>
-            <td><b>给读屏软件的替代文字。</b>只在「图标独立承担含义、旁边没有可见文字」时传
-              （如只放一个 × 的关闭按钮）。传了之后元素变成 <code>role="img"</code> +
-              <code>aria-label</code>；<b>旁边已经有文字时必须留空</b>，否则读屏会把同一件事念两遍
-              （如「搜索 搜索」）。</td>
+            <td>读屏替代文字。只有图标没有可见文字时传；旁边已有文字时留空，否则念两遍</td>
           </tr>
           <tr>
             <td class="k">strokeWidth</td><td class="mono">number</td><td class="mono">1.5</td>
-            <td><b>描边线宽</b>，决定图标线条的粗细。单位是图标坐标系里的单位（24×24 视框），
-              <b>不是屏幕像素</b> —— 1.5 在 20px 显示时约等于 1.25 个屏幕像素，同一个值在 48px 下
-              会变成 2.5 个，所以 <code>.icon--48</code> 把这一档内置降到 1.25，让各尺寸的视觉粗细一致。
-              <br><b>一般不要传</b>：默认 1.5 与全站一致，改了会和旁边的图标不齐。只有两种场景需要
-              覆盖 —— 超过 48px 的超大图标、或与外部素材（截图、插画）并排需要迁就对方的线宽。
-              <b>只对界面图标有效</b>：品牌 logo 与 <code>filled</code> 是填充路径，没有描边可调。</td>
+            <td>描边线宽，单位是 24×24 坐标系，不是屏幕像素。填充图标上无效。一般不要改</td>
           </tr>
         </tbody>
       </table>
     </div>
-
   </section>
 
   <section>
     <h2>05 尺寸</h2>
-    <p class="sub">五个尺寸，名称即像素。<b>没有别的值</b> —— 尺寸一散，图标与文字、控件的比例关系就失控。</p>
-
     <div data-demo="icon-sizes"></div>
-    <pre><span class="c">&lt;!-- 五档尺寸，与上方演示一一对应。用 UiIcon 时传 size --&gt;</span>
-&lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"16"</span> /&gt;   <span class="c">&lt;!-- 表格内、紧凑标签 --&gt;</span>
+    <pre>&lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"16"</span> /&gt;   <span class="c">&lt;!-- 表格内、紧凑标签 --&gt;</span>
 &lt;UiIcon name=<span class="k">"search"</span> /&gt;              <span class="c">&lt;!-- 20 默认，正文内 --&gt;</span>
 &lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"24"</span> /&gt;   <span class="c">&lt;!-- 按钮内、列表项 --&gt;</span>
 &lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"32"</span> /&gt;   <span class="c">&lt;!-- 空状态 --&gt;</span>
 &lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"48"</span> /&gt;   <span class="c">&lt;!-- 大空状态、功能入口 --&gt;</span></pre>
-
-    <div class="note">
-      <b>尺寸是图标唯一的样式参数。</b>颜色由 <code>currentColor</code> 继承父元素，不需要单独设；
-      描边粗细跟着尺寸走（48px 降到 1.25），也不要手动改。
-    </div>
   </section>
 
   <section>
     <h2>06 界面图标（Tabler · 329 个）</h2>
-    <p class="sub">按 12 类组织，每类数量相加等于总数。点任意图标复制 <code>name</code> 值，
-      直接填进 <code>UiIcon name="…"</code>。完整清单见 <span class="mono">src/icons/manifest.json</span>。</p>
+    <p class="sub">点任意图标复制 <code>name</code>。</p>
     <div data-demo="icon-wall"></div>
   </section>
 
   <section>
     <h2>07 品牌 logo（Simple Icons · 71 个）</h2>
-    <p class="sub">品牌图标是填充路径，渲染方式与界面图标不同——组件用 <code>brand</code> 属性切换。
-      同样可以点击复制名字。</p>
+    <p class="sub">填充路径，渲染方式由 <code>brand</code> 属性切换。点任意图标复制名字。</p>
     <div data-demo="brand-wall"></div>
     <div class="note">
-      <b>品牌 logo 的颜色是约定俗成的，不要随意改。</b>微信绿、支付宝蓝、GitHub 黑都是品牌资产的一部分。
-      需要表达「官方渠道」时用品牌色，<b>纯装饰场景</b>才用 <code>currentColor</code> 跟随文字色。
-      <br><br>
-      <b>不要给品牌 logo 加圆角、阴影、描边。</b>logo 的形状是商标的一部分，改造属于侵权风险。
+      <b>品牌色是约定俗成的。</b>表达「官方渠道」时用品牌色，纯装饰场景才用
+      <code>currentColor</code>。不要给 logo 加圆角、阴影、描边。
     </div>
   </section>
 
   <section>
     <h2>08 用法</h2>
-    <p class="sub">两种用法，按图标是否独立承担含义来选。</p>
 
     <h3>带文字的图标</h3>
-    <p class="sub">图标只是辅助说明，含义由旁边的文字承担。此时<b>不要</b>给 <code>label</code>，
-      组件会自动加 <code>aria-hidden</code>，读屏直接跳过。</p>
+    <p class="sub">含义由文字承担。不要传 <code>label</code>，组件会自动加
+      <code>aria-hidden</code>。</p>
     <pre>&lt;button class=<span class="k">"btn btn--primary"</span> type=<span class="k">"button"</span>&gt;
   &lt;UiIcon name=<span class="k">"plus"</span> /&gt;
   新建产品
 &lt;/button&gt;</pre>
 
     <h3>纯图标按钮</h3>
-    <p class="sub">图标独占一个按钮，没有可见文字。用 <code>UiIconButton</code> ——
-      点击区域、<code>type="button"</code>、可访问名称由组件一并处理。
-      上面的「点了 N 次」只是让你看到点击确实生效，不属于组件的 API。</p>
+    <p class="sub">用 <code>UiIconButton</code>，点击区域与可访问名称一并处理。</p>
     <div data-demo="icon-button"></div>
     <pre>&lt;UiIconButton icon=<span class="k">"search"</span> label=<span class="k">"搜索"</span> /&gt;
 &lt;UiIconButton icon=<span class="k">"settings"</span> label=<span class="k">"设置"</span> size=<span class="k">"sm"</span> /&gt;
@@ -271,8 +214,8 @@
 &lt;UiIconButton icon=<span class="k">"copy"</span> label=<span class="k">"复制"</span> :disabled=<span class="k">"true"</span> /&gt;</pre>
 
     <div class="note warn">
-      <b>图标名写错不会报错，只是显示空白。</b>内置图标按名字查表，查不到就渲染空内容 ——
-      控制台没有错误。改完图标一定要<b>看一眼页面</b>，或对照第 06、07 节的图标墙。
+      <b>名字写错不报错，只是显示空白。</b>控制台会警告一次。
+      改完图标看一眼页面，或对照第 06、07 节的图标墙。
     </div>
   </section>
 
@@ -282,153 +225,102 @@
       <table>
         <thead><tr><th>场景</th><th>写法</th><th>为什么</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>装饰性图标<br><span class="mono" style="font-size:var(--fs-sm)">旁边已有文字</span></td><td class="mono">aria-hidden="true"</td><td>读屏软件会念 SVG 的标题，不隐藏就会<strong>把「搜索」念两遍</strong></td></tr>
-          <tr class="hl"><td>纯图标按钮</td><td class="mono">UiIconButton label="搜索"</td><td>没有文字标签时，<strong>aria-label 是唯一的可访问名称</strong>。漏了读屏软件只会念「按钮」</td></tr>
-          <tr><td>图标单独表达状态</td><td>图标 + 文字</td><td><strong>不要只靠图标和颜色表达状态</strong>——色盲用户看不出红绿差别</td></tr>
-          <tr><td>点击区域</td><td>≥40px（触摸设备 44px）</td><td>图标本身 20px 太小，外面要包一层可点区域。<code>UiIconButton</code> 已内置</td></tr>
+          <tr class="hl"><td>装饰性图标<br><span class="mono" style="font-size:var(--fs-sm)">旁边已有文字</span></td><td class="mono">aria-hidden="true"</td><td>不隐藏会把「搜索」念两遍</td></tr>
+          <tr class="hl"><td>纯图标按钮</td><td class="mono">UiIconButton label="搜索"</td><td>没有可见文字时，它是唯一的可访问名称</td></tr>
+          <tr><td>图标单独表达状态</td><td>图标 + 文字</td><td>不要只靠图标和颜色，色盲用户看不出红绿差别</td></tr>
+          <tr><td>点击区域</td><td>≥40px（触摸 44px）</td><td><code>UiIconButton</code> 已内置</td></tr>
         </tbody>
       </table>
     </div>
     <div class="note">
-      <b>组件已经处理了默认值：</b><code>UiIcon</code> 没传 <code>label</code> 时自动加 <code>aria-hidden="true"</code>；
-      传了 <code>label</code> 时自动加 <code>role="img"</code> 和 <code>aria-label</code>。
-      <code>UiIconButton</code> 的 <code>label</code> 是必填属性，漏了在类型检查阶段就报错。
-    </div>
-    <div class="note warn">
-      <b>「图标 + 颜色」不能单独承载状态。</b>比如用红色表示不通过、绿色表示通过——<b>色盲用户看不出区别</b>。
-      必须配文字，或者用形状差异明显的图标。
+      <code>UiIcon</code> 没传 <code>label</code> 时自动 <code>aria-hidden</code>；
+      传了自动加 <code>role="img"</code> 与 <code>aria-label</code>。
+      <code>UiIconButton</code> 的 <code>label</code> 是必填属性。
       <br><br>
-      本规范固定的组合是 <code>circle-check</code>（圆圈+对勾）与 <code>circle-x</code>（圆圈+叉），
-      两者即使灰度显示也能分辨。
+      <b>「图标 + 颜色」不能单独承载状态。</b>固定组合是 <code>circle-check</code>
+      与 <code>circle-x</code>，灰度下也能分辨。
     </div>
   </section>
 
   <section id="add-icons">
     <h2>10 添加图标</h2>
-    <p class="sub">内置的是精选集。缺图标时在自己的项目里补，<b>不需要改依赖包</b>。</p>
+    <p class="sub">缺图标时在自己的项目里补，不需要改依赖包。</p>
 
-    <h3>用图标选择器（推荐）</h3>
-    <p class="sub">两个库合计 10,025 个图标，搜名字、点选、导出成一个文件。
-      在规范站根目录打开
-      <a href="icon-picker.html" class="link-brand" target="_blank" rel="noopener">图标选择器</a>
-      （新窗口，方便一边翻这一页一边挑）。</p>
+    <h3>选择器</h3>
+    <p class="sub">打开 <a href="icon-picker.html" class="link-brand" target="_blank" rel="noopener">图标选择器</a>
+      （新窗口），两个库合计 10,025 个图标。</p>
     <ol>
-      <li><b>搜</b>：输入名字片段，如 <code>lock</code>、<code>arrow</code>。</li>
-      <li><b>点</b>：点卡片选中，再点取消。<b>虚线框、标「已内置」的格子不可选</b> ——
-        那些精选集里已经有了，再导出一份只会遮住内置的。
-        嫌它们碍事可以勾「隐藏内置」。</li>
-      <li><b>导出</b>：点「导出文件」，得到 <code>my-icons.ts</code>。</li>
-      <li><b>放进项目</b>：把文件放到 <code>src/icons/</code>，在入口调一次。</li>
+      <li>搜名字，点卡片选中。虚线框标「已内置」的不可选 —— 精选集里已有。</li>
+      <li>点「导出文件」，得到 <code>my-icons.ts</code>。</li>
+      <li>放到 <code>src/icons/</code>，在入口调用一次：</li>
     </ol>
-    <p class="sub"><b>以后要补图标，别重新挑一遍：</b>点「导入已有文件」选中上次的
-      <code>my-icons.ts</code>，清单会恢复，接着挑，再导出覆盖同一个文件即可。
-      选中状态存在这台浏览器里，换浏览器或清缓存会丢，所以导出的文件是唯一的凭据。</p>
-
-    <h3>注册：一次调用，不是逐个注册</h3>
-    <p class="sub">导出的文件里带一个 <code>registerMyIcons()</code>，
-      它把界面图标与品牌图标一起注册完。<b>注册的是整个文件，不需要每加一个图标就再写一次</b> ——
-      <code>registerIcons()</code> 收的是一个「名字 → 标记」的表，一次传多少个都行。</p>
-    <pre><span class="c">// src/main.ts —— 在应用入口调用一次</span>
+    <pre><span class="c">// src/main.ts</span>
 <span class="k">import</span> { registerMyIcons } from <span class="c">'./icons/my-icons'</span>
 
 registerMyIcons()</pre>
-    <p class="sub">展开看就是两行，导出文件里已经写好：</p>
-    <pre><span class="c">// my-icons.ts 末尾</span>
-<span class="k">export function</span> registerMyIcons() {
-  registerIcons(MY_ICONS)                              <span class="c">// 界面图标</span>
-  registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })   <span class="c">// 品牌 logo</span>
-}</pre>
+    <p class="sub">补充图标时点「导入已有文件」选回上次的 <code>my-icons.ts</code>，
+      接着挑，再导出覆盖同一个文件。</p>
 
-    <h3>注册之后怎么用</h3>
-    <p class="sub"><b>没有类名。</b>图标是 SVG，不是 CSS 组件 —— 不为每个图标生成类，
-      也不需要在模板里写 class。名字就是唯一标识，交给 <code>UiIcon</code> 的
-      <code>name</code>：</p>
-    <pre>&lt;UiIcon name=<span class="k">"rocket"</span> /&gt;              <span class="c">&lt;!-- 刚注册的 --&gt;</span>
-&lt;UiIcon name=<span class="k">"rocket"</span> :size=<span class="k">"24"</span> /&gt;     <span class="c">&lt;!-- 换尺寸 --&gt;</span>
-&lt;UiIcon name=<span class="k">"my-brand"</span> brand /&gt;      <span class="c">&lt;!-- 放在品牌表里的 --&gt;</span>
-&lt;UiIconButton icon=<span class="k">"rocket"</span> label=<span class="k">"启动"</span> /&gt;  <span class="c">&lt;!-- 要做成按钮 --&gt;</span></pre>
-    <p class="sub">尺寸、颜色、对齐都由 <code>UiIcon</code> 与 <code>.icon</code> 类管，
-      不需要为自注册的图标单独写样式。</p>
-
-    <div class="note warn">
-      <b>必须在使用之前注册。</b>在应用入口同步调用，不要等接口返回或路由切换后再注册。
-    </div>
-
-    <h3>手动加一两个</h3>
-    <p class="sub">不打开选择器也能加。从
-      <a href="https://tabler.io/icons" target="_blank" rel="noopener" class="link-brand">tabler.io/icons</a>
-      找到图标，复制 SVG 里 <span class="mono">&lt;path&gt;</span> 那部分，<b>去掉
-      <span class="mono">stroke-width</span> 属性</b>，然后在入口注册：</p>
-    <pre><span class="c">// src/main.ts</span>
-<span class="k">import</span> { registerIcons } from <span class="c">'ui-standards'</span>
-
-registerIcons({
+    <h3>手动注册</h3>
+    <p class="sub">从 <a href="https://tabler.io/icons" target="_blank" rel="noopener" class="link-brand">tabler.io/icons</a>
+      复制 SVG 里的 <code>&lt;path&gt;</code>，去掉 <code>stroke-width</code> 属性。</p>
+    <pre>registerIcons({
   <span class="k">'shield-check'</span>: <span class="k">'&lt;path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/&gt;&lt;path d="M9 12l2 2 4-4"/&gt;'</span>,
-  <span class="k">'rocket'</span>: <span class="k">'&lt;path d="…"/&gt;'</span>,      <span class="c">// 一次传多个，不用分开调</span>
-})
-
-<span class="c">// 非 24×24 视框：传对象，把视框一起给出</span>
-registerIcons({
   <span class="k">'wide'</span>: { body: <span class="k">'&lt;path d="…"/&gt;'</span>, viewBox: <span class="k">'0 0 32 24'</span> },
 })
 
-<span class="c">// 品牌 logo 走填充渲染，加第二个参数</span>
 registerIcons({
   <span class="k">'my-brand'</span>: <span class="k">'&lt;path fill="currentColor" d="…"/&gt;'</span>,
 }, { brand: <span class="k">true</span> })</pre>
-    <p class="sub">之后 <span class="mono">&lt;UiIcon name="shield-check" /&gt;</span> 就能用。
-      和选择器导出的文件可以混用 —— 都是往同一张表里加。</p>
 
     <div class="tablewrap">
       <table>
-        <thead><tr><th>要写什么</th><th>怎么给</th></tr></thead>
+        <thead><tr><th>写法</th><th>形态</th></tr></thead>
         <tbody>
           <tr class="hl"><td>普通图标</td><td>名字 → 标记字符串，默认 24×24 视框</td></tr>
           <tr><td>别的视框</td><td>名字 → <code>{ body, viewBox }</code></td></tr>
           <tr><td>品牌 logo</td><td>第二个参数 <code>{ brand: true }</code></td></tr>
-          <tr><td>实心图标</td><td>标记里带 <code>fill="currentColor"</code> 即可，自动按填充渲染</td></tr>
-          <tr><td>注册后怎么用</td><td><code>&lt;UiIcon name="名字" /&gt;</code>，没有类名</td></tr>
-          <tr class="no"><td>拼错名字</td><td>渲染空白，控制台警告一次</td></tr>
+          <tr><td>实心图标</td><td>标记带 <code>fill="currentColor"</code> 即可，自动按填充渲染</td></tr>
         </tbody>
       </table>
     </div>
 
-    <div class="note">
-      <b>内置图标不必自己加。</b>选择器里它们不可选；万一历史文件里带着，导入时会跳过并告诉你。
-      <br><br>
-      <b>不要自己画。</b>先在 Tabler 里换几个关键词搜，6000 多个图标绝大多数概念都有对应表达。
-      也不要去 Simple Icons 里凑 —— 那是品牌库，只有公司 / 产品 logo。
-    </div>
+    <h3>使用</h3>
+    <p class="sub">没有类名 —— 图标是 SVG，名字就是唯一标识。尺寸、颜色、对齐由
+      <code>UiIcon</code> 与 <code>.icon</code> 管。</p>
+    <pre>&lt;UiIcon name=<span class="k">"shield-check"</span> /&gt;
+&lt;UiIcon name=<span class="k">"my-brand"</span> brand /&gt;
+&lt;UiIconButton icon=<span class="k">"shield-check"</span> label=<span class="k">"校验"</span> /&gt;</pre>
 
-    <div class="note">
-      <b>查自己加了哪些。</b><code>listIcons()</code> 返回已注册的全部名字（含内置），
-      <code>hasIcon(name)</code> 查单个是否存在。</div>
+    <div class="note warn">
+      <b>在应用入口同步注册。</b>不要等接口返回或路由切换后再注册。
+      <br><br>
+      手动注册和选择器导出的文件可以混用。同名会覆盖内置图标。
+      <code>hasIcon(name)</code> 查单个是否存在，<code>listIcons()</code> 列出全部已注册名字。
+    </div>
   </section>
 
   <section>
     <h2>11 授权与署名</h2>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>图标库</th><th>授权</th><th>需要做什么</th></tr></thead>
+        <thead><tr><th>库</th><th>授权</th><th>需要做什么</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">Tabler Icons</td><td class="ok">MIT</td><td><b>保留版权声明</b>。已写在生成文件的注释头里，不要删除</td></tr>
+          <tr class="hl"><td class="k">Tabler Icons</td><td class="ok">MIT</td><td><b>保留版权声明</b>，已写在生成文件头里，不要删除</td></tr>
           <tr class="hl"><td class="k">Simple Icons</td><td class="ok">CC0 1.0</td><td>无需署名，可商用、可修改</td></tr>
         </tbody>
       </table>
     </div>
     <div class="note">
-      <b>MIT 要求保留版权声明</b>，所以生成脚本会在 <code>tabler.svg</code> 顶部写入来源与授权。
-      这个注释必须留在文件里 —— 删掉就违反了许可条款。
-      <br><br>
-      <b>品牌 logo 的商标权与图标库授权是两件事。</b>Simple Icons 的 CC0 只覆盖「这些 SVG 路径本身」，
-      不授予商标使用权。用别家公司的 logo 展示「我们的合作方」通常没问题（指示性使用），
-      但<b>不要用别家的 logo 暗示背书或合作</b>。
+      <b>品牌 logo 的授权与商标权是两件事。</b>CC0 只覆盖 SVG 路径本身，
+      不授予商标使用权。展示「合作方」通常没问题，但不要用别家的 logo
+      暗示背书。
     </div>
   </section>
 
   <section>
-    <h2>12 用在哪（业务映射）</h2>
-    <p class="sub">按通用场景预先分配好，做页面时直接查。</p>
+    <h2>12 用在哪</h2>
+    <p class="sub">按场景直接查。</p>
     <div class="tablewrap">
       <table>
         <thead><tr><th>场景</th><th>图标 name</th><th>说明</th></tr></thead>
@@ -453,14 +345,14 @@ registerIcons({
           <tr><td>复制</td><td class="mono">copy · clipboard-check</td><td>复制成功后换成对勾</td></tr>
           <tr><td>分享</td><td class="mono">share-2</td><td>社交分享</td></tr>
           <tr><td>设置</td><td class="mono">settings</td><td>配置入口</td></tr>
-          <tr class="hl"><td>第三方登录</td><td class="mono">wechat · alipay · github</td><td><b>务必加 brand 属性</b></td></tr>
-          <tr><td>社交分享图标</td><td class="mono">wechat · sinaweibo · x</td><td>页脚、分享面板，加 brand</td></tr>
+          <tr class="hl"><td>第三方登录</td><td class="mono">wechat · alipay · github</td><td><b>务必加 brand</b></td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
 </div>
+
 <!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
 <div id="docs-footer"></div>
 

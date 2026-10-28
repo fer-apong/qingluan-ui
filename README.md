@@ -102,38 +102,34 @@ import { UiModal } from 'ui-standards'
 ## 图标
 
 内置 329 个界面图标（Tabler，MIT）与 71 个品牌 logo（Simple Icons，CC0）。
-名字有类型提示，选到即用：
+名字有类型提示：
 
 ```vue
 <UiIcon name="search" :size="20" />
 <UiIcon name="github" :size="24" brand />
 ```
 
-完整名字清单见 [`src/icons/manifest.json`](src/icons/manifest.json)
-（`icons.ui` / `icons.brand` 两个数组）。
+名字清单见 [`src/icons/manifest.json`](src/icons/manifest.json)
+（`icons.ui` / `icons.brand`）。
 
-**缺图标时在自己的项目里补，不需要改依赖包：**
+缺图标时在自己的项目里补，不需要改依赖包。从文档站的图标选择器
+（`/docs/icon-picker.html`，10,025 个可搜）导出 `my-icons.ts`，
+放到 `src/icons/`，在入口调用一次：
 
 ```ts
-// src/main.ts —— 在应用入口同步调用，不能等接口返回或路由切换后再注册
+// src/main.ts —— 必须同步调用，不能等接口返回或路由切换后再注册
 import { registerMyIcons } from './icons/my-icons'
 
-registerMyIcons()   // 界面图标 + 品牌图标一次注册完
+registerMyIcons()
 ```
 
-注册之后 `<UiIcon name="rocket" />` 就能用。**没有类名** ——
-图标是 SVG，名字就是唯一标识。
+之后 `<UiIcon name="rocket" />` 即可用。**没有类名** —— 名字就是唯一标识。
+补图标时把上次导出的文件导回选择器，接着挑再导出覆盖。
 
-`my-icons.ts` 由文档站的图标选择器导出 —— 两个库合计 10,025 个图标，
-可搜索、可分批追加（把上次导出的文件导回去接着挑）。
-在规范站打开 `/docs/icon-picker.html`。
+手动加：从 [tabler.io/icons](https://tabler.io/icons) 复制 SVG 里的 `<path>`，
+去掉 `stroke-width` 属性，然后 `registerIcons({ 'my-icon': '<path d="…"/>' })`。
+非 24×24 视框传 `{ body, viewBox }`。查询用 `listIcons()` / `hasIcon(name)`。
 
-手动加一两个也行：从 [tabler.io/icons](https://tabler.io/icons) 复制 SVG 里的
-`<path>` 部分，**去掉 `stroke-width` 属性**，然后
-`registerIcons({ 'my-icon': '<path d="…"/>' })`。
-非 24×24 视框传 `{ body, viewBox }`。
-
-查询自己加了哪些：`listIcons()` / `hasIcon(name)`。
 细节见文档站「图标」页第 10 节。
 
 ## 版本

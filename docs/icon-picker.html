@@ -17,44 +17,31 @@
 
   <div class="head">
     <h1>图标选择器</h1>
-    <p class="lead">从 <b>10,025 个图标</b>里挑出你要的，导出成一个文件放进项目。
-      选中的结果存在这台浏览器里，关掉页面再打开还在；导出的文件写在你自己的源码里，
-      <b>重装依赖、升级版本都不会丢</b>。</p>
+    <p class="lead">从 10,025 个图标里挑出你要的，导出成一个文件放进项目。
+      选中结果存在这台浏览器里，导出的文件写在你自己的源码中，
+      重装依赖、升级版本都不会丢。</p>
   </div>
 
   <section>
     <h2>01 怎么用</h2>
     <div class="note">
-      <b>三步：搜 → 点 → 导出。</b>
-      <br><br>
-      <b>① 搜</b> —— 在搜索框输入名字片段，比如 <code>lock</code>、<code>user</code>、
-      <code>arrow</code>。这里搜的是图标自身名字，两个库合计一万多个都能搜到。
-      <br>
-      <b>② 点</b> —— 点图标卡片切换选中；再点一次取消。选中的会出现在页面底部的清单里。
-      <br>
-      <b>③ 导出</b> —— 点「导出文件」，下载 <code>my-icons.ts</code>，
-      放进项目的 <code>src/icons/</code>，在入口注册一次即可。
+      <b>搜 → 点 → 导出。</b>虚线框标「已内置」的不可选（精选集里已有）。
+      嫌它们占结果可以勾「隐藏内置」。
     </div>
 
-    <div class="note warn">
-      <b>这个页面只在规范仓库里可用，不会随 npm 包发布。</b>
-      它是个「挑一次、拷走、以后不再用」的工具 ——
-      为了它让每个使用方多下载几 MB 图标数据不划算。
-      使用方需要加图标时，按「图标」页第 10 节在自己项目里注册。
-    </div>
-
-    <h3>导出之后怎么接</h3>
-    <p class="sub">把文件放到 <span class="mono">src/icons/my-icons.ts</span>，在应用入口调一次
-      <code>registerMyIcons()</code> —— 文件里已经带好了这个函数，
-      界面图标与品牌图标一起注册，<b>不需要逐个注册</b>。</p>
-    <pre><span class="c">// src/main.ts —— 在应用入口调用一次</span>
+    <pre><span class="c">// 导出后在应用入口调用一次。文件里已带这个函数，
+// 界面图标与品牌图标一起注册，不需要逐个注册。</span>
 <span class="k">import</span> { registerMyIcons } from <span class="c">'./icons/my-icons'</span>
 
 registerMyIcons()</pre>
-    <p class="sub">之后 <span class="mono">&lt;UiIcon name="rocket" /&gt;</span> 就能用。
-      <b>没有类名</b> —— 名字就是唯一标识。</p>
-    <p class="sub">图标数据在你的源码里，<b>不依赖 node_modules</b>：
-      重装依赖、升级版本都不会丢。</p>
+
+    <p class="sub">之后 <code>&lt;UiIcon name="rocket" /&gt;</code> 即可用 ——
+      没有类名，名字就是唯一标识。要补图标时点「导入已有文件」选回上次的文件，
+      接着挑，再导出覆盖同一个文件。</p>
+
+    <div class="note warn">
+      这个页面只在规范仓库里可用，不随 npm 包发布。
+    </div>
   </section>
 
   <section>
@@ -85,8 +72,8 @@ registerMyIcons()</pre>
 
   <section>
     <h2>03 已选</h2>
-    <p class="sub">这些是你挑出来的图标，<b>存在这台浏览器里</b> —— 换浏览器或清缓存会丢，所以挑完尽快导出。
-      下面的清单可以逐个移除；底部的操作条会跟着滚动，随时能看到选中了几个、导出。</p>
+    <p class="sub">清单可以逐个移除。选中状态存在这台浏览器里，换浏览器或清缓存会丢 ——
+      导出的文件是唯一凭据。</p>
     <div id="ipSelected" class="ip-selected"></div>
   </section>
 
