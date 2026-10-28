@@ -330,7 +330,7 @@ npm **不支持**从 git 仓库的子目录安装（只有 `#<commit-ish>` / `#s
 
 ```json
 "dependencies": {
-  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v2.1.1"
+  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v2.2.0"
 }
 ```
 
