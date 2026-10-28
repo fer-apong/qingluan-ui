@@ -109,8 +109,24 @@ export { useFocusTrap } from "./composables/useFocusTrap";
 export type { UseFocusTrapOptions } from "./composables/useFocusTrap";
 export { useSticky } from "./composables/useSticky";
 export type { UseStickyReturn } from "./composables/useSticky";
-export { registerIcons, hasIcon, getIconMarkup } from "./composables/useIconRegistry";
-export type { RegisterIconsOptions } from "./composables/useIconRegistry";
+export {
+  registerIcons,
+  hasIcon,
+  getIcon,
+  getIconMarkup,
+  listIcons,
+  DEFAULT_VIEW_BOX,
+} from "./composables/useIconRegistry";
+export type {
+  RegisterIconsOptions,
+  IconInput,
+  RegisteredIcon,
+} from "./composables/useIconRegistry";
+export type {
+  BuiltinIconName,
+  BuiltinUiIconName,
+  BuiltinBrandIconName,
+} from "../icons/data.generated";
 /* 已废弃：图标已内置，这两个导出仅为兼容旧代码保留，调用无效果。 */
 export { provideIconSprite, useIconSprite } from "./composables/useIconSprite";
 export { useToast } from "./composables/useToast";

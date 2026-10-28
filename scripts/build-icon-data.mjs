@@ -40,7 +40,6 @@ function readSprite(file) {
     const id = idMatch[1];
     /* id 只用于 <use>，内联渲染时留着没有意义，还会在页面上出现重复 id。 */
     const viewBoxMatch = /\bviewBox="([^"]+)"/.exec(attrs);
-    const vb = viewBoxMatch ? ` data-vb="${viewBoxMatch[1]}"` : "";
     /* ⚠️ 去掉路径上的 stroke-width。
        sprite 里每条路径都写死了 stroke-width="2"，它是元素上的呈现属性，
        会压过 svg 从 CSS 继承来的值 —— 结果 .icon 的 1.5 和 .icon--48 的
@@ -49,7 +48,7 @@ function readSprite(file) {
     const cleaned = body
       .trim()
       .replace(/\s*stroke-width="[^"]*"/g, "");
-    map[id] = vb ? { viewBox: viewBoxMatch[1], body: cleaned } : cleaned;
+    map[id] = { body: cleaned, viewBox: viewBoxMatch ? viewBoxMatch[1] : null };
   }
   return map;
 }
@@ -57,14 +56,33 @@ function readSprite(file) {
 const tabler = readSprite("tabler.svg");
 const brands = readSprite("brands.svg");
 
+/* 内置数据只存「名字 → 标记」，视框取统一默认值 24×24 ——
+   这一层是给 UiIcon 的快速路径，非 24 视框要连视框一起存。
+   所以这里必须保证内置图标全是 24×24：一旦某天某个 collection
+   混进别的视框，它会静默变形，而不是在这里报错。 */
+const UNIFIED_VIEW_BOX = "0 0 24 24";
+const offGrid = [
+  ...Object.entries(tabler).map(([id, v]) => [id, v.viewBox]),
+  ...Object.entries(brands).map(([id, v]) => [id, v.viewBox]),
+].filter(([, vb]) => vb !== UNIFIED_VIEW_BOX);
+if (offGrid.length) {
+  console.error(
+    `✗ ${offGrid.length} 个内置图标的视框不是 ${UNIFIED_VIEW_BOX}：` +
+      offGrid.slice(0, 8).map(([id, vb]) => `${id}（${vb ?? "缺失"}）`).join("、"),
+  );
+  console.error("  内置数据只存标记，视框统一按 24×24 处理。要么把这些图标移出精选集，");
+  console.error("  要么把本文件和 UiIcon 一起改成存 { body, viewBox }。");
+  process.exit(1);
+}
+
 /* 统一成「name → body」，品牌键去掉 i-brand- 前缀，与 UiIcon 的 name 对齐 */
 const uiIcons = {};
 for (const [id, v] of Object.entries(tabler)) {
-  uiIcons[id.replace(/^i-/, "")] = typeof v === "string" ? v : v.body;
+  uiIcons[id.replace(/^i-/, "")] = v.body;
 }
 const brandIcons = {};
 for (const [id, v] of Object.entries(brands)) {
-  brandIcons[id.replace(/^i-brand-/, "")] = typeof v === "string" ? v : v.body;
+  brandIcons[id.replace(/^i-brand-/, "")] = v.body;
 }
 
 const banner = `/* ============================================================
@@ -93,12 +111,35 @@ const fmt = (obj) =>
     .map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`)
     .join("\n");
 
+/* 内置图标名的字面量联合类型。给 UiIcon 的 name 属性做补全与拼写提示 ——
+   拼错一个字母渲染出空白，是这套 API 里唯一没有编译期保护的地方。 */
+const nameUnion = (names) =>
+  names
+    .slice()
+    .sort()
+    .map((n) => `  | ${JSON.stringify(n)}`)
+    .join("\n");
+
+const typeSection = `
+/** 内置的界面图标名（Tabler）。自注册的图标名不在此列。 */
+export type BuiltinUiIconName =
+${nameUnion(Object.keys(uiIcons))};
+
+/** 内置的品牌 logo 名（Simple Icons）。 */
+export type BuiltinBrandIconName =
+${nameUnion(Object.keys(brandIcons))};
+
+/** 内置的全部图标名。 */
+export type BuiltinIconName = BuiltinUiIconName | BuiltinBrandIconName;
+`;
+
 const output =
   banner +
   fmt(uiIcons) +
   "\n};\n\nexport const BRAND_ICON_PATHS: Record<string, string> = {\n" +
   fmt(brandIcons) +
-  "\n};\n";
+  "\n};\n" +
+  typeSection;
 
 fs.writeFileSync(OUT, output, "utf8");
 

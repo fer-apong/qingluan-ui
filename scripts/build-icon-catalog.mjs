@@ -55,6 +55,20 @@ function buildSet({ pkg }) {
   /* 必须指向 icons.json：包主入口导出的是包装对象，不是图标表 */
   const data = require(pkg);
   const names = Object.keys(data.icons).sort();
+
+  /* 选择器导出的文件只写「名字 → 标记」，视框由 UiIcon 按 24×24 处理。
+     混进别的视框时导出会变形，且没有任何地方会报错 —— 在这里拦住。 */
+  const offGrid = names.filter((n) => {
+    const icon = data.icons[n];
+    return (icon.width ?? data.width) !== 24 || (icon.height ?? data.height) !== 24;
+  });
+  if (offGrid.length) {
+    throw new Error(
+      `${pkg} 里有 ${offGrid.length} 个图标不是 24×24 视框（${offGrid.slice(0, 5).join("、")}），` +
+        `选择器的导出格式还不支持非 24 视框。`,
+    );
+  }
+
   const chunks = [];
   let current = {};
   let bytes = 0;

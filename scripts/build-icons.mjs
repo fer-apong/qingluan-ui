@@ -283,7 +283,8 @@ const uiSize = writeSprite(
   uiSymbols,
   `Tabler Icons · ${uiSymbols.length} 个界面图标
   来源：https://github.com/tabler/tabler-icons
-  授权：MIT（需保留版权声明）
+  授权：MIT —— Copyright (c) 2020-2026 Paweł Kuna
+  此版权声明是 MIT 的强制要求，随文件分发，不要删除。
   规格：24×24 视框、线性描边、currentColor`,
 );
 

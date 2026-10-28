@@ -15,6 +15,7 @@
 
 <script setup lang="ts">
 import UiIcon from "./UiIcon.vue";
+import type { BuiltinIconName } from "../../icons/data.generated";
 
 /* ============================================================
    UiIconButton —— 纯图标按钮
@@ -42,8 +43,8 @@ import UiIcon from "./UiIcon.vue";
 
 withDefaults(
   defineProps<{
-    /** 图标名，与 UiIcon 的 name 同一套（精选集里的名字） */
-    icon: string;
+    /** 图标名，与 UiIcon 的 name 同一套。内置名有类型提示，自注册的直接写 */
+    icon: BuiltinIconName | (string & {});
     /** 可访问名称，必填。没有可见文字时它是唯一的名称来源 */
     label: string;
     /** 按钮盒子尺寸，不影响图标本身（恒为 20px） */

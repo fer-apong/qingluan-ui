@@ -349,4 +349,53 @@ describe("registerIcons", () => {
     const w = track(mount(UiIcon, { props: { name: "definitely-not-exist" } }));
     expect(w.find("svg").element.children.length).toBe(0);
   });
+
+  it("未知图标在控制台警告一次 —— 拼错和「本来就这样」在页面上一样", () => {
+    const warns: string[] = [];
+    const orig = console.warn;
+    console.warn = (m: unknown) => warns.push(String(m));
+    track(mount(UiIcon, { props: { name: "typo-icon-name" } }));
+    console.warn = orig;
+    expect(warns.filter((m) => m.includes("typo-icon-name"))).toHaveLength(1);
+  });
+
+  it("对象形态可以带非 24 视框", async () => {
+    registerIcons({ "test-wide": { body: '<path d="M0 0h32v24H0z"/>', viewBox: "0 0 32 24" } });
+    const w = track(mount(UiIcon, { props: { name: "test-wide", size: 32 } }));
+    await nextTick();
+    expect(w.get("svg").attributes("viewBox")).toBe("0 0 32 24");
+  });
+
+  it("填充路径自动按填充渲染，线性图标不误判", async () => {
+    registerIcons({ "test-solid": '<path fill="currentColor" d="M4 4h16v16H4z"/>' });
+    const solid = track(mount(UiIcon, { props: { name: "test-solid" } }));
+    const line = track(mount(UiIcon, { props: { name: "search" } }));
+    await nextTick();
+    expect(solid.get("svg").classes()).toContain("icon--filled");
+    expect(line.get("svg").classes()).not.toContain("icon--filled");
+  });
+
+  it("filled 显式传 false 时压过自动识别", async () => {
+    registerIcons({ "test-solid-2": '<path fill="currentColor" d="M4 4h16v16H4z"/>' });
+    const w = track(mount(UiIcon, { props: { name: "test-solid-2", filled: false } }));
+    await nextTick();
+    expect(w.get("svg").classes()).not.toContain("icon--filled");
+  });
+
+  it("挂载之后再注册也会更新 —— 异步注册不能静默失效", async () => {
+    const w = track(mount(UiIcon, { props: { name: "test-late" } }));
+    await nextTick();
+    expect(w.get("svg").element.innerHTML).toBe("");
+
+    registerIcons({ "test-late": '<path d="M1 1h22v22H1z"/>' });
+    await nextTick();
+    expect(w.get("svg").element.innerHTML).toContain("M1 1h22v22H1z");
+  });
+
+  it("填充图标不应用 strokeWidth —— 没有描边可调", async () => {
+    registerIcons({ "test-solid-3": '<path fill="currentColor" d="M4 4h16v16H4z"/>' });
+    const w = track(mount(UiIcon, { props: { name: "test-solid-3", strokeWidth: 2 } }));
+    await nextTick();
+    expect(w.get("svg").attributes("style")).toBeUndefined();
+  });
 });
