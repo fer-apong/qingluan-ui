@@ -690,6 +690,14 @@ HTML 先完成解析并渲染第一帧（此时正文是全宽的 `.container`�
 
 ### 修改
 
+- `base.css` 补上裸 `a` 的四态样式。此前 base.css 一条 a 规则都没有 ——
+  只有 `.prose a`（限长文容器）与 `.link-brand`（要加类），
+  于是任何裸链接都落到浏览器默认：未访问 `#0000EE` 蓝、
+  `:visited` `#551A8B` 紫、`:active` `#EE0000` 红，且换主色不跟随。
+  现在 `a` / `a:visited` 同色（`--text-brand`），`a:hover` / `a:active`
+  只加粗下划线到 2px、不改颜色；`a:focus-visible` 给焦点环。
+  visited 不单独取色的理由：变色适合链接列表（搜索结果、文档索引），
+  正文链接不是这个场景，而浏览器默认紫色在一套品牌配色里很突兀。
 - `docs.css` 修文档排版的间距缺口：
   - `h4` 缺 `margin-top`（全站此前没有 h4，所以没暴露）。它紧跟代码块时
     间距为 0 —— `pre` 只有 `margin-top`、`h4` 只有 `margin-bottom`，

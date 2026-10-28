@@ -53,3 +53,38 @@ button, input, select, textarea {
   font: inherit;
   color: inherit;
 }
+
+/* ============================================================
+   链接
+   ---------------------------------------------------------
+   ⚠️ 这里必须定义。此前 base.css 一条 a 规则都没有，裸 <a> 直接落到
+      浏览器默认：未访问 #0000EE（蓝）、visited #551A8B（紫）、
+      active #EE0000（红）—— 三种颜色都与主色无关，换主色也不会跟着变。
+
+      文档站里凡是没套 .prose、也没加 .link-brand 的链接都会是蓝紫色，
+      截图里那个紫色就是 :visited。使用方项目同样会中招。
+
+   visited 与默认同色，不做区分：
+     变色的价值在「这条我读过了」，适合链接列表（搜索结果、文档索引）。
+     正文里的链接不是这个场景 —— 读者不需要知道某个锚点是否点过，
+     而浏览器默认的紫色在一套品牌配色里非常突兀。
+   四态用同一个颜色，只有下划线粗细随交互变化（与 .prose a / .link-brand 一致）。
+   ============================================================ */
+a,
+a:visited {
+  color: var(--text-brand);
+  text-underline-offset: 3px;
+}
+
+a:hover,
+a:active {
+  /* 只加粗下划线，不改颜色 —— 颜色一变，页面上同时出现两档品牌色，
+     读者会以为那是两种不同用途的链接。 */
+  text-decoration-thickness: 2px;
+}
+
+a:focus-visible {
+  outline: 0;
+  border-radius: var(--radius-xs);
+  box-shadow: var(--focus-ring);
+}
