@@ -314,42 +314,70 @@
       （新窗口，方便一边翻这一页一边挑）。</p>
     <ol>
       <li><b>搜</b>：输入名字片段，如 <code>lock</code>、<code>arrow</code>。</li>
-      <li><b>点</b>：点卡片选中，再点取消。顶部标「内置」的精选集里已经有了，一般不用再选。</li>
+      <li><b>点</b>：点卡片选中，再点取消。<b>虚线框、标「已内置」的格子不可选</b> ——
+        那些精选集里已经有了，再导出一份只会遮住内置的。
+        嫌它们碍事可以勾「隐藏内置」。</li>
       <li><b>导出</b>：点「导出文件」，得到 <code>my-icons.ts</code>。</li>
-      <li><b>放进项目</b>：把文件放到 <code>src/icons/</code>，在入口注册一次（见下）。</li>
+      <li><b>放进项目</b>：把文件放到 <code>src/icons/</code>，在入口调一次。</li>
     </ol>
     <p class="sub"><b>以后要补图标，别重新挑一遍：</b>点「导入已有文件」选中上次的
       <code>my-icons.ts</code>，清单会恢复，接着挑，再导出覆盖同一个文件即可。
       选中状态存在这台浏览器里，换浏览器或清缓存会丢，所以导出的文件是唯一的凭据。</p>
 
-    <h3>注册</h3>
+    <h3>注册：一次调用，不是逐个注册</h3>
+    <p class="sub">导出的文件里带一个 <code>registerMyIcons()</code>，
+      它把界面图标与品牌图标一起注册完。<b>注册的是整个文件，不需要每加一个图标就再写一次</b> ——
+      <code>registerIcons()</code> 收的是一个「名字 → 标记」的表，一次传多少个都行。</p>
     <pre><span class="c">// src/main.ts —— 在应用入口调用一次</span>
-<span class="k">import</span> { registerIcons } from <span class="c">'ui-standards'</span>
-<span class="k">import</span> { MY_ICONS, MY_BRAND_ICONS } from <span class="c">'./icons/my-icons'</span>
+<span class="k">import</span> { registerMyIcons } from <span class="c">'./icons/my-icons'</span>
 
-registerIcons(MY_ICONS)
-registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
-    <p class="sub">之后 <span class="mono">&lt;UiIcon name="rocket" /&gt;</span> 直接可用。
-      品牌 logo 必须带 <span class="mono">brand</span> 属性 —— 它是填充路径，
-      按描边渲染会多出一圈边。</p>
+registerMyIcons()</pre>
+    <p class="sub">展开看就是两行，导出文件里已经写好：</p>
+    <pre><span class="c">// my-icons.ts 末尾</span>
+<span class="k">export function</span> registerMyIcons() {
+  registerIcons(MY_ICONS)                              <span class="c">// 界面图标</span>
+  registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })   <span class="c">// 品牌 logo</span>
+}</pre>
+
+    <h3>注册之后怎么用</h3>
+    <p class="sub"><b>没有类名。</b>图标是 SVG，不是 CSS 组件 —— 不为每个图标生成类，
+      也不需要在模板里写 class。名字就是唯一标识，交给 <code>UiIcon</code> 的
+      <code>name</code>：</p>
+    <pre>&lt;UiIcon name=<span class="k">"rocket"</span> /&gt;              <span class="c">&lt;!-- 刚注册的 --&gt;</span>
+&lt;UiIcon name=<span class="k">"rocket"</span> :size=<span class="k">"24"</span> /&gt;     <span class="c">&lt;!-- 换尺寸 --&gt;</span>
+&lt;UiIcon name=<span class="k">"my-brand"</span> brand /&gt;      <span class="c">&lt;!-- 放在品牌表里的 --&gt;</span>
+&lt;UiIconButton icon=<span class="k">"rocket"</span> label=<span class="k">"启动"</span> /&gt;  <span class="c">&lt;!-- 要做成按钮 --&gt;</span></pre>
+    <p class="sub">尺寸、颜色、对齐都由 <code>UiIcon</code> 与 <code>.icon</code> 类管，
+      不需要为自注册的图标单独写样式。</p>
+
     <div class="note warn">
-      <b>必须在使用之前注册。</b>在应用入口同步调用，不要等接口返回或路由切换后再注册 ——
-      已渲染的图标不会回头更新。
+      <b>必须在使用之前注册。</b>在应用入口同步调用，不要等接口返回或路由切换后再注册。
     </div>
 
     <h3>手动加一两个</h3>
     <p class="sub">不打开选择器也能加。从
       <a href="https://tabler.io/icons" target="_blank" rel="noopener" class="link-brand">tabler.io/icons</a>
       找到图标，复制 SVG 里 <span class="mono">&lt;path&gt;</span> 那部分，<b>去掉
-      <span class="mono">stroke-width</span> 属性</b>。</p>
-    <pre>registerIcons({
+      <span class="mono">stroke-width</span> 属性</b>，然后在入口注册：</p>
+    <pre><span class="c">// src/main.ts</span>
+<span class="k">import</span> { registerIcons } from <span class="c">'ui-standards'</span>
+
+registerIcons({
   <span class="k">'shield-check'</span>: <span class="k">'&lt;path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/&gt;&lt;path d="M9 12l2 2 4-4"/&gt;'</span>,
+  <span class="k">'rocket'</span>: <span class="k">'&lt;path d="…"/&gt;'</span>,      <span class="c">// 一次传多个，不用分开调</span>
 })
 
 <span class="c">// 非 24×24 视框：传对象，把视框一起给出</span>
 registerIcons({
   <span class="k">'wide'</span>: { body: <span class="k">'&lt;path d="…"/&gt;'</span>, viewBox: <span class="k">'0 0 32 24'</span> },
+})
+
+<span class="c">// 品牌 logo 走填充渲染，加第二个参数</span>
+registerIcons({
+  <span class="k">'my-brand'</span>: <span class="k">'&lt;path fill="currentColor" d="…"/&gt;'</span>,
 }, { brand: <span class="k">true</span> })</pre>
+    <p class="sub">之后 <span class="mono">&lt;UiIcon name="shield-check" /&gt;</span> 就能用。
+      和选择器导出的文件可以混用 —— 都是往同一张表里加。</p>
 
     <div class="tablewrap">
       <table>
@@ -358,16 +386,15 @@ registerIcons({
           <tr class="hl"><td>普通图标</td><td>名字 → 标记字符串，默认 24×24 视框</td></tr>
           <tr><td>别的视框</td><td>名字 → <code>{ body, viewBox }</code></td></tr>
           <tr><td>品牌 logo</td><td>第二个参数 <code>{ brand: true }</code></td></tr>
-          <tr><td>实心图标</td><td>标记里带 <code>fill="currentColor"</code> 即可，组件自动按填充渲染</td></tr>
-          <tr class="no"><td>拼错名字</td><td>渲染空白，控制台会警告一次</td></tr>
+          <tr><td>实心图标</td><td>标记里带 <code>fill="currentColor"</code> 即可，自动按填充渲染</td></tr>
+          <tr><td>注册后怎么用</td><td><code>&lt;UiIcon name="名字" /&gt;</code>，没有类名</td></tr>
+          <tr class="no"><td>拼错名字</td><td>渲染空白，控制台警告一次</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="note">
-      <b>同名会覆盖内置图标。</b>用来替换某个不合适的图标时很有用，
-      但也会永久遮住库里的那一份 —— 以后库改进这个图标，你收不到。
-      选择器里标「内置」的格子就是这个意思。
+      <b>内置图标不必自己加。</b>选择器里它们不可选；万一历史文件里带着，导入时会跳过并告诉你。
       <br><br>
       <b>不要自己画。</b>先在 Tabler 里换几个关键词搜，6000 多个图标绝大多数概念都有对应表达。
       也不要去 Simple Icons 里凑 —— 那是品牌库，只有公司 / 产品 logo。

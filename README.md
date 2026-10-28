@@ -116,12 +116,13 @@ import { UiModal } from 'ui-standards'
 
 ```ts
 // src/main.ts —— 在应用入口同步调用，不能等接口返回或路由切换后再注册
-import { registerIcons } from 'ui-standards'
-import { MY_ICONS, MY_BRAND_ICONS } from './icons/my-icons'
+import { registerMyIcons } from './icons/my-icons'
 
-registerIcons(MY_ICONS)
-registerIcons(MY_BRAND_ICONS, { brand: true })
+registerMyIcons()   // 界面图标 + 品牌图标一次注册完
 ```
+
+注册之后 `<UiIcon name="rocket" />` 就能用。**没有类名** ——
+图标是 SVG，名字就是唯一标识。
 
 `my-icons.ts` 由文档站的图标选择器导出 —— 两个库合计 10,025 个图标，
 可搜索、可分批追加（把上次导出的文件导回去接着挑）。

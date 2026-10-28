@@ -51,7 +51,9 @@ import { UiIcon } from &quot;ui-standards&quot;;
 <ul class="md-list"><li><b>不做旋转/脉冲等动画。</b> 动效由使用方的 CSS 负责。</li><li><b>不用外部 sprite。</b> 图标数据已内联进 JS 包（约 150 KB 原始），</li></ul>
 <p class="sub">  换取 <code>import</code> 即用、不需要部署 sprite 文件。代价是包体积。</p>
 <ul class="md-list"><li><b>内置的是精选集。</b> 缺图标用 <code>registerIcons()</code> 补：名字 → 标记字符串，</li></ul>
-<p class="sub">  默认 24×24 视框；别的视框传 <code>{ body, viewBox }</code>；品牌加 <code>{ brand: true }</code>。   必须在应用入口同步注册，不能等接口返回或路由切换 —— 已渲染的图标不会回头更新。</p>
+<p class="sub">  默认 24×24 视框；别的视框传 <code>{ body, viewBox }</code>；品牌加 <code>{ brand: true }</code>。   一次传整张表，不需要逐个调用。必须在应用入口同步注册，不能等接口返回或   路由切换 —— 已渲染的图标不会回头更新。</p>
+<ul class="md-list"><li><b>没有类名。</b> 图标是 SVG，不是 CSS 组件。注册后用 <code>&lt;UiIcon name=&quot;名字&quot; /&gt;</code></li></ul>
+<p class="sub">  取，尺寸与颜色由组件与 <code>.icon</code> 类管，不需要为每个图标生成或书写 class。</p>
 <ul class="md-list"><li><b>同名会覆盖内置图标。</b> 用来替换某个图标时有用，但也会遮住库里的那一份。</li><li><b>品牌图标必须传 <code>brand</code>。</b> 品牌是填充路径，用描边渲染会多出一圈边。</li><li><b>名字拼错不报错。</b> 渲染为空，控制台警告一次。内置名有类型提示，</li></ul>
 <p class="sub">  自注册的名字没有 —— 用 <code>hasIcon(name)</code> 查。</p>
   </div>
