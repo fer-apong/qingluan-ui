@@ -124,10 +124,16 @@
 }
 .ip-bar__info{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ip-bar__count{font-size:var(--fs-ui);font-weight:var(--fw-medium);color:var(--text-heading)}
-.ip-bar__names{
-  font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);
-  /* 名字串会很长：单行省略。完整清单在 03 节，这里只做「加进去了」的确认 */
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+/* 图标条：挑完最后一眼确认「加对了没有」。
+   图形认得出，名字（alert-octagon-filled）认不出 —— 所以这里只有图标。
+   ⚠️ 别把名字加回来：底栏高度会随最长名字抖，而且那一眼本来就不看字。 */
+.ip-bar__thumb{display:flex;align-items:center;gap:6px;min-height:24px}
+.ip-bar__icon{display:inline-flex;flex:none;color:var(--text-heading)}
+.ip-bar__icon .icon{vertical-align:0}
+.ip-bar__hint{font-size:var(--fs-sm);color:var(--text-secondary)}
+.ip-bar__more{
+  font-size:var(--fs-xs);font-family:var(--font-mono);
+  color:var(--text-secondary);padding:0 2px;
 }
 .ip-bar__actions{display:flex;align-items:center;gap:8px;flex:none}
 

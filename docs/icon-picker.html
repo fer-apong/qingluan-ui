@@ -105,7 +105,14 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
          否则每次选中都会把「清空、导出文件」也念一遍。 -->
     <div class="ip-bar__info">
       <span class="ip-bar__count" id="ipCount" aria-live="polite">还没选中图标</span>
-      <span class="ip-bar__names" id="ipNames" aria-hidden="true">在网格里点一下即可加入</span>
+      <!-- 图标条：这里显示图形而不是名字 —— 挑完最后一眼要确认的是
+           「加对了没有」，名字（alert-octagon-filled）认不出来，图形认得出来。
+           完整名字在 03 节，这里只做视觉确认。 -->
+      <!-- 图标本身在 iconSVG() 里已带 aria-hidden，容器不必再遮 ——
+           否则放在这里的临时消息（导入结果）也一起被读屏跳过了。 -->
+      <span class="ip-bar__thumb" id="ipThumbs">
+        <span class="ip-bar__hint" id="ipBarHint" role="status">在网格里点一下即可加入</span>
+      </span>
     </div>
     <div class="ip-bar__actions">
       <!-- 导入 = 把上一次导出的文件读回来。分批挑、隔几天再补，
@@ -160,7 +167,11 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
   var importBtn = document.getElementById("ipImportBtn");
   var importEl = document.getElementById("ipImport");
   var countEl = document.getElementById("ipCount");
-  var namesEl = document.getElementById("ipNames");
+  var thumbsEl = document.getElementById("ipThumbs");
+  var barHintEl = document.getElementById("ipBarHint");
+  /* 操作条上的临时消息（导入结果、导出进度）。有值时盖住图标条，
+     几秒后自动回到图标条 —— 这两件事不该抢同一块位置。 */
+  var barMessage = "";
   var resetBtn = document.getElementById("ipReset");
   var tabs = Array.prototype.slice.call(document.querySelectorAll(".ip-tab"));
 
@@ -368,16 +379,14 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
     /* 底部操作条 */
     if (!keys.length) {
       countEl.textContent = "还没选中图标";
-      namesEl.textContent = "在网格里点一下即可加入";
       exportBtn.disabled = true;
       resetBtn.disabled = true;
     } else {
       countEl.textContent = "已选 " + keys.length + " 个";
-      var shown = keys.slice(0, 6).map(nameOf);
-      namesEl.textContent = shown.join("、") + (keys.length > 6 ? " 等 " + keys.length + " 个" : "");
       exportBtn.disabled = false;
       resetBtn.disabled = false;
     }
+    renderBarThumbs(keys);
 
     /* 03 节的详细清单：每个 chip 画出图标本身，光看名字认不出挑了什么 */
     if (!keys.length) {
@@ -402,6 +411,59 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
       '<div class="ip-sel-list">' + chips(ui, "ui") + "</div></div>" +
       '<div class="ip-sel-group"><span class="ip-sel-lab">品牌 logo ' + brand.length + '</span>' +
       '<div class="ip-sel-list">' + chips(brand, "brand") + "</div></div>";
+  }
+
+  /* ---------- 操作条上的图标条 ----------
+     挑完最后一眼确认的是「加对了没有」。名字（alert-octagon-filled）
+     认不出来，图形认得出来 —— 所以这里画图标，不印名单。
+
+     顺序取最后几个：刚点的那一个必须出现在视野里。Object.keys 对
+     字符串键保持插入顺序，所以倒序即「最新的在左」。 */
+  var BAR_THUMBS = 8;
+
+  function renderBarThumbs(keys) {
+    if (barMessage) {
+      barHintEl.hidden = false;
+      barHintEl.textContent = barMessage;
+      thumbsEl.querySelectorAll(".ip-bar__icon, .ip-bar__more").forEach(function (el) { el.remove(); });
+      return;
+    }
+
+    barHintEl.hidden = keys.length > 0;
+    if (!keys.length) {
+      barHintEl.textContent = "在网格里点一下即可加入";
+      thumbsEl.querySelectorAll(".ip-bar__icon, .ip-bar__more").forEach(function (el) { el.remove(); });
+      return;
+    }
+
+    var recent = keys.slice(-BAR_THUMBS).reverse();
+    var html = recent.map(function (k) {
+      var set = setOf(k);
+      var entry = state.selected[k] || {};
+      var svg = iconSVG(set, entry.body, 24);
+      if (!svg) return "";
+      /* title 给鼠标悬停用：图形认得出，名字只在需要时补一刀 */
+      return '<span class="ip-bar__icon" title="' + nameOf(k) + '">' + svg + "</span>";
+    }).join("");
+
+    if (keys.length > BAR_THUMBS) {
+      html += '<span class="ip-bar__more">+' + (keys.length - BAR_THUMBS) + "</span>";
+    }
+
+    thumbsEl.querySelectorAll(".ip-bar__icon, .ip-bar__more").forEach(function (el) { el.remove(); });
+    thumbsEl.insertAdjacentHTML("beforeend", html);
+  }
+
+  /* 临时消息：导入结果、导出进度。几秒后回到图标条。 */
+  var barTimer = 0;
+  function flashBar(text) {
+    barMessage = text;
+    renderBarThumbs(Object.keys(state.selected));
+    window.clearTimeout(barTimer);
+    barTimer = window.setTimeout(function () {
+      barMessage = "";
+      renderBarThumbs(Object.keys(state.selected));
+    }, 2600);
   }
 
   selectedEl.addEventListener("click", function (e) {
@@ -489,11 +551,9 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
     reader.onload = function () {
       try {
         var result = mergeImported(parseExported(String(reader.result || "")));
-        countEl.textContent = "已选 " + selCount() + " 个";
-        namesEl.textContent = "导入 " + result.added + " 个" + (result.known ? "，" + result.known + " 个已在清单里" : "");
+        flashBar("导入 " + result.added + " 个" + (result.known ? "，" + result.known + " 个已在清单里" : ""));
       } catch (err) {
-        countEl.textContent = "导入失败";
-        namesEl.textContent = "文件读不出图标数据，确认是这里导出的 my-icons.ts";
+        flashBar("导入失败：文件读不出图标数据，确认是这里导出的 my-icons.ts");
       }
       importEl.value = "";
     };
@@ -515,7 +575,7 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
 
     /* 进度和结果都写在常驻操作条上：点导出时视线在底部，
        statusEl 在 02 节，看不到。 */
-    countEl.textContent = "正在准备导出…";
+    flashBar("正在准备导出…");
     Promise.all([
       uiNames.length ? loadBodies("ui", uiNames) : Promise.resolve({}),
       brandNames.length ? loadBodies("brand", brandNames) : Promise.resolve({}),
@@ -559,7 +619,7 @@ registerIcons(MY_BRAND_ICONS, { brand: <span class="k">true</span> })</pre>
       var tail = overrides.length
         ? "（其中 " + overrides.length + " 个覆盖了内置图标）"
         : "";
-      countEl.textContent = "已导出 " + keys.length + " 个图标" + tail;
+      flashBar("已导出 " + keys.length + " 个图标" + tail);
       statusEl.textContent = "已导出 " + keys.length + " 个图标";
     });
   });
