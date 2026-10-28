@@ -186,7 +186,11 @@ async function main() {
              否则系统是深色时「浅色」这一轮实际测的是深色 */
           await page.evaluate((m) => document.documentElement.setAttribute("data-theme", m), mode);
           await page.evaluate(() => document.fonts?.ready).catch(() => {});
-          await page.waitForTimeout(150);
+          /* ⚠️ 必须等主题过渡走完再量。--motion-color 是 --duration-fast（150ms），
+             而这里原来正好等 150ms —— 量到的是过渡中间帧：实测深色下
+             选中项读到 fg=rgb(103,170,167)，是「浅色值 → 深色值」的 93% 位置，
+             由此得出 2.59:1 的假失败（真值 5.47）。 */
+          await page.waitForTimeout(400);
 
           const result = await page.evaluate(MEASURE);
           for (const item of result) {
