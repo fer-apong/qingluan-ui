@@ -204,6 +204,10 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
         "title": "图标"
       },
       {
+        "slug": "icon-button",
+        "title": "图标按钮"
+      },
+      {
         "slug": "visually-hidden",
         "title": "仅读屏可见"
       }

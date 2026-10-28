@@ -27,6 +27,7 @@
 /* ---------- 组件 ---------- */
 export { default as UiVisuallyHidden } from "./components/UiVisuallyHidden.vue";
 export { default as UiIcon } from "./components/UiIcon.vue";
+export { default as UiIconButton } from "./components/UiIconButton.vue";
 export { default as UiModal } from "./components/UiModal.vue";
 export { default as UiDrawer } from "./components/UiDrawer.vue";
 export { default as UiPopover } from "./components/UiPopover.vue";

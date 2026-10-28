@@ -3,6 +3,7 @@ import { defineComponent, h, nextTick, ref } from "vue";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import UiModal from "../components/UiModal.vue";
 import UiPopover from "../components/UiPopover.vue";
+import UiIconButton from "../components/UiIconButton.vue";
 import { useToast, __resetToasts } from "../composables/useToast";
 
 /* ============================================================
@@ -216,6 +217,48 @@ describe("UiPopover", () => {
     await nextTick();
 
     expect(wrapper.get("button").attributes("aria-expanded")).toBe("false");
+  });
+});
+
+describe("UiIconButton", () => {
+  it("默认 type 是 button，避免在表单里误提交", () => {
+    const wrapper = track(
+      mount(UiIconButton, { props: { icon: "search", label: "搜索" }, attachTo: document.body }),
+    );
+    expect(wrapper.get("button").attributes("type")).toBe("button");
+  });
+
+  it("label 写进 aria-label —— 纯图标按钮的可访问名称只能来自这里", () => {
+    const wrapper = track(
+      mount(UiIconButton, { props: { icon: "trash", label: "删除这条记录" }, attachTo: document.body }),
+    );
+    expect(wrapper.get("button").attributes("aria-label")).toBe("删除这条记录");
+  });
+
+  it("图标恒为 20px，size 只改按钮盒子", () => {
+    const md = track(mount(UiIconButton, { props: { icon: "search", label: "搜索" }, attachTo: document.body }));
+    const sm = track(
+      mount(UiIconButton, { props: { icon: "search", label: "搜索", size: "sm" }, attachTo: document.body }),
+    );
+    expect(md.get("svg").classes()).toContain("icon--20");
+    expect(sm.get("svg").classes()).toContain("icon--20");
+    expect(sm.get("button").classes()).toContain("icon-btn--sm");
+  });
+
+  it("tone=danger 加对应类；disabled 时原生 disabled 生效且点击不触发", async () => {
+    const onClick = vi.fn();
+    const wrapper = track(
+      mount(UiIconButton, {
+        props: { icon: "trash", label: "删除", tone: "danger", disabled: true },
+        attrs: { onClick },
+        attachTo: document.body,
+      }),
+    );
+    const btn = wrapper.get("button");
+    expect(btn.classes()).toContain("icon-btn--danger");
+    expect(btn.attributes("disabled")).toBeDefined();
+    await btn.trigger("click");
+    expect(onClick).not.toHaveBeenCalled();
   });
 });
 

@@ -1959,6 +1959,11 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   border-radius: var(--control-radius-sm);
 }
 
+/* 破坏性操作（删除、清空）。只换颜色，不动尺寸与点击区域 ——
+   红色图标按钮和中性图标按钮必须一样好点。 */
+.icon-btn--danger { color: var(--color-error-text); }
+.icon-btn--danger:hover { background: var(--color-error-bg); color: var(--color-error-text); }
+
 @media (max-width: 767px), (pointer: coarse) {
   .icon-btn {
     width: var(--control-h-touch);

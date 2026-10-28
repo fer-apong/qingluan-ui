@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiIconButton 图标按钮 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="components-page.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiIconButton 图标按钮</p>
+  </div>
+
+  <div class="component-doc" data-component="icon-button">
+<h1>UiIconButton 图标按钮</h1>
+<p class="sub">纯图标按钮。图标 20px 太小不能直接点，本组件把它包成 40px 的点击区域 （触摸设备 44px），并强制要求可访问名称。</p>
+<h2 id="h2-外观">① 外观</h2>
+<div class="demo"><div data-demo="icon-button"></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiIconButton } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;!-- 最常见的形态：只给图标名和名称 --&gt;
+  &lt;UiIconButton icon=&quot;search&quot; label=&quot;搜索&quot; /&gt;
+
+  &lt;!-- 破坏性操作用 tone=&quot;danger&quot; --&gt;
+  &lt;UiIconButton icon=&quot;trash&quot; label=&quot;删除这条记录&quot; tone=&quot;danger&quot; /&gt;
+
+  &lt;!-- 紧凑场景（表格行内、工具条）用 size=&quot;sm&quot; --&gt;
+  &lt;UiIconButton icon=&quot;settings&quot; label=&quot;设置&quot; size=&quot;sm&quot; /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>icon</code></td><td><code>string</code></td><td>—</td><td><b>必需</b>。图标名，与 <code>UiIcon</code> 的 <code>name</code> 同一套</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td><b>必需</b>。可访问名称，写进 <code>aria-label</code>。图标按钮没有可见文字，它是唯一的名称来源</td></tr><tr><td><code>size</code></td><td>`&quot;md&quot; \</td><td>&quot;sm&quot;`</td><td><code>&quot;md&quot;</code></td><td>按钮盒子 40 / 32px。<b>不改变图标尺寸</b>，恒为 20px</td></tr><tr><td><code>tone</code></td><td>`&quot;neutral&quot; \</td><td>&quot;danger&quot;`</td><td><code>&quot;neutral&quot;</code></td><td><code>danger</code> 把颜色换成语义错误色，用于删除、清空</td></tr><tr><td><code>brand</code></td><td><code>boolean</code></td><td><code>false</code></td><td>图标来自品牌库（填充路径）</td></tr><tr><td><code>filled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Tabler 的实心变体</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用：不可点、不可聚焦，颜色降到 <code>--text-muted</code></td></tr><tr><td><code>type</code></td><td>`&quot;button&quot; \</td><td>&quot;submit&quot; \</td><td>&quot;reset&quot;`</td><td><code>&quot;button&quot;</code></td><td>原生 <code>type</code>。默认 <code>button</code>，避免在 <code>&lt;form&gt;</code> 里误触发提交</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机 / 用途</th></tr></thead><tbody><tr><td><code>click</code></td><td><code>MouseEvent</code></td><td>原生点击。禁用时不触发</td></tr></tbody></table></div>
+<p class="sub"><b>没有插槽。</b> 图标由 <code>icon</code> 决定，要放别的元素请直接用 <code>.icon-btn</code> 类。 原生事件（<code>@mousedown</code>、<code>@focus</code> 等）通过属性透传，与普通 <code>&lt;button&gt;</code> 一致。</p>
+<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<ul class="md-list"><li><b>点击</b>：整个 40px（触摸 44px）方块可点，不只是图标那 20px。</li><li><b>Tab</b>：正常进入 Tab 顺序，<code>Enter</code> / <code>Space</code> 触发。</li><li><b>焦点环</b>：<code>box-shadow: var(--focus-ring)</code>，与全站其他按钮一致。</li><li><b>禁用</b>：<code>disabled</code> 后不可聚焦、不响应点击，读屏会念「按钮，不可用」。</li><li><b>读屏</b>：朗读 <code>label</code> 的内容；<code>label</code> 是必填属性，不传会得到类型错误。</li></ul>
+<h2 id="h2-边界">⑥ 边界</h2>
+<ul class="md-list"><li><b>图标不能换尺寸。</b> 两种 <code>size</code> 下图标都是 20px，只有盒子变。</li></ul>
+<p class="sub">  需要 24px 或 48px 图标配按钮，请直接用 <code>.icon-btn</code> + <code>UiIcon :size</code>。</p>
+<ul class="md-list"><li><b>不是带文字的按钮。</b> 需要「图标 + 文字」请用 <code>.btn</code>；本组件的</li></ul>
+<p class="sub">  可访问名称完全由 <code>label</code> 承担，塞文字进去会让读屏重复朗读。</p>
+<ul class="md-list"><li><b>不接受自定义图标。</b> 只能从内置精选集（或 <code>registerIcons()</code> 注册过的）</li></ul>
+<p class="sub">  里按名字取。要放任意 SVG，直接用 <code>.icon-btn</code> 类。</p>
+<ul class="md-list"><li><b><code>danger</code> 只改颜色。</b> 不会二次确认、不会阻止点击 —— 删除确认要由</li></ul>
+<p class="sub">  调用方自己接（通常是弹 <code>UiModal</code>）。</p>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>
