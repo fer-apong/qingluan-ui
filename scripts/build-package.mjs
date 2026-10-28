@@ -125,7 +125,9 @@ fs.writeFileSync(
   path.join(OUT, "README.md"),
   `# 通用 UI 规范 · ${pkg.version}
 
-解压后即可使用的设计系统资产。**不依赖构建工具，也不需要联网。**
+解压后即可使用的设计系统资产。**不联网，不依赖运行时 API。**
+
+样式是纯 CSS，直接引即可；组件是 Vue 3 源码，需要 TypeScript + Vue 3.5+ 与构建工具。
 
 ## 快速接入
 
@@ -161,18 +163,25 @@ base → fonts → fonts-latin → tokens → layout → components → utilitie
 import { UiModal, UiToast, useToast } from './vue'
 \`\`\`
 
-图标已内置进组件，不需要再设 sprite 路径。自己补的图标用
-\`registerIcons()\` 写在项目源码里，重装依赖不会丢。
-
 组件是 \`.ts\` / \`.vue\` 源码，需要 TypeScript + Vue 3.5+。
 
 ### 4. 用图标
 
-图标数据已内置进组件，\`<UiIcon name="search" />\` 直接可用，**不需要设路径、
-也不需要复制 \`icons/\`**。\`icons/\` 里的 sprite 保留给不使用 Vue 的场景与
-图标名的检索来源。
+图标数据已内置进组件，\`<UiIcon name="search" />\` 直接可用 —— **不需要设路径，
+也不需要复制 \`icons/\`**。名字清单见 \`icons/manifest.json\`
+（\`icons.ui\` / \`icons.brand\`），内置名在编辑器里有类型提示。
 
-自己补的图标用 \`registerIcons()\` 写在项目源码里，重装依赖不会丢。
+缺图标时在自己的项目里补，不需要改这个包。从仓库的图标选择器
+（10,025 个可搜）导出 \`my-icons.ts\`，放到项目源码里，在入口调用一次：
+
+\`\`\`ts
+import { registerMyIcons } from './icons/my-icons'
+registerMyIcons()   // 界面图标 + 品牌图标一起注册
+\`\`\`
+
+之后 \`<UiIcon name="rocket" />\` 即可用。**没有类名** —— 图标是 SVG，
+名字就是唯一标识。手动加一个：\`registerIcons({ 'my-icon': '<path d="…"/>' })\`。
+必须在应用入口同步注册，不能等接口返回或路由切换后。
 
 ## 目录
 
