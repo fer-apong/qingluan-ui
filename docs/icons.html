@@ -144,7 +144,8 @@
           </tr>
           <tr>
             <td class="k">size</td><td class="mono">16 | 20 | 24 | 32 | 48</td><td class="mono">20</td>
-            <td>宽高，绝对像素，不随父级字号缩放。只有五档，别的值落回 20</td>
+            <td>盒子的边长，绝对像素，不随父级字号缩放。只有五档，别的值落回 20。
+              非正方形视框按最长边等比缩放，不拉伸</td>
           </tr>
           <tr>
             <td class="k">brand</td><td class="mono">boolean</td><td class="mono">false</td>
@@ -269,7 +270,7 @@ registerMyIcons()</pre>
 <span class="k">import</span> { registerIcons } from <span class="c">'ui-standards'</span>
 
 registerIcons({
-  <span class="k">'shield-check'</span>: <span class="k">'&lt;path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/&gt;&lt;path d="M9 12l2 2 4-4"/&gt;'</span>,
+  <span class="k">'rocket'</span>: <span class="k">'&lt;path fill="none" stroke="currentColor" d="M4 13a8 8 0 0 1 7 7…"/&gt;'</span>,
   <span class="c">// 非 24×24 视框：把视框一起给出</span>
   <span class="k">'wide'</span>: { body: <span class="k">'&lt;path d="…"/&gt;'</span>, viewBox: <span class="k">'0 0 32 24'</span> },
 })
@@ -294,16 +295,18 @@ registerIcons({
     <h3>使用</h3>
     <p class="sub">没有类名 —— 图标是 SVG，名字就是唯一标识。尺寸、颜色、对齐由
       <code>UiIcon</code> 与 <code>.icon</code> 管，不需要为自注册的图标写样式。</p>
-    <pre>&lt;UiIcon name=<span class="k">"shield-check"</span> /&gt;                <span class="c">&lt;!-- 刚注册的界面图标 --&gt;</span>
-&lt;UiIcon name=<span class="k">"shield-check"</span> :size=<span class="k">"24"</span> /&gt;       <span class="c">&lt;!-- 换尺寸 --&gt;</span>
+    <div data-demo="registered-icon"></div>
+
+    <pre>&lt;UiIcon name=<span class="k">"rocket"</span> /&gt;                    <span class="c">&lt;!-- 刚注册的界面图标 --&gt;</span>
+&lt;UiIcon name=<span class="k">"rocket"</span> :size=<span class="k">"24"</span> /&gt;           <span class="c">&lt;!-- 换尺寸 --&gt;</span>
 &lt;UiIcon name=<span class="k">"wide"</span> :size=<span class="k">"32"</span> /&gt;               <span class="c">&lt;!-- 32×24 视框的那个 --&gt;</span>
 &lt;UiIcon name=<span class="k">"my-brand"</span> brand /&gt;                <span class="c">&lt;!-- 注册到品牌表的 --&gt;</span>
-&lt;UiIconButton icon=<span class="k">"shield-check"</span> label=<span class="k">"校验"</span> /&gt;
+&lt;UiIconButton icon=<span class="k">"rocket"</span> label=<span class="k">"启动"</span> /&gt;
 
 <span class="c">&lt;!-- 和内置图标混用，写法完全一样 --&gt;</span>
 &lt;button class=<span class="k">"btn btn--outline"</span> type=<span class="k">"button"</span>&gt;
-  &lt;UiIcon name=<span class="k">"shield-check"</span> /&gt;
-  校验
+  &lt;UiIcon name=<span class="k">"rocket"</span> :size=<span class="k">"16"</span> /&gt;
+  启动
 &lt;/button&gt;</pre>
 
     <div class="note warn">

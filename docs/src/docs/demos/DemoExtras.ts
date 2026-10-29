@@ -1,4 +1,5 @@
 import { defineComponent, h, ref } from "vue";
+import { registerIcons } from "@/vue";
 import IconWall from "./IconWall.vue";
 import {
   UiEmpty,
@@ -337,6 +338,60 @@ export const DemoIconWall = defineComponent({
 
 export const DemoBrandWall = defineComponent({
   setup: () => () => h(IconWall, { set: "brand" }),
+});
+
+/* ---------- 自注册图标的取用方式（图标页第 10 节「使用」） ----------
+   这里现场注册一个精选集里没有的图标（Tabler 的 rocket），再用真实组件
+   渲染出来 —— 演示与旁边的可复制代码同源。
+
+   ⚠️ 用 rocket 而不是 shield-check：后者在精选集里，拿它当示例等于在教
+      人覆盖内置图标，与上一节「内置的不必自己加」自相矛盾。
+
+   ⚠️ 注册发生在 setup 里，等价于使用方「在应用入口同步注册」。
+      不要在组件挂载之后再注册 —— 那条路虽然现在能响应式更新，
+      但不是推荐用法，演示不该示范它。 */
+const ROCKET_BODY =
+  '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3-5a9 9 0 0 0 6-8a3 3 0 0 0-3-3a9 9 0 0 0-8 6a6 6 0 0 0-5 3"/>' +
+  '<path d="M7 14a6 6 0 0 0-3 6a6 6 0 0 0 6-3m4-8a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/>' +
+  "</g>";
+
+/* 与右侧可复制代码一一对应：rocket（普通）、wide（非 24 视框）、my-brand（品牌）。
+   wide 用一个 32×24 的方块，能一眼看出没有被裁切。 */
+const WIDE_BODY =
+  '<path fill="none" stroke="currentColor" stroke-linecap="round" d="M4 8h24M4 16h16"/>';
+const BRAND_BODY = '<path fill="currentColor" d="M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20m0 4a6 6 0 1 1 0 12a6 6 0 0 1 0-12"/>';
+
+registerIcons({ rocket: ROCKET_BODY });
+registerIcons({ wide: { body: WIDE_BODY, viewBox: "0 0 32 24" } });
+registerIcons({ "my-brand": BRAND_BODY }, { brand: true });
+
+export const DemoRegisteredIcon = defineComponent({
+  setup() {
+    const item = (label: string, node: unknown) =>
+      h("div", { class: "demo__item" }, [
+        h("div", { class: "reg-icon__stage" }, [node as never]),
+        h("span", { class: "demo__lab" }, label),
+      ]);
+
+    return () =>
+      h("div", { class: "cdemo__row" }, [
+        h("div", { class: "demo__grid" }, [
+          item('name="rocket"', h(UiIcon, { name: "rocket" })),
+          item(':size="24"', h(UiIcon, { name: "rocket", size: 24 })),
+          item('name="wide" :size="32"', h(UiIcon, { name: "wide", size: 32 })),
+          item('name="my-brand" brand', h(UiIcon, { name: "my-brand", brand: true, size: 24 })),
+          item("UiIconButton", h(UiIconButton, { icon: "rocket", label: "启动" })),
+          item(
+            "和内置图标混用",
+            h("button", { class: "btn btn--outline btn--sm", type: "button" }, [
+              h(UiIcon, { name: "rocket", size: 16 }),
+              "启动",
+            ]),
+          ),
+        ]),
+      ]);
+  },
 });
 
 /* ---------- 长文本排版 ---------- */

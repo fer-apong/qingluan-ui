@@ -17,7 +17,7 @@ import {
   DemoUpload, DemoSlider, DemoCardSelect, DemoMultiSelect, DemoDatePicker,
   DemoSiteHeader, DemoSiteFooter, DemoSideNav, DemoThemeToggle, DemoLocaleProvider,
   DemoStepTabs, DemoBackToTop, DemoIconButton, DemoIconInterface, DemoIconSizes,
-  DemoIconWall, DemoBrandWall,
+  DemoIconWall, DemoBrandWall, DemoRegisteredIcon,
 } from "./DemoExtras";
 
 /* ============================================================
@@ -66,6 +66,7 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "icon-sizes": DemoIconSizes,
   "icon-wall": DemoIconWall,
   "brand-wall": DemoBrandWall,
+  "registered-icon": DemoRegisteredIcon,
   prose: DemoProse,
   "page-head": DemoPageHead,
   "visually-hidden": DemoVisuallyHidden,
