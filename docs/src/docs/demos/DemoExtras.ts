@@ -382,11 +382,20 @@ export const DemoRegisteredIcon = defineComponent({
           item('name="wide" :size="32"', h(UiIcon, { name: "wide", size: 32 })),
           item('name="my-brand" brand', h(UiIcon, { name: "my-brand", brand: true, size: 24 })),
           item("UiIconButton", h(UiIconButton, { icon: "rocket", label: "启动" })),
+          /* 这一格要真的混着一个内置图标：download 来自精选集，rocket 是自注册的，
+             并排放只为了证明「写法完全一样、视觉粗细也一样」。
+             只放 rocket 就名不副实 —— 那格标签写的是「混用」。 */
           item(
-            "和内置图标混用",
-            h("button", { class: "btn btn--outline btn--sm", type: "button" }, [
-              h(UiIcon, { name: "rocket", size: 16 }),
-              "启动",
+            "与内置图标并排",
+            h("div", { class: "reg-icon__pair" }, [
+              h("button", { class: "btn btn--outline btn--sm", type: "button" }, [
+                h(UiIcon, { name: "download", size: 16 }),
+                "内置",
+              ]),
+              h("button", { class: "btn btn--outline btn--sm", type: "button" }, [
+                h(UiIcon, { name: "rocket", size: 16 }),
+                "自注册",
+              ]),
             ]),
           ),
         ]),

@@ -303,10 +303,14 @@ registerIcons({
 &lt;UiIcon name=<span class="k">"my-brand"</span> brand /&gt;                <span class="c">&lt;!-- 注册到品牌表的 --&gt;</span>
 &lt;UiIconButton icon=<span class="k">"rocket"</span> label=<span class="k">"启动"</span> /&gt;
 
-<span class="c">&lt;!-- 和内置图标混用，写法完全一样 --&gt;</span>
-&lt;button class=<span class="k">"btn btn--outline"</span> type=<span class="k">"button"</span>&gt;
-  &lt;UiIcon name=<span class="k">"rocket"</span> :size=<span class="k">"16"</span> /&gt;
-  启动
+<span class="c">&lt;!-- 和内置图标混排：写法完全一样，不需要区分 --&gt;</span>
+&lt;button class=<span class="k">"btn btn--outline btn--sm"</span> type=<span class="k">"button"</span>&gt;
+  &lt;UiIcon name=<span class="k">"download"</span> :size=<span class="k">"16"</span> /&gt;   <span class="c">&lt;!-- 内置 --&gt;</span>
+  内置
+&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--outline btn--sm"</span> type=<span class="k">"button"</span>&gt;
+  &lt;UiIcon name=<span class="k">"rocket"</span> :size=<span class="k">"16"</span> /&gt;     <span class="c">&lt;!-- 自注册 --&gt;</span>
+  自注册
 &lt;/button&gt;</pre>
 
     <div class="note warn">
