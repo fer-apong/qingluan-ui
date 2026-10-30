@@ -36,7 +36,14 @@ npx ui-theme build</pre>
         <b>顺序不能反。</b><code>ui-theme init</code> 会把你的
         <code>tokens.generated.css</code> 接在规范样式之后 —— 两者都是
         <code>:root</code> 变量，后引入的赢。手动调整时若把生成结果放前面，
-        页面会静默用回默认青绿。
+        页面会静默用回包内默认主色。
+      </div>
+      <div class="note">
+        <b>要用预置主题切换器</b>（页头那个调色板按钮）：样式入口已经带上了
+        <code>theme-presets.generated.css</code>，组件直接用
+        <code>&lt;UiThemePicker /&gt;</code> 即可。预置清单位于
+        <code>src/theme/presets.json</code>；改完要重新生成 CSS 变量块，
+        使用方项目里把对应的变量块一起放进自己的样式入口。
       </div>
     </template>
 

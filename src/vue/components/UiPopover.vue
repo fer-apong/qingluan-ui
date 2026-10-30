@@ -150,15 +150,24 @@ const { floatingStyles } = useFloating(triggerEl, floatingEl, {
       apply({ availableHeight, elements }) {
         /* maxHeight 是「上限」而不是固定高度：
            没传时完全按可用空间；传了取两者较小值。
-           高度本身由内容决定 —— 菜单只有 3 项时不该撑到 320px。 */
+           高度本身由内容决定 —— 菜单只有 3 项时不该撑到 320px。
+
+           ⚠️ 滚动条要按「内容是否真的超过上限」判断，不能按
+              `limit < availableHeight`：没传 maxHeight 时两者恒等，
+              那一条件永远为假，于是内容被裁到可用高度却不能滚，
+              超出视口的菜单项点不到。十六项主题菜单就是这种情况。
+           用 scrollHeight 实测：先写 maxHeight 再读，读到的是内容
+           被压前的真实高度。 */
         const limit =
           props.maxHeight === undefined
             ? availableHeight
             : Math.min(availableHeight, props.maxHeight);
-        Object.assign(elements.floating.style, {
-          maxHeight: `${limit}px`,
-          overflowY: limit < availableHeight ? "auto" : undefined,
-        });
+
+        const node = elements.floating;
+        node.style.maxHeight = `${limit}px`;
+        node.style.overflowY = "visible";
+        const overflows = node.scrollHeight > node.clientHeight + 1;
+        node.style.overflowY = overflows ? "auto" : "";
       },
     }),
   ].filter((m): m is NonNullable<typeof m> => m !== null),
@@ -192,7 +201,15 @@ watch(open, async (value) => {
 function items(): HTMLElement[] {
   const root = floatingEl.value;
   if (!root) return [];
-  return Array.from(root.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])'));
+  /* menuitemradio / menuitemcheckbox 同样是菜单里的可选项 ——
+     只认 [role=menuitem] 会让单选项菜单无法用方向键移动。 */
+  return Array.from(
+    root.querySelectorAll<HTMLElement>(
+      '[role="menuitem"]:not([aria-disabled="true"]), ' +
+        '[role="menuitemradio"]:not([aria-disabled="true"]), ' +
+        '[role="menuitemcheckbox"]:not([aria-disabled="true"])',
+    ),
+  );
 }
 
 function focusItem(index: number): void {
@@ -204,6 +221,18 @@ function focusItem(index: number): void {
 
 function onArrowDown(): void {
   setOpen(true);
+}
+
+/** 关闭并把焦点还给触发器。
+ *
+ * ⚠️ 只用于「键盘 / 选择」这类用户主动结束菜单的操作。
+ *    点击外部关闭时不能调用 —— 那会把焦点从用户刚点的元素上抢走。
+ *    菜单项在面板里，面板 v-if 一移除，焦点就落到 body，读屏与键盘
+ *    用户会「迷路」。 */
+async function closeAndRestore(): Promise<void> {
+  setOpen(false);
+  await nextTick();
+  triggerEl.value?.focus({ preventScroll: true });
 }
 
 function onPanelKeydown(event: KeyboardEvent): void {
@@ -229,15 +258,23 @@ function onPanelKeydown(event: KeyboardEvent): void {
       event.preventDefault();
       focusItem(list.length - 1);
       break;
+    case "Escape":
+      /* useDismiss 也会关，但它在 document 上，不会还焦点。
+         这里先关再还焦点，重复的 setOpen(false) 是幂等的。 */
+      event.preventDefault();
+      void closeAndRestore();
+      break;
     default:
       break;
   }
 }
 
-/** 点击菜单项后关闭（菜单项的 click 事件冒泡到这里） */
+/** 点击菜单项后关闭，并把焦点还给触发器（菜单按钮模式） */
 function handlePanelClick(event: MouseEvent): void {
-  const target = (event.target as HTMLElement | null)?.closest('[role="menuitem"]');
-  if (target) setOpen(false);
+  const target = (event.target as HTMLElement | null)?.closest(
+    '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]',
+  );
+  if (target) void closeAndRestore();
 }
 
 defineExpose({ open, close: () => setOpen(false) });

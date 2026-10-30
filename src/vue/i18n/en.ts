@@ -49,4 +49,9 @@ export const en: UiMessages = {
   "theme.light": "Light",
   "theme.dark": "Dark",
   "theme.system": "System",
+
+  "themePicker.title": "Theme color",
+  "themePicker.current": "Theme color: {name}",
+  "themePicker.default": "Default",
+  "themePicker.defaultLine": "The color from your own config",
 };

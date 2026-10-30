@@ -19,7 +19,7 @@
 | 不是什么 | 不是全能框架；不提供视觉工具类；不为凑数量加组件 |
 | 运行环境 | **Vue 3 + 构建工具（Vite 等）**。不提供 Vue 2 版本，不提供无框架版本 |
 | 后端 | **无关**。数据可以写在页面里、放静态 JSON、走 REST API 或模板变量 |
-| 唯一可变项 | 主色（`src/styles/theme.config.json` 的 `primary`） |
+| 唯一可变项 | 主色（`src/styles/theme.config.json` 的 `primary`）。预置主题是它上面的有限切换：`src/theme/presets.json` |
 
 **"开箱即用"的定义**：使用者给数据或属性，就得到完整的 UI 与交互，不需要
 自己写状态管理、键盘处理或无障碍连线，也不应该需要碰组件内部结构。
@@ -99,6 +99,7 @@ src/styles/          样式资产（令牌、布局、组件样式、工具类�
   tokens.generated.css 生成产物，勿手改
 src/vue/             Vue 3 组件与 composables
 src/theme/           主题生成器 + 色彩数学（build-theme.mjs / color-core.mjs）
+                     + 预置主题清单 presets.json
                      ← 属于随包发布的资产，使用方项目也会调用
 src/icons/           图标源（组件已内置数据，通常无需复制）
 assets/fonts/        字体
@@ -126,7 +127,9 @@ scripts/             仓库自己的生成与校验脚本（不进使用方项�
 |---|---|---|
 | `src/styles/tokens.generated.css` | `src/theme/build-theme.mjs` | 是 |
 | `src/styles/tokens.json` | 同上 | 是 |
+| `src/styles/theme-presets.generated.css` | `scripts/build-theme-presets.mjs` | 是 |
 | `docs/color-core.browser.js` | `docs/build-browser-core.mjs` | **否** |
+| `docs/theme-presets.browser.js` | 同上 | **否** |
 | `dist/` | `npm run build` | 是 |
 
 浏览器版色彩数学必须由文档站自己生成（`predev` / `prebuild:docs` 已挂钩子）。
@@ -138,12 +141,13 @@ scripts/             仓库自己的生成与校验脚本（不进使用方项�
 ## 6. 命令
 
 ```bash
-npm run dev            # 文档站开发服务
-npm run build:theme    # 重算色阶（改主色后必跑）
-npm run check          # 结构配对 + 类名索引 + 版本号 + 组件文档 + 文档流 + 产物新鲜度
-npm run check:all      # check + typecheck + 测试 + 视口回归（改完必跑）
-npm run docs:new       # 建本轮存档 + 追加日志条目
-npm run gen:inventory  # 重新生成 §8 的组件清单
+npm run dev               # 文档站开发服务
+npm run build:theme       # 重算色阶（改主色后必跑）
+npm run build:theme-presets  # 重算预置主题的变量块（改 presets.json 后必跑）
+npm run check             # 结构配对 + 类名索引 + 预置产物 + 版本号 + 组件文档 + 文档流 + 产物新鲜度
+npm run check:all         # check + typecheck + 测试 + 视口回归（改完必跑）
+npm run docs:new          # 建本轮存档 + 追加日志条目
+npm run gen:inventory     # 重新生成 §8 的组件清单
 ```
 
 `check:all` 里最容易被忽略的是两条跑**生产构建产物**的 Playwright 检查：
@@ -186,7 +190,10 @@ dev 下可能还正常」：
 
 - 唯一来源是 `package.json` 的 `version`；`scripts/check-version.mjs` 负责对账
   所有安装 tag、页面标记与 `AGENTS.md` 快照。
-- **一个主题一个补丁号**：同一批未发布的改动合并成一个版本，只有打了 tag 才算发布。
+- **每次推送都出一个补丁号。** 同一批改动合并成一次提交与一个版本，打 tag 后
+  推送；`package.json`、`package-lock.json`、`docs/package.json`、`site.ts`
+  与各处安装 tag 一起改。
+- 页面级的功能完善与缺陷修补都走补丁号（`2.3.0` → `2.3.1`）。
 - 破坏性变更（组件 API 改名、令牌改名、移除类）或"推荐用法变了"时升主版本。
 - `CHANGELOG.md` 面向使用者，按版本组织；内部变更日志见 §9。
 
@@ -210,7 +217,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 <!-- gen:inventory:start -->
 <!-- 由 npm run gen:inventory 生成，勿手改。新增组件后重跑。 -->
 
-40 个组件，40 个六段齐全，40 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
+41 个组件，41 个六段齐全，41 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
 
 **表单字段**
 
@@ -271,6 +278,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 
 | 组件 | 文档页 | 六段 | 演示岛 |
 |---|---|---|---|
+| `UiThemePicker` | `theme-picker.md` | ✓ | ✓ |
 | `UiThemeToggle` | `theme-toggle.md` | ✓ | ✓ |
 | `UiLocaleProvider` | `locale-provider.md` | ✓ | ✓ |
 
@@ -415,7 +423,9 @@ npm run check                              # 含 check-docs-truth 与 check-comp
 - 类名与速查表同步 → `scripts/build-class-index.mjs --check`
 - HTML 容器配对 → `docs/check-structure.mjs`
 - 视口与运行时错误 → `scripts/check-overflow.mjs`
-- 主题可用性（23 项）→ `src/theme/build-theme.mjs` 内置校验
+- 主题可用性（22 项）→ `src/theme/build-theme.mjs` 内置校验；预置主题的
+  数据完整性（id 合法、色值不重复、色阶与文字色达标）→
+  `scripts/build-theme-presets.mjs`
 
 新增组件时同步考虑：这条规则能不能变成一条可执行检查？能就别写成注意事项。
 
@@ -470,10 +480,59 @@ import "ui-standards/styles";
 
 ### 主题
 
-- `useTheme()` 三态：`light` / `dark` / `system`，写 `<html data-theme>`。
-- 跟随系统时**移除**该属性，让 `prefers-color-scheme` 生效。
-- 首屏闪白必须靠 `THEME_INIT_SCRIPT` 内联进 `<head>`，组件在 `onMounted`
-  才接管，来不及阻止第一帧。
+两条独立的轴，互不干扰，可以并排放在页头：
+
+| 轴 | 写哪里 | 组件 | 数据来源 |
+|---|---|---|---|
+| 深浅色 | `<html data-theme>` | `UiThemeToggle` / `useTheme()` | 无（三态固定） |
+| 主色（预置） | `<html data-brand>` | `UiThemePicker` / `useThemePreset()` | `src/theme/presets.json` |
+
+- `useTheme()` 三态：`light` / `dark` / `system`。跟随系统时**移除**该属性，
+  让 `prefers-color-scheme` 生效。
+- 预置主题：十三套写在 `presets.json`，按 OKLCH 色相从赤到紫排列，`scripts/build-theme-presets.mjs` 为每套
+  输出 `[data-brand="<id>"]` 的浅色/深色变量块到
+  `src/styles/theme-presets.generated.css`。加一套 = 改 JSON + 跑
+  `npm run build:theme-presets`，组件与文档站都跟着变。
+- **「默认」是独立槽位，不是预置里的一员。** 没选过时页面上没有 `data-brand`，
+  用的是 `theme.config.json` 生成的默认主色；选择器把它渲染成菜单第一项，
+  色值取自 `--color-primary-default`（生成器写在 `:root`，`[data-brand]` 块
+  不覆盖它）。所以使用方换了自己的品牌色后，「默认」跟着变，碧青仍是
+  普通预置。**不再要求某套预置等于 `theme.config.json`** —— 那会把默认绑死
+  在某一套上，用户一改配置就没有「回到我的品牌色」这一项。
+- 切换时要过 `.theme-switching` 守卫（`utilities.css`）：属性值来自会变的
+  CSS 变量时，带 transition 的属性会卡在旧值。用同步强制重排移除，不用 rAF。
+- 首屏闪必须靠两个内联脚本写进 `<head>`：`THEME_INIT_SCRIPT`（深浅色）与
+  `THEME_BRAND_INIT_SCRIPT`（预置）。组件都在 `onMounted` 才接管，来不及阻止
+  第一帧。预置脚本要插在 `<head>` **最前面** —— 「主题 / 颜色 / 深色」三页
+  在 head 里就加载了 `theme-live.js`，它按 `data-brand` 决定是否接管主色。
+- **自定义主色要跨页生效，必须区分「算色」与「搬运」。** 只有
+  colors / theme / dark / surfaces 四页加载 `color-core` + `theme-live`
+  （约 30 KB，且需要交互）；其余页面用 `docs/theme-boot.js`（< 1 KB）：
+  「颜色」页把算好的变量块文本存进 `localStorage["ui-theme-primary-css"]`，
+  boot 脚本读出来写进 `<style>`。构建期把 boot 注入到每个 `</head>` 前。
+  **新增规范页时不需要做任何事** —— 注入是统一的；但新增需要`data-fill`
+  的页面时仍要自己引 `color-core` + `theme-live`。
+- 自定义任意主色（`ThemeLive` / `?primary=` / 「颜色」页）与预置是
+  **可逆覆盖**关系，不是二选一：
+  · 应用自定义色 → 写进注入块（含 `--color-primary-default`）并移除 `data-brand`；
+  · 选中预置 → 只加 `data-brand`，预置块按更高特异性临时盖住注入块；
+  · 回到默认 → 移除 `data-brand`，自定义色重新露出。
+  预置**不再**清掉自定义色 —— 清了就等于用户切一圈回来丢了配色。
+- 凡是「现在该按哪套规则算」都必须有**不随选择变化的来源**：
+  · 默认槽色值 → `--color-primary-default`（不是 `--color-primary-500`，
+    那个跟着 `data-brand` 变）；
+  · 文字色口径 → `--theme-on-primary-policy`（生成器写，预置块不覆盖）。
+  「颜色」页的预览按后者推导，否则会写出与实际产物不符的结论。
+- **预置色做背景固定用白字。** `presets.json` 顶层 `"onPrimary": "light"`，
+  `theme.config.json` 也声明同一个值（否则默认状态与「选中碧青」长得不一样）。
+  实心底取标准色（500 档）、文字固定白色，**不按 3:1 自动翻深**，也**不为了
+  承载小号文字升到 600**。实测值仍由生成器打印；`check:contrast` 把
+  「字 = `--text-on-primary` 且自身或祖先底 = `--action-primary`」识别为
+  声明成对、单独统计，白字压非品牌底仍照常失败。
+- **深色模式下预置实心底不提亮。** 原推导会把深品牌色换成掺白浅调以确保压卡片
+  可见；声明固定白字后保持标准色，用 `--solid-ring`（内嵌 1px 半透明白边）
+  提供轮廓 —— 深品牌色压深色卡片的亮度差只有 1.04–1.47:1。hover / active 的
+  方向由文字色决定：白字往深走，否则往亮走。
 
 ### i18n
 

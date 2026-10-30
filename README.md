@@ -39,6 +39,7 @@ src/                       ← 新项目会安装/复制的一切
     ├─ fonts-latin.css     英文 Geist
     ├─ tokens.css          设计令牌（手工维护）
     ├─ tokens.generated.css 主色阶 + 深色覆盖（生成器输出，勿手改）
+    ├─ theme-presets.generated.css 各预置主题的变量块（生成器输出，勿手改）
     ├─ layout.css          容器 / 栅格 / 断点 / 节奏
     ├─ components*.css     组件样式（表单 / 浮层 / 结构 / 内容）
     ├─ prose.css           长文本排版（独立资产）
@@ -49,7 +50,7 @@ src/                       ← 新项目会安装/复制的一切
     └─ tokens.json         生成产物，供设计工具读取
   vue/                     Vue 3 组件与 composables
   icons/                   图标 sprite（Tabler + Simple Icons）
-  theme/                   主题生成器 + 色彩数学（CLI 调的就是它们）
+  theme/                   主题生成器 + 色彩数学 + 预置清单 presets.json
   types/                   公共类型
 
 docs/                   ← 规范站，不进安装包
@@ -61,6 +62,7 @@ docs/                   ← 规范站，不进安装包
   ├─ nav.css              文档导航补充样式
   ├─ theme-live.js        文档站运行时换色/深浅色
   ├─ color-core.browser.js 色彩数学的浏览器版（生成产物）
+  ├─ theme-presets.browser.js 预置主题清单的浏览器版（生成产物）
   ├─ check-structure.mjs  HTML 结构校验
   ├─ config-spec.md       后台配置规格
   └─ serve*.{cjs,vbs}     本地预览服务器

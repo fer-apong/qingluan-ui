@@ -29,6 +29,7 @@ import {
   UiSiteFooter,
   UiSideNav,
   UiThemeToggle,
+  UiThemePicker,
   UiLocaleProvider,
   UiPagination,
 } from "@/vue";
@@ -729,6 +730,21 @@ export const DemoThemeToggle = defineComponent({
       h("div", { class: "cdemo__row cdemo__row--inline", style: "gap: var(--space-4)" }, [
         h(UiThemeToggle),
         h("span", { class: "sub" }, "点一下循环：浅色 → 深色 → 跟随系统。偏好存在 localStorage。"),
+      ]);
+  },
+});
+
+/* ---------- 主题色（预置）选择 ---------- */
+export const DemoThemePicker = defineComponent({
+  setup() {
+    return () =>
+      h("div", { class: "cdemo__row cdemo__row--inline", style: "gap: var(--space-4)" }, [
+        h(UiThemePicker),
+        h(
+          "span",
+          { class: "sub" },
+          "点调色板展开八套预置主题，选中后整站换色。偏好存在 localStorage。",
+        ),
       ]);
   },
 });

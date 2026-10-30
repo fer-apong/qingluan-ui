@@ -186,6 +186,10 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
     "title": "主题与语言",
     "items": [
       {
+        "slug": "theme-picker",
+        "title": "主题色选择"
+      },
+      {
         "slug": "theme-toggle",
         "title": "主题切换"
       },

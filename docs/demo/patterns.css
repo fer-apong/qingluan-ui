@@ -9,12 +9,15 @@
 
 /* 层叠顺序演示 */
 .zstack{position:relative;height:236px;background:var(--surface-page);border:1px solid var(--border-subtle);border-radius:12px;padding:18px;overflow:hidden}
-.zl{position:absolute;border-radius:10px;padding:10px 14px;font-size:var(--fs-sm);font-family:var(--font-mono);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 文字色用 --text-on-primary 而不是写死白色：主色偏亮时（默认碧青）
+   白字压 500 只有 2.44:1。这四层里 500 / 600 两档可能撑不住白字，
+   700 / 800 一定可以，但统一取自适应层最省心。 */
+.zl{position:absolute;border-radius:10px;padding:10px 14px;font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-on-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zl b{font-weight:600}
-.zl--nav{left:18px;right:18px;top:18px;background:var(--color-primary-500);z-index:100}
-.zl--menu{left:52px;right:18px;top:68px;background:var(--color-primary-600);z-index:110}
-.zl--drawer{left:86px;right:18px;top:118px;background:var(--color-primary-700);z-index:120}
-.zl--toast{left:120px;right:18px;top:168px;background:var(--color-primary-800);z-index:130;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.zl--nav{left:18px;right:18px;top:18px;background:var(--action-primary);z-index:100}
+.zl--menu{left:52px;right:18px;top:68px;background:var(--action-primary-hover);z-index:110}
+.zl--drawer{left:86px;right:18px;top:118px;background:var(--action-primary-active);z-index:120}
+.zl--toast{left:120px;right:18px;top:168px;background:var(--color-primary-800);color:#fff;z-index:130;box-shadow:0 4px 14px rgba(0,0,0,.28)}
 .zl i{font-style:normal;opacity:.7}
 
 /* 定位演示 */
@@ -22,7 +25,7 @@
 .pbox__inner{padding:0 24px}
 .pbox__note{position:absolute;top:4px;right:4px;font-size:var(--fs-xs);font-family:var(--font-mono);color:var(--text-secondary)}
 .aligndemo{position:relative;border:1px dashed var(--border-default);border-radius:10px;padding:14px 24px 62px}
-.pillbar{display:inline-flex;background:var(--color-primary-500);color:#fff;border-radius:999px;padding:6px 16px;font-size:var(--fs-sm)}
+.pillbar{display:inline-flex;background:var(--action-primary);color:var(--text-on-primary);border-radius:999px;padding:6px 16px;font-size:var(--fs-sm)}
 .panelbar{position:absolute;left:0;right:0;margin-top:6px;background:var(--surface-subtle);border:1px solid var(--border-subtle);border-radius:8px;padding:8px 12px;font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary)}
 .offmark{position:absolute;left:0;top:0;width:24px;height:100%;background:repeating-linear-gradient(45deg,var(--color-primary-100),var(--color-primary-100) 4px,transparent 4px,transparent 8px)}
 

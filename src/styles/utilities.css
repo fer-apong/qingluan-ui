@@ -80,3 +80,21 @@
 .u-fixed {
   position: fixed;
 }
+
+/* ---------- 换肤守卫 ---------- */
+
+/* 切换主题（主色 / 深浅色）时临时关闭全部过渡。
+   ⚠️ 不加这一条，颜色会卡在旧值：任何列进 transition 的属性，只要
+      它的值来自「正在变化的 CSS 变量」，过渡就不会重新解析变量。
+      表现是「换了主题，按钮背景还是旧色」，而且 hover 一切正常，
+      极难怀疑到过渡头上。详见「主题」页第 05 节。
+
+   由 useThemePreset / useTheme 在切换瞬间加上，同步强制重排后移除。
+   用同步重排而不是 requestAnimationFrame：后台标签页里 rAF 不触发，
+   守卫类会永久挂着，整个页面从此失去过渡。 */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}

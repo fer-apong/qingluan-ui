@@ -60,6 +60,15 @@ export interface UiMessages {
   "theme.light": string;
   "theme.dark": string;
   "theme.system": string;
+
+  /** 主题色选择 */
+  "themePicker.title": string;
+  /** 默认槽的显示名（项目自己生成的主色） */
+  "themePicker.default": string;
+  /** 默认槽的副行说明 */
+  "themePicker.defaultLine": string;
+  /** 触发器的可访问名称，"{name}" 会被替换成当前预置名 */
+  "themePicker.current": string;
 }
 
 export type UiMessageKey = keyof UiMessages;

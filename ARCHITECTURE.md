@@ -88,6 +88,7 @@
 │  │  ├─ fonts-latin.css
 │  │  ├─ latin.css             仅拉丁轻量入口
 │  │  ├─ theme.config.json      换主色改这里
+│  │  ├─ theme-presets.generated.css 各预置主题的变量块（生成产物）
 │  │  └─ tokens.json           生成产物，供设计工具读取
 │  ├─ icons/               图标 sprite（构建产物，需提交）
 │  ├─ vue/                 Vue 3 组件与 composables
@@ -101,6 +102,7 @@
 │  ├─ docs.css             文档排版（标题阶梯、提示块、代码块）
 │  ├─ nav.css              文档导航补充样式
 │  ├─ color-core.browser.js  生成产物（页面实时计算用）
+│  ├─ theme-presets.browser.js 生成产物（预置清单）
 │  ├─ theme-live.js        文档站的换色/深浅色运行时
 │  ├─ build-theme.mjs      色阶生成器
 │  ├─ check-structure.mjs  HTML 结构校验
@@ -330,7 +332,7 @@ npm **不支持**从 git 仓库的子目录安装（只有 `#<commit-ish>` / `#s
 
 ```json
 "dependencies": {
-  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v2.2.0"
+  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v2.3.0"
 }
 ```
 

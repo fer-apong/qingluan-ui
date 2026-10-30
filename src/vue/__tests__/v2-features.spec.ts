@@ -4,6 +4,7 @@ import { nextTick, ref } from "vue";
 import UiPagination from "../components/UiPagination.vue";
 import UiLocaleProvider from "../components/UiLocaleProvider.vue";
 import UiThemeToggle from "../components/UiThemeToggle.vue";
+import UiThemePicker from "../components/UiThemePicker.vue";
 import UiUpload from "../components/UiUpload.vue";
 import UiSlider from "../components/UiSlider.vue";
 import UiCardSelect from "../components/UiCardSelect.vue";
@@ -12,6 +13,7 @@ import UiTabs from "../components/UiTabs.vue";
 import UiSideNav from "../components/UiSideNav.vue";
 import { setUiLocale, getUiLocale, useUiLocale, uiLocales, registerUiLocale } from "../i18n";
 import { THEME_INIT_SCRIPT, THEME_STORAGE_KEY } from "../theme/useTheme";
+import { THEME_PRESETS } from "../theme/presets";
 
 /* ============================================================
    i18n / 主题 / 新增控件
@@ -132,6 +134,139 @@ describe("主题", () => {
     const label = wrapper.get("button").attributes("aria-label");
     expect(label).toBeTruthy();
     expect(label).toContain("深色");
+    wrapper.unmount();
+  });
+});
+
+describe("UiThemePicker", () => {
+  /* happy-dom 这个版本的 localStorage 不可用（只挂了个占位对象），
+     组件里的 try/catch 会把它吞掉 —— 那样就测不到「偏好被记住」。
+     这里装一个最小实现，只覆盖 Storage 的六个成员。 */
+  function memoryStorage(): Storage {
+    const map = new Map<string, string>();
+    return {
+      get length() {
+        return map.size;
+      },
+      clear: () => map.clear(),
+      getItem: (key: string) => (map.has(key) ? map.get(key)! : null),
+      key: (index: number) => [...map.keys()][index] ?? null,
+      removeItem: (key: string) => {
+        map.delete(key);
+      },
+      setItem: (key: string, value: string) => {
+        map.set(key, String(value));
+      },
+    } as Storage;
+  }
+
+  beforeEach(() => {
+    Object.defineProperty(window, "localStorage", {
+      value: memoryStorage(),
+      configurable: true,
+      writable: true,
+    });
+    document.documentElement.removeAttribute("data-brand");
+  });
+
+  /* 预置清单是单一数据源（presets.json）：十三套，按 OKLCH 色相从赤到紫 */
+  it("包内预置十三套，按色相排列且不含「默认」这套特殊项", () => {
+    expect(THEME_PRESETS).toHaveLength(13);
+    expect(THEME_PRESETS[0]!.name).toBe("梅洛粉");
+    expect(THEME_PRESETS.at(-1)!.name).toBe("皇家紫");
+    /* 碧青只是其中普通的一员，不再被标成默认 */
+    const biQing = THEME_PRESETS.find((p) => p.id === "bi-qing");
+    expect(biQing?.primary.toLowerCase()).toBe("#41b5c2");
+    /* 每套都要有那句意象短句 */
+    expect(THEME_PRESETS.every((p) => !!p.line)).toBe(true);
+  });
+
+  it("菜单 = 默认槽 + 十三套预置，共 14 项", async () => {
+    const wrapper = mount(UiThemePicker, { attachTo: document.body });
+    await nextTick();
+    await wrapper.get("button").trigger("click");
+    await nextTick();
+    await nextTick();
+
+    const items = [...document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+    expect(items).toHaveLength(14);
+    /* 第一项是默认槽 */
+    expect(items[0]!.textContent).toContain("默认");
+    wrapper.unmount();
+  });
+
+  it("点击预置写 <html data-brand> 并存 localStorage", async () => {
+    const wrapper = mount(UiThemePicker, { attachTo: document.body });
+    await nextTick();
+    await wrapper.get("button").trigger("click");
+    await nextTick();
+    await nextTick();
+
+    const items = [...document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+    /* items[0] 是默认槽，items[1] 才是第一套预置（梅洛粉） */
+    items[1]!.click();
+    await nextTick();
+
+    expect(document.documentElement.getAttribute("data-brand")).toBe("mei-luo-fen");
+    expect(localStorage.getItem("ui-theme-brand")).toBe("mei-luo-fen");
+    wrapper.unmount();
+  });
+
+  it("从预置切回默认槽：移除 data-brand 并清掉存储", async () => {
+    document.documentElement.setAttribute("data-brand", "jiao-hong");
+    localStorage.setItem("ui-theme-brand", "jiao-hong");
+    const wrapper = mount(UiThemePicker, { attachTo: document.body });
+    await nextTick();
+    await wrapper.get("button").trigger("click");
+    await nextTick();
+    await nextTick();
+
+    const items = [...document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+    items[0]!.click();
+    await nextTick();
+
+    expect(document.documentElement.hasAttribute("data-brand")).toBe(false);
+    expect(localStorage.getItem("ui-theme-brand")).toBeNull();
+    wrapper.unmount();
+  });
+
+  it("菜单项是 menuitemradio，只有当前项 aria-checked", async () => {
+    /* 当前项只认 DOM 上生效的 data-brand —— 先写属性再挂载 */
+    document.documentElement.setAttribute("data-brand", "bi-qing");
+    const wrapper = mount(UiThemePicker, { attachTo: document.body });
+    await nextTick();
+    await wrapper.get("button").trigger("click");
+    await nextTick();
+    await nextTick();
+
+    const items = [...document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+    const checked = items.filter((el) => el.getAttribute("aria-checked") === "true");
+    expect(checked).toHaveLength(1);
+    expect(checked[0]!.textContent).toContain("碧青");
+    wrapper.unmount();
+  });
+
+  it("没有 data-brand 时勾在默认槽上，而不是某套预置", async () => {
+    const wrapper = mount(UiThemePicker, { attachTo: document.body });
+    await nextTick();
+    await wrapper.get("button").trigger("click");
+    await nextTick();
+    await nextTick();
+
+    const items = [...document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+    const checked = items.filter((el) => el.getAttribute("aria-checked") === "true");
+    expect(checked).toHaveLength(1);
+    expect(checked[0]!.textContent).toContain("默认");
+    /* 触发器如实说明当前是默认色 */
+    expect(wrapper.get("button").attributes("aria-label")).toBe("主题色：默认");
+    wrapper.unmount();
+  });
+
+  it("没选过时不写 data-brand —— 项目自己的主色不被覆盖", async () => {
+    const wrapper = mount(UiThemePicker, { attachTo: document.body });
+    await nextTick();
+    await nextTick();
+    expect(document.documentElement.hasAttribute("data-brand")).toBe(false);
     wrapper.unmount();
   });
 });

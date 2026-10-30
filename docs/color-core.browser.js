@@ -394,7 +394,17 @@ function buildInk(oklch) {
   return ink;
 }
 
-function resolveBrand(primaryHex) {
+/**
+ * 主色 → 全部派生结论。
+ *
+ * @param {string} primaryHex 500 档主色
+ * @param {{onPrimary?: "light"|"dark"}} [options]
+ *   onPrimary 强制实心面上的文字色，跳过自动判定：
+ *     "light" → 固定白字，"dark" → 固定深字，不传 → 自动（白字优先，3:1 翻转）。
+ *   预置主题用 "light" —— 品牌色做背景 + 白字是设计方定的口径，
+ *   不按比值翻黑。项目唯一的那个主色仍走自动判定。
+ */
+function resolveBrand(primaryHex, options = {}) {
   const hex = normalizeHex(primaryHex);
   if (!hex) throw new Error(`不是合法的十六进制颜色：${primaryHex}（需要 #rgb 或 #rrggbb）`);
 
@@ -404,12 +414,19 @@ function resolveBrand(primaryHex) {
 
   const whiteOn500 = contrast(primary[500], ON_LIGHT);
   const darkOn500 = contrast(primary[500], ON_DARK);
-  const onPrimary = whiteOn500 >= LARGE_MIN ? ON_LIGHT : ON_DARK;
+  const forced = options.onPrimary === "light" ? ON_LIGHT
+    : options.onPrimary === "dark" ? ON_DARK
+    : null;
+  const onPrimary = forced ?? (whiteOn500 >= LARGE_MIN ? ON_LIGHT : ON_DARK);
 
   /* 动作色：实心底该用哪一档。
-     文字色已定（上一步），这里只负责把底色挪到能承载小号文字的位置。 */
+     文字色已定（上一步），这里只负责把底色挪到能承载小号文字的位置。
+
+     ⚠️ 强制文字色时**不升档**：底色要的就是标准色（500）本身。
+        升到 600 会让实心面明显偏离品牌色，而「用白字」是设计方定的
+        口径，不是这段推导该替它改的事。 */
   let actionBaseStep = 500;
-  if (onPrimary === ON_LIGHT && whiteOn500 < SMALL_MIN) {
+  if (!forced && onPrimary === ON_LIGHT && whiteOn500 < SMALL_MIN) {
     // 仍用白字，但小号文字需要更深一档；不跳两档，避免按钮离品牌色太远
     actionBaseStep = 600;
   }
@@ -442,7 +459,15 @@ function resolveBrand(primaryHex) {
   // 动作色即使是 600，也可能仍达不到 4.35（如橙色 4.36 刚好过线，
   // 再浅一点的主色就会掉出去）——这种情况要说出来，不能默默发出
   const notes = [];
-  if (onPrimary === ON_LIGHT && smallTextRatio < SMALL_MIN) {
+  if (forced) {
+    /* 强制文字色时把实测值报出来：设计决定可以覆盖判定，
+       但不能让人以为它「达标」。 */
+    if (smallTextRatio < SPEC_MIN) {
+      notes.push(
+        `实心面上的文字固定为${forced === ON_LIGHT ? "白色" : "深色"}，压 500 档为 ${smallTextRatio}:1（低于 ${SPEC_MIN}:1，设计已声明，不自动翻转）。`
+      );
+    }
+  } else if (onPrimary === ON_LIGHT && smallTextRatio < SMALL_MIN) {
     notes.push(
       smallTextOk
         ? `白字压动作色 ${smallTextRatio}:1，达到本规范既有底线 ${SPEC_MIN}:1，但低于严格 WCAG 4.5:1；正文级文字建议再深一档。`
@@ -452,7 +477,7 @@ function resolveBrand(primaryHex) {
   if (actionBaseStep !== 500) {
     notes.push(`白字压 500 只有 ${whiteOn500}:1，不足以承载小号文字，实心动作色已自动升到 ${actionBaseStep} 档。`);
   }
-  if (onPrimary === ON_DARK) {
+  if (!forced && onPrimary === ON_DARK) {
     notes.push(`主色偏亮（白字压 500 只有 ${whiteOn500}:1），实心面上的文字已自动改为深色 ${ON_DARK}。`);
   }
 
@@ -494,9 +519,11 @@ function resolveBrand(primaryHex) {
  * 主色 → 全部自适应 CSS 变量。
  * 生成器把它写成 CSS 文本，浏览器用它覆盖 :root 上的同名变量 ——
  * 两边共用这一个函数，页面预览和最终产物不可能不一致。
+ *
+ * options 透传给 resolveBrand（`onPrimary` 可强制实心面上的文字色）。
  */
-function buildThemeVars(primaryHex) {
-  const r = resolveBrand(primaryHex);
+function buildThemeVars(primaryHex, options = {}) {
+  const r = resolveBrand(primaryHex, options);
   const vars = {};
   for (const s of STEPS) vars[`--color-primary-${s}`] = r.primary[s];
   for (const s of [700, 800, 900]) vars[`--color-ink-${s}`] = r.ink[s];
@@ -513,6 +540,17 @@ function buildThemeVars(primaryHex) {
   vars["--border-brand"] = r.borderFocus;
   vars["--text-brand"] = r.textBrand;
   vars["--text-on-tint"] = r.textOnTint;
+  /* 实心品牌块的分离边与角标底色。
+     浅色模式用不着分离边（浅底上的实心块本来就跳出来），
+     深色模式必须给：深品牌色压在深卡片上亮度几乎相同
+     （实测洒蓝 #182876 压卡片只有 1.04:1），没有边就分不出按钮。
+
+     角标底色要往「文字色的反方向」推：白字配深色叠加层、
+     深字配浅色叠加层。反色角标（白底品牌字）的对比度与主块
+     完全相同（比值对称），主块不达标时角标也一定不达标。 */
+  const white = r.onPrimary === ON_LIGHT;
+  vars["--solid-ring"] = "inset 0 0 0 1px transparent";
+  vars["--solid-badge-bg"] = white ? "rgba(0, 0, 0, 0.32)" : "rgba(255, 255, 255, 0.9)";
 
   return { vars, resolved: r };
 }
@@ -624,9 +662,12 @@ const DARK_SHADOW = {
  * 品牌相关的项引用 --color-primary-* 而不是写死色值，这样运行时
  * 改主色时深色模式会跟着变（浅色模式和深色模式共用同一套色阶）。
  */
-function buildDarkVars(primaryHex) {
-  const r = resolveBrand(primaryHex);
+function buildDarkVars(primaryHex, options = {}) {
+  const r = resolveBrand(primaryHex, options);
   const { ink, primary } = r;
+  const forcedOnPrimary = options.onPrimary === "light" ? ON_LIGHT
+    : options.onPrimary === "dark" ? ON_DARK
+    : null;
 
   const surf = buildDarkSurfaces(r.oklch.H);
 
@@ -634,31 +675,52 @@ function buildDarkVars(primaryHex) {
      都按对比度选档 —— 深色品牌色（紫、深蓝）的 400 档不够亮：
      实测紫的 400 档压卡片只有 2.77:1（动作色不足 3:1 非文本对比）、
      300 档当文字只有 4.30:1。固定档位在浅色品牌下能蒙对，换个
-     深色品牌就崩，所以一律让算法找够亮的那一档。 */
+     深色品牌就崩，所以一律让算法找够亮的那一档。
+
+     ⚠️ 声明了固定文字色时，动作色**不往上提亮**：提亮的目的是让
+        深色品牌在深色卡片上显出来，代价是品牌色被换成掺白的浅色调
+        （实测：洒蓝 #182876 → #6279b8、星灰绿 #003D37 → #5f857f）。
+        用户选的是标准色，深色模式下看到的必须是它本身，配白字。 */
   const cardBg = surf.card;
   const brandStepDark = firstStepMeetingUp(primary, 500, 4.5, cardBg);
   const borderStepDark = firstStepMeetingUp(primary, 500, 3.0, cardBg);
-  const actionStepDark = firstStepMeetingUp(primary, 500, 3.0, cardBg);
+  const actionStepDark = forcedOnPrimary
+    ? 500
+    : firstStepMeetingUp(primary, 500, 3.0, cardBg);
   const textBrand = primary[brandStepDark];
   const borderBrand = primary[borderStepDark];
 
   // 越亮越突出：悬停与按压各再往亮的方向走一档
   const lighter = (step, n) => STEPS[Math.max(0, STEPS.indexOf(step) - n)];
+  const darker = (step, n) => STEPS[Math.min(STEPS.length - 1, STEPS.indexOf(step) + n)];
   const actionBase = primary[actionStepDark];
-  const actionHover = primary[lighter(actionStepDark, 1)];
-  const actionActive = primary[lighter(actionStepDark, 2)];
+
+  /* 悬停与按压往哪个方向走，由「文字色」决定，不是由模式决定：
+       白字 → 底色要更深，往 600 / 700 走；
+       深字 → 底色要更亮，往上一档走。
+     自动判定模式下动作色本身已经提亮、文字多半是深色，所以照旧
+     一律往亮走；但声明固定白字后，往亮走会把白字越压越糊
+     （实测碧青的深色 hover 是 primary-400，白字只剩 2.03:1）。 */
+  const step1 = (step, n) =>
+    forcedOnPrimary === ON_LIGHT
+      ? primary[darker(step, n)]
+      : primary[lighter(step, n)];
+  const actionHover = step1(actionStepDark, 1);
+  const actionActive = step1(actionStepDark, 2);
 
   /* 动作色上的文字：白字优先，不足 4.35:1 就翻深字。
      ⚠️ 与浅色模式的机制不同，别照抄。浅色模式白字不够时把底色
         「加深」一档（越深白字越清楚）；深色模式往亮的方向走只会
         让白字更糟，所以只能翻转文字色。归档里已有先例：当年手调
         的深色主色 #f98941 上白字只有 2.42:1，处理方式就是改深字
-        #161210（7.7:1）。 */
+        #161210（7.7:1）。
+
+     声明了固定文字色时直接用它，不参与这段判定。 */
   const whiteOnAction = contrast(actionBase, ON_LIGHT);
   const darkOnAction = contrast(actionBase, ON_DARK);
-  const textOnAction = whiteOnAction >= SPEC_MIN ? ON_LIGHT
+  const textOnAction = forcedOnPrimary ?? (whiteOnAction >= SPEC_MIN ? ON_LIGHT
                      : darkOnAction >= SPEC_MIN ? ON_DARK
-                     : (whiteOnAction >= darkOnAction ? ON_LIGHT : ON_DARK);
+                     : (whiteOnAction >= darkOnAction ? ON_LIGHT : ON_DARK));
 
   /* 高亮底的兩档，职责不同，不能混用：
        · --surface-tint   用于「大面积」提示块（.note、引用块），
@@ -721,6 +783,16 @@ function buildDarkVars(primaryHex) {
     "--text-brand": textBrand,
     "--text-on-tint": NEUTRAL_SCALE[100],   // 浅底（ink-700）上是浅字
     "--border-brand": borderBrand,
+    /* 深色下实心品牌块需要一条分离边：深品牌色（洒蓝、星灰绿、皇家紫、
+       晶石紫）压在深卡片上亮度几乎相同，没有边就看不出按钮的轮廓。
+       声明了固定白字时动作色不再提亮，这条边就是可辨识性的唯一来源。 */
+    "--solid-ring": "inset 0 0 0 1px rgba(255, 255, 255, 0.22)",
+
+    /* 选中项里的角标：往文字色的反方向推。反色角标（白底品牌字）
+       与主块的比值完全相同，主块不达标时角标也一定不达标。 */
+    "--solid-badge-bg": textOnAction === ON_LIGHT
+      ? "rgba(0, 0, 0, 0.32)"
+      : "rgba(255, 255, 255, 0.9)",
 
     /* ---------- RGB 分量（阴影与焦点环引用它们，覆写即自动跟随） ---------- */
     "--color-action-rgb": hexToRgbTriplet(actionBase),

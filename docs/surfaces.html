@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="docs.css">
 <link rel="stylesheet" href="nav.css">
 <link rel="stylesheet" href="demo/surfaces.css">
+<!-- 本页有 data-fill（品牌边框的实时色值）—— 需要色彩运行时把值填进来，
+     否则换主色后这里会一直显示写在 HTML 里的旧色值。 -->
+<script src="color-core.browser.js"></script>
+<script src="theme-presets.browser.js"></script>
+<script src="theme-live.js"></script>
 </head>
 <body>
 
@@ -42,7 +47,7 @@
       <div class="vrow">
         <span class="lb">1px · brand</span>
         <span class="dm"><span style="display:block;width:100%;height:52px;border:1px solid var(--border-brand);border-radius:8px"></span></span>
-        <span class="sp"><span data-fill="var:--border-brand">#0E7C79</span><br>选中、聚焦、强调</span>
+        <span class="sp"><span data-fill="var:--border-brand">#41B5C2</span><br>选中、聚焦、强调</span>
       </div>
       <div class="vrow">
         <span class="lb">2px · emphasis</span>
@@ -97,7 +102,7 @@
           <tr><td class="k">--border-subtle</td><td>#EDEDED</td><td>卡片边界、区块分隔线、表格行线</td></tr>
           <tr><td class="k">--border-default</td><td>#D9D9D9</td><td>输入框、可操作边界（1.41:1，见下方取舍说明）</td></tr>
           <tr><td class="k">--border-strong</td><td>#C2C2C2</td><td>需要明确边界又不想用品牌色时</td></tr>
-          <tr><td class="k">--border-brand</td><td><span data-fill="var:--border-brand">#0E7C79</span></td><td>选中、聚焦、强调；浅色主色下自动用更深一档</td></tr>
+          <tr><td class="k">--border-brand</td><td><span data-fill="var:--border-brand">#41B5C2</span></td><td>选中、聚焦、强调；浅色主色下自动用更深一档</td></tr>
           <tr><td class="k">--border-dark</td><td>rgba(255,255,255,.16)</td><td>深色面上的描边</td></tr>
         </tbody>
       </table>
@@ -106,12 +111,13 @@
       <b>上表是浅色模式的取值。</b>深色模式下前三档被覆盖成半透明白
       （<code>rgba(255,255,255,.10 / .18 / .28)</code>）—— 深底上再叠深灰边框等于隐形，
       边框的角色从「比底色暗」变成「比底色亮」。品牌色边框则改用提亮后的档位。
-      细节见「深色」页第 04 节。
+      细节见「深色」页第 03 节「表面、边框与层级」。
     </div>
 
     <div class="note warn">
       <b>边框色是整套规范里最明显的取舍，需要明确知道。</b>四档边框色压白底的对比度是：
-      subtle 1.17:1、default 1.41:1、strong 1.78:1、brand（默认青色）5.03:1。
+      subtle 1.17:1、default 1.41:1、strong 1.78:1、brand
+      <span data-fill="contrast:--border-brand|#ffffff">3.56:1</span>。
       <b>前三档都远低于 WCAG 非文本对比要求的 3:1</b>——也就是说，低视力用户看不出卡片边界和输入框边框。
       <br><br>
       这是刻意的选择，不是疏忽：把边框加深到 3:1（约 #8f8f8f）会让整个界面变成「线框图」，

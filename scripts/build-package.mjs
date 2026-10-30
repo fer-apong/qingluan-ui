@@ -83,6 +83,18 @@ if (fs.statSync(config).mtimeMs > fs.statSync(generated).mtimeMs) {
   console.warn("⚠ theme.config.json 比 tokens.generated.css 新 —— 先跑一次生成器");
 }
 
+/* 预置主题的变量块同理：它是随包发布的样式，过期了用户拿到的
+   预置色与 presets.json 对不上，且不会有任何报错。 */
+const presetsSrc = path.join(ROOT, "src", "theme", "presets.json");
+const presetsCss = path.join(ROOT, "src", "styles", "theme-presets.generated.css");
+if (!fs.existsSync(presetsCss)) {
+  console.error("✗ theme-presets.generated.css 不存在，先跑 node scripts/build-theme-presets.mjs");
+  process.exit(1);
+}
+if (fs.statSync(presetsSrc).mtimeMs > fs.statSync(presetsCss).mtimeMs) {
+  console.warn("⚠ presets.json 比 theme-presets.generated.css 新 —— 先跑一次 build:theme-presets");
+}
+
 /* ---------- 2. 清空输出目录 ---------- */
 
 console.log("2/5 准备输出目录");
@@ -155,7 +167,25 @@ base → fonts → fonts-latin → tokens → layout → components → utilitie
 改 \`styles/theme.config.json\` 的 \`primary\`，然后跑
 \`node theme/build-theme.mjs --config=styles/theme.config.json --out=styles\`。
 
-生成器会重算整套色阶并做 23 项校验（11 浅色 + 12 深色）。**不要手工编辑 \`tokens.generated.css\`。**
+生成器会重算整套色阶并做 22 项校验（10 浅色 + 12 深色）。**不要手工编辑 \`tokens.generated.css\`。**
+
+### 2b. 预置主题切换
+
+\`styles/theme-presets.generated.css\` 里预置了八套主色，每套是一个
+\`[data-brand="<id>"]\` 的变量块。用 \`<UiThemePicker />\` 或自己给 \`<html>\`
+写 \`data-brand\` 即可切换，全站生效：
+
+\`\`\`vue
+<UiThemePicker />
+\`\`\`
+
+**防首屏闪色**：把 \`THEME_BRAND_INIT_SCRIPT\` 内联进 \`index.html\` 的 \`<head>\`，
+和深浅色的 \`THEME_INIT_SCRIPT\` 并列。清单来自 \`theme/presets.json\`；
+要改成自己的几套，改它之后用仓库脚本 \`build-theme-presets.mjs\` 重新生成
+\`theme-presets.generated.css\`（本包不含该脚本，生成的变量块可以整段复制过来）。
+
+没有选择任何预置时页面上没有 \`data-brand\`，用的就是
+\`theme.config.json\` 的默认主色 —— 你换了自己的品牌色不会被选择器覆盖。
 
 ### 3. 用组件（Vue 3）
 

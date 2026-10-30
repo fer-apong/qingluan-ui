@@ -18,6 +18,7 @@
 })();
 </script>
 <script src="color-core.browser.js"></script>
+<script src="theme-presets.browser.js"></script>
 <script src="theme-live.js"></script>
 <link rel="stylesheet" href="demo/colors.css">
 </head>
@@ -28,7 +29,7 @@
 <div class="container">
 
   <h1>颜色系统</h1>
-  <p class="lead">默认主色 <span class="mono" data-fill="var:--color-primary-500">#0e7c79</span>，只是一套起点值、不是品牌绑定。在下面直接输入色值或用拾色器取色，<b>整页色阶、对比度判定与自适应结论会立即重算</b>；确定后把它写进 <span class="mono">src/styles/theme.config.json</span> 再跑一次生成器，就固化进产物。</p>
+  <p class="lead">默认主色 <span class="mono" data-fill="var:--color-primary-500">#41B5C2</span>，只是一套起点值、不是品牌绑定。在下面直接输入色值或用拾色器取色，<b>整页色阶、对比度判定与自适应结论会立即重算</b>；确定后把它写进 <span class="mono">src/styles/theme.config.json</span> 再跑一次生成器，就固化进产物。</p>
 
   <section>
     <h2>01 设定主色</h2>
@@ -37,29 +38,39 @@
     <div class="picker">
       <div class="picker__field">
         <label class="picker__label" for="hexInput">主色</label>
-        <input id="hexInput" class="input picker__hex" type="text" value="#0e7c79"
+        <input id="hexInput" class="input picker__hex" type="text" value="#41B5C2"
                spellcheck="false" autocomplete="off" maxlength="7">
-        <input id="colorInput" class="picker__swatch" type="color" value="#0e7c79" aria-label="用拾色器选择主色">
+        <input id="colorInput" class="picker__swatch" type="color" value="#41B5C2" aria-label="用拾色器选择主色">
       </div>
       <div class="picker__actions">
         <button class="solidbtn" id="applyBtn" type="button">应用</button>
-        <button class="btn-neutral" id="resetBtn" type="button" style="font:inherit;font-size:var(--fs-ui);font-weight:500;border:0;cursor:pointer;border-radius:9px;padding:10px 18px;background:var(--surface-subtle);color:var(--text-body)">恢复默认</button>
+        <button class="btn-neutral" id="resetBtn" type="button" title="丢弃本页应用的试色与当前预置主题，回到构建产物里的主色" style="font:inherit;font-size:var(--fs-ui);font-weight:500;border:0;cursor:pointer;border-radius:9px;padding:10px 18px;background:var(--surface-subtle);color:var(--text-body)">恢复出厂色</button>
+        <!-- 应用后的结果反馈。role=status + aria-live 让读屏也念出来；
+             空的时候不占位，出现时行内展开 -->
+        <span class="picker__status" id="applyStatus" role="status" aria-live="polite"></span>
       </div>
       <p class="picker__hint" id="pickerHint">
-        支持六位与三位简写（<code>#0e7c79</code> / <code>#0e7</code>），三位简写按「红绿蓝各一位」展开。
+        支持六位与三位简写（<code>#41B5C2</code> / <code>#41b</code>），三位简写按「红绿蓝各一位」展开。
         改动记在这台浏览器里，刷新和切页都还在；想临时试色又不想留痕，用
-        <code>colors.html?primary=%230e7c79</code> 打开。
+        <code>colors.html?primary=%2341B5C2</code> 打开。
       </p>
     </div>
 
     <div class="verdict" id="verdict" role="status" aria-live="polite"></div>
+
+    <div class="note">
+      <b>这里应用的颜色会成为主题选择器的「默认」色。</b>点「应用」后按钮旁会给确认，
+      颜色同时写进 <span class="mono">--color-primary-default</span> —— 之后在任意预置与
+      「默认」之间切换，它都能拿回来。想让所有项目成员都拿到这个色，
+      仍要把它写进 <span class="mono">theme.config.json</span> 并重跑生成器。
+    </div>
 
     <p class="sub" style="margin-top:var(--space-4)">本页只是试色。<b>定下来之后两步固化</b>：改
       <span class="mono">src/styles/theme.config.json</span> 的 <span class="mono">primary</span>，
       在仓库根目录跑一次生成器。</p>
     <pre><span class="c">/* src/styles/theme.config.json */</span>
 {
-  <span class="k">"primary"</span>: <span class="k">"#0E7C79"</span>
+  <span class="k">"primary"</span>: <span class="k">"#41B5C2"</span>
 }
 
 <span class="c"># 仓库根目录。重写 tokens.generated.css，看到「全部通过」即生效</span>
@@ -489,7 +500,7 @@ node src/theme/build-theme.mjs</pre>
     <div class="rules">
       <div class="rule yes">
         <div class="h">实心面上的文字不要写死</div>
-        <div class="b">白字压 500 是否够清楚由生成器判定（见第 01 节）。默认青绿下白字压 500 是 5.03:1，小号正文也够；浅色主色会把文字翻成深色、或把动作色自动升到 600 档。组件只用 <span class="mono">--text-on-primary</span>。</div>
+        <div class="b">实心面上的文字色由配置里的 <span class="mono">onPrimary</span> 决定（见「主题」页第 03 节）：写了就固定用那个，不写则白字优先、不足 3:1 翻深。组件只用 <span class="mono">--text-on-primary</span>，不要自己判断。</div>
       </div>
       <div class="rule yes">
         <div class="h">主色阴影用品牌色</div>
@@ -584,8 +595,12 @@ node src/theme/build-theme.mjs</pre>
   function renderScale(r) {
     scaleEl.innerHTML = CC.STEPS.map(function (s) {
       var hex = r.primary[s];
-      // 色阶条上的标注同样按「白优先、3:1 翻转」选色，和实心面规则一致
-      var col = CC.contrast(hex, "#ffffff") >= 3 ? "#ffffff" : "#0a0a0a";
+      /* 标号文字的取色分两种：
+         500 档是品牌实心面，与按钮同一口径 —— 用 r.onPrimary（预置声明
+         白字时就是白字）；其余九档是浅/深色底，仍按 3:1 翻转，否则
+         50、100 档上的白字根本看不见。 */
+      var col = s === 500 ? r.onPrimary
+        : (CC.contrast(hex, "#ffffff") >= 3 ? "#ffffff" : "#0a0a0a");
       return '<div style="background:' + hex + ";color:" + col + '">' +
         '<span class="lbl">' + s + (s === 500 ? " 基准" : "") + "</span>" +
         '<span class="hex">' + hex + "</span></div>";
@@ -605,18 +620,56 @@ node src/theme/build-theme.mjs</pre>
     }).join("");
   }
 
-  /* ---------- 统一提交：应用 + 重算 + 回填 ---------- */
-  function commit(hex, persist) {
+  /* ---------- 应用结果的即时反馈 ----------
+     改色是纯视觉变化，页面上没有「已保存」这类可感知的状态 ——
+     用户点完「应用」只能靠对比自己判断有没有生效。
+     这里明确回一句：应用了哪个色、记没记住、是不是整站生效。
+
+     ⚠️ 只在用户主动确认（点应用 / 回车）时报，边打边算不报 ——
+        每敲一个字符弹一次「已应用」是噪声。 */
+  var statusEl = document.getElementById("applyStatus");
+
+  /* 确认信息保持到用户下一次改色，不自动消失。
+     一闪而过的 toast 会让人错过它、然后不确定「到底生效没有」；
+     而这条信息在语义上是「当前已应用的值」，本来就该一直准确。 */
+  function markApplied(hex, persisted) {
+    if (!statusEl) return;
+    statusEl.innerHTML =
+      '<span aria-hidden="true">✓</span> 已应用 <b class="mono">' + hex + "</b>" +
+      (persisted ? " · 已记住，整站生效" : " · 仅本次预览");
+    statusEl.classList.add("is-on");
+  }
+
+  function clearStatus() {
+    if (!statusEl) return;
+    statusEl.classList.remove("is-on");
+    statusEl.textContent = "";
+  }
+
+  /* 「恢复出厂色」的确认。文案用「已恢复」，与「已应用」区分开 ——
+     两者都会改变页面颜色，但一个是采用了你的输入，一个是丢弃了它。 */
+  function markReset(hex) {
+    if (!statusEl) return;
+    statusEl.innerHTML =
+      '<span aria-hidden="true">↺</span> 已恢复出厂色 <b class="mono">' + hex + "</b>";
+    statusEl.classList.add("is-on");
+  }
+
+  /* ---------- 统一提交：应用 + 重算 + 回填 ----------
+     opts.announce 为真时给出「已应用」反馈（用户主动确认的动作）。 */
+  function commit(hex, persist, opts) {
     var normalized = CC.normalizeHex(hex);
     if (!normalized) return false;
 
-    var r = window.ThemeLive.apply(normalized, { persist: persist !== false });
+    var persisted = persist !== false;
+    var r = window.ThemeLive.apply(normalized, { persist: persisted });
     hexInput.removeAttribute("aria-invalid");
     hexInput.value = normalized;
     colorInput.value = normalized;
     renderVerdict(r);
     renderScale(r);
     window.ThemeLive.fill();
+    if (opts && opts.announce) markApplied(normalized, persisted);
     return true;
   }
 
@@ -626,19 +679,21 @@ node src/theme/build-theme.mjs</pre>
     hexInput.setAttribute("aria-invalid", "true");
     verdict.className = "verdict is-fail";
     verdict.innerHTML = '<div class="verdict__head">✗ 不是合法的十六进制颜色</div>' +
-      "<ul><li>请输入 <b>#RRGGBB</b> 或 <b>#RGB</b>，例如 <span class='mono'>#0e7c79</span>。</li></ul>";
+      "<ul><li>请输入 <b>#RRGGBB</b> 或 <b>#RGB</b>，例如 <span class='mono'>#41B5C2</span>。</li></ul>";
   }
 
   /* ---------- 事件 ---------- */
   /* 边打边算：合法就立刻应用，不合法先不动（等失焦再报错）。
-     ⚠️ 输入时只认六位：#0e7 是「#0e7c79 打了一半」，但按三位简写规则
-        它是合法的 #00ee77 —— 边打边应用会让颜色在半途跳一下。
+     ⚠️ 输入时只认六位：#41b 是「#41B5C2 打了一半」，但按三位简写规则
+        它是合法的 #4411bb —— 边打边应用会让颜色在半途跳一下。
         三位简写只在失焦、回车、点应用时才当输入完成处理。 */
   function isCompleteHex(v) {
     return /^#?[0-9a-fA-F]{6}$/.test(v.trim());
   }
   hexInput.addEventListener("input", function () {
     var v = hexInput.value.trim();
+    /* 用户开始改值，上一条「已应用」就不再准确了 */
+    clearStatus();
     if (isCompleteHex(v)) commit(v, true);
   });
   hexInput.addEventListener("blur", function () {
@@ -649,14 +704,39 @@ node src/theme/build-theme.mjs</pre>
     if (hexInput.value.trim()) reportInvalid();
   });
   hexInput.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") { e.preventDefault(); if (!commit(hexInput.value, true)) reportInvalid(); }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (!commit(hexInput.value, true, { announce: true })) reportInvalid();
+    }
   });
-  colorInput.addEventListener("input", function () { commit(colorInput.value, true); });
-  applyBtn.addEventListener("click", function () { if (!commit(hexInput.value, true)) reportInvalid(); });
+  colorInput.addEventListener("input", function () {
+    clearStatus();
+    commit(colorInput.value, true);
+  });
+  applyBtn.addEventListener("click", function () {
+    if (!commit(hexInput.value, true, { announce: true })) reportInvalid();
+  });
 
   resetBtn.addEventListener("click", function () {
+    clearStatus();
     window.ThemeLive.reset();
-    // URL 里的 ?primary= 优先级最高，不清掉它「恢复默认」就不会真的生效
+    /* 「恢复出厂色」= 回到构建产物里的主色：清掉本页应用的试色、
+       连同当前预置主题（data-brand）一起。只清前者的话，用户选着
+       一套预置时点下去颜色不会变。
+
+       ⚠️ 这里不叫「恢复默认」：主题选择器的「默认」槽是「当前生效的
+          项目主色」，其中可能正是刚应用的自定义色 —— 两个「默认」
+          含义相反，读者会分不清。 */
+    var root = document.documentElement;
+    if (root.hasAttribute("data-brand")) {
+      root.classList.add("theme-switching");
+      root.removeAttribute("data-brand");
+      void root.offsetHeight;
+      root.classList.remove("theme-switching");
+      try { localStorage.removeItem("ui-theme-brand"); } catch (e) { /* 隐私模式 */ }
+      document.dispatchEvent(new CustomEvent("brandsync", { detail: { id: null } }));
+    }
+    // URL 里的 ?primary= 优先级最高，不清掉它就不会真的回到出厂色
     try {
       var url = new URL(location.href);
       if (url.searchParams.has("primary")) {
@@ -673,20 +753,38 @@ node src/theme/build-theme.mjs</pre>
     renderVerdict(r);
     renderScale(r);
     window.ThemeLive.fill();
+    /* 与「应用」对称：动作要有可感知的结果，否则用户只能自己比对颜色 */
+    if (hex) markReset(hex);
   });
 
-  // 其它页面改过主色再切回来时，通过 themechange 同步本页
+  /* 主题变了就重算整页：色阶条、表格、01 节的结论卡片都是主色的函数。
+     ⚠️ 不能只看 e.detail.resolved —— 选中预置主题时 theme-live 走的是
+        reset()，事件的 detail 只有 { hex: null }，没有 resolved。
+        此前这里直接 return，于是「卡片色值跟着变了、色阶条还是旧的」。
+        取不到就用 ThemeLive.resolved() 现算，两条路径都覆盖。 */
+  function syncFromTheme() {
+    var r = window.ThemeLive.resolved();
+    if (!r) return;
+    if (CC.normalizeHex(hexInput.value) !== r.hex) {
+      hexInput.value = r.hex;
+      colorInput.value = r.hex;
+    }
+    renderVerdict(r);
+    renderScale(r);
+    window.ThemeLive.fill();
+  }
+
   document.addEventListener("themechange", function (e) {
-    if (!e.detail || !e.detail.resolved) return;
-    if (CC.normalizeHex(hexInput.value) === e.detail.hex) return;
-    hexInput.value = e.detail.hex;
-    colorInput.value = e.detail.hex;
-    renderVerdict(e.detail.resolved);
-    renderScale(e.detail.resolved);
+    if (e.detail && e.detail.resolved) {
+      renderVerdict(e.detail.resolved);
+      renderScale(e.detail.resolved);
+      return;
+    }
+    syncFromTheme();
   });
 
   /* ---------- 初始化 ---------- */
-  var cur = window.ThemeLive.current() || "#0e7c79";
+  var cur = window.ThemeLive.current() || "#41B5C2";
   hexInput.value = cur;
   colorInput.value = cur;
   var init = window.ThemeLive.resolved();

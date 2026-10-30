@@ -116,7 +116,7 @@ nav.css    → 文档导航补充（仅规范站）
 | 预览 / 选色 | 打开「颜色」页，输入色值或用拾色器 | 全站规范页实时跟着变（存本机），不写文件 |
 | 落地到项目 | `npx ui-theme init` → 改 `ui.config.json` → `npx ui-theme build` | 固化进项目里的 `tokens.generated.css` |
 
-临时试色不想留痕时用 URL 参数：`colors.html?primary=%230e7c79`。
+临时试色不想留痕时用 URL 参数：`colors.html?primary=%2341B5C2`。
 
 **为什么判定结论也要写进 token**：主色一变，压在上面的字该用白还是深色、按钮底色
 该用哪一档，都是算出来的。把这些结论也做成变量（`--text-on-primary`、

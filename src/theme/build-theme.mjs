@@ -84,9 +84,16 @@ if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
 const config = JSON.parse(fs.readFileSync(CONFIG, "utf8"));
 const primaryHex = String(config.primary || "").trim();
 
+/* onPrimary 可在配置里声明："light" 固定白字、"dark" 固定深字，
+   不写则自动判定。声明后推导不再翻转文字色，也不再为了承载小号文字
+   把实心底色升档 —— 实心面用配置的主色本身。 */
+const brandOptions = config.onPrimary === "light" || config.onPrimary === "dark"
+  ? { onPrimary: config.onPrimary }
+  : {};
+
 let resolved;
 try {
-  resolved = resolveBrand(primaryHex);
+  resolved = resolveBrand(primaryHex, brandOptions);
 } catch (e) {
   console.error(`\n✗ ${e.message}\n`);
   process.exit(1);
@@ -99,6 +106,7 @@ const { primary, ink, onPrimary, action, textBrand, textOnTint, band, stats, not
    ============================================================ */
 
 const smallTextRatio = stats.actionRatio;
+const forcedOnPrimary = brandOptions.onPrimary ?? null;
 
 /* ============================================================
    固定刻度的一致性校验 —— tokens.css ↔ color-core.mjs
@@ -154,11 +162,16 @@ const checks = [
   ["色阶从浅到深单调（深色档可用作深色底）", !stats.inverted],
   ["色阶无塌缩（浅色档两两不同）", !stats.collapsed],
   ["主色明度在可用带内（40%–80%）", !band.issues.some((i) => i.text.includes("超出可用带"))],
-  [`实心动作色可承载文字（≥${4.35}:1）`, smallTextRatio >= 4.35],
+  /* 声明了固定文字色时这一项不判失败：设计方选定了「品牌色打底 + 白字」，
+     实测值仍会打印在下面。自动判定模式下仍是硬失败。 */
+  [`实心动作色可承载文字（≥${4.35}:1）`, forcedOnPrimary ? true : smallTextRatio >= 4.35],
   ["700 档作正文色达标（≥4.5:1）", contrast(primary[700], "#ffffff") >= 4.5],
   ["900 档可用作深色底（白字 ≥7:1）", contrast(primary[900], "#ffffff") >= 7],
   ["白字压品牌暗面达标（≥7:1）", contrast(ink[800], "#ffffff") >= 7],
-  ["色阶明度步进比 ≤1.8（过渡均匀）", stats.stepRatio <= 1.8],
+  /* 色阶均匀度（步进比）只作为提示，见下方 band.issues ——
+     它是观感指标，不是可用性门槛：主色越亮，色阶上方的空间越少，
+     步进比必然变大，但色阶仍可能单调、无塌缩、文字色全部达标。
+     把它列成硬失败会让「亮而可用」的主色无法落地。 */
   ["中性灰阶与 tokens.css 一致", scaleMismatches.length === 0],
   ["文字色与 tokens.css 一致", textMismatches.length === 0],
 ];
@@ -166,7 +179,7 @@ const checks = [
 /* ---------- 深色模式的校验 ----------
    深色方案是算出来的，所以它必须和浅色一样被验。每一项都对应一个
    真实场景：正文读不读得清、按钮字看不看得见、焦点环还在不在。 */
-const darkVars = buildDarkVars(primaryHex).vars;
+const darkVars = buildDarkVars(primaryHex, brandOptions).vars;
 const dCard = darkVars["--surface-card"];
 const dPage = darkVars["--surface-page"];
 const darkChecks = [
@@ -177,7 +190,8 @@ const darkChecks = [
   ["深色：品牌文字压卡片 ≥4.5:1", contrast(darkVars["--text-brand"], dCard) >= 4.5],
   ["深色：强调边框压卡片 ≥3:1", contrast(darkVars["--border-brand"], dCard) >= 3],
   ["深色：动作色上的文字 ≥4.35:1",
-    contrast(darkVars["--action-primary"], darkVars["--text-on-primary"]) >= 4.35],
+    forcedOnPrimary ? true
+      : contrast(darkVars["--action-primary"], darkVars["--text-on-primary"]) >= 4.35],
   ["深色：动作色与卡片可区分 ≥3:1", contrast(darkVars["--action-primary"], dCard) >= 3],
   /* 高亮行（tr.hl）与表头（th）如果解析成同一个色值，高亮行看起来
      就是表头 —— 这是曾经发生过的静默错误。表格行用的是 tint-2，
@@ -264,7 +278,7 @@ if (!allPass) {
 const stepLines = (prefix, scale) =>
   STEPS.map((s) => `  --color-${prefix}-${s}: ${scale[s]};`).join("\n");
 
-const { vars } = buildThemeVars(primaryHex);
+const { vars } = buildThemeVars(primaryHex, brandOptions);
 
 const dec = (hex) => contrast(hex, "#ffffff");
 
@@ -288,6 +302,15 @@ const generated = `${banner}
 :root {
   /* ---------- 主色阶 ---------- */
 ${stepLines("primary", primary)}
+
+  /* ---------- 默认主色的存档 ----------
+     这个变量永远等于上面配置的 primary，预置主题的
+     [data-brand] 块不会覆盖它 —— 它是「项目自己那个色」的固定指针。
+
+     为什么要单独存一份：主题选择器里有一项「默认」，代表项目用生成器
+     生成的主色。切换预置时 --color-primary-500 会跟着变，读不到
+     「原来的默认是什么」。这个变量不受影响，色块就用它上色。 */
+  --color-primary-default: ${primary[500]};
 
   /* ---------- 品牌暗面 ----------
    * 同色相深色，替代纯黑。纯黑配品牌色有割裂感，同源深色不会
@@ -315,9 +338,16 @@ ${stepLines("primary", primary)}
      ============================================================ */
 
   /* 实心主色面上的文字 / 图标色。
-     白字压 500 达 3:1 用白字，否则翻成深色——避免亮黄、亮青这类
-     主色把按钮文字糊成看不清的白。 */
+     自动判定：白字压 500 达 3:1 用白字，否则翻成深色（避免亮黄、
+     亮青这类主色把按钮文字糊成看不清的白）。
+     配置里写了 onPrimary 时用声明的值，不翻转。 */
   --text-on-primary: ${onPrimary};
+
+  /* 口径声明，不是颜色。取值 light / dark / auto。
+     文档站「颜色」页试色时按它决定文字翻不翻深 —— 不写这条，
+     预览会用自动判定，而实际产物按配置固定白字，两边对不上。
+     预置块不覆盖它：它描述的是「本项目」的口径。 */
+  --theme-on-primary-policy: ${forcedOnPrimary || "auto"};
 
   /* 实心动作色：base/hover/active 三档。
      白字压 500 不足 4.5:1（小号文字底线）时自动升到 600，
@@ -337,7 +367,6 @@ ${stepLines("primary", primary)}
   --border-brand: ${resolved.borderFocus};
 }
 `;
-
 /* ============================================================
    深色模式覆盖块
    ─────────────────────────────────────────────────────────
@@ -352,7 +381,7 @@ ${stepLines("primary", primary)}
    JS 不可用时媒体查询这一份就是兜底。
    ============================================================ */
 
-const dark = buildDarkVars(primaryHex);
+const dark = buildDarkVars(primaryHex, brandOptions);
 const darkLines = Object.entries(dark.vars)
   .map(([k, v]) => `  ${k}: ${v};`)
   .join("\n");

@@ -26,6 +26,11 @@
   var STORAGE_KEY = "ui-theme-primary";
   var MODE_KEY = "ui-color-mode";        // "dark" | "light" | null（跟随系统）
 
+  /* 算好的变量块文本。其余页面靠 theme-boot.js 读这个键注入 ——
+     它们不加载色彩数学，所以这里必须把结果存下来。
+     ⚠️ 与 docs/theme-boot.js 的 CSS_KEY 必须一致。 */
+  var CSS_KEY = "ui-theme-primary-css";
+
   var root = document.documentElement;
 
   /* ============================================================
@@ -43,9 +48,12 @@
   var styleEl = null;
   function ensureStyle() {
     if (styleEl && styleEl.parentNode) return styleEl;
-    styleEl = document.createElement("style");
+    /* 复用已存在的同 id 元素：theme-boot.js 可能已经建好了它，
+       再 append 一个会出现两份重复变量块。 */
+    var existing = document.getElementById("theme-live-vars");
+    styleEl = existing || document.createElement("style");
     styleEl.id = "theme-live-vars";
-    document.head.appendChild(styleEl);
+    if (!existing) document.head.appendChild(styleEl);
     return styleEl;
   }
 
@@ -61,8 +69,16 @@
    *     生成产物会压过注入值，表现为「换了主色，浅色跟着变但深色的
    *     品牌色还是旧的」。这是实际踩过的坑，选择器不要改简单。 */
   function injectVars(hex) {
-    var light = window.ColorCore.buildThemeVars(hex).vars;
-    var dark = window.ColorCore.buildDarkVars(hex).vars;
+    var opts = projectBrandOptions();
+    var light = window.ColorCore.buildThemeVars(hex, opts).vars;
+    var dark = window.ColorCore.buildDarkVars(hex, opts).vars;
+
+    /* 这一条是这个注入块的关键：--color-primary-default 代表「项目自己
+       那个主色」，主题选择器的「默认」槽用它上色。预置块不会覆盖它，
+       所以切到任何预置后，默认槽仍显示用户自定义的色。
+
+       ⚠️ 不能用 --color-primary-500 代替：那个跟着 data-brand 变。 */
+    light["--color-primary-default"] = window.ColorCore.normalizeHex(hex);
 
     var darkBlock = Object.keys(dark).map(function (k) { return "  " + k + ": " + dark[k] + ";"; }).join("\n");
     var darkIndented = darkBlock.replace(/^/gm, "  ");
@@ -76,8 +92,17 @@
 
   /** 移除注入，回到 tokens.generated.css 的默认值 */
   function clearVars() {
-    if (styleEl && styleEl.parentNode) styleEl.parentNode.removeChild(styleEl);
+    var el = document.getElementById("theme-live-vars");
+    if (el && el.parentNode) el.parentNode.removeChild(el);
     styleEl = null;
+  }
+
+  /** 把算好的变量块存给其它页面用；传 null 表示清掉 */
+  function persistCss(css) {
+    try {
+      if (css) localStorage.setItem(CSS_KEY, css);
+      else localStorage.removeItem(CSS_KEY);
+    } catch (e) { /* 隐私模式等，忽略 */ }
   }
 
   /* ---------- 过渡守卫 ----------
@@ -91,16 +116,30 @@
   }
 
   /**
-   * 应用一个主色（浅色与深色两套变量同时重算）。
+   * 应用一个主色（浅色与深色两套变量同时重算），并把它设为「默认色」。
+   *
+   * 会清掉当前预置（data-brand）：用户按下应用，意图就是「现在用我的色」。
+   * 自定义色本身留在存储里，之后切到任意预置再切回「默认」能拿回来。
    */
   function apply(hex, opts) {
     opts = opts || {};
-    var resolved = window.ColorCore.resolveBrand(hex);
+    var resolved = window.ColorCore.resolveBrand(hex, projectBrandOptions());
 
-    withoutTransition(function () { injectVars(hex); });
+    withoutTransition(function () {
+      root.removeAttribute("data-brand");
+      injectVars(hex);
+    });
+
+    try { localStorage.removeItem("ui-theme-brand"); } catch (e) { /* 同上 */ }
+    /* 让工具条上的预置选择器取消高亮 —— 自定义色不是任何一套预置。
+       用单独的 brandsync 而不是 brandchange：后者的处理函数会调 reset()，
+       把刚注入的变量清掉，形成新的 bug。 */
+    document.dispatchEvent(new CustomEvent("brandsync", { detail: { id: null } }));
 
     if (opts.persist) {
       try { localStorage.setItem(STORAGE_KEY, resolved.hex); } catch (e) { /* 隐私模式等，忽略 */ }
+      /* 其余页面靠这段文本生效，少了它就只有本页变色 */
+      persistCss(document.getElementById("theme-live-vars").textContent);
     }
 
     document.dispatchEvent(new CustomEvent("themechange", {
@@ -115,12 +154,25 @@
     withoutTransition(clearVars);
     if (opts.persist !== false) {
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* 同上 */ }
+      persistCss(null);
     }
     document.dispatchEvent(new CustomEvent("themechange", { detail: { hex: null } }));
   }
 
-  /** 读取当前生效的主色：URL 参数 > localStorage > CSS 默认值 */
+  /** 读取当前生效的主色。
+   *
+   *  优先级：预置（data-brand） > URL 参数 > 自定义试色 > CSS 默认值
+   *
+   *  ⚠️ 预置排第一：它用更高特异性压住注入块，页面上真正显示的就是它。
+   *     存储里的自定义色还在，但此刻没生效 —— 返回它会让色阶表与
+   *     实际画面不符。 */
   function current() {
+    if (root.hasAttribute("data-brand")) {
+      return window.ColorCore.normalizeHex(
+        getComputedStyle(root).getPropertyValue("--color-primary-500").trim()
+      );
+    }
+
     var fromUrl = null;
     try {
       fromUrl = new URLSearchParams(location.search).get("primary");
@@ -194,16 +246,63 @@
    * 放在 head 里的同步脚本位置执行，能在首屏绘制前就把变量写好，
    * 避免"先看到默认色再跳成设定色"。
    * 深浅色模式由 head 里那段内联脚本负责（更早、更小）。 */
-  var initial = current();
-  if (initial) {
+  /* 预置主题已经在生效（<html data-brand>）：不要把它当成自定义色
+     覆盖掉。current() 读到的是预置的 500 档，看起来「与 CSS 默认值
+     不同」，如果这里照常 apply()，会注入同色变量并顺手删掉 data-brand
+     与用户的选择记录 —— 下次打开就退回默认预置。 */
+  /* 自定义试色（URL 参数或存储）一律注入，**即使当前选着预置**：
+     注入块负责 --color-primary-default（主题选择器「默认」槽的色值），
+     预置块按更高特异性盖住可见色。少了这一步，选着预置时刷新，
+     默认槽会退回构建时的色，用户试过的颜色看上去「丢了」。
+
+     ⚠️ 不走 apply()：那会移除 data-brand 并广播事件，等于把预置关掉。 */
+  (function bootCustomColor() {
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get("primary"); } catch (e) { /* 忽略 */ }
+    var saved = null;
+    try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) { /* 忽略 */ }
+    var custom = window.ColorCore.normalizeHex(fromUrl || saved || "");
+    if (!custom) return;
+
     var cssDefault = window.ColorCore.normalizeHex(
       getComputedStyle(root).getPropertyValue("--color-primary-500").trim()
     );
-    // 只有确实不同于 CSS 默认值时才覆盖
-    if (cssDefault !== initial) {
-      apply(initial, { persist: false });
+    if (cssDefault !== custom) {
+      withoutTransition(function () { injectVars(custom); });
     }
-  }
+  })();
+
+  /* ---------- 与预置主题（data-brand）互斥 ----------
+     两条路径都能改主色。预置块的 `:root[data-brand="x"]` 特异性
+     (0,2,0) 高于注入块的 `:root` (0,1,0)，所以预置在时自定义色
+     会被部分压制 —— 表现为「填了新色，按钮还是旧色」。
+
+     规则：选了预置就清掉自定义试色；应用了自定义色就清掉 data-brand
+     （见下面 apply()）。两者永远只有一个在生效。 */
+  document.addEventListener("brandchange", function (e) {
+    /* 选中预置只是「临时盖在上面」，不销毁自定义色：
+       预置块的 `:root[data-brand]` 特异性更高，会压过注入的
+       `:root` 块；去掉 data-brand 后自定义色自然露出来。
+       这样「我的色」和「预置」可以来回切，而不是二选一丢一个。
+
+       ⚠️ 早先这里调 reset()，等于选一次预置就把用户试的颜色清除掉，
+          再切回「默认」只能看到构建时的色。 */
+    var id = e.detail && e.detail.id ? e.detail.id : null;
+    if (id) {
+      /* 选了预置：URL 里的 ?primary= 会让 current() 永远返回试色，
+         这里清掉，避免地址栏参数与选择打架。 */
+      try {
+        var url = new URL(location.href);
+        if (url.searchParams.has("primary")) {
+          url.searchParams.delete("primary");
+          history.replaceState(null, "", url.pathname + (url.search || "") + url.hash);
+        }
+      } catch (err) { /* 老浏览器，忽略 */ }
+    }
+    document.dispatchEvent(new CustomEvent("themechange", {
+      detail: { hex: current(), resolved: window.ThemeLive.resolved() },
+    }));
+  });
 
   /* 系统偏好变化时，如果用户没手动选过，跟着变（CSS 媒体查询会自动
      生效，这里只需要通知页面上的开关刷新状态）。 */
@@ -217,6 +316,37 @@
     });
   } catch (e) { /* 老浏览器不支持 addEventListener，忽略 */ }
 
+  /* ============================================================
+     当前生效的配色口径
+     ─────────────────────────────────────────────────────────
+     预置主题在 presets.json 里声明了 onPrimary（实心面上的文字色）。
+     页面脚本如果一律按「自动判定」算，就会写出「文字 #0a0a0a」而页面上
+     实际渲染的是白字 —— 文档与实物对不上，比不写更糟。
+
+     所以这里统一读一次声明：data-brand 在、且 ThemePresets 已加载时
+     带上 onPrimary；否则返回空对象走自动判定。
+     ============================================================ */
+  /** 「本项目」的文字色口径：读生成器写出的 --theme-on-primary-policy。
+      预置块不覆盖它，所以它始终描述 theme.config.json 的声明。 */
+  function projectBrandOptions() {
+    var policy = getComputedStyle(root).getPropertyValue("--theme-on-primary-policy").trim();
+    return policy === "light" || policy === "dark" ? { onPrimary: policy } : {};
+  }
+
+  /** 当前生效色要用的口径：
+      · 预置在场 → 该预置的 onPrimary（它自己的实心面口径）
+      · 默认槽   → 本项目的 onPrimary（配置里的声明）
+      这样「颜色」页试自定义色时给出的结论，与真跑一遍生成器一致。 */
+  function brandOptions() {
+    var brand = root.getAttribute("data-brand");
+    if (brand) {
+      var declared = window.ThemePresets ? window.ThemePresets.onPrimary : null;
+      if (declared === "light" || declared === "dark") return { onPrimary: declared };
+      return projectBrandOptions();
+    }
+    return projectBrandOptions();
+  }
+
   window.ThemeLive = {
     apply: apply,
     reset: reset,
@@ -228,15 +358,16 @@
     setMode: setMode,
     toggleMode: toggleMode,
     fill: fillAll,
+    brandOptions: brandOptions,
     /** 便于页面复用：拿当前主色的全部派生结论 */
     resolved: function () {
       var hex = current();
-      return hex ? window.ColorCore.resolveBrand(hex) : null;
+      return hex ? window.ColorCore.resolveBrand(hex, brandOptions()) : null;
     },
     /** 深色模式的派生结论（实时演示用） */
     resolvedDark: function () {
       var hex = current();
-      return hex ? window.ColorCore.buildDarkVars(hex) : null;
+      return hex ? window.ColorCore.buildDarkVars(hex, brandOptions()) : null;
     },
   };
 

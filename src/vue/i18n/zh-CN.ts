@@ -49,4 +49,9 @@ export const zhCN: UiMessages = {
   "theme.light": "浅色",
   "theme.dark": "深色",
   "theme.system": "跟随系统",
+
+  "themePicker.title": "主题色",
+  "themePicker.current": "主题色：{name}",
+  "themePicker.default": "默认",
+  "themePicker.defaultLine": "项目自己生成的主色",
 };

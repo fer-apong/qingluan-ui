@@ -359,6 +359,215 @@ async function main() {
       }
       process.stdout.write(`  ${name} ✓\n`);
     }
+
+    /* ---------- 主题切换后的重算 ----------
+       单独一段，只跑三个跟主色深度绑定的页面。
+
+       为什么放在这里而不是组件测试里：这些页面用普通 <script> 自己渲染
+       色阶与结论（不经过 Vue）。预置切换时 theme-live 派发的 themechange
+       不带 resolved —— 曾经因此在「卡片色值变了、色阶条还是旧的」上
+       静默放过一轮。只有真的打开页面、真的切主题、再读 DOM 才抓得到。 */
+    const themePages = ["colors", "theme", "dark"];
+    for (const name of themePages) {
+      currentPage = name;
+      await page.goto(`${base}/docs/${name}.html`, { waitUntil: "load", timeout: 20000 });
+      await page.evaluate(() => document.fonts?.ready).catch(() => {});
+      await page.waitForTimeout(300);
+
+      const result = await page.evaluate(async () => {
+        const root = document.documentElement;
+
+        /* ---- 第一步：在「颜色」页应用一个自定义色，确认它进了默认槽 ----
+           自定义色必须写进 --color-primary-default，否则主题选择器的
+           「默认」槽还是构建时的色，用户会以为自己试的颜色丢了。 */
+        const customHex = "#7b3fa0";
+        let customApplied = null;
+        if (typeof window.ThemeLive !== "undefined") {
+          window.ThemeLive.apply(customHex, { persist: false });
+          await new Promise((r) => setTimeout(r, 250));
+          customApplied = getComputedStyle(root)
+            .getPropertyValue("--color-primary-default").trim().toLowerCase();
+        }
+
+        /* 必须切到「与当前不同」的一套。
+           ⚠️ 同一个浏览器上下文里，上一轮已经把选择写进 localStorage，
+              再切同一套等于什么都没变 —— 断言会假通过。 */
+        const current = root.getAttribute("data-brand");
+        const candidates = [
+          { id: "jing-shi-zi", hex: "#690dad" },
+          { id: "jiao-hong", hex: "#d4042d" },
+          { id: "cui-wei", hex: "#5e8034" },
+        ];
+        const want = candidates.find((c) => c.id !== current) ?? candidates[0];
+
+        /* 模拟选择器动作：写属性 + 广播（UiThemePicker 内部就是这两步） */
+        root.classList.add("theme-switching");
+        root.setAttribute("data-brand", want.id);
+        void root.offsetHeight;
+        root.classList.remove("theme-switching");
+        try { localStorage.setItem("ui-theme-brand", want.id); } catch (e) { /* 忽略 */ }
+        document.dispatchEvent(new CustomEvent("brandchange", {
+          detail: { id: want.id },
+        }));
+
+        await new Promise((r) => setTimeout(r, 400));
+
+        const primary = getComputedStyle(root)
+          .getPropertyValue("--color-primary-500").trim().toLowerCase();
+        /* 本页有没有脚本生成的色阶条，有就一并查 */
+        const scaleSel = ["#scalePrimary > div", "#scale > div"].find(
+          (sel) => document.querySelectorAll(sel).length > 0,
+        );
+        const scale500 = scaleSel
+          ? (document.querySelectorAll(scaleSel)[5]?.textContent ?? "")
+          : "";
+
+        return {
+          switchedFrom: current,
+          after: primary,
+          want: want.hex,
+          scale500matches: scale500.toLowerCase().includes(primary),
+          hasScale: !!scaleSel,
+          defaultVar: getComputedStyle(root)
+            .getPropertyValue("--color-primary-default").trim().toLowerCase(),
+          customApplied,
+        };
+      });
+
+      /* 自定义色必须落进默认槽 */
+      if (result.customApplied && result.customApplied !== "#7b3fa0") {
+        failures.push({
+          page: name,
+          width: "—",
+          reason: `应用自定义色后 --color-primary-default 仍是 ${result.customApplied}，应为 #7b3fa0 —— 默认槽没跟着走`,
+        });
+      }
+
+      /* 切了预置之后，默认槽必须仍指向那个自定义色 */
+      if (result.customApplied && result.defaultVar !== "#7b3fa0") {
+        failures.push({
+          page: name,
+          width: "—",
+          reason: `切到预置后 --color-primary-default 变成了 ${result.defaultVar}，应保留自定义色 #7b3fa0`,
+        });
+      }
+
+      /* 「默认槽」必须始终指向项目自己的主色，不随预置变。
+         切到 jing-shi-zi（#690dad）之后，若 --color-primary-default
+         也跟着变成 #690dad，说明「默认」被绑到了预置上 ——
+         用户换了自己的品牌色就再也回不去。这条断言专门守它。 */
+      if (result.defaultVar === result.want) {
+        failures.push({
+          page: name,
+          width: "—",
+          reason: `切到预置后 --color-primary-default 变成了预置色 ${result.want} —— 「默认」不应被预置覆盖`,
+        });
+      }
+
+      if (result.after !== result.want) {
+        failures.push({
+          page: name,
+          width: "—",
+          reason: `切换预置主题后主色没变（仍是 ${result.after}，应为 ${result.want}）`,
+        });
+      } else if (result.hasScale && !result.scale500matches) {
+        failures.push({
+          page: name,
+          width: "—",
+          reason: "切换预置主题后色阶没有重算（500 档仍是旧值）—— 页面脚本只处理带 resolved 的 themechange",
+        });
+      }
+      process.stdout.write(`  ${name} · 主题切换重算 ✓\n`);
+
+    }
+    /* ---------- 演示完整性 ----------
+       有些页面靠脚本把 CSS 变量值回填进 DOM（data-fill），
+       靠脚本渲染表格（ink 阶梯、语义色、完整取值表）。
+       脚本报错或某个 id 写错时，这些位置会一直停在占位符「—」，
+       页面照常渲染、不报错、不溢出 —— 只要真的读一遍才发现。
+
+       判据：占位符残留 + 已知表格行数。 */
+    const demoPages = [
+      { name: "theme", tables: [["#scaleTable tr", 10]], fills: true },
+      {
+        name: "dark",
+        tables: [["#fullTable tr", 13], ["#semanticRows tr", 4], ["#inkSteps > div", 3]],
+        fills: true,
+      },
+    ];
+    for (const spec of demoPages) {
+      currentPage = spec.name;
+      await page.goto(`${base}/docs/${spec.name}.html`, { waitUntil: "load", timeout: 20000 });
+      await page.evaluate(() => document.fonts?.ready).catch(() => {});
+      await page.waitForTimeout(500);
+
+      const r = await page.evaluate(() => ({
+        total: document.querySelectorAll("[data-fill]").length,
+        unfilled: [...document.querySelectorAll("[data-fill]")].filter((el) => {
+          const t = (el.textContent || "").trim();
+          return !t || t === "—";
+        }).length,
+      }));
+
+      if (spec.fills && r.total > 0 && r.unfilled > 0) {
+        failures.push({
+          page: spec.name,
+          width: "—",
+          reason: `${r.unfilled}/${r.total} 处 data-fill 仍是占位符 —— 色彩运行时或脚本没跑起来`,
+        });
+      }
+
+      for (const [sel, want] of spec.tables) {
+        const got = await page.evaluate((s) => document.querySelectorAll(s).length, sel);
+        if (got !== want) {
+          failures.push({
+            page: spec.name,
+            width: "—",
+            reason: `${sel} 渲染了 ${got} 行，应为 ${want} —— 演示或数据脚本有缺失`,
+          });
+        }
+      }
+      process.stdout.write(`  ${spec.name} · 演示完整性 ✓\n`);
+    }
+
+    /* ---------- 自定义主色的跨页生效 ----------
+       预置主题靠 CSS 与每页的 data-brand 脚本生效；自定义色靠运行时算出的
+       变量块 —— 它只在「颜色」「主题」「深色」「表面」四页有色彩数学。
+       其余页面由 theme-boot.js 从 localStorage 搬运那段文本。
+
+       漏掉任何一页的表现是：在颜色页选了色，翻到字体 / 布局 / 图标页
+       还是默认色，页面不报错、不溢出。这条断言把「所有页面都跟随」
+       变成可执行检查。 */
+    {
+      const customHex = "#7b3fa0";
+      /* 先在颜色页写入，形成「用户已自定义」的状态 */
+      await page.goto(`${base}/docs/colors.html`, { waitUntil: "load", timeout: 20000 });
+      await page.waitForTimeout(400);
+      await page.evaluate((hex) => {
+        if (window.ThemeLive) window.ThemeLive.apply(hex, { persist: true });
+      }, customHex);
+      await page.waitForTimeout(200);
+
+      /* 抽查三种页面：顶层规范页、组件子目录页、类名速查（生成物） */
+      const probes = ["typography", "layout", "icons", "components/card"];
+      for (const name of probes) {
+        currentPage = name;
+        await page.goto(`${base}/docs/${name}.html`, { waitUntil: "load", timeout: 20000 });
+        await page.waitForTimeout(350);
+        const got = await page.evaluate(() =>
+          getComputedStyle(document.documentElement)
+            .getPropertyValue("--color-primary-500").trim().toLowerCase(),
+        );
+        if (got !== customHex) {
+          failures.push({
+            page: name,
+            width: "—",
+            reason: `自定义主色没有跟随（读到 ${got}，应为 ${customHex}）—— 该页缺 theme-boot.js 或路径写错`,
+          });
+        }
+      }
+      process.stdout.write("  自定义色跨页生效 ✓\n");
+    }
   } finally {
     await browser.close();
     if (server) await stopPreview(server.child);

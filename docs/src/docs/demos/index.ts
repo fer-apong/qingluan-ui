@@ -15,7 +15,7 @@ import {
   DemoModal, DemoPageHead, DemoPopover, DemoProse, DemoSkeleton, DemoSteps,
   DemoTooltip, DemoToast, DemoVisuallyHidden,
   DemoUpload, DemoSlider, DemoCardSelect, DemoMultiSelect, DemoDatePicker,
-  DemoSiteHeader, DemoSiteFooter, DemoSideNav, DemoThemeToggle, DemoLocaleProvider,
+  DemoSiteHeader, DemoSiteFooter, DemoSideNav, DemoThemeToggle, DemoThemePicker, DemoLocaleProvider,
   DemoStepTabs, DemoBackToTop, DemoIconButton, DemoIconInterface, DemoIconSizes,
   DemoIconWall, DemoBrandWall, DemoRegisteredIcon,
 } from "./DemoExtras";
@@ -84,5 +84,6 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "site-footer": DemoSiteFooter,
   "side-nav": DemoSideNav,
   "theme-toggle": DemoThemeToggle,
+  "theme-picker": DemoThemePicker,
   "locale-provider": DemoLocaleProvider,
 };

@@ -402,11 +402,13 @@
 .btn:disabled,
 .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; pointer-events: none; }
 
-/* 主按钮：品牌色底 + 品牌色阴影 */
+/* 主按钮：品牌色底 + 品牌色阴影。
+   --solid-ring 在浅色模式是透明的，深色模式给一条半透明白边 ——
+   深品牌色压在深卡片上亮度几乎相同，没有这条边分不出按钮轮廓。 */
 .btn--primary {
   background: var(--action-primary);
   color: var(--text-on-primary);
-  box-shadow: var(--shadow-button);
+  box-shadow: var(--shadow-button), var(--solid-ring);
 }
 .btn--primary:hover { background: var(--action-primary-hover); }
 .btn--primary:active { background: var(--action-primary-active); }

@@ -3,7 +3,8 @@ import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { THEME_INIT_SCRIPT } from "../src/vue/theme/init-script.ts";
+import { THEME_INIT_SCRIPT, brandInitScript } from "../src/vue/theme/init-script.ts";
+import presetsData from "../src/theme/presets.json";
 
 /* ============================================================
    规范站开发服务（MPA）
@@ -113,15 +114,70 @@ const SHELL_CLOSE = [
   "</div>",
 ].join("\n");
 
-function injectShell(html: string, warn: (msg: string) => void): string {
+/* 预置主题的防闪变脚本：与深浅色同理，属性必须在首帧前写好。
+   预置 id 来自 src/theme/presets.json —— 只加一套预置时这里不用改。 */
+const THEME_BRAND_SCRIPT = brandInitScript(
+  (presetsData.presets ?? []).map((preset) => preset.id),
+);
+
+/* 注入标记：不能用 "ui-theme-brand" 判断是否已注入 ——
+   主题页自己的脚本里也有这个字符串（它要写 localStorage），
+   用字符串判断会让那一页静默跳过注入，表现为「主题页首屏闪色」。
+   标记只出现在注入的这一行里。 */
+const BRAND_INJECT_MARK = "/* docs:brand-init */";
+
+/* 自定义主色的启动注入：所有页面都要，不能只靠 theme-live.js ——
+   那个文件带色彩数学，只进了四页。本脚本只把「颜色」页算好的
+   变量块搬进 <style>，约 0.5 KB。
+
+   位置：「预置脚本之后、`</head>` 之前」。它写的是 `:root`（特异性
+   0,1,0），预置块是 `:root[data-brand]`（0,2,0），两者同时存在时
+   预置仍然胜出 —— 与「选着预置时自定义色不生效」的预期一致。
+   幂等标记只用注释，不碰业务字符串。 */
+const BOOT_MARK = "<!-- docs:theme-boot -->";
+
+/* 浏览器脚本的相对路径按**文件所在层级**算，不看 HTML 内容：
+   构建后 `<link href="../../src/styles/index.css">` 已被 Vite 改写成
+   `/assets/main-xxx.css`，按内容判断拿不到深度，组件页会 404。
+   入参是相对 docs/ 的路径，例如 "card.html" 或 "components/card.html"。 */
+function browserScriptPrefix(relPath: string): string {
+  const depth = relPath.split("/").length - 1;
+  return depth > 0 ? "../".repeat(depth) : "";
+}
+
+function injectShell(html: string, warn: (msg: string) => void, relPath = ""): string {
   /* 已经注入过就跳过（dev 中间件与 closeBundle 都可能触发） */
   if (html.includes('id="docs-sidebar"')) return html;
 
   let out = html;
 
-  /* 主题初始化：必须在样式之后、内容之前。幂等判断避免插入两次。 */
+  /* 预置主题（data-brand）的初始化必须插在 <head> 最前面，不能放末尾。
+     「主题」「颜色」「深色」三页在 head 里就加载了 theme-live.js，
+     它的「当前主色」判定会被预置块影响。放在末尾时这些页面自己的
+     脚本先跑、还看不到 data-brand，于是把用户的预置选择当成自定义色
+     覆盖掉 —— 表现为「刷新主题页，选好的主题被清空」。
+     它只碰 data-brand，先跑不会与后面的深浅色脚本冲突。 */
+  if (!out.includes(BRAND_INJECT_MARK) && out.includes("<head>")) {
+    out = out.replace(
+      "<head>",
+      `<head>\n  <script>${BRAND_INJECT_MARK}${THEME_BRAND_SCRIPT}</script>`,
+    );
+  }
+
+  /* 深浅色初始化：放在 </head> 前（页面自己的内联脚本之后）。
+     这几页里有按 ui-color-mode 写 data-theme 的内联脚本，顺序反了会被它清掉。
+     幂等判断避免插入两次。 */
   if (!out.includes("ui-theme-mode") && out.includes("</head>")) {
     out = out.replace("</head>", `  <script>${THEME_INIT_SCRIPT}</script>\n</head>`);
+  }
+
+  /* 自定义主色：所有页面都要在首帧前读到存储里的变量块 */
+  if (!out.includes(BOOT_MARK) && out.includes("</head>")) {
+    const prefix = browserScriptPrefix(relPath);
+    out = out.replace(
+      "</head>",
+      `  ${BOOT_MARK}<script src="${prefix}theme-boot.js"></script>\n</head>`,
+    );
   }
 
   /* 侧栏三态：这个脚本常量一直存在但从未被注入，属性要等 shell-state.ts
@@ -216,7 +272,14 @@ export default defineConfig({
 
           try {
             const raw = fs.readFileSync(file, "utf8");
-            const withShell = injectShell(raw, (msg) => server.config.logger.warn(msg));
+            /* 传「相对 docs/ 的路径」：dev 的 url 带 /docs/ 前缀，
+               去掉之后与构建期 relPath 同一口径（card.html /
+               components/card.html），前缀深度才对得上。 */
+            const withShell = injectShell(
+              raw,
+              (msg) => server.config.logger.warn(msg),
+              url.replace(/^\/+/, "").replace(/^docs\//, ""),
+            );
             /* 交给 Vite 自己的 transformIndexHtml，client 脚本与模块解析才能生效 */
             const html = await server.transformIndexHtml(url, withShell, req.originalUrl ?? url);
             res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -246,8 +309,11 @@ export default defineConfig({
             }
             if (!entry.name.endsWith(".html")) continue;
             const raw = fs.readFileSync(abs, "utf8");
-            const withShell = injectShell(raw, (msg) =>
-              this.warn(`${path.relative(docsOut, abs)}: ${msg}`),
+            const relPath = path.relative(docsOut, abs).split(path.sep).join("/");
+            const withShell = injectShell(
+              raw,
+              (msg) => this.warn(`${relPath}: ${msg}`),
+              relPath,
             );
             if (withShell !== raw) fs.writeFileSync(abs, withShell);
           }
@@ -313,11 +379,20 @@ export default defineConfig({
 
         const docsOut = path.join(outDir, "docs");
         fs.mkdirSync(docsOut, { recursive: true });
-        for (const file of ["color-core.browser.js", "theme-live.js"]) {
+        /* ⚠️ 这里是清单式拷贝 —— 新增普通 <script src> 时要同步加进来，
+           漏掉的表现是「dev 正常、构建后某页脚本报错」，很难发现。 */
+        for (const file of [
+          "color-core.browser.js",
+          "theme-presets.browser.js",
+          "theme-live.js",
+          "theme-boot.js",
+        ]) {
           const from = path.join(repoRoot, "docs", file);
-          if (fs.existsSync(from)) {
-            fs.copyFileSync(from, path.join(docsOut, file));
+          if (!fs.existsSync(from)) {
+            this.warn(`缺少浏览器脚本 docs/${file} —— 先跑 node docs/build-browser-core.mjs`);
+            continue;
           }
+          fs.copyFileSync(from, path.join(docsOut, file));
         }
       },
     },

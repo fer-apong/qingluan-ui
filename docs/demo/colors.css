@@ -83,7 +83,18 @@ tr.ours td:first-child{color:var(--text-on-tint);font-weight:600}
 .picker__swatch::-webkit-color-swatch-wrapper{padding:3px}
 .picker__swatch::-webkit-color-swatch{border:0;border-radius:6px}
 .picker__swatch::-moz-color-swatch{border:0;border-radius:6px}
-.picker__actions{display:flex;gap:10px}
+.picker__actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+
+/* 应用后的确认反馈。空的时候不占位（content 为空、零宽），
+   出现时行内展开 —— 不给这块预留高度，避免平时多一条空白。 */
+.picker__status{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:var(--fs-ui);font-weight:500;color:var(--color-success-text);
+  opacity:0;transform:translateY(2px);
+  transition:opacity var(--motion-color), transform var(--motion-color);
+}
+.picker__status.is-on{opacity:1;transform:none}
+.picker__status b{font-family:var(--font-mono);font-weight:600}
 .picker__hint{flex-basis:100%;font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.6}
 .picker__hint code{font-size:var(--fs-sm)}
 

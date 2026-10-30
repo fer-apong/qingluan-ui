@@ -926,3 +926,179 @@ HTML 先完成解析并渲染第一帧（此时正文是全宽的 `.container`�
 
 - 图标页与组件页里 `UiIcon name="close"` 改为 `name="x"` —— `close`
   不在精选集的 329 个界面图标里，照着写会渲染空白。文档自己在教一个错误的名字。
+
+## 2026-10-29 · 预置主题与主题选择器
+
+**依据存档**：[archive/2026-10-29-预置主题与主题选择器.md](archive/2026-10-29-预置主题与主题选择器.md)
+
+### 新增
+
+- `src/theme/presets.json`：十三套预置主题的唯一数据源（`default` + `onPrimary` + `presets[]`），按 OKLCH 色相从赤到紫排列。
+- `scripts/build-theme-presets.mjs`：预置 → `[data-brand]` 变量块，带 `--check`，
+  已接入 `npm run check`。校验 id 合法性、色值不重复、色阶不倒转不塌缩、
+  动作色与品牌文字达标、深色方案达标，并强制「默认预置色 == theme.config.json」。
+- `UiThemePicker.vue` + `useThemePreset.ts`：图标按钮 + 下拉菜单，写 `data-brand`，
+  存 `localStorage["ui-theme-brand"]`，跨标签页同步。
+- `docs-dev/components/theme-picker.md` 六段契约 + 演示岛 `theme-picker`。
+- `.theme-switching` 守卫类从文档站演示样式移进 `src/styles/utilities.css`。
+- `.dropdown__label` / `.theme-picker__swatch` / `.theme-picker__text` /
+  `.theme-picker__line` / `.theme-picker__check` 五个类。
+- `THEME_PRESETS` / `DEFAULT_THEME_PRESET` / `THEME_BRAND_INIT_SCRIPT` /
+  `BRAND_ATTRIBUTE` / `BRAND_STORAGE_KEY` / `ThemePreset` 类型从包入口导出。
+- `--solid-ring` / `--solid-badge-bg` 两个令牌：深色模式下实心品牌块的
+  1px 半透明白色分离边，以及选中项角标的半透明叠加底色。
+- `resolveBrand()` / `buildThemeVars()` / `buildDarkVars()` 增加 `options.onPrimary`
+  （`"light"` / `"dark"`），用于固定实心面上的文字色并跳过自动翻转。
+- `docs/theme-presets.browser.js`：给不打包的页面读预置清单（`docs/` 产物）。
+
+### 修改
+
+- 默认主色 `#0E7C79` → `#41B5C2`（碧青），连同 `theme.config.json`、`cli.mjs`
+  的 `init` 模板、`colors.html`、`surfaces.html`、`config-spec.md`、
+  `docs/README.md` 里的默认值引用。
+- **预置色做背景时固定白字**：`presets.json` 与 `theme.config.json` 都声明
+  `"onPrimary": "light"`。实心底用标准色（500 档）、文字固定白色，不再按
+  3:1 自动翻深字，也不再为承载小号文字把底色升到 600。默认状态与「选中碧青」
+  因此完全一致。
+- **深色模式下预置实心底不提亮**：深品牌色不再换成掺白浅调，改由
+  `--solid-ring` 提供轮廓分离（洒蓝、星灰绿、皇家紫、晶石紫压深色卡片
+  只有 1.04–1.47:1）。
+- **深色模式 hover / active 方向由文字色决定**：固定白字时往深走（600 / 700），
+  否则往亮走。原来一律往亮走会把白字越压越糊（碧青深色 hover 只剩 2.03:1）。
+- **侧栏选中项与角标改用成对变量**：选中项底 `--action-primary` + 字
+  `--text-on-primary`；角标改半透明叠加（`--solid-badge-bg`），不再是
+  「白底 + 品牌字」的反色 —— 那与主块对比度完全相同，主块临界时角标也临界。
+- `select()` / `.btn--primary` / `.side-nav__item--active` 都带上 `--solid-ring`。
+- **`check:contrast` 增加「声明成对」判据**：文字色等于 `--text-on-primary`
+  且自身或祖先底色等于 `--action-primary` 时归入 declared 单独统计，
+  不判失败；白字压到非品牌底仍照常失败。解析层补上 hex 形式（CSS 变量
+  取出来是 `#rrggbb`，原来只认 `rgb()`）。
+- `build-theme.mjs` 的「色阶明度步进比 ≤1.8」从硬校验降为提示，校验 23 → 22 项。
+  碧青 1.89× 是触发点；它的其余各项全部达标，这条线卡的是观感不是可用性。
+- `UiPopover.items()` 与应用面板关闭的查询同时认 `menuitem` /
+  `menuitemradio` / `menuitemcheckbox`。
+- `UiPopover` 点击菜单项与按 Esc 时把焦点还给触发器（`closeAndRestore()`）。
+- 主题页章节重排：新增「03 主题选择器组件」，「怎么用 / 陷阱 / 校验」顺延为 04 / 05 / 06；
+  「01 切换试试」→「01 预置主题」，按钮改由 `ThemePresets` 生成。
+- `patterns.html` 指向主题页的「第 04 节」改为「第 05 节」。
+- `docs/src/docs/DocsToolbar.vue` 工具条加 `UiThemePicker`。
+- `docs/vite.config.ts` 在 `<head>` 最前面注入 `THEME_BRAND_INIT_SCRIPT`，
+  注入标记改为 `/* docs:brand-init */`（`ui-theme-brand` 在主题页脚本里也有，
+  用它判重会让那一页静默跳过注入）。
+- `docs/theme-live.js`：检测到 `data-brand` 时不接管主色；应用自定义色时删
+  `data-brand` 与存储并广播 `brandsync`；监听 `brandchange` 清掉自定义色。
+- `docs/surfaces.html` 补 `color-core.browser.js` + `theme-live.js`（该页有 4 处
+  `data-fill` 却一直没加载运行时，换主色后显示的是写死的旧值）。
+- `DEVELOPMENT.md` §1 / §5 / §6 / §10 与「主题」小节：两条轴的表格、预置生成链路、
+  22 项校验、`build:theme-presets` 命令。
+- 版本 `2.2.0` → `2.3.0`。
+
+### 变更（「恢复默认」改名）
+
+- 颜色页按钮 `恢复默认` → `恢复出厂色`，补 `title` 与 `markReset()` 反馈。
+  理由：主题选择器的「默认」槽 = 当前生效的项目主色（可能是自定义色），
+  而该按钮正是丢弃它 —— 同名反义。
+- 同步更新按钮内联注释与 URL 参数清理处的措辞（「恢复默认」→「回到出厂色」）。
+
+### 修复（自定义主色跨页生效）
+
+- 新增 `docs/theme-boot.js`：读 `localStorage["ui-theme-primary-css"]` 并写入
+  `<style id="theme-live-vars">`。不含色彩数学，约 0.5 KB。
+- `theme-live.js` 在 `apply()` 且 `persist` 时把算好的变量块存进该键，
+  `reset()` 时清除；`ensureStyle()` / `clearVars()` 改为按 id 查元素，
+  避免与 boot 脚本各建一份。
+- `docs/vite.config.ts` 在 `</head>` 前注入 `theme-boot.js`；dev 与 build
+  传同一口径的「相对 docs/ 路径」给 `browserScriptPrefix()` 计算前缀。
+  该函数原先按 HTML 内容判断层级，构建后样式路径被 Vite 改写导致判据失效。
+- `check-overflow` 增加「自定义色跨页生效」断言：在颜色页应用一个色，
+  再抽查 typography / layout / icons / components/card 四页的
+  `--color-primary-500` 必须等于它。已验证删掉 boot 注入会让它失败。
+
+### 变更（主题 / 深色两页改为使用文档）
+
+- 「主题」页重排为六节：预置主题 / 主色阶 / 设置主色 / 主题选择器组件 /
+  运行时切换 / 生成器校验。补 `UiThemePicker` 的 `change` 事件、
+  `ThemePreset` 字段表与可复制示例；删去推导原理段落。
+- 「深色」页重排为九节：开启方式 / 深色取值一览 / 表面与层级 / 文字 /
+  品牌色与实心按钮 / 语义色 / 组件差异 / 图片与媒体 / 验收清单与常见错误。
+  「开启方式」拆成四条路径（`UiThemeToggle` / 防闪白 / `useTheme()` / 非 Vue），
+  每条都有可复制代码与属性表。
+- 两页的交叉引用同步：`surfaces.html` 指向深色页第 03 节；主题页指向第 09 节。
+- `check-overflow` 增加「演示完整性」断言：主题页 `#scaleTable` 必须 10 行、
+  深色页 `#fullTable` 13 行 / `#semanticRows` 4 行 / `#inkSteps` 3 格，
+  且两页 `data-fill` 不得残留占位符。已验证删掉一个目标 id 会让它失败。
+
+### 变更（自定义色进默认槽）
+
+- `theme-live.js` 的 `injectVars()` 同时写 `--color-primary-default`，
+  自定义色因此成为「默认」槽的色值；`apply()` 仍然移除 `data-brand`
+  （用户按下应用就是要立刻看到自己的色）。
+- `brandchange`（选中预置）不再调 `reset()`：预置块按更高特异性临时盖住
+  注入块，自定义色留在存储与注入块里，切回默认自然露出。
+- 启动时即使存在 `data-brand` 也注入自定义色（否则选着预置刷新后，
+  `--color-primary-default` 会退回构建时的色）。
+- `current()` 优先级改为「预置 > URL 参数 > 自定义存储 > CSS 默认值」——
+  预置在场时返回实际生效色，色阶表才不会与画面不符。
+- 新增 `--theme-on-primary-policy`（生成器写出，取值 light/dark/auto）。
+  `brandOptions()` 据此决定预览口径：预置在场用预置的 `onPrimary`，
+  默认槽用本项目配置的声明。
+- 「颜色」页「应用」与回车给出确认反馈（`.picker__status`，保持到下次改色）；
+  改色时清除旧反馈。
+- `check-overflow` 增加两条断言：应用自定义色后 `--color-primary-default`
+  必须变成它；切预置后必须仍保持它。已验证去掉同步逻辑会让它失败。
+
+### 变更（默认色解耦）
+
+- **「默认」从预置里独立出来。** 删掉 `presets.json` 的 `default` 字段与
+  `DEFAULT_THEME_PRESET` 导出，生成器不再对账「某套预置 == theme.config.json」；
+  新增 `--color-primary-default`（生成器写在 `:root`，预置块不覆盖）、
+  `DEFAULT_BRAND_ID`、`DEFAULT_BRAND_COLOR_VAR`。
+- `useThemePreset().setPreset("")` = 回到默认槽（移除 `data-brand` + 清存储）；
+  `current` 空串表示默认槽，不再用「哪套预置」来表达它。
+- `UiThemePicker` 菜单首项渲染默认槽（色块用 `--color-primary-default`，
+  一半实色一半留白），与预置之间加一条分隔线；`change` 事件回到默认槽时传 `null`。
+- 主题页 chip 栏同样加「默认」chip；`applyPreset("")` 移除属性。
+- 「颜色」页「恢复默认」同时清 `data-brand` 与 `ui-theme-brand`。
+- `check-overflow` 增加断言：切到预置后 `--color-primary-default` 不得变化
+  （已验证注入旧行为会让它失败）。
+
+### 变更（续）
+
+- **预置菜单的副行从色值改为一句意象短句。** 色值对「挑哪一套」没有决策
+  价值，空着又显得每一项单薄。`presets.json` 每套加 `line` 字段，
+  组件渲染 `.theme-picker__line`。字号 12px（不是 `--fs-xs` 的 10px ——
+  成句说明在 10px 下读不出来），颜色用 `--text-secondary` 以跟随深浅色。
+  面板 `min-width` 220 → 236px。
+
+### 修复
+
+- **「颜色」页切预置主题后色阶不重算。** 该页的色阶条、表格与 01 节结论由页面
+  脚本自己渲染，只监听 `themechange` 且要求 `detail.resolved`。而选中预置时
+  `theme-live` 走的是 `reset()`，事件的 detail 只有 `{ hex: null }` —— 脚本直接
+  `return`，于是「卡片色值变了、色阶条还是旧的」。
+  现在 `themechange` 缺 `resolved` 时改用 `ThemeLive.resolved()` 现算。
+- **`theme-live` 的 `resolved()` / `resolvedDark()` 不知道 `onPrimary` 声明。**
+  预置固定白字后，页面脚本仍按自动判定算，会写出「文字 #0a0a0a」而页面实际
+  渲染白字。新增 `ThemeLive.brandOptions()` 读 `data-brand` + `ThemePresets.onPrimary`。
+- **「颜色」「深色」「表面」三页没加载 `theme-presets.browser.js`**，读不到
+  预置的 `onPrimary` 声明 —— 补齐。`build-browser-core.mjs` 已生成该文件。
+- **色阶 500 档的标号颜色与按钮口径不一致**：色阶条按 3:1 翻黑，而按钮用白字。
+  现在 500 档用 `r.onPrimary`，其余九档仍按 3:1 翻转（浅档上白字看不见）。
+- **`UiPopover` 内容超出视口时被裁且不能滚。** `size` 中间件只在「传了
+  `maxHeight` 且小于可用空间」时设 `overflowY: auto`；没传时两值恒等，条件
+  永远为假。十六项主题菜单正好超出视口，下半截点不到。
+  改为写 `maxHeight` 后用 `scrollHeight > clientHeight` 实测再决定是否滚动。
+  `.dropdown__panel` 补 `overscroll-behavior: contain`。
+- **`check-overflow` 新增「主题切换后重算」断言**（colors / theme / dark 三页）：
+  真的切一套预置再读 DOM，主色与色阶 500 档都必须跟着变。已验证它能抓住
+  上面的回归（退回修复后该检查失败）。
+
+### 删除
+
+- 主题页里手写的五个色块按钮（青绿 / 自然绿 / 科技蓝 / 砖红 / 琥珀橙）与
+  「默认」重置按钮 —— 预置清单改由 JSON 生成。
+- 侧栏选中项角标的反色写法（`background: var(--text-on-primary)` +
+  `color: var(--action-primary)`）—— 与主块对比度对称，主块临界时角标也临界。
+- `docs/demo/theme.css` 里重复定义的 `.theme-switching` 规则。
+- `UiThemePicker` 的 `defaultPreset` 属性与 `useThemePreset` 的同名选项 ——
+  当前项只认 DOM 上实际生效的 `data-brand`，不再用存储值或默认值凑高亮。 

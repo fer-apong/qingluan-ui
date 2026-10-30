@@ -86,9 +86,21 @@ export type { SideNavItem, SideNavGroup, SideNavMode } from "./components/UiSide
 /* ---------- 主题与语言（v2 新增） ---------- */
 export { default as UiBackToTop } from "./components/UiBackToTop.vue";
 export { default as UiThemeToggle } from "./components/UiThemeToggle.vue";
+export { default as UiThemePicker } from "./components/UiThemePicker.vue";
 export { default as UiLocaleProvider } from "./components/UiLocaleProvider.vue";
 export { useTheme, THEME_INIT_SCRIPT, THEME_STORAGE_KEY } from "./theme/useTheme";
 export type { ThemeMode, ResolvedTheme, UseThemeOptions, UseThemeReturn } from "./theme/useTheme";
+export { useThemePreset } from "./theme/useThemePreset";
+export type { UseThemePresetOptions, UseThemePresetReturn } from "./theme/useThemePreset";
+export {
+  THEME_PRESETS,
+  DEFAULT_BRAND_ID,
+  DEFAULT_BRAND_COLOR_VAR,
+  THEME_BRAND_INIT_SCRIPT,
+  BRAND_ATTRIBUTE,
+  BRAND_STORAGE_KEY,
+} from "./theme/presets";
+export type { ThemePreset } from "./theme/presets";
 export {
   useUiLocale,
   setUiLocale,

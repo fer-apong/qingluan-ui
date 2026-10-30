@@ -20,6 +20,16 @@ td.mono{font-family:var(--font-mono);font-size:var(--fs-sm)}
 .tbtn:hover{background:var(--border-subtle)}
 .tbtn.on{box-shadow:0 0 0 2px var(--color-primary-500)}
 .tbtn i{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+/* 默认槽的色块：一半是项目自己生成的主色、一半留白，
+   表示「这是你的色，不是某一套预置」。
+
+   色值取 --color-primary-default —— 生成器写在 :root，预置块不覆盖它，
+   所以切到任何预置后这一格仍然显示项目自己的主色。 */
+.tbtn .def-swatch{
+  background:linear-gradient(135deg,var(--color-primary-default) 0 62%,var(--surface-page) 62% 100%);
+  width:16px;height:16px;border-radius:50%;flex:none;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);
+}
 .themebar .cur{margin-left:auto;font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary)}
 .themebar .cur b{color:var(--text-heading)}
 
@@ -56,18 +66,10 @@ td.mono{font-family:var(--font-mono);font-size:var(--fs-sm)}
 .flow .st code{font-size:var(--fs-sm);display:inline-block;margin-top:8px}
 
 /* ── 主题切换守卫 ──────────────────────────────────────────
-   切换主色时临时关闭全部过渡。
-   原因：属性值来自「会变的 CSS 变量」时，过渡会卡在旧值不更新
-   （实测：切到绿色主题，按钮背景仍是橙色）。
-   而且换主题本来就该瞬时生效，不该让整页元素各自渐变。
-   详见本页第 06 节。
+   `.theme-switching` 的定义在发布资产 src/styles/utilities.css ——
+   换肤的组件（useThemePreset / ThemeLive）在用户项目里也要用它，
+   不能只在文档站里存在。这里不再重复定义一份。
    ─────────────────────────────────────────────────────── */
-.theme-switching,
-.theme-switching *,
-.theme-switching *::before,
-.theme-switching *::after {
-  transition: none !important;
-}
 
 @media(max-width:900px){
   .scale div{height:62px}

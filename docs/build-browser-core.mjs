@@ -58,3 +58,38 @@ global.ColorCore = { ${BROWSER_EXPORTS.join(", ")} };
 
 fs.writeFileSync(OUT, browserCore);
 console.log(`✓ docs/color-core.browser.js（${(browserCore.length / 1024).toFixed(0)} KB）`);
+
+/* ============================================================
+   预置主题数据 —— 不打包的页面也要能读
+   ------------------------------------------------------------
+   「主题」「颜色」这类页面是静态 HTML + 普通脚本，不能用 ESM
+   直接 import JSON。这里把 presets.json 转成一个挂到 window 上的
+   普通脚本，页面就不用再抄一份预置清单。
+
+   ⚠️ 数据源只有 src/theme/presets.json 一份。
+   ============================================================ */
+
+const PRESETS_SRC = path.join(__dirname, "..", "src", "theme", "presets.json");
+const PRESETS_OUT = path.join(__dirname, "theme-presets.browser.js");
+
+const presetsData = JSON.parse(fs.readFileSync(PRESETS_SRC, "utf8"));
+const presetsScript = `/* ============================================================
+ * 自动生成 —— 请勿手工编辑
+ * ─────────────────────────────────────────────────────────
+ * 由 docs/build-browser-core.mjs 从 src/theme/presets.json 转换而来。
+ * 改预置色请改 presets.json，然后重新运行：
+ *     node docs/build-browser-core.mjs
+ *
+ * 浏览器侧通过 window.ThemePresets 访问 { default, presets }。
+ * 颜色变量块见 theme-presets.generated.css（scripts/build-theme-presets.mjs）。
+ * ============================================================ */
+
+(function (global) {
+"use strict";
+
+global.ThemePresets = ${JSON.stringify(presetsData, null, 2)};
+})(typeof window !== "undefined" ? window : globalThis);
+`;
+
+fs.writeFileSync(PRESETS_OUT, presetsScript);
+console.log(`✓ docs/theme-presets.browser.js（${presetsData.presets.length} 套预置）`);

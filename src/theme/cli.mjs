@@ -29,10 +29,15 @@ const GENERATOR = path.join(__dirname, "build-theme.mjs");
 const DEFAULT_CONFIG = "ui.config.json";
 const DEFAULT_OUT = path.join("src", "styles");
 const CONFIG_TEMPLATE = `{
-  "primary": "#0E7C79",
+  "primary": "#41B5C2",
   "note": "项目主色"
 }
 `;
+
+/* onPrimary 不写进模板：新项目默认走自动判定（更稳妥）。
+   要固定「品牌色打底 + 白字」时手动加一行：
+     "onPrimary": "light"
+   推导会跳过文字色翻转，实心底保持 primary 本身。 */
 
 /** 可能的样式入口，按优先级找第一个存在的 */
 const STYLE_ENTRIES = [
@@ -86,7 +91,7 @@ function runInit(argv) {
     log(`· ${DEFAULT_CONFIG} 已存在，保留原内容`);
   } else {
     fs.writeFileSync(configPath, CONFIG_TEMPLATE);
-    log(`✓ 写好 ${DEFAULT_CONFIG}（主色 #0E7C79，改成你的品牌色）`);
+    log(`✓ 写好 ${DEFAULT_CONFIG}（主色 #41B5C2，改成你的品牌色）`);
   }
 
   const outDir = path.join(process.cwd(), DEFAULT_OUT);
