@@ -1361,3 +1361,46 @@ HTML 先完成解析并渲染第一帧（此时正文是全宽的 `.container`�
 
 白字压实心色的对比度沿用既有政策（`presets.json` 的 `onPrimary: "light"`，
 `check-contrast` 把这批成对取值单列、不判失败），分段控件不再是例外。
+
+## 2026-10-29 · UiFilterChips 增加单选模式（v2.3.4）
+
+**依据存档**：[archive/2026-10-29-筛选胶囊单选模式.md](archive/2026-10-29-筛选胶囊单选模式.md)
+
+### 新增
+
+- **`UiFilterChips` 的 `multiple` 属性**（默认 `true`）。传 `false` 切单选：
+  一次只能选一颗，**再点当前项取消**，回到「不限」。
+- 单选模式渲染 `<button aria-pressed>` 而非 `label + input`。不用 radio 的原因：
+  原生 radio 点了不能取消，而筛选栏必须能回到「不限」；也不用 `role="radio"` +
+  自管 `aria-checked` —— 那会让读屏用户期待方向键（radiogroup 的标准交互），
+  而本组件是 Tab 逐个走，给出做不到的承诺比给粗略语义更糟。
+- **`v-model` 类型不变**，单选模式仍是数组（长度 0 或 1）。这样 `defineProps`
+  不需要按另一个 prop 收窄（SFC 里也表达不出来），调用方切换模式时不用改绑定
+  变量、不用写类型守卫，两种模式可以共用同一份查询逻辑。
+
+### 变更
+
+- `.checkline__item` 同时服务 `label`（多选）与 `button`（单选），补
+  `font: inherit` 与 `appearance` 相关的默认样式清除 —— 否则单选模式下会出现
+  系统按钮的灰底、内边距与字体。选中态与禁用态的选择器都扩成两种写法：
+  `:has(input:checked)` / `[aria-pressed="true"]`、`:has(input:disabled)` /
+  `:disabled`。
+- 组件顶部注释改写：从「多选胶囊」改为两种模式的说明，并写明与 `UiSegmented`
+  的判据（能不能空、换不换行、是不是表单字段）。
+
+### 文档
+
+- `filter-chips.md`「① 外观」拆出「多选 · 默认」「单选」「单选 · 未选」三节；
+  「② 基础用法」补单选模式的取法（`picked[0] ?? null`）；「③ 属性」加
+  `multiple`；「⑤ 边界」新增三条（不强制有值、语义是 toggle 不是 radiogroup、
+  与分段控件的区别）；「⑥ 交互与键盘」补互斥替换与再点取消。
+- `segmented.md` 补「和 `UiFilterChips` 怎么选」，判据从「单选 / 多选」改为
+  「能不能空」。这是本轮的核心：两个组件在单选时外观相似，靠「点当前项有没有
+  反应」区分，比记「哪个是单选」可靠。
+- 演示岛新增 `single`（已选）与 `single-cleared`（未选 + hint 说明可取消）
+  两个变体，页面配对从 5 组增到 7 组。
+
+### 测试
+
+`form-fields.spec.ts` 新增 5 条：单选渲染 button 且走 `aria-pressed`、互斥替换、
+再点取消回空数组、禁用项不响应、不传 `multiple` 时仍是 checkbox。180 通过。

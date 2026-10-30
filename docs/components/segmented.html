@@ -76,6 +76,9 @@ const view = ref(&quot;all&quot;);
 &lt;/template&gt;</pre>
 <p class="sub"><b><code>label</code> 要有内容。</b> 它不显示在界面上，只作为组的可访问名称给读屏用。 不传时取语言包的「视图切换」—— 一页里有两组分段控件时，读屏会听到两个「视图切换」， 分不清哪个是哪个。所以每组的 <code>label</code> 都该写具体（「商品状态」「区域」）。</p>
 <p class="sub"><b>和 <code>UiTabs</code> 怎么选。</b> 分段控件不切换内容面板，只是换个筛选条件； 有对应面板时用 <code>UiTabs</code>，它带 <code>role=&quot;tablist&quot;</code> 与方向键导航。</p>
+<p class="sub"><b>和 <code>UiFilterChips</code> 怎么选。</b> 看<b>能不能空</b>：</p>
+<ul class="md-list"><li>几个互斥视图、选了就一定要有一个 → 分段控件。它没有「未选」状态，点当前项没有反应。</li><li>筛选栏、选项多到要换行、允许「不限」→ <code>UiFilterChips</code>。传 <code>:multiple=&quot;false&quot;</code> 就是单选胶囊，再点当前项回到「不限」；而且它是表单字段，带 <code>label</code> / <code>hint</code> / <code>error</code> / <code>required</code>。</li></ul>
+<p class="sub">两者单选时长得相似，试试点一下当前项：没反应的是分段控件，会取消的是胶囊。</p>
 <h2 id="h2-属性">③ 属性</h2>
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>string | number</code></td><td><code>&quot;&quot;</code></td><td>当前选中值（配 <code>v-model</code>）</td></tr><tr><td><code>options</code></td><td><code>SegmentedOption[]</code></td><td>必填</td><td>每项 <code>{ value, label, disabled? }</code></td></tr><tr><td><code>label</code></td><td><code>string</code></td><td>语言包的「视图切换」</td><td>组的可访问名称，不显示在界面上</td></tr></tbody></table></div>
 <p class="sub"><code>SegmentedOption</code> 的字段：</p>

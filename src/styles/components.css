@@ -988,12 +988,16 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+/* 胶囊既是多选模式的 <label>（包着隐藏 checkbox），也是单选模式的
+   <button>。两者共用这套外观，所以 button 的浏览器默认样式要抹掉 ——
+   否则单选模式下会出现系统按钮的灰底、内边距与字体。 */
 .checkline__item {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   height: var(--control-h-sm);
   padding: 0 var(--control-px-sm);
+  font: inherit;
   font-size: var(--fs-ui);
   line-height: 1;
   color: var(--text-body);
@@ -1003,19 +1007,26 @@
   cursor: pointer;
   transition: border-color var(--motion-color), background-color var(--motion-color), color var(--motion-color);
 }
-.checkline__item:hover:not(:has(input:disabled)) { border-color: var(--border-strong); }
+.checkline__item:hover:not(:has(input:disabled)):not(:disabled) { border-color: var(--border-strong); }
 .checkline__item input { position: absolute; opacity: 0; width: 0; height: 0; }
-.checkline__item:has(input:checked) {
+/* 选中态两种写法都要认：
+     :has(input:checked)   多选模式的 checkbox
+     [aria-pressed=true]   单选模式的 button */
+.checkline__item:has(input:checked),
+.checkline__item[aria-pressed="true"] {
   background: var(--action-primary);
   border-color: var(--action-primary);
   color: var(--text-on-primary);
   font-weight: var(--fw-medium);
 }
-.checkline__item:has(input:focus-visible) { box-shadow: var(--focus-ring); }
+.checkline__item:has(input:focus-visible),
+.checkline__item:focus-visible { box-shadow: var(--focus-ring); }
+.checkline__item:focus-visible { outline: 0; }
 /* 禁用项。与分段控件同一套口径：整块压到 45% 不透明度，光标变禁止符。
    只改文字色不够 —— 未选中的胶囊本来就是暗色文字，两者会看不出来。
    用透明度而不是覆盖 background，是为了让「已选中但被禁用」仍显示选中块。 */
-.checkline__item:has(input:disabled) {
+.checkline__item:has(input:disabled),
+.checkline__item:disabled {
   opacity: .45;
   cursor: not-allowed;
 }

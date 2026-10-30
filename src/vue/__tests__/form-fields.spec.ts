@@ -428,6 +428,59 @@ describe("UiFilterChips", () => {
     const id = group.attributes("aria-labelledby");
     expect(wrapper.find(`#${id}`).text()).toBe("品类");
   });
+
+  /* 单选模式（multiple: false） */
+
+  it("单选模式渲染 button 而非 checkbox，选中态走 aria-pressed", () => {
+    const wrapper = mount(UiFilterChips, {
+      props: { options, modelValue: ["laptop"], multiple: false },
+    });
+    expect(wrapper.findAll("input")).toHaveLength(0);
+    const buttons = wrapper.findAll("button.checkline__item");
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0]!.attributes("aria-pressed")).toBe("true");
+    expect(buttons[1]!.attributes("aria-pressed")).toBe("false");
+  });
+
+  it("单选模式互斥：选另一项替换掉原值", async () => {
+    const wrapper = mount(UiFilterChips, {
+      props: { options, modelValue: ["laptop"], multiple: false },
+    });
+    await wrapper.findAll("button.checkline__item")[1]!.trigger("click");
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([["monitor"]]);
+  });
+
+  /* 筛选栏必须能回到「不限」—— 这是它与 UiSegmented 最本质的区别 */
+  it("单选模式再点当前项 = 取消，回到空数组", async () => {
+    const wrapper = mount(UiFilterChips, {
+      props: { options, modelValue: ["laptop"], multiple: false },
+    });
+    await wrapper.findAll("button.checkline__item")[0]!.trigger("click");
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([[]]);
+  });
+
+  it("单选模式的禁用项不响应点击", async () => {
+    const wrapper = mount(UiFilterChips, {
+      props: {
+        modelValue: [],
+        multiple: false,
+        options: [
+          { value: "a", label: "笔记本电脑" },
+          { value: "b", label: "显示器", disabled: true },
+        ],
+      },
+    });
+    const buttons = wrapper.findAll("button.checkline__item");
+    expect(buttons[1]!.attributes("disabled")).toBeDefined();
+    await buttons[1]!.trigger("click");
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+  });
+
+  it("默认仍是多选：不传 multiple 时渲染 checkbox", () => {
+    const wrapper = mount(UiFilterChips, { props: { options } });
+    expect(wrapper.findAll('input[type="checkbox"]')).toHaveLength(2);
+    expect(wrapper.findAll("button.checkline__item")).toHaveLength(0);
+  });
 });
 
 describe("UiStepper", () => {

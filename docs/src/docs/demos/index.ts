@@ -125,6 +125,8 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "segmented-option-disabled": segmentedVariant("option-disabled"),
 
   "chips-md": chipsVariant("md"),
+  "chips-single": chipsVariant("single"),
+  "chips-single-cleared": chipsVariant("single-cleared"),
   "chips-required": chipsVariant("required"),
   "chips-error": chipsVariant("error"),
   "chips-disabled": chipsVariant("disabled"),
