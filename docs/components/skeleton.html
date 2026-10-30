@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -38,16 +43,13 @@ import { UiSkeleton } from &quot;ui-standards&quot;;
   &lt;/div&gt;
 &lt;/template&gt;</pre>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>width</code></td><td><code>string</code></td><td><code>&quot;100%&quot;</code></td><td>任意 CSS 长度</td></tr><tr><td><code>height</code></td><td><code>string</code></td><td><code>&quot;1em&quot;</code></td><td>任意 CSS 长度</td></tr><tr><td><code>radius</code></td><td>`&quot;xs&quot; \</td><td>&quot;sm&quot; \</td><td>&quot;md&quot; \</td><td>&quot;lg&quot; \</td><td>&quot;xl&quot; \</td><td>&quot;2xl&quot; \</td><td>&quot;pill&quot;`</td><td><code>&quot;sm&quot;</code></td><td>圆角档位</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>width</code></td><td><code>string</code></td><td><code>&quot;100%&quot;</code></td><td>任意 CSS 长度</td></tr><tr><td><code>height</code></td><td><code>string</code></td><td><code>&quot;1em&quot;</code></td><td>任意 CSS 长度</td></tr><tr><td><code>radius</code></td><td><code>&quot;xs&quot; | &quot;sm&quot; | &quot;md&quot; | &quot;lg&quot; | &quot;xl&quot; | &quot;2xl&quot; | &quot;pill&quot;</code></td><td><code>&quot;sm&quot;</code></td><td>圆角档位</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub">无事件、无插槽。形状完全由属性决定。</p>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
-<ul class="md-list"><li>不可聚焦、不可交互。</li><li>读屏：整体 <code>aria-hidden</code>，避免读出一堆无意义的占位块。加载状态应由外层</li></ul>
-<p class="sub">  的 <code>aria-busy</code> 或文案表达。</p>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>不做自动循环的假表格。</b> 需要几行就写几个，不要指望组件自己铺满。</li><li><b>形状对不上比没有更糟。</b> 卡片就画卡片形状，别用通用灰块 ——</li></ul>
-<p class="sub">  内容出现时布局会跳。</p>
-<ul class="md-list"><li><b>不内置加载完成检测。</b> 什么时候换成真实内容由使用方控制。</li><li><b>动画不响应 <code>prefers-reduced-motion</code> 以外的情况</b>，也没有关闭参数。</li></ul>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做自动循环的假表格。</b> 需要几行就写几个，不要指望组件自己铺满。</li><li><b>形状对不上比没有更糟。</b> 卡片就画卡片形状，别用通用灰块 —— 内容出现时布局会跳。</li><li><b>不内置加载完成检测。</b> 什么时候换成真实内容由使用方控制。</li><li><b>动画不响应 <code>prefers-reduced-motion</code> 以外的情况</b>，也没有关闭参数。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>不可聚焦、不可交互。</li><li>读屏：整体 <code>aria-hidden</code>，避免读出一堆无意义的占位块。加载状态应由外层的 <code>aria-busy</code> 或文案表达。</li></ul>
   </div>
 
 </div>

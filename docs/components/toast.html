@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -46,12 +51,10 @@ toast.error(&quot;保存失败&quot;, { duration: 0 }); // 0 = 不自动关闭</
 <p class="sub"><code>useToast()</code> 的推送选项：<code>tone</code>（<code>info</code> / <code>success</code> / <code>warning</code> / <code>error</code>）、 <code>duration</code>（毫秒，<code>0</code> 为不自动关闭）。</p>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub">无事件、无插槽。内容由 <code>useToast()</code> 推送。</p>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>只接受一条 message。</b> 不支持「标题 + 说明」两段式 —— 组件渲染成单个<code>.toast__text</code>。需要两段式请在自定义结构里手写 <code>.toast__title</code> / <code>.toast__desc</code> 结构。</li><li><b>不能同时出现超过 3 条</b>，超出会顶掉最早的。</li><li><b>不支持自定义位置。</b> 固定左下（或按 <code>.toast</code> 的定位），没有 placement 参数。</li><li><b>不支持操作按钮。</b> 需要在提示里点按钮请用 Modal 或页面内提示块。</li><li><b>容器只能放一个。</b> 每个页面各放一个会有多条容器叠加、卸载后提示丢失的问题。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li>点击关闭按钮移除；<code>duration</code> 到点自动消失。</li><li>容器 <code>aria-live=&quot;polite&quot;</code>：不打断当前朗读。</li><li>错误级用 <code>role=&quot;alert&quot;</code>，这是唯一会打断的场景。</li><li>容器 <code>Teleport</code> 到 <code>body</code>，不受父级布局影响。</li></ul>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>只接受一条 message。</b> 不支持「标题 + 说明」两段式 —— 组件渲染成单个</li></ul>
-<p class="sub">  <code>.toast__text</code>。需要两段式请在自定义结构里手写 <code>.toast__title</code> / <code>.toast__desc</code> 结构。</p>
-<ul class="md-list"><li><b>不能同时出现超过 3 条</b>，超出会顶掉最早的。</li><li><b>不支持自定义位置。</b> 固定左下（或按 <code>.toast</code> 的定位），没有 placement 参数。</li><li><b>不支持操作按钮。</b> 需要在提示里点按钮请用 Modal 或页面内提示块。</li><li><b>容器只能放一个。</b> 每个页面各放一个会有多条容器叠加、卸载后提示丢失的问题。</li></ul>
   </div>
 
 </div>

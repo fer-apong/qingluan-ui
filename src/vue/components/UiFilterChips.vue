@@ -1,12 +1,20 @@
 <template>
-  <div class="field">
-    <span v-if="label" :id="legendId" class="field__label">{{ label }}</span>
-
-    <div
+  <UiField
+    as="group"
+    :label="label"
+    :hint="hint"
+    :error="error"
+    :required="required"
+    :optional="optional"
+    :disabled="disabled"
+  >
+    <template #default="{ labelId, describedBy, invalid }">
+      <div
       class="checkline"
       role="group"
-      :aria-labelledby="label ? legendId : undefined"
+      :aria-labelledby="label ? labelId : undefined"
       :aria-describedby="describedBy"
+      :aria-invalid="invalid"
     >
       <label
         v-for="opt in options"
@@ -24,13 +32,12 @@
       </label>
     </div>
 
-    <span v-if="error" :id="errorId" class="field__error">{{ error }}</span>
-    <span v-if="hint" :id="hintId" class="field__hint">{{ hint }}</span>
-  </div>
+    </template>
+  </UiField>
 </template>
 
 <script setup lang="ts">
-import { computed, useId } from "vue";
+import UiField from "./UiField.vue";
 
 /* ============================================================
    UiFilterChips —— 行内筛选胶囊
@@ -61,6 +68,10 @@ const props = withDefaults(
     hint?: string;
     /** 错误文字 */
     error?: string;
+    /** 必填标记：标签后出现 * */
+    required?: boolean;
+    /** 选填标记：标签后出现「选填」 */
+    optional?: boolean;
     /** 整组禁用 */
     disabled?: boolean;
   }>(),
@@ -69,6 +80,8 @@ const props = withDefaults(
     label: "",
     hint: "",
     error: "",
+    required: false,
+    optional: false,
     disabled: false,
   },
 );
@@ -76,17 +89,6 @@ const props = withDefaults(
 const emit = defineEmits<{
   "update:modelValue": [value: (string | number)[]];
 }>();
-
-const uid = useId();
-const legendId = computed(() => `chips-${uid}-label`);
-const hintId = computed(() => `chips-${uid}-hint`);
-const errorId = computed(() => `chips-${uid}-error`);
-const describedBy = computed(() => {
-  const ids = [props.error ? errorId.value : "", props.hint ? hintId.value : ""]
-    .filter(Boolean)
-    .join(" ");
-  return ids || undefined;
-});
 
 function toggle(value: string | number, checked: boolean): void {
   const next = checked

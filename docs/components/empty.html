@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -45,13 +50,12 @@ import { UiEmpty } from &quot;ui-standards&quot;;
 <h2 id="h2-属性">③ 属性</h2>
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>icon</code></td><td><code>string</code></td><td><code>&quot;list-search&quot;</code></td><td>Tabler 图标名</td></tr><tr><td><code>title</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标题</td></tr><tr><td><code>desc</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>说明</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>插槽</th><th>用途</th></tr></thead><tbody><tr><td><code>#icon</code></td><td>替换默认图标</td></tr><tr><td><code>#title</code></td><td>标题（覆盖 <code>title</code>）</td></tr><tr><td><code>#desc</code></td><td>说明（覆盖 <code>desc</code>）</td></tr><tr><td><code>#action</code></td><td>下一步动作按钮。<b>强烈建议提供</b></td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th></tr></thead><tbody><tr><td><code>#icon</code></td><td>替换默认图标</td></tr><tr><td><code>#title</code></td><td>标题（覆盖 <code>title</code>）</td></tr><tr><td><code>#desc</code></td><td>说明（覆盖 <code>desc</code>）</td></tr><tr><td><code>#action</code></td><td>下一步动作按钮。<b>强烈建议提供</b></td></tr></tbody></table></div>
 <p class="sub">无事件。</p>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做插图。</b> 只支持单色图标。需要插画请用 <code>#icon</code> 换成 <code>&lt;img&gt;</code> 或 SVG。</li><li><b>不区分&quot;加载中&quot;与&quot;无数据&quot;。</b> 加载态用 <code>UiSkeleton</code>，两者语义不同。</li><li><b>不自动居中。</b> 它自己居中，但父容器需要给它宽度；在 flex 行里会塌成内容宽。</li><li><b>不内置操作按钮。</b> <code>#action</code> 必须自己给。只写「暂无数据」等于死路 —— 用户不知道是没权限、加载失败、还是真的没有。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li>组件本身不接收焦点、无键盘行为。</li><li>焦点与键盘全由 <code>#action</code> 里的按钮承担。</li><li>读屏：标题与说明是普通文本，按文档顺序朗读。</li></ul>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>不做插图。</b> 只支持单色图标。需要插画请用 <code>#icon</code> 换成 <code>&lt;img&gt;</code> 或 SVG。</li><li><b>不区分&quot;加载中&quot;与&quot;无数据&quot;。</b> 加载态用 <code>UiSkeleton</code>，两者语义不同。</li><li><b>不自动居中。</b> 它自己居中，但父容器需要给它宽度；在 flex 行里会塌成内容宽。</li><li><b>不内置操作按钮。</b> <code>#action</code> 必须自己给。只写「暂无数据」等于死路 ——</li></ul>
-<p class="sub">  用户不知道是没权限、加载失败、还是真的没有。</p>
   </div>
 
 </div>

@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -39,18 +44,14 @@ const links = [
   &lt;UiSiteHeader :links=&quot;links&quot; brand=&quot;产品名&quot; /&gt;
 &lt;/template&gt;</pre>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>links</code></td><td><code>NavLink[]</code></td><td><code>[]</code></td><td>主导航项 <code>{ href, label }</code></td></tr><tr><td><code>brand</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>品牌名</td></tr><tr><td><code>layout</code></td><td>`&quot;single&quot; \</td><td>&quot;two&quot; \</td><td>&quot;three&quot;`</td><td><code>&quot;single&quot;</code></td><td>形态</td></tr><tr><td><code>overlay</code></td><td><code>boolean</code></td><td><code>false</code></td><td>浮在 hero 上（玻璃效果）</td></tr><tr><td><code>sticky</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整个页头吸顶（单行式）</td></tr><tr><td><code>stickyNav</code></td><td><code>boolean</code></td><td><code>false</code></td><td>只让导航行吸顶（两/三层式）</td></tr><tr><td><code>navVariant</code></td><td>`&quot;default&quot; \</td><td>&quot;docs&quot;`</td><td><code>&quot;default&quot;</code></td><td><code>docs</code> 为横向滚动的文档目录</td></tr><tr><td><code>navLabel</code></td><td><code>string</code></td><td><code>&quot;主导航&quot;</code></td><td>导航的可访问名称</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>links</code></td><td><code>NavLink[]</code></td><td><code>[]</code></td><td>主导航项 <code>{ href, label }</code></td></tr><tr><td><code>brand</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>品牌名</td></tr><tr><td><code>layout</code></td><td><code>&quot;single&quot; | &quot;two&quot; | &quot;three&quot;</code></td><td><code>&quot;single&quot;</code></td><td>形态</td></tr><tr><td><code>overlay</code></td><td><code>boolean</code></td><td><code>false</code></td><td>浮在 hero 上（玻璃效果）</td></tr><tr><td><code>sticky</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整个页头吸顶（单行式）</td></tr><tr><td><code>stickyNav</code></td><td><code>boolean</code></td><td><code>false</code></td><td>只让导航行吸顶（两/三层式）</td></tr><tr><td><code>navVariant</code></td><td><code>&quot;default&quot; | &quot;docs&quot;</code></td><td><code>&quot;default&quot;</code></td><td><code>docs</code> 为横向滚动的文档目录</td></tr><tr><td><code>navLabel</code></td><td><code>string</code></td><td><code>&quot;主导航&quot;</code></td><td>导航的可访问名称</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>插槽</th><th>用途</th></tr></thead><tbody><tr><td><code>#brand</code></td><td>品牌区（logo + 名称）</td></tr><tr><td><code>#actions</code></td><td>右侧操作区（主题切换、登录）</td></tr><tr><td><code>#nav</code></td><td>覆盖默认导航渲染</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th></tr></thead><tbody><tr><td><code>#brand</code></td><td>品牌区（logo + 名称）</td></tr><tr><td><code>#actions</code></td><td>右侧操作区（主题切换、登录）</td></tr><tr><td><code>#nav</code></td><td>覆盖默认导航渲染</td></tr></tbody></table></div>
 <p class="sub">无事件。</p>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做移动端抽屉菜单。</b> 窄屏时导航横向滚动，不折叠成汉堡菜单。需要汉堡菜单请自己用 <code>UiDrawer</code> 组合。</li><li><b>不做下拉子菜单。</b></li><li><b>吸顶依赖 <code>position: sticky</code></b>，祖先有 <code>overflow: hidden/auto</code> 时会失效（框架会在控制台报警并指认祖先）。</li><li><b><code>overlay</code> 只改视觉</b>，不处理滚动后的样式切换 —— 那需要自己监听滚动。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li>导航项是原生链接，可聚焦、<code>Enter</code> 跳转。</li><li>吸顶时导航保持可访问；<code>--sticky-offset</code> 控制偏移。</li><li>读屏：<code>&lt;header&gt;</code> + <code>&lt;nav aria-label&gt;</code>。</li></ul>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>不做移动端抽屉菜单。</b> 窄屏时导航横向滚动，不折叠成汉堡菜单。</li></ul>
-<p class="sub">  需要汉堡菜单请自己用 <code>UiDrawer</code> 组合。</p>
-<ul class="md-list"><li><b>不做下拉子菜单。</b></li><li><b>吸顶依赖 <code>position: sticky</code></b>，祖先有 <code>overflow: hidden/auto</code> 时会失效</li></ul>
-<p class="sub">  （框架会在控制台报警并指认祖先）。</p>
-<ul class="md-list"><li><b><code>overlay</code> 只改视觉</b>，不处理滚动后的样式切换 —— 那需要自己监听滚动。</li></ul>
   </div>
 
 </div>

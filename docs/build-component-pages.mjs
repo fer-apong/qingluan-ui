@@ -94,7 +94,41 @@ function inline(text) {
 
 /** 表格单元格：允许行内语法，但 | 分隔由调用方切好 */
 function cell(text) {
-  return inline(text.trim());
+  /* 还原转义竖线：切分时 \| 被当作普通字符保留，到这里还原成 |，
+     否则页面上会出现反斜杠。 */
+  return inline(text.trim().replace(/\\\|/g, "|"));
+}
+
+/**
+ * 按未转义的 | 切一行表格。
+ *
+ * ⚠️ 不能用 String.split("|")：类型列里写的是 `"text" \| "email"`，
+ *    裸切会把一个格子拆成好几格，整张表的列数错位 —— 实测 input 页的
+ *    属性表因此串行。反斜杠转义是 Markdown 表格里表示「这是内容里的
+ *    竖线」的标准写法，必须认。
+ */
+function splitRow(line) {
+  const out = [];
+  let cur = "";
+  for (let k = 0; k < line.length; k++) {
+    const ch = line[k];
+    if (ch === "\\" && line[k + 1] === "|") {
+      cur += "\\|";   // 保留转义，交给 cell() 还原
+      k += 1;
+      continue;
+    }
+    if (ch === "|") {
+      out.push(cur);
+      cur = "";
+      continue;
+    }
+    cur += ch;
+  }
+  out.push(cur);
+  /* 去掉首尾两个空片段（行以 | 开头和结尾） */
+  if (out.length > 2 && out[0].trim() === "") out.shift();
+  if (out.length > 1 && out[out.length - 1].trim() === "") out.pop();
+  return out;
 }
 
 function slugify(text, level, index) {
@@ -191,19 +225,21 @@ function renderMarkdown(markdown) {
     /* 表格：表头行 + 分隔行 */
     if (line.includes("|") && /^\s*\|/.test(line) && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1] ?? "")) {
       const rows = [];
-      const header = line
-        .split("|")
-        .slice(1, -1)
-        .map(cell);
+      const header = splitRow(line).map(cell);
       i += 2;
       while (i < lines.length && /^\s*\|/.test(lines[i])) {
-        rows.push(
-          lines[i]
-            .split("|")
-            .slice(1, -1)
-            .map(cell),
-        );
+        rows.push(splitRow(lines[i]).map(cell));
         i += 1;
+      }
+      /* ⚠️ 列数必须与表头一致。多了或少了都说明切分出错（典型是内容里的
+         竖线没转义），而页面看起来只是「某一行对不齐」—— 不拦会一路带到
+         产物里。这里直接抛错，不生成半张歪表。 */
+      const ragged = rows.findIndex((r) => r.length !== header.length);
+      if (ragged !== -1) {
+        throw new Error(
+          `表格列数不一致：表头 ${header.length} 列，第 ${ragged + 1} 个数据行是 ` +
+            `${rows[ragged].length} 列（内容里的竖线要写成反斜杠加竖线）`,
+        );
       }
       const thead = `<thead><tr>${header.map((c) => `<th>${c}</th>`).join("")}</tr></thead>`;
       const tbody = rows
@@ -213,26 +249,63 @@ function renderMarkdown(markdown) {
       continue;
     }
 
-    /* 列表（有序 / 无序），支持一层嵌套 */
+    /* 列表（有序 / 无序），支持一层嵌套与续行
+       ------------------------------------------------------------
+       ⚠️ 续行必须支持。文档里的条目普遍写成两行（源码里手动折行），
+          续行不以列表标记开头，只靠缩进表示「还属于上一项」。
+          早先这里只吃「以标记开头的行」，续行于是被当成独立段落 ——
+          生成结果是一条只有半句的 <li> 加一段带前导空格的 <p>，
+          视觉上就像「单词换行提前了」。实测全库 107 处。 */
     if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
       const ordered = /^\s*\d+\.\s+/.test(line);
       const tag = ordered ? "ol" : "ul";
-      const items = [];
-      while (i < lines.length && /^(\s*)([-*]|\d+\.)\s+/.test(lines[i])) {
-        const match = lines[i].match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
-        const indent = match[1].length;
-        const text = match[3];
-        if (indent >= 2 && items.length > 0) {
-          /* 嵌套：接到上一项末尾 */
-          items[items.length - 1] += `<ul><li>${inline(text)}</li></ul>`;
-        } else {
-          items.push(`<li>${inline(text)}</li>`);
+      const items = [];   // { text, children: string[] }
+
+      /* 续行拼接：中文之间不留空格，西文之间留一个。
+         文档里两种都有（「该几位，」+「也不知道」 vs `code` + 英文）。 */
+      const CJK_END = /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]$/;
+
+      while (i < lines.length) {
+        const row = lines[i];
+        const bullet = row.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
+
+        if (bullet) {
+          const indent = bullet[1].length;
+          const text = bullet[3].trim();
+          if (indent >= 2 && items.length > 0) {
+            items[items.length - 1].children.push(text);
+          } else {
+            items.push({ text, children: [] });
+          }
+          i += 1;
+          continue;
         }
-        i += 1;
+
+        /* 续行：非空、缩进 ≥2、且不是代码块围栏 —— 接到上一项 */
+        if (row.trim() !== "" && /^\s{2,}\S/.test(row) && !/^\s*```/.test(row) && items.length > 0) {
+          const last = items[items.length - 1];
+          const extra = row.trim();
+          if (last.children.length > 0) {
+            const idx = last.children.length - 1;
+            const prev = last.children[idx];
+            last.children[idx] = prev + (CJK_END.test(prev) ? "" : " ") + extra;
+          } else {
+            last.text += (CJK_END.test(last.text) ? "" : " ") + extra;
+          }
+          i += 1;
+          continue;
+        }
+
+        break;
       }
-      /* 嵌套时上一项的内联内容后面直接接 ul，需要拆开 */
+
       const rendered = items
-        .map((item) => item.replace(/<\/li><ul>/g, "<ul>").replace(/<\/ul><\/ul>/g, "</ul>"))
+        .map((item) => {
+          const kids = item.children.length
+            ? `<ul>${item.children.map((c) => `<li>${inline(c)}</li>`).join("")}</ul>`
+            : "";
+          return `<li>${inline(item.text)}${kids}</li>`;
+        })
         .join("");
       html.push(`<${tag} class="md-list">${rendered}</${tag}>`);
       continue;
@@ -262,7 +335,40 @@ function renderMarkdown(markdown) {
     html.push(`<p class="sub">${inline(buf.join(" "))}</p>`);
   }
 
-  return { html: html.join("\n"), title };
+  /* ---------- 演示与代码配对 ----------
+     Markdown 里写成「演示标记，紧接着一个代码块」时，渲染成左右两栏：
+     左边是活的演示，右边是产出它的代码。窄屏（或侧栏占位后内容变窄）
+     自动堆成上下。
+
+     为什么按「相邻」而不是新语法：作者本来就要在演示下面写这段代码，
+     再引入一个成对标记只是多一个必须记住的东西。相邻关系已经表达了
+     「这段代码就是上面那个演示」。
+
+     ⚠️ 只在「演示 + 紧邻代码块」这个组合上生效。演示后面若还有说明
+        文字，就不配对 —— 那种情况代码属于后面的段落，不属于演示。 */
+  const DEMO_RE = /^<div class="demo">(.*)<\/div>$/;
+  const paired = [];
+  for (let k = 0; k < html.length; k++) {
+    const item = html[k];
+    const next = html[k + 1];
+    const demoMatch = DEMO_RE.exec(item);
+    if (demoMatch && next && /^<pre(\s|>)/.test(next)) {
+      /* 剥掉外层的 .demo 包裹，只留里面的挂载点。
+         用捕获组取内容，不要用 replace —— 交替正则里 $ 只作用于最后一个
+         分支，写不对会少删一个 </div>，结果代码块被嵌进演示格里（实测过）。 */
+      paired.push(
+        `<div class="demo-pair">` +
+          `<div class="demo-pair__demo"><div class="demo">${demoMatch[1]}</div></div>` +
+          `<div class="demo-pair__code">${next}</div>` +
+          `</div>`,
+      );
+      k += 1;   // 吃掉那个 <pre>
+      continue;
+    }
+    paired.push(item);
+  }
+
+  return { html: paired.join("\n"), title };
 }
 
 /* ---------- 页面模板 ---------- */
@@ -279,6 +385,11 @@ function pageTemplate({ title, html, slug }) {
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 

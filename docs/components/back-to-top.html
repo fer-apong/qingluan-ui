@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -41,16 +46,10 @@ import { UiBackToTop } from &quot;ui-standards&quot;;
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>offset</code></td><td><code>number</code></td><td><code>400</code></td><td>滚动多少像素后出现</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td>取语言包</td><td>可访问名称，同时作为 <code>title</code></td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub">无事件、无插槽。</p>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
-<ul class="md-list"><li><b>点击</b>：滚回顶部。<code>prefers-reduced-motion: reduce</code> 时用瞬时跳转，否则平滑滚动。</li><li><b>Tab</b>：可见时进入 Tab 序；不可见时 <code>pointer-events: none</code> 且 <code>visibility: hidden</code>，</li></ul>
-<p class="sub">  不会被聚焦。</p>
-<ul class="md-list"><li><b>读屏</b>：<code>aria-label</code> 说明用途（「回到顶部」/ &quot;Back to top&quot;）。</li><li><b>滚动监听</b>：passive 监听 + <code>requestAnimationFrame</code> 节流。</li></ul>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>不是「滚动进度」指示器。</b> 只有显示 / 隐藏两态，不显示百分比。</li><li><b>不接管滚动容器。</b> 读的是 <code>window.scrollY</code> —— 页面滚动发生在某个内部</li></ul>
-<p class="sub">  <code>overflow: auto</code> 容器里时，它不会出现。</p>
-<ul class="md-list"><li><b>不提供自定义位置。</b> 固定在右下角，靠 <code>inset-inline-end</code> / <code>inset-block-end</code></li></ul>
-<p class="sub">  自动适配 RTL。要放别处就自己写按钮。</p>
-<ul class="md-list"><li><b>不可见时不可聚焦</b>，所以键盘用户不会 Tab 到一个看不见的按钮。</li><li><b>层级是 <code>--z-sticky</code></b>，低于抽屉与 Toast —— 打开模态框时它不会浮在遮罩上。</li></ul>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不是「滚动进度」指示器。</b> 只有显示 / 隐藏两态，不显示百分比。</li><li><b>不接管滚动容器。</b> 读的是 <code>window.scrollY</code> —— 页面滚动发生在某个内部<code>overflow: auto</code> 容器里时，它不会出现。</li><li><b>不提供自定义位置。</b> 固定在右下角，靠 <code>inset-inline-end</code> / <code>inset-block-end</code> 自动适配 RTL。要放别处就自己写按钮。</li><li><b>不可见时不可聚焦</b>，所以键盘用户不会 Tab 到一个看不见的按钮。</li><li><b>层级是 <code>--z-sticky</code></b>，低于抽屉与 Toast —— 打开模态框时它不会浮在遮罩上。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>点击</b>：滚回顶部。<code>prefers-reduced-motion: reduce</code> 时用瞬时跳转，否则平滑滚动。</li><li><b>Tab</b>：可见时进入 Tab 序；不可见时 <code>pointer-events: none</code> 且 <code>visibility: hidden</code>，不会被聚焦。</li><li><b>读屏</b>：<code>aria-label</code> 说明用途（「回到顶部」/ &quot;Back to top&quot;）。</li><li><b>滚动监听</b>：passive 监听 + <code>requestAnimationFrame</code> 节流。</li></ul>
   </div>
 
 </div>

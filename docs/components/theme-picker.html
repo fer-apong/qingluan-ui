@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -60,27 +65,10 @@ const presets: ThemePreset[] = [
 <p class="sub">无插槽。触发器图标与菜单结构固定 —— 这是「一个能力」而不是「一个容器」， 要自定义请直接用 <code>useThemePreset()</code> 搭。</p>
 <pre class="lang-ts">import { useThemePreset } from &quot;ui-standards&quot;;
 const { current, preset, presets, setPreset } = useThemePreset();</pre>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>实心面上的文字色由预置数据决定，不按对比度自动翻转。</b> <code>presets.json</code> 顶层声明 <code>&quot;onPrimary&quot;: &quot;light&quot;</code>，所以每套预置的实心底都是<b>标准色本身</b> （500 档），上面<b>固定压白字</b>。自动判定会在白字不足 3:1 时翻成深字，那会让「选的颜色」和「看到的字色」对不上。</li><li><b>由此白字对比度可能低于 4.5:1。</b> 实测枫叶橙 1.95:1、春夜绿 2.40:1、碧青 2.44:1、梅洛粉 2.93:1。这是设计取舍：品牌色原样出现，文字靠字号与留白辨认。<code>check:contrast</code> 把这一对识别为「声明成对」单独统计，不判失败；白字压到非品牌底上仍照常失败。</li><li><b>深色模式下实心底也不提亮。</b> 深品牌色（洒蓝 <code>#182876</code>、星灰绿 <code>#003D37</code>、皇家紫 <code>#722169</code>、晶石紫 <code>#690DAD</code>）压在深色卡片上亮度差只有 1.04–1.47:1，靠 <code>--solid-ring</code>（内嵌 1px 半透明白边）分出轮廓，而不是换成掺白的浅调。</li><li><b>不处理首屏闪色。</b> 组件在 <code>onMounted</code> 才接管，第一帧已经画过默认色。必须靠上面那段 <code>&lt;head&gt;</code> 内联脚本。</li><li><b>只换预置，不做任意取色。</b> 输入 HEX、拾色器、试色这些属于「颜色」页的运行时路径；两者互斥，选中预置会清掉自定义试色。</li><li><b>「默认」是独立的一项，不是预置里的一员。</b> 它是项目自己用生成器生成的那个主色：没选过时不写 <code>data-brand</code>，色值来自 <code>theme.config.json</code>；菜单第一项就是它，色块取自 <code>--color-primary-default</code>（生成器写出，<code>[data-brand]</code> 块不覆盖这个变量）。所以切到任何预置后，默认槽仍显示项目自己的色；切回它就是移除属性。</li><li><b>预置不含「默认」标记。</b> 碧青只是一套普通预置，不是默认。使用方换了自己的品牌色后，不会出现「只能回到别人的碧青、回不到自己的色」的情况。</li><li><b>新增预置要重新生成 CSS。</b> 只改 <code>presets.json</code> 而不跑生成器，菜单里会多出一项、点下去没有颜色变化。</li><li><b>不读后端偏好。</b> 只认 localStorage；服务端持久化要自己接。</li><li><b>预置色值不做完整校验。</b> 生成器会拦色阶倒转/塌缩，但明度带与步进比只给警告 —— 观感问题需要人复核。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li>点击调色板按钮展开菜单；再点一次、点外部、按 <code>Esc</code> 关闭。</li><li><code>↑</code> <code>↓</code> 在菜单项之间移动，<code>Home</code> / <code>End</code> 跳首尾，<code>Enter</code> / <code>Space</code> 选中。</li><li>菜单项是 <code>role=&quot;menuitemradio&quot;</code> + <code>aria-checked</code> —— 这是「单选状态」，不是「执行动作」。</li><li>选中后焦点回到触发器，菜单关闭。</li><li>写的是 <code>&lt;html data-brand=&quot;&lt;id&gt;&quot;&gt;</code>；样式表按 <code>:root[data-brand]</code> 覆盖颜色变量。</li><li>浏览器 <code>localStorage[&quot;ui-theme-brand&quot;]</code> 记住选择，刷新与切页都保留。</li><li>另一个标签页换了主题，本页通过 <code>storage</code> 事件跟着换。</li><li>与深浅色是两条独立的轴，可以同时使用。</li></ul>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>实心面上的文字色由预置数据决定，不按对比度自动翻转。</b> <code>presets.json</code></li></ul>
-<p class="sub">  顶层声明 <code>&quot;onPrimary&quot;: &quot;light&quot;</code>，所以每套预置的实心底都是<b>标准色本身</b>   （500 档），上面<b>固定压白字</b>。自动判定会在白字不足 3:1 时翻成深字，   那会让「选的颜色」和「看到的字色」对不上。</p>
-<ul class="md-list"><li><b>由此白字对比度可能低于 4.5:1。</b> 实测枫叶橙 1.95:1、春夜绿 2.40:1、</li></ul>
-<p class="sub">  碧青 2.44:1、梅洛粉 2.93:1。这是设计取舍：品牌色原样出现，文字靠   字号与留白辨认。<code>check:contrast</code> 把这一对识别为「声明成对」单独统计，   不判失败；白字压到非品牌底上仍照常失败。</p>
-<ul class="md-list"><li><b>深色模式下实心底也不提亮。</b> 深品牌色（洒蓝 <code>#182876</code>、星灰绿 <code>#003D37</code>、</li></ul>
-<p class="sub">  皇家紫 <code>#722169</code>、晶石紫 <code>#690DAD</code>）压在深色卡片上亮度差只有 1.04–1.47:1，   靠 <code>--solid-ring</code>（内嵌 1px 半透明白边）分出轮廓，而不是换成掺白的浅调。</p>
-<ul class="md-list"><li><b>不处理首屏闪色。</b> 组件在 <code>onMounted</code> 才接管，第一帧已经画过默认色。</li></ul>
-<p class="sub">  必须靠上面那段 <code>&lt;head&gt;</code> 内联脚本。</p>
-<ul class="md-list"><li><b>只换预置，不做任意取色。</b> 输入 HEX、拾色器、试色这些属于「颜色」页的</li></ul>
-<p class="sub">  运行时路径；两者互斥，选中预置会清掉自定义试色。</p>
-<ul class="md-list"><li><b>「默认」是独立的一项，不是预置里的一员。</b> 它是项目自己用生成器生成的</li></ul>
-<p class="sub">  那个主色：没选过时不写 <code>data-brand</code>，色值来自 <code>theme.config.json</code>；   菜单第一项就是它，色块取自 <code>--color-primary-default</code>（生成器写出，   <code>[data-brand]</code> 块不覆盖这个变量）。所以切到任何预置后，默认槽仍显示   项目自己的色；切回它就是移除属性。</p>
-<ul class="md-list"><li><b>预置不含「默认」标记。</b> 碧青只是一套普通预置，不是默认。使用方换了</li></ul>
-<p class="sub">  自己的品牌色后，不会出现「只能回到别人的碧青、回不到自己的色」的情况。</p>
-<ul class="md-list"><li><b>新增预置要重新生成 CSS。</b> 只改 <code>presets.json</code> 而不跑生成器，菜单里会多出</li></ul>
-<p class="sub">  一项、点下去没有颜色变化。</p>
-<ul class="md-list"><li><b>不读后端偏好。</b> 只认 localStorage；服务端持久化要自己接。</li><li><b>预置色值不做完整校验。</b> 生成器会拦色阶倒转/塌缩，但明度带与步进比</li></ul>
-<p class="sub">  只给警告 —— 观感问题需要人复核。</p>
   </div>
 
 </div>

@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -45,14 +50,14 @@ const open = ref(false);
   &lt;/UiDrawer&gt;
 &lt;/template&gt;</pre>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>open</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否打开（<code>v-model:open</code>）</td></tr><tr><td><code>title</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标题；也可用 <code>#title</code> 插槽</td></tr><tr><td><code>side</code></td><td>`&quot;left&quot; \</td><td>&quot;right&quot;`</td><td><code>&quot;right&quot;</code></td><td>滑出方向</td></tr><tr><td><code>closable</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否显示关闭按钮</td></tr><tr><td><code>restoreFocus</code></td><td><code>boolean</code></td><td><code>true</code></td><td>关闭时还原焦点</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>open</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否打开（<code>v-model:open</code>）</td></tr><tr><td><code>title</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标题；也可用 <code>#title</code> 插槽</td></tr><tr><td><code>side</code></td><td><code>&quot;left&quot; | &quot;right&quot;</code></td><td><code>&quot;right&quot;</code></td><td>滑出方向</td></tr><tr><td><code>closable</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否显示关闭按钮</td></tr><tr><td><code>restoreFocus</code></td><td><code>boolean</code></td><td><code>true</code></td><td>关闭时还原焦点</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:open</code></td><td><code>(open: boolean) =&gt; void</code></td><td>打开/关闭时</td></tr></tbody></table></div>
-<div class="tablewrap"><table><thead><tr><th>插槽</th><th>用途</th></tr></thead><tbody><tr><td>默认</td><td>正文（独立滚动区）</td></tr><tr><td><code>#title</code></td><td>标题</td></tr><tr><td><code>#footer</code></td><td>底部操作区（固定不滚动）</td></tr></tbody></table></div>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
-<ul class="md-list"><li>焦点陷阱、<code>Esc</code> 关闭、关闭后焦点还原 —— 与 <code>UiModal</code> 一致。</li><li>正文区独立滚动，头部与底部固定。</li><li>读屏：<code>role=&quot;dialog&quot;</code> + <code>aria-modal=&quot;true&quot;</code>。</li></ul>
-<h2 id="h2-边界">⑥ 边界</h2>
+<div class="tablewrap"><table><thead><tr><th>事件</th><th>参数</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:open</code></td><td><code>(open: boolean) =&gt; void</code></td><td>打开/关闭时</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th></tr></thead><tbody><tr><td>默认</td><td>正文（独立滚动区）</td></tr><tr><td><code>#title</code></td><td>标题</td></tr><tr><td><code>#footer</code></td><td>底部操作区（固定不滚动）</td></tr></tbody></table></div>
+<h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>不能同时开两个。</b> 与 Modal 一样有焦点陷阱冲突。</li><li><b>不支持上下方向。</b> 只有左右；底部弹出的操作单请用 Modal。</li><li><b>不支持拖拽调整宽度。</b> 宽度固定档位。</li><li><b>窄屏下宽度会占满</b>，此时它更像一个整页；这是刻意的，不提供关闭开关。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>焦点陷阱、<code>Esc</code> 关闭、关闭后焦点还原 —— 与 <code>UiModal</code> 一致。</li><li>正文区独立滚动，头部与底部固定。</li><li>读屏：<code>role=&quot;dialog&quot;</code> + <code>aria-modal=&quot;true&quot;</code>。</li></ul>
   </div>
 
 </div>

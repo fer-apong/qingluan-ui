@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -44,14 +49,12 @@ const groups = [
 <h2 id="h2-属性">③ 属性</h2>
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>groups</code></td><td><code>FooterGroup[]</code></td><td><code>[]</code></td><td>链接分组 <code>{ title, links }</code></td></tr><tr><td><code>tagline</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>品牌区的一句话说明</td></tr><tr><td><code>copyright</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>底栏版权文字</td></tr><tr><td><code>home</code></td><td><code>string</code></td><td><code>&quot;/&quot;</code></td><td>logo 链接地址</td></tr><tr><td><code>navLabel</code></td><td><code>string</code></td><td><code>&quot;页脚导航&quot;</code></td><td>链接区的可访问名称</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>插槽</th><th>用途</th></tr></thead><tbody><tr><td><code>#brand</code></td><td>品牌区</td></tr><tr><td><code>#meta</code></td><td>底栏附加内容（备案号、语言切换）</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th></tr></thead><tbody><tr><td><code>#brand</code></td><td>品牌区</td></tr><tr><td><code>#meta</code></td><td>底栏附加内容（备案号、语言切换）</td></tr></tbody></table></div>
 <p class="sub">无事件。</p>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>背景色固定为 <code>ink-800</code></b>，不跟随深色模式的 <code>--surface-dark</code> —— 那个令牌在深色下会变成比页面更亮的抬升面，页脚会&quot;浮起来&quot;。</li><li><b>不支持多语言切换内置。</b> 需要时用 <code>#meta</code> 插槽自己放。</li><li><b>不做社交图标行。</b> 需要时放 <code>#meta</code>。</li><li><b>不自动从路由生成链接。</b> <code>groups</code> 要你传。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li>链接是原生 <code>&lt;a&gt;</code>，可聚焦、<code>Enter</code> 跳转。</li><li>读屏：<code>&lt;footer&gt;</code> + 每个分组一个 <code>&lt;nav&gt;</code>。</li></ul>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>背景色固定为 <code>ink-800</code></b>，不跟随深色模式的 <code>--surface-dark</code> ——</li></ul>
-<p class="sub">  那个令牌在深色下会变成比页面更亮的抬升面，页脚会&quot;浮起来&quot;。</p>
-<ul class="md-list"><li><b>不支持多语言切换内置。</b> 需要时用 <code>#meta</code> 插槽自己放。</li><li><b>不做社交图标行。</b> 需要时放 <code>#meta</code>。</li><li><b>不自动从路由生成链接。</b> <code>groups</code> 要你传。</li></ul>
   </div>
 
 </div>

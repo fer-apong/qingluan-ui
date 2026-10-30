@@ -79,12 +79,16 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：干净，与 `v2.3.0` 一致
+- 工作区：有未提交改动，对应 `v2.3.1`
 - 进行中：无
-- 版本：`2.3.0` 已发布（tag 打在发布提交上）。本版新增 `UiThemePicker` 与预置主题、
-  「默认」槽与自定义色可逆共存、默认主色改为碧青 `#41B5C2`；主题 / 深色两页
-  重写为使用文档。详见 `CHANGELOG.md` 的 2.3.0 段与
-  `docs-dev/archive/2026-10-29-预置主题与主题选择器.md`
+- 版本：`2.3.1`。本版三件事：① 修表单组件的标签关联（`UiSlider` /
+  `UiDatePicker` / `UiMultiSelect` 的标签与控件没连上），`UiField` 增加
+  `as="group"` 与 `labelId`；② 12 个表单组件页统一到 input / textarea 标准；
+  ③ 重写文档时对照源码修掉 8 处「文档写了、组件没做」的缺陷
+  （`UiCardSelect` 依赖文档站样式、`UiMultiSelect` 的 `disabled` 不生效、
+  `UiDatePicker` 无 `disabled` 且超范围日期静默不可点、4 个分组组件缺
+  `aria-invalid`、`UiPopover` 的 dialog 语义与焦点、多选面板无方向键）。
+  详见 `CHANGELOG.md` 的 2.3.1 段
 - 版本规则：**每次推送升一个补丁号并打 tag**（`DEVELOPMENT.md` §7）
 - 方向：**有取舍的 Vue 3 组件工具包**。不要重新提出纯 HTML / Vue 2 版本或
   跨框架行为层 —— 依据与否决项见 `docs-dev/archive/2026-10-26-v2-component-toolkit.md`。
@@ -138,5 +142,13 @@
      （表格行数 + `data-fill` 不得残留占位符）；改这两页时同步更新期望值
   ⑮ 预置切换的重算由 `check-overflow` 里的「主题切换重算」断言守着
      （colors / theme / dark 三页）；新增依赖主色的页面时把页名加进去
-  ⑯ `build-package.mjs` 的浏览器脚本清单是手写的 —— 新增 `docs/*.browser.js`
+  ⑯ `UiSwitch`（标签在开关右侧、inline-flex）与 `UiUpload`（hint 在框内）
+     尚未改用 `UiField` —— 直接换会改布局，需要先决定这两种形态怎么表达
+  ⑰ `build-package.mjs` 的浏览器脚本清单是手写的 —— 新增 `docs/*.browser.js`
      或普通 `<script src>` 时容易漏拷（构建后那页脚本报错，dev 下正常）
+  ⑱ 演示岛与 `main.ts` 的加载链没有任何静态检查：`demos/index.ts` 曾出现重复
+     import 绑定（ESM 语法错误，整个 `main.ts` 不执行，全站演示静默空白），
+     `vue-tsc` 与 `npm run check` 都没拦住，只有打开页面才看得见。
+     排查「演示区空白」先看浏览器控制台，不要先怀疑 CSS
+  ⑲ 其余有插槽的组件页（modal / tabs / card / drawer / popover / tooltip）仍缺
+     插槽的演示与代码 —— 本轮只做到表单类 14 页

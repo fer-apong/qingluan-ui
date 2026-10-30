@@ -1,45 +1,59 @@
 <template>
-  <div class="demo__grid">
-    <div class="demo__item" style="grid-column: 1 / -1">
-      <span class="demo__lab">默认 · 带单位</span>
-      <UiStepper v-model="qty" label="数量" suffix="件" :min="1" :max="500" />
-    </div>
+  <UiStepper v-if="variant === 'md'" v-model="a" label="数量" suffix="件" :min="1" :max="500" />
 
-    <div class="demo__item">
-      <span class="demo__lab">到下限 · 减号禁用</span>
-      <UiStepper v-model="low" label="数量" suffix="件" :min="1" :max="500" />
-    </div>
+  <UiStepper v-else-if="variant === 'at-min'" v-model="b" label="数量" suffix="件" :min="1" :max="500" />
 
-    <div class="demo__item">
-      <span class="demo__lab">到上限 · 加号禁用</span>
-      <UiStepper v-model="high" label="数量" suffix="件" :min="1" :max="500" />
-    </div>
+  <UiStepper v-else-if="variant === 'at-max'" v-model="c" label="数量" suffix="件" :min="1" :max="500" />
 
-    <div class="demo__item">
-      <span class="demo__lab">三种尺寸</span>
-      <div style="display: flex; gap: var(--space-3); align-items: flex-end; flex-wrap: wrap">
-        <UiStepper v-model="s1" size="sm" label="小" />
-        <UiStepper v-model="s2" label="默认" />
-        <UiStepper v-model="s3" size="lg" label="大" />
-      </div>
-    </div>
+  <UiStepper v-else-if="variant === 'sm'" v-model="d" label="数量" suffix="件" size="sm" />
 
-    <div class="demo__item">
-      <span class="demo__lab">禁用</span>
-      <UiStepper v-model="locked" label="数量" suffix="件" disabled hint="库存锁定，暂不可修改" />
-    </div>
-  </div>
+  <UiStepper v-else-if="variant === 'lg'" v-model="e" label="数量" suffix="件" size="lg" />
+
+  <UiStepper
+    v-else-if="variant === 'step'"
+    v-model="f"
+    label="数量"
+    suffix="件"
+    :step-size="10"
+    :min="0"
+    :max="1000"
+  />
+
+  <UiStepper v-else-if="variant === 'error'" v-model="g" label="数量" error="超出库存上限" :max="500" />
+
+  <UiStepper
+    v-else-if="variant === 'disabled'"
+    v-model="h"
+    label="数量"
+    suffix="件"
+    disabled
+    hint="库存锁定，暂不可修改"
+  />
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue";
 import { UiStepper } from "@/vue";
 
-const qty = ref(10);
-const low = ref(1);
-const high = ref(500);
-const s1 = ref(5);
-const s2 = ref(10);
-const s3 = ref(20);
-const locked = ref(20);
+/* ============================================================
+   UiStepper 演示岛（单形式）
+   ------------------------------------------------------------
+   ⚠️ 新增形式时同步改三处：模板、variant 取值、index.ts 的注册名。
+   ============================================================ */
+
+withDefaults(
+  defineProps<{
+    variant?: "md" | "at-min" | "at-max" | "sm" | "lg" | "step" | "error" | "disabled";
+  }>(),
+  { variant: "md" },
+);
+
+const a = ref(10);
+const b = ref(1);
+const c = ref(500);
+const d = ref(5);
+const e = ref(20);
+const f = ref(100);
+const g = ref(600);
+const h = ref(20);
 </script>

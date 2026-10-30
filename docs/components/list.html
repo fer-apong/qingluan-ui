@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -46,14 +51,12 @@ function onSelect(item) {
 <h2 id="h2-属性">③ 属性</h2>
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>items</code></td><td><code>ListItem[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ title, desc?, href? }</code></td></tr><tr><td><code>divided</code></td><td><code>boolean</code></td><td><code>true</code></td><td>显示条目间分隔线</td></tr><tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整项可点击</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>select</code></td><td><code>(item, index) =&gt; void</code></td><td>点击某一条时</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>事件</th><th>参数</th><th>触发时机</th></tr></thead><tbody><tr><td><code>select</code></td><td><code>(item, index) =&gt; void</code></td><td>点击某一条时</td></tr></tbody></table></div>
 <p class="sub">无插槽。条目内容由 <code>items</code> 决定。</p>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不支持多列。</b> 永远单列纵向。</li><li><b>不支持自定义条目渲染。</b> 只有标题 + 描述两行，不能放缩略图或右侧操作。需要更复杂结构请直接用 <code>.card</code> 或自己写 <code>&lt;ul&gt;</code>。</li><li><b>不做虚拟滚动。</b> 上千条会全部渲染进 DOM，长列表请自己分页或虚拟化。</li><li><b>没有拖拽排序。</b></li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li><code>interactive</code> 时每项可聚焦，<code>Enter</code> / <code>Space</code> 触发 <code>select</code>。</li><li>有 <code>href</code> 的项渲染成链接，走原生导航而不是 <code>select</code>。</li><li>读屏：容器是 <code>&lt;ul&gt;</code>，每项 <code>&lt;li&gt;</code>。</li></ul>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>不支持多列。</b> 永远单列纵向。</li><li><b>不支持自定义条目渲染。</b> 只有标题 + 描述两行，不能放缩略图或右侧操作。</li></ul>
-<p class="sub">  需要更复杂结构请直接用 <code>.card</code> 或自己写 <code>&lt;ul&gt;</code>。</p>
-<ul class="md-list"><li><b>不做虚拟滚动。</b> 上千条会全部渲染进 DOM，长列表请自己分页或虚拟化。</li><li><b>没有拖拽排序。</b></li></ul>
   </div>
 
 </div>

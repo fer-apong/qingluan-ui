@@ -1,12 +1,22 @@
+import { defineComponent, h } from "vue";
+import DemoSelect from "./DemoSelect.vue";
+import DemoSwitch from "./DemoSwitch.vue";
+import DemoCheckboxGroup from "./DemoCheckboxGroup.vue";
+import DemoRadioGroup from "./DemoRadioGroup.vue";
+import DemoSegmented from "./DemoSegmented.vue";
+import DemoFilterChips from "./DemoFilterChips.vue";
+import DemoStepper from "./DemoStepper.vue";
+import DemoUpload from "./DemoUpload.vue";
+import DemoSlider from "./DemoSlider.vue";
+import DemoCardSelect from "./DemoCardSelect.vue";
+import DemoMultiSelect from "./DemoMultiSelect.vue";
+import DemoDatePicker from "./DemoDatePicker.vue";
 import DemoFieldStructure from "./DemoFieldStructure.vue";
 import DemoInput from "./DemoInput.vue";
+import DemoInputSlot from "./DemoInputSlot.vue";
 import DemoTextarea from "./DemoTextarea.vue";
-import DemoSelect from "./DemoSelect.vue";
 import DemoChoice from "./DemoChoice.vue";
-import DemoSwitch from "./DemoSwitch.vue";
-import DemoSegmented from "./DemoSegmented.vue";
 import DemoTabs from "./DemoTabs.vue";
-import DemoStepper from "./DemoStepper.vue";
 import DemoPagination from "./DemoPagination.vue";
 import DemoLanding from "./DemoLanding.vue";
 import DemoInstallSteps from "./DemoInstallSteps.vue";
@@ -14,7 +24,6 @@ import {
   DemoBreadcrumb, DemoCard, DemoDrawer, DemoEmpty, DemoIcon, DemoList,
   DemoModal, DemoPageHead, DemoPopover, DemoProse, DemoSkeleton, DemoSteps,
   DemoTooltip, DemoToast, DemoVisuallyHidden,
-  DemoUpload, DemoSlider, DemoCardSelect, DemoMultiSelect, DemoDatePicker,
   DemoSiteHeader, DemoSiteFooter, DemoSideNav, DemoThemeToggle, DemoThemePicker, DemoLocaleProvider,
   DemoStepTabs, DemoBackToTop, DemoIconButton, DemoIconInterface, DemoIconSizes,
   DemoIconWall, DemoBrandWall, DemoRegisteredIcon,
@@ -34,10 +43,136 @@ import {
    ⚠️ 演示组件只属于文档站，不进发布包。
    ============================================================ */
 
+/* 单形式演示：一个岛只渲染一种外观，与「① 外观」里的一行代码配对。
+   用工厂而不是写 8 个 SFC —— 它们只差一个 variant。 */
+const inputVariant = (variant: string) =>
+  defineComponent({ setup: () => () => h(DemoInput, { variant }) });
+
+const textareaVariant = (variant: string) =>
+  defineComponent({ setup: () => () => h(DemoTextarea, { variant }) });
+
+/* 其余表单组件的单形式工厂。它们只差 variant。 */
+const variantOf = (comp: any) => (variant: string) =>
+  defineComponent({ setup: () => () => h(comp, { variant }) });
+
+const selectVariant = variantOf(DemoSelect);
+const switchVariant = variantOf(DemoSwitch);
+const checkboxVariant = variantOf(DemoCheckboxGroup);
+const radioVariant = variantOf(DemoRadioGroup);
+const segmentedVariant = variantOf(DemoSegmented);
+const chipsVariant = variantOf(DemoFilterChips);
+const stepperVariant = variantOf(DemoStepper);
+const uploadVariant = variantOf(DemoUpload);
+const sliderVariant = variantOf(DemoSlider);
+const cardVariant = variantOf(DemoCardSelect);
+const multiVariant = variantOf(DemoMultiSelect);
+const dateVariant = variantOf(DemoDatePicker);
+
 export const FORM_DEMOS: Record<string, unknown> = {
   "field-structure": DemoFieldStructure,
   input: DemoInput,
+  "input-sm": inputVariant("sm"),
+  "input-md": inputVariant("md"),
+  "input-lg": inputVariant("lg"),
+  "input-prefix": inputVariant("prefix"),
+  "input-suffix": inputVariant("suffix"),
+  "input-clearable": inputVariant("clearable"),
+  "input-error": inputVariant("error"),
+  "input-disabled": inputVariant("disabled"),
+  "input-slot": DemoInputSlot,
   textarea: DemoTextarea,
+  "textarea-md": textareaVariant("md"),
+  "textarea-rows-2": textareaVariant("rows-2"),
+  "textarea-rows-8": textareaVariant("rows-8"),
+  "textarea-maxlength": textareaVariant("maxlength"),
+  "textarea-count": textareaVariant("count"),
+  "textarea-error": textareaVariant("error"),
+  "textarea-disabled": textareaVariant("disabled"),
+  "textarea-readonly": textareaVariant("readonly"),
+
+  /* ---- 单形式演示（① 外观用） ---- */
+  "select-md": selectVariant("md"),
+  "select-placeholder": selectVariant("placeholder"),
+  "select-required": selectVariant("required"),
+  "select-optional": selectVariant("optional"),
+  "select-error": selectVariant("error"),
+  "select-disabled": selectVariant("disabled"),
+  "select-option-disabled": selectVariant("option-disabled"),
+
+  "switch-md": switchVariant("md"),
+  "switch-off": switchVariant("off"),
+  "switch-sm": switchVariant("sm"),
+  "switch-error": switchVariant("error"),
+  "switch-disabled-off": switchVariant("disabled-off"),
+  "switch-disabled-on": switchVariant("disabled-on"),
+
+  "checkbox-md": checkboxVariant("md"),
+  "checkbox-row": checkboxVariant("row"),
+  "checkbox-required": checkboxVariant("required"),
+  "checkbox-error": checkboxVariant("error"),
+  "checkbox-disabled": checkboxVariant("disabled"),
+  "checkbox-option-disabled": checkboxVariant("option-disabled"),
+
+  "radio-md": radioVariant("md"),
+  "radio-row": radioVariant("row"),
+  "radio-required": radioVariant("required"),
+  "radio-error": radioVariant("error"),
+  "radio-disabled": radioVariant("disabled"),
+  "radio-option-disabled": radioVariant("option-disabled"),
+
+  "segmented-md": segmentedVariant("md"),
+  "segmented-wide": segmentedVariant("wide"),
+  "segmented-option-disabled": segmentedVariant("option-disabled"),
+
+  "chips-md": chipsVariant("md"),
+  "chips-required": chipsVariant("required"),
+  "chips-error": chipsVariant("error"),
+  "chips-disabled": chipsVariant("disabled"),
+  "chips-option-disabled": chipsVariant("option-disabled"),
+
+  "stepper-md": stepperVariant("md"),
+  "stepper-at-min": stepperVariant("at-min"),
+  "stepper-at-max": stepperVariant("at-max"),
+  "stepper-sm": stepperVariant("sm"),
+  "stepper-lg": stepperVariant("lg"),
+  "stepper-step": stepperVariant("step"),
+  "stepper-error": stepperVariant("error"),
+  "stepper-disabled": stepperVariant("disabled"),
+
+  "upload-md": uploadVariant("md"),
+  "upload-sm": uploadVariant("sm"),
+  "upload-single": uploadVariant("single"),
+  "upload-multiple": uploadVariant("multiple"),
+  "upload-error": uploadVariant("error"),
+  "upload-disabled": uploadVariant("disabled"),
+  "upload-image": uploadVariant("image"),
+
+  "slider-md": sliderVariant("md"),
+  "slider-no-ticks": sliderVariant("no-ticks"),
+  "slider-range": sliderVariant("range"),
+  "slider-error": sliderVariant("error"),
+  "slider-disabled": sliderVariant("disabled"),
+
+  "card-select-md": cardVariant("md"),
+  "card-select-two-col": cardVariant("two-col"),
+  "card-select-required": cardVariant("required"),
+  "card-select-error": cardVariant("error"),
+  "card-select-option-disabled": cardVariant("option-disabled"),
+  "card-select-disabled": cardVariant("disabled"),
+
+  "multi-select-md": multiVariant("md"),
+  "multi-select-filled": multiVariant("filled"),
+  "multi-select-collapse": multiVariant("collapse"),
+  "multi-select-required": multiVariant("required"),
+  "multi-select-error": multiVariant("error"),
+  "multi-select-disabled": multiVariant("disabled"),
+
+  "date-picker-md": dateVariant("md"),
+  "date-picker-limited": dateVariant("limited"),
+  "date-picker-required": dateVariant("required"),
+  "date-picker-error": dateVariant("error"),
+  "date-picker-disabled": dateVariant("disabled"),
+
   select: DemoSelect,
   choice: DemoChoice,
   switch: DemoSwitch,

@@ -37,15 +37,7 @@ import { UiBackToTop } from "ui-standards";
 
 无事件、无插槽。
 
-## ⑤ 交互与键盘
-
-- **点击**：滚回顶部。`prefers-reduced-motion: reduce` 时用瞬时跳转，否则平滑滚动。
-- **Tab**：可见时进入 Tab 序；不可见时 `pointer-events: none` 且 `visibility: hidden`，
-  不会被聚焦。
-- **读屏**：`aria-label` 说明用途（「回到顶部」/ "Back to top"）。
-- **滚动监听**：passive 监听 + `requestAnimationFrame` 节流。
-
-## ⑥ 边界
+## ⑤ 边界
 
 - **不是「滚动进度」指示器。** 只有显示 / 隐藏两态，不显示百分比。
 - **不接管滚动容器。** 读的是 `window.scrollY` —— 页面滚动发生在某个内部
@@ -54,3 +46,11 @@ import { UiBackToTop } from "ui-standards";
   自动适配 RTL。要放别处就自己写按钮。
 - **不可见时不可聚焦**，所以键盘用户不会 Tab 到一个看不见的按钮。
 - **层级是 `--z-sticky`**，低于抽屉与 Toast —— 打开模态框时它不会浮在遮罩上。
+
+## ⑥ 交互与键盘
+
+- **点击**：滚回顶部。`prefers-reduced-motion: reduce` 时用瞬时跳转，否则平滑滚动。
+- **Tab**：可见时进入 Tab 序；不可见时 `pointer-events: none` 且 `visibility: hidden`，
+  不会被聚焦。
+- **读屏**：`aria-label` 说明用途（「回到顶部」/ "Back to top"）。
+- **滚动监听**：passive 监听 + `requestAnimationFrame` 节流。

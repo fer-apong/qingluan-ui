@@ -6,7 +6,7 @@
 
    ① 每个导出的 Ui* 组件，在 docs-dev/components/ 有对应页面
    ② 每个组件页有完整的六段契约：① 外观 / ② 基础用法 /
-      ③ 属性 / ④ 事件与插槽 / ⑤ 交互与键盘 / ⑥ 边界
+      ③ 属性 / ④ 事件与插槽 / ⑤ 边界 / ⑥ 交互与键盘
       且第 ⑥ 段不能为空
 
    为什么要做成脚本：参考文档里写着「缺一段视为未完成」，但靠人
@@ -53,7 +53,7 @@ if (errors.length) {
   console.error(`\n✗ 组件文档未达标（${errors.length} 项）：`);
   for (const e of errors) console.error(`  · ${e}`);
   console.error("\n每个组件页必须有六段：① 外观 ② 基础用法 ③ 属性 ④ 事件与插槽");
-  console.error("⑤ 交互与键盘 ⑥ 边界。要求见 docs-dev/components/README.md。\n");
+  console.error("⑤ 边界 ⑥ 交互与键盘。要求见 docs-dev/components/README.md。\n");
   process.exit(1);
 }
 

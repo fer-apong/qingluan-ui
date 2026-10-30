@@ -1,70 +1,89 @@
 <template>
-  <div class="field">
-    <span v-if="label" class="field__label">{{ label }}</span>
-
-    <div class="slider" :class="{ 'slider--disabled': disabled }">
-      <div class="slider__head">
-        <span class="slider__value">{{ display }}</span>
-        <span class="slider__range-label">{{ rangeLabel }}</span>
-      </div>
-
-      <!-- 单值 -->
-      <input
-        v-if="!range"
-        type="range"
-        :min="min"
-        :max="max"
-        :step="step"
-        :value="singleValue"
-        :disabled="disabled"
-        :aria-label="ariaLabel || label || undefined"
-        :style="{ '--slider-pct': pct(singleValue) + '%' }"
-        @input="onSingleInput"
+  <UiField
+    :as="isRange ? 'group' : 'field'"
+    :label="label"
+    :hint="hint"
+    :error="error"
+    :disabled="disabled"
+  >
+    <template #default="{ id, labelId, describedBy, invalid }">
+      <!-- 区间模式没有「那一个」控件可以 for：外层作为一组，用 aria-labelledby
+           指向标签，两端滑块各自带 aria-label（最小值 / 最大值）。 -->
+      <div
+        class="slider"
+        :class="{ 'slider--disabled': disabled }"
+        :role="isRange ? 'group' : undefined"
+        :aria-labelledby="isRange ? labelId : undefined"
+        :aria-describedby="isRange ? describedBy : undefined"
       >
+        <div class="slider__head">
+          <span class="slider__value">{{ display }}</span>
+          <span class="slider__range-label">{{ rangeLabel }}</span>
+        </div>
 
-      <!-- 区间：两个 range 叠加，下层自绘轨道 -->
-      <div v-else class="range2">
-        <span class="range2__track"></span>
-        <span
-          class="range2__fill"
-          :style="{ '--range-from': pct(low) + '%', '--range-to': (100 - pct(high)) + '%' }"
-        ></span>
+        <!-- 单值 -->
         <input
+          v-if="!range"
+          :id="id"
           type="range"
           :min="min"
           :max="max"
           :step="step"
-          :value="low"
+          :value="singleValue"
           :disabled="disabled"
-          :aria-label="lowLabel"
-          style="z-index: 2"
-          @input="onLowInput"
+          :aria-label="ariaLabel"
+          :aria-describedby="describedBy"
+          :aria-invalid="invalid"
+          :style="{ '--slider-pct': pct(singleValue) + '%' }"
+          @input="onSingleInput"
         >
-        <input
-          type="range"
-          :min="min"
-          :max="max"
-          :step="step"
-          :value="high"
-          :disabled="disabled"
-          :aria-label="highLabel"
-          style="z-index: 1"
-          @input="onHighInput"
-        >
-      </div>
 
-      <div v-if="ticks.length" class="slider__ticks">
-        <span v-for="tick in ticks" :key="tick">{{ tick }}</span>
-      </div>
-    </div>
+        <!-- 区间：两个 range 叠加，下层自绘轨道 -->
+        <div v-else class="range2">
+          <span class="range2__track"></span>
+          <span
+            class="range2__fill"
+            :style="{ '--range-from': pct(low) + '%', '--range-to': (100 - pct(high)) + '%' }"
+          ></span>
+          <input
+            type="range"
+            :min="min"
+            :max="max"
+            :step="step"
+            :value="low"
+            :disabled="disabled"
+            :aria-label="lowLabel"
+            :aria-describedby="describedBy"
+            :aria-invalid="invalid"
+            style="z-index: 2"
+            @input="onLowInput"
+          >
+          <input
+            type="range"
+            :min="min"
+            :max="max"
+            :step="step"
+            :value="high"
+            :disabled="disabled"
+            :aria-label="highLabel"
+            :aria-describedby="describedBy"
+            :aria-invalid="invalid"
+            style="z-index: 1"
+            @input="onHighInput"
+          >
+        </div>
 
-    <span v-if="hint" class="field__hint">{{ hint }}</span>
-    <span v-if="error" class="field__error">{{ error }}</span>
-  </div>
+        <div v-if="ticks.length" class="slider__ticks">
+          <span v-for="tick in ticks" :key="tick">{{ tick }}</span>
+        </div>
+      </div>
+    </template>
+  </UiField>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
+import UiField from "./UiField.vue";
 
 /* ============================================================
    UiSlider —— 滑块
@@ -75,6 +94,11 @@ import { computed } from "vue";
       越界的输入会被钳住，而不是让两端互换。
    ⚠️ 滑块不适合精确输入。需要精确值的场景应配一个 UiInput
       双向同步，这也是价格筛选的常见做法。
+
+   ⚠️ 标签关联分两种：单值时 <label for> 指向那一个滑块；区间时没有
+      单个控件可指，外层包成一组、用 aria-labelledby 指向标签。
+      早先的版本把标签渲染成没有 id 的 <span>，连 aria-labelledby 都
+      接不上 —— 点标签不聚焦、读屏也读不到字段名。
    ============================================================ */
 
 const props = withDefaults(

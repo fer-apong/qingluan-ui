@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -47,14 +52,12 @@ const open = ref(false);
 <h2 id="h2-属性">③ 属性</h2>
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>open</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否打开（<code>v-model:open</code>）</td></tr><tr><td><code>title</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标题；也可用 <code>#title</code> 插槽</td></tr><tr><td><code>closable</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否显示右上角关闭按钮</td></tr><tr><td><code>closeOnBackdrop</code></td><td><code>boolean</code></td><td><code>true</code></td><td>点遮罩是否关闭</td></tr><tr><td><code>restoreFocus</code></td><td><code>boolean</code></td><td><code>true</code></td><td>关闭时还原焦点</td></tr><tr><td><code>closeLabel</code></td><td><code>string</code></td><td><code>&quot;关闭&quot;</code></td><td>关闭按钮的可访问名称</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:open</code></td><td><code>(open: boolean) =&gt; void</code></td><td>打开/关闭时</td></tr></tbody></table></div>
-<div class="tablewrap"><table><thead><tr><th>插槽</th><th>用途</th></tr></thead><tbody><tr><td>默认</td><td>正文</td></tr><tr><td><code>#title</code></td><td>标题</td></tr><tr><td><code>#footer</code></td><td>底部操作区</td></tr></tbody></table></div>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<div class="tablewrap"><table><thead><tr><th>事件</th><th>参数</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:open</code></td><td><code>(open: boolean) =&gt; void</code></td><td>打开/关闭时</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th></tr></thead><tbody><tr><td>默认</td><td>正文</td></tr><tr><td><code>#title</code></td><td>标题</td></tr><tr><td><code>#footer</code></td><td>底部操作区</td></tr></tbody></table></div>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不支持嵌套多个 Modal。</b> 焦点陷阱与滚动锁会有冲突。嵌套交互请用 Drawer。</li><li><b>不支持非模态（无遮罩）模式。</b> 需要不打断流程的浮层请用 <code>UiPopover</code>。</li><li><b><code>Esc</code> 无法通过属性禁用。</b> 原生 <code>&lt;dialog&gt;</code> 的行为；确实需要拦截时在 <code>cancel</code> 事件里 <code>preventDefault</code>。</li><li><b>关闭动画依赖 <code>prefers-reduced-motion</code></b>，没有单独的动画开关。</li><li><b>不是抽屉。</b> 左右滑出的面板用 <code>UiDrawer</code>。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li>打开时焦点移入面板并被陷阱锁住；<code>Tab</code> 不会跑到页面其他部分。</li><li><code>Esc</code> 关闭（可通过不放 <code>closable</code> 也无法完全禁用，见边界）。</li><li>关闭后焦点回到触发元素（<code>restoreFocus</code>）。</li><li>打开期间锁定页面滚动，支持嵌套。</li><li>读屏：原生 <code>&lt;dialog&gt;</code>，带 <code>aria-labelledby</code> 指向标题。</li></ul>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>不支持嵌套多个 Modal。</b> 焦点陷阱与滚动锁会有冲突。嵌套交互请用 Drawer。</li><li><b>不支持非模态（无遮罩）模式。</b> 需要不打断流程的浮层请用 <code>UiPopover</code>。</li><li><b><code>Esc</code> 无法通过属性禁用。</b> 原生 <code>&lt;dialog&gt;</code> 的行为；确实需要拦截时</li></ul>
-<p class="sub">  在 <code>cancel</code> 事件里 <code>preventDefault</code>。</p>
-<ul class="md-list"><li><b>关闭动画依赖 <code>prefers-reduced-motion</code></b>，没有单独的动画开关。</li><li><b>不是抽屉。</b> 左右滑出的面板用 <code>UiDrawer</code>。</li></ul>
   </div>
 
 </div>

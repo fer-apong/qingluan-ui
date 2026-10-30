@@ -47,15 +47,7 @@ import { useTheme } from "ui-standards";
 const { mode, resolved, setMode, cycle } = useTheme({ defaultMode: "dark" });
 ```
 
-## ⑤ 交互与键盘
-
-- 点击循环：浅色 → 深色 → 跟随系统 → 浅色。
-- 键盘：`Tab` 聚焦，`Enter` / `Space` 切换。
-- `aria-label` 会说明当前状态；跟随系统时还会说明实际生效的是深还是浅。
-- 写的是 `<html data-theme>`；跟随系统时**移除该属性**，让 `prefers-color-scheme` 生效。
-- 系统偏好实时变化时，跟随模式下会立即响应，不需要刷新。
-
-## ⑥ 边界
+## ⑤ 边界
 
 - **不处理首屏闪白。** 组件在 `onMounted` 才接管，第一帧已经渲染过。
   必须靠上面那段 `<head>` 内联脚本，**跳过它就会看到白闪**。
@@ -63,3 +55,11 @@ const { mode, resolved, setMode, cycle } = useTheme({ defaultMode: "dark" });
 - **不读后端偏好。** 只认 localStorage；服务端持久化要自己接。
 - **不提供下拉式三选一。** 只有一个循环按钮；要显式三选项请用 `useTheme()` 自己搭。
 - **不支持自定义图标。** 三个状态的图标固定。
+
+## ⑥ 交互与键盘
+
+- 点击循环：浅色 → 深色 → 跟随系统 → 浅色。
+- 键盘：`Tab` 聚焦，`Enter` / `Space` 切换。
+- `aria-label` 会说明当前状态；跟随系统时还会说明实际生效的是深还是浅。
+- 写的是 `<html data-theme>`；跟随系统时**移除该属性**，让 `prefers-color-scheme` 生效。
+- 系统偏好实时变化时，跟随模式下会立即响应，不需要刷新。

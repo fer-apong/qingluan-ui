@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -40,13 +45,10 @@ import { UiVisuallyHidden } from &quot;ui-standards&quot;;
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>as</code></td><td><code>string</code></td><td><code>&quot;span&quot;</code></td><td>渲染的标签。需要块级语义时传 <code>&quot;div&quot;</code></td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub">默认插槽：要提供给读屏的文本。无事件。</p>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不是 <code>display: none</code>。</b> 那会把内容从无障碍树里一起删掉，读屏也读不到。</li><li><b>不要用来藏可见内容。</b> 它的语义是「这段文字只给读屏」。要隐藏视觉内容请用<code>hidden</code> 属性或 CSS。</li><li><b>不处理焦点可见性。</b> 如果它内部含有可聚焦元素，那些元素会聚焦到看不见的位置 —— 只放纯文本。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li>不可聚焦、不接收键盘事件。</li><li>内容仍在无障碍树里，读屏会朗读；视觉上被裁成 1px 并移出可视区。</li></ul>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>不是 <code>display: none</code>。</b> 那会把内容从无障碍树里一起删掉，读屏也读不到。</li><li><b>不要用来藏可见内容。</b> 它的语义是「这段文字只给读屏」。要隐藏视觉内容请用</li></ul>
-<p class="sub">  <code>hidden</code> 属性或 CSS。</p>
-<ul class="md-list"><li><b>不处理焦点可见性。</b> 如果它内部含有可聚焦元素，那些元素会聚焦到看不见的位置 ——</li></ul>
-<p class="sub">  只放纯文本。</p>
   </div>
 
 </div>

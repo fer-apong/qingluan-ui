@@ -1,13 +1,25 @@
 <template>
-  <div class="field">
-    <span v-if="label" :id="labelId" class="field__label">{{ label }}</span>
-
-    <UiPopover
-      class="select-trigger"
-      role="dialog"
-      :offset="8"
-      @update:model-value="open = $event"
-    >
+  <UiField
+    :label="label"
+    :hint="hint"
+    :error="error"
+    :required="required"
+    :optional="optional"
+    :disabled="disabled"
+  >
+    <template #default="{ id, labelId, describedBy, invalid, disabled: fieldDisabled }: any">
+      <UiPopover
+        :id="id"
+        class="select-trigger"
+        :class="{ 'input--error': Boolean(error) }"
+        role="dialog"
+        :offset="8"
+        :disabled="fieldDisabled"
+        :aria-labelledby="label ? labelId : undefined"
+        :aria-describedby="describedBy"
+        :aria-invalid="invalid"
+        @update:model-value="open = $event"
+      >
       <template #trigger>
         <span v-if="!display" class="select-trigger__placeholder">
           {{ placeholder || t("date.placeholder") }}
@@ -36,6 +48,7 @@
               'dp__d--sel': cell.iso === modelValue,
               'dp__d--today': cell.iso === todayIso,
             }"
+            :disabled="isDisabled(cell.iso)"
             @click="pick(cell.iso)"
           >{{ cell.day }}</button>
         </div>
@@ -45,15 +58,14 @@
           <button type="button" class="dp__link" @click="pick('')">{{ t("date.clear") }}</button>
         </div>
       </div>
-    </UiPopover>
-
-    <span v-if="hint" class="field__hint">{{ hint }}</span>
-    <span v-if="error" class="field__error">{{ error }}</span>
-  </div>
+      </UiPopover>
+    </template>
+  </UiField>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useId, watch } from "vue";
+import { computed, ref, watch } from "vue";
+import UiField from "./UiField.vue";
 import UiPopover from "./UiPopover.vue";
 import { useUiLocale } from "../i18n";
 
@@ -82,21 +94,30 @@ const props = withDefaults(
     hint?: string;
     /** 错误文字 */
     error?: string;
+    /** 必填标记：标签后出现 * */
+    required?: boolean;
+    /** 选填标记：标签后出现「选填」 */
+    optional?: boolean;
     /** 占位文字 */
     placeholder?: string;
     /** 最早可选日期 */
     min?: string;
     /** 最晚可选日期 */
     max?: string;
+    /** 禁用 */
+    disabled?: boolean;
   }>(),
   {
     modelValue: "",
     label: "",
     hint: "",
     error: "",
+    required: false,
+    optional: false,
     placeholder: "",
     min: undefined,
     max: undefined,
+    disabled: false,
   },
 );
 
@@ -105,8 +126,6 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useUiLocale();
-const uid = useId();
-const labelId = computed(() => `date-${uid}-label`);
 
 const open = ref(false);
 const today = new Date();

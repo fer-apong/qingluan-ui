@@ -1,49 +1,57 @@
 <template>
-  <div class="field">
-    <span v-if="label" :id="legendId" class="field__label">{{ label }}</span>
-
-    <div
-      class="choice-group"
-      :class="{ 'choice-group--row': direction === 'row' }"
-      role="group"
-      :aria-labelledby="label ? legendId : undefined"
-      :aria-describedby="describedBy"
-    >
-      <label
-        v-for="opt in options"
-        :key="String(opt.value)"
-        class="choice"
-        :class="{ 'choice--disabled': opt.disabled || disabled }"
+  <UiField
+    as="group"
+    :label="label"
+    :hint="hint"
+    :error="error"
+    :required="required"
+    :optional="optional"
+    :disabled="disabled"
+  >
+    <template #default="{ labelId, describedBy, invalid }">
+      <div
+        class="choice-group"
+        :class="{ 'choice-group--row': direction === 'row' }"
+        role="group"
+        :aria-labelledby="label ? labelId : undefined"
+        :aria-describedby="describedBy"
+        :aria-invalid="invalid"
       >
-        <input
-          type="checkbox"
-          class="choice__input"
-          :value="opt.value"
-          :checked="isChecked(opt.value)"
-          :disabled="opt.disabled || disabled"
-          :name="name"
-          @change="toggle(opt.value, ($event.target as HTMLInputElement).checked)"
+        <label
+          v-for="opt in options"
+          :key="String(opt.value)"
+          class="choice"
+          :class="{ 'choice--disabled': opt.disabled || disabled }"
         >
-        <span class="choice__mark" aria-hidden="true"></span>
-        <span>{{ opt.label }}</span>
-      </label>
-    </div>
-
-    <span v-if="error" :id="errorId" class="field__error">{{ error }}</span>
-    <span v-if="hint" :id="hintId" class="field__hint">{{ hint }}</span>
-  </div>
+          <input
+            type="checkbox"
+            class="choice__input"
+            :value="opt.value"
+            :checked="isChecked(opt.value)"
+            :disabled="opt.disabled || disabled"
+            :name="name"
+            @change="toggle(opt.value, ($event.target as HTMLInputElement).checked)"
+          >
+          <span class="choice__mark" aria-hidden="true"></span>
+          <span>{{ opt.label }}</span>
+        </label>
+      </div>
+    </template>
+  </UiField>
 </template>
 
 <script setup lang="ts">
-import { computed, useId } from "vue";
+import UiField from "./UiField.vue";
 
 /* ============================================================
    UiCheckboxGroup —— 多选组
    ─────────────────────────────────────────────────────────
    传一组选项和一个数组，组件负责勾选状态、禁用项与无障碍分组。
 
-   ⚠️ 用 role="group" + aria-labelledby 而不是裸 <div>：
-      读屏进入这组选项时会先播报组名，否则用户不知道在选什么。
+   ⚠️ 标签行走 UiField 的 group 模式：标签是 <span id>，容器用
+      role="group" + aria-labelledby 指过去。组里没有「那一个」控件
+      可以 <label for>，所以必须走 labelledby。早先这里自己复制了一份
+      field 标记与 id 计算，改了容易漏其中一处。
    ============================================================ */
 
 export interface ChoiceOption {
@@ -64,6 +72,10 @@ const props = withDefaults(
     hint?: string;
     /** 错误文字 */
     error?: string;
+    /** 必填标记：标签后出现 * */
+    required?: boolean;
+    /** 选填标记：标签后出现「选填」 */
+    optional?: boolean;
     /** 排列方向，≤4 项时可用 row */
     direction?: "column" | "row";
     /** 整组禁用 */
@@ -76,6 +88,8 @@ const props = withDefaults(
     label: "",
     hint: "",
     error: "",
+    required: false,
+    optional: false,
     direction: "column",
     disabled: false,
     name: undefined,
@@ -85,17 +99,6 @@ const props = withDefaults(
 const emit = defineEmits<{
   "update:modelValue": [value: (string | number)[]];
 }>();
-
-const uid = useId();
-const legendId = computed(() => `choice-${uid}-label`);
-const hintId = computed(() => `choice-${uid}-hint`);
-const errorId = computed(() => `choice-${uid}-error`);
-const describedBy = computed(() => {
-  const ids = [props.error ? errorId.value : "", props.hint ? hintId.value : ""]
-    .filter(Boolean)
-    .join(" ");
-  return ids || undefined;
-});
 
 function isChecked(value: string | number): boolean {
   return props.modelValue.includes(value);

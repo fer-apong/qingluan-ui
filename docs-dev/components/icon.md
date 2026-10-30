@@ -43,13 +43,7 @@ import { UiIcon } from "ui-standards";
 
 无事件、无插槽。图标内容由 `name` 决定。
 
-## ⑤ 交互与键盘
-
-- 图标本身不可聚焦、不可点击。要能点请用 `UiIconButton`（或 `.icon-btn` 包一层并给 `aria-label`）。
-- 读屏：有 `label` 时 `role="img"` 并朗读该名称；无 `label` 时 `aria-hidden="true"`，
-  完全跳过。
-
-## ⑥ 边界
+## ⑤ 边界
 
 - **不做旋转/脉冲等动画。** 动效由使用方的 CSS 负责。
 - **不用外部 sprite。** 图标数据已内联进 JS 包（约 150 KB 原始），
@@ -64,3 +58,9 @@ import { UiIcon } from "ui-standards";
 - **品牌图标必须传 `brand`。** 品牌是填充路径，用描边渲染会多出一圈边。
 - **名字拼错不报错。** 渲染为空，控制台警告一次。内置名有类型提示，
   自注册的名字没有 —— 用 `hasIcon(name)` 查。
+
+## ⑥ 交互与键盘
+
+- 图标本身不可聚焦、不可点击。要能点请用 `UiIconButton`（或 `.icon-btn` 包一层并给 `aria-label`）。
+- 读屏：有 `label` 时 `role="img"` 并朗读该名称；无 `label` 时 `aria-hidden="true"`，
+  完全跳过。

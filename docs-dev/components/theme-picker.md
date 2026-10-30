@@ -76,18 +76,7 @@ import { useThemePreset } from "ui-standards";
 const { current, preset, presets, setPreset } = useThemePreset();
 ```
 
-## ⑤ 交互与键盘
-
-- 点击调色板按钮展开菜单；再点一次、点外部、按 `Esc` 关闭。
-- `↑` `↓` 在菜单项之间移动，`Home` / `End` 跳首尾，`Enter` / `Space` 选中。
-- 菜单项是 `role="menuitemradio"` + `aria-checked` —— 这是「单选状态」，不是「执行动作」。
-- 选中后焦点回到触发器，菜单关闭。
-- 写的是 `<html data-brand="<id>">`；样式表按 `:root[data-brand]` 覆盖颜色变量。
-- 浏览器 `localStorage["ui-theme-brand"]` 记住选择，刷新与切页都保留。
-- 另一个标签页换了主题，本页通过 `storage` 事件跟着换。
-- 与深浅色是两条独立的轴，可以同时使用。
-
-## ⑥ 边界
+## ⑤ 边界
 
 - **实心面上的文字色由预置数据决定，不按对比度自动翻转。** `presets.json`
   顶层声明 `"onPrimary": "light"`，所以每套预置的实心底都是**标准色本身**
@@ -116,3 +105,14 @@ const { current, preset, presets, setPreset } = useThemePreset();
 - **不读后端偏好。** 只认 localStorage；服务端持久化要自己接。
 - **预置色值不做完整校验。** 生成器会拦色阶倒转/塌缩，但明度带与步进比
   只给警告 —— 观感问题需要人复核。
+
+## ⑥ 交互与键盘
+
+- 点击调色板按钮展开菜单；再点一次、点外部、按 `Esc` 关闭。
+- `↑` `↓` 在菜单项之间移动，`Home` / `End` 跳首尾，`Enter` / `Space` 选中。
+- 菜单项是 `role="menuitemradio"` + `aria-checked` —— 这是「单选状态」，不是「执行动作」。
+- 选中后焦点回到触发器，菜单关闭。
+- 写的是 `<html data-brand="<id>">`；样式表按 `:root[data-brand]` 覆盖颜色变量。
+- 浏览器 `localStorage["ui-theme-brand"]` 记住选择，刷新与切页都保留。
+- 另一个标签页换了主题，本页通过 `storage` 事件跟着换。
+- 与深浅色是两条独立的轴，可以同时使用。

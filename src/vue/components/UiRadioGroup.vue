@@ -1,41 +1,48 @@
 <template>
-  <div class="field">
-    <span v-if="label" :id="legendId" class="field__label">{{ label }}</span>
-
-    <div
-      class="choice-group"
-      :class="{ 'choice-group--row': direction === 'row' }"
-      role="radiogroup"
-      :aria-labelledby="label ? legendId : undefined"
-      :aria-describedby="describedBy"
-    >
-      <label
-        v-for="opt in options"
-        :key="String(opt.value)"
-        class="choice"
-        :class="{ 'choice--disabled': opt.disabled || disabled }"
+  <UiField
+    as="group"
+    :label="label"
+    :hint="hint"
+    :error="error"
+    :required="required"
+    :optional="optional"
+    :disabled="disabled"
+  >
+    <template #default="{ labelId, describedBy, invalid }">
+      <div
+        class="choice-group"
+        :class="{ 'choice-group--row': direction === 'row' }"
+        role="radiogroup"
+        :aria-labelledby="label ? labelId : undefined"
+        :aria-describedby="describedBy"
+        :aria-invalid="invalid"
       >
-        <input
-          type="radio"
-          class="choice__input"
-          :value="opt.value"
-          :checked="modelValue === opt.value"
-          :disabled="opt.disabled || disabled"
-          :name="groupName"
-          @change="select(opt.value)"
+        <label
+          v-for="opt in options"
+          :key="String(opt.value)"
+          class="choice"
+          :class="{ 'choice--disabled': opt.disabled || disabled }"
         >
-        <span class="choice__mark choice__mark--radio" aria-hidden="true"></span>
-        <span>{{ opt.label }}</span>
-      </label>
-    </div>
-
-    <span v-if="error" :id="errorId" class="field__error">{{ error }}</span>
-    <span v-if="hint" :id="hintId" class="field__hint">{{ hint }}</span>
-  </div>
+          <input
+            type="radio"
+            class="choice__input"
+            :value="opt.value"
+            :checked="modelValue === opt.value"
+            :disabled="opt.disabled || disabled"
+            :name="groupName"
+            @change="select(opt.value)"
+          >
+          <span class="choice__mark choice__mark--radio" aria-hidden="true"></span>
+          <span>{{ opt.label }}</span>
+        </label>
+      </div>
+    </template>
+  </UiField>
 </template>
 
 <script setup lang="ts">
 import { computed, useId } from "vue";
+import UiField from "./UiField.vue";
 
 /* ============================================================
    UiRadioGroup —— 单选组
@@ -66,6 +73,10 @@ const props = withDefaults(
     hint?: string;
     /** 错误文字 */
     error?: string;
+    /** 必填标记：标签后出现 * */
+    required?: boolean;
+    /** 选填标记：标签后出现「选填」 */
+    optional?: boolean;
     /** 排列方向 */
     direction?: "column" | "row";
     /** 整组禁用 */
@@ -78,6 +89,8 @@ const props = withDefaults(
     label: "",
     hint: "",
     error: "",
+    required: false,
+    optional: false,
     direction: "column",
     disabled: false,
     name: undefined,
@@ -88,18 +101,9 @@ const emit = defineEmits<{
   "update:modelValue": [value: string | number];
 }>();
 
+/* 同组单选必须共用 name 才会互通：没传 name 时用 useId 造一个 */
 const uid = useId();
-const legendId = computed(() => `radio-${uid}-label`);
-const hintId = computed(() => `radio-${uid}-hint`);
-const errorId = computed(() => `radio-${uid}-error`);
 const groupName = computed(() => props.name ?? `radio-${uid}`);
-
-const describedBy = computed(() => {
-  const ids = [props.error ? errorId.value : "", props.hint ? hintId.value : ""]
-    .filter(Boolean)
-    .join(" ");
-  return ids || undefined;
-});
 
 function select(value: string | number): void {
   emit("update:modelValue", value);

@@ -48,24 +48,16 @@ const selected = ref("");
 
 ## ④ 事件与插槽
 
-| 名称 | 类型 | 触发时机 |
+| 事件 | 参数 | 触发时机 |
 |---|---|---|
 | `update:modelValue` | `(open: boolean) => void` | 打开/关闭时 |
 
-| 插槽 | 用途 |
+| 插槽 | 内容 |
 |---|---|
 | `#trigger` | 触发器内容（根节点本身已是 `<button>`） |
 | 默认 | 面板内容 |
 
-## ⑤ 交互与键盘
-
-- 点击触发器切换；点外部、按 `Esc` 关闭。
-- `role="menu"` 时：`↑` `↓` 在 `[role=menuitem]` 之间移动，`Home` / `End` 跳首尾。
-- 打开后焦点移入面板。
-- **属性透传**：`class`、`aria-*` 等会落到触发器按钮上（组件内部显式 `v-bind="$attrs"`）。
-- 读屏：触发器带 `aria-expanded` / `aria-haspopup` / `aria-controls`。
-
-## ⑥ 边界
+## ⑤ 边界
 
 - **不做子菜单。** 嵌套菜单的键盘语义复杂，需要时自己实现。
 - **不做模态。** 没有焦点陷阱，`Tab` 可以离开面板。
@@ -75,3 +67,11 @@ const selected = ref("");
   （或受控使用 `v-model`）。
 - **面板在 `Teleport` 到 `body`**，所以父级的 CSS 变量与作用域样式影响不到它；
   主题色靠 `:root` 上的令牌继承。
+
+## ⑥ 交互与键盘
+
+- 点击触发器切换；点外部、按 `Esc` 关闭。
+- `role="menu"` 时：`↑` `↓` 在 `[role=menuitem]` 之间移动，`Home` / `End` 跳首尾。
+- 打开后焦点移入面板。
+- **属性透传**：`class`、`aria-*` 等会落到触发器按钮上（组件内部显式 `v-bind="$attrs"`）。
+- 读屏：触发器带 `aria-expanded` / `aria-haspopup` / `aria-controls`。

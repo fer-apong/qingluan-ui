@@ -23,7 +23,7 @@
       :id="panelId"
       ref="floatingEl"
       :class="role === 'menu' ? 'dropdown__panel' : 'popover'"
-      :role="role === 'menu' ? 'menu' : undefined"
+      :role="role === 'menu' ? 'menu' : role === 'dialog' ? 'dialog' : undefined"
       :style="floatingStyles"
       tabindex="-1"
       @keydown="onPanelKeydown"
@@ -193,9 +193,18 @@ watch(open, async (value) => {
   await nextTick();
   if (props.role === "menu") {
     focusItem(0);
-  } else {
-    floatingEl.value?.focus({ preventScroll: true });
+    return;
   }
+  /* dialog 语义下把焦点交给面板里的第一个可交互元素（比如多选下拉的搜索框），
+     没有就退回到面板本身。焦点停在 tabindex="-1" 的容器上时，用户还得先按
+     Tab 才能操作 —— 打开即能输入更符合预期。 */
+  const first =
+    props.role === "dialog"
+      ? floatingEl.value?.querySelector<HTMLElement>(
+          '[data-autofocus], input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
+        )
+      : null;
+  (first ?? floatingEl.value)?.focus({ preventScroll: true });
 });
 
 function items(): HTMLElement[] {

@@ -48,15 +48,7 @@ import { UiIconButton } from "ui-standards";
 **没有插槽。** 图标由 `icon` 决定，要放别的元素请直接用 `.icon-btn` 类。
 原生事件（`@mousedown`、`@focus` 等）通过属性透传，与普通 `<button>` 一致。
 
-## ⑤ 交互与键盘
-
-- **点击**：整个 40px（触摸 44px）方块可点，不只是图标那 20px。
-- **Tab**：正常进入 Tab 顺序，`Enter` / `Space` 触发。
-- **焦点环**：`box-shadow: var(--focus-ring)`，与全站其他按钮一致。
-- **禁用**：`disabled` 后不可聚焦、不响应点击，读屏会念「按钮，不可用」。
-- **读屏**：朗读 `label` 的内容；`label` 是必填属性，不传会得到类型错误。
-
-## ⑥ 边界
+## ⑤ 边界
 
 - **图标不能换尺寸。** 两种 `size` 下图标都是 20px，只有盒子变。
   需要 24px 或 48px 图标配按钮，请直接用 `.icon-btn` + `UiIcon :size`。
@@ -66,3 +58,11 @@ import { UiIconButton } from "ui-standards";
   里按名字取。要放任意 SVG，直接用 `.icon-btn` 类。
 - **`danger` 只改颜色。** 不会二次确认、不会阻止点击 —— 删除确认要由
   调用方自己接（通常是弹 `UiModal`）。
+
+## ⑥ 交互与键盘
+
+- **点击**：整个 40px（触摸 44px）方块可点，不只是图标那 20px。
+- **Tab**：正常进入 Tab 顺序，`Enter` / `Space` 触发。
+- **焦点环**：`box-shadow: var(--focus-ring)`，与全站其他按钮一致。
+- **禁用**：`disabled` 后不可聚焦、不响应点击，读屏会念「按钮，不可用」。
+- **读屏**：朗读 `label` 的内容；`label` 是必填属性，不传会得到类型错误。

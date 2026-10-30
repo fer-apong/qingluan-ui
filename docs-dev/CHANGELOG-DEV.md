@@ -993,6 +993,111 @@ HTML 先完成解析并渲染第一帧（此时正文是全宽的 `.container`�
   22 项校验、`build:theme-presets` 命令。
 - 版本 `2.2.0` → `2.3.0`。
 
+### 变更（组件文档顺序与 UiField）
+
+- 六段契约末两段对调：⑤ 边界、⑥ 交互与键盘。同步修改
+  `scripts/lib/component-docs.mjs`（SECTIONS 与 boundaryBody 正则）、
+  `scripts/check-components.mjs`、`docs-dev/components/README.md`、`DEVELOPMENT.md` §3，
+  并用脚本机械换序 41 篇组件页（避免手误）。
+- `field.md` 重写：外观六种状态各配一段代码 + `---` 分隔（`hr.rule` 的间距
+  40px），基础用法分「包装现成控件 / 接入自绘控件」，补充插槽四个参数对应
+  哪个 HTML 属性、名字可否自定义。演示岛原有 6 格与文档自相矛盾
+  （合并了必填+帮助、多了文档没写的成功态），已在文档侧补齐对齐。
+- `components-page.css`：`hr.rule` 间距 `--space-8` → `--space-10`，
+  并去掉紧随其后的段落的上边距（否则两倍）。
+
+### 修复（组件页演示样式缺失）
+
+- 组件页生成模板补 `demo/form.css` 与 `demo/components.css`。此前只引
+  `components-page.css`，`.demo__grid` / `.cdemo__row` 全部未定义，演示以
+  默认块级排版堆叠。实测修复前 `.demo__grid` 为 `display: block`、`gap: normal`；
+  修复后为 `grid` + 22px 双列。
+
+### 修复与变更（表单组件标签关联）
+
+- `UiSlider`：标签从 `<span class="field__label">` 改为走 `UiField`。单值模式
+  `label for` 指向滑块；区间模式 `as="group"` + `aria-labelledby`，两端滑块各带
+  `aria-label`。此前标签既非 `<label>` 也无 id，点标签不聚焦、读屏无字段名。
+- `UiDatePicker` / `UiMultiSelect`：`labelId` 原先只生成不使用（`for` 指向不存在的
+  id）。现在触发器绑定 `id`，并把 `labelId` / `describedBy` / `invalid` 接到
+  `UiPopover`（透传到触发按钮）。
+- `UiCheckboxGroup` / `UiRadioGroup` / `UiCardSelect` / `UiFilterChips` 改用
+  `UiField as="group"`，删掉各自复制的 `legendId` / `hintId` / `errorId` /
+  `describedBy` 计算；新增 `required` / `optional` 两个 prop 并在文档属性表登记。
+- `UiField`：新增 `as`（`field` / `group`）与插槽参数 `labelId`；标签元素在两种
+  模式下都带 id（非原生控件只能靠 `aria-labelledby`）。`defineExpose` 补 `labelId`。
+- 测试：`v2-features.spec.ts` 新增 5 条（field 模式关联、group 模式关联、
+  labelId 供非原生控件、v-for 逐项包裹、invalid 的 undefined 语义）。171 通过。
+- 未迁移：`UiSwitch`（标签在开关右侧、`inline-flex`）与 `UiUpload`（hint 在
+  上传框内部）—— 直接换会改变布局，记入 AGENTS 待办。
+
+- 渲染器修复列表续行：`docs/build-component-pages.mjs` 原先只吃「以列表标记
+  开头的行」，缩进续行被当作独立段落，生成「半句 li + 带前导空格的 p」。
+  全库 107 处、33 页。现已支持续行（中文不补空格、西文补一个），残留 0。
+- 注意：`p.sub` 那条 `padding-left: var(--space-5)` 的观感问题其实是这个
+  解析器缺陷造成的，不要靠调 CSS 绕。
+
+- 表格切分修复：`splitRow()` 跳过反斜杠转义的竖线，`cell()` 还原成 `|`。
+  全库 23 篇文档、37 行含 `\|`，此前被裸 `split("|")` 拆成多格，
+  `input` 属性表整表串行。新增断言：数据行列数 ≠ 表头列数时抛错
+  （已验证无转义的裸竖线会让它失败）。
+- 统计脚本口径注意：判「残留反斜杠」要用 `String.fromCharCode(92)`，
+  正则里写 `/\|/` 在多层字符串转义下容易误报（本轮误报 80 处）。
+
+- 「① 外观」改为配对布局：渲染器把「演示标记 + 紧邻代码块」合成
+  `.demo-pair`（左演示右代码，`auto-fit` 响应式）。`input.md` 拆 8 个形式，
+  演示岛 `DemoInput.vue` 改为按 `variant` 渲染单个形式，index.ts 用工厂注册。
+- 配对实现里踩了一次：`replace(/^a|b$/g, "")` 的 `$` 只作用于最后一个分支，
+  导致少删一个 `</div>`，代码块被嵌进演示格。改用捕获组取内容。
+- 新增 `.demo-pair` / `.demo-pair__demo` / `.demo-pair__code` 三个类。
+- 配对样式改为一卡两区：外层一张卡片，左演示透明、右代码 `surface-subtle`，
+  中间 1px 分隔线（窄屏改为横向分隔线）。原先两栏各自成卡片，底色/圆角/边框
+  各自为政，读起来像两块无关内容。
+- 代码块在配对里用 `pre-wrap` + `overflow-wrap: anywhere` 换行，不挂横向滚动条
+  （右栏只有半卡宽，一行 60–80 字符必然放不下；滚动条比换行难看得多）。
+  单写 `padding` 简写会压掉 `.code-block > pre` 给复制按钮留的右内边距，
+  已单独补回 `calc(var(--space-5) + 44px)`。
+
+- 「④ 事件与插槽」规范化：事件表头 `名称/类型/触发时机` → `事件/参数/触发时机`，
+  插槽表头 → `插槽/内容/位置`；全库 26 篇批量归一（列表格与事件表混用同一套
+  「名称」表头，肉眼分不出哪张是哪张）。
+- `input.md` 补事件代码两段、插槽配对演示（新岛 `DemoInputSlot.vue`，注册名
+  `input-slot`），演示 `prefix` 的图标 / 货币符号 / 组合三种内容。
+- `.demo-pair__demo` 不设 `max-height`：截断会让「左边半截、右边完整」，
+  内容多的演示本来就要完整呈现。
+- 待办：其余有插槽的组件页（modal / tabs / card / drawer / popover / tooltip 等）
+  仍缺插槽代码示例，本轮只做了 `input`。
+
+- `textarea.md` 整体梳理（与 `input` 同一标准）：外观拆 8 个形式、每个配
+  「左演示 + 右代码」；基础用法补「计数怎么来的」「行数怎么定」；事件表补
+  `@blur` / `@change` 透传示例；插槽段明确「没有插槽」并解释（中间整片是
+  可编辑区，没有放额外内容的位置）。
+- `DemoTextarea.vue` 改为按 `variant` 渲染单形式，index.ts 加
+  `textareaVariant` 工厂与 8 个注册名。
+
+### 文档（UiField 定位）
+
+- `field.md` 重写：明确「用现成组件时不需要它」，`UiField` 是给自绘控件用的外壳。
+  删除「包装现成控件」小节与那条 `UiInput` 示例（那段代码里根本没有 `UiField`）。
+- 演示岛 `DemoFieldStructure.vue` 改用裸 `<input>`：此前塞的是 `UiInput`，
+  看到的是 `UiInput` 自己的标签，与 `UiField` 无关。新增组模式一格。
+
+### 修复（侧栏选中态）
+
+- `.side-nav__item--active` 去掉 `box-shadow: var(--solid-ring)`。父级项也带
+  `--active`（透明底），描边会在它上面画出一圈白框，与下一级实心块重叠。
+- 删除 `.side-nav__sublist::before` 的左侧引导线：层级由缩进表达
+  （顶级文字 20px、二级 40px），子级本来也没有图标，竖线是第三条重复线索。
+- 新增 `.side-nav__item--active:not(.side-nav__item--parent)::before`：
+  左侧 3px、60% 高的指示条。理由是深色下四个深预置
+  （洒蓝 1.04:1、星灰绿 1.12:1、皇家紫 1.39:1、晶石紫 1.48:1）
+  的实心色几乎等于侧栏底，只靠底色看不出选中。flyout 内的选中项同样加。
+- 指示条加 `opacity: 0.45`：不透明时亮色模式下与侧栏底（同是白色）齐平，
+  看起来像色块缺了一角。alpha 由实测选定 —— 深色下书签相对侧栏底仍有
+  5:1 以上（保底作用不丢），亮色下相对块色 1.4–2:1（读作高亮而非缺口）。
+- 已验证浅色 / 深色 × 多套预置下：无边框、无引导线、父级无指示条、
+  书签 3×21.6px、右缘圆角、45% 透明。
+
 ### 变更（「恢复默认」改名）
 
 - 颜色页按钮 `恢复默认` → `恢复出厂色`，补 `title` 与 `markReset()` 反馈。
@@ -1102,3 +1207,73 @@ HTML 先完成解析并渲染第一帧（此时正文是全宽的 `.container`�
 - `docs/demo/theme.css` 里重复定义的 `.theme-switching` 规则。
 - `UiThemePicker` 的 `defaultPreset` 属性与 `useThemePreset` 的同名选项 ——
   当前项只认 DOM 上实际生效的 `data-brand`，不再用存储值或默认值凑高亮。 
+
+## 2026-10-29 · 表单组件页统一到 input / textarea 标准
+
+**依据存档**：[archive/2026-10-29-表单组件页统一标准.md](archive/2026-10-29-表单组件页统一标准.md)
+
+### 文档（12 个表单组件页）
+
+`select` / `switch` / `checkbox-group` / `radio-group` / `segmented` /
+`filter-chips` / `stepper` / `upload` / `slider` / `card-select` /
+`multi-select` / `date-picker` 全部按 `input.md` 与 `textarea.md` 的标准重写：
+
+- **① 外观**：一种形式一个小节，`<!-- demo: … -->` 紧跟一段 fenced 代码块，
+  由渲染器合成 `.demo-pair`（左演示右代码）。原来整页只有一行
+  「见文档站第 N 节」+ 一个合并演示。
+- **④ 事件与插槽**：拆成 `### 事件` 与 `### 插槽`，各一张表。
+  有事件的补代码示例；没有插槽的写明「没有插槽」并解释为什么（而不是留一句
+  「无插槽」）。插槽表头统一 `插槽 | 内容 | 位置`。
+- **②③⑤⑥** 补齐「和 X 怎么选」的取舍指引、完整属性表（含 option 类型字段表）、
+  以陈述句开头的边界条目、逐条的键盘与读屏行为。
+
+### 组件（本轮发现并修复的实现缺陷）
+
+- **`UiCardSelect` 发布包里没有布局样式。** 容器用的是文档站的演示类
+  `.demo__grid`（定义在 `docs/demo/form.css`），组件的列布局依赖一个不进
+  发布包的文件。新增 `.choice-cards` 类承担网格；`columns` 属性此前只声明、
+  从未绑到模板，现在通过内联 `grid-template-columns` 生效。
+- **`UiMultiSelect` 的 `disabled` 没接到触发器。** 属性表里有、文档里写了，
+  但模板从未使用 —— 传了 `disabled` 仍然能展开面板、标签上的 × 仍能删。
+  现在透传到 `UiPopover`（触发按钮原生 `disabled`），并补 `.select-trigger:disabled`
+  的灰底样式。
+- **`UiDatePicker` 根本没有 `disabled` 属性**，演示岛却在传。补上并透传。
+- **`UiDatePicker` 的 `min` / `max` 只是静默拦截点击**，超范围的日期看起来
+  仍可点 —— 正是仓库明令避免的「点了没反应」。现在日期按钮带 `disabled`，
+  样式划掉并禁止 hover。
+- **`UiCardSelect` / `UiCheckboxGroup` / `UiRadioGroup` / `UiFilterChips` 的组
+  容器缺 `aria-invalid`。** `UiField` 已经把 `invalid` 送进插槽，各组件却只用了
+  `labelId` / `describedBy`。已补。
+- **`UiPopover` 声明 `role="dialog"` 时面板本身没有 `role`。** 触发器写着
+  `aria-haspopup="dialog"`，指向的容器却是普通 `div`。现在 `role === "dialog"`
+  时面板带 `role="dialog"`。
+- **`UiPopover` 打开 dialog 时焦点停在 `tabindex="-1"` 的容器上。** 用户还得
+  先按 Tab 才能操作；现在把焦点交给面板内第一个输入控件（多选下拉的搜索框），
+  没有则退回容器。
+- **`UiMultiSelect` 面板内没有方向键导航。** `UiPopover` 的 `↑↓` 只对
+  `role="menu"` 生效，多选下拉是 dialog 语义，十几项只能靠 Tab 逐个挪。
+  面板内补 `ArrowUp` / `ArrowDown` 在 `.dropdown__item` 之间移动。
+- **`.select-trigger.input--error` 的边框被后置的 `.select-trigger` 简写重置。**
+  与 `.textarea.input--error` 同一个坑：必须双类选择器且放在基类之后。已补。
+- **`docs/src/docs/demos/index.ts` 有重复的 import 绑定**（`DemoSelect` /
+  `DemoSwitch` / `DemoSegmented` / `DemoStepper` 各导入两次，其中一次从
+  `DemoExtras` 导入并不存在的同名导出）。这是 ESM 语法错误，整个 `main.ts`
+  加载失败，**全部演示岛都不挂载**，页面上的 `.demo-pair__demo` 是空的。
+  `vue-tsc` 与 `npm run check` 都不查这一层，只有浏览器里能看出来。
+- **`UiDatePicker` 插槽解构的 `disabled` 覆盖了同名函数 `isDisabled(iso)`**，
+  面板一展开就 `isDisabled is not a function`。解构改名 `fieldDisabled`。
+  测试直接抓住了这条（4 个用例失败）。
+
+### 演示岛
+
+- `DemoStepper` / `DemoUpload` / `DemoSlider` / `DemoCardSelect` /
+  `DemoMultiSelect` / `DemoDatePicker` 全部改为按 `variant` 渲染单个形式，
+  `index.ts` 用 `variantOf()` 工厂注册；`multi-select` 增 `filled`（已选态）、
+  `date-picker` 的 `range` 更名为 `limited`（它从来不是区间选择，只是限定了
+  `min` / `max`，原名会让读者以为支持日期区间）。
+
+### 文档（措辞校正）
+
+- 九处「控件描边与标签同时变红」改为准确描述：`error` 只让控件描边变红，标签
+  颜色不变（`.field__label` 没有错误态样式）。分组控件则完全不改变子项外观，
+  只在下方显示错误行并给容器设 `aria-invalid`。

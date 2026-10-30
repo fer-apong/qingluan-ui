@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -39,18 +44,16 @@ import { UiThemeToggle } from &quot;ui-standards&quot;;
   (function(){try{var m=localStorage.getItem(&quot;ui-theme-mode&quot;)||&quot;system&quot;;var d=document.documentElement;if(m===&quot;light&quot;||m===&quot;dark&quot;){d.setAttribute(&quot;data-theme&quot;,m);}else{d.removeAttribute(&quot;data-theme&quot;);}}catch(e){}})();
 &lt;/script&gt;</pre>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>defaultMode</code></td><td>`&quot;light&quot; \</td><td>&quot;dark&quot; \</td><td>&quot;system&quot;`</td><td><code>&quot;system&quot;</code></td><td>用户没手动切过时的默认模式</td></tr><tr><td><code>storageKey</code></td><td><code>string</code></td><td><code>&quot;ui-theme-mode&quot;</code></td><td>localStorage 键名，同域多站时用来隔离</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>defaultMode</code></td><td><code>&quot;light&quot; | &quot;dark&quot; | &quot;system&quot;</code></td><td><code>&quot;system&quot;</code></td><td>用户没手动切过时的默认模式</td></tr><tr><td><code>storageKey</code></td><td><code>string</code></td><td><code>&quot;ui-theme-mode&quot;</code></td><td>localStorage 键名，同域多站时用来隔离</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub">无事件、无插槽。偏好自动存 localStorage。</p>
 <p class="sub">需要自己管理状态（同步到后端、跨标签页同步）时用 <code>useTheme()</code>：</p>
 <pre class="lang-ts">import { useTheme } from &quot;ui-standards&quot;;
 const { mode, resolved, setMode, cycle } = useTheme({ defaultMode: &quot;dark&quot; });</pre>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不处理首屏闪白。</b> 组件在 <code>onMounted</code> 才接管，第一帧已经渲染过。必须靠上面那段 <code>&lt;head&gt;</code> 内联脚本，<b>跳过它就会看到白闪</b>。</li><li><b>不跨标签页同步。</b> 另一个标签页切换后，本页不会跟着变（需要自己监听 <code>storage</code> 事件）。</li><li><b>不读后端偏好。</b> 只认 localStorage；服务端持久化要自己接。</li><li><b>不提供下拉式三选一。</b> 只有一个循环按钮；要显式三选项请用 <code>useTheme()</code> 自己搭。</li><li><b>不支持自定义图标。</b> 三个状态的图标固定。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li>点击循环：浅色 → 深色 → 跟随系统 → 浅色。</li><li>键盘：<code>Tab</code> 聚焦，<code>Enter</code> / <code>Space</code> 切换。</li><li><code>aria-label</code> 会说明当前状态；跟随系统时还会说明实际生效的是深还是浅。</li><li>写的是 <code>&lt;html data-theme&gt;</code>；跟随系统时<b>移除该属性</b>，让 <code>prefers-color-scheme</code> 生效。</li><li>系统偏好实时变化时，跟随模式下会立即响应，不需要刷新。</li></ul>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>不处理首屏闪白。</b> 组件在 <code>onMounted</code> 才接管，第一帧已经渲染过。</li></ul>
-<p class="sub">  必须靠上面那段 <code>&lt;head&gt;</code> 内联脚本，<b>跳过它就会看到白闪</b>。</p>
-<ul class="md-list"><li><b>不跨标签页同步。</b> 另一个标签页切换后，本页不会跟着变（需要自己监听 <code>storage</code> 事件）。</li><li><b>不读后端偏好。</b> 只认 localStorage；服务端持久化要自己接。</li><li><b>不提供下拉式三选一。</b> 只有一个循环按钮；要显式三选项请用 <code>useTheme()</code> 自己搭。</li><li><b>不支持自定义图标。</b> 三个状态的图标固定。</li></ul>
   </div>
 
 </div>

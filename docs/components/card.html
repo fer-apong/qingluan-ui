@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -45,16 +50,12 @@ import { UiCard } from &quot;ui-standards&quot;;
 <h2 id="h2-属性">③ 属性</h2>
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>title</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标题；也可用 <code>#title</code> 插槽</td></tr><tr><td><code>text</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>正文；也可用默认插槽</td></tr><tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>false</code></td><td>可点击：渲染成 <code>&lt;a&gt;</code> 并加悬停态</td></tr><tr><td><code>href</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>可点击时的链接地址</td></tr><tr><td><code>flat</code></td><td><code>boolean</code></td><td><code>false</code></td><td>去掉边框与背景，用于嵌套场景</td></tr><tr><td><code>padded</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否加内边距</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>插槽</th><th>用途</th></tr></thead><tbody><tr><td>默认</td><td>正文（覆盖 <code>text</code>）</td></tr><tr><td><code>#media</code></td><td>顶部媒体区（图片、图表）。存在时内边距交给 <code>.card__body</code></td></tr><tr><td><code>#title</code></td><td>标题（覆盖 <code>title</code>）</td></tr><tr><td><code>#footer</code></td><td>底栏（价格、操作）</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th></tr></thead><tbody><tr><td>默认</td><td>正文（覆盖 <code>text</code>）</td></tr><tr><td><code>#media</code></td><td>顶部媒体区（图片、图表）。存在时内边距交给 <code>.card__body</code></td></tr><tr><td><code>#title</code></td><td>标题（覆盖 <code>title</code>）</td></tr><tr><td><code>#footer</code></td><td>底栏（价格、操作）</td></tr></tbody></table></div>
 <p class="sub">组件不发出事件；可点击时走原生 <code>&lt;a&gt;</code> 的导航。</p>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
-<ul class="md-list"><li><code>interactive</code> 时整块是 <code>&lt;a&gt;</code>：可聚焦、<code>Enter</code> 触发、右击可&quot;在新标签打开&quot;。</li><li>非交互时是纯 <code>&lt;div&gt;</code>，不可聚焦，也没有悬停态。</li><li>读屏：链接的文本来自标题与正文，所以<b>必须至少提供 <code>title</code> 或默认插槽</b>，</li></ul>
-<p class="sub">  否则会得到一个没有名字的链接。</p>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>不做等高网格。</b> 多张卡片并排时高度由内容决定，需要对齐请在外层用 grid</li></ul>
-<p class="sub">  并给卡片 <code>height: 100%</code>。</p>
-<ul class="md-list"><li><b>不支持横向布局。</b> 媒体永远在上方。需要左图右文请自己用 <code>.row</code> 拼。</li><li><b>不做 hover 缩放/位移动效。</b> 只有边框与阴影变化；强动效会干扰密集列表的扫读。</li><li><b><code>interactive</code> 时不支持嵌套链接。</b> 里面的按钮会落进外层的 <code>&lt;a&gt;</code>，</li></ul>
-<p class="sub">  浏览器会把它拆成两个链接，行为不可预测。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做等高网格。</b> 多张卡片并排时高度由内容决定，需要对齐请在外层用 grid 并给卡片 <code>height: 100%</code>。</li><li><b>不支持横向布局。</b> 媒体永远在上方。需要左图右文请自己用 <code>.row</code> 拼。</li><li><b>不做 hover 缩放/位移动效。</b> 只有边框与阴影变化；强动效会干扰密集列表的扫读。</li><li><b><code>interactive</code> 时不支持嵌套链接。</b> 里面的按钮会落进外层的 <code>&lt;a&gt;</code>，浏览器会把它拆成两个链接，行为不可预测。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><code>interactive</code> 时整块是 <code>&lt;a&gt;</code>：可聚焦、<code>Enter</code> 触发、右击可&quot;在新标签打开&quot;。</li><li>非交互时是纯 <code>&lt;div&gt;</code>，不可聚焦，也没有悬停态。</li><li>读屏：链接的文本来自标题与正文，所以<b>必须至少提供 <code>title</code> 或默认插槽</b>，否则会得到一个没有名字的链接。</li></ul>
   </div>
 
 </div>

@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -43,10 +48,10 @@ const items = [
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>items</code></td><td><code>BreadcrumbItem[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ label, href? }</code>，无 <code>href</code> 即当前页</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;面包屑&quot;</code></td><td>导航的可访问名称</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub">无事件、无插槽。路径完全由 <code>items</code> 决定。</p>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
-<ul class="md-list"><li>有 <code>href</code> 的项渲染成链接：可聚焦、<code>Enter</code> 跳转。</li><li>最后一项没有 <code>href</code>，不可聚焦，并带 <code>aria-current=&quot;page&quot;</code>。</li><li>读屏：外层是 <code>&lt;nav&gt;</code> + <code>&lt;ol&gt;</code>，读作「面包屑导航，3 项」。</li></ul>
-<h2 id="h2-边界">⑥ 边界</h2>
+<h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>不支持下拉/折叠。</b> 层级很深时会挤成一行，需要折叠请自己控制 <code>items</code>。</li><li><b>不自动根据路由生成。</b> 路径要你传。</li><li><b>不支持图标或分隔符定制。</b> 分隔符固定。</li><li><b>不要用它做主站导航。</b> 它是辅助定位，主导航用 <code>UiSiteHeader</code>。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>有 <code>href</code> 的项渲染成链接：可聚焦、<code>Enter</code> 跳转。</li><li>最后一项没有 <code>href</code>，不可聚焦，并带 <code>aria-current=&quot;page&quot;</code>。</li><li>读屏：外层是 <code>&lt;nav&gt;</code> + <code>&lt;ol&gt;</code>，读作「面包屑导航，3 项」。</li></ul>
   </div>
 
 </div>

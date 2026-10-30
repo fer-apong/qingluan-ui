@@ -48,10 +48,17 @@
 .component-doc h3 { margin-top: var(--space-6); }
 .component-doc h4 { margin-top: var(--space-5); }
 
+/* 段落间的分隔线。用较大的上下留白，让「一个外观 → 一个代码块」这组
+   内容各自成块 —— 只靠一行空行时，相邻两组会读成一段连续的内容。 */
 .component-doc hr.rule {
-  margin: var(--space-8) 0;
+  margin: var(--space-10) 0;
   border: 0;
   border-top: var(--border-width) solid var(--border-subtle);
+}
+
+/* 紧跟在分隔线后的段落不再叠加顶部间距，避免上边距变成两倍 */
+.component-doc hr.rule + p {
+  margin-top: 0;
 }
 
 /* 代码块：生成页里的 pre 不带高亮 span，统一底色即可 */
@@ -78,4 +85,97 @@
   font-size: var(--fs-ui);
   line-height: 1.7;
   color: var(--text-body);
+}
+
+/* ============================================================
+   演示与代码配对（演示在上、代码紧随其后）
+   ------------------------------------------------------------
+   「① 外观」里每个形式是**一张卡片**：左半边活的演示，右半边产出它的
+   代码，中间一条分隔线。不是两个并排的卡片 —— 那样两边的底色、圆角、
+   边框各自为政，左右读起来像两块无关的内容。
+
+   ⚠️ 用容器查询而不是视口断点：侧栏 full / mini / hidden 三态下，
+      同一视口宽度对应三种正文可用宽，写视口断点必然有一种是错的。
+      container-type 设在本元素上，查询的是它的**子元素**（容器查询
+      不作用于容器自身）。
+
+   ⚠️ 两栏都是 minmax(0, 1fr)：写成 1fr 时，代码块里最长的那行会把
+      列撑开（pre 的固有宽度），整张卡片被推出容器、页面横向溢出。
+
+   ⚠️ <pre> 在运行时会被包进 .code-block（复制按钮的定位上下文），
+      所以样式要同时管 .code-block 与 pre 两层。
+   ============================================================ */
+.demo-pair {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 1fr;
+  margin-top: var(--space-4);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-media);
+  background: var(--surface-card);
+  overflow: hidden;
+}
+
+/* 左：演示。去掉里面 .demo 自己的卡片外观 —— 外层已经是卡片了 */
+.demo-pair__demo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--space-5);
+  /* 不设 max-height：演示内容有多高就多高，整张卡片跟着长。
+     截断会出现「左边半截、右边完整」的错位 —— 内容多的演示（如插槽
+     三种用法）本来就需要完整呈现。 */
+}
+
+.demo-pair__demo > .demo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* 右：代码。比演示区深一档，靠一条分隔线切开 */
+.demo-pair__code {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface-subtle);
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.demo-pair__code .code-block {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 代码块本体在卡片里不再有独立边框与圆角。
+   ⚠️ 换行而不是横向滚动：右栏只有半张卡片宽，一行 60–80 字符的片段
+      必然放不下。挂一条横向滚动条比换行难看得多 —— 而且这里是「看代码」
+      的场合，不是编辑器。保留原有缩进，续行顶到行首。 */
+.demo-pair__code pre {
+  flex: 1;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: var(--space-4) var(--space-5);
+  /* 右上角有复制按钮（.code-block > pre 给了 padding-right 让位），
+     这里的简写会把那条压掉 —— 单独补回右侧留白，否则长行贴着按钮。 */
+  padding-right: calc(var(--space-5) + 44px);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 正文可用宽 ≥620 时并排：620 ≈ 两个 300px 栏 + 分隔线 + 两侧内边距 */
+@container (min-width: 620px) {
+  .demo-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+  .demo-pair__code {
+    border-top: 0;
+    border-left: var(--border-width) solid var(--border-subtle);
+  }
 }

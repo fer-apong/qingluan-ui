@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -41,22 +46,12 @@ const page = ref(1);
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>page</code></td><td><code>number</code></td><td>—</td><td><b>必需</b>。当前页，从 1 开始</td></tr><tr><td><code>totalPages</code></td><td><code>number</code></td><td>—</td><td><b>必需</b>。总页数，小于 1 时按 1 处理</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;分页&quot;</code></td><td><code>&lt;nav&gt;</code> 的可访问名称。同一页有多个分页时必须区分</td></tr></tbody></table></div>
 <p class="sub">页码序列规则：总页数 ≤ 7 时全部列出；超过 7 时固定显示第 1 页、最后一页、 当前页前后各一页，其余用省略号。</p>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:page</code></td><td><code>(page: number) =&gt; void</code></td><td>点击页码或上一页 / 下一页时。越界值会被钳到 <code>1..totalPages</code>，点当前页不触发</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>事件</th><th>参数</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:page</code></td><td><code>(page: number) =&gt; void</code></td><td>点击页码或上一页 / 下一页时。越界值会被钳到 <code>1..totalPages</code>，点当前页不触发</td></tr></tbody></table></div>
 <p class="sub">无插槽。省略号、页码、翻页按钮的结构固定。</p>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
-<ul class="md-list"><li>点击页码切换到该页；点当前页无反应（不会重复触发事件）。</li><li>第 1 页时「上一页」为 <code>disabled</code>；最后一页时「下一页」为 <code>disabled</code>。</li></ul>
-<p class="sub">  禁用的按钮不可聚焦、不可点击。</p>
-<ul class="md-list"><li>键盘：<code>Tab</code> 在可用的页码按钮间移动，<code>Enter</code> / <code>Space</code> 触发。没有方向键行为 ——</li></ul>
-<p class="sub">  分页是导航而非列表选择。</p>
-<ul class="md-list"><li>读屏：容器是 <code>&lt;nav aria-label=&quot;分页&quot;&gt;</code>；当前页带 <code>aria-current=&quot;page&quot;</code>；</li></ul>
-<p class="sub">  每个按钮都有独立 <code>aria-label</code>（「第 3 页」「上一页」），不依赖视觉数字。</p>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>不做数据获取。</b> 组件只发页码，拉数据和渲染列表由你处理。</li><li><b>不做每页条数选择。</b> 需要「10 / 20 / 50 条」时，用 <code>UiSelect</code> 与分页并排</li></ul>
-<p class="sub">  自行组合。</p>
-<ul class="md-list"><li><b>不跳页。</b> 没有「跳至第 N 页」输入框。页码超过 7 时虽然折叠，但也只提供</li></ul>
-<p class="sub">  相邻页，远处要一页页翻。</p>
-<ul class="md-list"><li><b>总页数为 0 时仍会渲染出 1 页。</b> 空数据状态应由 <code>UiEmpty</code> 承担，不要依赖</li></ul>
-<p class="sub">  分页表达「没有数据」。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做数据获取。</b> 组件只发页码，拉数据和渲染列表由你处理。</li><li><b>不做每页条数选择。</b> 需要「10 / 20 / 50 条」时，用 <code>UiSelect</code> 与分页并排自行组合。</li><li><b>不跳页。</b> 没有「跳至第 N 页」输入框。页码超过 7 时虽然折叠，但也只提供相邻页，远处要一页页翻。</li><li><b>总页数为 0 时仍会渲染出 1 页。</b> 空数据状态应由 <code>UiEmpty</code> 承担，不要依赖分页表达「没有数据」。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>点击页码切换到该页；点当前页无反应（不会重复触发事件）。</li><li>第 1 页时「上一页」为 <code>disabled</code>；最后一页时「下一页」为 <code>disabled</code>。禁用的按钮不可聚焦、不可点击。</li><li>键盘：<code>Tab</code> 在可用的页码按钮间移动，<code>Enter</code> / <code>Space</code> 触发。没有方向键行为 —— 分页是导航而非列表选择。</li><li>读屏：容器是 <code>&lt;nav aria-label=&quot;分页&quot;&gt;</code>；当前页带 <code>aria-current=&quot;page&quot;</code>；每个按钮都有独立 <code>aria-label</code>（「第 3 页」「上一页」），不依赖视觉数字。</li></ul>
   </div>
 
 </div>

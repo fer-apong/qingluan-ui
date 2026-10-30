@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -21,41 +26,96 @@
 
   <div class="component-doc" data-component="checkbox-group">
 <h1>UiCheckboxGroup 多选组</h1>
-<p class="sub">一组复选框，带组标题和整组禁用。</p>
+<p class="sub">一组选项里选任意多个，<code>v-model</code> 绑数组。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">见文档站「表单与交互」页 05 节「基础」。纵向默认，≤4 项可改横向。</p>
-<div class="demo"><div data-demo="choice"></div></div>
+<p class="sub">整组共享一个标题，选项可纵向或横向排列。每种形式都配有产出它的代码， 左右并排；窄屏时自动上下堆叠。</p>
+<h3 id="h3-默认-纵向">默认 · 纵向</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="checkbox-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCheckboxGroup v-model=&quot;picked&quot; label=&quot;品类&quot; :options=&quot;categories&quot; /&gt;</pre></div></div>
+<h3 id="h3-横向排列">横向排列</h3>
+<p class="sub">选项 ≤4 个时横向排更省高度；多了会换行，反而难读。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="checkbox-row"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCheckboxGroup v-model=&quot;features&quot; label=&quot;特性&quot; direction=&quot;row&quot; :options=&quot;features&quot; /&gt;</pre></div></div>
+<h3 id="h3-必填">必填</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="checkbox-required"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCheckboxGroup v-model=&quot;terms&quot; label=&quot;服务条款&quot; required :options=&quot;terms&quot; /&gt;</pre></div></div>
+<h3 id="h3-错误态">错误态</h3>
+<p class="sub">传 <code>error</code> 即在选项下方显示错误行，组带 <code>aria-invalid=&quot;true&quot;</code>；选项本身不变色。常用于「至少选一个」这类提交校验。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="checkbox-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCheckboxGroup
+  v-model=&quot;picked&quot;
+  label=&quot;品类&quot;
+  required
+  error=&quot;至少选择一个品类&quot;
+  :options=&quot;categories&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-整组禁用">整组禁用</h3>
+<p class="sub">所有选项都不可点，但已选中的仍显示为选中。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="checkbox-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCheckboxGroup
+  v-model=&quot;picked&quot;
+  label=&quot;已锁定&quot;
+  disabled
+  hint=&quot;归档后不可修改&quot;
+  :options=&quot;categories&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-单项禁用">单项禁用</h3>
+<p class="sub">选项里带 <code>disabled: true</code> 的那一项不可点，其余照常。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="checkbox-option-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCheckboxGroup
+  v-model=&quot;picked&quot;
+  label=&quot;品类&quot;
+  :options=&quot;categories&quot;
+  hint=&quot;「网络设备」暂停供应&quot;
+/&gt;</pre></div></div>
+<pre class="lang-ts">const categories = [
+  { value: &quot;laptop&quot;, label: &quot;笔记本电脑&quot; },
+  { value: &quot;network&quot;, label: &quot;网络设备&quot;, disabled: true },
+  { value: &quot;mouse&quot;, label: &quot;键鼠外设&quot; },
+];</pre>
 <h2 id="h2-基础用法">② 基础用法</h2>
+<p class="sub"><code>v-model</code> 绑一个数组，数组里是选中项的 <code>value</code>。空数组表示一个都没选。</p>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
 import { UiCheckboxGroup } from &quot;ui-standards&quot;;
+import type { ChoiceOption } from &quot;ui-standards&quot;;
 
-const selected = ref&lt;(string | number)[]&gt;([&quot;laptop&quot;]);
-const options = [
+const categories: ChoiceOption[] = [
   { value: &quot;laptop&quot;, label: &quot;笔记本电脑&quot; },
   { value: &quot;monitor&quot;, label: &quot;显示器&quot; },
   { value: &quot;mouse&quot;, label: &quot;键鼠外设&quot; },
-  { value: &quot;disk&quot;, label: &quot;存储设备&quot;, disabled: true },
 ];
+
+const picked = ref&lt;(string | number)[]&gt;([&quot;laptop&quot;]);
 &lt;/script&gt;
 
 &lt;template&gt;
-  &lt;UiCheckboxGroup v-model=&quot;selected&quot; label=&quot;品类&quot; :options=&quot;options&quot; /&gt;
+  &lt;UiCheckboxGroup v-model=&quot;picked&quot; label=&quot;品类&quot; :options=&quot;categories&quot; /&gt;
 &lt;/template&gt;</pre>
+<p class="sub"><b>「全选」怎么做。</b> 组件不提供全选按钮。在外面加一个复选框，<code>v-model</code> 绑一个 计算属性：全选时返回全部 <code>value</code>，全不选时返回空数组，部分选中时返回已选的。</p>
+<pre class="lang-ts">const all = computed({
+  get: () =&gt; picked.value.length === categories.length,
+  set: (on: boolean) =&gt;
+    (picked.value = on ? categories.map((c) =&gt; c.value) : []),
+});</pre>
+<p class="sub"><b>返回值顺序。</b> 数组按用户勾选的先后追加，不按 <code>options</code> 的顺序。 需要固定顺序时提交前按 <code>options</code> 排一遍。</p>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td>`(string \</td><td>number)[]`</td><td><code>[]</code></td><td>已选值数组</td></tr><tr><td><code>options</code></td><td><code>ChoiceOption[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ value, label, disabled? }</code></td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>组标题</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字</td></tr><tr><td><code>direction</code></td><td>`&quot;column&quot; \</td><td>&quot;row&quot;`</td><td><code>&quot;column&quot;</code></td><td>排列方向。选项 ≤4 个时用 <code>row</code></td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整组禁用</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>—</td><td>表单字段名</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>(string | number)[]</code></td><td><code>[]</code></td><td>已选值数组（配 <code>v-model</code>）</td></tr><tr><td><code>options</code></td><td><code>ChoiceOption[]</code></td><td>必填</td><td>选项列表，每项 <code>{ value, label, disabled? }</code></td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>组标题</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字，显示在组下方</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字。非空时显示在选项下方，并给组设 <code>aria-invalid</code></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示 <code>*</code></td></tr><tr><td><code>optional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示「选填」</td></tr><tr><td><code>direction</code></td><td><code>&quot;column&quot; | &quot;row&quot;</code></td><td><code>&quot;column&quot;</code></td><td>排列方向</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整组禁用</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>—</td><td>表单字段名，同组共用</td></tr></tbody></table></div>
+<p class="sub"><code>ChoiceOption</code> 的字段：</p>
+<div class="tablewrap"><table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>value</code></td><td><code>string | number</code></td><td>是</td><td>选中后进数组的值</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td>是</td><td>选项文字</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td>否</td><td>该项不可选</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td>`(value: (string \</td><td>number)[]) =&gt; void`</td><td>任一选项勾选或取消时，发出<b>新数组</b>（不改原数组）</td></tr></tbody></table></div>
-<p class="sub">无插槽。选项只能由 <code>options</code> 定义。</p>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
-<ul class="md-list"><li>点击文字或方框都能切换 —— 整个 <code>&lt;label&gt;</code> 可点。</li><li>键盘：<code>Tab</code> 逐个聚焦选项，<code>Space</code> 切换。</li><li>读屏：容器是 <code>role=&quot;group&quot;</code> + <code>aria-labelledby</code> 指向组标题，</li></ul>
-<p class="sub">  进入这组时先播报组名。</p>
-<ul class="md-list"><li>勾选标记是旋转的边框画的，跟随主题色。</li></ul>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>不支持每项各自的说明文字。</b> 选项只有一行 label。需要&quot;标题 + 一句说明&quot;的</li></ul>
-<p class="sub">  卡片式选择，目前没有组件，用 <code>.choice-card</code> 类自己拼。</p>
-<ul class="md-list"><li><b>不支持全选 / 反选按钮。</b> 需要时自己加按钮并操作 <code>modelValue</code>。</li><li><b>不接受自定义选项渲染。</b> 不能给某项加图标或徽标。</li><li><b>不发单个值事件。</b> 只有整个数组的 <code>update:modelValue</code>；需要知道&quot;具体哪项变了&quot;</li></ul>
-<p class="sub">  请自己比对前后数组。</p>
+<h3 id="h3-事件">事件</h3>
+<div class="tablewrap"><table><thead><tr><th>事件</th><th>参数</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td><code>(value: (string | number)[])</code></td><td>任一选项被勾选或取消时，传出完整的已选数组</td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;UiCheckboxGroup
+  v-model=&quot;picked&quot;
+  label=&quot;品类&quot;
+  :options=&quot;categories&quot;
+  @update:model-value=&quot;onChange&quot;
+/&gt;</pre>
+<pre class="lang-ts">function onChange(value: (string | number)[]) {
+  // 每次都是完整数组，不是增量 —— 直接拿来用，不需要自己拼
+  console.log(&quot;当前已选&quot;, value);
+}</pre>
+<h3 id="h3-插槽">插槽</h3>
+<p class="sub"><b>没有插槽。</b> 选项由 <code>options</code> 决定，不支持在某一项里放图标或说明文字。 需要「选项带说明」的用 <code>UiCardSelect</code>（单选、带 desc）；需要横排筛选脉冲用 <code>UiFilterChips</code>。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做全选。</b> 不渲染全选按钮，见上面「全选怎么做」。</li><li><b>不限制最少 / 最多选几个。</b> 数量限制要自己校验，用 <code>error</code> 显示结果。</li><li><b>选项不可自定义渲染。</b> 每项只能是一行文字，放不了图标、徽章或多行说明。</li><li><b>不保证返回值顺序。</b> 按勾选先后追加，需要固定顺序请自己排序。</li><li><b><code>required</code> 只画星号。</b> 它不阻止提交，也不做原生校验。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>点击选项文字或方框</b>都能切换。</li><li><b><code>Tab</code></b> 进入组内第一项，<b><code>Space</code></b> 切换当前项，<b><code>↑</code> <code>↓</code></b> 在组内移动（原生复选框行为，不是 roving tabindex）。每一项都是独立的 Tab 停靠点。</li><li><b>读屏</b>：整组带 <code>role=&quot;group&quot;</code> 与指向标题的 <code>aria-labelledby</code>，进入组时先念组名「品类」，再逐项报「已勾选 / 未勾选」。</li><li><b>禁用项</b>不响应点击，也会被 <code>Tab</code> 跳过。</li><li><b>整组禁用</b>时所有项都不响应，但已选状态仍然播报。</li></ul>
   </div>
 
 </div>

@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -75,7 +80,7 @@ function onNavigate(item) {
   /&gt;
 &lt;/template&gt;</pre>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>groups</code></td><td><code>SideNavGroup[]</code></td><td>—</td><td><b>必需</b>。导航树，已按权限裁剪好</td></tr><tr><td><code>activeId</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>当前项 id</td></tr><tr><td><code>mode</code></td><td>`&quot;full&quot; \</td><td>&quot;mini&quot; \</td><td>&quot;hidden&quot;`</td><td><code>&quot;full&quot;</code></td><td>形态（配 <code>v-model:mode</code>）</td></tr><tr><td><code>brand</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>品牌名；也可用 <code>#brand</code> 插槽</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;主导航&quot;</code></td><td>导航的可访问名称</td></tr><tr><td><code>showModeToggle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否显示底部的形态切换按钮</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>groups</code></td><td><code>SideNavGroup[]</code></td><td>—</td><td><b>必需</b>。导航树，已按权限裁剪好</td></tr><tr><td><code>activeId</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>当前项 id</td></tr><tr><td><code>mode</code></td><td><code>&quot;full&quot; | &quot;mini&quot; | &quot;hidden&quot;</code></td><td><code>&quot;full&quot;</code></td><td>形态（配 <code>v-model:mode</code>）</td></tr><tr><td><code>brand</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>品牌名；也可用 <code>#brand</code> 插槽</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;主导航&quot;</code></td><td>导航的可访问名称</td></tr><tr><td><code>showModeToggle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否显示底部的形态切换按钮</td></tr></tbody></table></div>
 <p class="sub"><b>数据结构</b>（与路由、权限完全无关）：</p>
 <pre class="lang-ts">interface SideNavItem {
   id: string;               // 唯一标识，navigate 事件原样抛回
@@ -93,31 +98,12 @@ interface SideNavGroup {
   items: SideNavItem[];
 }</pre>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>navigate</code></td><td><code>(item: SideNavItem) =&gt; void</code></td><td>点击叶子项。<code>href</code> 也在 payload 里，跳不跳由你定</td></tr><tr><td><code>update:mode</code></td><td><code>(mode: SideNavMode) =&gt; void</code></td><td>点底部形态切换按钮时</td></tr></tbody></table></div>
-<div class="tablewrap"><table><thead><tr><th>插槽</th><th>用途</th></tr></thead><tbody><tr><td><code>#brand</code></td><td>替换品牌区（logo + 名称）</td></tr></tbody></table></div>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
-<ul class="md-list"><li>叶子项：<code>Tab</code> 聚焦、<code>Enter</code> / <code>Space</code> 触发 <code>navigate</code>；有 <code>href</code> 时是原生链接。</li><li>父级项（<code>full</code>）：点击展开 / 收起子级，<code>aria-expanded</code> 同步。多个父级</li></ul>
-<p class="sub">  可以同时展开 —— 展开一个不该收掉另一个。</p>
-<ul class="md-list"><li>父级项（<code>mini</code>）：hover 时右侧弹出浮层显示子级，浮层由 <code>UiPopover</code> 承载</li></ul>
-<p class="sub">  （定位、翻转、外部点击关闭都由它处理）。</p>
-<ul class="md-list"><li><b>浮层里支持任意层级</b>：有 <code>children</code> 的项右侧带 <code>chevron-right</code> 图标，</li></ul>
-<p class="sub">  点开后在<b>同一面板内</b>向下展开下一层（不另起浮层，鼠标不必追新窗口）。   展开后图标旋转 90° 变向下，<code>aria-expanded</code> 同步。</p>
-<ul class="md-list"><li>当前项带 <code>aria-current=&quot;page&quot;</code>；当前项在子级里时，父级也高亮。</li><li>子级缩进用 <code>padding</code>，hover 底色随整行铺满，不会出现&quot;悬空的块&quot;。</li><li>触摸设备上单项撑到 44px。</li></ul>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>不认识路由。</b> 当前项靠 <code>activeId</code> 传入，点击只发事件。跳转是</li></ul>
-<p class="sub">  <code>router.push</code> 还是 <code>location.href</code>，由使用方在 <code>navigate</code> 里决定。</p>
-<ul class="md-list"><li><b>不做权限过滤。</b> 组件拿到什么就渲染什么。使用方按自己的权限规则裁剪好</li></ul>
-<p class="sub">  <code>groups</code> 再传进来 —— 把权限塞进组件，换一套模型就得改组件。</p>
-<ul class="md-list"><li><b>不加载数据。</b> 没有异步请求、没有缓存、没有 loading 态。数据怎么来是你的事。</li><li><b><code>hidden</code> 态不提供唤出按钮。</b> 组件只把宽度收成 0，唤出按钮的位置和样式</li></ul>
-<p class="sub">  由使用方决定（放在工具条、悬浮把手都可以）。</p>
-<ul class="md-list"><li><b><code>mini</code> 态在触摸设备上不推荐。</b> 子级靠 hover 浮层展开，触摸没有 hover。</li></ul>
-<p class="sub">  窄屏或触摸设备请切回 <code>full</code>；组件不自动判断，因为&quot;什么算触摸设备&quot;是产品决策。</p>
-<ul class="md-list"><li><b>只支持两级。</b> 更深的层级在 <code>mini</code> 模式下无法表达（浮层里再套浮层）。</li><li><b><code>hidden</code> 态用宽度 0 而不是 <code>display:none</code></b>，所以内部元素仍在无障碍树里。</li></ul>
-<p class="sub">  需要彻底移除时请自己加 <code>v-if</code>。</p>
-<ul class="md-list"><li><b>浮层里的展开状态在关闭后保留。</b> 再次打开会停在上次展开的层级 ——</li></ul>
-<p class="sub">  刻意的：反复查同一分类时不必每次重新展开。要重置请换一个 <code>key</code> 强制重建。</p>
-<ul class="md-list"><li><b>浮层宽度不设上限。</b> 三层嵌套每层缩进 12px，面板会相应变宽。</li></ul>
-<p class="sub">  再深就该重新考虑导航结构，而不是继续嵌套。</p>
+<div class="tablewrap"><table><thead><tr><th>事件</th><th>参数</th><th>触发时机</th></tr></thead><tbody><tr><td><code>navigate</code></td><td><code>(item: SideNavItem) =&gt; void</code></td><td>点击叶子项。<code>href</code> 也在 payload 里，跳不跳由你定</td></tr><tr><td><code>update:mode</code></td><td><code>(mode: SideNavMode) =&gt; void</code></td><td>点底部形态切换按钮时</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th></tr></thead><tbody><tr><td><code>#brand</code></td><td>替换品牌区（logo + 名称）</td></tr></tbody></table></div>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不认识路由。</b> 当前项靠 <code>activeId</code> 传入，点击只发事件。跳转是<code>router.push</code> 还是 <code>location.href</code>，由使用方在 <code>navigate</code> 里决定。</li><li><b>不做权限过滤。</b> 组件拿到什么就渲染什么。使用方按自己的权限规则裁剪好<code>groups</code> 再传进来 —— 把权限塞进组件，换一套模型就得改组件。</li><li><b>不加载数据。</b> 没有异步请求、没有缓存、没有 loading 态。数据怎么来是你的事。</li><li><b><code>hidden</code> 态不提供唤出按钮。</b> 组件只把宽度收成 0，唤出按钮的位置和样式由使用方决定（放在工具条、悬浮把手都可以）。</li><li><b><code>mini</code> 态在触摸设备上不推荐。</b> 子级靠 hover 浮层展开，触摸没有 hover。窄屏或触摸设备请切回 <code>full</code>；组件不自动判断，因为&quot;什么算触摸设备&quot;是产品决策。</li><li><b>只支持两级。</b> 更深的层级在 <code>mini</code> 模式下无法表达（浮层里再套浮层）。</li><li><b><code>hidden</code> 态用宽度 0 而不是 <code>display:none</code></b>，所以内部元素仍在无障碍树里。需要彻底移除时请自己加 <code>v-if</code>。</li><li><b>浮层里的展开状态在关闭后保留。</b> 再次打开会停在上次展开的层级 —— 刻意的：反复查同一分类时不必每次重新展开。要重置请换一个 <code>key</code> 强制重建。</li><li><b>浮层宽度不设上限。</b> 三层嵌套每层缩进 12px，面板会相应变宽。再深就该重新考虑导航结构，而不是继续嵌套。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>叶子项：<code>Tab</code> 聚焦、<code>Enter</code> / <code>Space</code> 触发 <code>navigate</code>；有 <code>href</code> 时是原生链接。</li><li>父级项（<code>full</code>）：点击展开 / 收起子级，<code>aria-expanded</code> 同步。多个父级可以同时展开 —— 展开一个不该收掉另一个。</li><li>父级项（<code>mini</code>）：hover 时右侧弹出浮层显示子级，浮层由 <code>UiPopover</code> 承载（定位、翻转、外部点击关闭都由它处理）。</li><li><b>浮层里支持任意层级</b>：有 <code>children</code> 的项右侧带 <code>chevron-right</code> 图标，点开后在<b>同一面板内</b>向下展开下一层（不另起浮层，鼠标不必追新窗口）。展开后图标旋转 90° 变向下，<code>aria-expanded</code> 同步。</li><li>当前项带 <code>aria-current=&quot;page&quot;</code>；当前项在子级里时，父级也高亮。</li><li>子级缩进用 <code>padding</code>，hover 底色随整行铺满，不会出现&quot;悬空的块&quot;。</li><li>触摸设备上单项撑到 44px。</li></ul>
   </div>
 
 </div>

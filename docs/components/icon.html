@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -41,21 +46,13 @@ import { UiIcon } from &quot;ui-standards&quot;;
   &lt;UiIcon name=&quot;github&quot; :size=&quot;24&quot; brand /&gt;
 &lt;/template&gt;</pre>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>name</code></td><td><code>string</code></td><td>—</td><td><b>必需</b>。内置名有类型提示；自注册的名字直接写</td></tr><tr><td><code>size</code></td><td>`16 \</td><td>20 \</td><td>24 \</td><td>32 \</td><td>48`</td><td><code>20</code></td><td>对应 <code>.icon--*</code> 尺寸类</td></tr><tr><td><code>brand</code></td><td><code>boolean</code></td><td><code>false</code></td><td>从品牌表查找（填充渲染）</td></tr><tr><td><code>filled</code></td><td><code>boolean</code></td><td>自动判断</td><td>强制按填充渲染。标记里带 <code>fill=&quot;currentColor&quot;</code> 且无 <code>stroke=</code> 时自动为真</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>可访问名称。只有图标没有文字时必传</td></tr><tr><td><code>strokeWidth</code></td><td><code>number</code></td><td><code>1.5</code></td><td>描边粗细；48px 大图标建议 <code>1.25</code>。填充图标上无效</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>name</code></td><td><code>string</code></td><td>—</td><td><b>必需</b>。内置名有类型提示；自注册的名字直接写</td></tr><tr><td><code>size</code></td><td><code>16 | 20 | 24 | 32 | 48</code></td><td><code>20</code></td><td>对应 <code>.icon--*</code> 尺寸类</td></tr><tr><td><code>brand</code></td><td><code>boolean</code></td><td><code>false</code></td><td>从品牌表查找（填充渲染）</td></tr><tr><td><code>filled</code></td><td><code>boolean</code></td><td>自动判断</td><td>强制按填充渲染。标记里带 <code>fill=&quot;currentColor&quot;</code> 且无 <code>stroke=</code> 时自动为真</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td>可访问名称。只有图标没有文字时必传</td></tr><tr><td><code>strokeWidth</code></td><td><code>number</code></td><td><code>1.5</code></td><td>描边粗细；48px 大图标建议 <code>1.25</code>。填充图标上无效</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub">无事件、无插槽。图标内容由 <code>name</code> 决定。</p>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
-<ul class="md-list"><li>图标本身不可聚焦、不可点击。要能点请用 <code>UiIconButton</code>（或 <code>.icon-btn</code> 包一层并给 <code>aria-label</code>）。</li><li>读屏：有 <code>label</code> 时 <code>role=&quot;img&quot;</code> 并朗读该名称；无 <code>label</code> 时 <code>aria-hidden=&quot;true&quot;</code>，</li></ul>
-<p class="sub">  完全跳过。</p>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>不做旋转/脉冲等动画。</b> 动效由使用方的 CSS 负责。</li><li><b>不用外部 sprite。</b> 图标数据已内联进 JS 包（约 150 KB 原始），</li></ul>
-<p class="sub">  换取 <code>import</code> 即用、不需要部署 sprite 文件。代价是包体积。</p>
-<ul class="md-list"><li><b>内置的是精选集。</b> 缺图标用 <code>registerIcons()</code> 补：名字 → 标记字符串，</li></ul>
-<p class="sub">  默认 24×24 视框；别的视框传 <code>{ body, viewBox }</code>；品牌加 <code>{ brand: true }</code>。   一次传整张表，不需要逐个调用。必须在应用入口同步注册，不能等接口返回或   路由切换 —— 已渲染的图标不会回头更新。</p>
-<ul class="md-list"><li><b>没有类名。</b> 图标是 SVG，不是 CSS 组件。注册后用 <code>&lt;UiIcon name=&quot;名字&quot; /&gt;</code></li></ul>
-<p class="sub">  取，尺寸与颜色由组件与 <code>.icon</code> 类管，不需要为每个图标生成或书写 class。</p>
-<ul class="md-list"><li><b>同名会覆盖内置图标。</b> 用来替换某个图标时有用，但也会遮住库里的那一份。</li><li><b>品牌图标必须传 <code>brand</code>。</b> 品牌是填充路径，用描边渲染会多出一圈边。</li><li><b>名字拼错不报错。</b> 渲染为空，控制台警告一次。内置名有类型提示，</li></ul>
-<p class="sub">  自注册的名字没有 —— 用 <code>hasIcon(name)</code> 查。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做旋转/脉冲等动画。</b> 动效由使用方的 CSS 负责。</li><li><b>不用外部 sprite。</b> 图标数据已内联进 JS 包（约 150 KB 原始），换取 <code>import</code> 即用、不需要部署 sprite 文件。代价是包体积。</li><li><b>内置的是精选集。</b> 缺图标用 <code>registerIcons()</code> 补：名字 → 标记字符串，默认 24×24 视框；别的视框传 <code>{ body, viewBox }</code>；品牌加 <code>{ brand: true }</code>。一次传整张表，不需要逐个调用。必须在应用入口同步注册，不能等接口返回或路由切换 —— 已渲染的图标不会回头更新。</li><li><b>没有类名。</b> 图标是 SVG，不是 CSS 组件。注册后用 <code>&lt;UiIcon name=&quot;名字&quot; /&gt;</code> 取，尺寸与颜色由组件与 <code>.icon</code> 类管，不需要为每个图标生成或书写 class。</li><li><b>同名会覆盖内置图标。</b> 用来替换某个图标时有用，但也会遮住库里的那一份。</li><li><b>品牌图标必须传 <code>brand</code>。</b> 品牌是填充路径，用描边渲染会多出一圈边。</li><li><b>名字拼错不报错。</b> 渲染为空，控制台警告一次。内置名有类型提示，自注册的名字没有 —— 用 <code>hasIcon(name)</code> 查。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>图标本身不可聚焦、不可点击。要能点请用 <code>UiIconButton</code>（或 <code>.icon-btn</code> 包一层并给 <code>aria-label</code>）。</li><li>读屏：有 <code>label</code> 时 <code>role=&quot;img&quot;</code> 并朗读该名称；无 <code>label</code> 时 <code>aria-hidden=&quot;true&quot;</code>，完全跳过。</li></ul>
   </div>
 
 </div>

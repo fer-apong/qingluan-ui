@@ -1,13 +1,25 @@
 <template>
-  <div class="field">
-    <span v-if="label" :id="labelId" class="field__label">{{ label }}</span>
-
-    <UiPopover
-      class="select-trigger"
-      role="dialog"
-      :offset="8"
-      @update:model-value="open = $event"
-    >
+  <UiField
+    :label="label"
+    :hint="hint"
+    :error="error"
+    :required="required"
+    :optional="optional"
+    :disabled="disabled"
+  >
+    <template #default="{ id, labelId, describedBy, invalid, disabled: isDisabled }: any">
+      <UiPopover
+        :id="id"
+        class="select-trigger"
+        :class="{ 'input--error': Boolean(error) }"
+        role="dialog"
+        :offset="8"
+        :disabled="isDisabled"
+        :aria-labelledby="label ? labelId : undefined"
+        :aria-describedby="describedBy"
+        :aria-invalid="invalid"
+        @update:model-value="open = $event"
+      >
       <template #trigger>
         <span v-if="selectedLabels.length === 0" class="select-trigger__placeholder">
           {{ placeholder || t("multiselect.placeholder") }}
@@ -30,37 +42,38 @@
         </template>
       </template>
 
-      <input
-        class="input"
-        :value="keyword"
-        :placeholder="t('multiselect.search')"
-        :aria-label="t('multiselect.search')"
-        @input="keyword = ($event.target as HTMLInputElement).value"
-      >
+      <div class="ms-panel" @keydown="onPanelKeydown">
+        <input
+          class="input"
+          :value="keyword"
+          :placeholder="t('multiselect.search')"
+          :aria-label="t('multiselect.search')"
+          @input="keyword = ($event.target as HTMLInputElement).value"
+        >
 
-      <div v-if="filtered.length === 0" class="dropdown__item" aria-disabled="true">
-        {{ t("multiselect.empty") }}
+        <div v-if="filtered.length === 0" class="dropdown__item" aria-disabled="true">
+          {{ t("multiselect.empty") }}
+        </div>
+        <button
+          v-for="opt in filtered"
+          :key="String(opt.value)"
+          type="button"
+          class="dropdown__item"
+          :aria-pressed="modelValue.includes(opt.value)"
+          @click="toggle(opt.value)"
+        >
+          <span class="ck" :class="{ 'ck--on': modelValue.includes(opt.value) }" aria-hidden="true"></span>
+          {{ opt.label }}
+        </button>
       </div>
-      <button
-        v-for="opt in filtered"
-        :key="String(opt.value)"
-        type="button"
-        class="dropdown__item"
-        :aria-pressed="modelValue.includes(opt.value)"
-        @click="toggle(opt.value)"
-      >
-        <span class="ck" :class="{ 'ck--on': modelValue.includes(opt.value) }" aria-hidden="true"></span>
-        {{ opt.label }}
-      </button>
-    </UiPopover>
-
-    <span v-if="error" class="field__error">{{ error }}</span>
-    <span v-if="hint" class="field__hint">{{ hint }}</span>
-  </div>
+      </UiPopover>
+    </template>
+  </UiField>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useId } from "vue";
+import { computed, ref } from "vue";
+import UiField from "./UiField.vue";
 import UiPopover from "./UiPopover.vue";
 import { useUiLocale } from "../i18n";
 
@@ -92,6 +105,10 @@ const props = withDefaults(
     hint?: string;
     /** 错误文字 */
     error?: string;
+    /** 必填标记：标签后出现 * */
+    required?: boolean;
+    /** 选填标记：标签后出现「选填」 */
+    optional?: boolean;
     /** 未选择时的占位文字 */
     placeholder?: string;
     /** 超过几个折叠成 +N */
@@ -104,6 +121,8 @@ const props = withDefaults(
     label: "",
     hint: "",
     error: "",
+    required: false,
+    optional: false,
     placeholder: "",
     collapseAfter: 2,
     disabled: false,
@@ -115,8 +134,6 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useUiLocale();
-const uid = useId();
-const labelId = computed(() => `multi-${uid}-label`);
 
 const open = ref(false);
 const keyword = ref("");
@@ -153,5 +170,26 @@ function remove(value: string | number): void {
     "update:modelValue",
     props.modelValue.filter((v) => v !== value),
   );
+}
+
+/* 面板内的方向键导航。role="dialog" 的浮层里焦点不自动走位，
+   没有这段时用户只能靠 Tab 一项项挪 —— 多选列表动辄十几项。
+   在搜索框里按 ↑ / ↓ 直接落到第一项。 */
+function onPanelKeydown(event: KeyboardEvent): void {
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  const root = event.currentTarget as HTMLElement;
+  const list = Array.from(
+    root.querySelectorAll<HTMLElement>('.dropdown__item:not([aria-disabled="true"])'),
+  );
+  if (list.length === 0) return;
+  event.preventDefault();
+  const current = list.indexOf(document.activeElement as HTMLElement);
+  const next =
+    current < 0
+      ? 0
+      : event.key === "ArrowDown"
+        ? Math.min(current + 1, list.length - 1)
+        : Math.max(current - 1, 0);
+  list[next]?.focus();
 }
 </script>

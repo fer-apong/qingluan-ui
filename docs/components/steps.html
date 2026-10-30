@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -44,10 +49,10 @@ const active = 1;
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>items</code></td><td><code>StepItem[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ title, desc? }</code></td></tr><tr><td><code>active</code></td><td><code>number</code></td><td><code>0</code></td><td>当前步骤索引，从 0 开始</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;步骤&quot;</code></td><td>步骤条的可访问名称</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub">无事件、无插槽。</p>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
-<ul class="md-list"><li>纯展示，不可点击、不可聚焦。</li><li>读屏：外层是 <code>&lt;ol&gt;</code>，每项朗读标题与状态（已完成 / 当前 / 未开始）。</li></ul>
-<h2 id="h2-边界">⑥ 边界</h2>
+<h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>不可点击步骤跳转。</b> 流程控制由外层按钮负责。</li><li><b>不支持纵向布局。</b> 一直横向，步数多时会压缩间距。</li><li><b>不支持自定义步骤图标。</b> 只有序号与状态标记。</li><li><b>不自动推进。</b> <code>active</code> 要你自己更新。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>纯展示，不可点击、不可聚焦。</li><li>读屏：外层是 <code>&lt;ol&gt;</code>，每项朗读标题与状态（已完成 / 当前 / 未开始）。</li></ul>
   </div>
 
 </div>

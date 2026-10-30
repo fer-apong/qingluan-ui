@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -62,31 +67,19 @@ const tabs = [
   ]&quot;
 /&gt;</pre>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>tabs</code></td><td><code>TabItem[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ id, label, content? }</code></td></tr><tr><td><code>modelValue</code></td><td><code>string</code></td><td>—</td><td>当前 <code>tab.id</code>。不传则组件自己管</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td>语言包默认</td><td><code>tablist</code> 的可访问名称</td></tr><tr><td><code>variant</code></td><td>`&quot;underline&quot; \</td><td>&quot;pill&quot;`</td><td><code>&quot;underline&quot;</code></td><td>下划线式（内容切换）/ 药丸式（筛选）</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>tabs</code></td><td><code>TabItem[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ id, label, content? }</code></td></tr><tr><td><code>modelValue</code></td><td><code>string</code></td><td>—</td><td>当前 <code>tab.id</code>。不传则组件自己管</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td>语言包默认</td><td><code>tablist</code> 的可访问名称</td></tr><tr><td><code>variant</code></td><td><code>&quot;underline&quot; | &quot;pill&quot;</code></td><td><code>&quot;underline&quot;</code></td><td>下划线式（内容切换）/ 药丸式（筛选）</td></tr></tbody></table></div>
 <p class="sub"><code>TabItem</code>：</p>
 <div class="tablewrap"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>string</code></td><td><b>必需</b>。唯一标识，同时用作具名插槽名</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><b>必需</b>。标签上显示的文字</td></tr><tr><td><code>content</code></td><td><code>string</code></td><td>可选。面板内容，纯文字或简单 HTML</td></tr><tr><td><code>icon</code></td><td><code>string</code></td><td>可选。Tabler 图标名，渲染在文字前</td></tr><tr><td><code>count</code></td><td><code>number</code></td><td>可选。计数角标，读屏念作「N 项」</td></tr></tbody></table></div>
 <p class="sub"><b>内容优先级</b>：同名具名插槽 &gt; <code>content</code> 字段 &gt; 默认插槽。</p>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td><code>(value: string) =&gt; void</code></td><td>切换标签时（点击或方向键都触发）</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>事件</th><th>参数</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td><code>(value: string) =&gt; void</code></td><td>切换标签时（点击或方向键都触发）</td></tr></tbody></table></div>
 <p class="sub"><b>插槽</b>：</p>
-<div class="tablewrap"><table><thead><tr><th>名称</th><th>用途</th></tr></thead><tbody><tr><td><code>#&lt;tab.id&gt;</code></td><td>该标签面板的内容，优先级最高</td></tr><tr><td>默认插槽</td><td>所有面板共用同一段内容。仅用于演示或占位</td></tr></tbody></table></div>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
-<ul class="md-list"><li>点击标签切换，面板立即换（不需要再按 Enter）。</li><li>键盘：<code>←</code> <code>→</code> 在标签间移动并切换，<code>Home</code> / <code>End</code> 跳首尾。</li></ul>
-<p class="sub">  这是 roving tabindex —— 只有当前标签是 <code>tabindex=&quot;0&quot;</code>，其余为 <code>-1</code>，   所以 <code>Tab</code> 键会直接离开整组标签，不会逐个停留。</p>
-<ul class="md-list"><li>面板带 <code>tabindex=&quot;0&quot;</code>，键盘用户按 <code>Tab</code> 可以进入面板读内容。</li><li>读屏：<code>role=&quot;tablist&quot;</code> / <code>role=&quot;tab&quot;</code> / <code>role=&quot;tabpanel&quot;</code> 齐全；</li></ul>
-<p class="sub">  <code>aria-controls</code> 与 <code>aria-labelledby</code> 双向关联；切换时自动更新。</p>
-<h2 id="h2-边界">⑥ 边界</h2>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th></tr></thead><tbody><tr><td><code>#&lt;tab.id&gt;</code></td><td>该标签面板的内容，优先级最高</td></tr><tr><td>默认插槽</td><td>所有面板共用同一段内容。仅用于演示或占位</td></tr></tbody></table></div>
+<h2 id="h2-边界">⑤ 边界</h2>
 <p class="sub"><b>药丸式（<code>variant=&quot;pill&quot;</code>）与分段控件的区别</b>：药丸式能带计数、能横向滚动， 且每个标签对应一个内容面板；分段控件只切状态，没有面板。</p>
-<ul class="md-list"><li><b><code>count</code> 只会渲染成数字 + &quot;项&quot;。</b> 需要「3 条 / 3 人」这类单位，请自己拼结构或</li></ul>
-<p class="sub">  用插槽；组件不提供单位自定义。</p>
-<ul class="md-list"><li><b><code>icon</code> 只接受内置图标名。</b> 想放自定义 SVG 或徽标，请用具名插槽自己渲染标签。</li><li><b>不支持标签溢出滚动以外的布局控制。</b> 标签多时横向滚动，不换行、不折叠成菜单。</li><li><b>面板切换是 <code>v-show</code>，不是 <code>v-if</code>。</b> 所有面板都会挂载（便于保状态），</li></ul>
-<p class="sub">  内容很多时注意首屏开销。</p>
-<ul class="md-list"><li><b>不做路由联动。</b> 当前标签不会写进 URL，刷新后回到第一项（除非你用</li></ul>
-<p class="sub">  <code>v-model</code> 自己持久化）。</p>
-<ul class="md-list"><li><b><code>content</code> 字段是纯字符串，不做 XSS 过滤之外的解析。</b> 需要富文本请用具名插槽</li></ul>
-<p class="sub">  并在自己侧处理。</p>
-<ul class="md-list"><li><b>不是分段控件。</b> 分段控件只切状态、没有面板，且用 <code>aria-pressed</code>；</li></ul>
-<p class="sub">  需要&quot;点标签换内容&quot;才是标签页。</p>
+<ul class="md-list"><li><b><code>count</code> 只会渲染成数字 + &quot;项&quot;。</b> 需要「3 条 / 3 人」这类单位，请自己拼结构或用插槽；组件不提供单位自定义。</li><li><b><code>icon</code> 只接受内置图标名。</b> 想放自定义 SVG 或徽标，请用具名插槽自己渲染标签。</li><li><b>不支持标签溢出滚动以外的布局控制。</b> 标签多时横向滚动，不换行、不折叠成菜单。</li><li><b>面板切换是 <code>v-show</code>，不是 <code>v-if</code>。</b> 所有面板都会挂载（便于保状态），内容很多时注意首屏开销。</li><li><b>不做路由联动。</b> 当前标签不会写进 URL，刷新后回到第一项（除非你用<code>v-model</code> 自己持久化）。</li><li><b><code>content</code> 字段是纯字符串，不做 XSS 过滤之外的解析。</b> 需要富文本请用具名插槽并在自己侧处理。</li><li><b>不是分段控件。</b> 分段控件只切状态、没有面板，且用 <code>aria-pressed</code>；需要&quot;点标签换内容&quot;才是标签页。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>点击标签切换，面板立即换（不需要再按 Enter）。</li><li>键盘：<code>←</code> <code>→</code> 在标签间移动并切换，<code>Home</code> / <code>End</code> 跳首尾。这是 roving tabindex —— 只有当前标签是 <code>tabindex=&quot;0&quot;</code>，其余为 <code>-1</code>，所以 <code>Tab</code> 键会直接离开整组标签，不会逐个停留。</li><li>面板带 <code>tabindex=&quot;0&quot;</code>，键盘用户按 <code>Tab</code> 可以进入面板读内容。</li><li>读屏：<code>role=&quot;tablist&quot;</code> / <code>role=&quot;tab&quot;</code> / <code>role=&quot;tabpanel&quot;</code> 齐全；<code>aria-controls</code> 与 <code>aria-labelledby</code> 双向关联；切换时自动更新。</li></ul>
   </div>
 
 </div>

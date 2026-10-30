@@ -667,11 +667,41 @@
      预置主题声明了固定白字，就是标准色 + 白字。
 
      为什么不是「品牌色文字 + 浅底」：深色下 --surface-tint 已经退化成
-     中性灰（#4b4e4d），品牌色只剩文字那一处点缀，整块读起来像黑白灰。 */
+     中性灰（#4b4e4d），品牌色只剩文字那一处点缀，整块读起来像黑白灰。
+
+     ⚠️ 不加描边。导航里的层级与选中态各走一条通道：层级靠缩进，
+        选中靠底色 + 文字色。再加一圈边框会和下一级的实心块叠在
+        一起（父级也带 --active），看着像两个框打架。
+
+     ⚠️ 但深色模式下有四个预置的实心色几乎等于侧栏底
+        （洒蓝 1.04:1、星灰绿 1.12:1、皇家紫 1.39:1、晶石紫 1.48:1），
+        只靠底色看不出选中。补一条左侧指示条 —— 它是「标记」而不是
+        「边框」：只占左边 3px、60% 高度，不构成第二个框。
+
+     ⚠️ 指示条只给「自己是选中项」的项，排除父级 —— 父级是透明底，
+        在上面画白条等于凭空多出一根线。
+
+     ⚠️ 指示条带 45% 透明度。不透明的白条会和侧栏底同色（亮色下两者
+        都是白的），看着像色块被挖掉一块；半透明后它变成色块上的浅色
+        高亮。alpha 取 0.45 是量出来的：深色下它相对侧栏底仍有 5:1 以上
+        （保底作用不丢），亮色下相对块色 1.4–2:1（读作高亮，不读作缺口）。 */
+  position: relative;
   background: var(--action-primary);
   color: var(--text-on-primary);
   font-weight: var(--fw-medium);
-  box-shadow: var(--solid-ring);
+}
+
+.side-nav__item--active:not(.side-nav__item--parent)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 3px;
+  height: 60%;
+  border-radius: 0 2px 2px 0;
+  background: var(--text-on-primary);
+  opacity: 0.45;
 }
 
 /* ⚠️ 必须显式写 hover。
@@ -838,10 +868,25 @@ button.side-nav__flyout:hover { background: var(--surface-subtle); }
 .side-nav__item--flyout:hover { background: var(--surface-subtle); color: var(--text-heading); }
 
 .side-nav__item--flyout.side-nav__item--active {
+  position: relative;
   background: var(--action-primary);
   color: var(--text-on-primary);
   font-weight: var(--fw-medium);
-  box-shadow: var(--solid-ring);
+}
+
+/* 与主列表同一条指示条：深色下深预置的实心色会和弹层底重合，
+   没有这条就分不出选中。透明度同主列表（见上面的说明）。 */
+.side-nav__item--flyout.side-nav__item--active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 3px;
+  height: 60%;
+  border-radius: 0 2px 2px 0;
+  background: var(--text-on-primary);
+  opacity: 0.45;
 }
 
 .side-nav__item--flyout .side-nav__text { flex: 1; min-width: 0; }
@@ -913,17 +958,9 @@ button.side-nav__flyout:hover { background: var(--surface-subtle); }
 /* 三级缩进：组件分类 → 组件页 */
 .side-nav__item--depth-2 { padding-left: calc(var(--space-6) + var(--space-3)); font-size: var(--fs-sm); }
 
-/* 二/三级列表的左侧引导线，让层级看得出而不只靠缩进 */
-.side-nav__sublist { position: relative; }
-.side-nav__sublist::before {
-  content: "";
-  position: absolute;
-  left: calc(var(--space-4) + 9px);
-  top: 2px;
-  bottom: 2px;
-  width: var(--border-width);
-  background: var(--border-subtle);
-}
+/* 二/三级列表不再画左侧引导线：层级已经由缩进表达（顶级文字缩进 20px、
+   二级 40px，相差 20px 足够读出从属关系），而且子级本来就没有图标 ——
+   竖线是同一件事的第三条线索，长了会干扰视线。 */
 
 /* ---------- 紧凑形态：后台式页脚，只有一行 ----------
    与完整形态共用 .site-footer__bottom 的分隔线与字号，

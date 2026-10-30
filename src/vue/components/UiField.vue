@@ -1,12 +1,18 @@
 <template>
   <div class="field">
-    <label v-if="label || $slots.label" :class="labelClass" :for="id">
+    <!-- 字段模式：label 用 for 指向控件；组模式：用 id + aria-labelledby 指向一组 -->
+    <label v-if="isField && (label || $slots.label)" :id="labelId" :class="labelClass" :for="id">
       <slot name="label">{{ label }}</slot>
       <span v-if="optional" class="field__mark">{{ t("field.optional") }}</span>
     </label>
+    <span v-else-if="label || $slots.label" :id="labelId" :class="labelClass">
+      <slot name="label">{{ label }}</slot>
+      <span v-if="optional" class="field__mark">{{ t("field.optional") }}</span>
+    </span>
 
     <slot
-      :id="id"
+      :id="isField ? id : undefined"
+      :label-id="labelId"
       :described-by="describedBy"
       :invalid="invalid"
       :disabled="disabled"
@@ -22,26 +28,27 @@ import { computed, useId } from "vue";
 import { useUiLocale } from "../i18n";
 
 /* ============================================================
-   UiField —— 字段容器
+   UiField —— 字段容器（给自绘控件用）
    ─────────────────────────────────────────────────────────
-   把「标签 → 控件 → 错误 / 帮助文字」这套结构连同无障碍连线一次
-   性接好：label 的 for、控件的 id、aria-describedby 指向提示文字、
-   aria-invalid 表示错误。
+   现成组件（UiInput / UiSelect / …）自带 label / hint / error，
+   页面里用不到它。它面向「你要在自己的组件内部包一层」的场景：
+   写一个自绘控件，又想要同样的标签行、提示行与读屏连线。
 
-   ⚠️ 为什么值得单独做一个组件：
-      手写这套标记时，`for` 忘了写或写错 id 是最常见的静默错误 ——
-      页面看起来完全正常，只是点标签不聚焦、读屏不播报。
-      让容器生成 id 并往下传，这类错误从结构上不会发生。
+   两种关联模式，由 as 决定：
 
-   用法（自绘控件）：
-     <UiField label="采购数量" hint="含税">
-       <template #default="{ id, describedBy, invalid }">
-         <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid" class="input">
-       </template>
-     </UiField>
+     as="field"（默认）  标签是 <label for>，指向单个控件
+                         插槽给 id，绑到控件的 id 上
+     as="group"          标签是 <span id>，供 aria-labelledby 引用
+                         （一组选项没有「那一个」控件可以 for）
 
-   输入类组件（UiInput / UiSelect / UiTextarea）内部已经用了它，
-   常规场景直接用那些组件即可。
+   ⚠️ label 元素在两种模式下都带 id：非原生元素（div[role=slider]、
+      自定义下拉的按钮）无法被 <label for> 关联 —— 浏览器只认
+      labelable element。那种控件只能走 aria-labelledby，所以
+      labelId 必须始终可得。
+
+   ⚠️ 一对一：一个 UiField 管一个控件或一组。整页自绘字段就每项包一个。
+      它不持有状态、不发事件、不参与数据流，所以 v-for 里逐项包裹没有
+      额外成本，id 也天然唯一。
    ============================================================ */
 
 const props = withDefaults(
@@ -50,7 +57,7 @@ const props = withDefaults(
     label?: string;
     /** 帮助文字，显示在控件下方 */
     hint?: string;
-    /** 错误文字。有值时改用它，并把控件标记为 invalid */
+    /** 错误文字。有值时改用它，并把 invalid 置为 true */
     error?: string;
     /** 必填：标签后出现 * */
     required?: boolean;
@@ -58,6 +65,12 @@ const props = withDefaults(
     optional?: boolean;
     /** 禁用态，透传给控件 */
     disabled?: boolean;
+    /**
+     * 关联方式。
+     * field：标签是 <label for>，用于单个控件（默认）
+     * group：标签是 <span id>，用于一组选项或无法 for 的自绘控件
+     */
+    as?: "field" | "group";
     /** 覆盖自动生成的 id */
     id?: string;
   }>(),
@@ -68,6 +81,7 @@ const props = withDefaults(
     required: false,
     optional: false,
     disabled: false,
+    as: "field",
     id: undefined,
   },
 );
@@ -75,10 +89,15 @@ const props = withDefaults(
 const { t } = useUiLocale();
 
 const uid = useId();
-const fieldId = computed(() => props.id ?? `field-${uid}`);
-const id = computed(() => fieldId.value);
-const hintId = computed(() => `${fieldId.value}-hint`);
-const errorId = computed(() => `${fieldId.value}-error`);
+const baseId = computed(() => props.id ?? `field-${uid}`);
+const isField = computed(() => props.as === "field");
+
+/** 控件 id。组模式下没有单一控件 */
+const id = computed(() => baseId.value);
+/** 标签元素的 id。两种模式都可用，供 aria-labelledby 引用 */
+const labelId = computed(() => `${baseId.value}-label`);
+const hintId = computed(() => `${baseId.value}-hint`);
+const errorId = computed(() => `${baseId.value}-error`);
 
 /* 往下传 true / undefined 而不是 true / false：
    使用者会写 :aria-invalid="invalid"，若给 false 会渲染成
@@ -102,5 +121,5 @@ const labelClass = computed(() => [
   },
 ]);
 
-defineExpose({ hintId, errorId });
+defineExpose({ hintId, errorId, labelId });
 </script>

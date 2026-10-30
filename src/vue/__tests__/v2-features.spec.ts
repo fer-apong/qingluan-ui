@@ -1,12 +1,13 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { mount } from "@vue/test-utils";
-import { nextTick, ref } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 import UiPagination from "../components/UiPagination.vue";
 import UiLocaleProvider from "../components/UiLocaleProvider.vue";
 import UiThemeToggle from "../components/UiThemeToggle.vue";
 import UiThemePicker from "../components/UiThemePicker.vue";
 import UiUpload from "../components/UiUpload.vue";
 import UiSlider from "../components/UiSlider.vue";
+import UiField from "../components/UiField.vue";
 import UiCardSelect from "../components/UiCardSelect.vue";
 import UiDatePicker from "../components/UiDatePicker.vue";
 import UiTabs from "../components/UiTabs.vue";
@@ -135,6 +136,118 @@ describe("主题", () => {
     expect(label).toBeTruthy();
     expect(label).toContain("深色");
     wrapper.unmount();
+  });
+});
+
+describe("UiField 两种关联模式", () => {
+  /* 标签关联是这个组件存在的理由：写错时页面看起来完全正常，
+     只是点标签不聚焦、读屏不播报 —— 必须有测试锁住。 */
+
+  it("field 模式：label 用 for 指向控件，控件带 id", () => {
+    const wrapper = mount(UiField, {
+      props: { label: "手机号", hint: "不会公开" },
+      slots: {
+        default: (p: { id: string; describedBy?: string }) =>
+          h("input", { id: p.id, "aria-describedby": p.describedBy }),
+      },
+      attachTo: document.body,
+    });
+    const label = document.body.querySelector("label")!;
+    const input = document.body.querySelector("input")!;
+    expect(label.htmlFor).toBe(input.id);
+    expect(label.id).toBeTruthy();
+    expect(label.control).toBe(input);
+    expect(input.getAttribute("aria-describedby")).toBe(
+      document.body.querySelector(".field__hint")!.id,
+    );
+    wrapper.unmount();
+  });
+
+  it("group 模式：标签是 span，用 aria-labelledby 供容器引用", () => {
+    const wrapper = mount(UiField, {
+      props: { as: "group", label: "配送时段", hint: "选一个" },
+      slots: {
+        default: (p: { id?: string; labelId: string; describedBy?: string }) =>
+          h("div", { role: "group", "aria-labelledby": p.labelId, "aria-describedby": p.describedBy }),
+      },
+      attachTo: document.body,
+    });
+    const label = document.body.querySelector(".field__label")!;
+    const group = document.body.querySelector('[role="group"]')!;
+    expect(label.tagName).toBe("SPAN");
+    expect(label.tagName).not.toBe("LABEL");
+    expect(label.id).toBeTruthy();
+    expect(group.getAttribute("aria-labelledby")).toBe(label.id);
+    expect(group.getAttribute("aria-describedby")).toBe(
+      document.body.querySelector(".field__hint")!.id,
+    );
+    wrapper.unmount();
+  });
+
+  it("两种模式下 labelId 都可用 —— 非原生控件只能靠它关联", () => {
+    const wrapper = mount(UiField, {
+      props: { label: "音量" },
+      slots: {
+        default: (p: { labelId: string }) =>
+          h("div", { role: "slider", tabindex: "0", "aria-labelledby": p.labelId }),
+      },
+      attachTo: document.body,
+    });
+    const label = document.body.querySelector("label")!;
+    const slider = document.body.querySelector('[role="slider"]')!;
+    expect(slider.getAttribute("aria-labelledby")).toBe(label.id);
+    wrapper.unmount();
+  });
+
+  it("v-for 里逐项包裹：id 唯一，且各自指向自己那一行", () => {
+    const rows = [
+      { key: "a", text: "第一项" },
+      { key: "b", text: "第二项" },
+    ];
+    const wrapper = mount(
+      defineComponent({
+        render: () =>
+          h(
+            "div",
+            rows.map((row) =>
+              h(
+                UiField,
+                { label: row.text, hint: `hint-${row.key}`, key: row.key },
+                {
+                  default: (p: { id: string; describedBy?: string }) =>
+                    h("input", { id: p.id, "aria-describedby": p.describedBy, "data-row": row.key }),
+                },
+              ),
+            ),
+          ),
+      }),
+      { attachTo: document.body },
+    );
+    const inputs = [...document.body.querySelectorAll<HTMLInputElement>("input")];
+    expect(new Set(inputs.map((i) => i.id)).size).toBe(2);
+    for (const input of inputs) {
+      const hint = document.getElementById(input.getAttribute("aria-describedby")!);
+      expect(hint?.textContent).toBe(`hint-${input.dataset.row}`);
+    }
+    wrapper.unmount();
+  });
+
+  it("error 有值时 invalid 为 true，无错误时不出现该属性", () => {
+    const noError = mount(UiField, {
+      props: { label: "A" },
+      slots: { default: (p: { invalid?: true }) => h("input", { "aria-invalid": p.invalid }) },
+      attachTo: document.body,
+    });
+    expect(document.body.querySelector("input")!.hasAttribute("aria-invalid")).toBe(false);
+    noError.unmount();
+
+    const withError = mount(UiField, {
+      props: { label: "A", error: "错了" },
+      slots: { default: (p: { invalid?: true }) => h("input", { "aria-invalid": p.invalid }) },
+      attachTo: document.body,
+    });
+    expect(document.body.querySelector("input")!.getAttribute("aria-invalid")).toBe("true");
+    withError.unmount();
   });
 });
 

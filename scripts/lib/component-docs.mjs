@@ -26,8 +26,8 @@ export const SECTIONS = [
   { key: "基础用法", re: /^##\s*②\s*基础用法/m },
   { key: "属性", re: /^##\s*③\s*属性/m },
   { key: "事件与插槽", re: /^##\s*④\s*事件与插槽/m },
-  { key: "交互与键盘", re: /^##\s*⑤\s*交互与键盘/m },
-  { key: "边界", re: /^##\s*⑥\s*边界/m },
+  { key: "边界", re: /^##\s*⑤\s*边界/m },
+  { key: "交互与键盘", re: /^##\s*⑥\s*交互与键盘/m },
 ];
 
 /**
@@ -62,7 +62,7 @@ export function docNameFor(componentName) {
 
 /** 「边界」段正文（去掉注释与空白）。段不存在时返回 null。 */
 export function boundaryBody(text) {
-  const m = /^##\s*⑥\s*边界\s*$([\s\S]*?)(?=^##\s|\Z)/m.exec(text);
+  const m = /^##\s*⑤\s*边界\s*$([\s\S]*?)(?=^##\s|\Z)/m.exec(text);
   if (!m) return null;
   return m[1].replace(/<!--[\s\S]*?-->/g, "").trim();
 }

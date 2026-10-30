@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="components-page.css">
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css">
+<link rel="stylesheet" href="../demo/components.css">
 </head>
 <body>
 
@@ -23,37 +28,84 @@
 <h1>UiFilterChips 行内筛选胶囊</h1>
 <p class="sub">筛选栏用的多选胶囊，一排十几个也不占半行。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">见文档站「表单与交互」页 05 节「行内标签式」。高度取小号控件档 32px， 选中态整块填色、不画勾。</p>
-<div class="demo"><div data-demo="choice"></div></div>
+<p class="sub">高度固定 32px，选中态整块填色、不画勾。每种形式都配有产出它的代码， 左右并排；窄屏时自动上下堆叠。</p>
+<h3 id="h3-默认">默认</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="chips-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiFilterChips v-model=&quot;picked&quot; label=&quot;品类筛选&quot; :options=&quot;categories&quot; /&gt;</pre></div></div>
+<h3 id="h3-必填">必填</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="chips-required"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiFilterChips v-model=&quot;picked&quot; label=&quot;筛选条件&quot; required :options=&quot;categories&quot; /&gt;</pre></div></div>
+<h3 id="h3-错误态">错误态</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="chips-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiFilterChips
+  v-model=&quot;picked&quot;
+  label=&quot;品类筛选&quot;
+  required
+  error=&quot;至少选择一个品类&quot;
+  :options=&quot;categories&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-整组禁用">整组禁用</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="chips-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiFilterChips
+  v-model=&quot;picked&quot;
+  label=&quot;品类筛选&quot;
+  disabled
+  hint=&quot;当前无筛选权限&quot;
+  :options=&quot;categories&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-单项禁用">单项禁用</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="chips-option-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiFilterChips
+  v-model=&quot;picked&quot;
+  label=&quot;品类筛选&quot;
+  :options=&quot;categories&quot;
+  hint=&quot;「网络设备」暂停供应&quot;
+/&gt;</pre></div></div>
+<pre class="lang-ts">const categories = [
+  { value: &quot;laptop&quot;, label: &quot;笔记本电脑&quot; },
+  { value: &quot;network&quot;, label: &quot;网络设备&quot;, disabled: true },
+  { value: &quot;mouse&quot;, label: &quot;键鼠外设&quot; },
+];</pre>
 <h2 id="h2-基础用法">② 基础用法</h2>
+<p class="sub"><code>v-model</code> 绑数组，和 <code>UiCheckboxGroup</code> 一样；区别只在视觉形态与占用高度。</p>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
 import { UiFilterChips } from &quot;ui-standards&quot;;
+import type { ChipOption } from &quot;ui-standards&quot;;
 
-const picked = ref&lt;(string | number)[]&gt;([&quot;laptop&quot;]);
-const options = [
+const categories: ChipOption[] = [
   { value: &quot;laptop&quot;, label: &quot;笔记本电脑&quot; },
   { value: &quot;monitor&quot;, label: &quot;显示器&quot; },
   { value: &quot;mouse&quot;, label: &quot;键鼠外设&quot; },
   { value: &quot;disk&quot;, label: &quot;存储设备&quot; },
 ];
+
+const picked = ref&lt;(string | number)[]&gt;([&quot;laptop&quot;]);
 &lt;/script&gt;
 
 &lt;template&gt;
-  &lt;UiFilterChips v-model=&quot;picked&quot; label=&quot;品类筛选&quot; :options=&quot;options&quot; /&gt;
+  &lt;UiFilterChips v-model=&quot;picked&quot; label=&quot;品类筛选&quot; :options=&quot;categories&quot; /&gt;
 &lt;/template&gt;</pre>
+<p class="sub"><b>和 <code>UiCheckboxGroup</code> 怎么选。</b> 胶囊横排、更紧凑、不画勾，适合筛选栏； 复选框组纵向、带方框勾选，适合表单。两者 <code>v-model</code> 都是数组，换组件不用改数据。</p>
+<p class="sub"><b>和 <code>UiSegmented</code> 怎么选。</b> 分段控件单选且必须有值；胶囊多选、可以全不选。 筛选栏要「多选条件」就用胶囊。</p>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td>`(string \</td><td>number)[]`</td><td><code>[]</code></td><td>已选值数组</td></tr><tr><td><code>options</code></td><td><code>ChipOption[]</code></td><td>—</td><td><b>必需</b>。每项 <code>{ value, label, disabled? }</code></td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>组标题（视觉上不一定显示，但读屏会播报）</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整组禁用</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>(string | number)[]</code></td><td><code>[]</code></td><td>已选值数组（配 <code>v-model</code>）</td></tr><tr><td><code>options</code></td><td><code>ChipOption[]</code></td><td>必填</td><td>每项 <code>{ value, label, disabled? }</code></td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>组标题。视觉上不显示，但读屏会播报</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字，显示在胶囊下方</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字。非空时显示在胶囊下方，并给组设 <code>aria-invalid</code></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示 <code>*</code></td></tr><tr><td><code>optional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示「选填」</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整组禁用</td></tr></tbody></table></div>
+<p class="sub"><code>ChipOption</code> 的字段：</p>
+<div class="tablewrap"><table><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>value</code></td><td><code>string | number</code></td><td>是</td><td>选中后进数组的值</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td>是</td><td>胶囊上的文字</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td>否</td><td>该项不可点</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td>`(value: (string \</td><td>number)[]) =&gt; void`</td><td>任一胶囊勾选或取消时，发出新数组</td></tr></tbody></table></div>
-<p class="sub">无插槽。</p>
-<h2 id="h2-交互与键盘">⑤ 交互与键盘</h2>
-<ul class="md-list"><li>点击胶囊切换选中。</li><li>键盘：<code>Tab</code> 逐个聚焦，<code>Space</code> 切换。</li><li>读屏：容器 <code>role=&quot;group&quot;</code> + <code>aria-labelledby</code>。</li><li><b>视觉高度固定 32px，触摸设备上不变</b>；点击区单独用伪元素撑到 44px，</li></ul>
-<p class="sub">  所以看起来紧凑、点起来够大。</p>
-<h2 id="h2-边界">⑥ 边界</h2>
-<ul class="md-list"><li><b>不画勾。</b> 选中就是整块填色。加勾会把每项撑宽、文字左移，点选时整条筛选栏</li></ul>
-<p class="sub">  跟着跳动。需要明确的勾选语义请用 <code>UiCheckboxGroup</code>。</p>
-<ul class="md-list"><li><b>不支持「+N」折叠。</b> 选项太多时自己控制显示哪些。</li><li><b>不支持搜索。</b> 选项超过 10 个又需要搜索时，改用 <code>UiPopover</code> 承载的搜索面板。</li><li><b>不是分段控件。</b> 分段控件单选、整体一个容器；胶囊多选、每项独立。</li><li><b>不支持图标或计数。</b> 只有文字。</li></ul>
+<h3 id="h3-事件">事件</h3>
+<div class="tablewrap"><table><thead><tr><th>事件</th><th>参数</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td><code>(value: (string | number)[])</code></td><td>任一胶囊被选中或取消时，传出完整的已选数组</td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;UiFilterChips
+  v-model=&quot;picked&quot;
+  label=&quot;品类筛选&quot;
+  :options=&quot;categories&quot;
+  @update:model-value=&quot;filter&quot;
+/&gt;</pre>
+<pre class="lang-ts">function filter(value: (string | number)[]) {
+  // 每次都是完整数组；空数组表示「不限」
+  console.log(&quot;筛选条件&quot;, value);
+}</pre>
+<h3 id="h3-插槽">插槽</h3>
+<p class="sub"><b>没有插槽。</b> 胶囊内容只有 <code>label</code> 文字，放不了图标或计数。需要带计数的筛选 标签请看 <code>UiTabs</code>（药丸式，支持 <code>count</code>）。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不画勾。</b> 选中就是整块填色。加勾会把每项撑宽、文字左移，点选时整条筛选栏跟着跳动。需要明确的勾选语义请用 <code>UiCheckboxGroup</code>。</li><li><b>不支持「+N」折叠。</b> 选项太多时自己控制显示哪些。</li><li><b>不支持搜索。</b> 选项超过 10 个又需要搜索时，用 <code>UiPopover</code> 自己搭搜索面板。</li><li><b>不是分段控件。</b> 分段控件单选、整体一个容器；胶囊多选、每项独立。</li><li><b>不支持图标或计数。</b> 只有文字。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>点击胶囊切换选中</b>，再点一次取消。</li><li><b><code>Tab</code></b> 逐个聚焦，<b><code>Space</code></b> 切换。</li><li><b>读屏</b>：容器 <code>role=&quot;group&quot;</code> + <code>aria-labelledby</code> 指向组标题；每项播报「已选中 / 未选中」。</li><li><b>高度固定 32px，触摸设备上不变</b>；点击区用伪元素撑到 44px —— 看起来紧凑、点起来够大。</li><li><b>禁用项</b>不响应点击，也会被 <code>Tab</code> 跳过。</li></ul>
   </div>
 
 </div>

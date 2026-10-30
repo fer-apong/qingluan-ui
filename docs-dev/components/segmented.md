@@ -4,61 +4,153 @@
 
 ## ① 外观
 
-见文档站「表单与交互」页 08 节。整体是一个容器，选中项浮起。
+整体是一个容器，选中项浮起。每种形式都配有产出它的代码，左右并排；
+窄屏时自动上下堆叠。
 
-<!-- demo: segmented -->
+### 三项
+
+最常见的用法：列表的「全部 / 在售 / 已下架」这类状态切换。
+
+<!-- demo: segmented-md -->
+
+```vue
+<UiSegmented v-model="view" label="商品状态" :options="views" />
+```
+
+```ts
+const views = [
+  { value: "all", label: "全部" },
+  { value: "on", label: "在售" },
+  { value: "off", label: "已下架" },
+];
+```
+
+### 四项
+
+上限建议 5 项；再多会被容器宽度挤压换行。
+
+<!-- demo: segmented-wide -->
+
+```vue
+<UiSegmented v-model="region" label="区域" :options="regions" />
+```
+
+```ts
+const regions = [
+  { value: "north", label: "华北" },
+  { value: "east", label: "华东" },
+  { value: "south", label: "华南" },
+  { value: "west", label: "西南" },
+];
+```
+
+### 单项禁用
+
+选项里带 `disabled: true` 的那一项点不动，其余照常。
+
+<!-- demo: segmented-option-disabled -->
+
+```vue
+<UiSegmented v-model="scope" label="数据范围" :options="scopes" />
+```
+
+```ts
+const scopes = [
+  { value: "7d", label: "近 7 天" },
+  { value: "30d", label: "近 30 天" },
+  { value: "quarter", label: "本季度", disabled: true },
+];
+```
 
 ## ② 基础用法
+
+`v-model` 绑选中项的 `value`。必须有一项被选中 —— 它没有「空」状态。
 
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
 import { UiSegmented } from "ui-standards";
+import type { SegmentedOption } from "ui-standards";
 
-const view = ref("all");
-const options = [
+const views: SegmentedOption[] = [
   { value: "all", label: "全部" },
   { value: "on", label: "在售" },
   { value: "off", label: "已下架" },
 ];
+
+const view = ref("all");
 </script>
 
 <template>
-  <UiSegmented v-model="view" label="商品状态" :options="options" />
+  <UiSegmented v-model="view" label="商品状态" :options="views" />
 </template>
 ```
+
+**`label` 要有内容。** 它不显示在界面上，只作为组的可访问名称给读屏用。
+不传时取语言包的「视图切换」—— 一页里有两组分段控件时，读屏会听到两个「视图切换」，
+分不清哪个是哪个。所以每组的 `label` 都该写具体（「商品状态」「区域」）。
+
+**和 `UiTabs` 怎么选。** 分段控件不切换内容面板，只是换个筛选条件；
+有对应面板时用 `UiTabs`，它带 `role="tablist"` 与方向键导航。
 
 ## ③ 属性
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `modelValue` | `string \| number` | `""` | 当前选中值 |
-| `options` | `SegmentedOption[]` | — | **必需**。每项 `{ value, label, disabled? }` |
-| `label` | `string` | `"视图切换"` | 组的可访问名称 |
+| `modelValue` | `string \| number` | `""` | 当前选中值（配 `v-model`） |
+| `options` | `SegmentedOption[]` | 必填 | 每项 `{ value, label, disabled? }` |
+| `label` | `string` | 语言包的「视图切换」 | 组的可访问名称，不显示在界面上 |
+
+`SegmentedOption` 的字段：
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `value` | `string \| number` | 是 | 选中后写进 `v-model` 的值 |
+| `label` | `string` | 是 | 按钮上的文字 |
+| `disabled` | `boolean` | 否 | 该项不可点 |
 
 ## ④ 事件与插槽
 
-| 名称 | 类型 | 触发时机 |
+### 事件
+
+| 事件 | 参数 | 触发时机 |
 |---|---|---|
-| `update:modelValue` | `(value: string \| number) => void` | 点击非当前项时。点当前项不发事件 |
+| `update:modelValue` | `(value: string \| number)` | 点击非当前项时。**点当前项不发事件** |
 
-无插槽。
+```vue
+<UiSegmented v-model="view" label="商品状态" :options="views" @update:model-value="reload" />
+```
 
-## ⑤ 交互与键盘
+```ts
+function reload(value: string | number) {
+  // 只在真的换了一项时才走到这里 —— 重复点当前项不会触发
+  console.log("切到", value);
+}
+```
 
-- 点击某项切换选中态。
-- 按钮都是 `type="button"`，在表单里不会误触发提交。
-- 键盘：`Tab` 逐个聚焦，`Enter` / `Space` 触发。
-- 读屏：容器 `role="group"` + `aria-label`；每项带 `aria-pressed`，
-  播报为「按下的按钮」或「未按下的按钮」。
+### 插槽
 
-## ⑥ 边界
+**没有插槽。** 按钮内容只有 `label` 文字，放不了图标或计数角标。
+需要图标加计数的标签形式请用 `UiTabs`（`variant="pill"`）。
 
-- **不是按钮组。** 按钮组是「执行动作」，分段控件是「切换状态」。
-  给动作按钮挂 `aria-pressed` 会让读屏念成可开关按钮 —— 动作请用 `UiButton`。
-- **不是标签页。** 选项不对应独立面板，所以没有 `role="tablist"`，
-  也不带面板切换与方向键导航。需要"点标签换内容面板"请用 `UiTabs`。
+## ⑤ 边界
+
+- **不是按钮组。** 动作按钮请用普通 `<button>` 或 `UiIconButton`。给动作按钮挂
+  `aria-pressed` 会让读屏念成「可开关的按钮」。
+- **不是标签页。** 选项不对应独立面板，所以没有 `role="tablist"`，也不带面板切换
+  与方向键导航。需要「点标签换内容」请用 `UiTabs`。
 - **不支持图标或计数角标。** 选项只有文字。
-- **不支持多选。** 分段控件是单选语义；多选筛选请用 `UiFilterChips`。
-- **不支持滚动。** 选项多时会被容器宽度挤压换行，不会横向滚动 ——
-  分段控件适合 3–5 项，更多请改用 `UiFilterChips` 或标签页药丸式。
+- **不支持多选。** 单选语义；多选筛选用 `UiFilterChips`。
+- **不支持横向滚动。** 选项多时会被容器宽度挤压换行，而不是滚动 ——
+  适合 3–5 项，更多请改用 `UiFilterChips`。
+- **必须有选中值。** 没有「一个都没选」的状态；`modelValue` 与所有 `value` 都不匹配时，
+  所有项都显示为未选中，但这不是设计支持的用法。
+
+## ⑥ 交互与键盘
+
+- **点击某项切换选中态**，点当前项没有反应（也不发事件）。
+- **按钮都是 `type="button"`**，在表单里不会误触发提交。
+- **键盘**：`Tab` 逐个聚焦，`Enter` / `Space` 触发。
+- **读屏**：容器 `role="group"` + `aria-label`；每项带 `aria-pressed`，播报为
+  「按下的按钮」或「未按下的按钮」。
+- **禁用项**不响应点击，也会被 `Tab` 跳过。

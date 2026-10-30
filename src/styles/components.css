@@ -333,6 +333,19 @@
   box-shadow: var(--focus-ring);
 }
 .select-trigger[aria-expanded="true"] { border-color: var(--border-brand); }
+/* 与 .textarea.input--error 同理：.select-trigger 的 border 简写在后面，
+   只写 .input--error 会被它重置回 --border-default，所以必须双类选择器。 */
+.select-trigger.input--error { border-color: var(--color-error-main); }
+.select-trigger.input--error:focus-visible {
+  border-color: var(--color-error-main);
+  box-shadow: 0 0 0 3px rgba(189, 61, 55, .14);
+}
+.select-trigger:disabled {
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+.select-trigger:disabled:hover { border-color: var(--border-default); }
 
 /* 未选择时的占位文字：与原生 .select--placeholder 同一语义 */
 .select-trigger__placeholder { color: var(--text-muted); }
@@ -640,6 +653,14 @@
 /* 单选组：纵向排列 */
 .choice-group { display: flex; flex-direction: column; gap: var(--space-3); }
 .choice-group--row { flex-direction: row; flex-wrap: wrap; gap: var(--space-5); }
+
+/* 卡片式选择的容器。默认自适应列数；传了 columns 由内联样式改成固定列数 */
+.choice-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(266px, 100%), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
 
 /* 卡片式选择：适合品类、方案这类需要说明的选项 */
 .choice-card {
@@ -1904,6 +1925,8 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 }
 .dp__d:hover { background: var(--surface-subtle); }
 .dp__d--muted { color: var(--text-muted); }
+.dp__d:disabled { color: var(--text-muted); text-decoration: line-through; cursor: not-allowed; }
+.dp__d:disabled:hover { background: transparent; }
 /* 今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆 */
 .dp__d--today { box-shadow: inset 0 0 0 1px var(--border-brand); }
 .dp__d--sel {
