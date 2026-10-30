@@ -79,7 +79,7 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：有未提交改动，对应 `v2.3.2`
+- 工作区：干净，与 `v2.3.2` 一致（已推送并打 tag）
 - 进行中：无
 - 版本：`2.3.2`。补齐选项级 `disabled` 的视觉与语义：`UiSegmented` 与
   `UiFilterChips` 的禁用项此前和普通未选中项长得一样，`UiMultiSelect` 的
