@@ -226,7 +226,7 @@
   cursor: pointer;
 }
 
-.dropdown__item:hover,
+.dropdown__item:hover:not(:disabled),
 .dropdown__item[data-highlighted] {
   background: var(--surface-subtle);
   color: var(--text-heading);
@@ -237,8 +237,11 @@
   box-shadow: var(--focus-ring);
 }
 
+/* 两种禁用写法都要认：<button disabled>，以及需要保持可聚焦的 aria-disabled。 */
+.dropdown__item:disabled,
 .dropdown__item[aria-disabled="true"] {
   color: var(--text-muted);
+  cursor: not-allowed;
   pointer-events: none;
 }
 

@@ -1277,3 +1277,45 @@ HTML 先完成解析并渲染第一帧（此时正文是全宽的 `.container`�
 - 九处「控件描边与标签同时变红」改为准确描述：`error` 只让控件描边变红，标签
   颜色不变（`.field__label` 没有错误态样式）。分组控件则完全不改变子项外观，
   只在下方显示错误行并给容器设 `aria-invalid`。
+
+## 2026-10-29 · 选项级 disabled 的视觉与语义补齐
+
+**依据存档**：[archive/2026-10-29-选项级禁用态.md](archive/2026-10-29-选项级禁用态.md)
+
+### 修复
+
+- **`UiSegmented` 的禁用项与非活动项完全一样。** `.segmented__item` 只有一条
+  `color: var(--text-secondary)`，`:disabled` 没有任何规则，hover 也照样变亮 ——
+  三项里第三项写着 `disabled: true`，看起来只是「没被选中」，点了没反应。
+  现在补 `.segmented__item:disabled { opacity: .45; cursor: not-allowed }`，
+  并给 hover 加 `:not(:disabled)`。用整块不透明度而不是只换文字色：分段控件的
+  当前值可能恰好是一个被禁用的选项，覆盖 `color` 的话选中白块仍全亮。
+- **`UiFilterChips` 的禁用项同样没有任何视觉。** `.checkline__item` 是胶囊外壳，
+  真正的 `input` 被隐藏，所以 `input:disabled` 不会影响外壳。补
+  `.checkline__item:has(input:disabled)`，口径与分段控件一致（45% + 禁止符）。
+- **`MultiSelectOption.disabled` 从未绑到模板。** 类型里有、属性表里写了
+  「该项不可勾选」，但 `v-for` 出来的 `button` 没有 `:disabled` —— 点得动、
+  能进已选数组。补上绑定，`onPanelKeydown` 的候选集同步排除 `:disabled`
+  （它原来只过滤 `[aria-disabled="true"]`）。
+- **`.dropdown__item` 只认 `aria-disabled`，不认原生 `disabled`。** 上一条给
+  `button` 加 `:disabled` 后如果没有这条规则，禁用项连灰都不灰。两种写法现在
+  都归到同一组样式（`color: --text-muted` + `not-allowed` + `pointer-events: none`），
+  hover 也加了 `:not(:disabled)`。
+
+### 校验
+
+- `v2-features.spec.ts` 新增 4 条：`UiSegmented` 禁用项 disabled、点不动、
+  且被选中时仍保留 `aria-pressed`；`UiFilterChips` 禁用项 disabled 且点不动；
+  `UiMultiSelect` 面板里的禁用项带 disabled 且点不动；`UiDatePicker` 超范围的
+  日期格带 `disabled`（原来的用例只验证「点了不发事件」，看不出视觉上有没有灰）。
+  已验证去掉 `:disabled` 绑定会让用例失败。175 通过。
+- 演示岛补 `multi-select-option-disabled`（带一条禁用项的数据），文档
+  「① 外观」相应拆成「单项禁用」与「整组禁用」两个小节。
+
+### 口径
+
+三处统一成同一条规则：**禁用项整块降到 45% 不透明度 + `cursor: not-allowed`**，
+不用「只换文字色」。原因是一部分组件（分段控件、筛选胶囊）的非活动态本身就是
+暗色文字，只换色区分不出来；而整块透明度对「已选中但被禁用」也成立。
+复选框/单选/卡片选择是例外 —— 它们有单独的勾选框与卡片边框可以表达禁用，
+已有 `--text-muted` + `control-disabled` 的实现，不改。

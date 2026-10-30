@@ -166,6 +166,7 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "multi-select-required": multiVariant("required"),
   "multi-select-error": multiVariant("error"),
   "multi-select-disabled": multiVariant("disabled"),
+  "multi-select-option-disabled": multiVariant("option-disabled"),
 
   "date-picker-md": dateVariant("md"),
   "date-picker-limited": dateVariant("limited"),

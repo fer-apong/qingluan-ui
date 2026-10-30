@@ -561,7 +561,7 @@
   transition: background-color var(--motion-color), color var(--motion-color);
   white-space: nowrap;
 }
-.segmented__item:hover { color: var(--text-heading); }
+.segmented__item:hover:not(:disabled) { color: var(--text-heading); }
 /* 选中项同时支持两种语义写法：
    aria-pressed  切换状态（全部/在售/已下架）
    aria-selected 切换视图 —— 用 role="tab" 时该写这个 */
@@ -570,6 +570,14 @@
   background: var(--surface-card);
   color: var(--text-heading);
   box-shadow: 0 1px 2px rgba(10, 10, 10, .06);
+}
+/* 禁用项。用整块透明度而不是只换文字色 —— 分段控件的当前值可能恰好是一个
+   被禁用的选项，那条规则会同时压暗白块与文字；只改 color 的话，选中态的白块
+   仍是全亮，看起来完全可用（点了没反应）。透明度对「有没有选中」都成立，
+   所以写在选中态之后、且不覆盖 background。 */
+.segmented__item:disabled {
+  opacity: .45;
+  cursor: not-allowed;
 }
 
 /* ============================================================
@@ -961,7 +969,7 @@
   cursor: pointer;
   transition: border-color var(--motion-color), background-color var(--motion-color), color var(--motion-color);
 }
-.checkline__item:hover { border-color: var(--border-strong); }
+.checkline__item:hover:not(:has(input:disabled)) { border-color: var(--border-strong); }
 .checkline__item input { position: absolute; opacity: 0; width: 0; height: 0; }
 .checkline__item:has(input:checked) {
   background: var(--action-primary);
@@ -970,6 +978,13 @@
   font-weight: var(--fw-medium);
 }
 .checkline__item:has(input:focus-visible) { box-shadow: var(--focus-ring); }
+/* 禁用项。与分段控件同一套口径：整块压到 45% 不透明度，光标变禁止符。
+   只改文字色不够 —— 未选中的胶囊本来就是暗色文字，两者会看不出来。
+   用透明度而不是覆盖 background，是为了让「已选中但被禁用」仍显示选中块。 */
+.checkline__item:has(input:disabled) {
+  opacity: .45;
+  cursor: not-allowed;
+}
 
 /* ============================================================
    13. 文件上传

@@ -85,7 +85,30 @@
 />
 ```
 
-### 禁用
+### 单项禁用
+
+`options` 里某一项传 `disabled: true`，面板里那一项变灰、点不动，其余照常。
+
+<!-- demo: multi-select-option-disabled -->
+
+```vue
+<UiMultiSelect
+  v-model="picked"
+  label="品类"
+  :options="options"
+  hint="「显示器」暂停供应"
+/>
+```
+
+```ts
+const options = [
+  { value: "laptop", label: "笔记本电脑" },
+  { value: "monitor", label: "显示器", disabled: true },
+  { value: "mouse", label: "键鼠外设" },
+];
+```
+
+### 整组禁用
 
 传 `disabled`，触发器变灰、不能展开，帮助文字仍完整显示。
 

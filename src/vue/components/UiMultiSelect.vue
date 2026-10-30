@@ -59,6 +59,7 @@
           :key="String(opt.value)"
           type="button"
           class="dropdown__item"
+          :disabled="opt.disabled"
           :aria-pressed="modelValue.includes(opt.value)"
           @click="toggle(opt.value)"
         >
@@ -179,7 +180,9 @@ function onPanelKeydown(event: KeyboardEvent): void {
   if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
   const root = event.currentTarget as HTMLElement;
   const list = Array.from(
-    root.querySelectorAll<HTMLElement>('.dropdown__item:not([aria-disabled="true"])'),
+    root.querySelectorAll<HTMLElement>(
+      '.dropdown__item:not(:disabled):not([aria-disabled="true"])',
+    ),
   );
   if (list.length === 0) return;
   event.preventDefault();

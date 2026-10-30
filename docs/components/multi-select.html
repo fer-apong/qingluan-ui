@@ -72,7 +72,20 @@
   :options=&quot;options&quot;
   placeholder=&quot;请选择品类&quot;
 /&gt;</pre></div></div>
-<h3 id="h3-禁用">禁用</h3>
+<h3 id="h3-单项禁用">单项禁用</h3>
+<p class="sub"><code>options</code> 里某一项传 <code>disabled: true</code>，面板里那一项变灰、点不动，其余照常。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="multi-select-option-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiMultiSelect
+  v-model=&quot;picked&quot;
+  label=&quot;品类&quot;
+  :options=&quot;options&quot;
+  hint=&quot;「显示器」暂停供应&quot;
+/&gt;</pre></div></div>
+<pre class="lang-ts">const options = [
+  { value: &quot;laptop&quot;, label: &quot;笔记本电脑&quot; },
+  { value: &quot;monitor&quot;, label: &quot;显示器&quot;, disabled: true },
+  { value: &quot;mouse&quot;, label: &quot;键鼠外设&quot; },
+];</pre>
+<h3 id="h3-整组禁用">整组禁用</h3>
 <p class="sub">传 <code>disabled</code>，触发器变灰、不能展开，帮助文字仍完整显示。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="multi-select-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiMultiSelect
   v-model=&quot;picked&quot;

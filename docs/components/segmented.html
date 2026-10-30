@@ -47,7 +47,7 @@
   { value: &quot;west&quot;, label: &quot;西南&quot; },
 ];</pre>
 <h3 id="h3-单项禁用">单项禁用</h3>
-<p class="sub">选项里带 <code>disabled: true</code> 的那一项点不动，其余照常。</p>
+<p class="sub">选项里带 <code>disabled: true</code> 的那一项点不动，其余照常。禁用项整体降到 45% 不透明度、光标变成禁止符，和「只是没被选中」的暗色文字区分得开。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="segmented-option-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSegmented v-model=&quot;scope&quot; label=&quot;数据范围&quot; :options=&quot;scopes&quot; /&gt;</pre></div></div>
 <pre class="lang-ts">const scopes = [
   { value: &quot;7d&quot;, label: &quot;近 7 天&quot; },
@@ -92,7 +92,7 @@ const view = ref(&quot;all&quot;);
 <h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>不是按钮组。</b> 动作按钮请用普通 <code>&lt;button&gt;</code> 或 <code>UiIconButton</code>。给动作按钮挂<code>aria-pressed</code> 会让读屏念成「可开关的按钮」。</li><li><b>不是标签页。</b> 选项不对应独立面板，所以没有 <code>role=&quot;tablist&quot;</code>，也不带面板切换与方向键导航。需要「点标签换内容」请用 <code>UiTabs</code>。</li><li><b>不支持图标或计数角标。</b> 选项只有文字。</li><li><b>不支持多选。</b> 单选语义；多选筛选用 <code>UiFilterChips</code>。</li><li><b>不支持横向滚动。</b> 选项多时会被容器宽度挤压换行，而不是滚动 —— 适合 3–5 项，更多请改用 <code>UiFilterChips</code>。</li><li><b>必须有选中值。</b> 没有「一个都没选」的状态；<code>modelValue</code> 与所有 <code>value</code> 都不匹配时，所有项都显示为未选中，但这不是设计支持的用法。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
-<ul class="md-list"><li><b>点击某项切换选中态</b>，点当前项没有反应（也不发事件）。</li><li><b>按钮都是 <code>type=&quot;button&quot;</code></b>，在表单里不会误触发提交。</li><li><b>键盘</b>：<code>Tab</code> 逐个聚焦，<code>Enter</code> / <code>Space</code> 触发。</li><li><b>读屏</b>：容器 <code>role=&quot;group&quot;</code> + <code>aria-label</code>；每项带 <code>aria-pressed</code>，播报为「按下的按钮」或「未按下的按钮」。</li><li><b>禁用项</b>不响应点击，也会被 <code>Tab</code> 跳过。</li></ul>
+<ul class="md-list"><li><b>点击某项切换选中态</b>，点当前项没有反应（也不发事件）。</li><li><b>按钮都是 <code>type=&quot;button&quot;</code></b>，在表单里不会误触发提交。</li><li><b>键盘</b>：<code>Tab</code> 逐个聚焦，<code>Enter</code> / <code>Space</code> 触发。</li><li><b>读屏</b>：容器 <code>role=&quot;group&quot;</code> + <code>aria-label</code>；每项带 <code>aria-pressed</code>，播报为「按下的按钮」或「未按下的按钮」。</li><li><b>禁用项不响应点击</b>，也会被 <code>Tab</code> 跳过，光标是禁止符；视觉上整块压到 45% 不透明度，与非活动项的暗色文字明显不同。</li><li><b>当前值恰好被禁用时</b>，选中块仍然显示（只是整体变淡）—— 数据变化导致当前选项失效时，用户仍能看出当前停在哪一项，而不是以为一项都没选。</li></ul>
   </div>
 
 </div>

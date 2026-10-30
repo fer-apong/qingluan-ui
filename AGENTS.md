@@ -79,16 +79,13 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：干净，与 `v2.3.1` 一致（已推送并打 tag）
+- 工作区：有未提交改动，对应 `v2.3.2`
 - 进行中：无
-- 版本：`2.3.1`。本版三件事：① 修表单组件的标签关联（`UiSlider` /
-  `UiDatePicker` / `UiMultiSelect` 的标签与控件没连上），`UiField` 增加
-  `as="group"` 与 `labelId`；② 12 个表单组件页统一到 input / textarea 标准；
-  ③ 重写文档时对照源码修掉 8 处「文档写了、组件没做」的缺陷
-  （`UiCardSelect` 依赖文档站样式、`UiMultiSelect` 的 `disabled` 不生效、
-  `UiDatePicker` 无 `disabled` 且超范围日期静默不可点、4 个分组组件缺
-  `aria-invalid`、`UiPopover` 的 dialog 语义与焦点、多选面板无方向键）。
-  详见 `CHANGELOG.md` 的 2.3.1 段
+- 版本：`2.3.2`。补齐选项级 `disabled` 的视觉与语义：`UiSegmented` 与
+  `UiFilterChips` 的禁用项此前和普通未选中项长得一样，`UiMultiSelect` 的
+  `MultiSelectOption.disabled` 从未绑到模板。三处统一成「整块 45% 不透明度 +
+  `not-allowed`」，并有 4 条测试守着。详见 `CHANGELOG.md` 的 2.3.2 段。
+  上一版 2.3.1 是 12 个表单组件页统一标准 + 8 处实现缺陷
 - 版本规则：**每次推送升一个补丁号并打 tag**（`DEVELOPMENT.md` §7）
 - 方向：**有取舍的 Vue 3 组件工具包**。不要重新提出纯 HTML / Vue 2 版本或
   跨框架行为层 —— 依据与否决项见 `docs-dev/archive/2026-10-26-v2-component-toolkit.md`。

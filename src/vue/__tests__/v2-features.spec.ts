@@ -10,6 +10,9 @@ import UiSlider from "../components/UiSlider.vue";
 import UiField from "../components/UiField.vue";
 import UiCardSelect from "../components/UiCardSelect.vue";
 import UiDatePicker from "../components/UiDatePicker.vue";
+import UiSegmented from "../components/UiSegmented.vue";
+import UiFilterChips from "../components/UiFilterChips.vue";
+import UiMultiSelect from "../components/UiMultiSelect.vue";
 import UiTabs from "../components/UiTabs.vue";
 import UiSideNav from "../components/UiSideNav.vue";
 import { setUiLocale, getUiLocale, useUiLocale, uiLocales, registerUiLocale } from "../i18n";
@@ -559,6 +562,92 @@ describe("UiDatePicker", () => {
     const early = cells.find((c) => c.textContent?.trim() === "1" && !c.className.includes("muted"));
     expect(early).toBeTruthy();
     early!.click();
+    await nextTick();
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  /* 超范围的日期必须是真 disabled：只拦 click 会让它看起来可点、点了没反应 */
+  it("超出 min / max 的日期带 disabled 属性", async () => {
+    const { wrapper, panel } = await openPicker({
+      label: "日期",
+      modelValue: "2026-10-10",
+      min: "2026-10-05",
+      max: "2026-10-20",
+    });
+    const cells = [...panel!.querySelectorAll<HTMLButtonElement>(".dp__d")];
+    const inMonth = cells.filter((c) => !c.className.includes("muted"));
+    const early = inMonth.find((c) => c.textContent?.trim() === "1");
+    const late = inMonth.find((c) => c.textContent?.trim() === "31");
+    const inside = inMonth.find((c) => c.textContent?.trim() === "10");
+    expect(early!.disabled).toBe(true);
+    expect(late!.disabled).toBe(true);
+    expect(inside!.disabled).toBe(false);
+    wrapper.unmount();
+  });
+});
+
+describe("选项级 disabled 的视觉与行为", () => {
+  /* 这三处曾经只有 disabled 属性、没有任何视觉：禁用项与「未选中」长得一样 */
+
+  it("UiSegmented：禁用项是 disabled 且点不动", async () => {
+    const wrapper = mount(UiSegmented, {
+      props: {
+        label: "范围",
+        modelValue: "7d",
+        options: [
+          { value: "7d", label: "近 7 天" },
+          { value: "30d", label: "近 30 天" },
+          { value: "q", label: "本季度", disabled: true },
+        ],
+      },
+    });
+    const items = wrapper.findAll<HTMLButtonElement>(".segmented__item");
+    expect(items[2]!.element.disabled).toBe(true);
+    expect(items[1]!.element.disabled).toBe(false);
+    await items[2]!.trigger("click");
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    /* 选中项即使被禁用，也要保留 aria-pressed —— 用户仍能看出当前停在哪一项 */
+    await wrapper.setProps({ modelValue: "q" });
+    expect(items[2]!.attributes("aria-pressed")).toBe("true");
+  });
+
+  it("UiFilterChips：禁用项是 disabled 且点不动", async () => {
+    const wrapper = mount(UiFilterChips, {
+      props: {
+        label: "品类",
+        modelValue: [],
+        options: [
+          { value: "a", label: "笔记本电脑" },
+          { value: "b", label: "网络设备", disabled: true },
+        ],
+      },
+    });
+    const inputs = wrapper.findAll<HTMLInputElement>('input[type="checkbox"]');
+    expect(inputs[1]!.element.disabled).toBe(true);
+    await inputs[1]!.setValue(true);
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+  });
+
+  it("UiMultiSelect：面板里的禁用项带 disabled，其余不带", async () => {
+    const wrapper = mount(UiMultiSelect, {
+      props: {
+        label: "品类",
+        modelValue: [],
+        options: [
+          { value: "a", label: "笔记本电脑" },
+          { value: "b", label: "显示器", disabled: true },
+        ],
+      },
+      attachTo: document.body,
+    });
+    await wrapper.get("button.select-trigger").trigger("click");
+    await nextTick();
+    await nextTick();
+    const items = [...document.body.querySelectorAll<HTMLButtonElement>(".dropdown__item")];
+    expect(items).toHaveLength(2);
+    expect(items[1]!.disabled).toBe(true);
+    items[1]!.click();
     await nextTick();
     expect(wrapper.emitted("update:modelValue")).toBeUndefined();
     wrapper.unmount();

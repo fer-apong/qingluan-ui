@@ -51,6 +51,14 @@
       hint="提交后不可更改"
       :options="options"
     />
+
+    <UiMultiSelect
+      v-else-if="variant === 'option-disabled'"
+      v-model="g"
+      label="品类"
+      :options="mixed"
+      hint="「显示器」暂停供应"
+    />
   </div>
 </template>
 
@@ -68,7 +76,9 @@ import type { MultiSelectOption } from "@/vue";
    ============================================================ */
 
 withDefaults(
-  defineProps<{ variant?: "md" | "filled" | "collapse" | "required" | "error" | "disabled" }>(),
+  defineProps<{
+    variant?: "md" | "filled" | "collapse" | "required" | "error" | "disabled" | "option-disabled";
+  }>(),
   { variant: "md" },
 );
 
@@ -79,12 +89,20 @@ const options: MultiSelectOption[] = [
   { value: "disk", label: "存储设备" },
 ];
 
+const mixed: MultiSelectOption[] = [
+  { value: "laptop", label: "笔记本电脑" },
+  { value: "monitor", label: "显示器", disabled: true },
+  { value: "mouse", label: "键鼠外设" },
+  { value: "disk", label: "存储设备" },
+];
+
 const a = ref<(string | number)[]>([]);
 const f = ref<(string | number)[]>(["laptop", "monitor"]);
 const b = ref<(string | number)[]>(["laptop", "monitor", "mouse", "disk"]);
 const c = ref<(string | number)[]>([]);
 const d = ref<(string | number)[]>([]);
 const e = ref<(string | number)[]>(["laptop"]);
+const g = ref<(string | number)[]>(["laptop"]);
 </script>
 
 <style scoped>
