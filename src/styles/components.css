@@ -540,7 +540,32 @@
   font-weight: var(--fw-medium);
 }
 
-/* 分段控件：整体是填充底，选中项是白块浮起 */
+/* 分段控件的选中态为什么是实心品牌块
+   ─────────────────────────────────────────────────────────
+   选中态必须够显眼 —— 它是这个控件唯一要传达的信息。
+
+   早先是「选中项换成 --surface-card 白块浮起」，实测不成立：
+   亮色下白块压 --surface-subtle 是 1.10:1，而这组控件通常放在白卡片里，
+   白块与卡片同色（1.00:1），只能靠 6% 的投影辨认；暗色下方向还反了
+   （选中块比轨道更暗，读作凹陷）。于是同一控件在深浅色下有两套相反的
+   空间隐喻，都不明显。
+
+   改成实心品牌块后与 .btn--primary、.checkline__item[checked]、
+   .tabs__list--pill[aria-selected] 共用同一套「选中 = 品牌实心」的语言。
+
+   ⚠️ 选中态只靠底色表达，不加描边。代价是深色下有几套深色预置
+      （胭脂红 / 晶石紫 / 皇家紫 / 星灰绿 / 洒蓝）的实心色与轨道几乎
+      同亮度，选中块在这些主题下不明显 —— 这是选定「只用底色」时
+      接受的边界，不要靠加白边去补。要改就从预置色值本身入手。
+
+   ⚠️ 选中项不参与 hover 变色：它也是悬停目标，但点了不会变化，
+      变色会暗示「可以点」。
+
+   ⚠️ 上面这段不能写成紧贴规则的长注释 —— build-class-index 会把最近的
+      注释整段搬进 classes.html 的说明列，把表格撑成一整屏。所以另起一行
+      短注释做说明。 */
+
+/* 分段控件：整体是填充底，选中项是实心品牌块 */
 .segmented {
   display: inline-flex;
   padding: 3px;
@@ -561,20 +586,29 @@
   transition: background-color var(--motion-color), color var(--motion-color);
   white-space: nowrap;
 }
-.segmented__item:hover:not(:disabled) { color: var(--text-heading); }
+/* 选中项也是悬停目标，但点了不会变化 —— 所以它不参与 hover 变色，
+   否则会暗示「可以点」。 */
+.segmented__item:hover:not(:disabled):not([aria-pressed="true"]):not([aria-selected="true"]) {
+  color: var(--text-heading);
+}
 /* 选中项同时支持两种语义写法：
    aria-pressed  切换状态（全部/在售/已下架）
    aria-selected 切换视图 —— 用 role="tab" 时该写这个 */
 .segmented__item[aria-pressed="true"],
 .segmented__item[aria-selected="true"] {
-  background: var(--surface-card);
-  color: var(--text-heading);
-  box-shadow: 0 1px 2px rgba(10, 10, 10, .06);
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+}
+/* 焦点环是键盘可达性的必需品，不是装饰边框 —— 与选中块无关，只在
+   键盘聚焦时出现。 */
+.segmented__item:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
 }
 /* 禁用项。用整块透明度而不是只换文字色 —— 分段控件的当前值可能恰好是一个
-   被禁用的选项，那条规则会同时压暗白块与文字；只改 color 的话，选中态的白块
-   仍是全亮，看起来完全可用（点了没反应）。透明度对「有没有选中」都成立，
-   所以写在选中态之后、且不覆盖 background。 */
+   被禁用的选项，那条规则会同时压暗品牌块与文字；只改 color 的话，选中态的
+   实心块仍是全亮，看起来完全可用（点了没反应）。透明度对「有没有选中」都
+   成立，所以写在选中态之后、且不覆盖 background。 */
 .segmented__item:disabled {
   opacity: .45;
   cursor: not-allowed;
