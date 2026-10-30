@@ -1277,9 +1277,22 @@
 /* ============================================================
    14. 数字步进器
    ─────────────────────────────────────────────────────────
-   结构：.stepper > .stepper__btn + .stepper__input + .stepper__btn
+   结构：.stepper-row > .stepper > .stepper__btn + .stepper__input + .stepper__btn
+                              + .stepper__suffix（在框外）
    输入框用 type="number" 但隐藏原生上下箭头，否则会双重步进。
    ============================================================ */
+
+/* 按钮组与单位的横排。
+   ⚠️ align-self: flex-start 是必需的：UiField 的 .field 是 flex column，
+      子项默认 stretch；而 flex 子项还会被 blockify —— .stepper 上写
+      display: inline-flex 会被算成 flex，宽度照样被拉满整行，
+      右侧就多出一大段空白边框。 */
+.stepper-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+}
 
 .stepper {
   display: inline-flex;
@@ -1337,11 +1350,9 @@
 .stepper__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .stepper__input:focus { outline: 0; }
 
-/* 单位贴在右侧 */
+/* 单位在按钮组外面：它是字段的单位说明，不是可点控件的一部分。
+   放在框内会让右侧多出一段空白边框，也让人以为能点。 */
 .stepper__suffix {
-  display: flex;
-  align-items: center;
-  padding-right: var(--space-3);
   font-size: var(--fs-ui);
   color: var(--text-secondary);
   white-space: nowrap;
@@ -1350,6 +1361,8 @@
 .stepper--disabled { background: var(--surface-subtle); }
 .stepper--disabled .stepper__input { color: var(--text-muted); }
 .stepper--disabled .stepper__btn { color: var(--text-muted); }
+/* 整组禁用时单位一起变淡，否则会像唯一还活着的元素 */
+.stepper-row:has(.stepper--disabled) .stepper__suffix { color: var(--text-muted); }
 
 .stepper--sm { height: var(--control-h-sm); border-radius: var(--control-radius-sm); }
 .stepper--sm .stepper__btn { width: var(--control-h-sm); font-size: var(--fs-ui); }

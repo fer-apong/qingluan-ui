@@ -8,37 +8,41 @@
     :disabled="disabled"
   >
     <template #default="{ id: fieldId, describedBy, invalid, disabled: isDisabled }">
-      <div class="stepper" :class="{ 'stepper--sm': size === 'sm', 'stepper--lg': size === 'lg', 'stepper--disabled': isDisabled }">
-        <button
-          type="button"
-          class="stepper__btn"
-          :disabled="isDisabled || value <= min"
-          :aria-label="t('stepper.decrease')"
-          @click="step(-1)"
-        >−</button>
+      <!-- 单位在带边框的按钮组外面：它是这个字段的单位说明，不是可点的
+           控件的一部分。放进去会让右侧多出一段空白边框。 -->
+      <div class="stepper-row">
+        <div class="stepper" :class="{ 'stepper--sm': size === 'sm', 'stepper--lg': size === 'lg', 'stepper--disabled': isDisabled }">
+          <button
+            type="button"
+            class="stepper__btn"
+            :disabled="isDisabled || value <= min"
+            :aria-label="t('stepper.decrease')"
+            @click="step(-1)"
+          >−</button>
 
-        <input
-          :id="fieldId"
-          class="stepper__input"
-          type="number"
-          :value="value"
-          :min="min"
-          :max="max"
-          :step="stepSize"
-          :disabled="isDisabled"
-          :aria-describedby="describedBy"
-          :aria-invalid="invalid || undefined"
-          :aria-label="label ? undefined : t('stepper.value')"
-          @change="onInput"
-        >
+          <input
+            :id="fieldId"
+            class="stepper__input"
+            type="number"
+            :value="value"
+            :min="min"
+            :max="max"
+            :step="stepSize"
+            :disabled="isDisabled"
+            :aria-describedby="describedBy"
+            :aria-invalid="invalid || undefined"
+            :aria-label="label ? undefined : t('stepper.value')"
+            @change="onInput"
+          >
 
-        <button
-          type="button"
-          class="stepper__btn"
-          :disabled="isDisabled || value >= max"
-          :aria-label="t('stepper.increase')"
-          @click="step(1)"
-        >+</button>
+          <button
+            type="button"
+            class="stepper__btn"
+            :disabled="isDisabled || value >= max"
+            :aria-label="t('stepper.increase')"
+            @click="step(1)"
+          >+</button>
+        </div>
 
         <span v-if="suffix" class="stepper__suffix">{{ suffix }}</span>
       </div>

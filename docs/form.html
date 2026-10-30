@@ -1053,10 +1053,13 @@ toast.error(<span class="k">"网络异常，请稍后重试"</span>);
       <br><br>
       <b>数量跨度大时长按应连续加减。</b>这个纯 CSS 做不了，需要 JS 配合（按下后 <code>setInterval</code> 递增，松开或移出清除）。规范这里只定义视觉，行为由实现补。
     </div>
-    <pre>&lt;div class=<span class="k">"stepper"</span>&gt;
-  &lt;button class=<span class="k">"stepper__btn"</span> type=<span class="k">"button"</span> aria-label=<span class="k">"减少"</span>&gt;−&lt;/button&gt;
-  &lt;input class=<span class="k">"stepper__input"</span> type=<span class="k">"number"</span> value=<span class="k">"10"</span> aria-label=<span class="k">"数量"</span>&gt;
-  &lt;button class=<span class="k">"stepper__btn"</span> type=<span class="k">"button"</span> aria-label=<span class="k">"增加"</span>&gt;+&lt;/button&gt;
+    <pre>&lt;!-- 单位在带边框的按钮组外面：它是字段的单位说明，不是可点控件的一部分 --&gt;
+&lt;div class=<span class="k">"stepper-row"</span>&gt;
+  &lt;div class=<span class="k">"stepper"</span>&gt;
+    &lt;button class=<span class="k">"stepper__btn"</span> type=<span class="k">"button"</span> aria-label=<span class="k">"减少"</span>&gt;−&lt;/button&gt;
+    &lt;input class=<span class="k">"stepper__input"</span> type=<span class="k">"number"</span> value=<span class="k">"10"</span> aria-label=<span class="k">"数量"</span>&gt;
+    &lt;button class=<span class="k">"stepper__btn"</span> type=<span class="k">"button"</span> aria-label=<span class="k">"增加"</span>&gt;+&lt;/button&gt;
+  &lt;/div&gt;
   &lt;span class=<span class="k">"stepper__suffix"</span>&gt;件&lt;/span&gt;
 &lt;/div&gt;
 

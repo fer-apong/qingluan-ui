@@ -522,6 +522,27 @@ describe("UiStepper", () => {
     expect(wrapper.get("label").attributes("for")).toBe(input.attributes("id"));
     expect(wrapper.text()).toContain("采购数量");
   });
+
+  /* 单位必须在带边框的按钮组外面 —— 放进去会让右侧多出一段空白边框，
+     也让人以为单位能点。结构一旦被改回去，这两条会失败。 */
+  it("suffix 渲染在 .stepper 外面，与按钮组同级", () => {
+    const wrapper = mount(UiStepper, { props: { label: "数量", suffix: "件" } });
+    const suffix = wrapper.get(".stepper__suffix");
+    expect(suffix.element.parentElement?.classList.contains("stepper-row")).toBe(true);
+    expect(suffix.element.closest(".stepper")).toBeNull();
+    expect(wrapper.get(".stepper").text()).not.toContain("件");
+  });
+
+  /* .stepper 是 inline-flex，但它在 UiField 的 flex column 里会被 blockify，
+     不加 align-self: flex-start 就会被 stretch 拉满整行。CSS 靠
+     .stepper-row 的 align-self 挡住；组件这边保证外层结构存在。 */
+  it("有 .stepper-row 作为外层，撑开宽度的责任在它身上", () => {
+    const wrapper = mount(UiStepper, { props: { label: "数量", suffix: "件" } });
+    const row = wrapper.get(".stepper-row");
+    expect(row.find(".stepper").exists()).toBe(true);
+    /* 单位与按钮组必须是 row 的直接子元素，否则 gap 控不住间距 */
+    expect(row.findAll(":scope > .stepper, :scope > .stepper__suffix")).toHaveLength(2);
+  });
 });
 
 describe("UiTabs 内容数组", () => {

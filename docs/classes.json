@@ -1,7 +1,7 @@
 {
   "stats": {
-    "total": 562,
-    "withDemo": 326,
+    "total": 563,
+    "withDemo": 327,
     "withoutDemo": 236
   },
   "groups": [
@@ -3977,11 +3977,24 @@
       "file": "components.css",
       "classes": [
         {
-          "name": "stepper",
-          "note": "",
+          "name": "stepper-row",
+          "note": "按钮组与单位的横排。⚠️ align-self: flex-start 是必需的：UiField 的 .field 是 flex column，子项默认 stretch；而 flex 子项还会被 blockify —— .stepper 上写display: inline-flex 会被算成 flex，宽度照样被拉满整行，右侧就多出一大段空白边框。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1284,
+          "line": 1290,
+          "selector": ".stepper-row",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "stepper",
+          "note": "按钮组与单位的横排。⚠️ align-self: flex-start 是必需的：UiField 的 .field 是 flex column，子项默认 stretch；而 flex 子项还会被 blockify —— .stepper 上写display: inline-flex 会被算成 flex，宽度照样被拉满整行，右侧就多出一大段空白边框。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1297,
           "selector": ".stepper",
           "media": "",
           "demos": [
@@ -3991,10 +4004,10 @@
         },
         {
           "name": "stepper__btn",
-          "note": "",
+          "note": "按钮组与单位的横排。⚠️ align-self: flex-start 是必需的：UiField 的 .field 是 flex column，子项默认 stretch；而 flex 子项还会被 blockify —— .stepper 上写display: inline-flex 会被算成 flex，宽度照样被拉满整行，右侧就多出一大段空白边框。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1300,
+          "line": 1313,
           "selector": ".stepper__btn",
           "media": "",
           "demos": [
@@ -4004,10 +4017,10 @@
         },
         {
           "name": "stepper__input",
-          "note": "",
+          "note": "按钮组与单位的横排。⚠️ align-self: flex-start 是必需的：UiField 的 .field 是 flex column，子项默认 stretch；而 flex 子项还会被 blockify —— .stepper 上写display: inline-flex 会被算成 flex，宽度照样被拉满整行，右侧就多出一大段空白边框。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1320,
+          "line": 1333,
           "selector": ".stepper__input",
           "media": "",
           "demos": [
@@ -4017,10 +4030,10 @@
         },
         {
           "name": "stepper__suffix",
-          "note": "单位贴在右侧",
+          "note": "单位在按钮组外面：它是字段的单位说明，不是可点控件的一部分。放在框内会让右侧多出一段空白边框，也让人以为能点。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1341,
+          "line": 1355,
           "selector": ".stepper__suffix",
           "media": "",
           "demos": [
@@ -4030,10 +4043,10 @@
         },
         {
           "name": "stepper--disabled",
-          "note": "单位贴在右侧",
+          "note": "单位在按钮组外面：它是字段的单位说明，不是可点控件的一部分。放在框内会让右侧多出一段空白边框，也让人以为能点。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1350,
+          "line": 1361,
           "selector": ".stepper--disabled",
           "media": "",
           "demos": [
@@ -4043,10 +4056,10 @@
         },
         {
           "name": "stepper--sm",
-          "note": "单位贴在右侧",
+          "note": "整组禁用时单位一起变淡，否则会像唯一还活着的元素",
           "kind": "组件",
           "file": "components.css",
-          "line": 1354,
+          "line": 1367,
           "selector": ".stepper--sm",
           "media": "",
           "demos": [
@@ -4056,10 +4069,10 @@
         },
         {
           "name": "stepper--lg",
-          "note": "单位贴在右侧",
+          "note": "整组禁用时单位一起变淡，否则会像唯一还活着的元素",
           "kind": "组件",
           "file": "components.css",
-          "line": 1358,
+          "line": 1371,
           "selector": ".stepper--lg",
           "media": "",
           "demos": [
@@ -4079,7 +4092,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1372,
+          "line": 1385,
           "selector": ".slider",
           "media": "",
           "demos": [
@@ -4093,7 +4106,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1374,
+          "line": 1387,
           "selector": ".slider__head",
           "media": "",
           "demos": [
@@ -4107,7 +4120,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1381,
+          "line": 1394,
           "selector": ".slider__value",
           "media": "",
           "demos": [
@@ -4121,7 +4134,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1387,
+          "line": 1400,
           "selector": ".slider__range-label",
           "media": "",
           "demos": [
@@ -4135,7 +4148,7 @@
           "note": "禁用",
           "kind": "组件",
           "file": "components.css",
-          "line": 1449,
+          "line": 1462,
           "selector": ".slider--disabled input[type=\"range\"]",
           "media": "",
           "demos": [
@@ -4149,7 +4162,7 @@
           "note": "刻度",
           "kind": "组件",
           "file": "components.css",
-          "line": 1460,
+          "line": 1473,
           "selector": ".slider__ticks",
           "media": "",
           "demos": [
@@ -4163,7 +4176,7 @@
           "note": "区间（双滑块）",
           "kind": "组件",
           "file": "components.css",
-          "line": 1471,
+          "line": 1484,
           "selector": ".range2",
           "media": "",
           "demos": [
@@ -4177,7 +4190,7 @@
           "note": "区间（双滑块）",
           "kind": "组件",
           "file": "components.css",
-          "line": 1475,
+          "line": 1488,
           "selector": ".range2__track",
           "media": "",
           "demos": [
@@ -4191,7 +4204,7 @@
           "note": "区间（双滑块）",
           "kind": "组件",
           "file": "components.css",
-          "line": 1484,
+          "line": 1497,
           "selector": ".range2__fill",
           "media": "",
           "demos": [
@@ -4212,7 +4225,7 @@
           "note": "数字列右对齐 + 等宽字形，便于竖向比较。⚠️ 表头必须一起右对齐，否则「值」这个表头在左、下面的数字在右，一列两个字写两套对齐。曾经只写了 td.num，全站 23 个 th.num 全部错位。表头不套 --font-mono：表头是中文标签，等宽字体不含中文字形会掉回系统字体，反而和其他表头不一致。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1685,
+          "line": 1698,
           "selector": "td.num, th.num",
           "media": "",
           "demos": [
@@ -4229,7 +4242,7 @@
           "note": "行高亮 —— 用 tint-2 而不是 tint。⚠️ tint（primary-50）与表头（neutral-100）的明度几乎相同，两者摆在同一张表里，高亮行看起来就成了第二行表头（实测踩到过）。tint-2 是深一档的 primary-100，白底上能明确区分：#bae5e2 vs #f4f4f4。文字用 --text-on-tint，压这一档 ≥4.5:1。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1698,
+          "line": 1711,
           "selector": "tr.hl td",
           "media": "",
           "demos": [
@@ -4252,7 +4265,7 @@
           "note": "语义色文字 —— 用于「通过 / 不通过」这类判定列。⚠️ 选择器必须同时覆盖 `td.ok` 和 `td .ok`：页面里这两类类名全部直接写在 <td> 上（class=\"no\"、\"num no\" 等），原选择器 `td .ok` 是后代选择器，一个都没匹配到 —— 判定列一直是默认正文色，不报错、也看不出来。语义色还要用 token：写死 #2f7d4f 在深色底上只有 2:1。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1710,
+          "line": 1723,
           "selector": "td.ok, td .ok, span.ok",
           "media": "",
           "demos": [
@@ -4272,7 +4285,7 @@
           "note": "语义色文字 —— 用于「通过 / 不通过」这类判定列。⚠️ 选择器必须同时覆盖 `td.ok` 和 `td .ok`：页面里这两类类名全部直接写在 <td> 上（class=\"no\"、\"num no\" 等），原选择器 `td .ok` 是后代选择器，一个都没匹配到 —— 判定列一直是默认正文色，不报错、也看不出来。语义色还要用 token：写死 #2f7d4f 在深色底上只有 2:1。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1711,
+          "line": 1724,
           "selector": "td.no, td .no, span.no",
           "media": "",
           "demos": [
@@ -4292,7 +4305,7 @@
           "note": "窄屏：由外层容器横向滚动，表格保持最小宽度不挤压",
           "kind": "组件",
           "file": "components.css",
-          "line": 1714,
+          "line": 1727,
           "selector": ".tablewrap",
           "media": "",
           "demos": [
@@ -4316,7 +4329,7 @@
           "note": "表格内部的色块（色值列常用）。⚠️ 叫 .swatch 不叫 .sw —— .sw 太短，页面里做一个「开关按钮」类很容易撞上（layout.html 的演示按钮就撞过），撞了不报错、只是悄悄继承这里的 13×13 尺寸，按钮被压成一个小方块，极难排查。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1724,
+          "line": 1737,
           "selector": ".swatch",
           "media": "",
           "demos": [
@@ -4337,7 +4350,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1744,
+          "line": 1757,
           "selector": ".img-frame",
           "media": "",
           "demos": [
@@ -4350,7 +4363,7 @@
           "note": "比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1762,
+          "line": 1775,
           "selector": ".img-frame--1x1",
           "media": "",
           "demos": [
@@ -4363,7 +4376,7 @@
           "note": "比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1763,
+          "line": 1776,
           "selector": ".img-frame--3x2",
           "media": "",
           "demos": [],
@@ -4374,7 +4387,7 @@
           "note": "比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1764,
+          "line": 1777,
           "selector": ".img-frame--4x3",
           "media": "",
           "demos": [
@@ -4387,7 +4400,7 @@
           "note": "16:9 仅用于「图文大卡在手机端」的形态切换",
           "kind": "组件",
           "file": "components.css",
-          "line": 1766,
+          "line": 1779,
           "selector": ".img-frame--16x9",
           "media": "",
           "demos": [],
@@ -4398,7 +4411,7 @@
           "note": "圆角跟随所在容器：卡片内用卡片圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 1769,
+          "line": 1782,
           "selector": ".img-frame--card",
           "media": "",
           "demos": [],
@@ -4409,7 +4422,7 @@
           "note": "圆角跟随所在容器：卡片内用卡片圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 1770,
+          "line": 1783,
           "selector": ".img-frame--none",
           "media": "",
           "demos": [],
@@ -4420,7 +4433,7 @@
           "note": "焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1775,
+          "line": 1788,
           "selector": ".img-frame--top > img",
           "media": "",
           "demos": [],
@@ -4431,7 +4444,7 @@
           "note": "焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1776,
+          "line": 1789,
           "selector": ".img-frame--center > img",
           "media": "",
           "demos": [
@@ -4444,7 +4457,7 @@
           "note": "焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1777,
+          "line": 1790,
           "selector": ".img-frame--bottom > img",
           "media": "",
           "demos": [
@@ -4457,7 +4470,7 @@
           "note": "加载失败降级断图在产品页上很致命（用户会以为资料缺失）。用 ::after 画出占位，比浏览器默认的碎图图标体面得多。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1782,
+          "line": 1795,
           "selector": ".img-frame--fallback",
           "media": "",
           "demos": [
@@ -4470,7 +4483,7 @@
           "note": "加载中骨架",
           "kind": "组件",
           "file": "components.css",
-          "line": 1814,
+          "line": 1827,
           "selector": ".img-frame--loading::before",
           "media": "",
           "demos": [
@@ -4483,7 +4496,7 @@
           "note": "叠字：图上压文字的深色渐变用于 hero、大卡这类需要文字可读的地方。渐变只覆盖文字所在的下半部分，不压满整图。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1832,
+          "line": 1845,
           "selector": ".img-frame--scrim::after",
           "media": "",
           "demos": [],
@@ -4494,7 +4507,7 @@
           "note": "图上文字容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 1846,
+          "line": 1859,
           "selector": ".img-caption",
           "media": "",
           "demos": [],
@@ -4505,7 +4518,7 @@
           "note": "图上文字容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 1853,
+          "line": 1866,
           "selector": ".img-caption__title",
           "media": "",
           "demos": [],
@@ -4516,7 +4529,7 @@
           "note": "图上文字容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 1859,
+          "line": 1872,
           "selector": ".img-caption__desc",
           "media": "",
           "demos": [],
@@ -4527,7 +4540,7 @@
           "note": "素材来源标注本项目大量使用外采/AI 素材，交付须标注来源。这个标记在正式站不出现，只在设计文档和交接阶段使用。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1869,
+          "line": 1882,
           "selector": ".img-credit",
           "media": "",
           "demos": [
@@ -4547,7 +4560,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1909,
+          "line": 1922,
           "selector": ".icon",
           "media": "",
           "demos": [
@@ -4560,7 +4573,7 @@
           "note": "五个尺寸 —— 名称对应像素，不再有别的值",
           "kind": "组件",
           "file": "components.css",
-          "line": 1923,
+          "line": 1936,
           "selector": ".icon--16",
           "media": "",
           "demos": [],
@@ -4571,7 +4584,7 @@
           "note": "默认，正文内",
           "kind": "组件",
           "file": "components.css",
-          "line": 1924,
+          "line": 1937,
           "selector": ".icon--20",
           "media": "",
           "demos": [],
@@ -4582,7 +4595,7 @@
           "note": "按钮内、列表项",
           "kind": "组件",
           "file": "components.css",
-          "line": 1925,
+          "line": 1938,
           "selector": ".icon--24",
           "media": "",
           "demos": [],
@@ -4593,7 +4606,7 @@
           "note": "空状态",
           "kind": "组件",
           "file": "components.css",
-          "line": 1926,
+          "line": 1939,
           "selector": ".icon--32",
           "media": "",
           "demos": [],
@@ -4604,7 +4617,7 @@
           "note": "大号空状态、功能入口",
           "kind": "组件",
           "file": "components.css",
-          "line": 1927,
+          "line": 1940,
           "selector": ".icon--48",
           "media": "",
           "demos": [],
@@ -4615,7 +4628,7 @@
           "note": "实心图标（如状态圆点）取消描边设置",
           "kind": "组件",
           "file": "components.css",
-          "line": 1930,
+          "line": 1943,
           "selector": ".icon--filled",
           "media": "",
           "demos": [
@@ -4635,7 +4648,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1938,
+          "line": 1951,
           "selector": ".dp",
           "media": "",
           "demos": [
@@ -4649,7 +4662,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1947,
+          "line": 1960,
           "selector": ".dp__head",
           "media": "",
           "demos": [
@@ -4663,7 +4676,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1953,
+          "line": 1966,
           "selector": ".dp__title",
           "media": "",
           "demos": [
@@ -4677,7 +4690,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1954,
+          "line": 1967,
           "selector": ".dp__nav",
           "media": "",
           "demos": [
@@ -4691,7 +4704,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1965,
+          "line": 1978,
           "selector": ".dp__grid",
           "media": "",
           "demos": [
@@ -4705,7 +4718,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1966,
+          "line": 1979,
           "selector": ".dp__dow",
           "media": "",
           "demos": [
@@ -4719,7 +4732,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1973,
+          "line": 1986,
           "selector": ".dp__d",
           "media": "",
           "demos": [
@@ -4733,7 +4746,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1987,
+          "line": 2000,
           "selector": ".dp__d--muted",
           "media": "",
           "demos": [
@@ -4747,7 +4760,7 @@
           "note": "今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆",
           "kind": "组件",
           "file": "components.css",
-          "line": 1991,
+          "line": 2004,
           "selector": ".dp__d--today",
           "media": "",
           "demos": [
@@ -4761,7 +4774,7 @@
           "note": "今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆",
           "kind": "组件",
           "file": "components.css",
-          "line": 1992,
+          "line": 2005,
           "selector": ".dp__d--sel",
           "media": "",
           "demos": [
@@ -4775,7 +4788,7 @@
           "note": "今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆",
           "kind": "组件",
           "file": "components.css",
-          "line": 1997,
+          "line": 2010,
           "selector": ".dp__foot",
           "media": "",
           "demos": [
@@ -4789,7 +4802,7 @@
           "note": "今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆",
           "kind": "组件",
           "file": "components.css",
-          "line": 2007,
+          "line": 2020,
           "selector": ".dp__link",
           "media": "",
           "demos": [
@@ -4802,7 +4815,7 @@
           "note": "与文字成对出现时的间距",
           "kind": "组件",
           "file": "components.css",
-          "line": 2017,
+          "line": 2030,
           "selector": ".icon-text",
           "media": "",
           "demos": [],
@@ -4813,7 +4826,7 @@
           "note": "图标按钮：点击区域与同档位控件等高，图标本身 20px",
           "kind": "组件",
           "file": "components.css",
-          "line": 2024,
+          "line": 2037,
           "selector": ".icon-btn",
           "media": "",
           "demos": [
@@ -4826,7 +4839,7 @@
           "note": "图标按钮：点击区域与同档位控件等高，图标本身 20px",
           "kind": "组件",
           "file": "components.css",
-          "line": 2041,
+          "line": 2054,
           "selector": ".icon-btn--sm",
           "media": "",
           "demos": [
@@ -4839,7 +4852,7 @@
           "note": "破坏性操作（删除、清空）。只换颜色，不动尺寸与点击区域 —— 红色图标按钮和中性图标按钮必须一样好点。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2049,
+          "line": 2062,
           "selector": ".icon-btn--danger",
           "media": "",
           "demos": [
@@ -4852,7 +4865,7 @@
           "note": "空状态/降级用的图形容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 2060,
+          "line": 2073,
           "selector": ".icon-plate",
           "media": "",
           "demos": [],
@@ -4863,7 +4876,7 @@
           "note": "空状态/降级用的图形容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 2070,
+          "line": 2083,
           "selector": ".icon-plate--error",
           "media": "",
           "demos": [],
@@ -4874,7 +4887,7 @@
           "note": "标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制",
           "kind": "组件",
           "file": "components.css",
-          "line": 2080,
+          "line": 2093,
           "selector": ".tabs__icon",
           "media": "",
           "demos": [
@@ -4887,7 +4900,7 @@
           "note": "标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制",
           "kind": "组件",
           "file": "components.css",
-          "line": 2082,
+          "line": 2095,
           "selector": ".tabs__count",
           "media": "",
           "demos": [
@@ -4900,7 +4913,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 2108,
+          "line": 2121,
           "selector": ".skeleton-set",
           "media": "",
           "demos": [
@@ -4913,7 +4926,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 2110,
+          "line": 2123,
           "selector": ".skeleton-set__body",
           "media": "",
           "demos": [
@@ -4926,7 +4939,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 2118,
+          "line": 2131,
           "selector": ".skeleton-set__row",
           "media": "",
           "demos": [
@@ -4939,7 +4952,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 2120,
+          "line": 2133,
           "selector": ".skeleton-set__row--head",
           "media": "",
           "demos": [
@@ -4952,7 +4965,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 2122,
+          "line": 2135,
           "selector": ".skeleton-set__avatar",
           "media": "",
           "demos": [
@@ -4965,7 +4978,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 2129,
+          "line": 2142,
           "selector": ".skeleton-set--card .skeleton-set__body",
           "media": "",
           "demos": [],
@@ -4976,7 +4989,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 2131,
+          "line": 2144,
           "selector": ".skeleton-set--table .skeleton-set__row > .skeleton",
           "media": "",
           "demos": [],

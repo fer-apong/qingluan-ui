@@ -1404,3 +1404,42 @@ HTML 先完成解析并渲染第一帧（此时正文是全宽的 `.container`�
 
 `form-fields.spec.ts` 新增 5 条：单选渲染 button 且走 `aria-pressed`、互斥替换、
 再点取消回空数组、禁用项不响应、不传 `multiple` 时仍是 checkbox。180 通过。
+
+## 2026-10-29 · 步进器宽度与单位位置（v2.3.5）
+
+**依据存档**：[archive/2026-10-29-步进器宽度与单位.md](archive/2026-10-29-步进器宽度与单位.md)
+
+### 修复
+
+- **`UiStepper` 被拉满整行，右侧多出一大段空白边框。** `.stepper` 写的是
+  `display: inline-flex`，但它在 `UiField` 的 `.field`（flex column）里是
+  flex 子项 —— **flex 子项会被 blockify**，`inline-flex` 算成 `flex`，再被
+  `align-items: stretch` 拉满容器宽度。实测宽度 320px，而内容只需 136px。
+  新增 `.stepper-row` 作为外层横排容器并设 `align-self: flex-start`，
+  宽度按内容取。
+- **单位 `suffix` 在带边框的按钮组里面。** 它被渲染成 `.stepper` 的最后一个
+  子元素，吃掉了右侧那截空白边框，也让人以为单位能点。现在挪到 `.stepper`
+  外面、`.stepper-row` 里，与按钮组同级、间隔 8px；整组禁用时单位跟着变淡
+  （`.stepper-row:has(.stepper--disabled) .stepper__suffix`），否则它会是
+  唯一还全亮的元素。
+
+### 文档
+
+- `stepper.md`「① 外观」补「按内容取宽，不占满整行；单位在框外」；
+  「③ 属性」的 `suffix` 说明补「显示在按钮组外面」；「⑤ 边界」新增两条
+  （宽度不跟随容器、单位在框外）。
+- `docs/form.html` 的纯 HTML 示例同步成新结构（`stepper-row` 包住
+  `stepper` 与 `stepper__suffix`）—— 它原来教的是把单位写进框内。
+
+### 测试
+
+`form-fields.spec.ts` 新增 2 条：`suffix` 必须与 `.stepper` 同级且不在其内部；
+`.stepper-row` 存在且单位与按钮组是它的直接子元素。已验证把 `suffix` 挪回
+框内会让用例失败。182 通过。
+
+### 记一笔
+
+这轮的两次替换都先失败在 CRLF 上（待办 ③ 记过）。第一次改 `docs/form.html`
+与 `UiStepper.vue` 的示例时断言 `count == 1` 直接为 0；排查时用
+`repr()` 打出实际字节才看清是 `\r\n`。教训：在这个仓库里做跨行字符串替换，
+不要凭 Read 的显示写匹配串，要用 `newline=""` 读进来后取实际片段。
