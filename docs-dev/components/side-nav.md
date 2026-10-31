@@ -4,10 +4,50 @@
 
 ## ① 外观
 
-见文档站左侧栏本身 —— 它就是这个组件渲染的。三种形态：
-`full`（图标 + 文字 + 角标）、`mini`（只剩图标，约 56px）、`hidden`（宽度收成 0）。
+后台式侧边导航：分组标题、图标 + 文字、角标、两级展开。三种形态：
+`full`（图标 + 文字 + 角标）、`mini`（只剩图标，约 56px）、
+`hidden`（宽度收成 0，不占位）。
+
+演示下方有「收起导航」按钮，点它能看到三态切换。
 
 <!-- demo: side-nav -->
+
+```vue
+<UiSideNav
+  :groups="groups"
+  :active-id="active"
+  :mode="mode"
+  brand="后台管理"
+  show-mode-toggle
+  @update:mode="mode = $event"
+  @navigate="active = $event.id"
+/>
+```
+
+```ts
+const groups = [
+  {
+    id: "trade",
+    title: "交易",
+    items: [
+      { id: "orders", label: "订单", icon: "list", badge: 12 },
+      {
+        id: "products",
+        label: "商品",
+        icon: "package",
+        children: [
+          { id: "product-list", label: "商品列表" },
+          { id: "product-cats", label: "分类管理" },
+        ],
+      },
+    ],
+  },
+];
+```
+
+组件不认识路由：点击只发 `navigate` 事件，当前项由 `activeId` 传进来。
+跳转用 `router.push` 还是 `location.href` 由你决定。
+
 
 ## ② 基础用法
 

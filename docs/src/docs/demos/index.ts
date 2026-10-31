@@ -12,6 +12,7 @@ import DemoCardSelect from "./DemoCardSelect.vue";
 import DemoMultiSelect from "./DemoMultiSelect.vue";
 import DemoDatePicker from "./DemoDatePicker.vue";
 import DemoFieldStructure from "./DemoFieldStructure.vue";
+import DemoModal from "./DemoModal.vue";
 import DemoInput from "./DemoInput.vue";
 import DemoInputSlot from "./DemoInputSlot.vue";
 import DemoTextarea from "./DemoTextarea.vue";
@@ -22,7 +23,7 @@ import DemoLanding from "./DemoLanding.vue";
 import DemoInstallSteps from "./DemoInstallSteps.vue";
 import {
   DemoBreadcrumb, DemoCard, DemoDrawer, DemoEmpty, DemoIcon, DemoList,
-  DemoModal, DemoPageHead, DemoPopover, DemoProse, DemoSkeleton, DemoSteps,
+  DemoPageHead, DemoPopover, DemoProse, DemoSkeleton, DemoSteps,
   DemoTooltip, DemoToast, DemoVisuallyHidden,
   DemoSiteHeader, DemoSiteFooter, DemoSideNav, DemoThemeToggle, DemoThemePicker, DemoLocaleProvider,
   DemoStepTabs, DemoBackToTop, DemoIconButton, DemoIconInterface, DemoIconSizes,
@@ -67,6 +68,18 @@ const sliderVariant = variantOf(DemoSlider);
 const cardVariant = variantOf(DemoCardSelect);
 const multiVariant = variantOf(DemoMultiSelect);
 const dateVariant = variantOf(DemoDatePicker);
+
+/* 弹窗：注册名是 modal-<variant>，variant 由组件自己从 props 读。
+   用 map 生成而不是手写 11 行 —— 名字与变体一一对应，漏写会立刻报错。 */
+const modalVariants = (_map: Record<string, unknown>) =>
+  Object.fromEntries(
+    Object.keys(_map).map((variant) => [
+      `modal-${variant}`,
+      defineComponent({
+        setup: () => () => h(DemoModal, { variant: variant as never }),
+      }),
+    ]),
+  );
 
 export const FORM_DEMOS: Record<string, unknown> = {
   "field-structure": DemoFieldStructure,
@@ -211,7 +224,21 @@ export const FORM_DEMOS: Record<string, unknown> = {
   prose: DemoProse,
   "page-head": DemoPageHead,
   "visually-hidden": DemoVisuallyHidden,
-  modal: DemoModal,
+  /* 弹窗按形式拆开：一形式一个岛，才能与「① 外观」的代码块一一配对。
+     注册名 = modal-<variant>。 */
+  ...modalVariants({
+    confirm: DemoModal,
+    form: DemoModal,
+    loading: DemoModal,
+    long: DemoModal,
+    "size-sm": DemoModal,
+    "size-md": DemoModal,
+    "size-lg": DemoModal,
+    "size-full": DemoModal,
+    nested: DemoModal,
+    "footer-slot": DemoModal,
+    keyboard: DemoModal,
+  }),
   drawer: DemoDrawer,
   popover: DemoPopover,
   toast: DemoToast,

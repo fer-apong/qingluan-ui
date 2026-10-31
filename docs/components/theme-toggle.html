@@ -30,8 +30,10 @@
 <h1>UiThemeToggle 主题切换</h1>
 <p class="sub">在浅色、深色、跟随系统之间循环切换，偏好存 <code>localStorage</code>。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">见文档站页头右上角的图标按钮。浅色显示太阳、深色显示月亮、跟随系统显示显示器。</p>
-<div class="demo"><div data-demo="theme-toggle"></div></div>
+<p class="sub">工具条上的圆形图标按钮。浅色显示太阳、深色显示月亮、跟随系统显示显示器。 点一下循环切换。</p>
+<p class="sub">演示就是这个按钮，点它能当场看到整站明暗变化。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="theme-toggle"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiThemeToggle /&gt;</pre></div></div>
+<p class="sub">它写的是 <code>&lt;html data-theme&gt;</code>，偏好存在 localStorage。与预置主色是两条 独立的轴：深色 + 皇家紫可以同时生效。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiThemeToggle } from &quot;ui-standards&quot;;

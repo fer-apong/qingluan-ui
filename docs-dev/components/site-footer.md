@@ -4,9 +4,42 @@
 
 ## ① 外观
 
-见文档站任意页的页脚。固定在 `ink-800` 深色面上。
+站点页脚。两种形态：内容型（品牌区 + 多栏链接 + 底栏）与后台式
+（`compact`，只有一行：品牌 · 版权 · 版本）。
+
+演示是内容型：品牌区、两栏链接、版权行。
 
 <!-- demo: site-footer -->
+
+```vue
+<UiSiteFooter
+  :groups="groups"
+  tagline="跨项目复用的视觉与交互基准"
+  copyright="© 2026 某某公司"
+/>
+```
+
+```ts
+const groups = [
+  {
+    title: "产品",
+    links: [
+      { href: "/products", label: "全部产品" },
+      { href: "/pricing", label: "定价" },
+    ],
+  },
+  {
+    title: "支持",
+    links: [
+      { href: "/help", label: "帮助中心" },
+      { href: "/contact", label: "联系" },
+    ],
+  },
+];
+```
+
+后台式布局用 `compact`：导航已经全在左侧栏，页脚再铺一版就是第二份数据。
+
 
 ## ② 基础用法
 

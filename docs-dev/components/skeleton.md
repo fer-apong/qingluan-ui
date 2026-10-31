@@ -4,9 +4,32 @@
 
 ## ① 外观
 
-见文档站「表单与交互」页 13 节。灰色块带微光动画。
+灰色块 + 微光动画，用来占住「马上会有内容」的位置。四种预设形状：
+`card`（媒体 + 三行）、`list`（头像 + 两行，重复 N 次）、
+`table`（表头 + N 行）、`paragraph`（N 行正文，末行短）。
+
+演示把四种预设并排摆出来。
 
 <!-- demo: skeleton -->
+
+```vue
+<UiSkeleton preset="card" />
+```
+
+```vue
+<UiSkeleton preset="list" :rows="3" />
+<UiSkeleton preset="table" :rows="3" :columns="4" />
+<UiSkeleton preset="paragraph" :rows="4" />
+```
+
+单块用 `width` / `height`：
+
+```vue
+<UiSkeleton width="60%" height="14px" />
+```
+
+⚠️ 形状必须贴近真实内容。对不上的骨架比没有更糟 —— 内容出现时布局会跳。
+
 
 ## ② 基础用法
 

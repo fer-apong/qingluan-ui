@@ -4,9 +4,28 @@
 
 ## ① 外观
 
-见文档站「组件」页的静态结构演示。
+一行小字加分隔符的路径导航，最后一项是当前页、不可点。层级多于三层时
+可以只保留首项与末项，中间折叠。
+
+演示显示的是一段三级路径：首页 / 产品 / 型号 A1。
 
 <!-- demo: breadcrumb -->
+
+```vue
+<UiBreadcrumb :items="items" />
+```
+
+```ts
+const items = [
+  { label: "首页", href: "/" },
+  { label: "产品", href: "/products" },
+  { label: "型号 A1" },
+];
+```
+
+最后一项没有 `href` 时渲染成纯文本并标 `aria-current="page"` ——
+当前位置不该是可点的。
+
 
 ## ② 基础用法
 

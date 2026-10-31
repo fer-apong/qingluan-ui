@@ -4,10 +4,27 @@
 
 ## ① 外观
 
-见文档站「组件」页。`role="menu"` 时用 `.dropdown__panel` 外壳（无内边距），
-否则用 `.popover`（带内边距）。
+从某个元素旁边展开的浮层，有锚点、会避让视口边缘。两种外壳：
+`role="menu"` 时用无内边距的菜单外壳，否则用带内边距的卡片外壳。
+
+演示是一个菜单：点「打开菜单」在按钮下方展开两项。
 
 <!-- demo: popover -->
+
+```vue
+<UiPopover role="menu">
+  <template #trigger>
+    <button class="btn btn--outline" type="button">打开菜单</button>
+  </template>
+
+  <button class="dropdown__item" type="button" role="menuitem">编辑</button>
+  <button class="dropdown__item" type="button" role="menuitem">复制链接</button>
+</UiPopover>
+```
+
+点外部、按 Esc 都会关闭。需要「不打断流程」的小面板用它，
+需要用户先处理完一件事请用 `UiModal`。
+
 
 ## ② 基础用法
 

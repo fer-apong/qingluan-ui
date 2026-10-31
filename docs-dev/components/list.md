@@ -4,9 +4,28 @@
 
 ## ① 外观
 
-见文档站「组件」页。分隔线与内边距已内置。
+竖排的条目列表，每项一行标题 + 一行说明。`divided` 加分隔线，
+`interactive` 让每项可点（有悬停态并按链接渲染）。
+
+演示是三条带分隔线、可点击的条目。
 
 <!-- demo: list -->
+
+```vue
+<UiList :items="items" divided interactive />
+```
+
+```ts
+const items = [
+  { title: "笔记本电脑", desc: "型号 A1 · 在售", href: "/products/a1" },
+  { title: "显示器", desc: "27 寸 · 在售", href: "/products/m27" },
+  { title: "键鼠外设", desc: "缺货" },
+];
+```
+
+`interactive` 时只有带 `href` 的项可点；没有 `href` 的项保持纯文本，
+不会给人「点了没反应」的错觉。
+
 
 ## ② 基础用法
 

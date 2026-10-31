@@ -30,8 +30,17 @@
 <h1>UiPopover 浮层</h1>
 <p class="sub">任意内容的浮层，定位交给 Floating UI。下拉、气泡、菜单都用它承载。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">见文档站「组件」页。<code>role=&quot;menu&quot;</code> 时用 <code>.dropdown__panel</code> 外壳（无内边距）， 否则用 <code>.popover</code>（带内边距）。</p>
-<div class="demo"><div data-demo="popover"></div></div>
+<p class="sub">从某个元素旁边展开的浮层，有锚点、会避让视口边缘。两种外壳： <code>role=&quot;menu&quot;</code> 时用无内边距的菜单外壳，否则用带内边距的卡片外壳。</p>
+<p class="sub">演示是一个菜单：点「打开菜单」在按钮下方展开两项。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="popover"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPopover role=&quot;menu&quot;&gt;
+  &lt;template #trigger&gt;
+    &lt;button class=&quot;btn btn--outline&quot; type=&quot;button&quot;&gt;打开菜单&lt;/button&gt;
+  &lt;/template&gt;
+
+  &lt;button class=&quot;dropdown__item&quot; type=&quot;button&quot; role=&quot;menuitem&quot;&gt;编辑&lt;/button&gt;
+  &lt;button class=&quot;dropdown__item&quot; type=&quot;button&quot; role=&quot;menuitem&quot;&gt;复制链接&lt;/button&gt;
+&lt;/UiPopover&gt;</pre></div></div>
+<p class="sub">点外部、按 Esc 都会关闭。需要「不打断流程」的小面板用它， 需要用户先处理完一件事请用 <code>UiModal</code>。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;

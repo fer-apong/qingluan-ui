@@ -4,9 +4,23 @@ hover 或聚焦时显示的一句补充说明。
 
 ## ① 外观
 
-见文档站「组件」页。深色小块，带箭头。
+鼠标悬停或键盘聚焦时出现的深色小提示块，带箭头，会自动避让视口边缘。
+
+演示里悬停那个复制图标就能看到。
 
 <!-- demo: tooltip -->
+
+```vue
+<UiTooltip content="复制到剪贴板">
+  <button class="icon-btn" type="button" aria-label="复制">
+    <UiIcon name="copy" :size="20" />
+  </button>
+</UiTooltip>
+```
+
+只放一句话。需要可点内容或较长说明请用 `UiPopover` —— 提示块会跟着
+指针消失，里面的东西点不到。
+
 
 ## ② 基础用法
 

@@ -30,8 +30,16 @@
 <h1>UiPageHead 页面标题区</h1>
 <p class="sub">页面顶部的 h1 + 导语 + 元信息。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">见文档站各规范页顶部。<code>compact</code> 用于内页，上方留白减半。</p>
-<div class="demo"><div data-demo="page-head"></div></div>
+<p class="sub">页面顶部的标题区：大标题、一句导语、右侧可选的一组元信息。 <code>compact</code> 用于内页，上方留白减半。</p>
+<p class="sub">演示带了两条元信息（版本、更新时间）。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPageHead title=&quot;页面标题&quot; lead=&quot;一句话说明这个页面解决什么问题。&quot;&gt;
+  &lt;template #meta&gt;
+    &lt;span&gt;版本 v2.0.0&lt;/span&gt;
+    &lt;span&gt;更新于 2026-10-26&lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiPageHead&gt;</pre></div></div>
+<p class="sub">内页用 <code>compact</code>：</p>
+<pre class="lang-vue">&lt;UiPageHead compact title=&quot;订单详情&quot; lead=&quot;查看与修改单条订单。&quot; /&gt;</pre>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiPageHead } from &quot;ui-standards&quot;;

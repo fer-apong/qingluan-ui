@@ -4,9 +4,28 @@
 
 ## ① 外观
 
-见文档站各规范页顶部。`compact` 用于内页，上方留白减半。
+页面顶部的标题区：大标题、一句导语、右侧可选的一组元信息。
+`compact` 用于内页，上方留白减半。
+
+演示带了两条元信息（版本、更新时间）。
 
 <!-- demo: page-head -->
+
+```vue
+<UiPageHead title="页面标题" lead="一句话说明这个页面解决什么问题。">
+  <template #meta>
+    <span>版本 v2.0.0</span>
+    <span>更新于 2026-10-26</span>
+  </template>
+</UiPageHead>
+```
+
+内页用 `compact`：
+
+```vue
+<UiPageHead compact title="订单详情" lead="查看与修改单条订单。" />
+```
+
 
 ## ② 基础用法
 

@@ -441,27 +441,10 @@ export const DemoVisuallyHidden = defineComponent({
   },
 });
 
-/* ---------- 对话框 ---------- */
-export const DemoModal = defineComponent({
-  setup() {
-    const open = ref(false);
-    return () =>
-      h("div", { class: "cdemo__row cdemo__row--inline" }, [
-        h("button", { class: "btn btn--primary", type: "button", onClick: () => (open.value = true) }, "打开对话框"),
-        h(UiModal, {
-          open: open.value,
-          title: "确认删除",
-          "onUpdate:open": (v: boolean) => (open.value = v),
-        }, {
-          default: () => "删除后无法恢复，确定继续吗？",
-          footer: () => [
-            h("button", { class: "btn btn--outline", type: "button", onClick: () => (open.value = false) }, "取消"),
-            h("button", { class: "btn btn--danger", type: "button", onClick: () => (open.value = false) }, "删除"),
-          ],
-        }),
-      ]);
-  },
-});
+/* ---------- 对话框 ----------
+   移出到 DemoModal.vue：它现在按形式拆成 11 个演示岛
+   （确认 / 表单 / 异步 / 长内容 / 四个尺寸 / 嵌套 / 自定义底部 / 键盘），
+   一个文件里塞渲染函数版本会看不清哪段对应哪个形式。 */
 
 /* ---------- 抽屉 ---------- */
 export const DemoDrawer = defineComponent({

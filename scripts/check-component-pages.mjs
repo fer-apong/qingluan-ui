@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+/* ============================================================
+   组件页内容规范检查
+   ------------------------------------------------------------
+   查三件事，都是「结构完整但内容空着」这一类：
+
+     ① 每个演示标记后面必须紧跟一个代码块
+        演示与代码必须同源（DEVELOPMENT.md §2 第 2 条）。只挂演示不写代码，
+        读者拿不到能复制的片段；只写代码不挂演示，代码是没验证过的。
+        生成器把「演示 + 紧邻代码块」渲染成左右并排，这条规则与那个
+        配对逻辑是同一件事的两面。
+
+     ② 演示岛必须在 demos/index.ts 里注册
+        名字写错时页面只留一个空 div，控制台一条警告，构建照常成功。
+
+     ③ 六段齐全且 ⑤ 边界非空
+        「边界」空着等于这个组件没做完（DEVELOPMENT.md §9 硬规矩 1）。
+
+   用法：
+     node scripts/check-component-pages.mjs
+     node scripts/check-component-pages.mjs --list   只列出，不判失败
+   ============================================================ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SRC_DIR = path.join(ROOT, "docs-dev", "components");
+const REGISTRY = path.join(ROOT, "docs", "src", "docs", "demos", "index.ts");
+const LIST_ONLY = process.argv.includes("--list");
+
+/* 演示标记后面允许先出现这些「不算内容」的行，再要求代码块。
+   只允许空行：说明文字一旦插在中间，那段代码就不再属于上面那个演示。 */
+const DEMO_RE = /<!--\s*demo:\s*([a-z0-9-]+)\s*-->/g;
+const SECTIONS = ["①", "②", "③", "④", "⑤", "⑥"];
+
+function read(file) {
+  return fs.readFileSync(file, "utf8");
+}
+
+/* ---------- 演示岛注册表：从 index.ts 里取 `名字: 组件` 与 `"名字": 组件` ---------- */
+function registeredDemos() {
+  const text = read(REGISTRY);
+  const names = new Set();
+  for (const m of text.matchAll(/^\s{2}"?([a-z0-9-]+)"?\s*:/gm)) names.add(m[1]);
+  /* modal 的岛由 modalVariants() 生成，源码里没有字面量 ——
+     从调用处的键取，保持「注册名只有一份真相」。
+     键可能带引号（size-sm）也可能不带（confirm），两种都要认。 */
+  const modalBlock = /modalVariants\(\{([\s\S]*?)\}\)/.exec(text);
+  if (modalBlock) {
+    for (const m of modalBlock[1].matchAll(/^\s*"?([a-z0-9-]+)"?\s*:/gm)) {
+      names.add(`modal-${m[1]}`);
+    }
+  }
+  return names;
+}
+
+const files = fs
+  .readdirSync(SRC_DIR)
+  .filter((f) => f.endsWith(".md") && f !== "README.md")
+  .sort();
+
+const demos = registeredDemos();
+const problems = [];
+const stats = { pages: 0, demos: 0, paired: 0 };
+
+for (const file of files) {
+  const rel = `docs-dev/components/${file}`;
+  const text = read(path.join(SRC_DIR, file));
+  stats.pages += 1;
+
+  /* ① 演示后面紧跟代码块 */
+  for (const m of text.matchAll(DEMO_RE)) {
+    stats.demos += 1;
+    const after = text.slice(m.index + m[0].length);
+    /* 跳过空行，看下一行是不是代码围栏 */
+    const nextLine = after.replace(/^(?:[ \t]*\r?\n)+/, "").split(/\r?\n/, 1)[0] ?? "";
+    if (/^```/.test(nextLine)) {
+      stats.paired += 1;
+    } else {
+      problems.push(
+        `${rel}：演示 "${m[1]}" 后面没有紧跟代码块 —— 读者拿不到能复制的片段`,
+      );
+    }
+
+    /* ② 演示岛必须注册 */
+    if (!demos.has(m[1])) {
+      problems.push(`${rel}：演示 "${m[1]}" 没有在 demos/index.ts 注册，页面会留一块空白`);
+    }
+  }
+
+  /* ③ 六段齐全、边界非空 */
+  const headings = [...text.matchAll(/^##\s+(.+)$/gm)].map((x) => x[1].trim());
+  for (const sec of SECTIONS) {
+    if (!headings.some((h) => h.startsWith(sec))) {
+      problems.push(`${rel}：缺少第 ${sec} 段`);
+    }
+  }
+  /* 取 ⑤ 与 ⑥ 之间的正文。⚠️ 不能写 (?=^##\s+⑥|\s*$) ——
+     `\s*$` 在 m 标志下会命中任意行尾，把捕获组截成空串。 */
+  const boundary = /^##\s+⑤[^\n]*\n([\s\S]*?)^##\s+⑥/m.exec(text);
+  if (boundary) {
+    const body = boundary[1]
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/\s+/g, "");
+    if (body.length < 10) {
+      problems.push(`${rel}：第 ⑤ 段「边界」是空的 —— 视为该组件未完成`);
+    }
+  }
+}
+
+if (LIST_ONLY) {
+  console.log(
+    `\n${stats.pages} 页，${stats.demos} 个演示，${stats.paired} 个配了代码块`,
+  );
+  console.log(problems.length ? `\n${problems.join("\n")}` : "\n全部合规。");
+  process.exit(0);
+}
+
+if (problems.length) {
+  console.error(`\n✗ 组件页内容规范（${problems.length} 项）：`);
+  for (const p of problems) console.error(`  · ${p}`);
+  console.error(
+    "\n  规则：每个 <!-- demo: xxx --> 后面必须紧跟一个 ```vue 代码块；\n" +
+      "  演示岛要在 docs/src/docs/demos/index.ts 注册；六段齐全，⑤ 边界不能空。\n" +
+      "  示例见 docs-dev/components/input.md。\n",
+  );
+  process.exit(1);
+}
+
+console.log(
+  `✓ 组件页内容规范（${stats.pages} 页 / ${stats.demos} 个演示全部配代码块，六段齐全）`,
+);

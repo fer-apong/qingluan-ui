@@ -30,8 +30,25 @@
 <h1>UiStepTabs 步骤导航</h1>
 <p class="sub">把一段长流程拆成几步，点哪一步就看哪一步的内容。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">横向的序号圆点 + 步骤名，当前项高亮；下方是这一步的面板。</p>
-<div class="demo"><div data-demo="step-tabs"></div></div>
+<p class="sub">横向的序号圆点 + 步骤名，当前项高亮；下方是这一步的内容面板。 点哪一步就看哪一步，可以直接跳步。</p>
+<p class="sub">演示有三步：填写资料 / 确认信息 / 提交审核，面板内容各不相同。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="step-tabs"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiStepTabs v-model=&quot;active&quot; :steps=&quot;steps&quot; label=&quot;发布流程&quot;&gt;
+  &lt;template #fill&gt;
+    &lt;p&gt;第一步：填写标题、描述与负责人。&lt;/p&gt;
+  &lt;/template&gt;
+  &lt;template #confirm&gt;
+    &lt;p&gt;第二步：核对信息。&lt;/p&gt;
+  &lt;/template&gt;
+  &lt;template #submit&gt;
+    &lt;p&gt;第三步：提交后进入审核队列。&lt;/p&gt;
+  &lt;/template&gt;
+&lt;/UiStepTabs&gt;</pre></div></div>
+<pre class="lang-ts">const steps = [
+  { id: &quot;fill&quot;, label: &quot;填写资料&quot; },
+  { id: &quot;confirm&quot;, label: &quot;确认信息&quot; },
+  { id: &quot;submit&quot;, label: &quot;提交审核&quot; },
+];</pre>
+<p class="sub">面板走具名插槽，插槽名 = <code>step.id</code>。没有默认插槽兜底 —— 一个公用插槽 只会得到「切了标签但内容不变」。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;

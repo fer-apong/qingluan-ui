@@ -30,8 +30,16 @@
 <h1>UiTabs 标签页</h1>
 <p class="sub">在一组内容面板之间切换。既可以是纯文字内容，也可以是复杂结构。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">见文档站「表单与交互」页 09 节。下划线式用于内容型切换，药丸式用于筛选。</p>
-<div class="demo"><div data-demo="tabs"></div></div>
+<p class="sub">两种形态：下划线式（内容型切换，选中态是品牌色 2px 下划线）与药丸式 （筛选用，选中项是实心块）。内容可以直接写在 <code>tabs</code> 数组里。</p>
+<p class="sub">演示上下两块：内容型与药丸式各一组。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="tabs"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTabs v-model=&quot;active&quot; :tabs=&quot;tabs&quot; label=&quot;产品资料&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const tabs = [
+  { id: &quot;product&quot;, label: &quot;产品介绍&quot;, content: &quot;……&quot; },
+  { id: &quot;usage&quot;, label: &quot;使用要点&quot;, content: &quot;……&quot; },
+];</pre>
+<p class="sub">药丸式：</p>
+<pre class="lang-vue">&lt;UiTabs v-model=&quot;active&quot; variant=&quot;pill&quot; :tabs=&quot;tabs&quot; label=&quot;品类筛选&quot; /&gt;</pre>
+<p class="sub">内容优先级：具名插槽 &gt; <code>content</code> 字段 &gt; 默认插槽。</p>
 <h2 id="h2-基础用法-传数组即用">② 基础用法（传数组即用）</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;

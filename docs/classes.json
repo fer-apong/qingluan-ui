@@ -1,8 +1,8 @@
 {
   "stats": {
-    "total": 579,
-    "withDemo": 343,
-    "withoutDemo": 236
+    "total": 586,
+    "withDemo": 346,
+    "withoutDemo": 240
   },
   "groups": [
     {
@@ -2756,7 +2756,8 @@
             "icon-picker",
             "surfaces",
             "theme",
-            "typography"
+            "typography",
+            "components"
           ],
           "snippet": "<button class=\"btn btn--primary\">立即咨询</button>"
         },
@@ -2774,7 +2775,8 @@
             "icon-picker",
             "surfaces",
             "theme",
-            "typography"
+            "typography",
+            "components"
           ],
           "snippet": "<button class=\"btn btn--primary\">立即咨询</button>"
         },
@@ -2807,7 +2809,8 @@
             "form",
             "icon-picker",
             "surfaces",
-            "theme"
+            "theme",
+            "components"
           ],
           "snippet": "<button class=\"btn btn--outline\">查看产品</button>"
         },
@@ -2833,7 +2836,8 @@
           "selector": ".btn--danger",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         },
@@ -2926,7 +2930,8 @@
           "selector": ".btn--loading",
           "media": "",
           "demos": [
-            "form"
+            "form",
+            "components"
           ],
           "snippet": ""
         }
@@ -6365,12 +6370,82 @@
           "snippet": ""
         },
         {
+          "name": "modal--closing",
+          "note": "进场：从下方略抬升 + 淡入。手机档覆盖成完整的贴底滑入。",
+          "kind": "组件",
+          "file": "components-overlay.css",
+          "line": 53,
+          "selector": ".modal--closing",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "modal--sm",
+          "note": "尺寸档四档按「内容类型」分，不按像素方便分：sm 一句话确认（删除、退出）md 默认：短表单、说明lg 两列表单、表格、多段内容full 几乎满屏，用于需要对照大量数据的编辑没有任意宽度档 —— 档位之外不存在值，与字号阶梯同一条规矩。",
+          "kind": "组件",
+          "file": "components-overlay.css",
+          "line": 74,
+          "selector": ".modal--sm",
+          "media": "",
+          "demos": [],
+          "snippet": ""
+        },
+        {
+          "name": "modal--md",
+          "note": "尺寸档四档按「内容类型」分，不按像素方便分：sm 一句话确认（删除、退出）md 默认：短表单、说明lg 两列表单、表格、多段内容full 几乎满屏，用于需要对照大量数据的编辑没有任意宽度档 —— 档位之外不存在值，与字号阶梯同一条规矩。",
+          "kind": "组件",
+          "file": "components-overlay.css",
+          "line": 75,
+          "selector": ".modal--md",
+          "media": "",
+          "demos": [],
+          "snippet": ""
+        },
+        {
+          "name": "modal--lg",
+          "note": "尺寸档四档按「内容类型」分，不按像素方便分：sm 一句话确认（删除、退出）md 默认：短表单、说明lg 两列表单、表格、多段内容full 几乎满屏，用于需要对照大量数据的编辑没有任意宽度档 —— 档位之外不存在值，与字号阶梯同一条规矩。",
+          "kind": "组件",
+          "file": "components-overlay.css",
+          "line": 76,
+          "selector": ".modal--lg",
+          "media": "",
+          "demos": [],
+          "snippet": ""
+        },
+        {
+          "name": "modal--full",
+          "note": "尺寸档四档按「内容类型」分，不按像素方便分：sm 一句话确认（删除、退出）md 默认：短表单、说明lg 两列表单、表格、多段内容full 几乎满屏，用于需要对照大量数据的编辑没有任意宽度档 —— 档位之外不存在值，与字号阶梯同一条规矩。",
+          "kind": "组件",
+          "file": "components-overlay.css",
+          "line": 77,
+          "selector": ".modal--full",
+          "media": "",
+          "demos": [],
+          "snippet": ""
+        },
+        {
           "name": "modal__head",
           "note": "遮罩淡入避免生硬出现；减少动效时由 tokens.css 的全局规则压到 0.01ms",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 59,
+          "line": 109,
           "selector": ".modal__head",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "modal__heading",
+          "note": "遮罩淡入避免生硬出现；减少动效时由 tokens.css 的全局规则压到 0.01ms",
+          "kind": "组件",
+          "file": "components-overlay.css",
+          "line": 116,
+          "selector": ".modal__heading",
           "media": "",
           "demos": [
             "components"
@@ -6382,7 +6457,7 @@
           "note": "遮罩淡入避免生硬出现；减少动效时由 tokens.css 的全局规则压到 0.01ms",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 66,
+          "line": 121,
           "selector": ".modal__title",
           "media": "",
           "demos": [
@@ -6391,11 +6466,24 @@
           "snippet": ""
         },
         {
-          "name": "modal__body",
-          "note": "遮罩淡入避免生硬出现；减少动效时由 tokens.css 的全局规则压到 0.01ms",
+          "name": "modal__desc",
+          "note": "标题下一句说明。它是 aria-describedby 的目标 —— 读屏打开时会念这一段，所以只能放「这是什么、要做什么」，不能把整段表单塞进来。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 75,
+          "line": 130,
+          "selector": ".modal__desc",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "modal__body",
+          "note": "标题下一句说明。它是 aria-describedby 的目标 —— 读屏打开时会念这一段，所以只能放「这是什么、要做什么」，不能把整段表单塞进来。",
+          "kind": "组件",
+          "file": "components-overlay.css",
+          "line": 137,
           "selector": ".modal__body",
           "media": "",
           "demos": [
@@ -6405,10 +6493,10 @@
         },
         {
           "name": "modal__foot",
-          "note": "遮罩淡入避免生硬出现；减少动效时由 tokens.css 的全局规则压到 0.01ms",
+          "note": "标题下一句说明。它是 aria-describedby 的目标 —— 读屏打开时会念这一段，所以只能放「这是什么、要做什么」，不能把整段表单塞进来。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 84,
+          "line": 146,
           "selector": ".modal__foot",
           "media": "",
           "demos": [
@@ -6428,7 +6516,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 110,
+          "line": 190,
           "selector": ".drawer",
           "media": "",
           "demos": [
@@ -6441,7 +6529,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 132,
+          "line": 212,
           "selector": ".drawer--right",
           "media": "",
           "demos": [],
@@ -6452,7 +6540,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 133,
+          "line": 213,
           "selector": ".drawer--left",
           "media": "",
           "demos": [],
@@ -6463,7 +6551,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 135,
+          "line": 215,
           "selector": ".drawer__head",
           "media": "",
           "demos": [
@@ -6476,7 +6564,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 143,
+          "line": 223,
           "selector": ".drawer__title",
           "media": "",
           "demos": [
@@ -6489,7 +6577,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 151,
+          "line": 231,
           "selector": ".drawer__body",
           "media": "",
           "demos": [
@@ -6502,7 +6590,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 159,
+          "line": 239,
           "selector": ".drawer__foot",
           "media": "",
           "demos": [
@@ -6522,7 +6610,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 173,
+          "line": 253,
           "selector": ".popover, .dropdown__panel",
           "media": "",
           "demos": [],
@@ -6533,7 +6621,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 173,
+          "line": 253,
           "selector": ".popover, .dropdown__panel",
           "media": "",
           "demos": [
@@ -6546,7 +6634,7 @@
           "note": "floating-ui 返回坐标后写 inline style，这里给初始值兜底",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 192,
+          "line": 272,
           "selector": ".popover--plain",
           "media": "",
           "demos": [],
@@ -6557,7 +6645,7 @@
           "note": "带两行内容的菜单（预置主题这种「色块 + 色名 + 短句」）需要更宽，否则色名与短句都会被挤成两行。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 202,
+          "line": 282,
           "selector": ".dropdown__panel:has(.theme-picker__swatch)",
           "media": "",
           "demos": [
@@ -6570,7 +6658,7 @@
           "note": "菜单变长（预置主题 16 项）后会在视口高度不足时滚动。滚动容器不要带 overscroll 传递：滚到底时把页面一起带走，用户会以为菜单「滑走了」。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 211,
+          "line": 291,
           "selector": ".dropdown__item",
           "media": "",
           "demos": [
@@ -6583,7 +6671,7 @@
           "note": "两种禁用写法都要认：<button disabled>，以及需要保持可聚焦的 aria-disabled。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 248,
+          "line": 328,
           "selector": ".dropdown__item--danger",
           "media": "",
           "demos": [],
@@ -6594,7 +6682,7 @@
           "note": "菜单的分组标题。不可聚焦、不可点，只给列表一个名字。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 252,
+          "line": 332,
           "selector": ".dropdown__label",
           "media": "",
           "demos": [
@@ -6607,7 +6695,7 @@
           "note": "预置主题菜单：色块 + 色名 + 一句意象短句 + 当前项勾选。色块用行内 style 写死各预置的主色 —— 它展示的是「那个主题是什么颜色」，不能跟随当前主题变，否则所有色块会变成同一种颜色。副行放短句而不是色值：色值对使用方没有决策价值，而空着又会让每一项显得单薄。短句同时也是一条记忆线索 —— 十三项里挑颜色时，「雨过天青，瓷从窑里醒」比 #41B5C2 更容易被认出来。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 274,
+          "line": 354,
           "selector": ".theme-picker__text",
           "media": "",
           "demos": [
@@ -6620,7 +6708,7 @@
           "note": "预置主题菜单：色块 + 色名 + 一句意象短句 + 当前项勾选。色块用行内 style 写死各预置的主色 —— 它展示的是「那个主题是什么颜色」，不能跟随当前主题变，否则所有色块会变成同一种颜色。副行放短句而不是色值：色值对使用方没有决策价值，而空着又会让每一项显得单薄。短句同时也是一条记忆线索 —— 十三项里挑颜色时，「雨过天青，瓷从窑里醒」比 #41B5C2 更容易被认出来。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 282,
+          "line": 362,
           "selector": ".theme-picker__name",
           "media": "",
           "demos": [
@@ -6633,7 +6721,7 @@
           "note": "默认槽的色块：色值就是 --color-primary-default（项目自己生成的主色）。这个变量由生成器写在 :root，预置块不会覆盖它 —— 所以切到任何预置后，这一格仍然显示「我的色」而不是当前预置的颜色。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 287,
+          "line": 367,
           "selector": ".theme-picker__swatch--default",
           "media": "",
           "demos": [
@@ -6646,7 +6734,7 @@
           "note": "默认槽的色块：色值就是 --color-primary-default（项目自己生成的主色）。这个变量由生成器写在 :root，预置块不会覆盖它 —— 所以切到任何预置后，这一格仍然显示「我的色」而不是当前预置的颜色。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 298,
+          "line": 378,
           "selector": ".theme-picker__line",
           "media": "",
           "demos": [
@@ -6659,7 +6747,7 @@
           "note": "12px 而不是 --fs-xs（10px）：这是一整句话，不是刻度数字。色阶上的微型字可以 10px，成句的说明在 10px 下几乎读不出来。颜色用 --text-secondary 而不是写死的灰：它在深色模式会换成浅字，写死 #6b6b6b 压深色卡面只有 2.56:1。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 308,
+          "line": 388,
           "selector": ".theme-picker__check",
           "media": "",
           "demos": [
@@ -6672,7 +6760,7 @@
           "note": "12px 而不是 --fs-xs（10px）：这是一整句话，不是刻度数字。色阶上的微型字可以 10px，成句的说明在 10px 下几乎读不出来。颜色用 --text-secondary 而不是写死的灰：它在深色模式会换成浅字，写死 #6b6b6b 压深色卡面只有 2.56:1。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 310,
+          "line": 390,
           "selector": ".dropdown__sep",
           "media": "",
           "demos": [
@@ -6692,7 +6780,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 328,
+          "line": 408,
           "selector": ".toast-region",
           "media": "",
           "demos": [
@@ -6705,7 +6793,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 339,
+          "line": 419,
           "selector": ".toast",
           "media": "",
           "demos": [
@@ -6719,7 +6807,7 @@
           "note": "⚠️ 这里不能用 --text-inverse：它在深色模式下会翻成深色（#0a0a0a），而 --surface-dark 在两种模式下都是深色 —— 结果是深底配深字，完全读不出来。Toast 的底色恒为深色，文字就恒为浅色，不要跟随主题翻转。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 360,
+          "line": 440,
           "selector": ".toast--success",
           "media": "",
           "demos": [
@@ -6732,7 +6820,7 @@
           "note": "⚠️ 这里不能用 --text-inverse：它在深色模式下会翻成深色（#0a0a0a），而 --surface-dark 在两种模式下都是深色 —— 结果是深底配深字，完全读不出来。Toast 的底色恒为深色，文字就恒为浅色，不要跟随主题翻转。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 361,
+          "line": 441,
           "selector": ".toast--warning",
           "media": "",
           "demos": [
@@ -6745,7 +6833,7 @@
           "note": "⚠️ 这里不能用 --text-inverse：它在深色模式下会翻成深色（#0a0a0a），而 --surface-dark 在两种模式下都是深色 —— 结果是深底配深字，完全读不出来。Toast 的底色恒为深色，文字就恒为浅色，不要跟随主题翻转。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 362,
+          "line": 442,
           "selector": ".toast--error",
           "media": "",
           "demos": [
@@ -6758,7 +6846,7 @@
           "note": "⚠️ 这里不能用 --text-inverse：它在深色模式下会翻成深色（#0a0a0a），而 --surface-dark 在两种模式下都是深色 —— 结果是深底配深字，完全读不出来。Toast 的底色恒为深色，文字就恒为浅色，不要跟随主题翻转。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 363,
+          "line": 443,
           "selector": ".toast--info",
           "media": "",
           "demos": [],
@@ -6769,7 +6857,7 @@
           "note": "⚠️ 这里不能用 --text-inverse：它在深色模式下会翻成深色（#0a0a0a），而 --surface-dark 在两种模式下都是深色 —— 结果是深底配深字，完全读不出来。Toast 的底色恒为深色，文字就恒为浅色，不要跟随主题翻转。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 365,
+          "line": 445,
           "selector": ".toast__text",
           "media": "",
           "demos": [
@@ -6782,7 +6870,7 @@
           "note": "标题 + 说明的两段式。只写「出错了」用户不知道该怎么办，所以提示应当是「短标题 + 一句解释」。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 369,
+          "line": 449,
           "selector": ".toast__title",
           "media": "",
           "demos": [
@@ -6795,7 +6883,7 @@
           "note": "标题 + 说明的两段式。只写「出错了」用户不知道该怎么办，所以提示应当是「短标题 + 一句解释」。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 375,
+          "line": 455,
           "selector": ".toast__desc",
           "media": "",
           "demos": [
@@ -6808,7 +6896,7 @@
           "note": "标题 + 说明的两段式。只写「出错了」用户不知道该怎么办，所以提示应当是「短标题 + 一句解释」。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 382,
+          "line": 462,
           "selector": ".toast__close",
           "media": "",
           "demos": [
@@ -7758,6 +7846,10 @@
     "input-wrap--clear",
     "input-wrap--select",
     "input-wrap--suffix",
+    "modal--full",
+    "modal--lg",
+    "modal--md",
+    "modal--sm",
     "note--error",
     "note--info",
     "note--success",

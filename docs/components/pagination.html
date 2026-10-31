@@ -30,8 +30,12 @@
 <h1>UiPagination 分页</h1>
 <p class="sub">在长列表下方切换页码。页码按「首尾 + 当前 ±1 + 省略号」折叠，页数再多也不会把整行撑爆。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">见文档站「组件」页的分页演示。当前页为实心底，首末页禁用而非隐藏 —— 位置稳定， 用户不会因为翻到第一页就找不到「上一页」了。</p>
-<div class="demo"><div data-demo="pagination"></div></div>
+<p class="sub">一行页码。当前页是实心品牌块，首末页对应的「上一页 / 下一页」变禁用而不是 消失 —— 位置稳定，翻到第一页也不会突然找不到按钮。</p>
+<p class="sub">超过 7 页时中间折叠成省略号，首页与末页始终保留。</p>
+<p class="sub">演示是 12 页、当前第 1 页，点页码或箭头都能翻。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="pagination"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPagination v-model:page=&quot;page&quot; :total-pages=&quot;12&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const page = ref(1);</pre>
+<p class="sub"><code>page</code> 从 1 开始。总页数少于 2 时组件不渲染 —— 只有一页的分页是噪声。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;

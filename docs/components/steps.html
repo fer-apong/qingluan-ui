@@ -30,8 +30,15 @@
 <h1>UiSteps 步骤条</h1>
 <p class="sub">显示多步流程进行到哪一步。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">见文档站「组件」页。已完成 / 当前 / 未开始三态。</p>
-<div class="demo"><div data-demo="steps"></div></div>
+<p class="sub">纯展示的步骤条：已完成、当前、未开始三态，不能点。回答「进行到第几步」。</p>
+<p class="sub">演示是三步、当前停在第 2 步。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="steps"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSteps :items=&quot;items&quot; :active=&quot;1&quot; label=&quot;发布流程&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const items = [
+  { title: &quot;填写资料&quot; },
+  { title: &quot;确认信息&quot; },
+  { title: &quot;提交审核&quot; },
+];</pre>
+<p class="sub"><code>active</code> 从 0 开始。需要「点第几步就看第几步的内容」请用 <code>UiStepTabs</code>。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiSteps } from &quot;ui-standards&quot;;

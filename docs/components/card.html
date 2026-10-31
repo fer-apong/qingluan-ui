@@ -30,8 +30,16 @@
 <h1>UiCard 卡片</h1>
 <p class="sub">把标题、正文、媒体、底栏收进一张卡片。可点击时渲染成链接。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">见文档站「组件」页的卡片演示。边框、圆角、内边距已内置，不需要再加工具类。</p>
-<div class="demo"><div data-demo="card"></div></div>
+<p class="sub">带边框、圆角与内边距的内容块。三种基本形态：只有文字、可点击（整块是链接， 有悬停态）、带底栏（价格、操作）。</p>
+<p class="sub">演示里并排放了这三种。边距与圆角已内置，不需要再加工具类。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="card"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard title=&quot;标准装&quot; text=&quot;适合团队日常使用，供应稳定，10 件/套&quot; /&gt;</pre></div></div>
+<p class="sub">可点击 + 底栏：</p>
+<pre class="lang-vue">&lt;UiCard title=&quot;型号 A1&quot; text=&quot;入门型号，适合小团队&quot; href=&quot;/products/a1&quot; interactive&gt;
+  &lt;template #footer&gt;
+    &lt;span class=&quot;mono&quot;&gt;¥ 1,299&lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiCard&gt;</pre>
+<p class="sub"><code>interactive</code> 时才渲染成 <code>&lt;a&gt;</code> 并加悬停态；不传就是纯容器。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiCard } from &quot;ui-standards&quot;;

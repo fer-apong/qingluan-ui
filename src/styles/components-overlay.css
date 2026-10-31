@@ -34,8 +34,49 @@
   color: var(--text-body);
   box-shadow: var(--shadow-modal);
   width: min(560px, calc(100vw - var(--space-8) * 2));
-  max-height: min(80vh, 720px);
+  /* ⚠️ dvh 不是 vh：手机键盘弹出时 vh 不变、可见区变小，
+     长表单的底部按钮会被键盘顶到看不见的地方。 */
+  max-height: min(80dvh, 720px);
   overflow: hidden;
+
+  /* ⚠️ margin: auto 必须显式写。
+     原生 dialog 靠 UA 的 `margin: auto` 在 inset: 0 里居中，
+     而 base.css 的 `* { margin: 0 }` 写进了作者层 ——
+     作者样式稳定赢过 UA 样式，于是面板被钉在左上角（实测 top:0 left:0）。
+     写字面值比依赖原生默认值稳。 */
+  margin: auto;
+
+  /* 进场：从下方略抬升 + 淡入。手机档覆盖成完整的贴底滑入。 */
+  animation: modal-in var(--duration-base) var(--ease-standard) both;
+}
+
+.modal--closing {
+  animation: modal-out 160ms var(--ease-standard) both;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes modal-out {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 8px; }
+}
+
+/* ---------- 尺寸档 ----------
+   四档按「内容类型」分，不按像素方便分：
+     sm    一句话确认（删除、退出）
+     md    默认：短表单、说明
+     lg    两列表单、表格、多段内容
+     full  几乎满屏，用于需要对照大量数据的编辑
+   没有任意宽度档 —— 档位之外不存在值，与字号阶梯同一条规矩。 */
+.modal--sm { width: min(400px, calc(100vw - var(--space-8) * 2)); }
+.modal--md { width: min(560px, calc(100vw - var(--space-8) * 2)); }
+.modal--lg { width: min(760px, calc(100vw - var(--space-8) * 2)); }
+.modal--full {
+  width: min(1120px, calc(100vw - var(--space-10) * 2));
+  max-height: min(88dvh, 960px);
 }
 
 /* 打开时不要用 margin:auto 居中 —— 原生 dialog 的居中依赖 UA 样式，
@@ -51,9 +92,18 @@
   animation: modal-backdrop-in var(--motion-move, 180ms) ease-out;
 }
 
+.modal--closing::backdrop {
+  animation: modal-backdrop-out 160ms var(--ease-standard) both;
+}
+
 @keyframes modal-backdrop-in {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+@keyframes modal-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 .modal__head {
@@ -63,13 +113,25 @@
   padding: var(--space-5) var(--space-5) var(--space-3);
 }
 
-.modal__title {
+.modal__heading {
   flex: 1;
   min-width: 0;
+}
+
+.modal__title {
   font-size: var(--fs-h4);
   font-weight: var(--fw-semibold);
   line-height: 1.4;
   color: var(--text-heading);
+}
+
+/* 标题下一句说明。它是 aria-describedby 的目标 —— 读屏打开时会念
+   这一段，所以只能放「这是什么、要做什么」，不能把整段表单塞进来。 */
+.modal__desc {
+  margin-top: var(--space-1);
+  font-size: var(--fs-ui);
+  line-height: 1.6;
+  color: var(--text-secondary);
 }
 
 .modal__body {
@@ -95,9 +157,27 @@
   .modal {
     width: 100vw;
     max-width: 100vw;
-    max-height: 90vh;
+    max-height: 90dvh;
     margin: auto 0 0;
-    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    /* 贴底时上面两个角比桌面档小一级（16 → 12）。
+       贴底面板的两角是「贴住边缘」的观感，用桌面那档在底部显得过圆。 */
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    /* 手机上是整块从下往上滑出来，12px 的位移看不出来 */
+    animation: modal-sheet-in var(--duration-base) var(--ease-standard) both;
+  }
+
+  .modal--closing {
+    animation: modal-sheet-out 160ms var(--ease-standard) both;
+  }
+
+  @keyframes modal-sheet-in {
+    from { opacity: 0; translate: 0 100%; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes modal-sheet-out {
+    from { opacity: 1; translate: 0 0; }
+    to { opacity: 0; translate: 0 100%; }
   }
 }
 

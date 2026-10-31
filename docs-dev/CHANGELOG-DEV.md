@@ -1636,3 +1636,42 @@ HTML 先完成解析并渲染第一帧（此时正文是全宽的 `.container`�
 
 - `docs/components/*.html` 里手写的 `<link rel="stylesheet" href="...">`
   改为带 `data-docs-page-style` 标记（由生成器产出，仍是生成物）。 
+
+## 2026-10-31 · 模态框补完与组件页内容规范（v2.4.1）
+
+**依据存档**：[archive/2026-10-31-模态框补完与组件页内容规范.md](archive/2026-10-31-模态框补完与组件页内容规范.md)
+
+### 修复
+
+- **`UiModal` 钉在左上角**：`base.css` 的 `* { margin: 0 }` 清零了原生
+  `<dialog>` 居中依赖的 `margin: auto`。`.modal` 显式补回。
+- **表单弹窗初始焦点落在关闭按钮**：内容渲染前就查表单控件，查不到退回
+  「第一个可聚焦元素」。`useFocusTrap` 新增 `autoFocus: false`，由 `UiModal`
+  在 `nextTick` 之后自己移焦；落点改为「第一个表单控件 → 取消按钮 → 兜底」。
+- **关掉再开内容残留**：新增 `destroyOnClose`（默认开启）。
+- **文档属性名与实现不一致**：`closeOnBackdrop` → `dismissOnBackdrop`。
+- **`max-height` 用 `vh`**：手机键盘弹出时底部按钮被顶出屏幕，改 `dvh`。
+- **嵌套上限不生效**：`openCount` 写在 `<script setup>` 顶层，每个实例各
+  一份。移到普通 `<script>` 块（`acquireModalSlot` / `releaseModalSlot`）。
+
+### 新增
+
+- `UiModal`：`size`（四档）、`okText` / `cancelText` / `okType` / `okLoading`
+  底部按钮、`cancel` / `close` 事件带 `reason`、`beforeClose`、
+  `dismissOnEsc`、`description`、`initialFocus`、两层嵌套、进出场动画。
+- 窄屏贴底时上面两角小一级（16 → 12px），底部直角。
+- `useFocusTrap`：陷阱栈（嵌套时只有最上层拦 Tab）、`initialFocus`、
+  `autoFocus`、`restoreFocus` 选项。
+- `scripts/check-component-pages.mjs`：演示后必须紧跟代码块、演示岛已注册、
+  六段齐全、⑤ 边界非空。接入 `npm run check` 与 `check:docs`。
+
+### 文档
+
+- `docs-dev/components/modal.md` 重写：11 个形式，每个演示紧跟代码块。
+- 其余 26 个组件页补「① 外观」的代码块，与此前已规范的表单页对齐。
+- `DEVELOPMENT.md` §4 新增「组件页的两种排版」「演示岛的拆分粒度」；
+  §10 检查清单加一条；§11 新增「浮层组件的几条硬规则」（9 条）。
+
+### 测试
+
+新增 `src/vue/__tests__/modal.spec.ts` 18 项。总数 191 → 209。

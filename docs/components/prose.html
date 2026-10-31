@@ -30,8 +30,17 @@
 <h1>UiProse 长文本排版</h1>
 <p class="sub">给帮助中心、博客、后台说明页这类长文本套上排版规则。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">标题阶梯、段落间距、列表、引用、代码块都由 <code>.prose</code> 内部的规则决定， 不依赖页面样式。</p>
-<div class="demo"><div data-demo="prose"></div></div>
+<p class="sub">长文本的排版容器：标题阶梯、段落间距、列表缩进、引用块、代码块， 全部在容器内部一次定好，不依赖页面样式。</p>
+<p class="sub">演示是一段带小标题、段落与列表的正文。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="prose"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiProse&gt;
+  &lt;h2&gt;长文排版&lt;/h2&gt;
+  &lt;p&gt;正文段落。&lt;/p&gt;
+  &lt;ul&gt;
+    &lt;li&gt;列表项一&lt;/li&gt;
+    &lt;li&gt;列表项二&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/UiProse&gt;</pre></div></div>
+<p class="sub"><code>narrow</code> 把行宽收进可读区间（每行约 61 字），用于纯阅读页；默认吃满容器， 用于需要并排图片或表格的内容页。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiProse } from &quot;ui-standards&quot;;

@@ -4,9 +4,23 @@
 
 ## ① 外观
 
-视觉上不存在 —— 它不渲染任何可见内容。这是预期行为，不是缺样式。
+视觉上不存在，但它确实在 DOM 里，读屏会念出来。用来给图标按钮、纯图形
+链接补一句只有读屏需要的说明。
+
+演示里那个「按钮」看起来只有两个字，读屏念的是「按钮，打开筛选面板」。
 
 <!-- demo: visually-hidden -->
+
+```vue
+<button class="btn btn--outline" type="button">
+  按钮
+  <UiVisuallyHidden>，打开筛选面板</UiVisuallyHidden>
+</button>
+```
+
+不是 `display: none`：那样读屏也读不到。它用的是「1px 裁剪」那套写法，
+所以可聚焦、可被读屏访问，只是画不出来。
+
 
 ## ② 基础用法
 

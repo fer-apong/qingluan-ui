@@ -30,8 +30,12 @@
 <h1>UiLocaleProvider 语言上下文</h1>
 <p class="sub">给子树提供组件内置文案的语言包。业务文案不受影响。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">无外观 —— 它只渲染一个插槽。</p>
-<div class="demo"><div data-demo="locale-provider"></div></div>
+<p class="sub">没有外观。它只把语言包塞进插槽内的组件，让内置文案跟着切换。</p>
+<p class="sub">演示里点「中文 / English」会换掉分页组件「上一页」「第 N 页」的说法； 你自己传进去的业务文案不变。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="locale-provider"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiLocaleProvider locale=&quot;zh-CN&quot;&gt;
+  &lt;App /&gt;
+&lt;/UiLocaleProvider&gt;</pre></div></div>
+<p class="sub">只影响组件内置的那几十条文案（关闭、上一页、请选择…）。业务文案由你传， 组件不会翻译也不会替换。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;

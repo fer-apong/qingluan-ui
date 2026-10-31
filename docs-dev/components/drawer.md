@@ -4,9 +4,26 @@
 
 ## ① 外观
 
-见文档站「组件」页。左右可配置，内容区独立滚动。
+从侧边滑出的面板，默认右侧，可以改成左侧。头部与底部固定，中间内容独立滚动。
+遮罩与 Esc 都能关闭。
+
+演示先点「打开抽屉」——抽屉是浮层，不点开看不到。
 
 <!-- demo: drawer -->
+
+```vue
+<UiDrawer v-model:open="open" title="筛选" side="right">
+  <p>筛选项放在这里。</p>
+
+  <template #footer>
+    <button class="btn btn--outline" type="button" @click="open = false">重置</button>
+    <button class="btn btn--primary" type="button" @click="apply">应用</button>
+  </template>
+</UiDrawer>
+```
+
+`side` 取 `"right"`（默认）或 `"left"`。
+
 
 ## ② 基础用法
 

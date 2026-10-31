@@ -46,6 +46,44 @@ function focusableIn(root: HTMLElement): HTMLElement[] {
 export interface UseFocusTrapOptions {
   /** 是否启用，默认 true */
   enabled?: Ref<boolean> | boolean;
+  /**
+   * 打开时焦点的落点。返回 null 时退回默认规则（第一个可聚焦元素）。
+   * 用于表单弹窗：焦点应落在第一个输入框，而不是右上角的关闭按钮。
+   */
+  initialFocus?: () => HTMLElement | null;
+  /**
+   * 是否由本 composable 负责「打开时移入焦点」，默认 true。
+   *
+   * 置 false 用于内容异步渲染的容器（弹窗要先 showModal、再等内容插入）：
+   * 那时在这里查 DOM 还查不到，会退回「第一个可聚焦元素」——表现为
+   * 焦点落在右上角的关闭按钮上。改为由调用方在内容就绪后自己移焦。
+   * Tab 拦截与关闭后还原不受影响。
+   */
+  autoFocus?: boolean;
+  /** 关闭时是否把焦点还原到打开前的元素，默认 true */
+  restoreFocus?: boolean;
+}
+
+/* ============================================================
+   陷阱栈
+   ------------------------------------------------------------
+   嵌套时必须只有最上面那一层拦截 Tab。每个陷阱自行监听 document、
+   又只要「焦点不在自己里面」就把 Tab 抢回头部的话，在弹窗 A 里
+   再开弹窗 B，按 Tab 会被 A 抢回去 —— B 里的键盘操作整个失效。
+
+   用栈而不是「谁后激活谁赢」的单一变量：关掉 B 之后 A 要自动
+   恢复拦截，栈退一格即可。
+   ============================================================ */
+const trapStack: object[] = [];
+
+function pushTrap(token: object): void {
+  removeTrap(token);
+  trapStack.push(token);
+}
+
+function removeTrap(token: object): void {
+  const index = trapStack.indexOf(token);
+  if (index !== -1) trapStack.splice(index, 1);
 }
 
 /**
@@ -61,11 +99,16 @@ export function useFocusTrap(
   const enabled = options.enabled;
   let previouslyFocused: HTMLElement | null = null;
 
+  /* 每个陷阱一个身份标记 —— 栈里用它判断自己是不是最上层 */
+  const token = {};
+
   const isEnabled = (): boolean =>
     typeof enabled === "boolean" ? enabled : (enabled?.value ?? true);
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== "Tab") return;
+    /* 嵌套时只有最上层拦 Tab；下层保持沉默，等上层关掉再恢复 */
+    if (trapStack[trapStack.length - 1] !== token) return;
     const root = container.value;
     if (!root) return;
 
@@ -98,24 +141,38 @@ export function useFocusTrap(
 
     previouslyFocused = document.activeElement as HTMLElement | null;
 
+    /* 陷阱（Tab 拦截）立刻挂上，与移焦分开：内容还没渲染完时也要拦住
+       Tab，否则用户能在面板出现前把焦点跑到背景页。 */
+    pushTrap(token);
+    document.addEventListener("keydown", onKeyDown, true);
+
+    if (options.autoFocus === false) return;
+
     // 等 DOM 更新完再找可聚焦元素
     await nextTick();
 
-    const items = focusableIn(root);
-    if (items.length > 0) {
-      items[0]!.focus();
+    /* 优先用调用方指定的落点（表单弹窗应该落在第一个输入框，
+       而不是右上角的关闭按钮 —— 否则打开后还要 Tab 一下才能输入）。 */
+    const preferred = options.initialFocus?.();
+    if (preferred) {
+      preferred.focus();
     } else {
-      if (!root.hasAttribute("tabindex")) root.setAttribute("tabindex", "-1");
-      root.focus();
+      const items = focusableIn(root);
+      if (items.length > 0) {
+        items[0]!.focus();
+      } else {
+        if (!root.hasAttribute("tabindex")) root.setAttribute("tabindex", "-1");
+        root.focus();
+      }
     }
-
-    document.addEventListener("keydown", onKeyDown, true);
   };
 
   const deactivate = () => {
     document.removeEventListener("keydown", onKeyDown, true);
+    removeTrap(token);
     const target = previouslyFocused;
     previouslyFocused = null;
+    if (options.restoreFocus === false) return;
     if (target && document.contains(target)) target.focus();
   };
 

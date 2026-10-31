@@ -4,9 +4,32 @@
 
 ## ① 外观
 
-见文档站「表单与交互」页 09 节。下划线式用于内容型切换，药丸式用于筛选。
+两种形态：下划线式（内容型切换，选中态是品牌色 2px 下划线）与药丸式
+（筛选用，选中项是实心块）。内容可以直接写在 `tabs` 数组里。
+
+演示上下两块：内容型与药丸式各一组。
 
 <!-- demo: tabs -->
+
+```vue
+<UiTabs v-model="active" :tabs="tabs" label="产品资料" />
+```
+
+```ts
+const tabs = [
+  { id: "product", label: "产品介绍", content: "……" },
+  { id: "usage", label: "使用要点", content: "……" },
+];
+```
+
+药丸式：
+
+```vue
+<UiTabs v-model="active" variant="pill" :tabs="tabs" label="品类筛选" />
+```
+
+内容优先级：具名插槽 > `content` 字段 > 默认插槽。
+
 
 ## ② 基础用法（传数组即用）
 

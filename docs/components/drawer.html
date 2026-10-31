@@ -30,8 +30,17 @@
 <h1>UiDrawer 抽屉</h1>
 <p class="sub">从侧边滑出的面板，用于筛选、详情、次级流程。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">见文档站「组件」页。左右可配置，内容区独立滚动。</p>
-<div class="demo"><div data-demo="drawer"></div></div>
+<p class="sub">从侧边滑出的面板，默认右侧，可以改成左侧。头部与底部固定，中间内容独立滚动。 遮罩与 Esc 都能关闭。</p>
+<p class="sub">演示先点「打开抽屉」——抽屉是浮层，不点开看不到。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="drawer"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDrawer v-model:open=&quot;open&quot; title=&quot;筛选&quot; side=&quot;right&quot;&gt;
+  &lt;p&gt;筛选项放在这里。&lt;/p&gt;
+
+  &lt;template #footer&gt;
+    &lt;button class=&quot;btn btn--outline&quot; type=&quot;button&quot; @click=&quot;open = false&quot;&gt;重置&lt;/button&gt;
+    &lt;button class=&quot;btn btn--primary&quot; type=&quot;button&quot; @click=&quot;apply&quot;&gt;应用&lt;/button&gt;
+  &lt;/template&gt;
+&lt;/UiDrawer&gt;</pre></div></div>
+<p class="sub"><code>side</code> 取 <code>&quot;right&quot;</code>（默认）或 <code>&quot;left&quot;</code>。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;

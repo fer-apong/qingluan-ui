@@ -4,9 +4,28 @@
 
 ## ① 外观
 
-见文档站任意页的页头。
+产品页头：品牌、横排主导航、右侧操作区。三种形态：单行、双行（logo 在上
+导航在下）、`center` 居中。`sticky` 可吸顶。
+
+演示是单行式。
 
 <!-- demo: site-header -->
+
+```vue
+<UiSiteHeader :links="links" brand="产品名" layout="single" />
+```
+
+```ts
+const links = [
+  { href: "/products", label: "产品" },
+  { href: "/solutions", label: "方案" },
+  { href: "/docs", label: "文档" },
+];
+```
+
+需要吸顶加 `sticky`。页头与左侧栏导航是两种东西：页头给访客看，
+侧栏给已登录的后台用户用。
+
 
 ## ② 基础用法
 

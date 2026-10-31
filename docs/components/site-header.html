@@ -30,8 +30,15 @@
 <h1>UiSiteHeader 页头</h1>
 <p class="sub">产品站点的顶部导航。三种形态：单行、两行、三层。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">见文档站任意页的页头。</p>
-<div class="demo"><div data-demo="site-header"></div></div>
+<p class="sub">产品页头：品牌、横排主导航、右侧操作区。三种形态：单行、双行（logo 在上 导航在下）、<code>center</code> 居中。<code>sticky</code> 可吸顶。</p>
+<p class="sub">演示是单行式。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="site-header"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSiteHeader :links=&quot;links&quot; brand=&quot;产品名&quot; layout=&quot;single&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const links = [
+  { href: &quot;/products&quot;, label: &quot;产品&quot; },
+  { href: &quot;/solutions&quot;, label: &quot;方案&quot; },
+  { href: &quot;/docs&quot;, label: &quot;文档&quot; },
+];</pre>
+<p class="sub">需要吸顶加 <code>sticky</code>。页头与左侧栏导航是两种东西：页头给访客看， 侧栏给已登录的后台用户用。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiSiteHeader } from &quot;ui-standards&quot;;

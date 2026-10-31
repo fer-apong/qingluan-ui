@@ -30,8 +30,15 @@
 <h1>UiSkeleton 骨架屏</h1>
 <p class="sub">内容加载中的占位块。形状要贴近真实内容。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">见文档站「表单与交互」页 13 节。灰色块带微光动画。</p>
-<div class="demo"><div data-demo="skeleton"></div></div>
+<p class="sub">灰色块 + 微光动画，用来占住「马上会有内容」的位置。四种预设形状： <code>card</code>（媒体 + 三行）、<code>list</code>（头像 + 两行，重复 N 次）、 <code>table</code>（表头 + N 行）、<code>paragraph</code>（N 行正文，末行短）。</p>
+<p class="sub">演示把四种预设并排摆出来。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="skeleton"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSkeleton preset=&quot;card&quot; /&gt;</pre></div></div>
+<pre class="lang-vue">&lt;UiSkeleton preset=&quot;list&quot; :rows=&quot;3&quot; /&gt;
+&lt;UiSkeleton preset=&quot;table&quot; :rows=&quot;3&quot; :columns=&quot;4&quot; /&gt;
+&lt;UiSkeleton preset=&quot;paragraph&quot; :rows=&quot;4&quot; /&gt;</pre>
+<p class="sub">单块用 <code>width</code> / <code>height</code>：</p>
+<pre class="lang-vue">&lt;UiSkeleton width=&quot;60%&quot; height=&quot;14px&quot; /&gt;</pre>
+<p class="sub">⚠️ 形状必须贴近真实内容。对不上的骨架比没有更糟 —— 内容出现时布局会跳。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiSkeleton } from &quot;ui-standards&quot;;

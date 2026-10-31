@@ -30,8 +30,15 @@
 <h1>UiList 列表</h1>
 <p class="sub">一组带可选分隔线的条目，可整项点击。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">见文档站「组件」页。分隔线与内边距已内置。</p>
-<div class="demo"><div data-demo="list"></div></div>
+<p class="sub">竖排的条目列表，每项一行标题 + 一行说明。<code>divided</code> 加分隔线， <code>interactive</code> 让每项可点（有悬停态并按链接渲染）。</p>
+<p class="sub">演示是三条带分隔线、可点击的条目。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="list"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiList :items=&quot;items&quot; divided interactive /&gt;</pre></div></div>
+<pre class="lang-ts">const items = [
+  { title: &quot;笔记本电脑&quot;, desc: &quot;型号 A1 · 在售&quot;, href: &quot;/products/a1&quot; },
+  { title: &quot;显示器&quot;, desc: &quot;27 寸 · 在售&quot;, href: &quot;/products/m27&quot; },
+  { title: &quot;键鼠外设&quot;, desc: &quot;缺货&quot; },
+];</pre>
+<p class="sub"><code>interactive</code> 时只有带 <code>href</code> 的项可点；没有 <code>href</code> 的项保持纯文本， 不会给人「点了没反应」的错觉。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;

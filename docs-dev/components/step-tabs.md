@@ -4,9 +4,38 @@
 
 ## ① 外观
 
-横向的序号圆点 + 步骤名，当前项高亮；下方是这一步的面板。
+横向的序号圆点 + 步骤名，当前项高亮；下方是这一步的内容面板。
+点哪一步就看哪一步，可以直接跳步。
+
+演示有三步：填写资料 / 确认信息 / 提交审核，面板内容各不相同。
 
 <!-- demo: step-tabs -->
+
+```vue
+<UiStepTabs v-model="active" :steps="steps" label="发布流程">
+  <template #fill>
+    <p>第一步：填写标题、描述与负责人。</p>
+  </template>
+  <template #confirm>
+    <p>第二步：核对信息。</p>
+  </template>
+  <template #submit>
+    <p>第三步：提交后进入审核队列。</p>
+  </template>
+</UiStepTabs>
+```
+
+```ts
+const steps = [
+  { id: "fill", label: "填写资料" },
+  { id: "confirm", label: "确认信息" },
+  { id: "submit", label: "提交审核" },
+];
+```
+
+面板走具名插槽，插槽名 = `step.id`。没有默认插槽兜底 —— 一个公用插槽
+只会得到「切了标签但内容不变」。
+
 
 ## ② 基础用法
 

@@ -5,9 +5,30 @@
 
 ## ① 外观
 
-见文档站「图标」页。尺寸类名即像素：16 / 20 / 24 / 32 / 48。
+按像素取尺寸的方形图标：16 / 20 / 24 / 32 / 48。默认 24。
+颜色跟随文字色，不单独设色。
+
+演示把同一个图标排在五个尺寸上，方便看比例。
 
 <!-- demo: icon -->
+
+```vue
+<UiIcon name="search" :size="20" />
+```
+
+五个档位：
+
+```vue
+<UiIcon name="search" :size="16" />
+<UiIcon name="search" :size="20" />
+<UiIcon name="search" :size="24" />
+<UiIcon name="search" :size="32" />
+<UiIcon name="search" :size="48" />
+```
+
+名字来自内置精选集，拼错时渲染为空并在控制台报出名字。全部可用名字见
+「图标」页与 `UiIcon.name` 的类型提示。
+
 
 ## ② 基础用法
 

@@ -5,7 +5,27 @@
 
 ## ① 外观
 
+只有图标、没有文字的方形按钮。三种语气：默认、`sm` 小一档、`danger`
+（删除这类）。必须传 `label` —— 没有文字时它是唯一的无障碍名称。
+
+演示里并排放了默认、小号、危险和禁用四种。
+
 <!-- demo: icon-button -->
+
+```vue
+<UiIconButton icon="search" label="搜索" @click="openSearch" />
+```
+
+小号、危险、禁用：
+
+```vue
+<UiIconButton icon="settings" label="设置" size="sm" />
+<UiIconButton icon="trash" label="删除这条记录" tone="danger" />
+<UiIconButton icon="copy" label="复制" disabled />
+```
+
+`label` 不是可选的装饰：它会成为 `aria-label`，读屏念的就是它。
+
 
 ## ② 基础用法
 

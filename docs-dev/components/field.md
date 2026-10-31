@@ -5,10 +5,32 @@
 
 ## ① 外观
 
-它没有外观。它只做三件事：排一行标签、排一行提示、把 id 接上。
-下面演示里，输入框是**裸 `<input>`**，标签与提示由 `UiField` 提供：
+它没有自己的外观。只做三件事：排一行标签、排一行帮助或错误文字、
+把 label 的 `for` 与控件的 `id` 接上。
+
+演示里的输入框是裸 `<input class="input">`，标签、必填标记、帮助文字
+全部由 `UiField` 提供 —— 这就是它的全部视觉产出。
 
 <!-- demo: field-structure -->
+
+```vue
+<UiField label="联系人姓名" required hint="填写真实姓名，用于合同">
+  <template #default="{ id, describedBy, invalid }">
+    <input
+      :id="id"
+      v-model="name"
+      class="input"
+      :aria-describedby="describedBy"
+      :aria-invalid="invalid"
+    >
+  </template>
+</UiField>
+```
+
+插槽给的三个值必须接上：`id` 管标签关联，`describedBy` 让读屏念出
+帮助与错误文字，`invalid` 在错误时标红。漏掉任何一个都不会报错，
+只会让键盘与读屏用户拿不到信息。
+
 
 两行文字的位置与间距就是它的全部视觉产出。按钮、边框、圆角都不属于它 ——
 那些来自你放进去的控件。

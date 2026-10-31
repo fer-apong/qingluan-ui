@@ -30,8 +30,18 @@
 <h1>UiEmpty 空状态</h1>
 <p class="sub">「这里没有内容」时，同时说明发生了什么、为什么、现在能做什么。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">见文档站「表单与交互」页 13 节的空状态演示。</p>
-<div class="demo"><div data-demo="empty"></div></div>
+<p class="sub">一块居中的提示区：图标、标题、一句说明、一个「现在能做什么」的按钮。 虚线边框，表示这里本该有内容。</p>
+<p class="sub">演示里是两种语义：还没创建过（主按钮引导创建）、筛选没结果 （次按钮引导清除条件）。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="empty"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiEmpty
+  icon=&quot;package&quot;
+  title=&quot;还没有添加产品&quot;
+  desc=&quot;添加后可以在这里管理产品信息、使用要点和试验数据&quot;
+&gt;
+  &lt;template #action&gt;
+    &lt;button class=&quot;btn btn--primary btn--sm&quot; type=&quot;button&quot;&gt;添加第一个产品&lt;/button&gt;
+  &lt;/template&gt;
+&lt;/UiEmpty&gt;</pre></div></div>
+<p class="sub"><code>action</code> 插槽要给出下一步动作。没有动作的空状态等于死路。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiEmpty } from &quot;ui-standards&quot;;

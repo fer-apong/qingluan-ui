@@ -4,9 +4,28 @@
 
 ## ① 外观
 
-见文档站「表单与交互」页 13 节的空状态演示。
+一块居中的提示区：图标、标题、一句说明、一个「现在能做什么」的按钮。
+虚线边框，表示这里本该有内容。
+
+演示里是两种语义：还没创建过（主按钮引导创建）、筛选没结果
+（次按钮引导清除条件）。
 
 <!-- demo: empty -->
+
+```vue
+<UiEmpty
+  icon="package"
+  title="还没有添加产品"
+  desc="添加后可以在这里管理产品信息、使用要点和试验数据"
+>
+  <template #action>
+    <button class="btn btn--primary btn--sm" type="button">添加第一个产品</button>
+  </template>
+</UiEmpty>
+```
+
+`action` 插槽要给出下一步动作。没有动作的空状态等于死路。
+
 
 ## ② 基础用法
 
