@@ -13,6 +13,7 @@ import DemoMultiSelect from "./DemoMultiSelect.vue";
 import DemoDatePicker from "./DemoDatePicker.vue";
 import DemoFieldStructure from "./DemoFieldStructure.vue";
 import DemoModal from "./DemoModal.vue";
+import DemoDrawer from "./DemoDrawer.vue";
 import DemoInput from "./DemoInput.vue";
 import DemoInputSlot from "./DemoInputSlot.vue";
 import DemoTextarea from "./DemoTextarea.vue";
@@ -22,7 +23,7 @@ import DemoPagination from "./DemoPagination.vue";
 import DemoLanding from "./DemoLanding.vue";
 import DemoInstallSteps from "./DemoInstallSteps.vue";
 import {
-  DemoBreadcrumb, DemoCard, DemoDrawer, DemoEmpty, DemoIcon, DemoList,
+  DemoBreadcrumb, DemoCard, DemoEmpty, DemoIcon, DemoList,
   DemoPageHead, DemoPopover, DemoProse, DemoSkeleton, DemoSteps,
   DemoTooltip, DemoToast, DemoVisuallyHidden,
   DemoSiteHeader, DemoSiteFooter, DemoSideNav, DemoThemeToggle, DemoThemePicker, DemoLocaleProvider,
@@ -77,6 +78,17 @@ const modalVariants = (_map: Record<string, unknown>) =>
       `modal-${variant}`,
       defineComponent({
         setup: () => () => h(DemoModal, { variant: variant as never }),
+      }),
+    ]),
+  );
+
+/* 抽屉同理：注册名 drawer-<variant> */
+const drawerVariants = (_map: Record<string, unknown>) =>
+  Object.fromEntries(
+    Object.keys(_map).map((variant) => [
+      `drawer-${variant}`,
+      defineComponent({
+        setup: () => () => h(DemoDrawer, { variant: variant as never }),
       }),
     ]),
   );
@@ -240,7 +252,11 @@ export const FORM_DEMOS: Record<string, unknown> = {
     "footer-slot": DemoModal,
     keyboard: DemoModal,
   }),
-  drawer: DemoDrawer,
+  ...drawerVariants({
+    form: DemoDrawer,
+    "title-slot": DemoDrawer,
+    "footer-slot": DemoDrawer,
+  }),
   popover: DemoPopover,
   toast: DemoToast,
 

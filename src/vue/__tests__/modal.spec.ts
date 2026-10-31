@@ -113,6 +113,24 @@ describe("UiModal 底部按钮", () => {
     expect(document.body.querySelector<HTMLDialogElement>("dialog.modal")!.open).toBe(true);
   });
 
+  it("只传 #footer 插槽、不传 okText 时也要渲染底部", async () => {
+    /* hasFooter 只认 okText / cancelText 时，用插槽画底部的调用方会
+       得到一个完全不渲染的底部 —— 按钮消失且没有任何报错。 */
+    polyfillDialog();
+    track(
+      mount(UiModal, {
+        props: { open: true, title: "T" },
+        slots: {
+          footer: () => h("button", { class: "my-save" }, "保存"),
+        },
+        attachTo: document.body,
+      }),
+    );
+    await settle();
+    expect(document.body.querySelector(".modal__foot")).not.toBeNull();
+    expect(document.body.querySelector(".modal__foot .my-save")).not.toBeNull();
+  });
+
   it("传 #footer 时整块替换默认按钮", async () => {
     polyfillDialog();
     track(

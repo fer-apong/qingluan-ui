@@ -44,13 +44,20 @@ function registeredDemos() {
   const text = read(REGISTRY);
   const names = new Set();
   for (const m of text.matchAll(/^\s{2}"?([a-z0-9-]+)"?\s*:/gm)) names.add(m[1]);
-  /* modal 的岛由 modalVariants() 生成，源码里没有字面量 ——
+  /* 部分岛由工厂生成（modalVariants / drawerVariants），源码里没有字面量 ——
      从调用处的键取，保持「注册名只有一份真相」。
-     键可能带引号（size-sm）也可能不带（confirm），两种都要认。 */
-  const modalBlock = /modalVariants\(\{([\s\S]*?)\}\)/.exec(text);
-  if (modalBlock) {
-    for (const m of modalBlock[1].matchAll(/^\s*"?([a-z0-9-]+)"?\s*:/gm)) {
-      names.add(`modal-${m[1]}`);
+     键可能带引号（size-sm）也可能不带（confirm），两种都要认。
+     ⚠️ 新增一个 <名字>Variants 工厂时，把名字加进下面的前缀列表。 */
+  for (const prefix of ["modal", "drawer"]) {
+    /* 从 `<prefix>Variants({` 起，截到下一个 `})` 为止。
+       不用一条大正则：转义层次一错就静默匹配不到，而这里正需要它准。 */
+    const start = text.indexOf(`${prefix}Variants({`);
+    if (start === -1) continue;
+    const end = text.indexOf("})", start);
+    if (end === -1) continue;
+    const block = text.slice(start, end);
+    for (const m of block.matchAll(/^\s*"?([a-z0-9-]+)"?\s*:/gm)) {
+      names.add(`${prefix}-${m[1]}`);
     }
   }
   return names;

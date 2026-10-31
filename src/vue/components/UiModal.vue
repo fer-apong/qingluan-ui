@@ -93,7 +93,7 @@ export function getOpenModalCount(): number {
 </script>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, toRef, useId, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, toRef, useId, useSlots, watch } from "vue";
 import UiIcon from "./UiIcon.vue";
 import { useFocusTrap } from "../composables/useFocusTrap";
 import { useScrollLock } from "../composables/useScrollLock";
@@ -223,8 +223,13 @@ const closing = ref(false);
    否则退场动画会拍到一块空壳。 */
 const contentAlive = ref(props.open);
 
+/* ⚠️ 必须把 #footer 插槽算进来。
+   只认 okText / cancelText 时，用插槽画底部的调用方会得到一个完全
+   不渲染的底部 —— 传进去的按钮消失，且没有任何报错。
+   插槽在 setup 里拿不到「有没有内容」的布尔值，所以用 useSlots() 判断键。 */
+const slots = useSlots();
 const hasFooter = computed(
-  () => Boolean(props.okText) || Boolean(props.cancelText),
+  () => Boolean(slots.footer) || Boolean(props.okText) || Boolean(props.cancelText),
 );
 
 let previouslyFocused: HTMLElement | null = null;

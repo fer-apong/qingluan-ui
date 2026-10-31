@@ -224,70 +224,6 @@ async function publish() {
 </UiModal>
 ```
 
-### 标题插槽
-
-`#title` 替换默认的标题文字（`title` 属性）。值得替换的原因是标题那一行
-不止能放文字：加一个警示图标、加一个「不可恢复」徽章、加一条状态标签，
-都能在这里做。
-
-<!-- demo: modal-title-slot -->
-
-```vue
-<UiModal v-model:open="open" ok-text="我已知晓" cancel-text="取消">
-  <template #title>
-    <span class="modal-title">
-      <UiIcon name="alert-triangle" :size="20" />
-      <span>删除这条记录？</span>
-      <span class="tag tag--danger">不可恢复</span>
-    </span>
-  </template>
-
-  记录「2026-10 采购单」将从列表中永久移除，相关联的 3 条附件会一起删除。
-</UiModal>
-```
-
-两点注意：
-
-- 标题元素本身是 `<h2>`，插槽内容是**行内**的。放图标与文字时用
-  `display: inline-flex` + `gap` 排，否则图标会和文字基线错开。
-- 标题仍然接在 `aria-labelledby` 上。所以插槽里**必须有文字**——
-  只放一个图标，读屏打开面板时听不到这是哪个对话框。
-- 替换后就不会再读 `title` 属性，两者不要同时写，免得改一处以为生效了。
-
-### 自定义底部
-
-传 `#footer` 就整块替换默认的「取消 / 保存」。**替换能达到的效果**是
-操作数量和主次由你排：默认只有两个按钮、确定永远在右；换成三个时，
-「稍后设置」做成文字按钮、「重置为默认」做成描边、「保存」做实心，
-一眼能看出哪个是主操作。
-
-<!-- demo: modal-footer-slot -->
-
-```vue
-<UiModal v-model:open="open" title="调整配额" :ok-loading="saving">
-  <UiInput v-model="quota" label="每月调用上限" suffix="万次" />
-
-  <template #footer>
-    <button class="btn btn--text" type="button" :disabled="saving" @click="open = false">
-      稍后设置
-    </button>
-    <button class="btn btn--outline" type="button" :disabled="saving" @click="resetQuota">
-      重置为默认
-    </button>
-    <button
-      class="btn btn--primary"
-      :class="{ 'btn--loading': saving }"
-      type="button"
-      @click="saveQuota"
-    >保存</button>
-  </template>
-</UiModal>
-```
-
-**「提交中不许关闭」不跟着还给你。** `ok-loading` 为真时，Esc、遮罩、
-右上角 X 仍然全部失效 —— 组件守的是「关闭途径」，与底部怎么画无关。
-但自己写的按钮要自己接 `:disabled`，否则它们看起来还能点。
-
 ### 焦点落点
 
 打开后焦点在第一个输入框，不是右上角的 X。连续按 Tab 只在面板内循环；
@@ -406,13 +342,83 @@ function onClosed(reason: ModalCloseReason) {
 |---|---|---|---|
 | 默认 | 正文 | —— | 中间可滚动区。任意内容：表单、表格、列表 |
 | `#title` | 标题行内容 | `title` 属性 | 标题里加图标、状态徽章、标签；只放图标不行，读屏会失去名称 |
-| `#footer` | 底部操作区 | `okText` / `cancelText` 画出的两个按钮 | 三个以上操作、不同按钮语气、按钮里带图标 |
+| `#footer` | 底部操作区 | `okText` / `cancelText` 画出的按钮 | 三个以上操作、不同按钮语气、按钮里带图标 |
 
 `#footer` 替换的是**按钮**，不是规则：`okLoading` 为真时 Esc、遮罩、
 右上角 X 照样失效。
 
 `destroyOnClose` 为真时，默认插槽的内容在关闭后会被真的销毁 ——
 表单里的值不会留到下次打开。
+
+#### 标题插槽
+
+`#title` 替换默认的标题文字（`title` 属性）。值得替换的原因是标题那一行
+不止能放文字：加一个警示图标、加一个「不可恢复」徽章、加一条状态标签，
+都能在这里做。
+
+<!-- demo: modal-title-slot -->
+
+```vue
+<UiModal v-model:open="open" ok-text="我已知晓" cancel-text="取消">
+  <template #title>
+    <span class="dialog-title">
+      <UiIcon name="alert-triangle" :size="20" />
+      <span>删除这条记录？</span>
+      <span class="tag tag--error">不可恢复</span>
+    </span>
+  </template>
+
+  记录「2026-10 采购单」将从列表中永久移除，相关联的 3 条附件会一起删除。
+</UiModal>
+```
+
+- `.dialog-title` 不是组件提供的类，是示例里的三行 CSS：
+
+  ```css
+  .dialog-title { display: inline-flex; align-items: center; gap: var(--space-2); }
+  ```
+
+  不放这条，图标会和文字基线错开。徽章用的 `.tag` / `tag--error` 是框架
+  自带标签类，四种语气：`tag--brand` / `tag--success` / `tag--warning` /
+  `tag--error`。
+- 标题元素本身是 `<h2>`，插槽内容是**行内**的 —— 这也是为什么需要上面
+  那条 `inline-flex`。
+- 标题仍然接在 `aria-labelledby` 上。所以插槽里**必须有文字**——
+  只放一个图标，读屏打开面板时听不到这是哪个对话框。
+- 替换后就不会再读 `title` 属性，两者不要同时写。
+
+#### 自定义底部
+
+`#footer` 替换默认的「取消 / 保存」。**替换能达到的效果**是操作数量与
+主次由你排：默认只有两个按钮、确定永远在右；换成三个时，「稍后设置」做成
+文字按钮、「重置为默认」做成描边、「保存」做实心，一眼能看出哪个是主操作。
+
+<!-- demo: modal-footer-slot -->
+
+```vue
+<UiModal v-model:open="open" title="调整配额" :ok-loading="saving">
+  <UiInput v-model="quota" label="每月调用上限" suffix="万次" />
+
+  <template #footer>
+    <button class="btn btn--text" type="button" :disabled="saving" @click="open = false">
+      稍后设置
+    </button>
+    <button class="btn btn--outline" type="button" :disabled="saving" @click="resetQuota">
+      重置为默认
+    </button>
+    <button
+      class="btn btn--primary"
+      :class="{ 'btn--loading': saving }"
+      type="button"
+      @click="saveQuota"
+    >保存</button>
+  </template>
+</UiModal>
+```
+
+**「提交中不许关闭」不跟着还给你。** `ok-loading` 为真时，Esc、遮罩、
+右上角 X 仍然全部失效 —— 组件守的是「关闭途径」，与底部怎么画无关。
+但自己写的按钮要自己接 `:disabled`，否则它们看起来还能点。
 
 ## ⑤ 边界
 

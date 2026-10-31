@@ -1703,3 +1703,35 @@ HTML 先完成解析并渲染第一帧（此时正文是全宽的 `.container`�
   「替换能换来什么」：操作数量与主次由底部自己排。
 - 插槽表加两列「替换掉什么 / 换来的效果」，`#title` 与 `#footer` 分别对应
   替换属性、替换默认按钮。
+
+## 2026-10-31 · 抽屉补完与插槽演示归位（v2.4.3）
+
+**依据存档**：[archive/2026-10-31-抽屉补完与插槽演示归位.md](archive/2026-10-31-抽屉补完与插槽演示归位.md)
+
+### 修复
+
+- **只传 `#footer` 插槽时底部完全不渲染**：`hasFooter` 只认 `okText` /
+  `cancelText`，用插槽画底部（抽屉的默认用法）时整个底部不渲染。
+  改用 `useSlots()` 把插槽算进来，`UiModal` 与 `UiDrawer` 同时修。
+- **示例里写了不存在的类名**：抽屉页 `.drawer-title` / `.drawer-section` /
+  `.drawer-label`、模态框页 `.modal-title`，既不在框架也没在页面定义；
+  徽章 `tag--danger` 也不存在（框架是 `tag--error`）。改为把三行 CSS
+  写进代码块，演示与示例用同一批类名（`.dialog-title` 等）。
+
+### 新增
+
+- `UiDrawer` 对齐 `UiModal`：`size`（sm/md/lg）、`description`、底部按钮属性、
+  `cancel` / `close` 带 `reason`、`beforeClose`、`destroyOnClose`、
+  `dismissOnEsc`、`initialFocus`、进出场动画（从贴边侧滑入）、窄屏满宽。
+- 抽屉页外观段重写为**多区块表单**演示（三个 `<section>`，头尾固定中间滚动）。
+- 标题插槽 / 底部插槽的演示从「① 外观」移到「④ 事件与插槽」，模态框页同步。
+- `check-component-pages` 认识 `drawerVariants` 工厂（原先只认 `modalVariants`）。
+
+### 说明
+
+`destroyOnClose` 在两处默认值不同且刻意：`UiModal` 为 `true`（新建类重开
+应空白），`UiDrawer` 为 `false`（筛选条件重开要保留）。已写进边界与单测。
+
+### 测试
+
+新增 `drawer.spec.ts` 9 项、`modal.spec.ts` 补 1 项。总数 209 → 218。

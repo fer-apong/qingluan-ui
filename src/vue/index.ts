@@ -31,6 +31,7 @@ export { default as UiIconButton } from "./components/UiIconButton.vue";
 export { default as UiModal } from "./components/UiModal.vue";
 export type { ModalSize, ModalCloseReason } from "./components/UiModal.vue";
 export { default as UiDrawer } from "./components/UiDrawer.vue";
+export type { DrawerSize, DrawerSide, DrawerCloseReason } from "./components/UiDrawer.vue";
 export { default as UiPopover } from "./components/UiPopover.vue";
 export { default as UiSiteHeader } from "./components/UiSiteHeader.vue";
 export { default as UiSiteFooter } from "./components/UiSiteFooter.vue";

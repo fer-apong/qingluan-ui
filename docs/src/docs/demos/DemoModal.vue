@@ -148,10 +148,10 @@
     cancel-text="取消"
   >
     <template #title>
-      <span class="mdemo__title">
+      <span class="dialog-title">
         <UiIcon name="alert-triangle" :size="20" />
         <span>删除这条记录？</span>
-        <span class="mdemo__badge">不可恢复</span>
+        <span class="tag tag--error">不可恢复</span>
       </span>
     </template>
     记录「2026-10 采购单」将从列表中永久移除，相关联的 3 条附件会一起删除。

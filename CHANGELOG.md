@@ -941,6 +941,44 @@ Vite 只处理 `<script type="module">`，普通 script 既不解析也不拷贝
 - `dark.html` 第 03 节重写（表面：近中性阶梯；品牌暗面只用于有界色块）
 - 核心决策速查、主题页的推导表、常见错误清单同步更新
 
+## [2.4.3] - 2026-10-31
+
+`UiDrawer` 补完（与 `UiModal` 对齐），并修正两页插槽演示的摆放位置与示例代码。
+
+### 修复
+
+- **只传 `#footer` 插槽时底部完全不渲染。** `hasFooter` 只认 `okText` /
+  `cancelText`，用插槽画底部的调用方得到的是一个消失的底部 ——
+  按钮不见，且没有任何报错。`UiModal` 与 `UiDrawer` 都有这个问题。
+- **组件页示例里写了不存在的类名。** 抽屉页示例写 `.drawer-title` /
+  `.drawer-section` / `.drawer-label`，模态框页写 `.modal-title`，这些类
+  既不在框架里也没有在页面上定义 —— 读者复制过去什么都变不了。
+  改为把这三行 CSS 直接写进代码块，演示与示例用同一批类名。
+- **徽章用了不存在的 `tag--danger`**：框架只有 `tag--brand` / `tag--success` /
+  `tag--warning` / `tag--error`。
+
+### 新增
+
+- **`UiDrawer` 与 `UiModal` 能力对齐**：`size`（sm / md / lg，300 / 380 / 520px）、
+  `description`、`okText` / `cancelText` / `okType` / `okLoading` 底部按钮、
+  `cancel` / `close` 事件带 `reason`、`beforeClose`、`destroyOnClose`、
+  `dismissOnEsc`、`initialFocus`。
+- **抽屉进出场动画**：从贴边侧滑入（180ms），退场反向（160ms）。
+- 抽屉窄屏（≤640px）占满宽度。
+- 抽屉页重写：外观段是一个**多区块表单**（三个 `<section>` 分组，
+  头尾固定中间滚动），这一版有完整演示与代码。
+
+### 说明
+
+- **`destroyOnClose` 两个组件的默认值不同，是刻意的**：`UiModal` 默认 `true`
+  （新建类弹窗重开应该空白），`UiDrawer` 默认 `false`（边看边改的筛选条件
+  重开要保留）。已写进抽屉页的边界段与单测。
+
+### 测试
+
+新增 `drawer.spec.ts` 9 项、`modal.spec.ts` 补 1 项（插槽底部渲染回归）。
+总数 209 → 218。
+
 ## [2.4.2] - 2026-10-31
 
 模态框组件页的文档与演示对不上，组件行为不变。

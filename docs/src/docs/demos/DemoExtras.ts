@@ -17,7 +17,6 @@ import {
   UiPageHead,
   UiVisuallyHidden,
   UiModal,
-  UiDrawer,
   UiPopover,
   UiToast,
   UiUpload,
@@ -446,28 +445,9 @@ export const DemoVisuallyHidden = defineComponent({
    （确认 / 表单 / 异步 / 长内容 / 四个尺寸 / 嵌套 / 自定义底部 / 键盘），
    一个文件里塞渲染函数版本会看不清哪段对应哪个形式。 */
 
-/* ---------- 抽屉 ---------- */
-export const DemoDrawer = defineComponent({
-  setup() {
-    const open = ref(false);
-    return () =>
-      h("div", { class: "cdemo__row cdemo__row--inline" }, [
-        h("button", { class: "btn btn--outline", type: "button", onClick: () => (open.value = true) }, "打开抽屉"),
-        h(UiDrawer, {
-          open: open.value,
-          title: "筛选",
-          side: "right",
-          "onUpdate:open": (v: boolean) => (open.value = v),
-        }, {
-          default: () => "筛选项放在这里。抽屉内容区独立滚动，头部与底部固定。",
-          footer: () => [
-            h("button", { class: "btn btn--outline", type: "button", onClick: () => (open.value = false) }, "重置"),
-            h("button", { class: "btn btn--primary", type: "button", onClick: () => (open.value = false) }, "应用"),
-          ],
-        }),
-      ]);
-  },
-});
+/* ---------- 抽屉 ----------
+   移出到 DemoDrawer.vue：按形式拆成三个演示岛（多区块表单 /
+   标题插槽 / 自定义底部）。 */
 
 /* ---------- 浮层 ---------- */
 export const DemoPopover = defineComponent({
