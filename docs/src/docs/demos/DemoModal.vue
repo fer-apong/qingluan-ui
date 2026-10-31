@@ -31,11 +31,11 @@
     ok-text="保存"
     cancel-text="取消"
     :ok-loading="saving"
-    initial-focus="#demo-modal-name"
+    initial-focus="#contact-name"
     @ok="submitForm"
   >
     <UiInput
-      id="demo-modal-name"
+      id="contact-name"
       v-model="form.name"
       label="姓名"
       required
@@ -140,11 +140,29 @@
     </UiModal>
   </UiModal>
 
-  <!-- ⑦ 自定义底部：整块替换，但 ok-loading 仍然锁住所有关闭途径 -->
+  <!-- ⑦ 标题插槽：用 #title 替换默认标题，放图标与状态徽章 -->
+  <UiModal
+    v-else-if="variant === 'title-slot'"
+    v-model:open="open"
+    ok-text="我已知晓"
+    cancel-text="取消"
+  >
+    <template #title>
+      <span class="mdemo__title">
+        <UiIcon name="alert-triangle" :size="20" />
+        <span>删除这条记录？</span>
+        <span class="mdemo__badge">不可恢复</span>
+      </span>
+    </template>
+    记录「2026-10 采购单」将从列表中永久移除，相关联的 3 条附件会一起删除。
+  </UiModal>
+
+  <!-- ⑧ 自定义底部：整块替换，但 ok-loading 仍然锁住所有关闭途径 -->
   <UiModal
     v-else-if="variant === 'footer-slot'"
     v-model:open="open"
     title="调整配额"
+    description="三个操作的主次由底部自己排：保存实心、重置描边、稍后设置是文字按钮。"
     :ok-loading="saving"
   >
     <UiInput v-model="quota" label="每月调用上限" suffix="万次" />
@@ -152,7 +170,7 @@
       <button class="btn btn--text" type="button" :disabled="saving" @click="open = false">
         稍后设置
       </button>
-      <button class="btn btn--outline" type="button" :disabled="saving" @click="open = false">
+      <button class="btn btn--outline" type="button" :disabled="saving" @click="resetQuota">
         重置为默认
       </button>
       <button
@@ -164,7 +182,7 @@
     </template>
   </UiModal>
 
-  <!-- ⑧ 键盘与焦点：打开时焦点落在第一个输入框，不是右上角的 X -->
+  <!-- ⑨ 键盘与焦点：打开时焦点落在第一个输入框，不是右上角的 X -->
   <UiModal
     v-else-if="variant === 'keyboard'"
     v-model:open="open"
@@ -187,6 +205,7 @@
 <script setup lang="ts">
 import { reactive, ref } from "vue";
 import {
+  UiIcon,
   UiInput,
   UiModal,
   UiSelect,
@@ -218,6 +237,7 @@ const props = withDefaults(
       | "size-lg"
       | "size-full"
       | "nested"
+      | "title-slot"
       | "footer-slot"
       | "keyboard";
   }>(),
@@ -288,6 +308,11 @@ function pickMember(name: string): void {
 
 /* ---------- 自定义底部 ---------- */
 const quota = ref("50");
+const DEFAULT_QUOTA = "50";
+
+function resetQuota(): void {
+  quota.value = DEFAULT_QUOTA;
+}
 
 function saveQuota(): void {
   saving.value = true;
@@ -310,6 +335,7 @@ const triggerText = (() => {
     loading: "发布规范",
     long: "查看服务条款",
     nested: "选择负责人",
+    "title-slot": "删除记录（带图标标题）",
     "footer-slot": "调整配额",
     keyboard: "打开对话框",
   };
@@ -320,7 +346,8 @@ const hintText = (() => {
   const map: Record<string, string> = {
     loading: "提交中所有关闭途径都会失效",
     nested: "两层上限",
-    "footer-slot": "底部整块替换，提交中仍然锁住关闭",
+    "title-slot": "#title 替换标题，可以放图标与徽章",
+    "footer-slot": "三个操作，主次由底部自己排",
   };
   return map[props.variant] ?? "";
 })();

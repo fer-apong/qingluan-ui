@@ -47,6 +47,20 @@
 .mdemo__hint--error{color:var(--color-error-text);font-weight:var(--fw-medium)}
 .mdemo__members{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 
+/* 标题插槽演示：图标 + 标题 + 状态徽章。
+   标题是 h2 里的行内内容，用 flex 排才不会让图标与文字基线错位。 */
+.mdemo__title{display:inline-flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.mdemo__badge{
+  padding:1px var(--space-2);
+  border-radius:var(--radius-sm);
+  background:var(--color-error-bg);
+  color:var(--color-error-text);
+  font-size:var(--fs-xs);
+  font-weight:var(--fw-semibold);
+  line-height:1.6;
+  white-space:nowrap;
+}
+
 @media(max-width:640px){
   .cdemo__row{padding:14px}
   .cdemo__steps{gap:var(--space-1)}

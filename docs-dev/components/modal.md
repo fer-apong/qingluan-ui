@@ -12,6 +12,9 @@
 每种形式都配一段产出它的代码，左右并排；窄屏时自动上下堆叠。
 所有演示都要先点按钮才看得到面板 —— 弹窗是浮层，不点开页面上什么都没有。
 
+演示和代码不并排时（弹窗要先点开、展开后会盖住右边），生成器会把代码
+放在下面。这不是排版疏忽，是交互型演示不适合分栏。
+
 ### 一句话确认
 
 不可逆操作用 `ok-type="danger"`，确定按钮变红。这类弹窗只该承载一件事：
@@ -56,25 +59,38 @@
     v-model="form.name"
     label="姓名"
     required
+    placeholder="请输入姓名"
     :error="errors.name"
   />
-  <UiField label="手机号" required :error="errors.phone">
-    <template #default="{ id, describedBy, invalid }">
-      <input
-        :id="id"
-        v-model="form.phone"
-        class="input"
-        type="tel"
-        :aria-describedby="describedBy"
-        :aria-invalid="invalid"
-      >
-    </template>
-  </UiField>
+  <UiInput
+    v-model="form.phone"
+    label="手机号"
+    type="tel"
+    required
+    placeholder="11 位手机号"
+    :error="errors.phone"
+  />
+  <UiSelect v-model="form.role" label="角色" :options="roles" placeholder="请选择角色" />
+  <UiTextarea v-model="form.note" label="备注" optional :rows="3" placeholder="选填" />
 </UiModal>
 ```
 
 ```ts
+const form = reactive({ name: "", phone: "", role: "", note: "" });
+const errors = reactive({ name: "", phone: "" });
+const saving = ref(false);
+
+const roles = [
+  { value: "owner", label: "负责人" },
+  { value: "finance", label: "财务对接" },
+  { value: "tech", label: "技术支持" },
+];
+
 async function submit() {
+  errors.name = form.name.trim() ? "" : "请填写姓名";
+  errors.phone = /^1\d{10}$/.test(form.phone) ? "" : "请填写 11 位手机号";
+  if (errors.name || errors.phone) return;   // 校验没过：面板不关，错误显示在字段下方
+
   saving.value = true;
   try {
     await api.saveContact(form);
@@ -84,6 +100,10 @@ async function submit() {
   }
 }
 ```
+
+字段之间的间距由你自己控制：这个例子里四个字段紧挨着，用 `UiInput` 自带的
+下外边距；需要更大间隔时在外层包一层 `div` 加 `margin-top`。
+`UiModal` 不管正文内部的排版。
 
 `initial-focus` 传 CSS 选择器。不传时按这个顺序找落点：
 正文里第一个表单控件 → 底部取消按钮 → 第一个可聚焦元素。
@@ -204,11 +224,42 @@ async function publish() {
 </UiModal>
 ```
 
+### 标题插槽
+
+`#title` 替换默认的标题文字（`title` 属性）。值得替换的原因是标题那一行
+不止能放文字：加一个警示图标、加一个「不可恢复」徽章、加一条状态标签，
+都能在这里做。
+
+<!-- demo: modal-title-slot -->
+
+```vue
+<UiModal v-model:open="open" ok-text="我已知晓" cancel-text="取消">
+  <template #title>
+    <span class="modal-title">
+      <UiIcon name="alert-triangle" :size="20" />
+      <span>删除这条记录？</span>
+      <span class="tag tag--danger">不可恢复</span>
+    </span>
+  </template>
+
+  记录「2026-10 采购单」将从列表中永久移除，相关联的 3 条附件会一起删除。
+</UiModal>
+```
+
+两点注意：
+
+- 标题元素本身是 `<h2>`，插槽内容是**行内**的。放图标与文字时用
+  `display: inline-flex` + `gap` 排，否则图标会和文字基线错开。
+- 标题仍然接在 `aria-labelledby` 上。所以插槽里**必须有文字**——
+  只放一个图标，读屏打开面板时听不到这是哪个对话框。
+- 替换后就不会再读 `title` 属性，两者不要同时写，免得改一处以为生效了。
+
 ### 自定义底部
 
-传 `#footer` 就整块替换默认的「取消 / 保存」，想要几个按钮都行。
-**但「提交中不许关闭」不跟着还给你**：`ok-loading` 为真时，
-Esc、遮罩、X 照样失效。
+传 `#footer` 就整块替换默认的「取消 / 保存」。**替换能达到的效果**是
+操作数量和主次由你排：默认只有两个按钮、确定永远在右；换成三个时，
+「稍后设置」做成文字按钮、「重置为默认」做成描边、「保存」做实心，
+一眼能看出哪个是主操作。
 
 <!-- demo: modal-footer-slot -->
 
@@ -217,16 +268,25 @@ Esc、遮罩、X 照样失效。
   <UiInput v-model="quota" label="每月调用上限" suffix="万次" />
 
   <template #footer>
-    <button class="btn btn--text" :disabled="saving" @click="open = false">稍后设置</button>
-    <button class="btn btn--outline" :disabled="saving" @click="reset">重置为默认</button>
-    <button class="btn btn--primary" :class="{ 'btn--loading': saving }" @click="save">
-      保存
+    <button class="btn btn--text" type="button" :disabled="saving" @click="open = false">
+      稍后设置
     </button>
+    <button class="btn btn--outline" type="button" :disabled="saving" @click="resetQuota">
+      重置为默认
+    </button>
+    <button
+      class="btn btn--primary"
+      :class="{ 'btn--loading': saving }"
+      type="button"
+      @click="saveQuota"
+    >保存</button>
   </template>
 </UiModal>
 ```
 
-自己写的按钮要自己接 `:disabled`。组件能保证的只有那几条关闭途径。
+**「提交中不许关闭」不跟着还给你。** `ok-loading` 为真时，Esc、遮罩、
+右上角 X 仍然全部失效 —— 组件守的是「关闭途径」，与底部怎么画无关。
+但自己写的按钮要自己接 `:disabled`，否则它们看起来还能点。
 
 ### 焦点落点
 
@@ -342,11 +402,14 @@ function onClosed(reason: ModalCloseReason) {
 
 ### 插槽
 
-| 插槽 | 内容 | 位置 |
-|---|---|---|
-| 默认 | 正文 | 中间可滚动区 |
-| `#title` | 标题，覆盖 `title` | 头部。可以放图标或徽章 |
-| `#footer` | 底部操作区，**整块替换**默认按钮 | 底部，自己控制按钮顺序 |
+| 插槽 | 内容 | 替换掉什么 | 换来的效果 |
+|---|---|---|---|
+| 默认 | 正文 | —— | 中间可滚动区。任意内容：表单、表格、列表 |
+| `#title` | 标题行内容 | `title` 属性 | 标题里加图标、状态徽章、标签；只放图标不行，读屏会失去名称 |
+| `#footer` | 底部操作区 | `okText` / `cancelText` 画出的两个按钮 | 三个以上操作、不同按钮语气、按钮里带图标 |
+
+`#footer` 替换的是**按钮**，不是规则：`okLoading` 为真时 Esc、遮罩、
+右上角 X 照样失效。
 
 `destroyOnClose` 为真时，默认插槽的内容在关闭后会被真的销毁 ——
 表单里的值不会留到下次打开。

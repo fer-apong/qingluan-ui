@@ -236,6 +236,7 @@ export const FORM_DEMOS: Record<string, unknown> = {
     "size-lg": DemoModal,
     "size-full": DemoModal,
     nested: DemoModal,
+    "title-slot": DemoModal,
     "footer-slot": DemoModal,
     keyboard: DemoModal,
   }),

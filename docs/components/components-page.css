@@ -120,7 +120,10 @@
 .demo-pair__demo {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  /* 顶部对齐，不垂直居中：右侧代码往往比左侧演示高得多，居中会把
+     一个按钮吊在整块卡片的正中间，看起来像悬空。演示从顶部开始排，
+     与代码块的首行大致齐平。 */
+  justify-content: flex-start;
   min-width: 0;
   padding: var(--space-5);
   /* 不设 max-height：演示内容有多高就多高，整张卡片跟着长。

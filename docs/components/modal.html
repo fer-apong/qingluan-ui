@@ -32,6 +32,7 @@
 <h2 id="h2-外观">① 外观</h2>
 <p class="sub">电脑上浮在窗口正中央，四周留白，四角圆角。<b>窄屏（≤640px）贴到底部、 从下往上滑出</b>，上面两个角小一级 —— 键盘弹出时面板往上抬就够了， 不用把整张表单压进半屏里自己滚。</p>
 <p class="sub">每种形式都配一段产出它的代码，左右并排；窄屏时自动上下堆叠。 所有演示都要先点按钮才看得到面板 —— 弹窗是浮层，不点开页面上什么都没有。</p>
+<p class="sub">演示和代码不并排时（弹窗要先点开、展开后会盖住右边），生成器会把代码 放在下面。这不是排版疏忽，是交互型演示不适合分栏。</p>
 <h3 id="h3-一句话确认">一句话确认</h3>
 <p class="sub">不可逆操作用 <code>ok-type=&quot;danger&quot;</code>，确定按钮变红。这类弹窗只该承载一件事： 「你知道后果吗」。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-confirm"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal
@@ -60,22 +61,35 @@
     v-model=&quot;form.name&quot;
     label=&quot;姓名&quot;
     required
+    placeholder=&quot;请输入姓名&quot;
     :error=&quot;errors.name&quot;
   /&gt;
-  &lt;UiField label=&quot;手机号&quot; required :error=&quot;errors.phone&quot;&gt;
-    &lt;template #default=&quot;{ id, describedBy, invalid }&quot;&gt;
-      &lt;input
-        :id=&quot;id&quot;
-        v-model=&quot;form.phone&quot;
-        class=&quot;input&quot;
-        type=&quot;tel&quot;
-        :aria-describedby=&quot;describedBy&quot;
-        :aria-invalid=&quot;invalid&quot;
-      &gt;
-    &lt;/template&gt;
-  &lt;/UiField&gt;
+  &lt;UiInput
+    v-model=&quot;form.phone&quot;
+    label=&quot;手机号&quot;
+    type=&quot;tel&quot;
+    required
+    placeholder=&quot;11 位手机号&quot;
+    :error=&quot;errors.phone&quot;
+  /&gt;
+  &lt;UiSelect v-model=&quot;form.role&quot; label=&quot;角色&quot; :options=&quot;roles&quot; placeholder=&quot;请选择角色&quot; /&gt;
+  &lt;UiTextarea v-model=&quot;form.note&quot; label=&quot;备注&quot; optional :rows=&quot;3&quot; placeholder=&quot;选填&quot; /&gt;
 &lt;/UiModal&gt;</pre></div></div>
-<pre class="lang-ts">async function submit() {
+<pre class="lang-ts">const form = reactive({ name: &quot;&quot;, phone: &quot;&quot;, role: &quot;&quot;, note: &quot;&quot; });
+const errors = reactive({ name: &quot;&quot;, phone: &quot;&quot; });
+const saving = ref(false);
+
+const roles = [
+  { value: &quot;owner&quot;, label: &quot;负责人&quot; },
+  { value: &quot;finance&quot;, label: &quot;财务对接&quot; },
+  { value: &quot;tech&quot;, label: &quot;技术支持&quot; },
+];
+
+async function submit() {
+  errors.name = form.name.trim() ? &quot;&quot; : &quot;请填写姓名&quot;;
+  errors.phone = /^1\d{10}$/.test(form.phone) ? &quot;&quot; : &quot;请填写 11 位手机号&quot;;
+  if (errors.name || errors.phone) return;   // 校验没过：面板不关，错误显示在字段下方
+
   saving.value = true;
   try {
     await api.saveContact(form);
@@ -84,6 +98,7 @@
     saving.value = false;
   }
 }</pre>
+<p class="sub">字段之间的间距由你自己控制：这个例子里四个字段紧挨着，用 <code>UiInput</code> 自带的 下外边距；需要更大间隔时在外层包一层 <code>div</code> 加 <code>margin-top</code>。 <code>UiModal</code> 不管正文内部的排版。</p>
 <p class="sub"><code>initial-focus</code> 传 CSS 选择器。不传时按这个顺序找落点： 正文里第一个表单控件 → 底部取消按钮 → 第一个可聚焦元素。 <b>不会落在「删除」上</b> —— 那是给误触铺路。</p>
 <h3 id="h3-异步提交">异步提交</h3>
 <p class="sub"><code>ok-loading</code> 为真时，确定按钮转圈，同时 Esc、点遮罩、右上角 X、取消按钮 <b>全部失效</b>。请求在飞的时候界面还允许关，就会出现「关了但没存上」。</p>
@@ -144,20 +159,42 @@
     &lt;button v-for=&quot;m in members&quot; :key=&quot;m&quot; @click=&quot;pick(m)&quot;&gt;{{ m }}&lt;/button&gt;
   &lt;/UiModal&gt;
 &lt;/UiModal&gt;</pre></div></div>
+<h3 id="h3-标题插槽">标题插槽</h3>
+<p class="sub"><code>#title</code> 替换默认的标题文字（<code>title</code> 属性）。值得替换的原因是标题那一行 不止能放文字：加一个警示图标、加一个「不可恢复」徽章、加一条状态标签， 都能在这里做。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-title-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal v-model:open=&quot;open&quot; ok-text=&quot;我已知晓&quot; cancel-text=&quot;取消&quot;&gt;
+  &lt;template #title&gt;
+    &lt;span class=&quot;modal-title&quot;&gt;
+      &lt;UiIcon name=&quot;alert-triangle&quot; :size=&quot;20&quot; /&gt;
+      &lt;span&gt;删除这条记录？&lt;/span&gt;
+      &lt;span class=&quot;tag tag--danger&quot;&gt;不可恢复&lt;/span&gt;
+    &lt;/span&gt;
+  &lt;/template&gt;
+
+  记录「2026-10 采购单」将从列表中永久移除，相关联的 3 条附件会一起删除。
+&lt;/UiModal&gt;</pre></div></div>
+<p class="sub">两点注意：</p>
+<ul class="md-list"><li>标题元素本身是 <code>&lt;h2&gt;</code>，插槽内容是<b>行内</b>的。放图标与文字时用<code>display: inline-flex</code> + <code>gap</code> 排，否则图标会和文字基线错开。</li><li>标题仍然接在 <code>aria-labelledby</code> 上。所以插槽里<b>必须有文字</b>—— 只放一个图标，读屏打开面板时听不到这是哪个对话框。</li><li>替换后就不会再读 <code>title</code> 属性，两者不要同时写，免得改一处以为生效了。</li></ul>
 <h3 id="h3-自定义底部">自定义底部</h3>
-<p class="sub">传 <code>#footer</code> 就整块替换默认的「取消 / 保存」，想要几个按钮都行。 <b>但「提交中不许关闭」不跟着还给你</b>：<code>ok-loading</code> 为真时， Esc、遮罩、X 照样失效。</p>
+<p class="sub">传 <code>#footer</code> 就整块替换默认的「取消 / 保存」。<b>替换能达到的效果</b>是 操作数量和主次由你排：默认只有两个按钮、确定永远在右；换成三个时， 「稍后设置」做成文字按钮、「重置为默认」做成描边、「保存」做实心， 一眼能看出哪个是主操作。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-footer-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal v-model:open=&quot;open&quot; title=&quot;调整配额&quot; :ok-loading=&quot;saving&quot;&gt;
   &lt;UiInput v-model=&quot;quota&quot; label=&quot;每月调用上限&quot; suffix=&quot;万次&quot; /&gt;
 
   &lt;template #footer&gt;
-    &lt;button class=&quot;btn btn--text&quot; :disabled=&quot;saving&quot; @click=&quot;open = false&quot;&gt;稍后设置&lt;/button&gt;
-    &lt;button class=&quot;btn btn--outline&quot; :disabled=&quot;saving&quot; @click=&quot;reset&quot;&gt;重置为默认&lt;/button&gt;
-    &lt;button class=&quot;btn btn--primary&quot; :class=&quot;{ 'btn--loading': saving }&quot; @click=&quot;save&quot;&gt;
-      保存
+    &lt;button class=&quot;btn btn--text&quot; type=&quot;button&quot; :disabled=&quot;saving&quot; @click=&quot;open = false&quot;&gt;
+      稍后设置
     &lt;/button&gt;
+    &lt;button class=&quot;btn btn--outline&quot; type=&quot;button&quot; :disabled=&quot;saving&quot; @click=&quot;resetQuota&quot;&gt;
+      重置为默认
+    &lt;/button&gt;
+    &lt;button
+      class=&quot;btn btn--primary&quot;
+      :class=&quot;{ 'btn--loading': saving }&quot;
+      type=&quot;button&quot;
+      @click=&quot;saveQuota&quot;
+    &gt;保存&lt;/button&gt;
   &lt;/template&gt;
 &lt;/UiModal&gt;</pre></div></div>
-<p class="sub">自己写的按钮要自己接 <code>:disabled</code>。组件能保证的只有那几条关闭途径。</p>
+<p class="sub"><b>「提交中不许关闭」不跟着还给你。</b> <code>ok-loading</code> 为真时，Esc、遮罩、 右上角 X 仍然全部失效 —— 组件守的是「关闭途径」，与底部怎么画无关。 但自己写的按钮要自己接 <code>:disabled</code>，否则它们看起来还能点。</p>
 <h3 id="h3-焦点落点">焦点落点</h3>
 <p class="sub">打开后焦点在第一个输入框，不是右上角的 X。连续按 Tab 只在面板内循环； Esc 关闭后回到打开它的按钮。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-keyboard"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal
@@ -213,7 +250,8 @@ function onClosed(reason: ModalCloseReason) {
   if (reason === &quot;cancel&quot;) form.reset();
 }</pre>
 <h3 id="h3-插槽">插槽</h3>
-<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th><th>位置</th></tr></thead><tbody><tr><td>默认</td><td>正文</td><td>中间可滚动区</td></tr><tr><td><code>#title</code></td><td>标题，覆盖 <code>title</code></td><td>头部。可以放图标或徽章</td></tr><tr><td><code>#footer</code></td><td>底部操作区，<b>整块替换</b>默认按钮</td><td>底部，自己控制按钮顺序</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th><th>替换掉什么</th><th>换来的效果</th></tr></thead><tbody><tr><td>默认</td><td>正文</td><td>——</td><td>中间可滚动区。任意内容：表单、表格、列表</td></tr><tr><td><code>#title</code></td><td>标题行内容</td><td><code>title</code> 属性</td><td>标题里加图标、状态徽章、标签；只放图标不行，读屏会失去名称</td></tr><tr><td><code>#footer</code></td><td>底部操作区</td><td><code>okText</code> / <code>cancelText</code> 画出的两个按钮</td><td>三个以上操作、不同按钮语气、按钮里带图标</td></tr></tbody></table></div>
+<p class="sub"><code>#footer</code> 替换的是<b>按钮</b>，不是规则：<code>okLoading</code> 为真时 Esc、遮罩、 右上角 X 照样失效。</p>
 <p class="sub"><code>destroyOnClose</code> 为真时，默认插槽的内容在关闭后会被真的销毁 —— 表单里的值不会留到下次打开。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>最多嵌套两层。</b> 第三层不会打开，控制台会说明原因。更深的流程请改成抽屉或分步页面。</li><li><b>确定按钮不自动关闭。</b> 这是刻意的：自动关就没机会显示提交中。校验失败、请求失败时保持打开，用户才能看到原因。</li><li><b><code>okLoading</code> 只拦「用户主动关闭」。</b> 父组件自己置 <code>open = false</code> 仍然生效 —— 否则请求结束后就关不掉了。</li><li><b>不提供静态方法</b>（<code>Modal.confirm()</code> 之类）。那类 API 要自己维护一份独立的挂载树与状态，也拿不到 <code>v-model</code> 带来的可撤销性。确认框直接写一个<code>UiModal</code> 只有几行。</li><li><b><code>okLoading</code> 期间不重算焦点。</b> 如果提交后把面板内容换成「成功」页，焦点需要自己管。</li><li><b>不能拖动。</b> 对话框的语义是「先处理这件事」，可拖动等于鼓励把它挪到一边。</li><li><b>没有任意宽度。</b> 只有四个尺寸档，与字号阶梯同一条规矩：档位之外不存在值。</li><li><b>不是抽屉。</b> 左右滑出的面板用 <code>UiDrawer</code>。</li><li><b>关闭动画跟随系统设置。</b> 系统开了「减少动态效果」时直接切换，没有单独开关。</li></ul>
