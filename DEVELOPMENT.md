@@ -758,7 +758,20 @@ P.ready(function () { /* 相当于 window.load，但切页后也会执行 */ });
 按钮消失、没有任何报错。抽屉默认不传这两个属性，「只写插槽」就是它的默认
 用法，等于默认用法直接坏掉。写法：`Boolean(useSlots().footer) || …`。
 
-**11. 示例代码里出现的类名，必须真的存在。** 有两种合法做法：用框架自带的
+**11. 浮层的触发器元素不能写死成 `<button>`。** 使用方的触发内容里可能
+已经有自己的按钮（`UiMultiSelect` 的「移除标签」×），套在 `<button>` 里
+就是嵌套按钮 —— 非法 HTML。`UiPopover` 用 `as="button | div | span"`，
+非 button 时组件补 `role="button"` / `tabindex="0"` / Enter / Space / ↓。
+
+**12. 菜单项由组件渲染才算「对齐有保证」。** 手写菜单项时「有的带图标
+有的不带」标签左边缘一定参差，任何文档约定都管不住。`UiPopover` 的
+`items` 模式：任一项有图标就整列为图标留位。
+
+**13. 含浮层的演示格不能 `overflow: hidden`。** 浮层面板是 `position:
+fixed`，装在裁剪容器里会被切掉下半截，看起来像「菜单只显示了几项」。
+生成器按 `data-demo` 名加 `.demo-pair--floating`（`overflow: visible`）。
+
+**14. 示例代码里出现的类名，必须真的存在。** 有两种合法做法：用框架自带的
 类（`.tag` / `.tag--error`），或者把自定义 CSS 一并写进代码块。**不许写一个
 既不在框架、也不在示例 CSS 里的类名** —— 读者复制过去什么都变不了。
 这个错误在这个仓库已经出现过三次（`choice-card__input`、步进器单位、

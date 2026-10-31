@@ -33,10 +33,10 @@
 <p class="sub">触发器长得和下拉框一样，展开是月历。每种形式都配有产出它的代码，左右并排； 窄屏时自动上下堆叠。</p>
 <h3 id="h3-默认-单日">默认 · 单日</h3>
 <p class="sub">当前月份，今天用细边框环标记，选中日实心填品牌色。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker v-model=&quot;date&quot; label=&quot;交付日期&quot; /&gt;</pre></div></div>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker v-model=&quot;date&quot; label=&quot;交付日期&quot; /&gt;</pre></div></div>
 <h3 id="h3-限定可选范围">限定可选范围</h3>
 <p class="sub">传 <code>min</code> / <code>max</code>，范围外的日期划掉且不可点；<code>hint</code> 里把范围说清楚。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-limited"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-limited"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker
   v-model=&quot;date&quot;
   label=&quot;交付日期&quot;
   min=&quot;2026-10-01&quot;
@@ -45,10 +45,10 @@
 /&gt;</pre></div></div>
 <h3 id="h3-区间-空">区间 · 空</h3>
 <p class="sub">传 <code>v-model:range</code>，值是 <code>[起, 止]</code> 两个 ISO 字符串。点第一下定起点、 点第二下定终点。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-range"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker v-model:range=&quot;span&quot; label=&quot;统计周期&quot; /&gt;</pre></div></div>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-range"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker v-model:range=&quot;span&quot; label=&quot;统计周期&quot; /&gt;</pre></div></div>
 <h3 id="h3-区间-已选">区间 · 已选</h3>
 <p class="sub">两端是实心块，中间那段是浅色带；底部显示两端与总天数。跨月、跨年都连续。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-range-filled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-range-filled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker
   v-model:range=&quot;span&quot;
   label=&quot;统计周期&quot;
   min=&quot;2026-10-01&quot;
@@ -57,10 +57,10 @@
 /&gt;</pre></div></div>
 <h3 id="h3-单日-必填">单日 · 必填</h3>
 <p class="sub">标签后出现 <code>*</code>，未选时显示占位文字。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-required"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker v-model=&quot;date&quot; label=&quot;交付日期&quot; required placeholder=&quot;请选择日期&quot; /&gt;</pre></div></div>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-required"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker v-model=&quot;date&quot; label=&quot;交付日期&quot; required placeholder=&quot;请选择日期&quot; /&gt;</pre></div></div>
 <h3 id="h3-单日-错误态">单日 · 错误态</h3>
 <p class="sub">传 <code>error</code> 即显示错误行，触发器描边变红并带 <code>aria-invalid=&quot;true&quot;</code>。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker
   v-model=&quot;date&quot;
   label=&quot;交付日期&quot;
   required
@@ -68,7 +68,7 @@
   placeholder=&quot;请选择日期&quot;
 /&gt;</pre></div></div>
 <h3 id="h3-区间-错误态">区间 · 错误态</h3>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-range-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-range-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker
   v-model:range=&quot;span&quot;
   label=&quot;统计周期&quot;
   required
@@ -76,7 +76,7 @@
 /&gt;</pre></div></div>
 <h3 id="h3-禁用">禁用</h3>
 <p class="sub">传 <code>disabled</code>，触发器变灰、不可展开，帮助文字仍完整显示。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker v-model=&quot;date&quot; label=&quot;交付日期&quot; disabled hint=&quot;已锁定&quot; /&gt;</pre></div></div>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker v-model=&quot;date&quot; label=&quot;交付日期&quot; disabled hint=&quot;已锁定&quot; /&gt;</pre></div></div>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <p class="sub">单日与区间是两种绑定方式，由传哪个属性决定：</p>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;

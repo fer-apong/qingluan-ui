@@ -54,6 +54,46 @@
    单横线前缀（dialog-title）刻意避开组件的 .modal__title / .drawer__title。 */
 .dialog-title{display:inline-flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
 
+/* 浮层演示：12 种方向铺成网格，以及「触发器里有按钮」的那两种形态。
+   ⚠️ 一律 pdemo__ 前缀，避开 .popover / .dropdown__*。 */
+.pdemo__hint{margin-bottom:var(--space-3)}
+.pdemo__placements{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap:var(--space-3);
+}
+.pdemo__trigger-box{
+  display:inline-flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--space-2);
+  min-height:var(--control-h);
+  min-width:180px;
+  padding:0 var(--control-px);
+  border:var(--border-width) solid var(--border-default);
+  border-radius:var(--radius-input);
+  background:var(--surface-card);
+  cursor:pointer;
+}
+.pdemo__trigger-box:focus-visible{
+  outline:0;
+  border-color:var(--border-brand);
+  box-shadow:var(--focus-ring);
+}
+.pdemo__link{
+  display:inline-flex;
+  align-items:center;
+  gap:var(--space-1);
+  color:var(--text-brand);
+  font-weight:var(--fw-medium);
+  cursor:pointer;
+}
+.pdemo__link:focus-visible{
+  outline:0;
+  box-shadow:var(--focus-ring);
+  border-radius:var(--radius-sm);
+}
+
 /* 抽屉里的分节：组间留一档空、组标题降一级。
    与组件页示例代码里的 .drawer-section / .drawer-label 同名。 */
 .drawer-section + .drawer-section{

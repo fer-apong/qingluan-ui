@@ -14,6 +14,7 @@ import DemoDatePicker from "./DemoDatePicker.vue";
 import DemoFieldStructure from "./DemoFieldStructure.vue";
 import DemoModal from "./DemoModal.vue";
 import DemoDrawer from "./DemoDrawer.vue";
+import DemoPopover from "./DemoPopover.vue";
 import DemoInput from "./DemoInput.vue";
 import DemoInputSlot from "./DemoInputSlot.vue";
 import DemoTextarea from "./DemoTextarea.vue";
@@ -24,7 +25,7 @@ import DemoLanding from "./DemoLanding.vue";
 import DemoInstallSteps from "./DemoInstallSteps.vue";
 import {
   DemoBreadcrumb, DemoCard, DemoEmpty, DemoIcon, DemoList,
-  DemoPageHead, DemoPopover, DemoProse, DemoSkeleton, DemoSteps,
+  DemoPageHead, DemoProse, DemoSkeleton, DemoSteps,
   DemoTooltip, DemoToast, DemoVisuallyHidden,
   DemoSiteHeader, DemoSiteFooter, DemoSideNav, DemoThemeToggle, DemoThemePicker, DemoLocaleProvider,
   DemoStepTabs, DemoBackToTop, DemoIconButton, DemoIconInterface, DemoIconSizes,
@@ -78,6 +79,19 @@ const modalVariants = (_map: Record<string, unknown>) =>
       `modal-${variant}`,
       defineComponent({
         setup: () => () => h(DemoModal, { variant: variant as never }),
+      }),
+    ]),
+  );
+
+/* 浮层同理：注册名 popover-<variant>。
+   placement 变体要额外传方向，单独注册 12 个太啰嗦 —— 这里给
+   「四个方向的 start 档」各一个岛，完整 12 种在组件页用表格说明。 */
+const popoverVariants = (_map: Record<string, unknown>) =>
+  Object.fromEntries(
+    Object.keys(_map).map((variant) => [
+      `popover-${variant}`,
+      defineComponent({
+        setup: () => () => h(DemoPopover, { variant: variant as never }),
       }),
     ]),
   );
@@ -257,7 +271,14 @@ export const FORM_DEMOS: Record<string, unknown> = {
     "title-slot": DemoDrawer,
     "footer-slot": DemoDrawer,
   }),
-  popover: DemoPopover,
+  ...popoverVariants({
+    menu: DemoPopover,
+    icons: DemoPopover,
+    placement: DemoPopover,
+    "trigger-div": DemoPopover,
+    "trigger-link": DemoPopover,
+    "danger": DemoPopover,
+  }),
   toast: DemoToast,
 
   upload: DemoUpload,

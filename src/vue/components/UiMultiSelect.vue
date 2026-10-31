@@ -14,6 +14,7 @@
         :class="{ 'input--error': Boolean(error) }"
         role="dialog"
         :offset="8"
+        as="div"
         :disabled="isDisabled"
         :aria-labelledby="label ? labelId : undefined"
         :aria-describedby="describedBy"

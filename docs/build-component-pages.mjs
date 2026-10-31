@@ -347,6 +347,12 @@ function renderMarkdown(markdown) {
      ⚠️ 只在「演示 + 紧邻代码块」这个组合上生效。演示后面若还有说明
         文字，就不配对 —— 那种情况代码属于后面的段落，不属于演示。 */
   const DEMO_RE = /^<div class="demo">(.*)<\/div>$/;
+  /* 演示里含浮层的（popover / dropdown / 日期面板）要额外加一个修饰类：
+     浮层面板是 fixed 定位，装在 .demo-pair 的 overflow: hidden 里会被
+     裁掉下半截，看起来像「菜单只显示了几项」。
+     用显式标记而不是猜演示名 —— 猜错的表现是「某一页突然不裁、某一页
+     被裁」，很难在构建时发现。 */
+  const FLOATING_RE = /data-demo="(popover[^"]*|select[^"]*|multi-select[^"]*|date-picker[^"]*)"/;
   const paired = [];
   for (let k = 0; k < html.length; k++) {
     const item = html[k];
@@ -356,8 +362,9 @@ function renderMarkdown(markdown) {
       /* 剥掉外层的 .demo 包裹，只留里面的挂载点。
          用捕获组取内容，不要用 replace —— 交替正则里 $ 只作用于最后一个
          分支，写不对会少删一个 </div>，结果代码块被嵌进演示格里（实测过）。 */
+      const floating = FLOATING_RE.test(demoMatch[1]) ? " demo-pair--floating" : "";
       paired.push(
-        `<div class="demo-pair">` +
+        `<div class="demo-pair${floating}">` +
           `<div class="demo-pair__demo"><div class="demo">${demoMatch[1]}</div></div>` +
           `<div class="demo-pair__code">${next}</div>` +
           `</div>`,

@@ -340,12 +340,20 @@
   border-color: var(--color-error-main);
   box-shadow: 0 0 0 3px rgba(189, 61, 55, .14);
 }
-.select-trigger:disabled {
+/* 禁用态要同时认两种：原生 <button disabled>，以及触发器换成
+   div/span 之后的 aria-disabled（UiMultiSelect 用的是 div —— 它的
+   触发器里还有「移除标签」的按钮，套在 button 里是非法的嵌套按钮）。 */
+.select-trigger:disabled,
+.select-trigger[aria-disabled="true"] {
   background: var(--surface-subtle);
   color: var(--text-muted);
   cursor: not-allowed;
 }
-.select-trigger:disabled:hover { border-color: var(--border-default); }
+.select-trigger:disabled:hover,
+.select-trigger[aria-disabled="true"]:hover { border-color: var(--border-default); }
+
+/* div 触发器没有原生 focus 样式，聚焦靠 tabindex + 焦点环 */
+.select-trigger[role="button"] { cursor: pointer; }
 
 /* 未选择时的占位文字：与原生 .select--placeholder 同一语义 */
 .select-trigger__placeholder { color: var(--text-muted); }

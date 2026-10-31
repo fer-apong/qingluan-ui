@@ -48,7 +48,7 @@ function registeredDemos() {
      从调用处的键取，保持「注册名只有一份真相」。
      键可能带引号（size-sm）也可能不带（confirm），两种都要认。
      ⚠️ 新增一个 <名字>Variants 工厂时，把名字加进下面的前缀列表。 */
-  for (const prefix of ["modal", "drawer"]) {
+  for (const prefix of ["modal", "drawer", "popover"]) {
     /* 从 `<prefix>Variants({` 起，截到下一个 `})` 为止。
        不用一条大正则：转义层次一错就静默匹配不到，而这里正需要它准。 */
     const start = text.indexOf(`${prefix}Variants({`);

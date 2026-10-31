@@ -1735,3 +1735,35 @@ HTML 先完成解析并渲染第一帧（此时正文是全宽的 `.container`�
 ### 测试
 
 新增 `drawer.spec.ts` 9 项、`modal.spec.ts` 补 1 项。总数 209 → 218。
+
+## 2026-10-31 · 浮层补完与菜单项渲染（v2.4.4）
+
+**依据存档**：[archive/2026-10-31-浮层补完与菜单项渲染.md](archive/2026-10-31-浮层补完与菜单项渲染.md)
+
+### 修复
+
+- **触发器写死成 `<button>`，产生嵌套按钮**：`UiMultiSelect` 的触发内容里有
+  「移除标签」的 ×，套在 button 里是非法 HTML。新增 `as` 属性
+  （`button | div | span`），非 button 时补 `role` / `tabindex` / Enter / Space / ↓。
+- **文档与实现相反两处**：`maxHeight` 默认值（文档 320 / 实现不设上限）；
+  「点菜单项不会自动关」（实际会关，实现是对的）。
+- **演示格裁掉浮层下半截**：`.demo-pair` 的 `overflow: hidden` 把
+  `position: fixed` 的面板切掉。生成器按 `data-demo` 加 `.demo-pair--floating`。
+- **动画选择器用裸 `[data-side]`** 会命中页面上任何带该属性的元素，
+  改为带 `.popover` / `.dropdown__panel` 前缀。
+
+### 新增
+
+- `UiPopover` 的 `items` 数据驱动渲染：`key` / `label` / `icon` / `disabled` /
+  `danger` / `href` / `role`，以及 `divider` / `group`。任一项有图标时整列
+  留出图标位（对齐保证）。
+- `select` 事件、`#item-<key>` 插槽、`disabled` 属性、方向感知进场动画。
+- 文档补 12 种方向 × 对齐对照表，并说明 `start` / `end` 在两个方向上是两个轴。
+
+### 说明
+
+不做嵌套子菜单（保持能力边界）；插槽模式行为不变，三个既有使用方无需改代码。
+
+### 测试
+
+新增 `popover.spec.ts` 17 项。总数 219 → 236。

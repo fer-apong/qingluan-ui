@@ -116,6 +116,27 @@
   overflow: hidden;
 }
 
+/* ⚠️ 带浮层的演示（popover / dropdown / select）不能用 overflow: hidden 裁剪。
+   浮层面板是 position: fixed，装在裁剪容器里会被切掉下半截 ——
+   看起来像「菜单只显示了两项」，其实是整块被裁了。
+   这个修饰类由演示自己在舞台外层加。 */
+.demo-pair--floating .demo-pair__demo {
+  /* 给浮层留出展开空间，避免它盖住下面的代码块看不全 */
+  min-height: 380px;
+}
+.demo-pair--floating {
+  overflow: visible;
+}
+/* 顶部圆角与背景仍然要遮住演示区与代码区的交界 */
+.demo-pair--floating .demo-pair__demo {
+  border-top-left-radius: calc(var(--radius-media) - var(--border-width));
+  border-top-right-radius: calc(var(--radius-media) - var(--border-width));
+}
+.demo-pair--floating .demo-pair__code {
+  border-bottom-left-radius: calc(var(--radius-media) - var(--border-width));
+  border-bottom-right-radius: calc(var(--radius-media) - var(--border-width));
+}
+
 /* 左：演示。去掉里面 .demo 自己的卡片外观 —— 外层已经是卡片了 */
 .demo-pair__demo {
   display: flex;

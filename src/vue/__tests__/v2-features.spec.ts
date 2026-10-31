@@ -550,7 +550,10 @@ describe("UiDatePicker", () => {
       props,
       attachTo: document.body,
     });
-    await wrapper.get("button.select-trigger").trigger("click");
+    /* 触发器的元素类型由 UiPopover 的 as 决定，UiMultiSelect 用 div
+       （触发器里有「移除标签」的按钮，套在 button 里是嵌套按钮）。
+       这里换成按类名取，断言的对象是面板里的禁用项，与元素类型无关。 */
+    await wrapper.get(".select-trigger").trigger("click");
     await nextTick();
     await nextTick();
     const panel = document.body.querySelector(".dp");
@@ -635,7 +638,7 @@ describe("UiDatePicker", () => {
         }),
     });
     const wrapper = mount(Host, { attachTo: document.body });
-    await wrapper.get("button.select-trigger").trigger("click");
+    await wrapper.get(".select-trigger").trigger("click");
     await nextTick();
     await nextTick();
     return { wrapper, value };
@@ -812,7 +815,7 @@ describe("选项级 disabled 的视觉与行为", () => {
       },
       attachTo: document.body,
     });
-    await wrapper.get("button.select-trigger").trigger("click");
+    await wrapper.get(".select-trigger").trigger("click");
     await nextTick();
     await nextTick();
     const items = [...document.body.querySelectorAll<HTMLButtonElement>(".dropdown__item")];
