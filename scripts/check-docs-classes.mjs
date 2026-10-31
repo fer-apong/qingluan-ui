@@ -41,6 +41,7 @@ const USAGE_FILES = [
   "docs/src/docs/DocsToolbar.vue",
   "docs/src/docs/DocsToc.vue",
   "docs/src/docs/DocsFooter.vue",
+  "docs/src/docs/DocsLoading.vue",
   "docs/src/docs/main.ts",
   "docs/src/docs/shell-state.ts",
   "docs/vite.config.ts",

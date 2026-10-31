@@ -413,6 +413,9 @@ const OPTIONS: { value: ThemeMode; label: string }[] = [
    ============================================================ */
 (function () {
   "use strict";
+  /* 跨页监听登记：切页时由 DocsPage 统一解绑（见 docs/page-runtime.js） */
+  var P = window.DocsPage || { on: function (t, ty, h) { t.addEventListener(ty, h); },
+    ready: function (fn) { fn(); } };
   var CC = window.ColorCore;
   var TL = window.ThemeLive;
   if (!CC || !TL) return;
@@ -564,11 +567,11 @@ const OPTIONS: { value: ThemeMode; label: string }[] = [
       renderAll();
     });
   });
-  document.addEventListener("modechange", renderAll);
-  document.addEventListener("themechange", renderAll);
+  P.on(document, "modechange", renderAll);
+  P.on(document, "themechange", renderAll);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderAll);
   else renderAll();
-  addEventListener("load", renderAll);
+  P.ready(renderAll);
 })();
 </script>
 <!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->

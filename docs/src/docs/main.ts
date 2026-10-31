@@ -1,4 +1,4 @@
-import { createApp, type Component } from "vue";
+import { createApp, type App, type Component } from "vue";
 import DocsFooter from "./DocsFooter.vue";
 import DocsSidebar from "./DocsSidebar.vue";
 import DocsToolbar from "./DocsToolbar.vue";
@@ -6,6 +6,7 @@ import DocsToc from "./DocsToc.vue";
 import { UiBackToTop } from "@/vue";
 import { FORM_DEMOS } from "./demos";
 import { COMPONENT_NAV } from "./component-nav";
+import { initDocsNav } from "./docs-nav";
 
 /* ============================================================
    规范站入口
@@ -26,9 +27,17 @@ import { COMPONENT_NAV } from "./component-nav";
 
    ⚠️ 两处外壳挂载点都用 display: contents（见 docs/nav.css）：
       保留包裹盒会让它成为 position: sticky 的包含块。
+
+   ⚠️ 外壳只挂一次。切页时换的是 .container 里的内容（见 docs-nav.ts）：
+      演示岛与页内目录是「页级」的，每次换内容都要卸载后重建；
+      侧栏、工具条、页脚是全站级的，不跟着换。
    ============================================================ */
 
 const DEMO_REGISTRY: Record<string, Component> = FORM_DEMOS;
+
+/** 当前页的演示岛实例。换页前统一卸载 —— 内容节点马上要被替换，
+    不卸载的话旧组件里的定时器、Teleport 浮层会留在文档上。 */
+let demoApps: App[] = [];
 
 function mountDemoIslands(): void {
   for (const node of document.querySelectorAll<HTMLElement>("[data-demo]")) {
@@ -50,6 +59,7 @@ function mountDemoIslands(): void {
        设置 prefix 后每个岛的 id 都带自己名字，跨实例唯一。 */
     app.config.idPrefix = `demo-${name}`;
     app.mount(node);
+    demoApps.push(app);
   }
 }
 
@@ -210,18 +220,28 @@ function mountComponentIndex(): void {
   host.appendChild(frag);
 }
 
-function mountLayout(): void {
-  /* 保留目录前缀：组件页是 components/input.html，侧栏高亮要能对上 */
-  const pathParts = location.pathname.split("/").filter(Boolean);
-  const filePart = pathParts[pathParts.length - 1] || "index.html";
-  const currentFile =
-    filePart.endsWith(".html") && pathParts[pathParts.length - 2] === "components"
-      ? `components/${filePart}`
-      : filePart;
+/* 页内目录实例：内容换了，标题也换了，必须重建 ——
+   目录在 onMounted 里一次性读标题并挂 IntersectionObserver。 */
+let tocApp: App | null = null;
 
+function mountToc(): void {
+  const tocHost = document.getElementById("docs-toc");
+  if (!tocHost) return;
+  tocApp = createApp(DocsToc);
+  tocApp.mount(tocHost);
+}
+
+function mountLayout(): void {
   /* 外壳已由 vite.config.ts 的 docs-shell 插件在构建期注入，
      这里只往里挂组件 —— 不再运行时包裹容器。
-     运行时包裹会让正文先以全宽渲染一帧，用户看到「主内容全屏 → 缩进」。 */
+     运行时包裹会让正文先以全宽渲染一帧，用户看到「主内容全屏 → 缩进」。
+
+     ⚠️ 侧栏不接 currentFile 属性：软导航只换右侧内容，侧栏实例不重建，
+        当前页改由 shell-state 的共享 ref 驱动。
+     ⚠️ 页内目录不在这里挂 —— 它属于「页级内容」（见 mountPageContent）。
+        两处都挂会在首屏把同一个挂载点初始化两次：第二次 mount 会清掉
+        第一次渲染的 DOM，第一个实例连同它的 IntersectionObserver 变成
+        没人管的孤儿。 */
   const sidebarHost = document.getElementById("docs-sidebar");
   const toolbarHost = document.getElementById("docs-toolbar");
   const tocHost = document.getElementById("docs-toc");
@@ -232,12 +252,10 @@ function mountLayout(): void {
     return;
   }
 
-  createApp(DocsSidebar, { currentFile }).mount(sidebarHost);
+  createApp(DocsSidebar).mount(sidebarHost);
 
   /* 工具条：侧栏收起时显示「展开导航」按钮，否则用户没有入口把它叫回来 */
   createApp(DocsToolbar).mount(toolbarHost);
-
-  createApp(DocsToc).mount(tocHost);
 }
 
 /* 回到顶部：Teleport 到 body，所以不需要挂载点容器。
@@ -248,16 +266,36 @@ function mountBackToTop(): void {
   createApp(UiBackToTop).mount(host);
 }
 
+/* ============================================================
+   页级内容：挂载与卸载
+   ------------------------------------------------------------
+   首屏与后续软导航走同一组函数，避免「第一次和切页后」两套行为。
+   ============================================================ */
+
+function unmountPageContent(): void {
+  for (const app of demoApps) app.unmount();
+  demoApps = [];
+  tocApp?.unmount();
+  tocApp = null;
+}
+
+function mountPageContent(): void {
+  assignHeadingIds();
+  mountDemoIslands();
+  mountComponentIndex();
+  mountCopyButtons();
+  mountToc();
+}
+
 function mountShell(): void {
   const footer = document.getElementById("docs-footer");
   if (footer) createApp(DocsFooter).mount(footer);
 
-  assignHeadingIds();
   mountLayout();
-  mountDemoIslands();
-  mountComponentIndex();
-  mountCopyButtons();
+  mountPageContent();
   mountBackToTop();
+
+  initDocsNav({ unmount: unmountPageContent, mount: mountPageContent });
 }
 
 if (document.readyState === "loading") {

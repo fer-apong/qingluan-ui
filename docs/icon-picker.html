@@ -150,6 +150,15 @@ registerMyIcons()</pre>
 (function () {
   "use strict";
 
+  /* 跨页监听登记：切页时由 DocsPage 统一解绑（见 docs/page-runtime.js）。
+     本页还有两个异步尾巴必须一起收：搜索防抖的 timer 与操作条高度的
+     ResizeObserver —— 换页后它们会继续跑，读到的却是已移除的节点。 */
+  var P = window.DocsPage || {
+    on: function (t, ty, h) { t.addEventListener(ty, h); },
+    observe: function (o) { return o; },
+    timeout: function (fn, ms) { return window.setTimeout(fn, ms); },
+  };
+
   var DATA = "./icon-data/";
   var STORE_KEY = "ui-standards:icon-picker:v2";
   var STORE_KEY_V1 = "ui-standards:icon-picker:v1";
@@ -488,7 +497,7 @@ registerMyIcons()</pre>
     barMessage = text;
     renderBarThumbs(Object.keys(state.selected));
     window.clearTimeout(barTimer);
-    barTimer = window.setTimeout(function () {
+    barTimer = P.timeout(function () {
       barMessage = "";
       renderBarThumbs(Object.keys(state.selected));
     }, 2600);
@@ -680,7 +689,7 @@ registerMyIcons()</pre>
   var timer = null;
   searchEl.addEventListener("input", function () {
     clearTimeout(timer);
-    timer = setTimeout(function () {
+    timer = P.timeout(function () {
       state.query = (searchEl.value || "").trim();
       applyFilter();
     }, 180);
@@ -730,10 +739,11 @@ registerMyIcons()</pre>
      字号变化都会改变高度，写死的值必然在某个情况下失准。 */
   if (window.ResizeObserver) {
     var barEl = document.querySelector(".ip-bar");
-    new ResizeObserver(function () {
+    P.observe(new ResizeObserver(function () {
+      if (!barEl.isConnected) return;
       var h = Math.round(barEl.getBoundingClientRect().height);
       document.documentElement.style.setProperty("--ip-bar-h", h + "px");
-    }).observe(barEl);
+    })).observe(barEl);
   }
 
   /* ---------- 启动 ---------- */

@@ -1580,3 +1580,59 @@ HTML 先完成解析并渲染第一帧（此时正文是全宽的 `.container`�
 顺带确认了词表的边界：**「此前」不在词表里**。这是有意的 —— `DEVELOPMENT.md`
 §9 自述规则时就会用「此前条目是汇总引用」这类表述，收进词表会误伤。词表只收
 「历史叙述才会用」的词（曾经 / 以前 / 早期版本 / 上一版 / 本次改动 / 迁移自）。
+
+## 2026-10-31 · 文档站软导航与骨架屏（v2.4.0）
+
+**依据存档**：[archive/2026-10-31-文档站软导航与骨架屏.md](archive/2026-10-31-文档站软导航与骨架屏.md)
+
+### 新增
+
+- **软导航**（`docs/src/docs/docs-nav.ts`）：点站内链接只替换
+  `.docs-columns > .container`，侧栏 / 工具条 / 页脚保持同一个实例。
+  整页重载会每次重画一次外壳，那正是「切页时左侧先闪一块空白灰框」的来源。
+- **页级脚本生命周期**（`docs/page-runtime.js`，由外壳注入 `<head>`）：
+  `DocsPage.on()` 登记全局监听、`observe()` 登记观察者、`timeout()` 登记定时器、
+  `ready()` 代替 `window.load`（软导航下 load 不会触发）。切页时统一解绑。
+- **切页骨架**（`DocsLoading.vue`）：用框架自己的 `UiSkeleton` 摆出
+  标题 + 导语 + 区块标题 + 正文 + 表格。等待 > 140ms 才挂；历史导航不挂。
+- **`check-overflow` 新增「软导航只换内容」断言**：外壳实例没换、正文容器
+  恰好一个、页级脚本产物（色阶表 / 预置按钮）有内容、演示岛挂载成功。
+- 构建期的 `markPageStyles`：按「每页都引 vs 只有本页引」的交集给产物 CSS
+  打 `data-docs-page-style`，切页时据此加载 / 卸载。
+
+### 修改
+
+- **首屏侧栏占位重画**：由一整块 240px 灰矩形改成按分组排列的 36px 行 +
+  组标题。灰矩形读作「导航加载失败」，按行排列才读作「马上会有内容」。
+- **`DocsSidebar` 的当前页改由共享 ref 驱动**（`shell-state.ts` 的
+  `currentFile`）。软导航不重建侧栏，props 只在挂载时传一次，切页后就过期。
+- **`main.ts` 拆出 `mountPageContent` / `unmountPageContent`**：首屏与切页
+  走同一组函数。演示岛与页内目录从此是「页级」实例，换内容前卸载。
+- **各页脚本的全局监听改用 `DocsPage`**：`colors` / `theme` / `dark` /
+  `layout` / `icon-picker` 五页；`icon-picker` 的搜索防抖定时器与
+  `ResizeObserver` 一并登记。
+- **`ThemeLive.fill()` 在切页后重跑**：`data-fill` 的色值来自当前主色，
+  新内容插入后必须重新回填。
+- **`DEVELOPMENT.md` §11** 新增「软导航」「首屏占位与切页骨架」两小节。
+
+### 修复
+
+- **`UiSideNav` 的折叠图标一直是空的**：`layout-sidebar-left-collapse` 不在
+  精选集里，控制台每次挂载都报「图标未找到，渲染为空」。已补进 `manifest.json`
+  并重建 sprite（329 → 330）。
+- **`step-tabs` 组件页演示整块空白**：`DemoExtras.ts` 里 `UiBackToTop` 被错
+  当成 props 传给了 `UiStepTabs`，参数错位导致 setup 抛错。演示岛从此有内容。
+- **后退后内容不动**：`popstate` 触发时 `location` 已经是目标页，用它判断
+  「是不是同页」永远相等，于是每次后退都被当成「只变了 hash」直接返回。
+  改为跟踪已渲染的路径。
+- **后退后滚动位置丢失**：内容是一次 fetch 后替换的，浏览器的自动恢复在
+  新内容插入前跑完，落点常常是 0。改为 `history.state.scrollY` +
+  `scrollRestoration = "manual"`。
+- **`DocsLoading` 首次漏挂页内目录**：`mountLayout` 与 `mountPageContent`
+  都调了 `mountToc`，第二次 mount 清掉第一次的 DOM，第一个实例连同它的
+  IntersectionObserver 变成孤儿。
+
+### 删除
+
+- `docs/components/*.html` 里手写的 `<link rel="stylesheet" href="...">`
+  改为带 `data-docs-page-style` 标记（由生成器产出，仍是生成物）。 

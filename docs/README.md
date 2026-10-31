@@ -53,6 +53,7 @@ npm run dev
 | `build-browser-core.mjs` | 把 ESM 版色彩数学转成浏览器可跑的普通脚本 | 工具 |
 | `color-core.browser.js` | 上一条的产物，勿手改 | 生成 |
 | `theme-live.js` | 文档站的运行时换色 / 深浅色 | 文档层 |
+| `page-runtime.js` | 页级脚本的生命周期登记（切页时解绑监听与观察者） | 文档层 |
 | `serve*.{cjs,vbs}` | 不装依赖时的静态预览服务 | 工具 |
 
 `../src/theme/color-core.mjs` 是色彩数学的唯一实现（随包发布），生成器与页面共用；
@@ -64,6 +65,9 @@ npm run dev
   新增页面只改它 + `vite.config.ts` 的 `PAGES`。
 - **三栏外壳**：由 `vite.config.ts` 的 `docs-shell` 插件在**构建期/服务期**注入
   HTML。页面源码里只有正文，运行时不再包裹 —— 否则正文会先以全宽渲染一帧。
+- **软导航**：点站内链接只替换右侧 `.container`，侧栏 / 工具条 / 页脚保持挂载
+  （`src/docs/docs-nav.ts`）。页级脚本用 `window.DocsPage` 登记监听，
+  切页时统一解绑；等待超过 140ms 才显示骨架屏。
 - **演示岛**：页面里写 `<div data-demo="名字"></div>`，`main.ts` 按名字挂载真实组件。
   演示必须由组件渲染，不允许手写静态标记冒充。
 - **组件页**：`docs-dev/components/*.md` 是唯一源，生成器产出 `components/*.html`

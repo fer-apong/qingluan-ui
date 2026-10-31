@@ -548,6 +548,11 @@ node src/theme/build-theme.mjs</pre>
 (function () {
   "use strict";
 
+  /* 跨页监听登记：切页时由 DocsPage 统一解绑（见 docs/page-runtime.js）。
+     直接 addEventListener 会在换页后继续响应主题切换，
+     闭包里读到的却是已经移除的节点。 */
+  var P = window.DocsPage || { on: function (t, ty, h) { t.addEventListener(ty, h); } };
+
   var CC = window.ColorCore;
   var hexInput = document.getElementById("hexInput");
   var colorInput = document.getElementById("colorInput");
@@ -774,7 +779,7 @@ node src/theme/build-theme.mjs</pre>
     window.ThemeLive.fill();
   }
 
-  document.addEventListener("themechange", function (e) {
+  P.on(document, "themechange", function (e) {
     if (e.detail && e.detail.resolved) {
       renderVerdict(e.detail.resolved);
       renderScale(e.detail.resolved);

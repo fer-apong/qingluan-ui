@@ -79,25 +79,33 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：干净，与 `v2.3.8` 一致（已推送并打 tag）
-- 进行中：无。**表单组件这一轮已收口**，后续使用方发现问题再升版本修
-- 版本：`2.3.8`。基线核对：修掉 `DEVELOPMENT.md` §9 的重复标题，
-  并逐条核对了文档体系（章节齐全、索引有效、存档无孤立、检查确实在拦）。
-  详见 `CHANGELOG.md` 的 2.3.8 段。
-  上一版 2.3.7 是日期区间选择（`v-model:range`）；2.3.6 是卡片选中态圆圈；
-  2.3.5 是步进器宽度与单位位置；2.3.4 是筛选胶囊的 `multiple`
-- 版本规则：**每次推送升一个补丁号并打 tag**（`DEVELOPMENT.md` §7）
+- 工作区：干净，与 `v2.4.0` 一致（已推送并打 tag）
+- 进行中：无
+- 版本：`2.4.0`。**文档站改成软导航**：点导航只换右侧内容，侧栏 / 工具条 /
+  页脚不再重建（切页时左侧那块空白灰框就是整页重载的产物）；加载态改用
+  `UiSkeleton`。这属于结构变化，升次版本号。详见 `CHANGELOG.md` 的 2.4.0 段，
+  取舍与否决项见 `docs-dev/archive/2026-10-31-文档站软导航与骨架屏.md`。
+  v2.3.x 是表单组件那一轮（日期区间、卡片圆圈、步进器宽度、筛选胶囊单选）
+- 版本规则：**每次推送升号并打 tag**：修 bug 升补丁，结构或新能力升次版本
+  （`DEVELOPMENT.md` §7）
 - 方向：**有取舍的 Vue 3 组件工具包**。不要重新提出纯 HTML / Vue 2 版本或
   跨框架行为层 —— 依据与否决项见 `docs-dev/archive/2026-10-26-v2-component-toolkit.md`。
   也不要重提「列数随断点变」的栅格模型（`2026-10-27-栅格改为固定12列与mobile-first.md`）、
   「file:// 双击预览」（`2026-10-28-图标页收口与-UiIconButton.md`）、
   「随包图标 CLI」与「选择器只存名字按需拉分片」（`2026-10-28-自注册图标闭环.md`）、
   「预置主题运行时算色 / 复用 data-theme / 首帧写默认预置」
-  （`2026-10-29-预置主题与主题选择器.md`）
+  （`2026-10-29-预置主题与主题选择器.md`）、
+  「把文档站改成 Vue Router SPA / iframe 装内容 / 每个页面手写 init+destroy」
+  （`2026-10-31-文档站软导航与骨架屏.md`）
 - 文档流：三类文档（参考 / 存档 / 日志）的规则在 `DEVELOPMENT.md` §9，
   由 `scripts/check-docs-truth.mjs` 强制；钩子由 `npm install` 自动接上
 - 文档站：首页是「开始使用」；阅读区是后台式（左贴边、主内容 1120、
   页内目录绝对定位）。**外壳断点 880 与栅格五档是两套**，只有方向共享
+- 软导航：站内链接由 `docs/src/docs/docs-nav.ts` 统一拦截，只替换
+  `.docs-columns > .container`。**页级脚本的全局监听必须用 `window.DocsPage`
+  登记**（`P.on` / `P.ready` / `P.timeout` / `P.observe`），否则切页后旧闭包
+  会继续响应主题切换与缩放。规则见 `DEVELOPMENT.md` §11「软导航」，
+  断言在 `check-overflow` 的「软导航只换内容」
 - 组件页：`docs-dev/components/*.md` 是唯一源，`docs/components/*.html`
   由 `npm run build:component-pages` 生成，**不要手改产物**
 - 图标：使用方走 `registerIcons()` / `registerMyIcons()`（文档站「图标」页第 10 节

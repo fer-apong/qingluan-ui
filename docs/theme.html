@@ -345,6 +345,10 @@ root.classList.remove(<span class="k">"theme-switching"</span>);</pre>
 (function () {
   "use strict";
 
+  /* 跨页监听登记：切页时由 DocsPage 统一解绑（见 docs/page-runtime.js） */
+  var P = window.DocsPage || { on: function (t, ty, h) { t.addEventListener(ty, h); },
+    ready: function (fn) { fn(); } };
+
   var CC = window.ColorCore;
   var PRESETS = window.ThemePresets;
   var USE = {
@@ -443,11 +447,11 @@ root.classList.remove(<span class="k">"theme-switching"</span>);</pre>
   }
 
   /* 别的页面（工具条上的选择器、颜色页）改了主题，本页跟着刷新 */
-  document.addEventListener("themechange", render);
-  document.addEventListener("brandchange", render);
-  document.addEventListener("brandsync", render);
+  P.on(document, "themechange", render);
+  P.on(document, "brandchange", render);
+  P.on(document, "brandsync", render);
 
-  addEventListener("load", function () {
+  P.ready(function () {
     render();
     if (document.fonts) document.fonts.ready.then(render);
   });

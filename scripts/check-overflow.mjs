@@ -568,6 +568,134 @@ async function main() {
       }
       process.stdout.write("  自定义色跨页生效 ✓\n");
     }
+
+    /* ---------- 软导航：只换右侧内容 ----------
+       点导航必须满足三件事，任何一条坏掉都不会报错、也不会溢出：
+
+         ① 外壳不重建 —— 侧栏、工具条、页脚还是原来那几个实例。
+            重建的表现是「切页时左侧先闪一下占位灰块」。
+         ② 页面内容确实换了 —— 只拦链接不换内容时地址栏变、正文不动。
+         ③ 页级脚本重放 —— 颜色页的色阶表由脚本生成；没重放就是空表。
+
+       实现见 docs/src/docs/docs-nav.ts。这条断言守的是「软导航还在」。 */
+    {
+      currentPage = "软导航";
+      const probes = [
+        { from: "index", to: "colors", expect: "颜色系统", needsScale: true },
+        { from: "colors", to: "theme", expect: "主色与主题", chips: ".tbtn" },
+        /* 组件页挑「表单」底下的：那一层的子项是扁平的一列，展开一次就到。
+           「组件」底下还套着分类，要多展一层，测的不是这里要守的东西。 */
+        { from: "dark", to: "components/input", expect: "UiInput 单行输入框", demos: true, expand: "表单" },
+      ];
+
+      for (const spec of probes) {
+        await page.goto(`${base}/docs/${spec.from}.html`, { waitUntil: "load", timeout: 20000 });
+        await page.waitForTimeout(400);
+
+        /* 给三个外壳实例打标记：换内容后还带着标记 = 没被重建 */
+        await page.evaluate(() => {
+          document.querySelector("#docs-sidebar .side-nav")?.setAttribute("data-probe", "1");
+          document.querySelector("#docs-toolbar .docs-toolbar")?.setAttribute("data-probe", "1");
+          document.querySelector("#docs-footer .site-footer")?.setAttribute("data-probe", "1");
+        });
+
+        const href = spec.to === "components/card" ? "components/card.html" : `${spec.to}.html`;
+        /* 组件页在折叠的父项下面，直接找不到链接。先展开父项再点 ——
+           找不到就退回 location.href 会变成整页跳转，外壳重建，断言就假失败了。 */
+        const clicked = await page.evaluate(
+          ({ h, parentLabel }) => {
+            const link = document.querySelector(`#docs-sidebar a[href$="${h}"]`);
+            if (link) {
+              link.click();
+              return true;
+            }
+            const parent = [...document.querySelectorAll("#docs-sidebar .side-nav__item--parent")]
+              .find((node) => node.textContent?.trim() === parentLabel);
+            parent?.click();
+            return false;
+          },
+          { h: href, parentLabel: spec.expand ?? "" },
+        );
+        if (!clicked) {
+          await page.waitForTimeout(400);
+          const reached = await page.evaluate((h) => {
+            const link = document.querySelector(`#docs-sidebar a[href$="${h}"]`);
+            if (!link) return false;
+            link.click();
+            return true;
+          }, href);
+          if (!reached) {
+            failures.push({
+              page: `${spec.from} → ${spec.to}`,
+              width: "—",
+              reason: "侧栏里找不到目标链接 —— 断言自己的前置条件没满足",
+            });
+            continue;
+          }
+        }
+        await page.waitForTimeout(1400);
+
+        const result = await page.evaluate(
+          (selector) => ({
+            url: location.pathname.split("/docs/")[1],
+            shellKept:
+              document.querySelector("#docs-sidebar .side-nav")?.getAttribute("data-probe") === "1" &&
+              document.querySelector("#docs-toolbar .docs-toolbar")?.getAttribute("data-probe") === "1" &&
+              document.querySelector("#docs-footer .site-footer")?.getAttribute("data-probe") === "1",
+            h1: document.querySelector(".docs-columns > .container h1")?.textContent?.trim() ?? "",
+            active: document.querySelector('#docs-sidebar [aria-current="page"]')?.textContent?.trim() ?? "",
+            containers: document.querySelectorAll(".docs-columns > .container").length,
+            scriptOutput: selector ? document.querySelectorAll(selector).length : -1,
+            demosFilled: [...document.querySelectorAll("[data-demo]")].filter((n) => n.children.length).length,
+          }),
+          spec.needsScale ? "#scaleTable tr" : spec.chips ?? null,
+        );
+
+        if (!result.shellKept) {
+          failures.push({
+            page: `${spec.from} → ${spec.to}`,
+            width: "—",
+            reason: "软导航时外壳被重建（侧栏/工具条/页脚至少一个换了实例）—— 切页会闪占位灰块",
+          });
+        }
+        if (result.containers !== 1) {
+          failures.push({
+            page: `${spec.from} → ${spec.to}`,
+            width: "—",
+            reason: `正文容器有 ${result.containers} 个，应恰好 1 个 —— 旧内容没被替换或替换失败`,
+          });
+        }
+        if (result.h1 !== spec.expect) {
+          failures.push({
+            page: `${spec.from} → ${spec.to}`,
+            width: "—",
+            reason: `正文标题是「${result.h1}」，应为「${spec.expect}」—— 只拦了链接没换内容`,
+          });
+        }
+        if (spec.needsScale && result.scriptOutput < 1) {
+          failures.push({
+            page: `${spec.from} → ${spec.to}`,
+            width: "—",
+            reason: "色阶表是空的 —— 页级脚本没有随内容重放",
+          });
+        }
+        if (spec.chips && result.scriptOutput < 1) {
+          failures.push({
+            page: `${spec.from} → ${spec.to}`,
+            width: "—",
+            reason: "预置主题按钮没渲染 —— 页级脚本没有随内容重放",
+          });
+        }
+        if (spec.demos && result.demosFilled < 1) {
+          failures.push({
+            page: `${spec.from} → ${spec.to}`,
+            width: "—",
+            reason: "演示岛没有挂载 —— 换内容后没重建演示",
+          });
+        }
+      }
+      process.stdout.write("  软导航只换内容 ✓\n");
+    }
   } finally {
     await browser.close();
     if (server) await stopPreview(server.child);

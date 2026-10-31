@@ -32,7 +32,13 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { UiSideNav } from "@/vue";
 import { NAV_LINKS } from "./site";
 import { COMPONENT_NAV } from "./component-nav";
-import { closeSidebar, setSidebarMode, sidebarIsOverlay, sidebarMode } from "./shell-state";
+import {
+  closeSidebar,
+  currentFile,
+  setSidebarMode,
+  sidebarIsOverlay,
+  sidebarMode,
+} from "./shell-state";
 
 /* ============================================================
    规范站侧栏
@@ -46,9 +52,10 @@ import { closeSidebar, setSidebarMode, sidebarIsOverlay, sidebarMode } from "./s
    ⚠️ 用框架自己的 UiSideNav —— 文档站是它的第一个使用方，
       三态（full / mini / hidden）与分级展开都是组件能力，
       不在这里重复实现。
-   ============================================================ */
 
-const props = defineProps<{ currentFile: string }>();
+   ⚠️ 当前页来自 shell-state 的共享 ref，不靠 props：软导航只换右侧
+      内容，侧栏实例不重建。props 只在挂载时传一次，切页后就过期了。
+   ============================================================ */
 
 /** 分组边界用文件名划定。改导航顺序时这里同步改一次。 */
 const GROUPS: Array<{ id: string; title: string; files: string[] }> = [
@@ -74,7 +81,7 @@ const sideNavRef = ref<InstanceType<typeof UiSideNav> | null>(null);
 
 /* 当前项滚进视野：侧栏加到几十项后，打开页面要先看到自己在哪 */
 watch(
-  () => props.currentFile,
+  currentFile,
   async () => {
     await nextTick();
     sideNavRef.value?.scrollActiveIntoView?.();
@@ -90,15 +97,14 @@ function onKeydown(event: KeyboardEvent): void {
 onMounted(() => document.addEventListener("keydown", onKeydown));
 onUnmounted(() => document.removeEventListener("keydown", onKeydown));
 
-/* 当前页在 NAV_LINKS 里没有 id，用文件名当 id —— 与 activeId 对齐 */
-/* 子目录页的 id 带目录前缀，与组件子项 id 对齐 */
-const activeId = computed(() =>
-  props.currentFile.includes("/") ? props.currentFile : props.currentFile,
-);
+/* 当前页在 NAV_LINKS 里没有 id，用文件名当 id —— 与 activeId 对齐。
+   组件页的 id 带 components/ 前缀，与子项 id 对齐。 */
+const activeId = computed(() => currentFile.value);
 
 /* 组件页在 docs/components/ 下，根页面在 docs/ 下 —— 相对路径不同。
-   用当前页是否在子目录判断，不猜。 */
-const inSubdir = computed(() => props.currentFile.includes("/"));
+   用当前页是否在子目录判断，不猜。软导航后这一项会跟着当前页重算，
+   侧栏里的链接始终相对当前地址。 */
+const inSubdir = computed(() => currentFile.value.includes("/"));
 const prefix = computed(() => (inSubdir.value ? "../" : ""));
 
 /* 表单组件单独归到「表单」这一项下 —— 它们和 form.html 讲的是同一件事：
@@ -153,6 +159,12 @@ const groups = computed(() =>
 );
 
 function onNavigate(item: { href?: string }): void {
-  if (item.href) window.location.href = item.href;
+  /* 跳转不在这里做：文档站所有内部链接由 docs-nav.ts 统一拦截，
+     走「只换右侧内容」的软导航。
+
+     ⚠️ 只有窄屏覆盖层才需要收起。宽屏下无条件 closeSidebar() 会把
+        整条侧栏设成 hidden —— 点一次导航导航就没了，看起来像跳转把
+        界面弄坏了（实测踩到）。 */
+  if (item.href && sidebarIsOverlay.value) closeSidebar();
 }
 </script>

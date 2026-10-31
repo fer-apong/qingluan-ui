@@ -7,12 +7,14 @@
 <link rel="stylesheet" href="../../src/styles/index.css">
 <link rel="stylesheet" href="../docs.css">
 <link rel="stylesheet" href="../nav.css">
-<link rel="stylesheet" href="components-page.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
 <!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
      类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
      排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
-<link rel="stylesheet" href="../demo/form.css">
-<link rel="stylesheet" href="../demo/components.css">
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
 </head>
 <body>
 

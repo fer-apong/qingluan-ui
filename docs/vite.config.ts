@@ -79,20 +79,44 @@ const PAGES = [
 /* 首帧前把侧栏形态写到 <html data-sidebar-mode>，CSS 据此定列宽 */
 const SIDEBAR_MODE_SCRIPT = `(function(){try{var m=localStorage.getItem("docs-sidebar-mode");var d=document.documentElement;if(m==="mini"||m==="hidden"){d.setAttribute("data-sidebar-mode",m);}else{d.setAttribute("data-sidebar-mode","full");}}catch(e){}})();`;
 
-/* 侧栏占位：首帧就画出品牌与一块灰色导航骨架。
-   留空的列会让「右侧内容先出现、左侧导航后出现」更明显 ——
-   Vue 挂载时整块替换，占位带 aria-hidden。 */
-const SIDEBAR_PLACEHOLDER = [
-  '<div class="side-nav side-nav--full side-nav--placeholder" aria-hidden="true">',
-  '  <div class="side-nav__brand">',
-  '    <span class="side-nav__brand-mark"></span>',
-  '    <span class="side-nav__brand-text">通用 UI 规范</span>',
-  '  </div>',
-  '  <div class="side-nav__scroll">',
-  '    <div class="side-nav__placeholder-rows"></div>',
-  '  </div>',
-  '</div>',
-].join("\n");
+/* 侧栏占位：首帧就画出品牌与导航群的形状。
+   ⚠️ 形状要像导航，不能是一整块灰矩形 —— 一整块灰块看起来像「导航
+      加载失败」，而按行排列的灰条读起来才是「这里马上会有东西」。
+      行高与间距对齐真实项（36px 项、8px 组间距、14px 组标题），
+      Vue 挂载替换时不会发生整体位移。占位带 aria-hidden。 */
+const SIDEBAR_PLACEHOLDER = (() => {
+  const group = (title: number, rows: number) =>
+    [
+      '    <div class="side-nav__placeholder-group">',
+      title ? '      <span class="side-nav__placeholder-title"></span>' : "",
+      ...Array.from(
+        { length: rows },
+        (_, index) =>
+          `      <span class="side-nav__placeholder-row" style="--row-w: ${
+            [68, 54, 61, 48][index % 4]
+          }%"></span>`,
+      ),
+      '    </div>',
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+  return [
+    '<div class="side-nav side-nav--full side-nav--placeholder" aria-hidden="true">',
+    '  <div class="side-nav__brand">',
+    '    <span class="side-nav__brand-mark"></span>',
+    '    <span class="side-nav__brand-text">通用 UI 规范</span>',
+    '  </div>',
+    '  <div class="side-nav__scroll">',
+    '    <div class="side-nav__placeholder-rows">',
+    group(1, 2),
+    group(1, 5),
+    group(1, 3),
+    '    </div>',
+    '  </div>',
+    '</div>',
+  ].join("\n");
+})();
 
 const SHELL_OPEN = [
   '<div class="docs-root">',
@@ -145,8 +169,65 @@ function browserScriptPrefix(relPath: string): string {
   return depth > 0 ? "../".repeat(depth) : "";
 }
 
-function injectShell(html: string, warn: (msg: string) => void, relPath = ""): string {
-  /* 已经注入过就跳过（dev 中间件与 closeBundle 都可能触发） */
+/* ============================================================
+   构建产物里标记「页级样式」
+   ------------------------------------------------------------
+   软导航切页时，只保留目标页需要的样式（见 docs-nav.ts）。
+   源码里 demo/*.css 有清晰路径，构建后却被 Vite 改写成
+   /assets/form-Bk5W8KMw.css —— 按路径认不出来。
+
+   所以按「交集」判定：每页都引的 CSS 是全站共享（主包），
+   其余就是本页专属。这个判定不依赖文件名，改构建配置也不用同步维护。
+   ============================================================ */
+function markPageStyles(this: { warn(msg: string): void }, docsOut: string): void {
+  const files: string[] = [];
+  const walk = (dir: string): void => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const abs = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(abs);
+      else if (entry.name.endsWith(".html")) files.push(abs);
+    }
+  };
+  walk(docsOut);
+
+  const cssOf = (html: string): string[] =>
+    [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g)].map((m) => m[1]!);
+
+  const byFile = new Map<string, { html: string; css: string[] }>();
+  for (const file of files) {
+    const html = fs.readFileSync(file, "utf8");
+    byFile.set(file, { html, css: cssOf(html) });
+  }
+
+  const first = [...byFile.values()][0];
+  if (!first) return;
+  let shared = new Set(first.css);
+  for (const { css } of byFile.values()) shared = new Set(css.filter((href) => shared.has(href)));
+
+  /* 交集为空说明判定前提不成立（比如某页漏引主包）。此时不标记 ——
+     标记错的后果是切页把主样式卸掉，比「页级样式残留」严重得多。 */
+  if (shared.size === 0) {
+    this.warn("页级样式标记跳过：没有找到所有页面共用的 CSS");
+    return;
+  }
+
+  for (const [file, { html, css }] of byFile) {
+    let out = html;
+    for (const href of css) {
+      if (shared.has(href)) continue;
+      if (out.includes(`href="${href}" data-docs-page-style`)) continue;
+      /* 用正则而不是整串匹配：Vite 输出属性顺序可能变（crossorigin 的位置） */
+      const escaped = href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      out = out.replace(
+        new RegExp(`<link([^>]*?)href="${escaped}"([^>]*)>`),
+        `<link$1href="${href}" data-docs-page-style$2>`,
+      );
+    }
+    if (out !== html) fs.writeFileSync(file, out);
+  }
+}
+
+function injectShell(html: string, warn: (msg: string) => void, relPath = ""): string {  /* 已经注入过就跳过（dev 中间件与 closeBundle 都可能触发） */
   if (html.includes('id="docs-sidebar"')) return html;
 
   let out = html;
@@ -177,6 +258,18 @@ function injectShell(html: string, warn: (msg: string) => void, relPath = ""): s
     out = out.replace(
       "</head>",
       `  ${BOOT_MARK}<script src="${prefix}theme-boot.js"></script>\n</head>`,
+    );
+  }
+
+  /* 页级脚本的生命周期登记表。必须在所有页级内联脚本之前就位 ——
+     这些脚本在 body 末尾执行，而本脚本写在 </head>，顺序满足。
+     软导航切页时，页级脚本用 DocsPage.on() 登记的监听会被统一解绑，
+     否则旧闭包会继续响应主题切换与窗口缩放（见 docs/page-runtime.js）。 */
+  if (!out.includes("page-runtime.js") && out.includes("</head>")) {
+    const prefix = browserScriptPrefix(relPath);
+    out = out.replace(
+      "</head>",
+      `  <script src="${prefix}page-runtime.js"></script>\n</head>`,
     );
   }
 
@@ -386,6 +479,7 @@ export default defineConfig({
           "theme-presets.browser.js",
           "theme-live.js",
           "theme-boot.js",
+          "page-runtime.js",
         ]) {
           const from = path.join(repoRoot, "docs", file);
           if (!fs.existsSync(from)) {
@@ -394,6 +488,8 @@ export default defineConfig({
           }
           fs.copyFileSync(from, path.join(docsOut, file));
         }
+
+        markPageStyles.call(this, docsOut);
       },
     },
   ],

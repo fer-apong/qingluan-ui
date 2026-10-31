@@ -542,8 +542,8 @@ import "ui-standards/styles";
 ### 文档站
 
 - 独立包：`docs/package.json`，`file:..` 依赖框架。
-- 三栏布局由 `main.ts` 在运行时包裹，页面源码仍只有正文。
 - 演示由 `demos/` 下的真实组件渲染；代码块运行时注入复制按钮。
+- 点导航只换右侧内容，外壳不重建（见 §11「软导航」）。
 
 ### 文档站外壳（后台式）
 
@@ -622,6 +622,63 @@ h3 子项再小一档并缩进。
 3. 仓库 HTML 是 CRLF，匹配一律用 `
 ?
 `。
+
+### 软导航（点导航只换右侧内容）
+
+**整页重载会重画一次外壳**：侧栏先显示占位、导航要等 Vue 重新挂载，
+快速连点时尤其明显。现在点站内链接只替换 `.docs-columns` 里的 `.container`，
+侧栏、工具条、页脚保持同一个实例。
+
+三件事**必须一起做到**，只做一半比不做更糟：
+
+| 要做的事 | 在哪里 | 漏掉的后果 |
+|---|---|---|
+| 换内容 + 换页级样式 | `docs/src/docs/docs-nav.ts` | 新页面缺演示件样式；旧页面样式残留 |
+| 重放页级脚本 | 同上（按原顺序执行内联 / 外链脚本） | 颜色页色阶表、主题页预置按钮是空的 |
+| 卸载旧实例 | `main.ts` 的 `unmountPageContent` | 演示岛与页内目录的观察者留在已移除的节点上 |
+
+**页级脚本登记全局监听必须用 `DocsPage`**（`docs/page-runtime.js`，由外壳注入）：
+
+```js
+var P = window.DocsPage || { on: function (t, ty, h) { t.addEventListener(ty, h); } };
+P.on(document, "themechange", render);   // 切页时自动解绑
+P.ready(function () { /* 相当于 window.load，但切页后也会执行 */ });
+```
+
+`window.load` 在软导航下**不会触发** —— 那次 load 在首屏就过去了。
+用 `P.ready()` 代替；`P.timeout()` / `P.observe()` 分别登记定时器与观察者。
+
+**哪些脚本不重放**：`type="module"`（入口）、`theme-boot.js`、
+`page-runtime.js`、以及写入 `<html>` 属性的外壳初始化脚本（按标记跳过）。
+主题运行时三件套（`color-core` / `theme-presets` / `theme-live`）按需加载并
+用 `window` 上的入口做幂等判断，避免重复执行。
+
+**首屏与切页走同一组函数**（`mountPageContent` / `unmountPageContent`），
+不要为「第一次」单写一套 —— 两套行为一定会在某处分叉。
+
+**失败一律退回整页跳转。** 软导航是优化，不是新的失败点：抓不到 HTML、
+找不到 `.container`、样式加载失败，都不能让用户停在旧页面上。
+
+**历史记录**：`pushState` 前把当前 `scrollY` 存进 state，后退时按它还原
+（浏览器的自动恢复会在新内容插入前跑完，落点常常是 0）。因此
+`history.scrollRestoration = "manual"`。判断「是不是同一页」要看**已渲染的
+路径**，不能读 `location` —— `popstate` 触发时地址已经变了。
+
+`npm run check:overflow` 里有一条「软导航只换内容」断言，逐条验证：
+外壳实例没换、正文容器恰好一个、页级脚本产物（色阶表 / 预置按钮）有内容、
+演示岛挂载成功。
+
+### 首屏占位与切页骨架
+
+两处骨架都要求**形状贴近真实内容**，否则「灰块 → 真内容」会跳一下：
+
+- 侧栏占位（`docs/vite.config.ts` 的 `SIDEBAR_PLACEHOLDER`）：按分组画出
+  若干条 36px 高的行 + 组标题，**不能是一整块灰矩形** —— 那样看起来像
+  「导航加载失败」。
+- 切页骨架（`DocsLoading.vue`）：标题 + 导语 + 区块标题 + 正文 + 表格。
+  等待超过 140ms 才挂，本机开发下不闪；历史前进 / 后退不挂（那一下应该即时）。
+
+骨架用的是框架自己的 `UiSkeleton` —— 组件库的骨架屏第一个使用方是文档站。
 
 ## 12. 组件页生成（Markdown 单一源）
 

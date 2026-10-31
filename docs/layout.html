@@ -965,6 +965,10 @@
 (function () {
   "use strict";
 
+  /* 跨页监听登记：切页时由 DocsPage 统一解绑（见 docs/page-runtime.js） */
+  var P = window.DocsPage || { on: function (t, ty, h) { t.addEventListener(ty, h); },
+    ready: function (fn) { fn(); } };
+
   var $ = function (s) { return document.querySelector(s); };
   var demoC = $("#demoC");
   var stage = $("#stage");
@@ -1172,8 +1176,8 @@
   }
 
   function renderAll() { measure(); renderTable(); }
-  addEventListener("resize", renderAll);
-  addEventListener("load", function () {
+  P.on(window, "resize", renderAll);
+  P.ready(function () {
     renderAll();
     renderGrids();
     if (document.fonts) document.fonts.ready.then(renderAll);

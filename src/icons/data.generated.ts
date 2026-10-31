@@ -2,7 +2,7 @@
  * 自动生成 —— 请勿手工编辑
  * ------------------------------------------------------------
  * 由 scripts/build-icon-data.mjs 从下面两套 sprite 生成：
- *   src/icons/tabler.svg   界面图标 329 个（MIT）
+ *   src/icons/tabler.svg   界面图标 330 个（MIT）
  *   src/icons/brands.svg   品牌 logo 71 个（CC0）
  *
  * 为什么把符号内容内联成字符串：
@@ -346,6 +346,7 @@ export const UI_ICON_PATHS: Record<string, string> = {
   "books": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zm4 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1zM5 8h4m0 8h4\"/><path d=\"m13.803 4.56l2.184-.53c.562-.135 1.133.19 1.282.732l3.695 13.418a1.02 1.02 0 0 1-.634 1.219l-.133.041l-2.184.53c-.562.135-1.133-.19-1.282-.732L13.036 5.82a1.02 1.02 0 0 1 .634-1.219zM14 9l4-1m-2 8l3.923-.98\"/></g>",
   "notebook": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1m3 0v18m4-14h2m-2 4h2\"/>",
   "notes": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zm4 2h6m-6 4h6m-6 4h4\"/>",
+  "layout-sidebar-left-collapse": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm5-2v16\"/><path d=\"m15 10l-2 2l2 2\"/></g>",
 };
 
 export const BRAND_ICON_PATHS: Record<string, string> = {
@@ -596,6 +597,7 @@ export type BuiltinUiIconName =
   | "layout-list"
   | "layout-rows"
   | "layout-sidebar"
+  | "layout-sidebar-left-collapse"
   | "layout-sidebar-left-expand"
   | "layout-sidebar-right-expand"
   | "leaf"

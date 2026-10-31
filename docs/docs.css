@@ -421,20 +421,73 @@ h3 { font-size: var(--fs-h4); }
 
 .docs-toolbar__nav-btn { margin-right: auto; }
 
-/* 侧栏占位：首帧的骨架，Vue 挂载时整块替换 */
+/* ---------- 侧栏占位与切页骨架 ----------
+   两处骨架画的是同一种东西（导航项 / 文档内容），形状必须贴近真实
+   内容，否则「灰块 → 真内容」时会跳一下。尺寸全部对齐真实项：
+   导航项 36px 高、组间距 --space-5、组标题 8px 下边距。
+
+   ⚠️ 占位不能画成一整块 240px 灰矩形。那样看起来像「导航加载失败」，
+      而按行排列的灰条读起来才是「这里马上会有内容」。 */
 .docs-root__sidebar > .side-nav--placeholder { pointer-events: none; }
-.side-nav__placeholder-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-.side-nav__placeholder-rows::before,
-.side-nav__placeholder-rows::after {
-  content: "";
-  display: block;
-  height: 30px;
+
+.side-nav__placeholder-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: 4px;
+}
+
+.side-nav__placeholder-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.side-nav__placeholder-title {
+  width: 32px;
+  height: 12px;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--surface-subtle);
+}
+
+.side-nav__placeholder-row {
+  width: var(--row-w, 60%);
+  height: 36px;
   border-radius: var(--radius-sm);
   background: var(--surface-subtle);
 }
-.side-nav__placeholder-rows { height: 240px; }
-.side-nav__placeholder-rows::before { height: 240px; }
-.side-nav__placeholder-rows::after { display: none; }
+
+/* 切页骨架：宽度跟正文列一致。用视口宽会让右侧目录在加载瞬间
+   被挤出去再回来，那一下比没有骨架更显眼。 */
+.docs-loading-host {
+  width: 100%;
+  max-width: var(--docs-content-max);
+  padding-block: var(--space-6);
+}
+
+.docs-loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.docs-loading__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-12);
+}
+
+.docs-loading__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* 加载中隐藏旧的页内目录：目录条目来自上一页，留着会让读者以为
+   新页面就是那几节。新目录在内容挂载后重建。 */
+.docs-columns[data-loading] > .docs-columns__toc { visibility: hidden; }
 
 /* ---------- 阅读区（后台式：左贴边，不居中） ----------
    ┌──────────┬──────────────────────────────────────────┐

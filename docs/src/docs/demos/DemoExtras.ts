@@ -185,7 +185,6 @@ export const DemoStepTabs = defineComponent({
     return () =>
       h(
         UiStepTabs,
-  UiBackToTop,
         { steps, label: "发布流程" },
         Object.fromEntries(
           steps.map((s) => [s.id, () => h("p", { class: "sub" }, panels[s.id]!)]),

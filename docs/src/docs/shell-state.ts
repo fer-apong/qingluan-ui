@@ -16,6 +16,29 @@ import { computed, ref, watch } from "vue";
 
 export type SidebarMode = "full" | "mini" | "hidden";
 
+/* ------------------------------------------------------------
+   当前页面
+   ------------------------------------------------------------
+   软导航只替换右侧内容，侧栏实例不重建，所以「当前页」必须是响应式的
+   共享状态，不能再靠 createApp 的 props 传一次。
+
+   id 的形状与导航数据一致：根页面是 "colors.html"，组件页是
+   "components/card.html"。组件页带目录前缀，侧栏才能对上子项。
+   ------------------------------------------------------------ */
+
+function detectCurrentFile(): string {
+  if (typeof location === "undefined") return "index.html";
+  const parts = location.pathname.split("/").filter(Boolean);
+  const file = parts[parts.length - 1] || "index.html";
+  return parts[parts.length - 2] === "components" ? `components/${file}` : file;
+}
+
+export const currentFile = ref(detectCurrentFile());
+
+export function setCurrentFile(next: string): void {
+  currentFile.value = next;
+}
+
 const STORAGE_KEY = "docs-sidebar-mode";
 const NARROW_QUERY = "(max-width: 879px)";
 
