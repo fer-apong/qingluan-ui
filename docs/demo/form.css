@@ -27,28 +27,9 @@
 .checklist li::before{content:"✓";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--color-success-bg);color:var(--color-success-text);font-size:var(--fs-sm);font-weight:700;display:flex;align-items:center;justify-content:center}
 .checklist li.todo::before{content:"○";background:var(--surface-subtle);color:var(--text-muted)}
 
-.dp{width:296px;max-width:100%;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-media);box-shadow:var(--shadow-pop);padding:16px}
-.dp__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.dp__title{font-size:var(--fs-ui);font-weight:600;color:var(--text-heading)}
-.dp__nav{display:flex;gap:4px}
-.dp__nav button{width:28px;height:28px;border:0;background:transparent;border-radius:6px;cursor:pointer;color:var(--text-secondary);font-size:var(--fs-ui)}
-.dp__nav button:hover{background:var(--surface-subtle);color:var(--text-heading)}
-.dp__grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.dp__dow{font-size:var(--fs-sm);color:var(--text-muted);text-align:center;padding:4px 0;font-weight:600}
-.dp__d{aspect-ratio:1;border:0;background:transparent;border-radius:7px;font-size:var(--fs-ui);color:var(--text-body);cursor:pointer;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center}
-.dp__d:hover{background:var(--surface-subtle)}
-.dp__d--muted{color:var(--text-muted)}
-.dp__d--today{font-weight:700;color:var(--text-brand);box-shadow:inset 0 0 0 1px var(--border-brand)}
-/* 顺序要紧：--range 在前、--sel 在后。
-   区间起点/终点同时带这两个类，若 --range 写在后面会覆盖掉实心背景，
-   变成"起点也是浅色"，整段区间就看不出边界了。 */
-/* 区间中段要跟随深浅模式翻转，不能用固定色阶 */
-.dp__d--range{background:var(--surface-tint-2);color:var(--text-on-tint);border-radius:0}
-.dp__d--sel{background:var(--action-primary);color:var(--text-on-primary);font-weight:600}
-.dp__d--rs{border-radius:7px 0 0 7px}
-.dp__d--re{border-radius:0 7px 7px 0}
-.dp__foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-subtle);font-size:var(--fs-sm);color:var(--text-secondary)}
-
+/* 日期面板的样式在 src/styles/components.css 里（UiDatePicker 是随包发布的组件）。
+   这里原来有一份复制品，它未进 @layer，会压过组件自己的规则 ——
+   区间中段的高亮因此一直不生效。已删除，不要再加回来。 */
 .pop{width:280px;max-width:100%}
 .pop__panel{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-media);box-shadow:var(--shadow-pop);padding:6px;margin-top:6px;max-height:264px;overflow-y:auto}
 .pop__opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;font-size:var(--fs-ui);cursor:pointer;color:var(--text-body)}

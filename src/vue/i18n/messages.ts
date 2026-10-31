@@ -44,6 +44,14 @@ export interface UiMessages {
   "date.today": string;
   "date.clear": string;
   "date.weekdays": string; // 逗号分隔，从周一开始
+  "date.rangePlaceholder": string;
+  "date.rangePickEnd": string;
+  "date.rangePickStart": string;
+  "date.rangeDays": string; // 含 {n}
+  "date.pickMonth": string;
+  "date.prevYear": string;
+  "date.nextYear": string;
+  "date.months": string; // 逗号分隔，一到十二月
 
   /** 多选下拉 */
   "multiselect.placeholder": string;

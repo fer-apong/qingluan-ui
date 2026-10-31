@@ -1963,7 +1963,113 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   justify-content: space-between;
   margin-bottom: var(--space-3);
 }
-.dp__title { font-size: var(--fs-ui); font-weight: var(--fw-semibold); color: var(--text-heading); }
+/* 标题本身就是年月跳转的开关 */
+.dp__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  margin-left: calc(var(--space-2) * -1);
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+  cursor: pointer;
+}
+.dp__title:hover { background: var(--surface-subtle); }
+.dp__title:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+.dp__caret {
+  width: 5px; height: 5px;
+  margin-top: -2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  opacity: .6;
+}
+
+/* 年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时
+   「近一年」这类选择要按十几次。 */
+.dp__picker { padding-bottom: var(--space-1); }
+.dp__picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+}
+.dp__picker-head button {
+  width: 28px; height: 28px;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: var(--fs-ui);
+}
+.dp__picker-head button:hover { background: var(--surface-subtle); color: var(--text-heading); }
+.dp__picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+}
+.dp__picker-month {
+  padding: var(--space-2) 0;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+  cursor: pointer;
+}
+.dp__picker-month:hover { background: var(--surface-subtle); color: var(--text-heading); }
+.dp__picker-month--current {
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+  font-weight: var(--fw-medium);
+}
+.dp__picker-month--current:hover { background: var(--action-primary); color: var(--text-on-primary); }
+
+/* 区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，
+   没有这一行用户就失去「我点了哪儿」的参照。 */
+.dp__range-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  font-size: var(--fs-sm);
+}
+.dp__range-start {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-brand);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dp__range-start--empty,
+.dp__range-start:disabled {
+  color: var(--text-muted);
+  font-weight: var(--fw-regular);
+  cursor: default;
+  text-decoration: none;
+}
+.dp__range-arrow { color: var(--text-muted); }
+.dp__range-end { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.dp__range-end--waiting { color: var(--text-brand); font-weight: var(--fw-semibold); }
+
 .dp__nav { display: flex; gap: var(--space-1); }
 .dp__nav button {
   width: 28px; height: 28px;
@@ -2002,10 +2108,47 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 .dp__d:disabled:hover { background: transparent; }
 /* 今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆 */
 .dp__d--today { box-shadow: inset 0 0 0 1px var(--border-brand); }
+/* 区间内、但两端之外的日子：浅底 + 正常文字。
+   不能用实心品牌块 —— 碧青实心底配白字只有 2.44:1，一整段都是这种字会糊。
+   底用 --surface-tint-2，它本来就是「小面积高亮」的令牌。 */
+.dp__d--in-range {
+  background: var(--surface-tint-2);
+  color: var(--text-body);
+  border-radius: 0;
+}
+.dp__d--in-range:hover { background: var(--surface-tint-2); filter: brightness(1.12); }
+/* 两端是实心品牌块。区间中间那个格子两侧不留圆角，
+   视觉上连成一条 —— 否则每格都是独立圆角，区间读成散点。 */
 .dp__d--sel {
   background: var(--action-primary);
   color: var(--text-on-primary);
   font-weight: var(--fw-semibold);
+  border-radius: var(--radius-sm);
+}
+/* 起点右侧、终点左侧的格子把相邻的圆角抹平，让区间连成带 */
+.dp__d--sel.dp__d--range-start { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.dp__d--sel.dp__d--range-end { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+/* 起点就是终点（区间只有一天）时两侧都保留圆角 */
+.dp__d--sel.dp__d--range-start.dp__d--range-end {
+  border-radius: var(--radius-sm);
+}
+.dp__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--border-subtle);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.dp__summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .dp__foot {
   display: flex;

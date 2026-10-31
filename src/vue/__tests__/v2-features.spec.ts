@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mount } from "@vue/test-utils";
 import { defineComponent, h, nextTick, ref } from "vue";
 import UiPagination from "../components/UiPagination.vue";
@@ -520,6 +520,20 @@ describe("UiCardSelect", () => {
 });
 
 describe("UiDatePicker", () => {
+  /* 面板是 Teleport 到 body 的，用例之间要清干净 ——
+     残留的 .dp / .popover 会让后面的用例（包括别的 describe）
+     用 document.querySelector 抓到过期节点。
+     ⚠️ 不能写 document.body.innerHTML = ""：那样会把别处
+        attachTo 挂上的容器一起清掉，后面的 describe 会拿到空节点。
+     ⚠️ 只清 beforeEach 不够：最后一个用例的残留会留给下一个 describe，
+        所以 afterEach 也要清。 */
+  function clearPanels() {
+    document.body.querySelectorAll(".dp").forEach((n) => n.remove());
+    document.body.querySelectorAll(".popover").forEach((n) => n.remove());
+  }
+  beforeEach(clearPanels);
+  afterEach(clearPanels);
+
   it("未选时显示占位，选中后显示日期", () => {
     const empty = mount(UiDatePicker, { props: { label: "日期" } });
     expect(empty.find(".select-trigger__placeholder").exists()).toBe(true);
@@ -603,6 +617,144 @@ describe("UiDatePicker", () => {
     expect(late!.disabled).toBe(true);
     expect(inside!.disabled).toBe(false);
     wrapper.unmount();
+  });
+
+  /* 区间模式：两步选择。
+     组件是受控的 —— 它发出 update:range 之后，状态要靠父级回填。
+     下面的 helper 用 v-model:range 包一层，模拟真实使用。 */
+  async function mountRange(initial: [string, string]) {
+    const value = ref<[string, string]>(initial);
+    const Host = defineComponent({
+      setup: () => () =>
+        h(UiDatePicker, {
+          label: "日期",
+          range: value.value,
+          "onUpdate:range": (next: [string, string]) => {
+            value.value = next;
+          },
+        }),
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    await wrapper.get("button.select-trigger").trigger("click");
+    await nextTick();
+    await nextTick();
+    return { wrapper, value };
+  }
+
+  /* 面板是 Teleport 到 body 的，上一个用例的残留会串到下一个用例里。
+     取最后一个 —— 最新的那个属于当前用例。 */
+  function panelEl(): HTMLElement {
+    const list = document.body.querySelectorAll<HTMLElement>(".dp");
+    const panel = list[list.length - 1];
+    if (!panel) throw new Error("面板没有打开");
+    return panel;
+  }
+
+  /* 默认找本月那一格（42 格里含相邻月的补齐格，同一个数字可能出现两次） */
+  function dayCell(panel: Element, label: string): HTMLButtonElement {
+    const cell = [...panel.querySelectorAll<HTMLButtonElement>(".dp__d")].find(
+      (c) => c.textContent?.trim() === label && !c.className.includes("muted"),
+    );
+    if (!cell) throw new Error(`找不到日期格 ${label}`);
+    return cell;
+  }
+
+  /* 补齐格：上一月 / 下一月显示在 42 格边缘的那几天。
+     跨月区间的另一端往往落在这里 —— 用它才验证得了「跨月连续」。 */
+  function mutedCell(panel: Element, label: string): HTMLButtonElement {
+    const cell = [...panel.querySelectorAll<HTMLButtonElement>(".dp__d--muted")].find(
+      (c) => c.textContent?.trim() === label,
+    );
+    if (!cell) throw new Error(`找不到补齐格 ${label}`);
+    return cell;
+  }
+
+  it("区间模式：第一下只定起点，面板不关", async () => {
+    const { wrapper, value } = await mountRange(["", ""]);
+    dayCell(panelEl(), "12").click();
+    await nextTick();
+    expect(value.value).toEqual(["2026-10-12", ""]);
+    /* 面板仍在（起点常驻行还在） */
+    expect(document.body.querySelector(".dp__range-head")).toBeTruthy();
+    wrapper.unmount();
+  });
+
+  it("区间模式：第二下发出完整两端并关闭面板", async () => {
+    const { wrapper, value } = await mountRange(["2026-10-05", ""]);
+    dayCell(panelEl(), "20").click();
+    await nextTick();
+    expect(value.value).toEqual(["2026-10-05", "2026-10-20"]);
+    expect(document.body.querySelector(".dp")).toBeNull();
+    wrapper.unmount();
+  });
+
+  it("区间模式：第二下早于起点时重启区间，不交换两端", async () => {
+    const { wrapper, value } = await mountRange(["2026-10-20", ""]);
+    dayCell(panelEl(), "8").click();
+    await nextTick();
+    /* 起点改成 08，还没有终点 */
+    expect(value.value).toEqual(["2026-10-08", ""]);
+    wrapper.unmount();
+  });
+
+  /* 跨月高亮是这次的核心要求：中间那段必须像双月视图一样连起来 */
+  it("区间模式：跨月时中间那段带 in-range 类，两端带 sel", async () => {
+    const { wrapper } = await mountRange(["2026-10-28", "2026-11-05"]);
+    const panel = panelEl();
+    /* 10 月视图：28 日是起点、29–31 在区间内 */
+    expect(dayCell(panel, "28").className).toContain("dp__d--range-start");
+    expect(dayCell(panel, "30").className).toContain("dp__d--in-range");
+    expect(dayCell(panel, "27").className).not.toContain("dp__d--in-range");
+    /* 42 格里包含 11 月 1–8 的补齐格，终点 11-05 就在其中 */
+    expect(mutedCell(panel, "5").className).toContain("dp__d--range-end");
+    wrapper.unmount();
+  });
+
+  it("区间模式：跨年也连续（12 月 → 次年 1 月）", async () => {
+    const { wrapper } = await mountRange(["2026-12-30", "2027-01-03"]);
+    const panel = panelEl();
+    expect(dayCell(panel, "30").className).toContain("dp__d--range-start");
+    expect(dayCell(panel, "31").className).toContain("dp__d--in-range");
+    /* 12 月视图右侧的补齐格到次年 1 月 3 日为止：
+       1、2 日在区间内，3 日是终点 */
+    expect(mutedCell(panel, "2").className).toContain("dp__d--in-range");
+    expect(mutedCell(panel, "3").className).toContain("dp__d--range-end");
+    wrapper.unmount();
+  });
+
+  it("区间模式：只有一天时两端都保留圆角", async () => {
+    const { wrapper } = await mountRange(["2026-10-10", "2026-10-10"]);
+    const cell = dayCell(panelEl(), "10");
+    expect(cell.className).toContain("dp__d--range-start");
+    expect(cell.className).toContain("dp__d--range-end");
+    expect(cell.className).not.toContain("dp__d--in-range");
+    wrapper.unmount();
+  });
+
+  it("区间模式：底部显示两端与天数", async () => {
+    const { wrapper } = await mountRange(["2026-10-01", "2026-10-07"]);
+    const summary = panelEl().querySelector(".dp__summary")!.textContent!;
+    expect(summary).toContain("2026-10-01");
+    expect(summary).toContain("2026-10-07");
+    expect(summary).toContain("7");
+    wrapper.unmount();
+  });
+
+  it("点标题打开年月跳转，选月份后回到日历", async () => {
+    const { panel } = await openPicker({ label: "日期", modelValue: "2026-10-10" });
+    expect(panel!.querySelector(".dp__picker")).toBeNull();
+    (panel!.querySelector(".dp__title") as HTMLElement).click();
+    await nextTick();
+    const picker = document.body.querySelector(".dp__picker")!;
+    expect(picker).toBeTruthy();
+    const months = [...picker.querySelectorAll<HTMLElement>(".dp__picker-month")];
+    expect(months).toHaveLength(12);
+    /* 当前月份被标出来 */
+    expect(picker.querySelectorAll(".dp__picker-month--current")).toHaveLength(1);
+    months[2]!.click();
+    await nextTick();
+    expect(document.body.querySelector(".dp__picker")).toBeNull();
+    expect(document.body.querySelector(".dp__title")!.textContent).toContain("3 月");
   });
 });
 

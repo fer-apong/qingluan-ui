@@ -175,6 +175,9 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "date-picker-required": dateVariant("required"),
   "date-picker-error": dateVariant("error"),
   "date-picker-disabled": dateVariant("disabled"),
+  "date-picker-range": dateVariant("range"),
+  "date-picker-range-filled": dateVariant("range-filled"),
+  "date-picker-range-error": dateVariant("range-error"),
 
   select: DemoSelect,
   choice: DemoChoice,
