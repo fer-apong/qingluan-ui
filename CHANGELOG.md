@@ -941,6 +941,29 @@ Vite 只处理 `<script type="module">`，普通 script 既不解析也不拷贝
 - `dark.html` 第 03 节重写（表面：近中性阶梯；品牌暗面只用于有界色块）
 - 核心决策速查、主题页的推导表、常见错误清单同步更新
 
+## [2.3.6] - 2026-10-31
+
+修 `UiCardSelect` 的选中态圆圈。
+
+### 修复
+
+- **卡片选中时，只有外边框变色，里面的单选圆圈和未选中时一样。** 根因是类名
+  不匹配：勾选态样式写在 `.choice__input:checked + .choice__mark` 上，而卡片里的
+  input 只有 `choice-card__input` 这一个类。于是选中时边框变了（那条规则用的是
+  `:has(.choice-card__input:checked)`），圆圈却完全没反应 —— 实测仍是
+  `--surface-card` 底、`--border-strong` 边，中间那个实心点的 scale 是 0。
+
+  现在 input 同时带 `choice__input` 与 `choice-card__input`，选中时圆圈变成
+  品牌色底 + 白色实心点，与 `UiRadioGroup` 完全一致。
+
+- **禁用卡片的圆圈之前也是全亮的**，同一条规则没命中。现在跟着变灰。
+
+### 文档
+
+- `docs/form.html` 与 `docs/surfaces.html` 的卡片式示例补上 `choice__input`
+  类名 —— 它们原来示范的是「只写 choice-card__input」，照抄会得到边框变、
+  圆圈不变。`form.html` 的说明也改为「两个类名都要写」。
+
 ## [2.3.5] - 2026-10-29
 
 修 `UiStepper` 的宽度与单位位置。

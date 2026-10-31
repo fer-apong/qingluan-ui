@@ -258,9 +258,10 @@
       <br><br>
       <b>原生 input 隐藏但保留</b>（用 <code>clip</code> 而不是 <code>display:none</code>），否则键盘和读屏软件都访问不到。<code>:focus-visible</code> 时给 <code>.choice__mark</code> 加焦点环。
       <br><br>
-      <b>卡片式复用同一套勾选标记</b>（还是 <code>.choice__mark</code>），但 input 换成
-      <code>.choice-card__input</code>，同样用 <code>opacity</code> + 零尺寸隐藏；
-      焦点环加在整张卡片上，因为可点区域是整块。
+      <b>卡片式复用同一套勾选标记</b>（还是 <code>.choice__mark</code>），input 上
+      <b>两个类名都要写</b>：<code>choice__input</code> 承载选中 / 禁用的全部状态样式，
+      <code>choice-card__input</code> 是卡片式的别名；只写后者时卡片边框会变、里面的
+      圆圈不动。焦点环加在整张卡片上，因为可点区域是整块。
     </div>
 
     <p class="sub">上面演示了三种形态：<b>复选框与单选</b>（基础）、<b>横向排列</b>（选项 ≤4 个时），
@@ -295,7 +296,7 @@
 
 <span class="c">&lt;!-- 卡片式：需要一句说明帮用户判断时 --&gt;</span>
 &lt;label class=<span class="k">"choice-card"</span>&gt;
-  &lt;input type=<span class="k">"radio"</span> name=<span class="k">"plan"</span> class=<span class="k">"choice-card__input"</span>&gt;
+  &lt;input type=<span class="k">"radio"</span> name=<span class="k">"plan"</span> class=<span class="k">"choice__input choice-card__input"</span>&gt;
   &lt;span class=<span class="k">"choice__mark choice__mark--radio"</span>&gt;&lt;/span&gt;
   &lt;span class=<span class="k">"choice-card__body"</span>&gt;
     &lt;span class=<span class="k">"choice-card__title"</span>&gt;标准装&lt;/span&gt;

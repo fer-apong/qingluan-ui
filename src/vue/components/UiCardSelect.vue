@@ -23,9 +23,14 @@
           class="choice-card"
           :class="{ 'choice-card--disabled': opt.disabled || disabled }"
         >
+          <!-- ⚠️ 两个类名都要：choice__input 承载选中 / 禁用的全部状态样式
+               （.choice__input:checked + .choice__mark …），choice-card__input
+               是卡片式的公共别名，文档站与已发布版本都在用。
+               只写后者的话，卡片边框会变（:has 用的是它），但里面的单选圆圈
+               完全不动 —— 实测选中态仍是 surface-card 底 + border-strong 边。 -->
           <input
             type="radio"
-            class="choice-card__input"
+            class="choice__input choice-card__input"
             :name="groupName"
             :value="opt.value"
             :checked="modelValue === opt.value"

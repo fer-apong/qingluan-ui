@@ -1443,3 +1443,37 @@ HTML 先完成解析并渲染第一帧（此时正文是全宽的 `.container`�
 与 `UiStepper.vue` 的示例时断言 `count == 1` 直接为 0；排查时用
 `repr()` 打出实际字节才看清是 `\r\n`。教训：在这个仓库里做跨行字符串替换，
 不要凭 Read 的显示写匹配串，要用 `newline=""` 读进来后取实际片段。
+
+## 2026-10-31 · 卡片式单选的圆圈选中态（v2.3.6）
+
+**依据存档**：[archive/2026-10-31-卡片选中圆圈.md](archive/2026-10-31-卡片选中圆圈.md)
+
+### 修复
+
+- **`UiCardSelect` 选中时只有卡片边框变色，里面的单选圆圈完全不动。**
+  根因是类名不匹配：所有勾选态规则写在
+  `.choice__input:checked + .choice__mark` 上，而卡片里的 input 只有
+  `choice-card__input` 这一个类。于是选中时：
+  - 卡片边框变色 —— 这条走的是 `.choice-card:has(.choice-card__input:checked)`，
+    类名对得上；
+  - 圆圈不变 —— 实测选中态仍是 `--surface-card` 底 + `--border-strong` 边，
+    `::after`（那个实心点）的 `transform` 是 `matrix(0,0,0,0,0,0)`（scale 0）。
+
+  修法是让 input 同时带两个类：
+  `class="choice__input choice-card__input"`。`choice-card__input` 是登记在
+  `classes.html` 的公共类名、文档站手写示例也在用，不能删。
+- 禁用态顺带一起修好：之前禁用卡片的圆圈同样是全亮的，现在跟着变灰
+  （`--surface-subtle` 底 + `--border-subtle` 边）。
+
+### 文档
+
+- `docs/form.html` 里那段「卡片式复用同一套勾选标记」的说明改为
+  「input 上两个类名都要写」，并说明只写别名时的后果。
+- 同一页的卡片式示例与 `docs/surfaces.html` 的示例都补上 `choice__input` ——
+  它们原来示范的是「只写 choice-card__input」，照抄会得到边框变、圆圈不变。
+
+### 测试
+
+`v2-features.spec.ts` 新增 1 条：input 必须同时带两个类，且 `.choice__mark`
+必须是它的相邻兄弟（CSS 用的是 `+` 选择器，中间插一层就断）。
+已验证退回单类名会让用例失败。183 通过。

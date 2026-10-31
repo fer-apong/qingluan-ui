@@ -498,6 +498,25 @@ describe("UiCardSelect", () => {
     await wrapper.findAll("input")[1]!.setValue(true);
     expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual(["trial"]);
   });
+
+  /* input 上必须同时有 choice__input 与 choice-card__input 两个类。
+     所有选中 / 禁用态样式都挂在 .choice__input:checked + .choice__mark 上；
+     只写卡片别名时，卡片边框会变（用 :has(.choice-card__input:checked)），
+     但里面的单选圆圈完全不动 —— 实测选中态仍是 surface-card 底 +
+     border-strong 边、::after 的 scale 为 0。 */
+  it("input 同时带两个类，且圆圈标记是它的相邻兄弟", () => {
+    const wrapper = mount(UiCardSelect, {
+      props: { label: "方案", options, modelValue: "std" },
+    });
+    const inputs = wrapper.findAll("input");
+    inputs.forEach((input) => {
+      expect(input.classes()).toContain("choice__input");
+      expect(input.classes()).toContain("choice-card__input");
+    });
+    /* CSS 用的是相邻兄弟选择器 +，中间插一层就断了 */
+    const checked = inputs.find((i) => (i.element as HTMLInputElement).checked)!;
+    expect(checked.element.nextElementSibling?.classList.contains("choice__mark")).toBe(true);
+  });
 });
 
 describe("UiDatePicker", () => {
