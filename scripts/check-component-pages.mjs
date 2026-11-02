@@ -33,6 +33,10 @@ const LIST_ONLY = process.argv.includes("--list");
 /* 演示标记后面允许先出现这些「不算内容」的行，再要求代码块。
    只允许空行：说明文字一旦插在中间，那段代码就不再属于上面那个演示。 */
 const DEMO_RE = /<!--\s*demo:\s*([a-z0-9-]+)\s*-->/g;
+/* 排版标记：必须在演示标记的**上一行**。写反顺序或写错值时演示会退回
+   左右分栏 —— 对横向需要空间的演示（标签多、表格宽）就是内容被裁掉。
+   这里查两件事：标记值只能是 stack；标记后面必须紧跟演示标记。 */
+const LAYOUT_RE = /<!--\s*demo-layout:\s*([\w-]+)\s*-->/g;
 const SECTIONS = ["①", "②", "③", "④", "⑤", "⑥"];
 
 function read(file) {
@@ -77,7 +81,24 @@ for (const file of files) {
   const text = read(path.join(SRC_DIR, file));
   stats.pages += 1;
 
-  /* ① 演示后面紧跟代码块 */
+  /* ① 演示后面紧跟代码块，且排版标记写法正确 */
+  for (const m of text.matchAll(LAYOUT_RE)) {
+    if (m[1] !== "stack") {
+      problems.push(
+        `${rel}：未知的排版标记 demo-layout:${m[1]} —— 只支持 stack（上下排）`,
+      );
+    }
+    /* 标记后面（跳过空行）必须紧跟演示标记，否则那个标记不起作用：
+       生成器读的是「演示标记之前最后一次看到的 layout」。 */
+    const after = text.slice(m.index + m[0].length);
+    const nextLine = after.replace(/^(?:[ \t]*\r?\n)+/, "").split(/\r?\n/, 1)[0] ?? "";
+    if (!/^<!--\s*demo:\s*[a-z0-9-]+\s*-->$/.test(nextLine.trim())) {
+      problems.push(
+        `${rel}：demo-layout 标记后面必须紧跟演示标记 —— 它不生效时演示会退回左右分栏`,
+      );
+    }
+  }
+
   for (const m of text.matchAll(DEMO_RE)) {
     stats.demos += 1;
     const after = text.slice(m.index + m[0].length);

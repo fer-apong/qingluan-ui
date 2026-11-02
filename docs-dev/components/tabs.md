@@ -1,37 +1,72 @@
 # UiTabs 标签页
 
-在一组内容面板之间切换。既可以是纯文字内容，也可以是复杂结构。
+在一组内容面板之间切换。标签是按钮，面板里可以放纯文字或任意结构。
 
 ## ① 外观
 
-两种形态：下划线式（内容型切换，选中态是品牌色 2px 下划线）与药丸式
-（筛选用，选中项是实心块）。内容可以直接写在 `tabs` 数组里。
+两种形态，用途不同：下划线式做内容切换，药丸式做筛选。
 
-演示上下两块：内容型与药丸式各一组。
+### 下划线式
 
+选中态是品牌色 2px 下划线。标签只变字色与字重，不改变宽度 —— 宽度一变，
+切换时相邻标签会跟着位移。
+
+<!-- demo-layout: stack -->
 <!-- demo: tabs -->
 
 ```vue
-<UiTabs v-model="active" :tabs="tabs" label="产品资料" />
-```
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiTabs } from "ui-standards";
 
-```ts
+const active = ref("product");
 const tabs = [
-  { id: "product", label: "产品介绍", content: "……" },
-  { id: "usage", label: "使用要点", content: "……" },
+  {
+    id: "product",
+    label: "产品介绍",
+    content: "面向小团队的入门型号，标配 16 GB 内存。",
+  },
+  { id: "usage", label: "使用要点", content: "首次开机先完成系统更新，再接入外设。" },
+  { id: "data", label: "试验数据", content: "连续运行 72 小时，平均功耗 12 W。" },
+  { id: "feedback", label: "用户反馈", content: "复杂内容改用同名具名插槽，见 ④。" },
 ];
+</script>
+
+<template>
+  <UiTabs v-model="active" :tabs="tabs" label="产品资料" />
+</template>
 ```
 
-药丸式：
+### 药丸式
+
+选中项是实心块，可带图标与计数。适合「从一组里筛一个」——
+每个标签仍然对应一个面板。
+
+<!-- demo-layout: stack -->
+<!-- demo: tabs-pill -->
 
 ```vue
-<UiTabs v-model="active" variant="pill" :tabs="tabs" label="品类筛选" />
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiTabs } from "ui-standards";
+
+const active = ref("all");
+const tabs = [
+  { id: "all", label: "全部品类", icon: "list", count: 128, content: "全部品类共 128 项。" },
+  { id: "laptop", label: "笔记本电脑", icon: "package", count: 42, content: "笔记本电脑 42 项。" },
+  { id: "monitor", label: "显示器", icon: "device-desktop", count: 36, content: "显示器 36 项。" },
+  { id: "mouse", label: "键鼠外设", icon: "mouse", count: 50, content: "键鼠外设 50 项。" },
+];
+</script>
+
+<template>
+  <UiTabs v-model="active" variant="pill" :tabs="tabs" label="品类筛选" />
+</template>
 ```
 
-内容优先级：具名插槽 > `content` 字段 > 默认插槽。
+## ② 基础用法
 
-
-## ② 基础用法（传数组即用）
+内容写在 `tabs` 数组里，传数组即用。面板只是纯文字时，这是最短的写法：
 
 ```vue
 <script setup lang="ts">
@@ -51,33 +86,10 @@ const tabs = [
 </template>
 ```
 
-复杂内容用具名插槽（插槽名就是 `tab.id`）：
+`v-model` 绑定的是当前 `tab.id`。不传 `modelValue` 时组件自己管当前项，
+但拿不到「当前停在哪」，多数场景还是绑一下。
 
-```vue
-<UiTabs v-model="active" :tabs="tabs" label="产品资料">
-  <template #product>
-    <h3>产品介绍</h3>
-    <p>可以放任意结构。</p>
-  </template>
-  <template #usage>…</template>
-  <template #data>…</template>
-</UiTabs>
-```
-
-药丸式（筛选场景，可带图标与计数）：
-
-```vue
-<UiTabs
-  v-model="active"
-  variant="pill"
-  label="品类筛选"
-  :tabs="[
-    { id: 'all', label: '全部', count: 128, icon: 'list' },
-    { id: 'laptop', label: '笔记本电脑', count: 42 },
-    { id: 'monitor', label: '显示器', count: 36 },
-  ]"
-/>
-```
+面板里要有标题、列表、按钮时，改用与 `tab.id` 同名的具名插槽 —— 见 ④。
 
 ## ③ 属性
 
@@ -85,7 +97,7 @@ const tabs = [
 |---|---|---|---|
 | `tabs` | `TabItem[]` | — | **必需**。每项 `{ id, label, content? }` |
 | `modelValue` | `string` | — | 当前 `tab.id`。不传则组件自己管 |
-| `label` | `string` | 语言包默认 | `tablist` 的可访问名称 |
+| `label` | `string` | `"标签页"` | `tablist` 的可访问名称（取自语言包） |
 | `variant` | `"underline" \| "pill"` | `"underline"` | 下划线式（内容切换）/ 药丸式（筛选） |
 
 `TabItem`：
@@ -94,7 +106,7 @@ const tabs = [
 |---|---|---|
 | `id` | `string` | **必需**。唯一标识，同时用作具名插槽名 |
 | `label` | `string` | **必需**。标签上显示的文字 |
-| `content` | `string` | 可选。面板内容，纯文字或简单 HTML |
+| `content` | `string` | 可选。面板内容，**纯文本**；不解析 HTML |
 | `icon` | `string` | 可选。Tabler 图标名，渲染在文字前 |
 | `count` | `number` | 可选。计数角标，读屏念作「N 项」 |
 
@@ -102,60 +114,67 @@ const tabs = [
 
 ## ④ 事件与插槽
 
+### 事件
+
 | 事件 | 参数 | 触发时机 |
 |---|---|---|
-| `update:modelValue` | `(value: string) => void` | 切换标签时（点击或方向键都触发） |
+| `update:modelValue` | `(value: string)` | 切换标签时（点击或方向键都触发） |
 
-**插槽**：
+### 插槽
 
 | 插槽 | 内容 | 替换掉什么 | 换来的效果 |
 |---|---|---|---|
 | `#<tab.id>` | 该标签面板的内容，优先级最高 | `content` 字段 | 面板里放标题、列表、表格、表单等任意结构 |
-| 默认插槽 | 所有面板共用同一段内容 | —— | 仅用于演示或占位；真实页面不要用 |
+| 默认插槽 | 所有面板共用同一段内容 | `content` 字段 | 仅用于演示或占位；真实页面不要用 |
 
-#### 具名插槽面板
+`content` 只接受一段纯文本。面板里要有标题、列表、操作按钮时，把 `tabs` 里的
+`content` 去掉，改用与 `tab.id` 同名的插槽：
 
-`content` 只接受一段字符串。面板里要有标题、列表、操作按钮时，把 `tabs` 里的
-`content` 去掉，改用与 `tab.id` 同名的插槽 —— 插槽优先级高于 `content`。
-
+<!-- demo-layout: stack -->
 <!-- demo: tabs-slots -->
 
 ```vue
-<UiTabs v-model="active" :tabs="tabs" label="产品资料">
-  <template #product>
-    <div class="tdemo__panel">
-      <h3>型号 A1</h3>
-      <p>面向小团队的入门型号，标配 16 GB 内存与 512 GB 固态硬盘。</p>
-      <p>
-        <span class="tag tag--success">现货</span>
-        <span class="tag">含 3 年保修</span>
-      </p>
-    </div>
-  </template>
-  <template #usage>
-    <div class="tdemo__panel">
-      <h3>使用要点</h3>
-      <ul>
-        <li>首次开机先完成系统更新，再接入外设。</li>
-        <li>长期不用时把电量保持在 50% 左右。</li>
-      </ul>
-    </div>
-  </template>
-  <template #data>
-    <div class="tdemo__panel">
-      <h3>试验数据</h3>
-      <p>连续运行 72 小时，平均功耗 12 W，机身最高温度 41 ℃。</p>
-    </div>
-  </template>
-</UiTabs>
-```
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiTabs } from "ui-standards";
 
-```ts
+const active = ref("product");
 const tabs = [
   { id: "product", label: "产品介绍" },
   { id: "usage", label: "使用要点" },
   { id: "data", label: "试验数据" },
 ];
+</script>
+
+<template>
+  <UiTabs v-model="active" :tabs="tabs" label="产品资料">
+    <template #product>
+      <div class="tdemo__panel">
+        <h3>型号 A1</h3>
+        <p>面向小团队的入门型号，标配 16 GB 内存与 512 GB 固态硬盘。</p>
+        <p>
+          <span class="tag tag--success">现货</span>
+          <span class="tag">含 3 年保修</span>
+        </p>
+      </div>
+    </template>
+    <template #usage>
+      <div class="tdemo__panel">
+        <h3>使用要点</h3>
+        <ul>
+          <li>首次开机先完成系统更新，再接入外设。</li>
+          <li>长期不用时把电量保持在 50% 左右。</li>
+        </ul>
+      </div>
+    </template>
+    <template #data>
+      <div class="tdemo__panel">
+        <h3>试验数据</h3>
+        <p>连续运行 72 小时，平均功耗 12 W，机身最高温度 41 ℃。</p>
+      </div>
+    </template>
+  </UiTabs>
+</template>
 ```
 
 - `.tdemo__panel` 不是组件提供的类，是示例里给面板内容排版的几行 CSS；
@@ -188,33 +207,37 @@ const tabs = [
   仍来自 `label`。
 - 插槽名与 `tab.id` 必须**逐字相同**。写错名字不会报错，那个面板会回退到
   `content` 字段或默认插槽，表现为「有一个标签点开是空的」。
-- `#product` / `#usage` / `#data` 这些面板都常驻在 DOM 里（`v-show`），
-  有表单时它们的值切走再切回还在。
 
 ## ⑤ 边界
 
-**药丸式（`variant="pill"`）与分段控件的区别**：药丸式能带计数、能横向滚动，
-且每个标签对应一个内容面板；分段控件只切状态，没有面板。
-
-- **`count` 只会渲染成数字 + "项"。** 需要「3 条 / 3 人」这类单位，请自己拼结构或
-  用插槽；组件不提供单位自定义。
-- **`icon` 只接受内置图标名。** 想放自定义 SVG 或徽标，请用具名插槽自己渲染标签。
-- **不支持标签溢出滚动以外的布局控制。** 标签多时横向滚动，不换行、不折叠成菜单。
-- **面板切换是 `v-show`，不是 `v-if`。** 所有面板都会挂载（便于保状态），
+- **不支持禁用单个标签。** 需要「某些项暂时不能选」时，自己控制 `tabs`
+  数组里放哪些项。
+- **`content` 是纯文本。** 按原样显示，不解析 HTML —— 写 `<b>` 会看到
+  字面标签。要结构化内容请用具名插槽。
+- **`count` 只会渲染成数字 + "项"。** 需要「3 条 / 3 人」这类单位，
+  请把单位写进 `label`，或不用 `count`、自己在面板里显示数量。
+- **`icon` 只接受内置图标名，标签内容不能自定义。** 具名插槽替换的是
+  **面板**，不是标签本身；想放自定义 SVG 或徽标，只能等组件支持或自己
+  在外层拼一套。 
+- **标签不换行。** 放不下时横向滚动，且滚动条是隐藏的 —— 被截掉的标签
+  没有任何视觉提示。标签控制在 5 个以内，或改用可换行的分段控件。
+- **面板切换用 `v-show`，不是 `v-if`。** 所有面板都会挂载（便于保状态），
   内容很多时注意首屏开销。
 - **不做路由联动。** 当前标签不会写进 URL，刷新后回到第一项（除非你用
   `v-model` 自己持久化）。
-- **`content` 字段是纯字符串，不做 XSS 过滤之外的解析。** 需要富文本请用具名插槽
-  并在自己侧处理。
 - **不是分段控件。** 分段控件只切状态、没有面板，且用 `aria-pressed`；
-  需要"点标签换内容"才是标签页。
+  需要「点标签换内容」才是标签页。
 
 ## ⑥ 交互与键盘
 
-- 点击标签切换，面板立即换（不需要再按 Enter）。
-- 键盘：`←` `→` 在标签间移动并切换，`Home` / `End` 跳首尾。
-  这是 roving tabindex —— 只有当前标签是 `tabindex="0"`，其余为 `-1`，
-  所以 `Tab` 键会直接离开整组标签，不会逐个停留。
-- 面板带 `tabindex="0"`，键盘用户按 `Tab` 可以进入面板读内容。
-- 读屏：`role="tablist"` / `role="tab"` / `role="tabpanel"` 齐全；
-  `aria-controls` 与 `aria-labelledby` 双向关联；切换时自动更新。
+- **切换**：点击标签，面板立即换（不需要再按 Enter）。`Enter` / `Space`
+  在标签上等于点击 —— 它们是原生 `<button>`。
+- **方向键**：`←` `→` 在标签间移动**并同时切换面板**，`Home` / `End`
+  跳首尾。不支持上下方向键。
+- **Tab 顺序**：roving tabindex —— 只有当前标签是 `tabindex="0"`，其余为
+  `-1`，所以 `Tab` 会直接离开整组标签，进入当前面板。
+- **面板**：带 `tabindex="0"`，键盘用户按 `Tab` 可以进入面板读内容。
+  切换标签不会把焦点移进面板。
+- **读屏**：`role="tablist"` / `role="tab"` / `role="tabpanel"` 齐全；
+  `aria-controls` 与 `aria-labelledby` 双向关联，切换时自动更新。
+  计数角标念作「N 项」。

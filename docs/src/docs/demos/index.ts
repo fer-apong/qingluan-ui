@@ -224,7 +224,8 @@ export const FORM_DEMOS: Record<string, unknown> = {
   switch: DemoSwitch,
   segmented: DemoSegmented,
   tabs: DemoTabs,
-  /* 标签页的具名插槽：面板放富内容 */
+  /* 药丸式与具名插槽各一个岛：一形式一个岛，才能与代码块一一配对 */
+  "tabs-pill": defineComponent({ setup: () => () => h(DemoTabs, { variant: "pill" }) }),
   "tabs-slots": defineComponent({ setup: () => () => h(DemoTabs, { variant: "slots" }) }),
   stepper: DemoStepper,
   pagination: DemoPagination,

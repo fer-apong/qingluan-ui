@@ -230,3 +230,18 @@
     border-left: var(--border-width) solid var(--border-subtle);
   }
 }
+
+/* 上下排：演示需要整行宽度时用（标签多、表格宽、内容本身横向铺开）。
+   由 Markdown 的 `<!-- demo-layout: stack -->` 显式指定 —— 不按演示名猜。
+
+   为什么必须显式：左右分栏下 .tabs__list 的滚动条是隐藏的（scrollbar-width:
+   none），标签一旦超出就完全看不到 —— 既不换行也不提示，读起来像「这个
+   组件只有两个标签」。这类「内容被静默裁掉」的问题构建期看不出来，
+   只有打开页面量 scrollWidth 才会发现。
+
+   ⚠️ 演示占满整行时，代码块接在下面，分隔线改成横向那条。 */
+.demo-pair--stack { grid-template-columns: minmax(0, 1fr); }
+.demo-pair--stack .demo-pair__code {
+  border-top: var(--border-width) solid var(--border-subtle);
+  border-left: 0;
+}

@@ -152,9 +152,22 @@ function renderMarkdown(markdown) {
   let h2 = 0;
   let h3 = 0;
   let title = "";
+  /* 下一个演示的排版方式。由 `<!-- demo-layout: stack -->` 指定，
+     写在演示标记上一行 —— 放在两行中间会破坏「演示后紧跟代码块」的检查。 */
+  let pendingLayout = "";
 
   while (i < lines.length) {
     const line = lines[i];
+
+    /* 演示排版标记：显式指定，不猜演示名。
+       演示本身横向需要空间时（标签多、表格宽），左右分栏会把内容裁掉或
+       压出隐藏的横向滚动 —— 这类演示改上下排：演示占满整行，代码在下面。 */
+    const layoutMatch = line.trim().match(/^<!--\s*demo-layout:\s*([\w-]+)\s*-->$/);
+    if (layoutMatch) {
+      pendingLayout = layoutMatch[1] === "stack" ? " stack" : "";
+      i += 1;
+      continue;
+    }
 
     /* 演示占位：<!-- demo: input --> → 挂载点。
        必须放在最前面：段落分支会把任意非空行吞掉，放后面就轮不到它。
@@ -162,7 +175,9 @@ function renderMarkdown(markdown) {
 。 */
     const demoMatch = line.trim().match(/^<!--\s*demo:\s*([\w-]+)\s*-->$/);
     if (demoMatch) {
-      html.push(`<div class="demo"><div data-demo="${demoMatch[1]}"></div></div>`);
+      const cls = pendingLayout ? `demo${pendingLayout}` : "demo";
+      html.push(`<div class="${cls}"><div data-demo="${demoMatch[1]}"></div></div>`);
+      pendingLayout = "";
       i += 1;
       continue;
     }
@@ -372,7 +387,7 @@ function renderMarkdown(markdown) {
 
      ⚠️ 只在「演示 + 紧邻代码块」这个组合上生效。演示后面若还有说明
         文字，就不配对 —— 那种情况代码属于后面的段落，不属于演示。 */
-  const DEMO_RE = /^<div class="demo">(.*)<\/div>$/;
+  const DEMO_RE = /^<div class="demo( stack)?">(.*)<\/div>$/;
   /* 演示里含浮层的（popover / dropdown / 日期面板）要额外加一个修饰类：
      浮层面板是 fixed 定位，装在 .demo-pair 的 overflow: hidden 里会被
      裁掉下半截，看起来像「菜单只显示了几项」。
@@ -388,10 +403,13 @@ function renderMarkdown(markdown) {
       /* 剥掉外层的 .demo 包裹，只留里面的挂载点。
          用捕获组取内容，不要用 replace —— 交替正则里 $ 只作用于最后一个
          分支，写不对会少删一个 </div>，结果代码块被嵌进演示格里（实测过）。 */
-      const floating = FLOATING_RE.test(demoMatch[1]) ? " demo-pair--floating" : "";
+      const floating = FLOATING_RE.test(demoMatch[2]) ? " demo-pair--floating" : "";
+      /* stack：演示占满整行，代码在下面。用于横向需要空间的演示 ——
+         左右分栏时标签会被裁进隐藏滚动条，读者根本看不到后半截。 */
+      const stack = demoMatch[1] ? " demo-pair--stack" : "";
       paired.push(
-        `<div class="demo-pair${floating}">` +
-          `<div class="demo-pair__demo"><div class="demo">${demoMatch[1]}</div></div>` +
+        `<div class="demo-pair${floating}${stack}">` +
+          `<div class="demo-pair__demo"><div class="demo">${demoMatch[2]}</div></div>` +
           `<div class="demo-pair__code">${next}</div>` +
           `</div>`,
       );
