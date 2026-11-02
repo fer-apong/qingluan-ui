@@ -373,7 +373,30 @@ function renderMarkdown(markdown) {
         const noSpace = CJK_END.test(acc) && !ASCII_START.test(cur);
         return acc + (noSpace ? "" : " ") + cur;
       }, "");
-    html.push(`<p class="sub">${inline(joined)}</p>`);
+
+    /* 表题：紧跟一张表的短标签，形如「TabItem：」「SegmentedOption 的字段：」。
+       它引出下面那张表，不是正文。
+
+       判据三条同时成立：以冒号结尾、够短、**不含句读**（，。；、）。
+       最后一条把「四个方向 × 三种对齐 = 12 种组合，全部可用：」这类
+       完整句子挡在外面 —— 那是句子，压到 12px 会读成注释。
+
+       为什么在生成期判定而不是只用 CSS 选择器：判据含「文字长度」与
+       「有没有逗号」，CSS 读不到这些。只按 :has(+ .tablewrap) 判断的话，
+       几句长说明也会被一起压成 12px。
+
+       ⚠️ 中间的空白行要跳过：Markdown 里表题与表格之间通常空一行。 */
+    let nextIdx = i;
+    while (nextIdx < lines.length && lines[nextIdx].trim() === "") nextIdx += 1;
+    const nextBlock = lines[nextIdx] ?? "";
+    const plainText = joined.replace(/`/g, "").trim();
+    const isCaption =
+      /^\s*\|/.test(nextBlock) &&
+      /[：:]\s*$/.test(plainText) &&
+      plainText.length <= 30 &&
+      !/[，,。；;、]/.test(plainText);
+
+    html.push(`<p class="sub${isCaption ? " sub--caption" : ""}">${inline(joined)}</p>`);
   }
 
   /* ---------- 演示与代码配对 ----------

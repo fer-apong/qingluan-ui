@@ -44,6 +44,34 @@
 /* 段落间距：Markdown 生成的 p.sub 连着出现时不至于挤在一起 */
 .component-doc > p.sub + p.sub { margin-top: var(--space-2); }
 
+/* 表题：紧跟在一张表前面、以冒号结尾的短标签
+   （「TabItem：」「SegmentedOption 的字段：」）。
+
+   它引出下面那张表，不是正文，也不是上表的续行。原样式与表内单元格
+   完全同档 —— 14px 正文 + 行内代码带底色，夹在两张表中间时读起来像
+   「表还没结束」（实测踩到过：TabItem 那一行被当成第一张表的最后一行）。
+
+   两个维度同时拉开：字号降到 12（表格正文 14）、字重提到 semibold
+   （表格正文 400）；行内代码去掉底色 —— 表里的 code 是数据，这里的
+   code 是「表名」的一部分，不该长得一样。
+
+   ⚠️ 类名由生成器按「短且以冒号结尾」加上，不是 :has(+ .tablewrap)：
+      CSS 判断不了句子长短，长说明句会被一起压成 12px。 */
+.component-doc > p.sub--caption {
+  margin: var(--space-5) 0 var(--space-1);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+.component-doc > p.sub--caption code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
 .component-doc h2 { margin-top: var(--space-10); }
 .component-doc h3 { margin-top: var(--space-6); }
 .component-doc h4 { margin-top: var(--space-5); }
