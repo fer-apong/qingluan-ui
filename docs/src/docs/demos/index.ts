@@ -20,13 +20,14 @@ import DemoInputSlot from "./DemoInputSlot.vue";
 import DemoTextarea from "./DemoTextarea.vue";
 import DemoChoice from "./DemoChoice.vue";
 import DemoTabs from "./DemoTabs.vue";
+import DemoToast from "./DemoToast.vue";
 import DemoPagination from "./DemoPagination.vue";
 import DemoLanding from "./DemoLanding.vue";
 import DemoInstallSteps from "./DemoInstallSteps.vue";
 import {
   DemoBreadcrumb, DemoCard, DemoEmpty, DemoIcon, DemoList,
   DemoPageHead, DemoProse, DemoSkeleton, DemoSteps,
-  DemoTooltip, DemoToast, DemoVisuallyHidden,
+  DemoTooltip, DemoVisuallyHidden,
   DemoSiteHeader, DemoSiteFooter, DemoSideNav, DemoThemeToggle, DemoThemePicker, DemoLocaleProvider,
   DemoStepTabs, DemoBackToTop, DemoIconButton, DemoIconInterface, DemoIconSizes,
   DemoIconWall, DemoBrandWall, DemoRegisteredIcon,

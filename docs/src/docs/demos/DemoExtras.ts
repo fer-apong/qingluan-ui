@@ -18,7 +18,6 @@ import {
   UiVisuallyHidden,
   UiModal,
   UiPopover,
-  UiToast,
   UiUpload,
   UiSlider,
   UiCardSelect,
@@ -580,33 +579,6 @@ export const DemoPopover = defineComponent({
             h("button", { class: "dropdown__item", type: "button", role: "menuitem" }, "复制链接"),
           ],
         }),
-      ]);
-  },
-});
-
-/* ---------- 轻提示（静态展示三种语气） ---------- */
-export const DemoToast = defineComponent({
-  setup() {
-    return () =>
-      h("div", { class: "demo__grid" }, [
-        h("div", { class: "toast toast--success" }, [
-          h("div", null, [
-            h("div", { class: "toast__title" }, "提交成功"),
-            h("div", { class: "toast__desc" }, "我们会在 3 个工作日内与您联系"),
-          ]),
-        ]),
-        h("div", { class: "toast toast--warning" }, [
-          h("div", null, [
-            h("div", { class: "toast__title" }, "库存不足"),
-            h("div", { class: "toast__desc" }, "当前仅剩 120 件"),
-          ]),
-        ]),
-        h("div", { class: "toast toast--error" }, [
-          h("div", null, [
-            h("div", { class: "toast__title" }, "提交失败"),
-            h("div", { class: "toast__desc" }, "网络异常，请稍后重试"),
-          ]),
-        ]),
       ]);
   },
 });

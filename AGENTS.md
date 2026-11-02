@@ -79,18 +79,18 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：`v2.4.6` 的改动待提交
+- 工作区：`v2.4.7` 的改动待提交
 - 进行中：组件页按「一页页过」整理。已完成 modal / drawer / tabs / card /
-  popover / tooltip 六页的插槽演示与内容规范；tooltip 页另修了触发节奏与
-  读屏描述两个行为缺陷
-- 版本：`2.4.6`。`UiTooltip` 整理：`aria-describedby` 改挂到插槽里真正的
-  触发元素（原先挂在不可聚焦的包裹盒上，读屏不念）、聚焦立即出现而悬停才等
-  `delay`、悬停与聚焦拆成两个状态互不打断。页面补四个首选方向的演示，
-  删掉与实现不符的「带箭头」。取舍见
-  `docs-dev/archive/2026-11-02-文字提示页整理.md`。
+  popover / tooltip / toast 七页；tooltip 与 toast 各修出了行为缺陷
+- 版本：`2.4.7`。`UiToast` 整理：新增 `description` 选项（两段式，
+  此前 CSS 里的 `.toast__title` / `.toast__desc` 是死样式）、键盘关闭后焦点
+  收回区域、演示从手写 DOM 换成真实组件。页面把「右上角 / 左下 / 排队」
+  这三处与实现相反的说法改对（实际是右下 + 顶掉最早的）。取舍见
+  `docs-dev/archive/2026-11-02-轻提示页整理.md`。
   **`destroyOnClose` 两处默认值不同是刻意的**：Modal 为 `true`（新建类重开
   应空白），Drawer 为 `false`（筛选条件重开要保留）
-- 上一版 2.4.5 是四页插槽演示补齐（tabs / card / tooltip / popover）；
+- 上一版 2.4.6 是文字提示页整理（描述挂载、聚焦节奏、悬停/聚焦拆分）；
+  2.4.5 是四页插槽演示补齐（tabs / card / tooltip / popover）；
   2.4.4 是浮层补完与菜单项渲染；2.4.3 是抽屉补完与插槽演示归位；
   2.4.2 是模态框示例对齐；2.4.1 是模态框能力补完；2.4.0 是文档站软导航
 - 版本规则：**修 bug 升补丁；补齐既有组件的缺失能力也走补丁**（使用方无需
@@ -180,6 +180,9 @@
   ㉓ `UiTooltip` 不支持触摸触发（不监听 `touchstart` / `pointerdown`），
      `#content` 里也没有排版能力。两者都要先定它和 `UiPopover` 的分工；
      提示块 `pointer-events: none`，里的文字选不中
+  ㉔ `UiToast` 没有进出场动画（移除是即时切换），也没有悬停暂停。
+     要加得先定「移除动画期间队列怎么算」—— 现在顶掉最早的是立刻消失。
+     演示岛卸载时会 `clear()`，因为队列是模块级单例
   ㉑ `docs/*.html` 里有一批**手写**的纯 HTML 示例不经过组件，组件改了它们不会
      跟着变。已经踩过两次：`form.html` 把步进器的单位写在框内、`form.html` +
      `surfaces.html` 的卡片示例只写 `choice-card__input`（漏了 `choice__input`）。

@@ -28,19 +28,44 @@
 
   <div class="component-doc" data-component="toast">
 <h1>UiToast 轻提示</h1>
-<p class="sub">操作结果的顺带告知。全局队列，最多同时 3 条。</p>
+<p class="sub">操作结果的顺带告知，不打断当前操作。全局队列，同时最多 3 条。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">浮在右上角的小提示条，左侧 3px 色条标记语气：成功（绿）、警告（黄）、错误（红）、信息（蓝）。几秒后自己消失。</p>
-<p class="sub">演示把三种语气并排摆出来（静态展示，真实 Toast 是浮层）。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="toast"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiToast /&gt;</pre></div></div>
-<p class="sub">组件只提供承载容器，提示由 <code>useToast()</code> 推入：</p>
-<pre class="lang-ts">const toast = useToast();
+<p class="sub">固定在视口右下角的深色提示条，左侧 3px 色条标记语气：成功（绿）、警告（黄）、错误（红）、信息（蓝）。默认 4 秒后自己消失，可带关闭按钮。</p>
+<p class="sub">演示是真实组件：点按钮推入提示，看它出现在右下角、到点自己消失。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="toast"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiToast, useToast } from &quot;ui-standards&quot;;
 
-toast.success(&quot;提交成功&quot;, &quot;我们会在 3 个工作日内与您联系&quot;);
-toast.error(&quot;提交失败&quot;, &quot;网络异常，请稍后重试&quot;);</pre>
-<p class="sub">最多同时显示 3 条，再多的排队。需要用户表态的请用 <code>UiModal</code>。</p>
+const toast = useToast();
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button class=&quot;btn btn--outline btn--sm&quot; type=&quot;button&quot; @click=&quot;toast.success('提交成功')&quot;&gt;
+    成功
+  &lt;/button&gt;
+  &lt;button class=&quot;btn btn--outline btn--sm&quot; type=&quot;button&quot; @click=&quot;toast.warning('库存不足')&quot;&gt;
+    警告
+  &lt;/button&gt;
+  &lt;button class=&quot;btn btn--outline btn--sm&quot; type=&quot;button&quot; @click=&quot;toast.error('提交失败')&quot;&gt;
+    错误
+  &lt;/button&gt;
+  &lt;button class=&quot;btn btn--outline btn--sm&quot; type=&quot;button&quot; @click=&quot;toast.info('已同步 12 条记录')&quot;&gt;
+    信息
+  &lt;/button&gt;
+  &lt;button
+    class=&quot;btn btn--outline btn--sm&quot;
+    type=&quot;button&quot;
+    @click=&quot;toast.success('提交成功', { description: '我们会在 3 个工作日内与您联系' })&quot;
+  &gt;
+    带说明
+  &lt;/button&gt;
+
+  &lt;!-- 容器只放一次，通常放在 App.vue --&gt;
+  &lt;UiToast /&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub">组件只提供承载容器，提示由 <code>useToast()</code> 推入。<code>description</code> 是可选的第二行，用来回答「为什么 / 接下来怎么办」—— 只写「提交失败」用户不知道该怎么办。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
-<pre class="lang-vue">&lt;!-- App.vue：容器只放一次 --&gt;
+<p class="sub">容器在应用根布局里放<b>一次</b>：</p>
+<pre class="lang-vue">&lt;!-- App.vue --&gt;
 &lt;template&gt;
   &lt;RouterView /&gt;
   &lt;UiToast /&gt;
@@ -49,21 +74,31 @@ toast.error(&quot;提交失败&quot;, &quot;网络异常，请稍后重试&quot;
 &lt;script setup lang=&quot;ts&quot;&gt;
 import { UiToast } from &quot;ui-standards&quot;;
 &lt;/script&gt;</pre>
-<pre class="lang-ts">// 任意组件里推送
-import { useToast } from &quot;ui-standards&quot;;
+<p class="sub">任意组件里推送：</p>
+<pre class="lang-ts">import { useToast } from &quot;ui-standards&quot;;
 
 const toast = useToast();
+
 toast.success(&quot;已保存&quot;);
-toast.error(&quot;保存失败&quot;, { duration: 0 }); // 0 = 不自动关闭</pre>
+toast.error(&quot;保存失败&quot;, {
+  description: &quot;网络异常，请稍后重试&quot;,
+  duration: 0, // 0 = 不自动关闭
+});</pre>
+<p class="sub"><code>useToast()</code> 是模块级单例：任何组件里调用拿到的都是同一个队列，不需要 provide / inject。</p>
 <h2 id="h2-属性">③ 属性</h2>
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>closable</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否显示关闭按钮</td></tr><tr><td><code>regionLabel</code></td><td><code>string</code></td><td><code>&quot;通知&quot;</code></td><td>区域的可访问名称</td></tr><tr><td><code>closeLabel</code></td><td><code>string</code></td><td><code>&quot;关闭提示&quot;</code></td><td>关闭按钮的可访问名称</td></tr></tbody></table></div>
-<p class="sub"><code>useToast()</code> 的推送选项：<code>tone</code>（<code>info</code> / <code>success</code> / <code>warning</code> / <code>error</code>）、 <code>duration</code>（毫秒，<code>0</code> 为不自动关闭）。</p>
+<p class="sub"><code>useToast()</code> 返回的方法：</p>
+<div class="tablewrap"><table><thead><tr><th>方法</th><th>参数</th><th>说明</th></tr></thead><tbody><tr><td><code>success</code> / <code>warning</code> / <code>error</code> / <code>info</code></td><td><code>(message, options?)</code></td><td>按语气推入一条</td></tr><tr><td><code>show</code></td><td><code>(message, options &amp; { tone? })</code></td><td>语气由 <code>tone</code> 指定，默认 <code>info</code></td></tr><tr><td><code>dismiss</code></td><td><code>(id: number)</code></td><td>关掉指定的一条</td></tr><tr><td><code>clear</code></td><td>—</td><td>清空队列（连同定时器）</td></tr></tbody></table></div>
+<p class="sub">所有方法都返回该条的 <code>id</code>，可以留着给 <code>dismiss</code> 用。</p>
+<p class="sub"><code>options</code>：</p>
+<div class="tablewrap"><table><thead><tr><th>字段</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>duration</code></td><td><code>number</code></td><td><code>4000</code></td><td>自动关闭时间（毫秒）。<code>0</code> 表示不自动关闭</td></tr><tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>第二行说明。给了就渲染成「标题 + 说明」两段式</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<p class="sub">无事件、无插槽。内容由 <code>useToast()</code> 推送。</p>
+<p class="sub"><b>无事件、无插槽。</b> 内容由 <code>useToast()</code> 推送。</p>
+<p class="sub">需要自定义结构时，直接用 <code>.toast</code> 这组类自己画（样式在）： <code>.toast-region</code> / <code>.toast</code> / <code>.toast--success | warning | error | info</code> / <code>.toast__text</code> / <code>.toast__title</code> / <code>.toast__desc</code> / <code>.toast__close</code>。但队列、定时器、上限这些就都得自己管 —— 不建议。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>只接受一条 message。</b> 不支持「标题 + 说明」两段式 —— 组件渲染成单个<code>.toast__text</code>。需要两段式请在自定义结构里手写 <code>.toast__title</code> / <code>.toast__desc</code> 结构。</li><li><b>不能同时出现超过 3 条</b>，超出会顶掉最早的。</li><li><b>不支持自定义位置。</b> 固定左下（或按 <code>.toast</code> 的定位），没有 placement 参数。</li><li><b>不支持操作按钮。</b> 需要在提示里点按钮请用 Modal 或页面内提示块。</li><li><b>容器只能放一个。</b> 每个页面各放一个会有多条容器叠加、卸载后提示丢失的问题。</li></ul>
+<ul class="md-list"><li><b>只接受纯文本。</b> <code>message</code> 与 <code>description</code> 都按文本渲染，不解析 HTML。需要链接或按钮请用 <code>UiModal</code> 或页面内的提示块。</li><li><b>同时最多 3 条，超出时移除最早的一条。</b> 不是排队等待 —— 第 4 条进来时第 1 条立刻消失，哪怕它才刚显示。</li><li><b>位置固定右下角，没有 placement 参数。</b> 要别的角落只能自己改<code>.toast-region</code> 的定位。</li><li><b>不支持操作按钮。</b> 需要在提示里点按钮请用 <code>UiModal</code> 或页面内提示块。</li><li><b>容器只能放一个。</b> 每页各放一个会出现多条容器叠加；软导航或路由切换时容器卸载，队列里的提示也不会在下一个容器里补显示。</li><li><b>队列是模块级单例，不随容器销毁而清空。</b> 单页应用里通常没问题；测试或多实例场景要显式调 <code>clear()</code>，否则上一条会残留。</li><li><b>移动端（≤640px）满宽</b>：左右各留 16px，<code>max-width</code> 失效。原因是一条提示在窄屏上不该再窄，左右留白只是为了让手指有地方放。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
-<ul class="md-list"><li>点击关闭按钮移除；<code>duration</code> 到点自动消失。</li><li>容器 <code>aria-live=&quot;polite&quot;</code>：不打断当前朗读。</li><li>错误级用 <code>role=&quot;alert&quot;</code>，这是唯一会打断的场景。</li><li>容器 <code>Teleport</code> 到 <code>body</code>，不受父级布局影响。</li></ul>
+<ul class="md-list"><li><b>自动消失</b>：<code>duration</code> 到点移除，默认 4 秒。<code>duration: 0</code> 常驻。</li><li><b>关闭按钮</b>：点击移除。<code>closable=&quot;false&quot;</code> 时不渲染 —— 常驻提示要么给足够长的 <code>duration</code>，要么提供别的关闭途径。</li><li><b>焦点</b>：用键盘关掉一条提示时，焦点回到提示区域（<code>tabindex=&quot;-1&quot;</code>）—— 按钮随提示一起消失，不收焦的话焦点会掉到 <code>body</code>，用户得从页面开头重新Tab。鼠标点击不抢焦点。</li><li><b>读屏</b>：区域 <code>role=&quot;region&quot;</code> + <code>aria-label</code>，内部 <code>aria-live=&quot;polite&quot;</code>，不打断当前朗读。错误语气用 <code>role=&quot;alert&quot;</code> 单独提升 —— 这是唯一会打断的场景。</li><li><b>不做悬停暂停。</b> 鼠标停在提示上不会延长 <code>duration</code>；需要看清就点关闭前自己读完，或用 <code>duration: 0</code>。</li><li><b>没有进 / 出场动画。</b> 插入与移除都是即时切换。</li><li><b><code>Teleport</code> 到 <code>body</code></b>，<code>z-index</code> 用 <code>--z-toast</code>，永远在最上层（高于模态框与抽屉）。</li></ul>
   </div>
 
 </div>

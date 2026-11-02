@@ -20,7 +20,10 @@ export type ToastTone = "info" | "success" | "warning" | "error";
 
 export interface ToastItem {
   id: number;
+  /** 短标题，一行说清发生了什么 */
   message: string;
+  /** 可选的一句说明，回答「为什么 / 接下来怎么办」 */
+  description?: string;
   tone: ToastTone;
   /** 毫秒；0 表示不自动关闭 */
   duration: number;
@@ -29,6 +32,12 @@ export interface ToastItem {
 export interface ToastOptions {
   /** 自动关闭时间（毫秒），默认 4000；传 0 表示不自动关闭 */
   duration?: number;
+  /**
+   * 可选的一句说明，渲染在 message 下方。
+   * 只写「提交失败」用户不知道该怎么办 —— 需要补一句原因或下一步时用它，
+   * 组件会渲染成两段式（短标题 + 说明）。
+   */
+  description?: string;
 }
 
 /** 同时最多保留几条，超出时移除最早的一条 */
@@ -55,7 +64,7 @@ function push(message: string, tone: ToastTone, options: ToastOptions = {}): num
   const id = nextId++;
   const duration = options.duration ?? 4000;
 
-  items.value = [...items.value, { id, message, tone, duration }];
+  items.value = [...items.value, { id, message, description: options.description, tone, duration }];
 
   // 超出上限时移除最早的（并清掉它的定时器，避免它稍后再触发一次 remove）
   while (items.value.length > MAX_VISIBLE) {
