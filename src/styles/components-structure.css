@@ -306,12 +306,27 @@
   color: var(--color-neutral-400);
 }
 
+/* 链接栏：按实际分组数分列。
+   ⚠️ 不要写死 repeat(5, ...)：只有四组时会留一个空列，右半边整片空白 ——
+      「最多五栏」是上限，不是固定值。
+   列数由组件按 groups.length 加修饰类给出（--2 … --5）。用类而不是
+   行内 style：行内样式在 CSP 下会被拦，这个仓库已因此定过规矩
+   （见 .col-center 的注释）。插槽路径没有分组数，回落到 5 列。 */
 .site-footer__cols {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   flex: 1 1 520px;
   gap: var(--space-8) var(--space-6);
 }
+.site-footer__cols--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.site-footer__cols--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.site-footer__cols--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.site-footer__cols--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+/* 一栏 = 标题 + 若干链接。
+   grid 里它只是普通子项；手机端 .site-footer__cols 转成 flex，
+   需要显式等分（flex: 1 1 0）才不会被内容宽度撑开 —— 见下方 767 档。 */
+.site-footer__col { min-width: 0; }
 
 /* 分组的可访问标题用 <p role="heading" aria-level="2">，不是 <h2>：
    使用方的全局 h2 规则通常是未分层的，而本文件在 @layer 内 ——
@@ -407,7 +422,7 @@
     gap: var(--space-5) var(--space-2);
   }
   /* 等分后各栏同宽，文字居中才整齐；.col 已带 min-width:0。 */
-  .site-footer__col { text-align: center; }
+  .site-footer__col { flex: 1 1 0; text-align: center; }
   .site-footer__heading,
   .site-footer__link { font-size: var(--fs-sm); }
   .site-footer__bottom { margin-top: var(--space-8); }

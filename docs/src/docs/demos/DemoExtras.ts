@@ -796,19 +796,113 @@ export const DemoSiteHeader = defineComponent({
   },
 });
 
-/* ---------- 页脚 ---------- */
+/* ---------- 页脚 ----------
+   三个变体：
+     full     内容型：品牌区 + 四栏链接 + 底栏
+     compact  后台式：只有一行（品牌 · 版权 · 版本）
+     logo     用 #logo 插槽放整张 logo 图片（内容型）
+
+   ⚠️ 演示外层不用 .cdemo__row：页脚自己带背景与上下留白，
+      再套一层边框会像「页脚装在一个框里」。 */
 export const DemoSiteFooter = defineComponent({
-  setup() {
+  props: {
+    variant: {
+      type: String as PropType<"full" | "compact" | "logo">,
+      default: "full",
+    },
+  },
+  setup(props) {
     const groups = [
-      { title: "产品", links: [{ href: "#", label: "全部产品" }, { href: "#", label: "定价" }] },
-      { title: "支持", links: [{ href: "#", label: "帮助中心" }, { href: "#", label: "联系" }] },
+      {
+        title: "产品",
+        links: [
+          { href: "#products", label: "全部产品" },
+          { href: "#pricing", label: "定价" },
+          { href: "#changelog", label: "更新日志" },
+        ],
+      },
+      {
+        title: "资源",
+        links: [
+          { href: "#docs", label: "文档" },
+          { href: "#api", label: "API" },
+          { href: "#status", label: "服务状态" },
+        ],
+      },
+      {
+        title: "支持",
+        links: [
+          { href: "#help", label: "帮助中心" },
+          { href: "#contact", label: "联系我们" },
+        ],
+      },
+      {
+        title: "公司",
+        links: [
+          { href: "#about", label: "关于我们" },
+          { href: "#jobs", label: "招聘" },
+        ],
+      },
     ];
-    return () =>
-      h(UiSiteFooter, {
-        groups,
-        tagline: "跨项目复用的视觉与交互基准",
-        copyright: "© 2026 某某公司",
-      });
+
+    const logoSvg = () =>
+      h(
+        "svg",
+        {
+          class: "shdemo__logo",
+          viewBox: "0 0 132 28",
+          height: "26",
+          role: "img",
+          "aria-label": "产品名",
+        },
+        [
+          h("rect", { x: "0", y: "4", width: "20", height: "20", rx: "6", fill: "currentColor" }),
+          h("circle", { cx: "10", cy: "14", r: "4", fill: "var(--color-ink-800)" }),
+          h(
+            "text",
+            { x: "28", y: "19", fill: "currentColor", "font-size": "15", "font-weight": "600" },
+            "产品名",
+          ),
+        ],
+      );
+
+    return () => {
+      if (props.variant === "compact") {
+        return h("div", { class: "shdemo__stage" }, [
+          h(UiSiteFooter, {
+            compact: true,
+            brand: "产品名",
+            copyright: "© 2026 某某公司",
+          }, {
+            meta: () => h("span", {}, "v2.4.11"),
+          }),
+        ]);
+      }
+
+      if (props.variant === "logo") {
+        return h("div", { class: "shdemo__stage shdemo__stage--dark" }, [
+          h(UiSiteFooter, {
+            groups,
+            tagline: "跨项目复用的视觉与交互基准",
+            copyright: "© 2026 某某公司",
+          }, {
+            logo: logoSvg,
+            meta: () => h("a", { class: "site-footer__link site-footer__link--inline", href: "#privacy" }, "隐私政策"),
+          }),
+        ]);
+      }
+
+      return h("div", { class: "shdemo__stage shdemo__stage--dark" }, [
+        h(UiSiteFooter, {
+          groups,
+          brand: "产品名",
+          tagline: "跨项目复用的视觉与交互基准",
+          copyright: "© 2026 某某公司",
+        }, {
+          meta: () => h("a", { class: "site-footer__link site-footer__link--inline", href: "#privacy" }, "隐私政策"),
+        }),
+      ]);
+    };
   },
 });
 

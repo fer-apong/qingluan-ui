@@ -36,6 +36,7 @@ export { default as UiPopover } from "./components/UiPopover.vue";
 export { default as UiSiteHeader } from "./components/UiSiteHeader.vue";
 export type { SiteNavLink } from "./components/UiSiteHeader.vue";
 export { default as UiSiteFooter } from "./components/UiSiteFooter.vue";
+export type { FooterGroup, FooterLink } from "./components/UiSiteFooter.vue";
 export { default as UiPageHead } from "./components/UiPageHead.vue";
 export { default as UiCard } from "./components/UiCard.vue";
 export { default as UiProse } from "./components/UiProse.vue";

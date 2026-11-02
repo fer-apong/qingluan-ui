@@ -6,7 +6,7 @@
            页脚再铺一版就是第二份导航数据。 -->
       <div v-if="compact" class="site-footer__bottom site-footer__bottom--compact">
         <a class="site-footer__logo site-footer__logo--inline" :href="home">
-          <slot name="logo">品牌</slot>
+          <slot name="logo">{{ brand || "品牌" }}</slot>
         </a>
         <p v-if="copyright" class="site-footer__copy">{{ copyright }}</p>
         <div class="site-footer__legal">
@@ -18,16 +18,33 @@
         <div class="site-footer__inner">
           <div class="site-footer__brand">
             <a class="site-footer__logo" :href="home">
-              <slot name="logo">品牌</slot>
+              <slot name="logo">{{ brand || "品牌" }}</slot>
             </a>
             <p v-if="tagline" class="site-footer__tagline">{{ tagline }}</p>
             <slot name="brand" />
           </div>
 
           <!-- .row 是布局原语（display:flex + wrap），桌面被 .site-footer__cols
-               的 grid 覆盖；手机端回到 flex，子项用 .col-auto 按内容宽并排。 -->
-          <nav class="row site-footer__cols" :aria-label="navLabel">
-            <slot />
+               的 grid 覆盖；手机端回到 flex，子项用 .col-auto 按内容宽并排。
+               列数按实际分组数给出（--2 … --5），避免四组时留一个空列。 -->
+          <nav
+            class="row site-footer__cols"
+            :class="groups.length ? `site-footer__cols--${Math.min(5, groups.length)}` : undefined"
+            :aria-label="navLabel"
+          >
+            <slot>
+              <div v-for="group in groups" :key="group.title" class="site-footer__col">
+                <p class="site-footer__heading" role="heading" aria-level="2">
+                  {{ group.title }}
+                </p>
+                <a
+                  v-for="link in group.links"
+                  :key="link.href"
+                  class="site-footer__link"
+                  :href="link.href"
+                >{{ link.label }}</a>
+              </div>
+            </slot>
           </nav>
         </div>
 
@@ -54,6 +71,10 @@
      compact=true   只有一行（品牌 · 版权 · 版本）。后台式布局用，
                     左侧导航已承担全部导航职责。
 
+   链接栏默认由 groups 数据渲染，结构与类名固定。默认插槽整段替换它 ——
+   需要「关注我们」这类非链接列时用插槽，但列宽由 .site-footer__cols
+   的 grid 决定，插槽里也要按同样的列结构写。
+
    ⚠️ compact 不是「小一号」，是**少两层**。样式上它沿用底栏那条
       分隔线，只是把品牌从上方移到行内。
 
@@ -70,8 +91,26 @@
       渲染期禁用当前时间是本项目的 SSR 硬规则（见 ARCHITECTURE §7）。
    ============================================================ */
 
+export interface FooterLink {
+  /** 链接地址 */
+  href: string;
+  /** 链接文字 */
+  label: string;
+}
+
+export interface FooterGroup {
+  /** 分组标题 */
+  title: string;
+  /** 该组下的链接 */
+  links: FooterLink[];
+}
+
 withDefaults(
   defineProps<{
+    /** 链接分组。传了就由组件渲染，也可以用默认插槽整段替换 */
+    groups?: FooterGroup[];
+    /** 品牌名。不传时显示「品牌」，也可以整个换成 #logo 插槽 */
+    brand?: string;
     /** 品牌区的一句话说明 */
     tagline?: string;
     /** 底栏版权文字 */
@@ -84,6 +123,8 @@ withDefaults(
     compact?: boolean;
   }>(),
   {
+    groups: () => [],
+    brand: "",
     tagline: "",
     copyright: "",
     home: "/",

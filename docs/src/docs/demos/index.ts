@@ -329,6 +329,13 @@ export const FORM_DEMOS: Record<string, unknown> = {
     setup: () => () => h(DemoSiteHeader, { variant: "logo-slot" }),
   }),
   "site-footer": DemoSiteFooter,
+  /* 页脚的后台式形态与图片 logo 形态 */
+  "site-footer-compact": defineComponent({
+    setup: () => () => h(DemoSiteFooter, { variant: "compact" }),
+  }),
+  "site-footer-logo": defineComponent({
+    setup: () => () => h(DemoSiteFooter, { variant: "logo" }),
+  }),
   "side-nav": DemoSideNav,
   "theme-toggle": DemoThemeToggle,
   "theme-picker": DemoThemePicker,
