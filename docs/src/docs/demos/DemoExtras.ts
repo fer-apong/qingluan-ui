@@ -272,19 +272,48 @@ export const DemoBackToTop = defineComponent({
 });
 
 /* ---------- 文字提示 ----------
-   两个变体：
-     basic    ① 外观：content 属性
-     content  ④ 插槽：#content 里放格式化文字（快捷键）
+   三个变体：
+     basic      ① 外观：content 属性
+     placement  ① 外观：四个首选方向
+     content    ④ 插槽：#content 里放格式化文字（快捷键）
    ⚠️ 提示块跟指针，不能放可点内容 —— 这里只放 <kbd> 这种纯展示元素。 */
 export const DemoTooltip = defineComponent({
   props: {
     variant: {
-      type: String as PropType<"basic" | "content">,
+      type: String as PropType<"basic" | "placement" | "content">,
       default: "basic",
     },
   },
   setup(props) {
+    const PLACEMENTS = [
+      { value: "top", label: "上方" },
+      { value: "right", label: "右侧" },
+      { value: "bottom", label: "下方" },
+      { value: "left", label: "左侧" },
+    ] as const;
+
     return () => {
+      if (props.variant === "placement") {
+        return h(
+          "div",
+          { class: "cdemo__row cdemo__row--inline" },
+          PLACEMENTS.map((p) =>
+            h(
+              UiTooltip,
+              {
+                key: p.value,
+                content: `提示从${p.label}展开`,
+                placement: p.value,
+              },
+              {
+                default: () =>
+                  h("button", { class: "btn btn--outline btn--sm", type: "button" }, p.label),
+              },
+            ),
+          ),
+        );
+      }
+
       if (props.variant === "content") {
         return h("div", { class: "cdemo__row cdemo__row--inline" }, [
           h(UiTooltip, {}, {

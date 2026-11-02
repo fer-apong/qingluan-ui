@@ -246,6 +246,10 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "step-tabs": DemoStepTabs,
   "back-to-top": DemoBackToTop,
   tooltip: DemoTooltip,
+  /* 文字提示的四个首选方向 */
+  "tooltip-placement": defineComponent({
+    setup: () => () => h(DemoTooltip, { variant: "placement" }),
+  }),
   /* 文字提示的 #content 插槽：提示文字里带按键 */
   "tooltip-content": defineComponent({ setup: () => () => h(DemoTooltip, { variant: "content" }) }),
   icon: DemoIcon,

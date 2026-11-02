@@ -2,11 +2,10 @@
   <span
     ref="referenceEl"
     class="tooltip-ref"
-    :aria-describedby="open ? tooltipId : undefined"
-    @mouseenter="show"
-    @mouseleave="hide"
-    @focusin="show"
-    @focusout="hide"
+    @mouseenter="showSoon"
+    @mouseleave="hideHover"
+    @focusin="showNow"
+    @focusout="hideFocus"
   >
     <slot />
   </span>
@@ -26,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, useId, watch } from "vue";
+import { computed, onBeforeUnmount, onUpdated, ref, useId, watch } from "vue";
 import { autoUpdate, flip, offset, shift, useFloating } from "@floating-ui/vue";
 
 /* ============================================================
@@ -38,9 +37,14 @@ import { autoUpdate, flip, offset, shift, useFloating } from "@floating-ui/vue";
    触发方式：hover + focus。**键盘也要能触发** ——
    只用 mouseenter/mouseleave 的话，键盘用户永远看不到提示。
 
+   两种触发的节奏不同：hover 等 delay（避免划过一片时全在闪），
+   focus 立即出现 —— 键盘用户是按 Tab 到这儿才看到提示，
+   再等 200ms 就没有意义了。
+
    无障碍：
      · role="tooltip"
-     · 触发元素带 aria-describedby 指向提示内容
+     · 默认插槽里的第一个可聚焦元素带 aria-describedby 指向提示内容
+       （挂在包裹 <span> 上没有用：读屏只念**当前聚焦元素**的描述）
      · Esc 可关闭（鼠标用户不需要，但键盘用户需要）
 
    ⚠️ Tooltip 里不要放关键信息。
@@ -58,7 +62,7 @@ const props = withDefaults(
     placement?: "auto" | "top" | "bottom" | "left" | "right";
     /** 与触发元素的间距 */
     offset?: number;
-    /** 显示延迟（毫秒），避免鼠标划过一片时全都在闪 */
+    /** hover 显示延迟（毫秒），避免鼠标划过一片时全都在闪。聚焦不受它影响 */
     delay?: number;
   }>(),
   { content: "", placement: "auto", offset: 6, delay: 200 },
@@ -67,7 +71,13 @@ const props = withDefaults(
 const referenceEl = ref<HTMLElement | null>(null);
 const floatingEl = ref<HTMLElement | null>(null);
 const tooltipId = useId();
-const open = ref(false);
+
+/* 悬停与聚焦各记一份状态，显示条件是「任一成立」。
+   只用一个布尔会出问题：鼠标移开时即使焦点还在触发元素上也会关掉，
+   反过来聚焦时把鼠标移开又会把提示收走 —— 键盘用户刚 Tab 过来就没了。 */
+const hovered = ref(false);
+const focused = ref(false);
+const open = computed(() => hovered.value || focused.value);
 
 let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -79,29 +89,115 @@ const { floatingStyles } = useFloating(referenceEl, floatingEl, {
   middleware: [offset(props.offset), flip({ padding: 8 }), shift({ padding: 8 })],
 });
 
-function show(): void {
-  if (timer) clearTimeout(timer);
+function clearTimer(): void {
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
+}
+
+/** hover 用：等 delay 再出现 */
+function showSoon(): void {
+  clearTimer();
   timer = setTimeout(() => {
-    open.value = true;
+    attachDescription();
+    hovered.value = true;
   }, props.delay);
 }
 
-function hide(): void {
-  if (timer) clearTimeout(timer);
-  open.value = false;
+/** 聚焦用：立即出现，不排队 */
+function showNow(): void {
+  clearTimer();
+  /* 描述同步挂，不等下一轮渲染：读屏在 focus 处理完就去取描述，
+     等 Vue 的微任务提交再挂就晚了一步。 */
+  attachDescription();
+  focused.value = true;
 }
 
+function hideHover(): void {
+  clearTimer();
+  hovered.value = false;
+}
+
+function hideFocus(): void {
+  focused.value = false;
+}
+
+/** Esc：两种来源一起关。焦点不动，鼠标仍停在上面也不会自己弹回来 */
+function closeAll(): void {
+  clearTimer();
+  hovered.value = false;
+  focused.value = false;
+}
+
+/* ---------- 把 aria-describedby 挂到真正的触发元素上 ----------
+   包裹盒是 <span>，本身不可聚焦。属性写在这里读屏不会念 ——
+   它只读当前聚焦元素自己的描述。所以取插槽里的第一个可聚焦后代，
+   显示期间把提示 id 并进它的 aria-describedby，关闭时还原。
+   不能只挂不管：提示块是 v-if 渲染的，关闭后那个 id 就不存在了，
+   留着属性等于指向一个不存在的节点。
+   原值可能是调用方自己的描述，必须保留并恢复，不能直接覆盖。 */
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+let describedEl: HTMLElement | null = null;
+let previousDescribedBy: string | null = null;
+
+function resolveTriggerEl(): HTMLElement | null {
+  const root = referenceEl.value;
+  if (!root) return null;
+  return root.matches(FOCUSABLE_SELECTOR)
+    ? root
+    : root.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+}
+
+function attachDescription(): void {
+  const el = resolveTriggerEl();
+  /* 插槽内容换了节点时先还原旧的，再挂新的 */
+  if (describedEl && describedEl !== el) detachDescription();
+  if (!el || describedEl === el) return;
+
+  describedEl = el;
+  previousDescribedBy = el.getAttribute("aria-describedby");
+  el.setAttribute(
+    "aria-describedby",
+    previousDescribedBy ? `${previousDescribedBy} ${tooltipId}` : tooltipId,
+  );
+}
+
+function detachDescription(): void {
+  if (!describedEl) return;
+  if (previousDescribedBy) {
+    describedEl.setAttribute("aria-describedby", previousDescribedBy);
+  } else {
+    describedEl.removeAttribute("aria-describedby");
+  }
+  describedEl = null;
+  previousDescribedBy = null;
+}
+
+onUpdated(() => {
+  /* 插槽内容被换掉时（常见的是 v-if 切换触发元素），旧节点已脱离文档 */
+  if (describedEl && !describedEl.isConnected) detachDescription();
+});
+
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key === "Escape") hide();
+  if (event.key === "Escape") closeAll();
 }
 
 watch(open, (value) => {
-  if (value) document.addEventListener("keydown", onKeydown);
-  else document.removeEventListener("keydown", onKeydown);
+  /* 打开时描述已在 showSoon / showNow 里同步挂好，这里只管收尾 */
+  if (value) {
+    document.addEventListener("keydown", onKeydown);
+  } else {
+    detachDescription();
+    document.removeEventListener("keydown", onKeydown);
+  }
 });
 
 onBeforeUnmount(() => {
-  if (timer) clearTimeout(timer);
+  clearTimer();
+  detachDescription();
   document.removeEventListener("keydown", onKeydown);
 });
 </script>

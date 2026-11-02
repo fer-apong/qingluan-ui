@@ -79,19 +79,19 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：`v2.4.5` 的改动待提交（本轮对话产出的 27 个文件）
-- 进行中：无。组件页内容规范的第一轮（外观段配代码）已铺满 41 页；
-  插槽演示已补齐 modal / drawer / tabs / card / tooltip / popover 六页，
-  其余组件的具体缺陷按「一页页过」推进，不着急
-- 版本：`2.4.5`。四页插槽演示补齐（tabs / card / tooltip / popover），
-  插槽表统一成「插槽 / 内容 / 替换掉什么 / 换来的效果」，表下紧跟只演示
-  该条插槽的岛 + 逐字对应的代码块。演示排版类（`.tdemo__panel` /
-  `.card-media-fill` / `.pdemo__two-line` 等）**不进框架**，示例里给 CSS。
-  同时修掉日期区间用例写死「当前月 2026-10」的时间炸弹。
-  取舍见 `docs-dev/archive/2026-11-02-插槽演示补齐四页.md`。
+- 工作区：`v2.4.6` 的改动待提交
+- 进行中：组件页按「一页页过」整理。已完成 modal / drawer / tabs / card /
+  popover / tooltip 六页的插槽演示与内容规范；tooltip 页另修了触发节奏与
+  读屏描述两个行为缺陷
+- 版本：`2.4.6`。`UiTooltip` 整理：`aria-describedby` 改挂到插槽里真正的
+  触发元素（原先挂在不可聚焦的包裹盒上，读屏不念）、聚焦立即出现而悬停才等
+  `delay`、悬停与聚焦拆成两个状态互不打断。页面补四个首选方向的演示，
+  删掉与实现不符的「带箭头」。取舍见
+  `docs-dev/archive/2026-11-02-文字提示页整理.md`。
   **`destroyOnClose` 两处默认值不同是刻意的**：Modal 为 `true`（新建类重开
   应空白），Drawer 为 `false`（筛选条件重开要保留）
-- 上一版 2.4.4 是浮层补完与菜单项渲染；2.4.3 是抽屉补完与插槽演示归位；
+- 上一版 2.4.5 是四页插槽演示补齐（tabs / card / tooltip / popover）；
+  2.4.4 是浮层补完与菜单项渲染；2.4.3 是抽屉补完与插槽演示归位；
   2.4.2 是模态框示例对齐；2.4.1 是模态框能力补完；2.4.0 是文档站软导航
 - 版本规则：**修 bug 升补丁；补齐既有组件的缺失能力也走补丁**（使用方无需
   改用法）；新增组件、结构变化走次版本（`DEVELOPMENT.md` §7）
@@ -177,6 +177,9 @@
      popover。其余有插槽的页（list / empty / steps / skeleton）仍是「表格 +
      一句话」，按「一页页过」推进。`#item-<key>` 写错名字会静默回退到
      `label`，目前没有静态检查
+  ㉓ `UiTooltip` 不支持触摸触发（不监听 `touchstart` / `pointerdown`），
+     `#content` 里也没有排版能力。两者都要先定它和 `UiPopover` 的分工；
+     提示块 `pointer-events: none`，里的文字选不中
   ㉑ `docs/*.html` 里有一批**手写**的纯 HTML 示例不经过组件，组件改了它们不会
      跟着变。已经踩过两次：`form.html` 把步进器的单位写在框内、`form.html` +
      `surfaces.html` 的卡片示例只写 `choice-card__input`（漏了 `choice__input`）。
