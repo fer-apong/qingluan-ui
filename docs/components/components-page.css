@@ -48,6 +48,33 @@
 .component-doc h3 { margin-top: var(--space-6); }
 .component-doc h4 { margin-top: var(--space-5); }
 
+/* 段内的小组标题。
+   h2 是六段契约，h3 是段内分组（组件属性 / 推送方法 / 推送参数、
+   事件 / 插槽……）。只靠字号大一号时，几张表连排读起来像一张长表。
+
+   判据是「这个标题引出一张表」—— 组标题后面必然跟表格（中间最多隔一句
+   说明），而外观段里的变体标题（默认 / 必填 / 错误态……）后面跟的是
+   演示。不加这个条件的话，一页会出现七八条色条，反而把真正的小节淹掉。
+   :has 是 Baseline 2023，在浏览器基线的 2024 之内。
+
+   ⚠️ 只作用于 .component-doc 的直接子节点：演示岛与代码块里的 h3
+      不属于文档结构，不能被这条规则染上。 */
+.component-doc > h3:is(:has(+ .tablewrap), :has(+ p + .tablewrap)) {
+  margin-top: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+.component-doc > h3:is(:has(+ .tablewrap), :has(+ p + .tablewrap))::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 0.85em;
+  margin-right: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--border-brand);
+  vertical-align: -0.06em;
+}
+
 /* 段落间的分隔线。用较大的上下留白，让「一个外观 → 一个代码块」这组
    内容各自成块 —— 只靠一行空行时，相邻两组会读成一段连续的内容。 */
 .component-doc hr.rule {

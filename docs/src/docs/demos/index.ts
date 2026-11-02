@@ -295,6 +295,10 @@ export const FORM_DEMOS: Record<string, unknown> = {
     panel: DemoPopover,
   }),
   toast: DemoToast,
+  /* 推送参数的三种组合：说明 / 常驻 / 缩短停留 */
+  "toast-options": defineComponent({
+    setup: () => () => h(DemoToast, { variant: "options" }),
+  }),
 
   upload: DemoUpload,
   slider: DemoSlider,

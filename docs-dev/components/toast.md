@@ -80,7 +80,14 @@ toast.error("保存失败", {
 `useToast()` 是模块级单例：任何组件里调用拿到的都是同一个队列，
 不需要 provide / inject。
 
-## ③ 属性
+## ③ 属性、方法与参数
+
+三组接口分开看：**组件属性**写在 `<UiToast>` 上；**推送方法**由
+`useToast()` 返回；**推送参数**是调用方法时传的第二个对象。
+
+### 组件属性
+
+写在 `<UiToast>` 上，整页只需要配置一次：
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
@@ -88,23 +95,76 @@ toast.error("保存失败", {
 | `regionLabel` | `string` | `"通知"` | 区域的可访问名称 |
 | `closeLabel` | `string` | `"关闭提示"` | 关闭按钮的可访问名称 |
 
-`useToast()` 返回的方法：
+### 推送方法
 
-| 方法 | 参数 | 说明 |
-|---|---|---|
-| `success` / `warning` / `error` / `info` | `(message, options?)` | 按语气推入一条 |
-| `show` | `(message, options & { tone? })` | 语气由 `tone` 指定，默认 `info` |
-| `dismiss` | `(id: number)` | 关掉指定的一条 |
-| `clear` | — | 清空队列（连同定时器） |
+`useToast()` 是模块级单例，返回同一组方法：
 
-所有方法都返回该条的 `id`，可以留着给 `dismiss` 用。
-
-`options`：
-
-| 字段 | 类型 | 默认 | 说明 |
+| 方法 | 参数 | 返回 | 说明 |
 |---|---|---|---|
-| `duration` | `number` | `4000` | 自动关闭时间（毫秒）。`0` 表示不自动关闭 |
+| `success` / `warning` / `error` / `info` | `(文案, 推送参数?)` | `number` | 按语气推入一条。四个方法只差语气 |
+| `show` | `(文案, 推送参数 & { tone? })` | `number` | 语气由 `tone` 指定，默认 `info` |
+| `dismiss` | `(id: number)` | — | 按 `id` 关掉指定的一条 |
+| `clear` | — | — | 清空队列（连同定时器） |
+
+前三个推入方法都返回该条的 `id`（一个数字），可以留着给 `dismiss` 用。
+
+### 推送参数
+
+调用推入方法时传的第二个对象（源码里的类型名是 `ToastOptions`）。
+三个字段都可以不传：
+
+| 参数 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `duration` | `number` | `4000` | 停留多久自动关闭（毫秒）。`0` 表示不自动关闭 |
 | `description` | `string` | — | 第二行说明。给了就渲染成「标题 + 说明」两段式 |
+
+三个参数组合各演示一次：带说明、常驻不消失、缩短停留时间。
+
+<!-- demo: toast-options -->
+
+```vue
+<script setup lang="ts">
+import { useToast } from "ui-standards";
+
+const toast = useToast();
+
+function withDescription() {
+  toast.success("提交成功", {
+    description: "我们会在 3 个工作日内与您联系",
+  });
+}
+
+function sticky() {
+  toast.error("同步中断", {
+    description: "检查网络后重试",
+    duration: 0, // 0 = 不自动关闭
+  });
+}
+
+function short() {
+  toast.info("已复制到剪贴板", { duration: 1500 });
+}
+</script>
+
+<template>
+  <button class="btn btn--outline btn--sm" type="button" @click="withDescription">
+    带说明
+  </button>
+  <button class="btn btn--outline btn--sm" type="button" @click="sticky">
+    常驻不消失
+  </button>
+  <button class="btn btn--outline btn--sm" type="button" @click="short">
+    1.5 秒
+  </button>
+</template>
+```
+
+容器沿用 ② 里那一个 —— 多个推送点共用一个 `<UiToast />`，这里不再重复放。
+
+- **不传参数就是默认行为**：单行、4 秒自动关闭。
+- **`description` 只改结构，不改时长**：单行变两段式，仍然 4 秒消失。
+- **`duration: 0` 必须配关闭按钮。** `closable` 默认 `true`；如果关掉它，
+  常驻提示就没有任何关闭途径，用户只能刷新页面。
 
 ## ④ 事件与插槽
 
