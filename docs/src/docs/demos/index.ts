@@ -229,6 +229,16 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "tabs-slots": defineComponent({ setup: () => () => h(DemoTabs, { variant: "slots" }) }),
   stepper: DemoStepper,
   pagination: DemoPagination,
+  /* 分页的三个形态：少量页 / 中间页 / 末页 */
+  "pagination-few": defineComponent({
+    setup: () => () => h(DemoPagination, { variant: "few" }),
+  }),
+  "pagination-middle": defineComponent({
+    setup: () => () => h(DemoPagination, { variant: "middle" }),
+  }),
+  "pagination-last": defineComponent({
+    setup: () => () => h(DemoPagination, { variant: "last" }),
+  }),
 
   /* 首页的「接上之后长这样」：字体 / 图标 / 控件 / 令牌四件事的活验证 */
   landing: DemoLanding,

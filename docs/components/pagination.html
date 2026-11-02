@@ -28,36 +28,51 @@
 
   <div class="component-doc" data-component="pagination">
 <h1>UiPagination 分页</h1>
-<p class="sub">在长列表下方切换页码。页码按「首尾 + 当前 ±1 + 省略号」折叠，页数再多也不会把整行撑爆。</p>
+<p class="sub">在长列表下方切换页码。页码按「首尾 + 当前前后各一 + 省略号」折叠，页数再多也不会把整行撑爆。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">一行页码。当前页是实心品牌块，首末页对应的「上一页 / 下一页」变禁用而不是消失 —— 位置稳定，翻到第一页也不会突然找不到按钮。</p>
-<p class="sub">超过 7 页时中间折叠成省略号，首页与末页始终保留。</p>
-<p class="sub">演示是 12 页、当前第 1 页，点页码或箭头都能翻。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="pagination"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPagination v-model:page=&quot;page&quot; :total-pages=&quot;12&quot; /&gt;</pre></div></div>
-<pre class="lang-ts">const page = ref(1);</pre>
-<p class="sub"><code>page</code> 从 1 开始。总页数少于 2 时组件不渲染 —— 只有一页的分页是噪声。</p>
+<p class="sub">一行页码。当前页是实心品牌块；「上一页 / 下一页」到边界时<b>禁用而不是隐藏</b> —— 位置稳定，翻到第一页也不会突然找不到按钮。</p>
+<p class="sub">页数 ≤ 7 时全部列出：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="pagination-few"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPagination v-model:page=&quot;page&quot; :total-pages=&quot;5&quot; /&gt;</pre></div></div>
+<p class="sub">超过 7 页时折叠：首页、末页、当前页前后各一页固定显示，其余变成省略号。当前页在中间时两侧都有省略号：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="pagination-middle"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPagination v-model:page=&quot;page&quot; :total-pages=&quot;20&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const page = ref(10);</pre>
+<p class="sub">翻到最后一页时「下一页」禁用：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="pagination-last"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPagination v-model:page=&quot;page&quot; :total-pages=&quot;12&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const page = ref(12);</pre>
+<p class="sub"><code>page</code> 从 1 开始。总页数少于 2 时整个组件不渲染 —— 只有一页的分页是噪声。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
 import { UiPagination } from &quot;ui-standards&quot;;
 
 const page = ref(1);
+const items = ref&lt;{ id: number; name: string }[]&gt;([]);
+
+/* 组件只发页码，拉数据自己写 */
+watch(page, async (current) =&gt; {
+  const res = await fetch(`/api/orders?page=${current}`);
+  items.value = await res.json();
+});
 &lt;/script&gt;
 
 &lt;template&gt;
+  &lt;ul&gt;
+    &lt;li v-for=&quot;item in items&quot; :key=&quot;item.id&quot;&gt;{{ item.name }}&lt;/li&gt;
+  &lt;/ul&gt;
+
   &lt;UiPagination v-model:page=&quot;page&quot; :total-pages=&quot;12&quot; /&gt;
 &lt;/template&gt;</pre>
 <p class="sub"><code>v-model:page</code> 是双向绑定。不写 <code>v-model</code> 时组件仍会发出 <code>update:page</code>，由你手动更新 <code>page</code>。</p>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>page</code></td><td><code>number</code></td><td>—</td><td><b>必需</b>。当前页，从 1 开始</td></tr><tr><td><code>totalPages</code></td><td><code>number</code></td><td>—</td><td><b>必需</b>。总页数，小于 1 时按 1 处理</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;分页&quot;</code></td><td><code>&lt;nav&gt;</code> 的可访问名称。同一页有多个分页时必须区分</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>page</code></td><td><code>number</code></td><td>—</td><td><b>必需</b>。当前页，从 1 开始。越界值显示时钳到 <code>1..totalPages</code></td></tr><tr><td><code>totalPages</code></td><td><code>number</code></td><td>—</td><td><b>必需</b>。总页数，小于 1 时按 1 处理</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;分页&quot;</code></td><td><code>&lt;nav&gt;</code> 的可访问名称。同一页有两个分页时必须区分</td></tr></tbody></table></div>
 <p class="sub">页码序列规则：总页数 ≤ 7 时全部列出；超过 7 时固定显示第 1 页、最后一页、当前页前后各一页，其余用省略号。</p>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>事件</th><th>参数</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:page</code></td><td><code>(page: number) =&gt; void</code></td><td>点击页码或上一页 / 下一页时。越界值会被钳到 <code>1..totalPages</code>，点当前页不触发</td></tr></tbody></table></div>
-<p class="sub">无插槽。省略号、页码、翻页按钮的结构固定。</p>
+<div class="tablewrap"><table><thead><tr><th>事件</th><th>参数</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:page</code></td><td><code>(page: number)</code></td><td>点击页码或上一页 / 下一页时。点当前页不触发</td></tr></tbody></table></div>
+<p class="sub"><b>没有插槽。</b> 省略号、页码、翻页按钮的结构固定 —— 分页是约定俗成的控件，换一套结构会让人认不出来。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>不做数据获取。</b> 组件只发页码，拉数据和渲染列表由你处理。</li><li><b>不做每页条数选择。</b> 需要「10 / 20 / 50 条」时，用 <code>UiSelect</code> 与分页并排自行组合。</li><li><b>不跳页。</b> 没有「跳至第 N 页」输入框。页码超过 7 时虽然折叠，但也只提供相邻页，远处要一页页翻。</li><li><b>总页数为 0 时仍会渲染出 1 页。</b> 空数据状态应由 <code>UiEmpty</code> 承担，不要依赖分页表达「没有数据」。</li></ul>
+<ul class="md-list"><li><b>不做数据获取。</b> 组件只发页码，拉数据与渲染列表由你处理。</li><li><b>不做每页条数选择与「跳至第 N 页」。</b> 需要前者用 <code>UiSelect</code> 与分页并排；后者目前没有，页数多时只能一页页翻。</li><li><b>总页数为 0 或 1 时不渲染。</b> 空数据状态由 <code>UiEmpty</code> 承担，不要指望分页表达「没有数据」。</li><li><b><code>page</code> 越界时只钳显示，不改父级的值。</b> 传 <code>page=10</code> 而 <code>totalPages=5</code> 时高亮的是第 5 页，但父级的 <code>page</code> 仍是 10；下一次点击才会被纠正。越界说明数据源有问题，别依赖组件兜底。</li><li><b>不参与表单。</b> 页码不是表单值，没有 <code>name</code>，不会随表单提交。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
-<ul class="md-list"><li>点击页码切换到该页；点当前页无反应（不会重复触发事件）。</li><li>第 1 页时「上一页」为 <code>disabled</code>；最后一页时「下一页」为 <code>disabled</code>。禁用的按钮不可聚焦、不可点击。</li><li>键盘：<code>Tab</code> 在可用的页码按钮间移动，<code>Enter</code> / <code>Space</code> 触发。没有方向键行为 —— 分页是导航而非列表选择。</li><li>读屏：容器是 <code>&lt;nav aria-label=&quot;分页&quot;&gt;</code>；当前页带 <code>aria-current=&quot;page&quot;</code>；每个按钮都有独立 <code>aria-label</code>（「第 3 页」「上一页」），不依赖视觉数字。</li></ul>
+<ul class="md-list"><li><b>切换</b>：点击页码跳到该页；点当前页无反应（不重复发事件）。</li><li><b>边界</b>：第 1 页时「上一页」<code>disabled</code>，最后一页时「下一页」<code>disabled</code>。禁用的按钮不可聚焦、不可点击。</li><li><b>键盘</b>：<code>Tab</code> 在可用按钮间移动，<code>Enter</code> / <code>Space</code> 触发。没有方向键行为 —— 分页是导航，不是列表选择。</li><li><b>读屏</b>：容器是 <code>&lt;nav aria-label=&quot;分页&quot;&gt;</code>；当前页带 <code>aria-current=&quot;page&quot;</code>；每个按钮有独立名称（「第 3 页」「上一页」「下一页」）；省略号 <code>aria-hidden</code>，不会被念成「点 点 点」。</li></ul>
   </div>
 
 </div>
