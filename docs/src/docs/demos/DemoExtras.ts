@@ -701,17 +701,18 @@ export const DemoDatePicker = defineComponent({
 });
 
 /* ---------- 页头 ----------
-   三种形态各一个变体：
-     single  单行式
-     two     两行式（品牌行 + 导航行）
-     three   三层式（工具条 + 品牌行 + 导航行）
+   四种变体：
+     single    单行式
+     two       两行式（品牌行 + 导航行）
+     three     三层式（工具条 + 品牌行 + 导航行）
+     logo-slot 用 #logo 插槽放整张 logo 图片
 
    ⚠️ 演示外层不用 .cdemo__row：页头自己带 border-bottom 与背景，
       再套一层边框会像「页头装在一个框里」。放一个宽度受限的舞台即可。 */
 export const DemoSiteHeader = defineComponent({
   props: {
     variant: {
-      type: String as PropType<"single" | "two" | "three">,
+      type: String as PropType<"single" | "two" | "three" | "logo-slot">,
       default: "single",
     },
   },
@@ -725,7 +726,47 @@ export const DemoSiteHeader = defineComponent({
       { href: "#pricing", label: "定价" },
     ];
 
+    /* 整张 logo 图片：品牌图形与名称已经做进一张里。
+       用内联 SVG 是因为演示页没有图片资源；真实项目里写
+       <img src="/logo.svg" alt="产品名"> 即可，尺寸由 height 控制。 */
+    const logoSvg = () =>
+      h(
+        "svg",
+        {
+          class: "shdemo__logo",
+          viewBox: "0 0 132 28",
+          height: "26",
+          role: "img",
+          "aria-label": "产品名",
+        },
+        [
+          h("rect", { x: "0", y: "4", width: "20", height: "20", rx: "6", fill: "currentColor" }),
+          h("circle", { cx: "10", cy: "14", r: "4", fill: "var(--surface-card)" }),
+          h(
+            "text",
+            {
+              x: "28",
+              y: "19",
+              fill: "currentColor",
+              "font-size": "15",
+              "font-weight": "600",
+            },
+            "产品名",
+          ),
+        ],
+      );
+
     return () => {
+      if (props.variant === "logo-slot") {
+        return h("div", { class: "shdemo__stage" }, [
+          h(UiSiteHeader, { links, layout: "single", activeHref: "#products" }, {
+            logo: logoSvg,
+            actions: () =>
+              h("a", { class: "btn btn--primary btn--sm", href: "#" }, "免费试用"),
+          }),
+        ]);
+      }
+
       if (props.variant === "three") {
         return h("div", { class: "shdemo__stage" }, [
           h(UiSiteHeader, { links, brand: "产品名", layout: "three", activeHref: "#products" }, {

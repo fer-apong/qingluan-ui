@@ -57,6 +57,10 @@ const links = [
 </UiSiteHeader>
 ```
 
+三层式的三段要能一眼分出主次：工具条最小（浅灰底、字号最小），导航行其次，
+品牌行最大。**不要把三段做成同样高度、同样字号** —— 那样读起来只是
+「三行字」，不是三个层级。
+
 三层式：最上面多一条工具条（客服电话、语言切换这类）。
 
 <!-- demo-layout: stack -->
@@ -77,6 +81,37 @@ const links = [
   </template>
 </UiSiteHeader>
 ```
+
+### 用图片 logo
+
+真实项目里品牌图形与名称通常已经做成一张图。用 `#logo` 插槽整块替换
+品牌区，而不是把图片塞进 `brand` 文字里：
+
+<!-- demo-layout: stack -->
+<!-- demo: site-header-logo-slot -->
+
+```vue
+<UiSiteHeader :links="links" layout="single" active-href="#products">
+  <template #logo>
+    <img class="logo" src="/logo.svg" alt="产品名" height="26" />
+  </template>
+  <template #actions>
+    <a class="btn btn--primary btn--sm" href="#">免费试用</a>
+  </template>
+</UiSiteHeader>
+```
+
+```css
+.logo { display: block; height: 26px; width: auto; }
+```
+
+- **图片必须有 `alt`。** 它替代了原来那段品牌文字 —— 链接的可访问名称
+  来自这里，留空会得到一个没有名字的链接。
+- **高度用 `height` + `width: auto`**，不要写死宽高：不同 logo 的宽高比
+  差别很大，写死会拉伸。
+- 图片 logo 与品牌文字是二选一：用了 `#logo` 就不用再传 `brand`。
+- 深色页头（`overlay`）里的单色 logo 通常要换浅色版本 —— 插槽拿到的是
+  你自己的 `<img>`，换图由你决定，组件不会替你反色。
 
 ## ② 基础用法
 
@@ -157,7 +192,9 @@ const links = [
 ## ⑥ 交互与键盘
 
 - **导航项**：原生链接，可聚焦、`Enter` 跳转，右键可「在新标签打开」。
-- **当前项**：`aria-current="page"`，视觉上是浅底色块 + 加粗。
+- **当前项**：`aria-current="page"`，视觉上是**品牌色文字 + 加粗**。
+  不用底块 —— 导航行上方紧贴一条分隔线，圆角底块的弧边与直线相接
+  会像「贴纸压住了线」；也不加下划线，否则与页头底边打架。
 - **吸顶**：`sticky` / `stickyNav` 打开时，用 `--sticky-offset` 控制偏移
   （顶部有固定工具条时设为它的高度）。
 - **窄屏**：导航横向滚动，滚动条隐藏。用 `Tab` 仍能移到屏幕外的链接，

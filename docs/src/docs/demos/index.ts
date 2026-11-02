@@ -324,6 +324,10 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "site-header-three": defineComponent({
     setup: () => () => h(DemoSiteHeader, { variant: "three" }),
   }),
+  /* #logo 插槽：整张 logo 图片（图形 + 名称做在一起） */
+  "site-header-logo-slot": defineComponent({
+    setup: () => () => h(DemoSiteHeader, { variant: "logo-slot" }),
+  }),
   "site-footer": DemoSiteFooter,
   "side-nav": DemoSideNav,
   "theme-toggle": DemoThemeToggle,

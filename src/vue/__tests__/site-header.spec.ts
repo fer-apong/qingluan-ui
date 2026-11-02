@@ -185,3 +185,36 @@ describe("插槽", () => {
     expect(w.get(".site-header__actions .cta").text()).toBe("试用");
   });
 });
+
+describe("三段式的层次与当前项样式（样式契约）", () => {
+  /* 这三条是视觉契约，不能用单测断言颜色值 —— 但可以断言「结构上分成三段」，
+     样式由浏览器实测覆盖。这里只守「导航项不再承载选中背景」这件事：
+     选中态改成纯文字色后，DOM 上不应再有额外的选中块元素。 */
+  it("当前项只有一个 .is-active，不额外渲染选中药丸", () => {
+    const w = track(
+      mount(UiSiteHeader, {
+        props: { links: LINKS, layout: "three", activeHref: "/docs" },
+      }),
+    );
+    expect(w.findAll(".site-nav__link.is-active")).toHaveLength(1);
+    /* 选中态是链接自身的修饰类，没有兄弟节点承担背景 */
+    expect(w.findAll(".site-nav__link").length).toBe(3);
+  });
+
+  it("三层式的工具条在导航与品牌之前渲染", () => {
+    const Host = defineComponent({
+      setup: () => () =>
+        h(UiSiteHeader, { links: LINKS, layout: "three", brand: "产品名" }, {
+          utility: () => h("span", { class: "u" }, "热线"),
+        }),
+    });
+    const w = track(mount(Host));
+    const html = w.html();
+    expect(html.indexOf("site-header__utility")).toBeLessThan(
+      html.indexOf("site-header__brand-row"),
+    );
+    expect(html.indexOf("site-header__brand-row")).toBeLessThan(
+      html.indexOf("site-header__nav"),
+    );
+  });
+});
