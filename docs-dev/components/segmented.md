@@ -113,10 +113,10 @@ const view = ref("all");
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `modelValue` | `string \| number` | `""` | 当前选中值（配 `v-model`） |
-| `options` | `SegmentedOption[]` | 必填 | 每项 `{ value, label, disabled? }` |
+| `options` | `SegmentedOption[]` | 必填 | 选项列表，字段见 ③ 段末尾的第二张表 |
 | `label` | `string` | 语言包的「视图切换」 | 组的可访问名称，不显示在界面上 |
 
-`SegmentedOption` 的字段：
+`options` 数组里每一项（`SegmentedOption`）的字段：
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|

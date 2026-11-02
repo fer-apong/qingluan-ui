@@ -172,7 +172,7 @@ const selected = computed(() => picked.value[0] ?? null);
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `modelValue` | `(string \| number)[]` | `[]` | 已选值数组（配 `v-model`） |
-| `options` | `ChipOption[]` | 必填 | 每项 `{ value, label, disabled? }` |
+| `options` | `ChipOption[]` | 必填 | 选项列表，字段见 ③ 段末尾的第二张表 |
 | `label` | `string` | `""` | 组标题。视觉上不显示，但读屏会播报 |
 | `hint` | `string` | `""` | 帮助文字，显示在胶囊下方 |
 | `error` | `string` | `""` | 错误文字。非空时显示在胶囊下方，并给组设 `aria-invalid` |
@@ -181,7 +181,7 @@ const selected = computed(() => picked.value[0] ?? null);
 | `multiple` | `boolean` | `true` | 多选。传 `false` 切单选：只能选一颗，再点当前项取消 |
 | `disabled` | `boolean` | `false` | 整组禁用 |
 
-`ChipOption` 的字段：
+`options` 数组里每一项（`ChipOption`）的字段：
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|

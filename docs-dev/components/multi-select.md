@@ -163,7 +163,7 @@ const picked = ref<(string | number)[]>(["laptop"]);
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `modelValue` | `(string \| number)[]` | `[]` | 已选值数组（配 `v-model`） |
-| `options` | `MultiSelectOption[]` | 必填 | 每项 `{ value, label, disabled? }` |
+| `options` | `MultiSelectOption[]` | 必填 | 选项列表，字段见 ③ 段末尾的第二张表 |
 | `label` | `string` | `""` | 标签文字 |
 | `hint` | `string` | `""` | 帮助文字，显示在下方 |
 | `error` | `string` | `""` | 错误文字。非空时触发器标红并设 `aria-invalid` |
@@ -173,7 +173,7 @@ const picked = ref<(string | number)[]>(["laptop"]);
 | `collapseAfter` | `number` | `2` | 已选超过几个折叠成 `+N` |
 | `disabled` | `boolean` | `false` | 禁用。触发器不可展开，标签上的 × 也不响应 |
 
-`MultiSelectOption` 的字段：
+`options` 数组里每一项（`MultiSelectOption`）的字段：
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|

@@ -126,7 +126,7 @@ const plan = ref("std");
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `modelValue` | `string \| number` | `""` | 当前选中值（配 `v-model`） |
-| `options` | `CardOption[]` | 必填 | 每项 `{ value, label, desc?, disabled? }` |
+| `options` | `CardOption[]` | 必填 | 选项列表，字段见 ③ 段末尾的第二张表 |
 | `label` | `string` | `""` | 组标题 |
 | `hint` | `string` | `""` | 帮助文字，显示在卡片下方 |
 | `error` | `string` | `""` | 错误文字。非空时在卡片组下方显示，并给组设 `aria-invalid` |
@@ -136,7 +136,7 @@ const plan = ref("std");
 | `name` | `string` | 自动生成 | 单选组共用的表单字段名，一般不要传 |
 | `columns` | `number` | — | 固定列数。不传则按卡片最小 266px 自适应 |
 
-`CardOption` 的字段：
+`options` 数组里每一项（`CardOption`）的字段：
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|

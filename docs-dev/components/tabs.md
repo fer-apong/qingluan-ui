@@ -95,12 +95,12 @@ const tabs = [
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `tabs` | `TabItem[]` | — | **必需**。每项 `{ id, label, content? }` |
+| `tabs` | `TabItem[]` | — | **必需**。标签项数组，字段见 ③ 段末尾的第二张表 |
 | `modelValue` | `string` | — | 当前 `tab.id`。不传则组件自己管 |
 | `label` | `string` | `"标签页"` | `tablist` 的可访问名称（取自语言包） |
 | `variant` | `"underline" \| "pill"` | `"underline"` | 下划线式（内容切换）/ 药丸式（筛选） |
 
-`TabItem`：
+`tabs` 数组里每一项（`TabItem`）的字段：
 
 | 字段 | 类型 | 说明 |
 |---|---|---|

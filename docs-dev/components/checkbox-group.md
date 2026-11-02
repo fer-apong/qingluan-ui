@@ -131,7 +131,7 @@ const all = computed({
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `modelValue` | `(string \| number)[]` | `[]` | 已选值数组（配 `v-model`） |
-| `options` | `ChoiceOption[]` | 必填 | 选项列表，每项 `{ value, label, disabled? }` |
+| `options` | `ChoiceOption[]` | 必填 | 选项列表，字段见 ③ 段末尾的第二张表 |
 | `label` | `string` | `""` | 组标题 |
 | `hint` | `string` | `""` | 帮助文字，显示在组下方 |
 | `error` | `string` | `""` | 错误文字。非空时显示在选项下方，并给组设 `aria-invalid` |
@@ -141,7 +141,7 @@ const all = computed({
 | `disabled` | `boolean` | `false` | 整组禁用 |
 | `name` | `string` | — | 表单字段名，同组共用 |
 
-`ChoiceOption` 的字段：
+`options` 数组里每一项（`ChoiceOption`）的字段：
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|

@@ -378,8 +378,10 @@ function renderMarkdown(markdown) {
        它引出下面那张表，不是正文。
 
        判据三条同时成立：以冒号结尾、够短、**不含句读**（，。；、）。
-       最后一条把「四个方向 × 三种对齐 = 12 种组合，全部可用：」这类
-       完整句子挡在外面 —— 那是句子，压到 12px 会读成注释。
+       最后一条是主要防线：把「四个方向 × 三种对齐 = 12 种组合，全部可用：」
+       这类完整句子挡在外面 —— 那是句子，压到 12px 会读成注释。
+       长度只作兜底（40 字），因为「options 数组里每一项（SegmentedOption）
+       的字段：」这种带类型名的表题本身就有三十多字。
 
        为什么在生成期判定而不是只用 CSS 选择器：判据含「文字长度」与
        「有没有逗号」，CSS 读不到这些。只按 :has(+ .tablewrap) 判断的话，
@@ -393,7 +395,7 @@ function renderMarkdown(markdown) {
     const isCaption =
       /^\s*\|/.test(nextBlock) &&
       /[：:]\s*$/.test(plainText) &&
-      plainText.length <= 30 &&
+      plainText.length <= 40 &&
       !/[，,。；;、]/.test(plainText);
 
     html.push(`<p class="sub${isCaption ? " sub--caption" : ""}">${inline(joined)}</p>`);

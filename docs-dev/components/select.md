@@ -147,7 +147,7 @@ const options = res.map((item) => ({ value: item.id, label: item.name }));
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `modelValue` | `string \| number` | `""` | 当前值（配 `v-model`） |
-| `options` | `SelectOption[]` | 必填 | 选项列表，每项 `{ value, label, disabled? }` |
+| `options` | `SelectOption[]` | 必填 | 选项列表，字段见 ③ 段末尾的第二张表 |
 | `label` | `string` | `""` | 标签文字 |
 | `hint` | `string` | `""` | 帮助文字，显示在控件下方 |
 | `error` | `string` | `""` | 错误文字。非空时控件标红并设 `aria-invalid` |
@@ -158,7 +158,7 @@ const options = res.map((item) => ({ value: item.id, label: item.name }));
 | `name` | `string` | — | 表单字段名 |
 | `id` | `string` | 自动生成 | 覆盖自动 id，一般不要传 |
 
-`SelectOption` 的字段：
+`options` 数组里每一项（`SelectOption`）的字段：
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|
