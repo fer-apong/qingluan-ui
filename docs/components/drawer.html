@@ -28,10 +28,10 @@
 
   <div class="component-doc" data-component="drawer">
 <h1>UiDrawer 抽屉</h1>
-<p class="sub">从侧边滑出的面板，用于筛选、详情、次级流程 —— 主内容还看得见， 不需要把用户的注意力整个抢走。</p>
+<p class="sub">从侧边滑出的面板，用于筛选、详情、次级流程 —— 主内容还看得见，不需要把用户的注意力整个抢走。</p>
 <h2 id="h2-外观">① 外观</h2>
 <p class="sub">从侧边滑出（默认右侧），占满高度。头部与底部固定，中间那块独立滚动 —— 表单再长，标题和「应用」按钮也一直在。遮罩与 Esc 都能关闭。</p>
-<p class="sub">演示是一个多区块表单：三个区块之间用分隔线分开，头部与底部固定。 这是抽屉最典型的用途 —— 在一屏里填完一组筛选条件，不离开列表页。</p>
+<p class="sub">演示是一个多区块表单：三个区块之间用分隔线分开，头部与底部固定。这是抽屉最典型的用途 —— 在一屏里填完一组筛选条件，不离开列表页。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="drawer-form"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDrawer v-model:open=&quot;open&quot; side=&quot;right&quot;&gt;
   &lt;template #title&gt;
     &lt;span class=&quot;dialog-title&quot;&gt;
@@ -97,7 +97,7 @@ function apply() {
   open.value = false;
 }</pre>
 <h3 id="h3-区块之间怎么分隔">区块之间怎么分隔</h3>
-<p class="sub">抽屉里放多组内容时，<b>用 <code>&lt;section&gt;</code> + 小标题分组</b>，不要把所有字段平铺。 字段一多，用户分不清哪几个是同一件事。</p>
+<p class="sub">抽屉里放多组内容时，<b>用 <code>&lt;section&gt;</code> + 小标题分组</b>，不要把所有字段平铺。字段一多，用户分不清哪几个是同一件事。</p>
 <p class="sub"><code>.drawer-section</code> 与 <code>.drawer-label</code> 不是组件提供的类，是示例自己的几行 CSS —— 组件只管抽屉骨架，正文怎么分节由内容决定。复制这两条即可：</p>
 <pre class="lang-css">.drawer-section + .drawer-section {
   margin-top: var(--space-6);
@@ -110,11 +110,11 @@ function apply() {
   color: var(--text-muted);
   margin-bottom: var(--space-3);
 }</pre>
-<p class="sub">组标题比正文小一档、颜色用 <code>--text-muted</code> —— 它只是分节标记， 不该和字段标签抢注意力。</p>
+<p class="sub">组标题比正文小一档、颜色用 <code>--text-muted</code> —— 它只是分节标记，不该和字段标签抢注意力。</p>
 <h3 id="h3-从哪边滑出">从哪边滑出</h3>
-<p class="sub"><code>side=&quot;right&quot;</code>（默认）适合「对当前列表做筛选 / 编辑」； <code>side=&quot;left&quot;</code> 适合「切换导航层级」这类方向性更强的动作。 左右不影响功能，只影响方向感。</p>
+<p class="sub"><code>side=&quot;right&quot;</code>（默认）适合「对当前列表做筛选 / 编辑」； <code>side=&quot;left&quot;</code> 适合「切换导航层级」这类方向性更强的动作。左右不影响功能，只影响方向感。</p>
 <h3 id="h3-宽度三档">宽度三档</h3>
-<p class="sub"><code>size=&quot;sm | md | lg&quot;</code>（300 / 380 / 520px）。默认 <code>md</code>： 一列表单刚好，再窄按钮会挤；<code>lg</code> 给两列字段或需要对照的长列表。 窄屏（≤640px）一律占满宽度，从贴边侧滑入。</p>
+<p class="sub"><code>size=&quot;sm | md | lg&quot;</code>（300 / 380 / 520px）。默认 <code>md</code>：一列表单刚好，再窄按钮会挤；<code>lg</code> 给两列字段或需要对照的长列表。窄屏（≤640px）一律占满宽度，从贴边侧滑入。</p>
 <pre class="lang-vue">&lt;UiDrawer v-model:open=&quot;open&quot; title=&quot;订单详情&quot; size=&quot;lg&quot;&gt;
   &lt;!-- 两列字段或明细表 --&gt;
 &lt;/UiDrawer&gt;</pre>
@@ -154,7 +154,7 @@ const open = ref(false);
 <h3 id="h3-插槽">插槽</h3>
 <div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th><th>替换掉什么</th><th>换来的效果</th></tr></thead><tbody><tr><td>默认</td><td>正文</td><td>——</td><td>中间可滚动区。任意内容：多区块表单、详情、列表</td></tr><tr><td><code>#title</code></td><td>标题行内容</td><td><code>title</code> 属性</td><td>标题里加图标、已选条件计数、状态徽章</td></tr><tr><td><code>#footer</code></td><td>底部操作区</td><td><code>okText</code> / <code>cancelText</code> 画出的按钮</td><td>三个以上动作、主次语气、按钮里带图标</td></tr></tbody></table></div>
 <h4>标题插槽</h4>
-<p class="sub">默认标题只有一行字。换成插槽可以加图标与<b>已选条件计数</b> —— 关掉抽屉之前， 用户没法确认自己设过什么，这个计数就是给他看的。</p>
+<p class="sub">默认标题只有一行字。换成插槽可以加图标与<b>已选条件计数</b> —— 关掉抽屉之前，用户没法确认自己设过什么，这个计数就是给他看的。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="drawer-title-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDrawer v-model:open=&quot;open&quot; size=&quot;lg&quot;&gt;
   &lt;template #title&gt;
     &lt;span class=&quot;dialog-title&quot;&gt;
@@ -180,8 +180,8 @@ const open = ref(false);
     &lt;button class=&quot;btn btn--primary&quot; type=&quot;button&quot; @click=&quot;save&quot;&gt;保存并关闭&lt;/button&gt;
   &lt;/template&gt;
 &lt;/UiDrawer&gt;</pre></div></div>
-<p class="sub">三个动作的主次靠按钮语气表达：「暂不保存」是文字按钮（最弱，不打断）、 「存为默认」描边（次要）、「保存并关闭」实心（主操作）。默认的两个按钮 做不出这层区分。</p>
-<p class="sub"><b><code>#footer</code> 替换的是按钮，不是规则。</b> 传了 <code>okLoading</code> 之后，Esc、遮罩、 右上角 X 仍然全部失效 —— 与你底部怎么画无关。自己写的按钮要自己接 <code>:disabled</code>，否则它们看起来还能点。</p>
+<p class="sub">三个动作的主次靠按钮语气表达：「暂不保存」是文字按钮（最弱，不打断）、「存为默认」描边（次要）、「保存并关闭」实心（主操作）。默认的两个按钮做不出这层区分。</p>
+<p class="sub"><b><code>#footer</code> 替换的是按钮，不是规则。</b> 传了 <code>okLoading</code> 之后，Esc、遮罩、右上角 X 仍然全部失效 —— 与你底部怎么画无关。自己写的按钮要自己接 <code>:disabled</code>，否则它们看起来还能点。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>不与 Modal 嵌套。</b> 在对话框里再开抽屉，两层焦点陷阱会让 Tab 归属变得难以预测；抽屉之间可以互开（不阻断主流程），对话框最多两层。</li><li><b>不支持上下方向。</b> 只有左右；底部弹出的操作单请用 <code>UiModal</code>。</li><li><b>不支持拖拽改宽度。</b> 只有三档，与字号阶梯同一条规矩。</li><li><b><code>destroyOnClose</code> 默认 <code>false</code>，与 <code>UiModal</code> 相反。</b> 抽屉常用来「边看边改」，关掉再开时保留上次的筛选条件是有用的；对话框多是「新建一条」，重开应该是空白。两条默认值不同是刻意的，不是遗漏。</li><li><b>窄屏占满宽度</b>，此时它更像一个整页；没有单独的关闭开关。</li><li><b>没有提交锁定之外的防丢保护。</b> 「填了一半点遮罩」要不要提示，用 <code>beforeClose</code> 自己判断 —— 组件不知道你的内容算不算「有修改」。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>

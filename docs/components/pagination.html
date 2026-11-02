@@ -30,7 +30,7 @@
 <h1>UiPagination 分页</h1>
 <p class="sub">在长列表下方切换页码。页码按「首尾 + 当前 ±1 + 省略号」折叠，页数再多也不会把整行撑爆。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">一行页码。当前页是实心品牌块，首末页对应的「上一页 / 下一页」变禁用而不是 消失 —— 位置稳定，翻到第一页也不会突然找不到按钮。</p>
+<p class="sub">一行页码。当前页是实心品牌块，首末页对应的「上一页 / 下一页」变禁用而不是消失 —— 位置稳定，翻到第一页也不会突然找不到按钮。</p>
 <p class="sub">超过 7 页时中间折叠成省略号，首页与末页始终保留。</p>
 <p class="sub">演示是 12 页、当前第 1 页，点页码或箭头都能翻。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="pagination"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPagination v-model:page=&quot;page&quot; :total-pages=&quot;12&quot; /&gt;</pre></div></div>
@@ -47,10 +47,10 @@ const page = ref(1);
 &lt;template&gt;
   &lt;UiPagination v-model:page=&quot;page&quot; :total-pages=&quot;12&quot; /&gt;
 &lt;/template&gt;</pre>
-<p class="sub"><code>v-model:page</code> 是双向绑定。不写 <code>v-model</code> 时组件仍会发出 <code>update:page</code>， 由你手动更新 <code>page</code>。</p>
+<p class="sub"><code>v-model:page</code> 是双向绑定。不写 <code>v-model</code> 时组件仍会发出 <code>update:page</code>，由你手动更新 <code>page</code>。</p>
 <h2 id="h2-属性">③ 属性</h2>
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>page</code></td><td><code>number</code></td><td>—</td><td><b>必需</b>。当前页，从 1 开始</td></tr><tr><td><code>totalPages</code></td><td><code>number</code></td><td>—</td><td><b>必需</b>。总页数，小于 1 时按 1 处理</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;分页&quot;</code></td><td><code>&lt;nav&gt;</code> 的可访问名称。同一页有多个分页时必须区分</td></tr></tbody></table></div>
-<p class="sub">页码序列规则：总页数 ≤ 7 时全部列出；超过 7 时固定显示第 1 页、最后一页、 当前页前后各一页，其余用省略号。</p>
+<p class="sub">页码序列规则：总页数 ≤ 7 时全部列出；超过 7 时固定显示第 1 页、最后一页、当前页前后各一页，其余用省略号。</p>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <div class="tablewrap"><table><thead><tr><th>事件</th><th>参数</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:page</code></td><td><code>(page: number) =&gt; void</code></td><td>点击页码或上一页 / 下一页时。越界值会被钳到 <code>1..totalPages</code>，点当前页不触发</td></tr></tbody></table></div>
 <p class="sub">无插槽。省略号、页码、翻页按钮的结构固定。</p>

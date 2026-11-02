@@ -93,6 +93,14 @@
   box-shadow:var(--focus-ring);
   border-radius:var(--radius-sm);
 }
+/* #item-<key> 的两行菜单项：名称 + 一行说明。
+   .dropdown__text 自带 ellipsis，这里要显式放开 —— 否则第二行被切掉。 */
+.pdemo__two-line{display:flex;flex-direction:column;gap:1px;white-space:normal}
+.pdemo__two-line b{font-weight:var(--fw-medium);color:var(--text-heading)}
+.pdemo__two-line small{font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.45}
+/* 默认插槽面板：表单 + 底部两个动作 */
+.pdemo__panel{display:flex;flex-direction:column;gap:var(--space-3);width:260px}
+.pdemo__panel-actions{display:flex;justify-content:flex-end;gap:var(--space-2);margin-top:var(--space-1)}
 
 /* 抽屉里的分节：组间留一档空、组标题降一级。
    与组件页示例代码里的 .drawer-section / .drawer-label 同名。 */
@@ -109,6 +117,41 @@
   margin-bottom:var(--space-3);
 }
 .drawer-section > .field + .field{margin-top:var(--space-4)}
+
+/* 标签页面板里的富内容：标题降一级、列表收紧间距。
+   ⚠️ tdemo__ 前缀，避开 .tabs / .tabs__*。 */
+.tdemo__panel h3{
+  margin:0 0 var(--space-2);
+  font-size:var(--fs-h4);
+  font-weight:var(--fw-semibold);
+  color:var(--text-heading);
+}
+.tdemo__panel p{margin:0 0 var(--space-2);font-size:var(--fs-ui);line-height:1.7;color:var(--text-secondary)}
+.tdemo__panel p:last-child{margin-bottom:0}
+.tdemo__panel ul{margin:0;padding-left:1.2em;font-size:var(--fs-ui);line-height:1.8;color:var(--text-secondary)}
+.tdemo__panel .tag{margin-right:var(--space-1)}
+.tdemo__kbd{
+  display:inline-block;
+  min-width:18px;padding:1px 5px;
+  border:var(--border-width) solid var(--border-default);
+  border-bottom-width:2px;
+  border-radius:var(--radius-xs);
+  background:var(--surface-card);
+  font-family:var(--font-mono);font-size:var(--fs-sm);
+  color:var(--text-secondary);text-align:center;
+}
+
+/* 卡片插槽演示：单张卡片要有个宽度上限，否则会撑满整格。
+   示例类名与组件页代码块里的完全一致（单横线，避开 .card__*）。 */
+.cdemo__card-stage{width:min(310px,100%)}
+.card-media-fill{
+  display:flex;align-items:center;justify-content:center;
+  height:100%;
+  background:linear-gradient(135deg,var(--color-primary-100),var(--color-primary-300));
+  color:var(--color-primary-800);
+}
+.card-title-row{display:inline-flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.card-foot-actions{margin-left:auto;display:inline-flex;align-items:center;gap:var(--space-2)}
 
 @media(max-width:640px){
   .cdemo__row{padding:14px}

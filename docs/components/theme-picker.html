@@ -30,10 +30,10 @@
 <h1>UiThemePicker 主题色选择</h1>
 <p class="sub">图标按钮 + 下拉菜单，从预置主题里挑一套主色，全站生效，偏好存 <code>localStorage</code>。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">工具条上的调色板图标按钮。点开是一个菜单：第一项「默认」（项目自己生成的 主色），下面是预置主题，每项由色块 + 色名 + 一句意象短句组成，当前项打勾。</p>
+<p class="sub">工具条上的调色板图标按钮。点开是一个菜单：第一项「默认」（项目自己生成的主色），下面是预置主题，每项由色块 + 色名 + 一句意象短句组成，当前项打勾。</p>
 <p class="sub">演示就是那个按钮本身，点它展开菜单。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="theme-picker"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiThemePicker /&gt;</pre></div></div>
-<p class="sub">它写的是 <code>&lt;html data-brand&gt;</code>，与深浅色那条轴互不干扰。选中预置后 整站变量一起换，首帧不会闪 —— 属性在 <code>&lt;head&gt;</code> 的内联脚本里就写好了。</p>
+<p class="sub">它写的是 <code>&lt;html data-brand&gt;</code>，与深浅色那条轴互不干扰。选中预置后整站变量一起换，首帧不会闪 —— 属性在 <code>&lt;head&gt;</code> 的内联脚本里就写好了。</p>
 <p class="sub">预置清单只有 <code>src/theme/presets.json</code> 一份，改完跑 <code>npm run build:theme-presets</code>。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
@@ -62,12 +62,12 @@ const presets: ThemePreset[] = [
 &lt;template&gt;
   &lt;UiThemePicker :presets=&quot;presets&quot; /&gt;
 &lt;/template&gt;</pre>
-<p class="sub">⚠️ 传自定义 <code>presets</code> 时，对应的 <code>[data-brand=&quot;…&quot;]</code> CSS 变量块也要一起生成； 本包只预生成了 <code>presets.json</code> 里那十三套。要换成自己的，改 <code>presets.json</code> 后跑 <code>npm run build:theme-presets</code>（或在自己的构建里按同样的选择器输出变量）。</p>
+<p class="sub">⚠️ 传自定义 <code>presets</code> 时，对应的 <code>[data-brand=&quot;…&quot;]</code> CSS 变量块也要一起生成；本包只预生成了 <code>presets.json</code> 里那十三套。要换成自己的，改 <code>presets.json</code> 后跑 <code>npm run build:theme-presets</code>（或在自己的构建里按同样的选择器输出变量）。</p>
 <h2 id="h2-属性">③ 属性</h2>
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>presets</code></td><td><code>ThemePreset[]</code></td><td>包内 13 套</td><td>可选预置。<code>{ id, name, primary, line? }</code>。默认槽不在这里，它恒排第一</td></tr><tr><td><code>storageKey</code></td><td><code>string</code></td><td><code>&quot;ui-theme-brand&quot;</code></td><td>localStorage 键名，同域多站时用来隔离</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <div class="tablewrap"><table><thead><tr><th>名称</th><th>参数</th><th>触发时机</th></tr></thead><tbody><tr><td><code>change</code></td><td><code>ThemePreset</code></td><td>用户选中某一套预置后</td></tr></tbody></table></div>
-<p class="sub">无插槽。触发器图标与菜单结构固定 —— 这是「一个能力」而不是「一个容器」， 要自定义请直接用 <code>useThemePreset()</code> 搭。</p>
+<p class="sub">无插槽。触发器图标与菜单结构固定 —— 这是「一个能力」而不是「一个容器」，要自定义请直接用 <code>useThemePreset()</code> 搭。</p>
 <pre class="lang-ts">import { useThemePreset } from &quot;ui-standards&quot;;
 const { current, preset, presets, setPreset } = useThemePreset();</pre>
 <h2 id="h2-边界">⑤ 边界</h2>

@@ -28,7 +28,7 @@
 
   <div class="component-doc" data-component="icon-button">
 <h1>UiIconButton 图标按钮</h1>
-<p class="sub">纯图标按钮。图标 20px 太小不能直接点，本组件把它包成 40px 的点击区域 （触摸设备 44px），并强制要求可访问名称。</p>
+<p class="sub">纯图标按钮。图标 20px 太小不能直接点，本组件把它包成 40px 的点击区域（触摸设备 44px），并强制要求可访问名称。</p>
 <h2 id="h2-外观">① 外观</h2>
 <p class="sub">只有图标、没有文字的方形按钮。三种语气：默认、<code>sm</code> 小一档、<code>danger</code> （删除这类）。必须传 <code>label</code> —— 没有文字时它是唯一的无障碍名称。</p>
 <p class="sub">演示里并排放了默认、小号、危险和禁用四种。</p>
@@ -57,7 +57,7 @@ import { UiIconButton } from &quot;ui-standards&quot;;
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>icon</code></td><td><code>string</code></td><td>—</td><td><b>必需</b>。图标名，与 <code>UiIcon</code> 的 <code>name</code> 同一套</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td><b>必需</b>。可访问名称，写进 <code>aria-label</code>。图标按钮没有可见文字，它是唯一的名称来源</td></tr><tr><td><code>size</code></td><td><code>&quot;md&quot; | &quot;sm&quot;</code></td><td><code>&quot;md&quot;</code></td><td>按钮盒子 40 / 32px。<b>不改变图标尺寸</b>，恒为 20px</td></tr><tr><td><code>tone</code></td><td><code>&quot;neutral&quot; | &quot;danger&quot;</code></td><td><code>&quot;neutral&quot;</code></td><td><code>danger</code> 把颜色换成语义错误色，用于删除、清空</td></tr><tr><td><code>brand</code></td><td><code>boolean</code></td><td><code>false</code></td><td>图标来自品牌库（填充路径）</td></tr><tr><td><code>filled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Tabler 的实心变体</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用：不可点、不可聚焦，颜色降到 <code>--text-muted</code></td></tr><tr><td><code>type</code></td><td><code>&quot;button&quot; | &quot;submit&quot; | &quot;reset&quot;</code></td><td><code>&quot;button&quot;</code></td><td>原生 <code>type</code>。默认 <code>button</code>，避免在 <code>&lt;form&gt;</code> 里误触发提交</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机 / 用途</th></tr></thead><tbody><tr><td><code>click</code></td><td><code>MouseEvent</code></td><td>原生点击。禁用时不触发</td></tr></tbody></table></div>
-<p class="sub"><b>没有插槽。</b> 图标由 <code>icon</code> 决定，要放别的元素请直接用 <code>.icon-btn</code> 类。 原生事件（<code>@mousedown</code>、<code>@focus</code> 等）通过属性透传，与普通 <code>&lt;button&gt;</code> 一致。</p>
+<p class="sub"><b>没有插槽。</b> 图标由 <code>icon</code> 决定，要放别的元素请直接用 <code>.icon-btn</code> 类。原生事件（<code>@mousedown</code>、<code>@focus</code> 等）通过属性透传，与普通 <code>&lt;button&gt;</code> 一致。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>图标不能换尺寸。</b> 两种 <code>size</code> 下图标都是 20px，只有盒子变。需要 24px 或 48px 图标配按钮，请直接用 <code>.icon-btn</code> + <code>UiIcon :size</code>。</li><li><b>不是带文字的按钮。</b> 需要「图标 + 文字」请用 <code>.btn</code>；本组件的可访问名称完全由 <code>label</code> 承担，塞文字进去会让读屏重复朗读。</li><li><b>不接受自定义图标。</b> 只能从内置精选集（或 <code>registerIcons()</code> 注册过的）里按名字取。要放任意 SVG，直接用 <code>.icon-btn</code> 类。</li><li><b><code>danger</code> 只改颜色。</b> 不会二次确认、不会阻止点击 —— 删除确认要由调用方自己接（通常是弹 <code>UiModal</code>）。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>

@@ -30,7 +30,7 @@
 <h1>UiCheckboxGroup 多选组</h1>
 <p class="sub">一组选项里选任意多个，<code>v-model</code> 绑数组。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">整组共享一个标题，选项可纵向或横向排列。每种形式都配有产出它的代码， 左右并排；窄屏时自动上下堆叠。</p>
+<p class="sub">整组共享一个标题，选项可纵向或横向排列。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
 <h3 id="h3-默认-纵向">默认 · 纵向</h3>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="checkbox-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCheckboxGroup v-model=&quot;picked&quot; label=&quot;品类&quot; :options=&quot;categories&quot; /&gt;</pre></div></div>
 <h3 id="h3-横向排列">横向排列</h3>
@@ -88,13 +88,13 @@ const picked = ref&lt;(string | number)[]&gt;([&quot;laptop&quot;]);
 &lt;template&gt;
   &lt;UiCheckboxGroup v-model=&quot;picked&quot; label=&quot;品类&quot; :options=&quot;categories&quot; /&gt;
 &lt;/template&gt;</pre>
-<p class="sub"><b>「全选」怎么做。</b> 组件不提供全选按钮。在外面加一个复选框，<code>v-model</code> 绑一个 计算属性：全选时返回全部 <code>value</code>，全不选时返回空数组，部分选中时返回已选的。</p>
+<p class="sub"><b>「全选」怎么做。</b> 组件不提供全选按钮。在外面加一个复选框，<code>v-model</code> 绑一个计算属性：全选时返回全部 <code>value</code>，全不选时返回空数组，部分选中时返回已选的。</p>
 <pre class="lang-ts">const all = computed({
   get: () =&gt; picked.value.length === categories.length,
   set: (on: boolean) =&gt;
     (picked.value = on ? categories.map((c) =&gt; c.value) : []),
 });</pre>
-<p class="sub"><b>返回值顺序。</b> 数组按用户勾选的先后追加，不按 <code>options</code> 的顺序。 需要固定顺序时提交前按 <code>options</code> 排一遍。</p>
+<p class="sub"><b>返回值顺序。</b> 数组按用户勾选的先后追加，不按 <code>options</code> 的顺序。需要固定顺序时提交前按 <code>options</code> 排一遍。</p>
 <h2 id="h2-属性">③ 属性</h2>
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>(string | number)[]</code></td><td><code>[]</code></td><td>已选值数组（配 <code>v-model</code>）</td></tr><tr><td><code>options</code></td><td><code>ChoiceOption[]</code></td><td>必填</td><td>选项列表，每项 <code>{ value, label, disabled? }</code></td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>组标题</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字，显示在组下方</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字。非空时显示在选项下方，并给组设 <code>aria-invalid</code></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示 <code>*</code></td></tr><tr><td><code>optional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示「选填」</td></tr><tr><td><code>direction</code></td><td><code>&quot;column&quot; | &quot;row&quot;</code></td><td><code>&quot;column&quot;</code></td><td>排列方向</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整组禁用</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>—</td><td>表单字段名，同组共用</td></tr></tbody></table></div>
 <p class="sub"><code>ChoiceOption</code> 的字段：</p>
@@ -113,7 +113,7 @@ const picked = ref&lt;(string | number)[]&gt;([&quot;laptop&quot;]);
   console.log(&quot;当前已选&quot;, value);
 }</pre>
 <h3 id="h3-插槽">插槽</h3>
-<p class="sub"><b>没有插槽。</b> 选项由 <code>options</code> 决定，不支持在某一项里放图标或说明文字。 需要「选项带说明」的用 <code>UiCardSelect</code>（单选、带 desc）；需要横排筛选脉冲用 <code>UiFilterChips</code>。</p>
+<p class="sub"><b>没有插槽。</b> 选项由 <code>options</code> 决定，不支持在某一项里放图标或说明文字。需要「选项带说明」的用 <code>UiCardSelect</code>（单选、带 desc）；需要横排筛选脉冲用 <code>UiFilterChips</code>。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>不做全选。</b> 不渲染全选按钮，见上面「全选怎么做」。</li><li><b>不限制最少 / 最多选几个。</b> 数量限制要自己校验，用 <code>error</code> 显示结果。</li><li><b>选项不可自定义渲染。</b> 每项只能是一行文字，放不了图标、徽章或多行说明。</li><li><b>不保证返回值顺序。</b> 按勾选先后追加，需要固定顺序请自己排序。</li><li><b><code>required</code> 只画星号。</b> 它不阻止提交，也不做原生校验。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>

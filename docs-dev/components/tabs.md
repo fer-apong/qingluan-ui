@@ -108,10 +108,88 @@ const tabs = [
 
 **插槽**：
 
-| 插槽 | 内容 |
-|---|---|
-| `#<tab.id>` | 该标签面板的内容，优先级最高 |
-| 默认插槽 | 所有面板共用同一段内容。仅用于演示或占位 |
+| 插槽 | 内容 | 替换掉什么 | 换来的效果 |
+|---|---|---|---|
+| `#<tab.id>` | 该标签面板的内容，优先级最高 | `content` 字段 | 面板里放标题、列表、表格、表单等任意结构 |
+| 默认插槽 | 所有面板共用同一段内容 | —— | 仅用于演示或占位；真实页面不要用 |
+
+#### 具名插槽面板
+
+`content` 只接受一段字符串。面板里要有标题、列表、操作按钮时，把 `tabs` 里的
+`content` 去掉，改用与 `tab.id` 同名的插槽 —— 插槽优先级高于 `content`。
+
+<!-- demo: tabs-slots -->
+
+```vue
+<UiTabs v-model="active" :tabs="tabs" label="产品资料">
+  <template #product>
+    <div class="tdemo__panel">
+      <h3>型号 A1</h3>
+      <p>面向小团队的入门型号，标配 16 GB 内存与 512 GB 固态硬盘。</p>
+      <p>
+        <span class="tag tag--success">现货</span>
+        <span class="tag">含 3 年保修</span>
+      </p>
+    </div>
+  </template>
+  <template #usage>
+    <div class="tdemo__panel">
+      <h3>使用要点</h3>
+      <ul>
+        <li>首次开机先完成系统更新，再接入外设。</li>
+        <li>长期不用时把电量保持在 50% 左右。</li>
+      </ul>
+    </div>
+  </template>
+  <template #data>
+    <div class="tdemo__panel">
+      <h3>试验数据</h3>
+      <p>连续运行 72 小时，平均功耗 12 W，机身最高温度 41 ℃。</p>
+    </div>
+  </template>
+</UiTabs>
+```
+
+```ts
+const tabs = [
+  { id: "product", label: "产品介绍" },
+  { id: "usage", label: "使用要点" },
+  { id: "data", label: "试验数据" },
+];
+```
+
+- `.tdemo__panel` 不是组件提供的类，是示例里给面板内容排版的几行 CSS；
+  不写也能用，只是标题与列表会带着浏览器默认外边距：
+
+  ```css
+  .tdemo__panel h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    color: var(--text-heading);
+  }
+  .tdemo__panel p {
+    margin: 0 0 var(--space-2);
+    font-size: var(--fs-ui);
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+  .tdemo__panel p:last-child { margin-bottom: 0; }
+  .tdemo__panel ul {
+    margin: 0;
+    padding-left: 1.2em;
+    font-size: var(--fs-ui);
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+  .tdemo__panel .tag { margin-right: var(--space-1); }
+  ```
+- `tabs` 里仍要写 `id` 与 `label` —— 插槽只替换面板内容，标签本身的文字
+  仍来自 `label`。
+- 插槽名与 `tab.id` 必须**逐字相同**。写错名字不会报错，那个面板会回退到
+  `content` 字段或默认插槽，表现为「有一个标签点开是空的」。
+- `#product` / `#usage` / `#data` 这些面板都常驻在 DOM 里（`v-show`），
+  有表单时它们的值切走再切回还在。
 
 ## ⑤ 边界
 

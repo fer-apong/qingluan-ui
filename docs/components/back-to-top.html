@@ -30,10 +30,10 @@
 <h1>UiBackToTop 回到顶部</h1>
 <p class="sub">滚过一段距离后，在右下角悬浮一个圆形按钮，点它回到页面顶部。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">视口右下角一个正圆图标按钮，白色底、细边框、淡投影。滚过 400px 才出现， 回到顶部后自己消失。窄屏下缩小一档（44 → 40px）。</p>
-<p class="sub">演示里那个按钮是静态的 —— 真组件会 Teleport 到 body，放在演示框里 反而会盖住整页。下面的代码是它真正的工作方式。</p>
+<p class="sub">视口右下角一个正圆图标按钮，白色底、细边框、淡投影。滚过 400px 才出现，回到顶部后自己消失。窄屏下缩小一档（44 → 40px）。</p>
+<p class="sub">演示里那个按钮是静态的 —— 真组件会 Teleport 到 body，放在演示框里反而会盖住整页。下面的代码是它真正的工作方式。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="back-to-top"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiBackToTop /&gt;</pre></div></div>
-<p class="sub">没有属性，也不需要挂载点：它自己 Teleport 到 <code>body</code>，自己判断滚动位置。 页面里放一次就够。</p>
+<p class="sub">没有属性，也不需要挂载点：它自己 Teleport 到 <code>body</code>，自己判断滚动位置。页面里放一次就够。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiBackToTop } from &quot;ui-standards&quot;;

@@ -37,7 +37,7 @@
     &lt;UiIcon name=&quot;copy&quot; :size=&quot;20&quot; /&gt;
   &lt;/button&gt;
 &lt;/UiTooltip&gt;</pre></div></div>
-<p class="sub">只放一句话。需要可点内容或较长说明请用 <code>UiPopover</code> —— 提示块会跟着 指针消失，里面的东西点不到。</p>
+<p class="sub">只放一句话。需要可点内容或较长说明请用 <code>UiPopover</code> —— 提示块会跟着指针消失，里面的东西点不到。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiTooltip } from &quot;ui-standards&quot;;
@@ -51,8 +51,27 @@ import { UiTooltip } from &quot;ui-standards&quot;;
 <h2 id="h2-属性">③ 属性</h2>
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>content</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>提示文字；也可用 <code>#content</code> 插槽</td></tr><tr><td><code>placement</code></td><td><code>&quot;auto&quot; | &quot;top&quot; | &quot;bottom&quot; | &quot;left&quot; | &quot;right&quot;</code></td><td><code>&quot;auto&quot;</code></td><td>首选方向</td></tr><tr><td><code>offset</code></td><td><code>number</code></td><td><code>6</code></td><td>与触发元素的间距</td></tr><tr><td><code>delay</code></td><td><code>number</code></td><td><code>200</code></td><td>显示延迟（毫秒）</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th></tr></thead><tbody><tr><td>默认</td><td>触发元素（必须能接收焦点）</td></tr><tr><td><code>#content</code></td><td>提示内容（覆盖 <code>content</code>）</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th><th>替换掉什么</th><th>换来的效果</th></tr></thead><tbody><tr><td>默认</td><td>触发元素（必须能接收焦点）</td><td>——</td><td>任意可聚焦元素的包裹</td></tr><tr><td><code>#content</code></td><td>提示内容</td><td><code>content</code> 属性</td><td>提示里加按键、图标、换行</td></tr></tbody></table></div>
 <p class="sub">无事件。</p>
+<h3 id="h3-提示内容用插槽">提示内容用插槽</h3>
+<p class="sub"><code>content</code> 只接受一段纯文字。提示里要显示快捷键、图标或两行文字时，改用 <code>#content</code> 插槽 —— 它替换掉 <code>content</code> 属性，其余行为不变。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="tooltip-content"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTooltip&gt;
+  &lt;button class=&quot;btn btn--outline&quot; type=&quot;button&quot;&gt;保存草稿&lt;/button&gt;
+  &lt;template #content&gt;
+    保存并关闭 &lt;kbd class=&quot;tdemo__kbd&quot;&gt;Ctrl&lt;/kbd&gt; + &lt;kbd class=&quot;tdemo__kbd&quot;&gt;S&lt;/kbd&gt;
+  &lt;/template&gt;
+&lt;/UiTooltip&gt;</pre></div></div>
+<p class="sub"><code>.tdemo__kbd</code> 是示例里的按键样式（描边 + 等宽字体）：</p>
+<pre class="lang-css">.tdemo__kbd {
+  display: inline-block; min-width: 18px; padding: 1px 5px;
+  border: var(--border-width) solid var(--border-default);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-card);
+  font-family: var(--font-mono); font-size: var(--fs-sm);
+  color: var(--text-secondary); text-align: center;
+}</pre>
+<ul class="md-list"><li>插槽里的内容仍然<b>不能可点</b>：鼠标移进去提示就会消失，按钮根本点不到。</li><li>提示块有 240px 最大宽度，内容超长会折行。不要往里面塞段落。</li><li>用了 <code>#content</code> 就不要再传 <code>content</code> 属性，插槽优先级更高。</li></ul>
 <h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>不能放交互内容。</b> 只放文字。里面有按钮或链接的话，鼠标移过去提示就消失了 —— 这类场景用 <code>UiPopover</code>。</li><li><b>移动端没有 hover。</b> 触摸设备上只能靠聚焦触发，所以<b>不能把关键信息只放在 tooltip 里</b>。</li><li><b>不自动换行到多行以外。</b> 有最大宽度，超长文字会被截断成多行但不会换行成段落。</li><li><b>不能作为表单错误的唯一提示。</b> 错误必须同时有可见文字。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>

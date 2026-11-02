@@ -30,7 +30,7 @@
 <h1>UiInput 单行输入框</h1>
 <p class="sub">带标签、帮助文字、错误提示和清除按钮的完整字段。一个标签就是一个字段。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">三档尺寸与按钮同档等高，外加图标、单位、清除、错误、禁用五种形态。 每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
+<p class="sub">三档尺寸与按钮同档等高，外加图标、单位、清除、错误、禁用五种形态。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
 <h3 id="h3-小-32px">小 · 32px</h3>
 <p class="sub">用于表格内、筛选栏这类空间紧张的地方。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="input-sm"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiInput v-model=&quot;name&quot; size=&quot;sm&quot; label=&quot;产品名&quot; placeholder=&quot;请输入产品名&quot; /&gt;</pre></div></div>
@@ -93,7 +93,7 @@ const name = ref(&quot;&quot;);
   @change=&quot;search&quot;
   @clear=&quot;resetPage&quot;
 /&gt;</pre>
-<p class="sub"><code>v-model</code> 已经覆盖了取值场景。需要「用户停下来再查」用 <code>@change</code>， 需要「一清空就回到第一页」用 <code>@clear</code>：</p>
+<p class="sub"><code>v-model</code> 已经覆盖了取值场景。需要「用户停下来再查」用 <code>@change</code>，需要「一清空就回到第一页」用 <code>@clear</code>：</p>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
 

@@ -30,7 +30,7 @@
 <h1>UiTabs 标签页</h1>
 <p class="sub">在一组内容面板之间切换。既可以是纯文字内容，也可以是复杂结构。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">两种形态：下划线式（内容型切换，选中态是品牌色 2px 下划线）与药丸式 （筛选用，选中项是实心块）。内容可以直接写在 <code>tabs</code> 数组里。</p>
+<p class="sub">两种形态：下划线式（内容型切换，选中态是品牌色 2px 下划线）与药丸式（筛选用，选中项是实心块）。内容可以直接写在 <code>tabs</code> 数组里。</p>
 <p class="sub">演示上下两块：内容型与药丸式各一组。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="tabs"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTabs v-model=&quot;active&quot; :tabs=&quot;tabs&quot; label=&quot;产品资料&quot; /&gt;</pre></div></div>
 <pre class="lang-ts">const tabs = [
@@ -84,9 +84,66 @@ const tabs = [
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <div class="tablewrap"><table><thead><tr><th>事件</th><th>参数</th><th>触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td><code>(value: string) =&gt; void</code></td><td>切换标签时（点击或方向键都触发）</td></tr></tbody></table></div>
 <p class="sub"><b>插槽</b>：</p>
-<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th></tr></thead><tbody><tr><td><code>#&lt;tab.id&gt;</code></td><td>该标签面板的内容，优先级最高</td></tr><tr><td>默认插槽</td><td>所有面板共用同一段内容。仅用于演示或占位</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th><th>替换掉什么</th><th>换来的效果</th></tr></thead><tbody><tr><td><code>#&lt;tab.id&gt;</code></td><td>该标签面板的内容，优先级最高</td><td><code>content</code> 字段</td><td>面板里放标题、列表、表格、表单等任意结构</td></tr><tr><td>默认插槽</td><td>所有面板共用同一段内容</td><td>——</td><td>仅用于演示或占位；真实页面不要用</td></tr></tbody></table></div>
+<h4>具名插槽面板</h4>
+<p class="sub"><code>content</code> 只接受一段字符串。面板里要有标题、列表、操作按钮时，把 <code>tabs</code> 里的 <code>content</code> 去掉，改用与 <code>tab.id</code> 同名的插槽 —— 插槽优先级高于 <code>content</code>。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="tabs-slots"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTabs v-model=&quot;active&quot; :tabs=&quot;tabs&quot; label=&quot;产品资料&quot;&gt;
+  &lt;template #product&gt;
+    &lt;div class=&quot;tdemo__panel&quot;&gt;
+      &lt;h3&gt;型号 A1&lt;/h3&gt;
+      &lt;p&gt;面向小团队的入门型号，标配 16 GB 内存与 512 GB 固态硬盘。&lt;/p&gt;
+      &lt;p&gt;
+        &lt;span class=&quot;tag tag--success&quot;&gt;现货&lt;/span&gt;
+        &lt;span class=&quot;tag&quot;&gt;含 3 年保修&lt;/span&gt;
+      &lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/template&gt;
+  &lt;template #usage&gt;
+    &lt;div class=&quot;tdemo__panel&quot;&gt;
+      &lt;h3&gt;使用要点&lt;/h3&gt;
+      &lt;ul&gt;
+        &lt;li&gt;首次开机先完成系统更新，再接入外设。&lt;/li&gt;
+        &lt;li&gt;长期不用时把电量保持在 50% 左右。&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  &lt;/template&gt;
+  &lt;template #data&gt;
+    &lt;div class=&quot;tdemo__panel&quot;&gt;
+      &lt;h3&gt;试验数据&lt;/h3&gt;
+      &lt;p&gt;连续运行 72 小时，平均功耗 12 W，机身最高温度 41 ℃。&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/template&gt;
+&lt;/UiTabs&gt;</pre></div></div>
+<pre class="lang-ts">const tabs = [
+  { id: &quot;product&quot;, label: &quot;产品介绍&quot; },
+  { id: &quot;usage&quot;, label: &quot;使用要点&quot; },
+  { id: &quot;data&quot;, label: &quot;试验数据&quot; },
+];</pre>
+<ul class="md-list"><li><code>.tdemo__panel</code> 不是组件提供的类，是示例里给面板内容排版的几行 CSS；不写也能用，只是标题与列表会带着浏览器默认外边距：</li></ul>
+<pre class="lang-css">.tdemo__panel h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-h4);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+}
+.tdemo__panel p {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+.tdemo__panel p:last-child { margin-bottom: 0; }
+.tdemo__panel ul {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: var(--fs-ui);
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+.tdemo__panel .tag { margin-right: var(--space-1); }</pre>
+<ul class="md-list"><li><code>tabs</code> 里仍要写 <code>id</code> 与 <code>label</code> —— 插槽只替换面板内容，标签本身的文字仍来自 <code>label</code>。</li><li>插槽名与 <code>tab.id</code> 必须<b>逐字相同</b>。写错名字不会报错，那个面板会回退到<code>content</code> 字段或默认插槽，表现为「有一个标签点开是空的」。</li><li><code>#product</code> / <code>#usage</code> / <code>#data</code> 这些面板都常驻在 DOM 里（<code>v-show</code>），有表单时它们的值切走再切回还在。</li></ul>
 <h2 id="h2-边界">⑤ 边界</h2>
-<p class="sub"><b>药丸式（<code>variant=&quot;pill&quot;</code>）与分段控件的区别</b>：药丸式能带计数、能横向滚动， 且每个标签对应一个内容面板；分段控件只切状态，没有面板。</p>
+<p class="sub"><b>药丸式（<code>variant=&quot;pill&quot;</code>）与分段控件的区别</b>：药丸式能带计数、能横向滚动，且每个标签对应一个内容面板；分段控件只切状态，没有面板。</p>
 <ul class="md-list"><li><b><code>count</code> 只会渲染成数字 + &quot;项&quot;。</b> 需要「3 条 / 3 人」这类单位，请自己拼结构或用插槽；组件不提供单位自定义。</li><li><b><code>icon</code> 只接受内置图标名。</b> 想放自定义 SVG 或徽标，请用具名插槽自己渲染标签。</li><li><b>不支持标签溢出滚动以外的布局控制。</b> 标签多时横向滚动，不换行、不折叠成菜单。</li><li><b>面板切换是 <code>v-show</code>，不是 <code>v-if</code>。</b> 所有面板都会挂载（便于保状态），内容很多时注意首屏开销。</li><li><b>不做路由联动。</b> 当前标签不会写进 URL，刷新后回到第一项（除非你用<code>v-model</code> 自己持久化）。</li><li><b><code>content</code> 字段是纯字符串，不做 XSS 过滤之外的解析。</b> 需要富文本请用具名插槽并在自己侧处理。</li><li><b>不是分段控件。</b> 分段控件只切状态、没有面板，且用 <code>aria-pressed</code>；需要&quot;点标签换内容&quot;才是标签页。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li>点击标签切换，面板立即换（不需要再按 Enter）。</li><li>键盘：<code>←</code> <code>→</code> 在标签间移动并切换，<code>Home</code> / <code>End</code> 跳首尾。这是 roving tabindex —— 只有当前标签是 <code>tabindex=&quot;0&quot;</code>，其余为 <code>-1</code>，所以 <code>Tab</code> 键会直接离开整组标签，不会逐个停留。</li><li>面板带 <code>tabindex=&quot;0&quot;</code>，键盘用户按 <code>Tab</code> 可以进入面板读内容。</li><li>读屏：<code>role=&quot;tablist&quot;</code> / <code>role=&quot;tab&quot;</code> / <code>role=&quot;tabpanel&quot;</code> 齐全；<code>aria-controls</code> 与 <code>aria-labelledby</code> 双向关联；切换时自动更新。</li></ul>

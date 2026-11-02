@@ -30,7 +30,7 @@
 <h1>UiUpload 文件上传</h1>
 <p class="sub">只管「选文件」这一步：拖拽、点击、按 <code>accept</code> 过滤。上传本身不在这里。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">两种尺寸、两种选择数量，外加图片限定、错误与禁用。每种形式都配有产出它的 代码，左右并排；窄屏时自动上下堆叠。</p>
+<p class="sub">两种尺寸、两种选择数量，外加图片限定、错误与禁用。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
 <h3 id="h3-默认">默认</h3>
 <p class="sub">图标 + 「拖拽文件到此处，或点击选择」+ 提示文字。虚线框越大越好拖。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="upload-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiUpload
@@ -101,7 +101,7 @@ async function onSelect(files: File[]) {
     @select=&quot;onSelect&quot;
   /&gt;
 &lt;/template&gt;</pre>
-<p class="sub"><b>大小与格式的提示写在 <code>hint</code> 里。</b> 选完才提示「超过 10 MB」，用户白等一场； 写进 <code>hint</code> 是在打开选择器之前就说清楚。</p>
+<p class="sub"><b>大小与格式的提示写在 <code>hint</code> 里。</b> 选完才提示「超过 10 MB」，用户白等一场；写进 <code>hint</code> 是在打开选择器之前就说清楚。</p>
 <h2 id="h2-属性">③ 属性</h2>
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标签文字</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>提示文字，显示在虚线框内。<b>格式与大小限制写这里</b></td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字。非空时虚线框标红</td></tr><tr><td><code>accept</code></td><td><code>string</code></td><td>—</td><td>接受的类型，如 <code>&quot;image/*&quot;</code>、<code>&quot;.pdf,.jpg&quot;</code></td></tr><tr><td><code>multiple</code></td><td><code>boolean</code></td><td><code>false</code></td><td>允许一次选多个文件</td></tr><tr><td><code>size</code></td><td><code>&quot;sm&quot; | &quot;md&quot;</code></td><td><code>&quot;md&quot;</code></td><td><code>md</code> 带图标的大块；<code>sm</code> 是嵌在表单里的一条横栏</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用。不响应点击与拖放，<code>input</code> 也置灰</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
@@ -121,7 +121,7 @@ async function onSelect(files: File[]) {
 }</pre>
 <p class="sub">组件不区分「点击选择」和「拖入」—— 两条路径都只发这一个事件，处理逻辑写一次。</p>
 <h3 id="h3-插槽">插槽</h3>
-<p class="sub"><b>没有插槽。</b> 框内的图标、主文案、提示文字都是固定的，<code>hint</code> 是唯一的自定义 文字位。需要缩略图预览、已选文件列表、删除按钮时，在组件下方自己渲染即可 —— 组件已经把 <code>File[]</code> 交给了 <code>@select</code>，不必再往框里塞东西。</p>
+<p class="sub"><b>没有插槽。</b> 框内的图标、主文案、提示文字都是固定的，<code>hint</code> 是唯一的自定义文字位。需要缩略图预览、已选文件列表、删除按钮时，在组件下方自己渲染即可 —— 组件已经把 <code>File[]</code> 交给了 <code>@select</code>，不必再往框里塞东西。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>不上传。</b> 不发请求、不做进度、不重试、不切片，这些全在 <code>@select</code> 里自己实现。组件不内置请求逻辑，否则就绑定了后端的接口形态。</li><li><b>不做大小校验。</b> <code>accept</code> 只透传给系统选择器，用户仍可切成「所有文件」；大小与格式必须在 <code>select</code> 里再判一次，服务端还要判第三次。</li><li><b>不显示文件列表。</b> 已选文件由你自己渲染。需要列表样式可参考文档站的<code>.filelist</code> / <code>.file</code> 类。</li><li><b>没有 <code>required</code> / <code>optional</code> 属性。</b> 与其他表单控件不同，上传区的标签不带<code>*</code> 或「选填」标记，必填提示写进 <code>hint</code>。</li><li><b>拖拽在部分内嵌浏览器与移动端不可用</b>，点击始终有效。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>

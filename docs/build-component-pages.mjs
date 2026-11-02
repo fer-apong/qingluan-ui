@@ -167,14 +167,25 @@ function renderMarkdown(markdown) {
       continue;
     }
 
-    /* 代码块 */
-    const fence = line.match(/^```(\w*)\s*$/);
+    /* 代码块。
+       ⚠️ 必须认「列表项里缩进的围栏」。文档里解释某条 CSS 时普遍写成
+
+         - 说明文字：
+           ```css
+           .x { … }
+           ```
+
+       只认行首围栏的话，这几行会落进段落分支，渲染成一行带字面反引号的
+       正文 —— 看起来像「示例被吞了」，而构建照样成功。
+       围栏的缩进量同时用来去掉代码内容的公共缩进。 */
+    const fence = line.match(/^(\s*)```(\w*)\s*$/);
     if (fence) {
-      const lang = fence[1];
+      const indent = fence[1].length;
+      const lang = fence[2];
       const buf = [];
       i += 1;
-      while (i < lines.length && !/^```\s*$/.test(lines[i])) {
-        buf.push(lines[i]);
+      while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) {
+        buf.push(indent ? lines[i].replace(new RegExp(`^ {0,${indent}}`), "") : lines[i]);
         i += 1;
       }
       i += 1;
@@ -317,13 +328,18 @@ function renderMarkdown(markdown) {
       continue;
     }
 
-    /* 段落：连续非空行合并 */
+    /* 段落：连续非空行合并。
+       拼接规则与列表续行一致：中文紧跟中文时不留空格（源码里的手动折行
+       不该在页面上变成可见的缝），其余情况留一个空格 —— 「……循环；」+
+       「Esc 关闭后……」这种跨行处，少了空格会粘成「循环；Esc」。 */
+    const CJK_END = /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]$/;
+    const ASCII_START = /^[A-Za-z0-9`$@#<]/;
     const buf = [];
     while (
       i < lines.length &&
       lines[i].trim() !== "" &&
       !/^(#{1,4})\s/.test(lines[i]) &&
-      !/^```/.test(lines[i]) &&
+      !/^\s*```/.test(lines[i]) &&
       !/^\s*\|/.test(lines[i]) &&
       !/^\s*([-*]|\d+\.)\s+/.test(lines[i]) &&
       !/^>\s?/.test(lines[i]) &&
@@ -332,7 +348,17 @@ function renderMarkdown(markdown) {
       buf.push(lines[i]);
       i += 1;
     }
-    html.push(`<p class="sub">${inline(buf.join(" "))}</p>`);
+    /* 列表续行在源码里带缩进，拼进 <p> 时会留下多余空白（行首整段右移、
+       中文之间出现双空格）。逐行 trim 后再按上面的规则拼接，不再全局压
+       空白 —— 免得动到行内代码里原样保留的空格。 */
+    const joined = buf
+      .map((l) => l.trim())
+      .reduce((acc, cur) => {
+        if (!acc) return cur;
+        const noSpace = CJK_END.test(acc) && !ASCII_START.test(cur);
+        return acc + (noSpace ? "" : " ") + cur;
+      }, "");
+    html.push(`<p class="sub">${inline(joined)}</p>`);
   }
 
   /* ---------- 演示与代码配对 ----------

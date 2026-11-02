@@ -30,7 +30,7 @@
 <h1>UiSlider 滑块</h1>
 <p class="sub">数值范围的拖拽选择。单值或双端区间。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">顶部显示当前值与范围，可选刻度。每种形式都配有产出它的代码，左右并排； 窄屏时自动上下堆叠。</p>
+<p class="sub">顶部显示当前值与范围，可选刻度。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
 <h3 id="h3-默认-单值">默认 · 单值</h3>
 <p class="sub">轨道填充随值变化，上方左端是当前值、右端是可选范围。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="slider-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSlider
@@ -114,9 +114,9 @@ const span = ref&lt;[number, number]&gt;([200, 680]);
   // 两端永远 low &lt;= high，可以直接拼查询参数
   console.log(`价格 ${low} – ${high} 元`);
 }</pre>
-<p class="sub">区间模式<b>不区分是哪一端动了</b> —— 每次都发整个数组。需要知道方向就自己拿上一 个值比对。</p>
+<p class="sub">区间模式<b>不区分是哪一端动了</b> —— 每次都发整个数组。需要知道方向就自己拿上一个值比对。</p>
 <h3 id="h3-插槽">插槽</h3>
-<p class="sub"><b>没有插槽。</b> 上方那行数值与范围文字是内置的，位置和格式固定；需要更自由的 展示（比如带单位的输入框、货币格式化）就在组件外面自己渲染，<code>v-model</code> 已经把 数值同步出来了。</p>
+<p class="sub"><b>没有插槽。</b> 上方那行数值与范围文字是内置的，位置和格式固定；需要更自由的展示（比如带单位的输入框、货币格式化）就在组件外面自己渲染，<code>v-model</code> 已经把数值同步出来了。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>不适合精确输入。</b> 拖不准个位数，触屏上尤其明显。需要精确值时在旁边配一个<code>UiInput</code> 双向同步（见「② 基础用法」）。</li><li><b>不内置数值输入框。</b> 上方那行是只读文字，不是可编辑控件。</li><li><b>不支持垂直方向。</b> 只有横向轨道。</li><li><b>不支持离散档位。</b> <code>ticks</code> 只是刻度文字，不吸附；需要「低 / 中 / 高」这类档位请用 <code>UiSegmented</code>。</li><li><b>区间两端不会交叉。</b> 越界会被钳住而不是交换位置，因此区间永远不会变成<code>[高, 低]</code>，使用时不必再排序。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>

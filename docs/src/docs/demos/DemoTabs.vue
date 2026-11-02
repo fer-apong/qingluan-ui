@@ -1,8 +1,43 @@
 <template>
-  <div class="demo__grid">
+  <!-- 具名插槽：每个面板放自己的结构。内容不再是 content 字段里的一段字符串。 -->
+  <div v-if="variant === 'slots'" class="demo__grid">
+    <div class="demo__item" style="grid-column: 1 / -1">
+      <span class="demo__lab">插槽面板 · 标题 / 列表 / 徽章</span>
+      <UiTabs v-model="active" :tabs="slotTabs" label="产品资料">
+        <template #product>
+          <div class="tdemo__panel">
+            <h3>型号 A1</h3>
+            <p>面向小团队的入门型号，标配 16 GB 内存与 512 GB 固态硬盘。</p>
+            <p>
+              <span class="tag tag--success">现货</span>
+              <span class="tag">含 3 年保修</span>
+            </p>
+          </div>
+        </template>
+        <template #usage>
+          <div class="tdemo__panel">
+            <h3>使用要点</h3>
+            <ul>
+              <li>首次开机先完成系统更新，再接入外设。</li>
+              <li>长期不用时把电量保持在 50% 左右。</li>
+              <li>更换内存前先断开电源与电池。</li>
+            </ul>
+          </div>
+        </template>
+        <template #data>
+          <div class="tdemo__panel">
+            <h3>试验数据</h3>
+            <p>连续运行 72 小时，平均功耗 12 W，机身最高温度 41 ℃。</p>
+          </div>
+        </template>
+      </UiTabs>
+    </div>
+  </div>
+
+  <div v-else class="demo__grid">
     <div class="demo__item" style="grid-column: 1 / -1">
       <span class="demo__lab">下划线式 · 内容型切换</span>
-      <UiTabs v-model="active" :tabs="contentTabs" label="产品资料" />
+      <UiTabs v-model="activeContent" :tabs="contentTabs" label="产品资料" />
     </div>
 
     <div class="demo__item" style="grid-column: 1 / -1">
@@ -20,6 +55,18 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { UiTabs } from "@/vue";
+
+/* ============================================================
+   UiTabs 演示岛
+   ------------------------------------------------------------
+   两种形态：
+     gallery  ① 外观：下划线式 + 药丸式
+     slots    ④ 插槽：具名插槽面板放任意结构
+   ============================================================ */
+
+withDefaults(defineProps<{ variant?: "gallery" | "slots" }>(), {
+  variant: "gallery",
+});
 
 /* 内容写在 tabs 数组里 —— 这就是「传数组就出内容」的最小用法。
    注意四个标签各自有不同内容，切换时面板真的会换。 */
@@ -46,7 +93,7 @@ const contentTabs = [
   },
 ];
 
-const active = ref("product");
+const activeContent = ref("product");
 
 /* 药丸式现在也是组件能力：variant="pill"，可带图标与计数。
    这里每个标签都有独立内容，切换时面板真的会换。 */
@@ -58,4 +105,14 @@ const pillTabs = [
 ];
 
 const activePill = ref("all");
+
+/* ---------- 具名插槽 ----------
+   插槽名就是 tab.id。tabs 里仍然要写 id 与 label，
+   只是不再写 content —— 面板内容由插槽提供，优先级高于 content。 */
+const active = ref("product");
+const slotTabs = [
+  { id: "product", label: "产品介绍" },
+  { id: "usage", label: "使用要点" },
+  { id: "data", label: "试验数据" },
+];
 </script>

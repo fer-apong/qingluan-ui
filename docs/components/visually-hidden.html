@@ -30,13 +30,13 @@
 <h1>UiVisuallyHidden 仅读屏可见</h1>
 <p class="sub">把文字提供给读屏软件，但视觉上不占位。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">视觉上不存在，但它确实在 DOM 里，读屏会念出来。用来给图标按钮、纯图形 链接补一句只有读屏需要的说明。</p>
+<p class="sub">视觉上不存在，但它确实在 DOM 里，读屏会念出来。用来给图标按钮、纯图形链接补一句只有读屏需要的说明。</p>
 <p class="sub">演示里那个「按钮」看起来只有两个字，读屏念的是「按钮，打开筛选面板」。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="visually-hidden"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;button class=&quot;btn btn--outline&quot; type=&quot;button&quot;&gt;
   按钮
   &lt;UiVisuallyHidden&gt;，打开筛选面板&lt;/UiVisuallyHidden&gt;
 &lt;/button&gt;</pre></div></div>
-<p class="sub">不是 <code>display: none</code>：那样读屏也读不到。它用的是「1px 裁剪」那套写法， 所以可聚焦、可被读屏访问，只是画不出来。</p>
+<p class="sub">不是 <code>display: none</code>：那样读屏也读不到。它用的是「1px 裁剪」那套写法，所以可聚焦、可被读屏访问，只是画不出来。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiVisuallyHidden } from &quot;ui-standards&quot;;

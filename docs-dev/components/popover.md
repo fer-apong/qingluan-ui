@@ -260,25 +260,89 @@ const open = ref(false);
 | `select` | `(key, item)` | 点了菜单项。禁用项不触发 |
 | `update:modelValue` | `(open: boolean)` | 打开 / 关闭时 |
 
-| 插槽 | 内容 | 说明 |
-|---|---|---|
-| `#trigger` | 触发器内容 | 根元素由 `as` 决定，不要再套一层按钮 |
-| 默认 | 面板任意内容 | 只在**不传** `items` 时生效 |
-| `#item-<key>` | 替换某一项的整行内容 | 放两行文字、价格、徽章都行。图标列仍由组件留位 |
+| 插槽 | 内容 | 替换掉什么 | 换来的效果 |
+|---|---|---|---|
+| `#trigger` | 触发器内容 | —— | 任意触发器形态；根元素由 `as` 决定，不要再套一层按钮 |
+| 默认 | 面板任意内容 | —— | 表单、列表、图表；**只在「不传 `items`」时生效** |
+| `#item-<key>` | 某一项的整行内容 | 该项的 `label` | 两行文字、价格、徽章；图标列仍由组件留位 |
 
-用 `#item-<key>` 时，图标位还在 —— 自定义内容只替换「图标之后」那一块：
+#### 菜单项插槽
+
+`items` 模式下的每一项默认只渲染「图标 + 一行文字」。要放两行内容（名称 +
+价格、标题 + 说明）时，用 `#item-<key>`：它替换的是**图标之后**那一块，
+图标列仍由组件统一留位，所以混排时左边缘依然对齐。
+
+<!-- demo: popover-item-slot -->
 
 ```vue
-<UiPopover :items="items">
-  <template #trigger>选择</template>
+<UiPopover :items="items" placement="bottom-start" :offset="6">
+  <template #trigger><span class="btn btn--outline">选择套餐</span></template>
   <template #item-pro="{ item }">
-    <span class="two-line">
+    <span class="pdemo__two-line">
       <b>{{ item.label }}</b>
-      <small>¥ 299 / 月</small>
+      <small>¥ 299 / 月 · 最多 20 人</small>
     </span>
   </template>
 </UiPopover>
 ```
+
+```ts
+const items: PopoverEntry[] = [
+  { key: "pro", label: "专业版", icon: "star" },
+  { key: "team", label: "团队版", icon: "users" },
+  { key: "enterprise", label: "企业版", icon: "building" },
+];
+```
+
+```css
+.pdemo__two-line { display: flex; flex-direction: column; gap: 1px; white-space: normal; }
+.pdemo__two-line b { font-weight: var(--fw-medium); color: var(--text-heading); }
+.pdemo__two-line small { font-size: var(--fs-sm); color: var(--text-secondary); line-height: 1.45; }
+```
+
+- 插槽名里的 `<key>` 就是该项的 `key`，**逐字对应**。写错不会报错，
+  那一项静默回退到 `label`。
+- `.dropdown__text` 默认 `white-space: nowrap` + 单行省略。两行内容要显式
+  写 `white-space: normal`，否则第二行会被裁掉。
+- 插槽里的内容是**菜单项的一部分**，不要在这里塞交互控件（按钮、开关）——
+  键盘导航会与它们抢焦点。要放表单就用下面的默认插槽。
+
+#### 默认插槽面板
+
+不传 `items` 时，面板里渲染什么完全由你决定。带表单的浮层建议加
+`role="dialog"`：面板内第一个输入框自动获得焦点，方向键不会被菜单导航接管，
+Tab 也按正常顺序在表单里走。
+
+<!-- demo: popover-panel -->
+
+```vue
+<UiPopover v-model="open" role="dialog" placement="bottom-start" :offset="8">
+  <template #trigger><span class="btn btn--outline">筛选</span></template>
+  <div class="pdemo__panel">
+    <UiInput v-model="keyword" label="关键词" placeholder="订单号或客户" clearable />
+    <UiSelect v-model="status" label="状态" :options="statusOptions" placeholder="不限" />
+    <div class="pdemo__panel-actions">
+      <button class="btn btn--text btn--sm" type="button" @click="resetFilter">重置</button>
+      <button class="btn btn--primary btn--sm" type="button" @click="open = false">应用</button>
+    </div>
+  </div>
+</UiPopover>
+```
+
+```css
+.pdemo__panel { display: flex; flex-direction: column; gap: var(--space-3); width: 260px; }
+.pdemo__panel-actions {
+  display: flex; justify-content: flex-end; gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+```
+
+- **不传 `items` 时没有菜单语义**，面板不是 `role="menu"`，`select` 事件也
+  不会发出。要菜单就用 `items` 或 `role="menu"`。
+- 面板宽度由内容决定，`max-width` 上限 320px。表单这类固定宽度内容自己写
+  `width`，否则会缩成内容宽度。
+- 面板内点外部关闭。表单里正在填的内容不会自动保存 —— 需要保留草稿就
+  自己接 `update:modelValue`。
 
 ## ⑤ 边界
 

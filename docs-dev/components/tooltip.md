@@ -47,12 +47,46 @@ import { UiTooltip } from "ui-standards";
 
 ## ④ 事件与插槽
 
-| 插槽 | 内容 |
-|---|---|
-| 默认 | 触发元素（必须能接收焦点） |
-| `#content` | 提示内容（覆盖 `content`） |
+| 插槽 | 内容 | 替换掉什么 | 换来的效果 |
+|---|---|---|---|
+| 默认 | 触发元素（必须能接收焦点） | —— | 任意可聚焦元素的包裹 |
+| `#content` | 提示内容 | `content` 属性 | 提示里加按键、图标、换行 |
 
 无事件。
+
+### 提示内容用插槽
+
+`content` 只接受一段纯文字。提示里要显示快捷键、图标或两行文字时，改用
+`#content` 插槽 —— 它替换掉 `content` 属性，其余行为不变。
+
+<!-- demo: tooltip-content -->
+
+```vue
+<UiTooltip>
+  <button class="btn btn--outline" type="button">保存草稿</button>
+  <template #content>
+    保存并关闭 <kbd class="tdemo__kbd">Ctrl</kbd> + <kbd class="tdemo__kbd">S</kbd>
+  </template>
+</UiTooltip>
+```
+
+`.tdemo__kbd` 是示例里的按键样式（描边 + 等宽字体）：
+
+```css
+.tdemo__kbd {
+  display: inline-block; min-width: 18px; padding: 1px 5px;
+  border: var(--border-width) solid var(--border-default);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-card);
+  font-family: var(--font-mono); font-size: var(--fs-sm);
+  color: var(--text-secondary); text-align: center;
+}
+```
+
+- 插槽里的内容仍然**不能可点**：鼠标移进去提示就会消失，按钮根本点不到。
+- 提示块有 240px 最大宽度，内容超长会折行。不要往里面塞段落。
+- 用了 `#content` 就不要再传 `content` 属性，插槽优先级更高。
 
 ## ⑤ 边界
 

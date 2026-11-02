@@ -91,11 +91,50 @@
   >
     <template #trigger><span class="btn btn--outline">记录操作</span></template>
   </UiPopover>
+
+  <!-- ⑦ 菜单项插槽：图标列仍由组件留位，只替换图标之后那一块。
+       两行内容（名称 + 价格）靠 #item-<key> 实现 -->
+  <UiPopover
+    v-else-if="variant === 'item-slot'"
+    :items="PLAN_MENU"
+    placement="bottom-start"
+    :offset="6"
+    v-model="open"
+  >
+    <template #trigger><span class="btn btn--outline">选择套餐</span></template>
+    <template #item-pro="{ item }">
+      <span class="pdemo__two-line">
+        <b>{{ item.label }}</b>
+        <small>¥ 299 / 月 · 最多 20 人</small>
+      </span>
+    </template>
+  </UiPopover>
+
+  <!-- ⑧ 默认插槽面板：不给 items，内容完全自己写。
+       带表单的浮层加 role="dialog"，焦点会交给第一个输入框，
+       方向键也不会被菜单导航接管 -->
+  <UiPopover
+    v-else-if="variant === 'panel'"
+    role="dialog"
+    placement="bottom-start"
+    :offset="8"
+    v-model="open"
+  >
+    <template #trigger><span class="btn btn--outline">筛选</span></template>
+    <div class="pdemo__panel">
+      <UiInput v-model="keyword" label="关键词" placeholder="订单号或客户" clearable />
+      <UiSelect v-model="status" label="状态" :options="STATUS_OPTIONS" placeholder="不限" />
+      <div class="pdemo__panel-actions">
+        <button class="btn btn--text btn--sm" type="button" @click="resetFilter">重置</button>
+        <button class="btn btn--primary btn--sm" type="button" @click="open = false">应用</button>
+      </div>
+    </div>
+  </UiPopover>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { UiIcon, UiPopover, type PopoverEntry } from "@/vue";
+import { UiIcon, UiInput, UiPopover, UiSelect, type PopoverEntry } from "@/vue";
 
 /* ============================================================
    UiPopover 演示岛
@@ -108,6 +147,8 @@ import { UiIcon, UiPopover, type PopoverEntry } from "@/vue";
      trigger-div   触发器换成 div（内容里有自己的按钮）
      trigger-link  触发器是链接形态
      danger        危险项与分隔线
+     item-slot     #item-<key>：菜单项换成两行内容
+     panel         默认插槽：任意内容（带表单）
 
    ⚠️ 演示类用 pdemo__ 前缀，避开 .popover / .dropdown__* ——
       docs/demo/*.css 不在 @layer 里，同名会压过组件样式。
@@ -115,7 +156,15 @@ import { UiIcon, UiPopover, type PopoverEntry } from "@/vue";
 
 const props = withDefaults(
   defineProps<{
-    variant?: "menu" | "icons" | "placement" | "trigger-div" | "trigger-link" | "danger";
+    variant?:
+      | "menu"
+      | "icons"
+      | "placement"
+      | "trigger-div"
+      | "trigger-link"
+      | "danger"
+      | "item-slot"
+      | "panel";
   }>(),
   { variant: "menu" },
 );
@@ -177,6 +226,28 @@ const DANGER_MENU: PopoverEntry[] = [
   { key: "delete", label: "删除这条记录", icon: "trash", danger: true },
 ];
 
+/* #item-<key> 只替换「图标之后」那一块，图标列仍由组件留位 */
+const PLAN_MENU: PopoverEntry[] = [
+  { key: "pro", label: "专业版", icon: "star" },
+  { key: "team", label: "团队版", icon: "users" },
+  { key: "enterprise", label: "企业版", icon: "building" },
+];
+
+/* ---------- 默认插槽面板 ---------- */
+const keyword = ref("");
+const status = ref("");
+
+const STATUS_OPTIONS = [
+  { value: "pending", label: "待付款" },
+  { value: "shipped", label: "待发货" },
+  { value: "done", label: "已完成" },
+];
+
+function resetFilter(): void {
+  keyword.value = "";
+  status.value = "";
+}
+
 /* ---------- 交互 ---------- */
 const tags = ref<string[]>(["前端"]);
 
@@ -197,6 +268,8 @@ const hintText = computed(() => {
     "trigger-div": "触发器是 div，里面的 × 是真按钮",
     "trigger-link": "链接形态的触发器",
     danger: "危险项与分隔线",
+    "item-slot": "菜单项换成两行内容，图标列仍对齐",
+    panel: "默认插槽：带表单的筛选面板",
   };
   return map[props.variant] ?? "";
 });

@@ -674,9 +674,14 @@ describe("UiDatePicker", () => {
 
   it("区间模式：第一下只定起点，面板不关", async () => {
     const { wrapper, value } = await mountRange(["", ""]);
+    /* 空区间时面板打开在当前月（组件拿 today 当锚点）。期望值必须跟着
+       当前月份算 —— 写死 "2026-10-12" 的话，过了 2026 年 10 月这条
+       用例每天都红，而组件本身没有问题。 */
+    const now = new Date();
+    const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-12`;
     dayCell(panelEl(), "12").click();
     await nextTick();
-    expect(value.value).toEqual(["2026-10-12", ""]);
+    expect(value.value).toEqual([iso, ""]);
     /* 面板仍在（起点常驻行还在） */
     expect(document.body.querySelector(".dp__range-head")).toBeTruthy();
     wrapper.unmount();

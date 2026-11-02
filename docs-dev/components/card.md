@@ -66,14 +66,104 @@ import { UiCard } from "ui-standards";
 
 ## ④ 事件与插槽
 
-| 插槽 | 内容 |
-|---|---|
-| 默认 | 正文（覆盖 `text`） |
-| `#media` | 顶部媒体区（图片、图表）。存在时内边距交给 `.card__body` |
-| `#title` | 标题（覆盖 `title`） |
-| `#footer` | 底栏（价格、操作） |
+| 插槽 | 内容 | 替换掉什么 | 换来的效果 |
+|---|---|---|---|
+| 默认 | 正文 | `text` 属性 | 正文里放多段文字、列表、链接 |
+| `#media` | 顶部媒体区 | —— | 图片、图表、色块；存在时内边距交给 `.card__body` |
+| `#title` | 标题行内容 | `title` 属性 | 标题旁加状态徽章、图标 |
+| `#footer` | 底栏 | —— | 价格 + 操作按钮并排 |
 
 组件不发出事件；可点击时走原生 `<a>` 的导航。
+
+### 媒体区
+
+`#media` 是一条固定 16:9 的裁切带：里面的图片按 `object-fit: cover` 铺满，
+不会被拉变形。卡片有媒体时，内边距自动从卡片本身移到 `.card__body`，
+所以图片能贴到卡片边缘。
+
+<!-- demo: card-media -->
+
+```vue
+<UiCard title="型号 A1" text="入门型号，适合小团队">
+  <template #media>
+    <div class="card-media-fill">
+      <UiIcon name="photo" :size="40" />
+    </div>
+  </template>
+  <template #footer>
+    <span class="mono">¥ 1,299</span>
+  </template>
+</UiCard>
+```
+
+`.card-media-fill` 是示例自己的样式（渐变底 + 居中）：
+
+```css
+.card-media-fill {
+  display: flex; align-items: center; justify-content: center;
+  height: 100%;
+  background: linear-gradient(135deg, var(--color-primary-100), var(--color-primary-300));
+  color: var(--color-primary-800);
+}
+```
+
+- 真图片直接写 `<img>` 即可，`.card__media > img` 已经负责铺满与裁切。
+- **`#media` 不支持自定义宽高比。** 固定 16:9，与图片规范一致；要别的比例
+  用普通 `<div>` 自己拼，不要指望这条插槽。
+
+### 标题插槽
+
+`#title` 替换标题里的文字。标题元素本身是 `<h3 class="card__title">`，
+插槽内容是**行内**的 —— 想加徽章就包一层 `inline-flex`。
+
+<!-- demo: card-title -->
+
+```vue
+<UiCard text="面向小团队的入门型号，标配 16 GB 内存。">
+  <template #title>
+    <span class="card-title-row">
+      <span>型号 A1</span>
+      <span class="tag tag--success">现货</span>
+    </span>
+  </template>
+</UiCard>
+```
+
+```css
+.card-title-row { display: inline-flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+```
+
+- 用了 `#title` 就不要再传 `title` 属性，两者同时写时插槽生效、属性被忽略。
+- 可点击卡片（`interactive`）的链接名称来自标题与正文。标题插槽里
+  **必须保留文字**，只放一个图标会得到一个没有名字的链接。
+
+### 底栏插槽
+
+`#footer` 是卡片最下面一条 flex 行（`align-items: center`）。放价格和按钮时，
+用 `margin-left: auto` 把操作推到右侧：
+
+<!-- demo: card-footer -->
+
+```vue
+<UiCard title="型号 A1" text="入门型号，适合小团队">
+  <template #footer>
+    <span class="mono">¥ 1,299</span>
+    <span class="card-foot-actions">
+      <button class="btn btn--outline btn--sm" type="button">对比</button>
+      <button class="btn btn--primary btn--sm" type="button">加入购物车</button>
+    </span>
+  </template>
+</UiCard>
+```
+
+```css
+.card-foot-actions { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); }
+```
+
+- **底栏不做分隔线，也不自动换行。** 动作多到放不下时自己改成两行或改用
+  `padded` 手动排版。
+- `interactive` 的卡片里**不要放按钮**。整块是 `<a>`，里面的按钮会落进链接，
+  浏览器会把它拆成两个链接 —— 交互不可预测。这个场景用非交互卡片。
 
 ## ⑤ 边界
 

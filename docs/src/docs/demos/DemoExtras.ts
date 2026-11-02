@@ -1,4 +1,4 @@
-import { defineComponent, h, ref } from "vue";
+import { defineComponent, h, ref, type PropType } from "vue";
 import { registerIcons } from "@/vue";
 import IconWall from "./IconWall.vue";
 import {
@@ -106,11 +106,73 @@ export const DemoSkeleton = defineComponent({
   },
 });
 
-/* ---------- 卡片 ---------- */
+/* ---------- 卡片 ----------
+   变体名与组件页的演示标记一一对应：
+     gallery   ① 外观：基础 / 可点击 / 带底栏
+     media     ④ #media：顶部媒体区
+     title     ④ #title：标题行加徽章
+     footer    ④ #footer：价格 + 两个动作
+   ⚠️ 演示类名用单横线前缀（card-media-fill 等），避开 .card__*。 */
 export const DemoCard = defineComponent({
-  setup() {
-    return () =>
-      h("div", { class: "demo__grid" }, [
+  props: {
+    variant: {
+      type: String as PropType<"gallery" | "media" | "title" | "footer">,
+      default: "gallery",
+    },
+  },
+  setup(props) {
+    const media = () =>
+      h("div", { class: "card-media-fill" }, [h(UiIcon, { name: "photo", size: 40 })]);
+
+    return () => {
+      if (props.variant === "media") {
+        return h(
+          "div",
+          { class: "cdemo__card-stage" },
+          [
+            h(UiCard, { title: "型号 A1", text: "入门型号，适合小团队" }, {
+              media,
+              footer: () => h("span", { class: "mono" }, "¥ 1,299"),
+            }),
+          ],
+        );
+      }
+
+      if (props.variant === "title") {
+        return h(
+          "div",
+          { class: "cdemo__card-stage" },
+          [
+            h(UiCard, { text: "面向小团队的入门型号，标配 16 GB 内存。" }, {
+              title: () =>
+                h("span", { class: "card-title-row" }, [
+                  h("span", {}, "型号 A1"),
+                  h("span", { class: "tag tag--success" }, "现货"),
+                ]),
+            }),
+          ],
+        );
+      }
+
+      if (props.variant === "footer") {
+        return h(
+          "div",
+          { class: "cdemo__card-stage" },
+          [
+            h(UiCard, { title: "型号 A1", text: "入门型号，适合小团队" }, {
+              footer: () => [
+                h("span", { class: "mono" }, "¥ 1,299"),
+                h("span", { class: "card-foot-actions" }, [
+                  h("button", { class: "btn btn--outline btn--sm", type: "button" }, "对比"),
+                  h("button", { class: "btn btn--primary btn--sm", type: "button" }, "加入购物车"),
+                ]),
+              ],
+            }),
+          ],
+        );
+      }
+
+      return h("div", { class: "demo__grid" }, [
         h("div", { class: "demo__item" }, [
           h("span", { class: "demo__lab" }, "基础"),
           h(UiCard, { title: "标准装", text: "适合团队日常使用，供应稳定，10 件/套" }),
@@ -131,6 +193,7 @@ export const DemoCard = defineComponent({
           }),
         ]),
       ]);
+    };
   },
 });
 
@@ -208,11 +271,37 @@ export const DemoBackToTop = defineComponent({
   },
 });
 
-/* ---------- 文字提示 ---------- */
+/* ---------- 文字提示 ----------
+   两个变体：
+     basic    ① 外观：content 属性
+     content  ④ 插槽：#content 里放格式化文字（快捷键）
+   ⚠️ 提示块跟指针，不能放可点内容 —— 这里只放 <kbd> 这种纯展示元素。 */
 export const DemoTooltip = defineComponent({
-  setup() {
-    return () =>
-      h("div", { class: "cdemo__row cdemo__row--inline" }, [
+  props: {
+    variant: {
+      type: String as PropType<"basic" | "content">,
+      default: "basic",
+    },
+  },
+  setup(props) {
+    return () => {
+      if (props.variant === "content") {
+        return h("div", { class: "cdemo__row cdemo__row--inline" }, [
+          h(UiTooltip, {}, {
+            default: () =>
+              h("button", { class: "btn btn--outline", type: "button" }, "保存草稿"),
+            content: () =>
+              h("span", {}, [
+                "保存并关闭 ",
+                h("kbd", { class: "tdemo__kbd" }, "Ctrl"),
+                " + ",
+                h("kbd", { class: "tdemo__kbd" }, "S"),
+              ]),
+          }),
+        ]);
+      }
+
+      return h("div", { class: "cdemo__row cdemo__row--inline" }, [
         h(UiTooltip, { content: "复制到剪贴板" }, {
           default: () =>
             h("button", { class: "icon-btn", type: "button", "aria-label": "复制" }, [
@@ -220,6 +309,7 @@ export const DemoTooltip = defineComponent({
             ]),
         }),
       ]);
+    };
   },
 });
 

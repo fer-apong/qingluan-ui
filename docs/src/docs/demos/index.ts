@@ -223,6 +223,8 @@ export const FORM_DEMOS: Record<string, unknown> = {
   switch: DemoSwitch,
   segmented: DemoSegmented,
   tabs: DemoTabs,
+  /* 标签页的具名插槽：面板放富内容 */
+  "tabs-slots": defineComponent({ setup: () => () => h(DemoTabs, { variant: "slots" }) }),
   stepper: DemoStepper,
   pagination: DemoPagination,
 
@@ -234,12 +236,18 @@ export const FORM_DEMOS: Record<string, unknown> = {
   empty: DemoEmpty,
   skeleton: DemoSkeleton,
   card: DemoCard,
+  /* 卡片的三个插槽各一个岛：媒体区 / 标题行 / 底栏 */
+  "card-media": defineComponent({ setup: () => () => h(DemoCard, { variant: "media" }) }),
+  "card-title": defineComponent({ setup: () => () => h(DemoCard, { variant: "title" }) }),
+  "card-footer": defineComponent({ setup: () => () => h(DemoCard, { variant: "footer" }) }),
   breadcrumb: DemoBreadcrumb,
   list: DemoList,
   steps: DemoSteps,
   "step-tabs": DemoStepTabs,
   "back-to-top": DemoBackToTop,
   tooltip: DemoTooltip,
+  /* 文字提示的 #content 插槽：提示文字里带按键 */
+  "tooltip-content": defineComponent({ setup: () => () => h(DemoTooltip, { variant: "content" }) }),
   icon: DemoIcon,
   "icon-button": DemoIconButton,
   "icon-interface": DemoIconInterface,
@@ -278,6 +286,8 @@ export const FORM_DEMOS: Record<string, unknown> = {
     "trigger-div": DemoPopover,
     "trigger-link": DemoPopover,
     "danger": DemoPopover,
+    "item-slot": DemoPopover,
+    panel: DemoPopover,
   }),
   toast: DemoToast,
 
