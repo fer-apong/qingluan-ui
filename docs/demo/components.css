@@ -158,6 +158,11 @@
   .cdemo__steps{gap:var(--space-1)}
 }
 
+/* 页头演示：给一个横向舞台。
+   ⚠️ 不套 .cdemo__row —— 页头自己带描边与背景，再包一层框会像
+      「页头被装进了一个盒子里」。只限宽度、不加边框。 */
+.shdemo__stage{width:100%;overflow:hidden;border-radius:var(--radius-media)}
+
 /* 组件总览索引：分类 + 组件链接 */
 .comp-index { display: grid; gap: var(--space-6); margin-top: var(--space-5); }
 .comp-index__group h3 { margin: 0 0 var(--space-3); font-size: var(--fs-h4); color: var(--text-heading); }

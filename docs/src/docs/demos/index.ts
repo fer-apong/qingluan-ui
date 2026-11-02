@@ -317,6 +317,13 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "multi-select": DemoMultiSelect,
   "date-picker": DemoDatePicker,
   "site-header": DemoSiteHeader,
+  /* 页头的三种形态：单行 / 两行 / 三层 */
+  "site-header-two": defineComponent({
+    setup: () => () => h(DemoSiteHeader, { variant: "two" }),
+  }),
+  "site-header-three": defineComponent({
+    setup: () => () => h(DemoSiteHeader, { variant: "three" }),
+  }),
   "site-footer": DemoSiteFooter,
   "side-nav": DemoSideNav,
   "theme-toggle": DemoThemeToggle,

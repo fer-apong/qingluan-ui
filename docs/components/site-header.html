@@ -28,17 +28,52 @@
 
   <div class="component-doc" data-component="site-header">
 <h1>UiSiteHeader 页头</h1>
-<p class="sub">产品站点的顶部导航。三种形态：单行、两行、三层。</p>
+<p class="sub">产品站点的顶部导航：品牌、主导航、右侧操作区。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">产品页头：品牌、横排主导航、右侧操作区。三种形态：单行、双行（logo 在上导航在下）、<code>center</code> 居中。<code>sticky</code> 可吸顶。</p>
-<p class="sub">演示是单行式。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="site-header"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSiteHeader :links=&quot;links&quot; brand=&quot;产品名&quot; layout=&quot;single&quot; /&gt;</pre></div></div>
+<p class="sub">三种形态，按主导航项数与站点类型选：</p>
+<div class="tablewrap"><table><thead><tr><th>形态</th><th>适用</th><th>结构</th></tr></thead><tbody><tr><td><code>single</code></td><td>主导航 ≤ 6 项</td><td>品牌 + 导航 + 操作区，一行放下</td></tr><tr><td><code>two</code></td><td>主导航 7–8 项，或需要一行搜索</td><td>品牌行 + 导航行</td></tr><tr><td><code>three</code></td><td>公司类站点、多语言、集团站</td><td>工具条 + 品牌行 + 导航行</td></tr></tbody></table></div>
+<p class="sub">单行式：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="site-header"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSiteHeader
+  :links=&quot;links&quot;
+  brand=&quot;产品名&quot;
+  layout=&quot;single&quot;
+  active-href=&quot;#products&quot;
+&gt;
+  &lt;template #actions&gt;
+    &lt;a class=&quot;btn btn--primary btn--sm&quot; href=&quot;#&quot;&gt;免费试用&lt;/a&gt;
+  &lt;/template&gt;
+&lt;/UiSiteHeader&gt;</pre></div></div>
 <pre class="lang-ts">const links = [
-  { href: &quot;/products&quot;, label: &quot;产品&quot; },
-  { href: &quot;/solutions&quot;, label: &quot;方案&quot; },
-  { href: &quot;/docs&quot;, label: &quot;文档&quot; },
+  { href: &quot;#products&quot;, label: &quot;产品&quot; },
+  { href: &quot;#solutions&quot;, label: &quot;方案&quot; },
+  { href: &quot;#docs&quot;, label: &quot;文档&quot; },
+  { href: &quot;#pricing&quot;, label: &quot;定价&quot; },
 ];</pre>
-<p class="sub">需要吸顶加 <code>sticky</code>。页头与左侧栏导航是两种东西：页头给访客看，侧栏给已登录的后台用户用。</p>
+<p class="sub">两行式：品牌行与导航行分开，导航行可以单独吸顶。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="site-header-two"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSiteHeader
+  :links=&quot;links&quot;
+  brand=&quot;产品名&quot;
+  layout=&quot;two&quot;
+  active-href=&quot;#products&quot;
+&gt;
+  &lt;template #actions&gt;
+    &lt;a class=&quot;btn btn--primary btn--sm&quot; href=&quot;#&quot;&gt;免费试用&lt;/a&gt;
+  &lt;/template&gt;
+&lt;/UiSiteHeader&gt;</pre></div></div>
+<p class="sub">三层式：最上面多一条工具条（客服电话、语言切换这类）。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="site-header-three"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSiteHeader
+  :links=&quot;links&quot;
+  brand=&quot;产品名&quot;
+  layout=&quot;three&quot;
+  active-href=&quot;#products&quot;
+&gt;
+  &lt;template #utility&gt;
+    &lt;span&gt;服务热线 400-000-0000&lt;/span&gt;
+  &lt;/template&gt;
+  &lt;template #actions&gt;
+    &lt;a class=&quot;btn btn--outline btn--sm&quot; href=&quot;#&quot;&gt;登录&lt;/a&gt;
+  &lt;/template&gt;
+&lt;/UiSiteHeader&gt;</pre></div></div>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiSiteHeader } from &quot;ui-standards&quot;;
@@ -46,21 +81,26 @@ import { UiSiteHeader } from &quot;ui-standards&quot;;
 const links = [
   { href: &quot;/&quot;, label: &quot;首页&quot; },
   { href: &quot;/products&quot;, label: &quot;产品&quot; },
+  { href: &quot;/pricing&quot;, label: &quot;定价&quot; },
 ];
 &lt;/script&gt;
 
 &lt;template&gt;
-  &lt;UiSiteHeader :links=&quot;links&quot; brand=&quot;产品名&quot; /&gt;
+  &lt;UiSiteHeader :links=&quot;links&quot; brand=&quot;产品名&quot; active-href=&quot;/products&quot; /&gt;
 &lt;/template&gt;</pre>
+<p class="sub"><code>activeHref</code> 与某一项的 <code>href</code> 相同时，那一项高亮并带 <code>aria-current=&quot;page&quot;</code>。传当前路由的地址即可。</p>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>links</code></td><td><code>NavLink[]</code></td><td><code>[]</code></td><td>主导航项 <code>{ href, label }</code></td></tr><tr><td><code>brand</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>品牌名</td></tr><tr><td><code>layout</code></td><td><code>&quot;single&quot; | &quot;two&quot; | &quot;three&quot;</code></td><td><code>&quot;single&quot;</code></td><td>形态</td></tr><tr><td><code>overlay</code></td><td><code>boolean</code></td><td><code>false</code></td><td>浮在 hero 上（玻璃效果）</td></tr><tr><td><code>sticky</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整个页头吸顶（单行式）</td></tr><tr><td><code>stickyNav</code></td><td><code>boolean</code></td><td><code>false</code></td><td>只让导航行吸顶（两/三层式）</td></tr><tr><td><code>navVariant</code></td><td><code>&quot;default&quot; | &quot;docs&quot;</code></td><td><code>&quot;default&quot;</code></td><td><code>docs</code> 为横向滚动的文档目录</td></tr><tr><td><code>navLabel</code></td><td><code>string</code></td><td><code>&quot;主导航&quot;</code></td><td>导航的可访问名称</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>links</code></td><td><code>SiteNavLink[]</code></td><td><code>[]</code></td><td>主导航项，字段见下表</td></tr><tr><td><code>brand</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>品牌名。不传时显示「品牌」</td></tr><tr><td><code>home</code></td><td><code>string</code></td><td><code>&quot;/&quot;</code></td><td>logo 的链接地址</td></tr><tr><td><code>activeHref</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>当前页地址，与某项 <code>href</code> 相同时高亮该项</td></tr><tr><td><code>layout</code></td><td><code>&quot;single&quot; | &quot;two&quot; | &quot;three&quot;</code></td><td><code>&quot;single&quot;</code></td><td>形态</td></tr><tr><td><code>overlay</code></td><td><code>boolean</code></td><td><code>false</code></td><td>浮在 hero 上（玻璃效果、透明底）</td></tr><tr><td><code>sticky</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整个页头吸顶。<b>只在单行式生效</b></td></tr><tr><td><code>stickyNav</code></td><td><code>boolean</code></td><td><code>false</code></td><td>只让导航行吸顶。<b>只在两/三层式生效</b></td></tr><tr><td><code>navVariant</code></td><td><code>&quot;default&quot; | &quot;docs&quot;</code></td><td><code>&quot;default&quot;</code></td><td><code>docs</code> 为横向滚动的文档目录</td></tr><tr><td><code>navLabel</code></td><td><code>string</code></td><td><code>&quot;主导航&quot;</code></td><td>导航的可访问名称</td></tr></tbody></table></div>
+<p class="sub sub--caption"><code>links</code> 数组里每一项（<code>SiteNavLink</code>）的字段：</p>
+<div class="tablewrap"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>href</code></td><td><code>string</code></td><td><b>必需</b>。链接地址</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><b>必需</b>。链接文字</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th></tr></thead><tbody><tr><td><code>#brand</code></td><td>品牌区（logo + 名称）</td></tr><tr><td><code>#actions</code></td><td>右侧操作区（主题切换、登录）</td></tr><tr><td><code>#nav</code></td><td>覆盖默认导航渲染</td></tr></tbody></table></div>
-<p class="sub">无事件。</p>
+<p class="sub">无事件 —— 导航项是原生 <code>&lt;a&gt;</code>，跳转由浏览器负责。</p>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th><th>替换掉什么</th><th>换来的效果</th></tr></thead><tbody><tr><td><code>#logo</code></td><td>品牌区</td><td><code>brand</code> 文字</td><td>图片 logo、图标 + 文字组合</td></tr><tr><td><code>#actions</code></td><td>右侧操作区</td><td>——</td><td>主题切换、登录、试用按钮</td></tr><tr><td><code>#nav</code></td><td>整段导航</td><td><code>links</code> 渲染的链接列表</td><td>下拉菜单、分组导航等自定义结构</td></tr><tr><td><code>#utility</code></td><td>三层式的工具条</td><td>——</td><td>客服电话、语言切换。<b>只有 <code>layout=&quot;three&quot;</code> 时渲染</b></td></tr></tbody></table></div>
+<p class="sub"><code>#nav</code> 整段替换默认导航。替换后结构要自己保证 —— <code>.site-nav</code> 的直接子元素应该还是链接或按钮，否则横向布局与窄屏滚动都会失效。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>不做移动端抽屉菜单。</b> 窄屏时导航横向滚动，不折叠成汉堡菜单。需要汉堡菜单请自己用 <code>UiDrawer</code> 组合。</li><li><b>不做下拉子菜单。</b></li><li><b>吸顶依赖 <code>position: sticky</code></b>，祖先有 <code>overflow: hidden/auto</code> 时会失效（框架会在控制台报警并指认祖先）。</li><li><b><code>overlay</code> 只改视觉</b>，不处理滚动后的样式切换 —— 那需要自己监听滚动。</li></ul>
+<ul class="md-list"><li><b>不做移动端抽屉菜单。</b> 窄屏时导航横向滚动，不折叠成汉堡菜单。需要汉堡菜单请自己用 <code>UiDrawer</code> 组合，<code>#actions</code> 里放触发按钮。</li><li><b>不做下拉子菜单。</b> 主导航只有一层链接。需要二级菜单用 <code>#nav</code> 插槽自己接 <code>UiPopover</code>。</li><li><b><code>sticky</code> 与 <code>stickyNav</code> 分工不同。</b> <code>sticky</code> 只在单行式生效（整块吸顶），<code>stickyNav</code> 只在两/三层式生效（导航行吸顶）。两者同时传不报错，但效果是「导航在吸顶块里再吸一次」，不要这样用。</li><li><b>吸顶依赖 <code>position: sticky</code></b>，祖先有 <code>overflow: hidden</code> / <code>auto</code> 时会失效（框架会在控制台报出是哪个祖先）。</li><li><b><code>overlay</code> 只改视觉。</b> 页头变绝对定位、背景透明、文字转白，<b>不处理滚动后的样式切换</b> —— 「滚过 hero 后变回实底」要自己监听滚动。</li><li><b><code>overlay</code> 下要自己保证对比度。</b> 文字转白后，压在浅色 hero 图上会看不清。</li><li><b>没有搜索框。</b> 「需要搜索行」是选两行式的理由，不是组件能力 —— 搜索框写在 <code>#actions</code> 或自己拼一行。</li><li><b>不是后台侧边导航。</b> 页头给访客看，信息架构是横向的；后台用<code>UiSideNav</code>。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
-<ul class="md-list"><li>导航项是原生链接，可聚焦、<code>Enter</code> 跳转。</li><li>吸顶时导航保持可访问；<code>--sticky-offset</code> 控制偏移。</li><li>读屏：<code>&lt;header&gt;</code> + <code>&lt;nav aria-label&gt;</code>。</li></ul>
+<ul class="md-list"><li><b>导航项</b>：原生链接，可聚焦、<code>Enter</code> 跳转，右键可「在新标签打开」。</li><li><b>当前项</b>：<code>aria-current=&quot;page&quot;</code>，视觉上是浅底色块 + 加粗。</li><li><b>吸顶</b>：<code>sticky</code> / <code>stickyNav</code> 打开时，用 <code>--sticky-offset</code> 控制偏移（顶部有固定工具条时设为它的高度）。</li><li><b>窄屏</b>：导航横向滚动，滚动条隐藏。用 <code>Tab</code> 仍能移到屏幕外的链接，浏览器会自动把它滚进视野。</li><li><b>读屏</b>：容器是 <code>&lt;header&gt;</code>，导航是 <code>&lt;nav aria-label=&quot;主导航&quot;&gt;</code>。同一页有两个 <code>&lt;nav&gt;</code> 时用 <code>navLabel</code> 区分。</li></ul>
   </div>
 
 </div>

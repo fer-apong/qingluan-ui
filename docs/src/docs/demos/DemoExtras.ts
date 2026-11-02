@@ -700,18 +700,58 @@ export const DemoDatePicker = defineComponent({
   },
 });
 
-/* ---------- 页头 ---------- */
+/* ---------- 页头 ----------
+   三种形态各一个变体：
+     single  单行式
+     two     两行式（品牌行 + 导航行）
+     three   三层式（工具条 + 品牌行 + 导航行）
+
+   ⚠️ 演示外层不用 .cdemo__row：页头自己带 border-bottom 与背景，
+      再套一层边框会像「页头装在一个框里」。放一个宽度受限的舞台即可。 */
 export const DemoSiteHeader = defineComponent({
-  setup() {
+  props: {
+    variant: {
+      type: String as PropType<"single" | "two" | "three">,
+      default: "single",
+    },
+  },
+  setup(props) {
+    /* ⚠️ href 不能全写 "#"：高亮是按 href 精确匹配的，
+       四项同址会让四项同时高亮。演示里给不同地址，只高亮「产品」那项。 */
     const links = [
-      { href: "#", label: "产品" },
-      { href: "#", label: "方案" },
-      { href: "#", label: "文档" },
+      { href: "#products", label: "产品" },
+      { href: "#solutions", label: "方案" },
+      { href: "#docs", label: "文档" },
+      { href: "#pricing", label: "定价" },
     ];
-    return () =>
-      h("div", { class: "cdemo__row" }, [
-        h(UiSiteHeader, { links, brand: "产品名", layout: "single" }),
+
+    return () => {
+      if (props.variant === "three") {
+        return h("div", { class: "shdemo__stage" }, [
+          h(UiSiteHeader, { links, brand: "产品名", layout: "three", activeHref: "#products" }, {
+            utility: () => h("span", {}, "服务热线 400-000-0000"),
+            actions: () =>
+              h("a", { class: "btn btn--outline btn--sm", href: "#" }, "登录"),
+          }),
+        ]);
+      }
+
+      if (props.variant === "two") {
+        return h("div", { class: "shdemo__stage" }, [
+          h(UiSiteHeader, { links, brand: "产品名", layout: "two", activeHref: "#products" }, {
+            actions: () =>
+              h("a", { class: "btn btn--primary btn--sm", href: "#" }, "免费试用"),
+          }),
+        ]);
+      }
+
+      return h("div", { class: "shdemo__stage" }, [
+        h(UiSiteHeader, { links, brand: "产品名", layout: "single", activeHref: "#products" }, {
+          actions: () =>
+            h("a", { class: "btn btn--primary btn--sm", href: "#" }, "免费试用"),
+        }),
       ]);
+    };
   },
 });
 
