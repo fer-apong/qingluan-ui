@@ -1,0 +1,47 @@
+/* ============================================================
+   演示样式 · typesetting
+   ---------------------------------------------------------
+   仅服务于「排版」页的演示件：把 .prose 放进一个带边界的舞台里，
+   让读者看清「这一段是受排版规则约束的区域」。
+
+   正式项目不引入这个目录。规范样式在 src/styles/prose.css ——
+   改设计值去那里，不要在这里加。
+   ============================================================ */
+
+/* 演示舞台：左边框标出 .prose 的作用范围。
+   不加背景色 —— 会与 .prose 里 .note 的语义底色打架。 */
+.tsdemo {
+  margin-top: 16px;
+  padding: 20px 20px 20px 24px;
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--border-brand);
+  border-radius: var(--radius-media);
+  overflow-x: auto;
+}
+
+/* 行长演示里的标尺 */
+.tsdemo__ruler {
+  margin: 0 0 16px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.tsdemo__ruler span {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-xs);
+}
+
+/* 提示块五个变体竖排 —— 并排会挤成窄条，看不出正文排版 */
+.tsdemo__notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* 五个 .note 各自在独立的 .prose 里，互相的 margin 不会串 */
+.tsdemo__notes .prose > .note {
+  margin-top: 0;
+}

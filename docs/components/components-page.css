@@ -186,7 +186,9 @@
 }
 
 /* 提示块（Markdown 的 > 引用） */
-.component-doc .note {
+/* ⚠️ 同样排除 .prose 内部的 .note —— 那是发布资产的语义提示块，
+   铺上文档站这层的底色会把语义变体盖掉。 */
+.component-doc .note:not(.prose .note) {
   margin-top: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-left: 3px solid var(--border-brand);

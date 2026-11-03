@@ -79,11 +79,16 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：`v2.4.22` 的改动待提交
+- 工作区：`v2.4.23` 的改动待提交
 - 进行中：组件页按「一页页过」整理。已过 10 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer。
   其中 tooltip、toast、pagination、site-header、site-footer 各修出了真缺陷
-- 版本：`2.4.22`。**`check-overflow` 新增「文档站样式不得漏进演示区」断言**：
+- 版本：`2.4.23`。**新增「基础 → 排版」页**：`prose` 是排版规则集合
+  而不是组件，31 条规则覆盖 12 类元素，原来只写在组件页里、一句话带过。
+  新页 11 节，每节「规则 + 演示 + 代码」；组件页瘦身为「怎么用」并指向它；
+  字体页 §06 末尾加入口。同时修了文档站 `.note` 压住 `.prose` 五种语义
+  变体的问题（第五例同类事故）。
+  上一版 2.4.22 是**`check-overflow` 新增「文档站样式不得漏进演示区」断言**：
   禁用层外规则、比对组件元素的计算样式。一上线就抓到 breadcrumb / list /
   steps / tabs / page-head 五页的真实污染。判定组件元素用
   `docs/classes.json`，不用期望值清单（那是第五份真相）。

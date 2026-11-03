@@ -139,7 +139,7 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
       },
       {
         "slug": "prose",
-        "title": "长文本排版"
+        "title": "长文排版"
       },
       {
         "slug": "side-nav",

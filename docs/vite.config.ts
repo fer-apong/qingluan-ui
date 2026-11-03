@@ -50,6 +50,7 @@ const PAGES = [
   "colors",
   "layout",
   "typography",
+  "typesetting",
   "surfaces",
   "theme",
   "dark",

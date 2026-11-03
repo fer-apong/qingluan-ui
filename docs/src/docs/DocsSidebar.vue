@@ -63,7 +63,10 @@ const GROUPS: Array<{ id: string; title: string; files: string[] }> = [
   {
     id: "basic",
     title: "基础",
-    files: ["colors.html", "layout.html", "typography.html", "surfaces.html", "icons.html"],
+    files: [
+      "colors.html", "layout.html", "typography.html", "typesetting.html",
+      "surfaces.html", "icons.html",
+    ],
   },
   { id: "system", title: "体系", files: ["theme.html", "dark.html"] },
   {

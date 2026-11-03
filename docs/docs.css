@@ -177,7 +177,13 @@ section:not([data-demo] section) {
    静态卡片一律用库的类：class="card card--pad"。
    ------------------------------------------------------------ */
 
-.note {
+/* ⚠️ 排除 .prose 内部的 .note。
+   .prose 有自己的一套语义提示块（note--warn / success / error / info），
+   底色与文字成对取自语义色。这条文档站的 .note 在 @layer 之外，会压过
+   prose.css 的变体 —— 实测五个变体的底色全变成同一个 surface-tint，
+   语义完全看不出来。
+   这与「文档站样式漏进演示区」是同一类事故，只是这次漏进的是发布资产。 */
+.note:not(.prose .note) {
   margin-top: var(--space-4);
   padding: var(--space-4) var(--space-5);
   background: var(--surface-tint);
@@ -187,9 +193,7 @@ section:not([data-demo] section) {
   line-height: var(--lh-body);
 }
 
-.note b {
-  color: var(--text-heading);
-}
+.note:not(.prose .note) b { color: var(--text-heading); }
 
 /* 提醒块：语义色，不随主色走。
    深色模式下必须是深底亮字 —— 早先写死 #fff8f0 的结果是浅底配浅字。 */
