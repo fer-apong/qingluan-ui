@@ -252,6 +252,9 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "card-media": defineComponent({ setup: () => () => h(DemoCard, { variant: "media" }) }),
   "card-title": defineComponent({ setup: () => () => h(DemoCard, { variant: "title" }) }),
   "card-footer": defineComponent({ setup: () => () => h(DemoCard, { variant: "footer" }) }),
+  /* 默认插槽放结构（列表）/ padded=false 自己控制留白 */
+  "card-rich": defineComponent({ setup: () => () => h(DemoCard, { variant: "rich" }) }),
+  "card-flush": defineComponent({ setup: () => () => h(DemoCard, { variant: "flush" }) }),
   breadcrumb: DemoBreadcrumb,
   list: DemoList,
   steps: DemoSteps,

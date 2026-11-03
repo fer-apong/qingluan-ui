@@ -6,6 +6,7 @@
       'card--interactive': interactive,
       'card--flat': flat,
       'card--pad': !$slots.media && padded,
+      'card--flush': !padded,
     }"
     :href="interactive ? href : undefined"
   >
@@ -17,9 +18,10 @@
       <h3 v-if="title || $slots.title" class="card__title">
         <slot name="title">{{ title }}</slot>
       </h3>
-      <p v-if="text || $slots.default" class="card__text">
-        <slot>{{ text }}</slot>
-      </p>
+      <p v-if="text && !$slots.default" class="card__text">{{ text }}</p>
+      <div v-else-if="$slots.default" class="card__text">
+        <slot />
+      </div>
     </div>
 
     <div v-if="$slots.footer" class="card__foot">
@@ -41,23 +43,43 @@
    ⚠️ 不要用 <button> 做卡片：
       button 的 width:auto 是 fit-content，不是撑满，
       里面换成无固有宽度的内容时整格会塌掉。
+
+   ⚠️ interactive 必须有 href：没有 href 的 <a> 不可聚焦、也不会被读屏
+      当成链接 —— 看起来能点，键盘用户却完全够不到。开发期给一条警告。
+
+   ⚠️ 正文分两种标签：text 属性用 <p>，默认插槽用 <div>。
+      <p> 的内容模型只允许行内元素；插槽里一旦放 <ul> / <div>，浏览器
+      解析时会把它拆成「空 <p> + 块」，SSR 水合也会失配。
+      两者共用 .card__text 类，视觉一致。
    ============================================================ */
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /** 标题文字；也可用 #title 插槽 */
     title?: string;
     /** 正文；也可用默认插槽 */
     text?: string;
-    /** 是否可点击（渲染成 a） */
+    /** 是否可点击（渲染成 a）。**必须同时传 href** */
     interactive?: boolean;
     /** 可点击时的链接地址 */
     href?: string;
     /** 去掉边框与背景（用于嵌套） */
     flat?: boolean;
-    /** 是否加内边距，默认 true；有 #media 时自动交给 card__body */
+    /**
+     * 是否加内边距，默认 true。
+     * 有 #media 时内边距会自动交给正文区（图片贴边）；
+     * 传 false 则卡片、正文、底栏都不留内边距。
+     */
     padded?: boolean;
   }>(),
   { title: "", text: "", interactive: false, href: undefined, flat: false, padded: true },
 );
+
+if (props.interactive && !props.href) {
+  console.warn(
+    "[ui-standards] UiCard 传了 interactive 但没有 href：渲染出的 <a> 没有地址，" +
+      "既不可聚焦也不会被读屏当成链接。要可点击请同时传 href；" +
+      "只是想要悬停效果的话，用 flat 或外层自己加样式。",
+  );
+}
 </script>

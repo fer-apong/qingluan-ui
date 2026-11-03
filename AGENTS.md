@@ -79,11 +79,14 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：`v2.4.19` 的改动待提交
+- 工作区：`v2.4.20` 的改动待提交
 - 进行中：组件页按「一页页过」整理。已过 10 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer。
   其中 tooltip、toast、pagination、site-header、site-footer 各修出了真缺陷
-- 版本：`2.4.19`。**`.hero` 发布为布局原语**（推翻 2.4.18 的「不发布」）——
+- 版本：`2.4.20`。卡片页整理：默认插槽从 `<p>` 改为 `<div>`（`<p>`
+  放不了 `<ul>`）、`padded=false` 补齐正文与底栏、`interactive` 缺 `href`
+  时给警告。
+  上一版 2.4.19：**`.hero` 发布为布局原语**（推翻 2.4.18 的「不发布」）——
   拆成「`.hero` 管高度 / `.img-frame` 管图 / `UiPageHead fluid` 管字」后它只剩
   一个职责。**放 components 层而不是 layout 层**：要覆盖 `.img-frame` 的
   `position`，而 layer 优先级高于选择器权重。

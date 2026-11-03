@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 601
+    "total": 602
   },
   "groups": [
     {
@@ -3387,6 +3387,13 @@
           "selector": ".card__foot",
           "kind": "组件",
           "note": "",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "card--flush",
+          "selector": ".card--flush .card__body",
+          "kind": "组件",
+          "note": "padded=false：卡片本身、正文区、底栏都不留内边距。⚠️ 底栏的 padding 是硬编码在 .card__foot 上的，不跟着 padded 走 —— 不覆盖这条的话，传了 padded=false 正文贴边、底栏却还缩进，看起来像「下半截被裁了」。",
           "file": "components-structure.css"
         }
       ]

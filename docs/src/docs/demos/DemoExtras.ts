@@ -115,7 +115,7 @@ export const DemoSkeleton = defineComponent({
 export const DemoCard = defineComponent({
   props: {
     variant: {
-      type: String as PropType<"gallery" | "media" | "title" | "footer">,
+      type: String as PropType<"gallery" | "media" | "title" | "footer" | "rich" | "flush">,
       default: "gallery",
     },
   },
@@ -171,6 +171,32 @@ export const DemoCard = defineComponent({
         );
       }
 
+      /* 正文用默认插槽放列表 —— 演示「插槽能放结构」，
+         也验证 <div class="card__text"> 这个标签选择是对的。 */
+      if (props.variant === "rich") {
+        return h("div", { class: "cdemo__card-stage" }, [
+          h(UiCard, { title: "标准装包含" }, {
+            default: () =>
+              h("ul", { class: "card-list" }, [
+                h("li", null, "主机 ×1"),
+                h("li", null, "电源适配器 ×1"),
+                h("li", null, "说明书与保修卡"),
+              ]),
+            footer: () => h("span", { class: "text-mono" }, "¥ 1,299"),
+          }),
+        ]);
+      }
+
+      /* padded=false：内容自定义排版、自己控制留白时用。
+         媒体已经不内边距了，这里给底栏也看一眼对齐。 */
+      if (props.variant === "flush") {
+        return h("div", { class: "cdemo__card-stage" }, [
+          h(UiCard, { title: "型号 A1", text: "正文贴边，内边距交给你自己控制。", padded: false }, {
+            footer: () => h("span", { class: "text-mono" }, "¥ 1,299"),
+          }),
+        ]);
+      }
+
       return h("div", { class: "demo__grid" }, [
         h("div", { class: "demo__item" }, [
           h("span", { class: "demo__lab" }, "基础"),
@@ -188,7 +214,12 @@ export const DemoCard = defineComponent({
         h("div", { class: "demo__item" }, [
           h("span", { class: "demo__lab" }, "带底栏"),
           h(UiCard, { title: "升级版", text: "更高配置" }, {
-            footer: () => h("span", { class: "mono" }, "¥ 2,999"),
+            footer: () => [
+              h("span", { class: "text-mono" }, "¥ 2,999"),
+              h("span", { class: "card-foot-actions" }, [
+                h("button", { class: "btn btn--primary btn--sm", type: "button" }, "购买"),
+              ]),
+            ],
           }),
         ]),
       ]);

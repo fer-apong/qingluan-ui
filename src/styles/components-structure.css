@@ -506,6 +506,13 @@
   padding: 0 var(--space-card) var(--space-card);
 }
 
+/* padded=false：卡片本身、正文区、底栏都不留内边距。
+   ⚠️ 底栏的 padding 是硬编码在 .card__foot 上的，不跟着 padded 走 ——
+      不覆盖这条的话，传了 padded=false 正文贴边、底栏却还缩进，
+      看起来像「下半截被裁了」。 */
+.card--flush .card__body { padding: 0; }
+.card--flush .card__foot { padding: 0; }
+
 /* ============================================================
    深色面 —— 局部深色区块（不是整页页脚）
    ─────────────────────────────────────────────────────────
