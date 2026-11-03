@@ -44,6 +44,56 @@
 /* 段落间距：Markdown 生成的 p.sub 连着出现时不至于挤在一起 */
 .component-doc > p.sub + p.sub { margin-top: var(--space-2); }
 
+/* 块前题头：紧跟着演示 / 代码块 / 表格 / 列表的那一段说明。
+   ------------------------------------------------------------
+   它是**下一块的题头**，不是上一块的脚注。所以它必须离上文更远、
+   离下文更近 —— 否则视觉上会读成「上一段的补充」，而功能上它属于下面。
+
+   原样式的方向是反的：.sub 上边距 4px，而它后面紧跟的块自带 16px，
+   于是上方 4、下方 16 —— 题头贴在前一段屁股上、离它自己的内容很远。
+   实测 page-head 页有 5 处，全站几乎每页都有。
+
+   ⚠️ 用 :has 判断「后面是不是块」而不是给所有 .sub 加：
+      还有大量段落是「上一块的说明」（表格后的解释、代码后的注意），
+      那些的方向本来就该是「离上文近」，不能一起翻。
+
+   ⚠️ 块的 margin-top 要一起收掉，否则两段间距会叠加成 20px。
+   ⚠️ 排除 .sub--caption：表题另有自己的间距规则（见下），
+      它同样以「后面跟着表」为判据，两者会打架。 */
+.component-doc > p.sub:not(.sub--caption):is(
+  :has(+ .demo-pair),
+  :has(+ .code-block),
+  :has(+ .tablewrap),
+  :has(+ .md-list),
+  :has(+ .note)
+) {
+  margin-top: var(--space-5);
+  margin-bottom: var(--space-2);
+}
+.component-doc > p.sub:not(.sub--caption):is(
+  :has(+ .demo-pair),
+  :has(+ .code-block),
+  :has(+ .tablewrap),
+  :has(+ .md-list),
+  :has(+ .note)
+) + :is(.demo-pair, .code-block, .tablewrap, .md-list, .note) {
+  margin-top: 0;
+}
+
+/* 块前题头也可能是**列表**：③ 段开头「三部分自上而下：」+ 三条编号列表
+   + 紧随其后的演示。列表本身是内容，但它引出的下一块同样是它下面那块 ——
+   方向规则一样：离上文远、离下文近。
+   ⚠️ 只认「后面紧跟块」的列表。正文里大多数列表后面跟的是段落，
+      那种是正常内容，不能动。 */
+.component-doc > .md-list:has(+ .demo-pair),
+.component-doc > .md-list:has(+ .code-block) {
+  margin-bottom: var(--space-2);
+}
+.component-doc > .md-list:has(+ .demo-pair) + :is(.demo-pair, .code-block),
+.component-doc > .md-list:has(+ .code-block) + :is(.demo-pair, .code-block) {
+  margin-top: 0;
+}
+
 /* 表题：紧跟在一张表前面、以冒号结尾的短标签
    （「TabItem：」「SegmentedOption 的字段：」）。
 

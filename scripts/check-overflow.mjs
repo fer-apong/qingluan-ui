@@ -221,6 +221,43 @@ const MEASURE = () => {
     offenders: offenders
       .sort((a, b) => b.right - a.right)
       .slice(0, 6),
+    /* 块前题头的间距方向。
+       组件页里「一段说明 + 紧跟演示 / 代码块 / 表格」是最高频的结构，
+       那段说明是**下一块的题头**，必须离上文更远、离下文更近。
+       反过来（贴上段、远下文）视觉上会读成「上一段的补充」。
+
+       容易错是因为两个间距来自不同规则：段落的 margin-top 与块的
+       margin-top 各自独立，改任一个都会翻转方向，而「不溢出」之类的
+       断言看不出「方向反了」。实测 page-head 页曾整页都是 4 / 16。
+
+       表题（.sub--caption）也走这条判断：它后面跟着表，上下是 20 / 4，
+       同样合规，不需要排除。 */
+    leadInInverted: (() => {
+      const doc = document.querySelector(".component-doc");
+      if (!doc) return [];
+      const BLOCKS = ["demo-pair", "code-block", "tablewrap", "md-list", "note"];
+      const out = [];
+      for (const el of doc.children) {
+        /* 题头有两种载体：段落（p.sub）与列表（.md-list，如 ③ 段开头的
+           「三部分自上而下：」+ 编号列表）。两者都可能是下一块的引言。 */
+        if (el.tagName !== "P" && !el.classList.contains("md-list")) continue;
+        const next = el.nextElementSibling;
+        if (!next || !BLOCKS.some((c) => next.classList.contains(c))) continue;
+        const prev = el.previousElementSibling;
+        if (!prev) continue;
+        const above = el.getBoundingClientRect().top - prev.getBoundingClientRect().bottom;
+        const below = next.getBoundingClientRect().top - el.getBoundingClientRect().bottom;
+        /* 1px 容差：亚像素舍入会让 8 / 8 变成 8 / 9 */
+        if (below > above + 1) {
+          out.push({
+            text: (el.textContent || "").trim().slice(0, 30),
+            above: Math.round(above),
+            below: Math.round(below),
+          });
+        }
+      }
+      return out.slice(0, 6);
+    })(),
   };
 };
 
@@ -321,6 +358,18 @@ async function main() {
             width,
             reason: `横向溢出 ${m.scrollWidth - m.innerWidth}px（页面 ${m.scrollWidth} / 视口 ${m.innerWidth}）`,
             offenders: m.offenders,
+          });
+        }
+        /* 块前题头的间距方向反了：题头贴上段、远下文。
+           只在最大档检查一次 —— 这是排版问题，与视口宽度无关。 */
+        if (width === WIDTHS[WIDTHS.length - 1] && m.leadInInverted?.length) {
+          const sample = m.leadInInverted
+            .map((o) => `「${o.text}」上 ${o.above} / 下 ${o.below}`)
+            .join("；");
+          failures.push({
+            page: name,
+            width,
+            reason: `块前题头的间距方向反了（应离上文更远、离下文更近）：${sample}`,
           });
         }
         /* 宽档下侧栏必须真的在、且吸顶。
