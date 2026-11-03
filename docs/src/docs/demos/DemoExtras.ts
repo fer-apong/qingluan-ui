@@ -535,18 +535,22 @@ export const DemoProse = defineComponent({
 });
 
 /* ---------- 页面标题区 ----------
-   三个变体，对应组件页的三段代码：
+   五个变体，对应组件页的代码块：
 
-     default  默认形态：大标题 + 导语 + 元信息行
-     compact  内页：上方留白减半
-     fluid    已在容器里：不渲染内层 .container（演示用虚线框标出容器边界）
+     default     默认形态：大标题 + 导语 + 元信息行
+     compact     内页：上方留白减半
+     fluid       已在容器里：不渲染内层 .container（虚线框标出容器边界）
+     title-slot  默认插槽：标题里放图标与徽章
+     lead-slot   #lead 插槽：导语里放链接与强调
 
    ⚠️ fluid 的演示要在外面套一个「假容器」才能看出差别 ——
       直接放在演示舞台里时，有没有 .container 都是满宽，看不出缩进。 */
 export const DemoPageHead = defineComponent({
   props: {
     variant: {
-      type: String as PropType<"default" | "compact" | "fluid">,
+      type: String as PropType<
+        "default" | "compact" | "fluid" | "title-slot" | "lead-slot"
+      >,
       default: "default",
     },
   },
@@ -559,6 +563,29 @@ export const DemoPageHead = defineComponent({
     };
 
     return () => {
+      if (props.variant === "title-slot") {
+        return h(UiPageHead, { lead: "标题里带图标与状态徽章。" }, {
+          default: () =>
+            h("span", { class: "phdemo__title" }, [
+              h(UiIcon, { name: "package", size: 28 }),
+              h("span", null, "订单详情"),
+              h("span", { class: "tag tag--success" }, "已完成"),
+            ]),
+          meta: meta.meta,
+        });
+      }
+
+      if (props.variant === "lead-slot") {
+        return h(UiPageHead, { title: "发布新版本" }, {
+          lead: () =>
+            h("span", null, [
+              "发布前请先读完",
+              h("a", { class: "link-brand", href: "#" }, "发布检查清单"),
+              "，其中列出的 6 项必须全部通过。",
+            ]),
+        });
+      }
+
       if (props.variant === "compact") {
         return h(UiPageHead, {
           compact: true,

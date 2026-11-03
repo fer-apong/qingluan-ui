@@ -70,7 +70,33 @@ import { UiPageHead } from &quot;ui-standards&quot;;
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub">无事件。</p>
 <div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th><th>替换掉什么</th><th>换来的效果</th></tr></thead><tbody><tr><td>默认</td><td>标题</td><td><code>title</code> 属性</td><td>标题里放图标、状态徽章</td></tr><tr><td><code>#lead</code></td><td>导语</td><td><code>lead</code> 属性</td><td>导语里放链接、强调文字</td></tr><tr><td><code>#meta</code></td><td>元信息行</td><td>——</td><td>版本、日期、标签；整块不传就不渲染</td></tr></tbody></table></div>
-<ul class="md-list"><li>默认插槽里放的不是纯文字时，<code>&lt;h1&gt;</code> 的可访问名称仍来自这段内容 —— <b>必须有文字</b>，只放一个图标会得到一个没有名字的主标题。</li><li><code>#meta</code> 的内容按行内项排列，相邻项之间自动留间距，但<b>不加分隔符</b> （竖线、圆点要自己写）。</li></ul>
+<h3 id="h3-属性-vs-插槽-什么时候用哪个">属性 vs 插槽：什么时候用哪个</h3>
+<p class="sub"><b>属性传纯文本，插槽放结构。</b> 两者不是二选一的能力，是同一块内容的两种写法 —— 用了插槽，同名属性就被忽略。</p>
+<div class="tablewrap"><table><thead><tr><th></th><th><code>title</code> / <code>lead</code> 属性</th><th>默认插槽 / <code>#lead</code> 插槽</th></tr></thead><tbody><tr><td>接受</td><td>纯文本</td><td>任意行内内容</td></tr><tr><td>适合</td><td>标题与导语只是一句话</td><td>标题要图标、徽章；导语要链接、强调</td></tr><tr><td>代码量</td><td>一行属性</td><td>一段 <code>&lt;template&gt;</code></td></tr></tbody></table></div>
+<p class="sub"><b>判断标准：标题或导语里有没有「第二个东西」。</b> 只是换个说法、加个粗体，用属性就够；要加图标、徽章、链接，就必须用插槽 —— 属性是字符串，写不了元素。</p>
+<p class="sub">标题里放图标与徽章：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head-title-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPageHead lead=&quot;标题里带图标与状态徽章。&quot;&gt;
+  &lt;template #default&gt;
+    &lt;span class=&quot;phdemo__title&quot;&gt;
+      &lt;UiIcon name=&quot;package&quot; :size=&quot;28&quot; /&gt;
+      &lt;span&gt;订单详情&lt;/span&gt;
+      &lt;span class=&quot;tag tag--success&quot;&gt;已完成&lt;/span&gt;
+    &lt;/span&gt;
+  &lt;/template&gt;
+  &lt;template #meta&gt;
+    &lt;span&gt;版本 v2.0.0&lt;/span&gt;
+    &lt;span&gt;更新于 2026-10-26&lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiPageHead&gt;</pre></div></div>
+<pre class="lang-css">.phdemo__title { display: inline-flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }</pre>
+<p class="sub">导语里放链接：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head-lead-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPageHead title=&quot;发布新版本&quot;&gt;
+  &lt;template #lead&gt;
+    发布前请先读完 &lt;a class=&quot;link-brand&quot; href=&quot;/docs/release-checklist&quot;&gt;发布检查清单&lt;/a&gt;，
+    其中列出的 6 项必须全部通过。
+  &lt;/template&gt;
+&lt;/UiPageHead&gt;</pre></div></div>
+<ul class="md-list"><li><b>图标与徽章之间要有 <code>gap</code>。</b> <code>&lt;h1&gt;</code> 是块级元素，里面的图标、文字、徽章会按基线排在一起、紧贴着 —— 上面那行 <code>inline-flex</code> 是必需的，不是可选的美化。</li><li>默认插槽里放的不是纯文字时，<code>&lt;h1&gt;</code> 的可访问名称仍来自这段内容 —— <b>必须有文字</b>，只放一个图标会得到一个没有名字的主标题。</li><li><code>#meta</code> 的内容按行内项排列，相邻项之间自动留间距，但<b>不加分隔符</b> （竖线、圆点要自己写）。</li></ul>
 <h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>一页只能有一个。</b> 它渲染 <code>&lt;h1&gt;</code>，出现两次会让文档大纲出现两个主标题，读屏用户按标题跳转时会分不清哪个是页面标题。</li><li><b>不自动生成面包屑。</b> 面包屑是导航，用 <code>UiBreadcrumb</code>，放在标题区之前。</li><li><b>不做背景图 / 大图 hero。</b> 只有文字区。带图的头图自己拼，或者用 <code>UiSiteHeader</code> 的 <code>overlay</code> 叠在 hero 上。</li><li><b><code>#meta</code> 不加分隔符。</b> 项与项之间只有间距（等宽字体下两段信息很容易读成一串）。要竖线或圆点分隔，自己在插槽里写。</li><li><b>导语最宽 64 个字符。</b> 超出折行；不提供更宽或更窄的档位。</li><li><b>不提供「返回上一页」按钮。</b> 返回是导航行为，放在面包屑或<code>UiPageHead</code> 之外的工具栏里。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>

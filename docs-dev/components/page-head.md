@@ -95,6 +95,62 @@ import { UiPageHead } from "ui-standards";
 | `#lead` | 导语 | `lead` 属性 | 导语里放链接、强调文字 |
 | `#meta` | 元信息行 | —— | 版本、日期、标签；整块不传就不渲染 |
 
+### 属性 vs 插槽：什么时候用哪个
+
+**属性传纯文本，插槽放结构。** 两者不是二选一的能力，是同一块内容的两种
+写法 —— 用了插槽，同名属性就被忽略。
+
+| | `title` / `lead` 属性 | 默认插槽 / `#lead` 插槽 |
+|---|---|---|
+| 接受 | 纯文本 | 任意行内内容 |
+| 适合 | 标题与导语只是一句话 | 标题要图标、徽章；导语要链接、强调 |
+| 代码量 | 一行属性 | 一段 `<template>` |
+
+**判断标准：标题或导语里有没有「第二个东西」。** 只是换个说法、加个粗体，
+用属性就够；要加图标、徽章、链接，就必须用插槽 —— 属性是字符串，写不了元素。
+
+标题里放图标与徽章：
+
+<!-- demo-layout: stack -->
+<!-- demo: page-head-title-slot -->
+
+```vue
+<UiPageHead lead="标题里带图标与状态徽章。">
+  <template #default>
+    <span class="phdemo__title">
+      <UiIcon name="package" :size="28" />
+      <span>订单详情</span>
+      <span class="tag tag--success">已完成</span>
+    </span>
+  </template>
+  <template #meta>
+    <span>版本 v2.0.0</span>
+    <span>更新于 2026-10-26</span>
+  </template>
+</UiPageHead>
+```
+
+```css
+.phdemo__title { display: inline-flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+```
+
+导语里放链接：
+
+<!-- demo-layout: stack -->
+<!-- demo: page-head-lead-slot -->
+
+```vue
+<UiPageHead title="发布新版本">
+  <template #lead>
+    发布前请先读完 <a class="link-brand" href="/docs/release-checklist">发布检查清单</a>，
+    其中列出的 6 项必须全部通过。
+  </template>
+</UiPageHead>
+```
+
+- **图标与徽章之间要有 `gap`。** `<h1>` 是块级元素，里面的图标、文字、
+  徽章会按基线排在一起、紧贴着 —— 上面那行 `inline-flex` 是必需的，
+  不是可选的美化。
 - 默认插槽里放的不是纯文字时，`<h1>` 的可访问名称仍来自这段内容 ——
   **必须有文字**，只放一个图标会得到一个没有名字的主标题。
 - `#meta` 的内容按行内项排列，相邻项之间自动留间距，但**不加分隔符**

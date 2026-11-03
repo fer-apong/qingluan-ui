@@ -280,6 +280,13 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "page-head-fluid": defineComponent({
     setup: () => () => h(DemoPageHead, { variant: "fluid" }),
   }),
+  /* 两个插槽：标题里加图标徽章 / 导语里加链接 */
+  "page-head-title-slot": defineComponent({
+    setup: () => () => h(DemoPageHead, { variant: "title-slot" }),
+  }),
+  "page-head-lead-slot": defineComponent({
+    setup: () => () => h(DemoPageHead, { variant: "lead-slot" }),
+  }),
   "visually-hidden": DemoVisuallyHidden,
   /* 弹窗按形式拆开：一形式一个岛，才能与「① 外观」的代码块一一配对。
      注册名 = modal-<variant>。 */
