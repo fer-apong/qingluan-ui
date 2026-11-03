@@ -3,10 +3,13 @@
     <div class="container">
       <!-- compact：后台式页脚，只有一行（品牌 · 版权 · 版本）。
            不渲染链接栏 —— 后台场景里左侧导航已经承担了全部导航职责，
-           页脚再铺一版就是第二份导航数据。 -->
+           页脚再铺一版就是第二份导航数据。
+           ⚠️ 品牌是**可选**的：后台式里左侧写产品名通常没有意义，
+              不传 brand、也不写 #logo 时整块不渲染，版权自然落到左侧。
+              内容型不这样处理 —— 那是它设计出来的一栏，空着会像没加载完。 -->
       <div v-if="compact" class="site-footer__bottom site-footer__bottom--compact">
-        <a class="site-footer__logo site-footer__logo--inline" :href="home">
-          <slot name="logo">{{ brand || "品牌" }}</slot>
+        <a v-if="brand || $slots.logo" class="site-footer__logo site-footer__logo--inline" :href="home">
+          <slot name="logo">{{ brand }}</slot>
         </a>
         <p v-if="copyright" class="site-footer__copy">{{ copyright }}</p>
         <div class="site-footer__legal">

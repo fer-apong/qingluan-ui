@@ -76,11 +76,12 @@
   },
 ];</pre>
 <p class="sub">后台式用 <code>compact</code>：只有一行，<b>不渲染链接栏</b> —— 导航已经全在左侧栏，页脚再铺一版就是第二份导航数据。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="site-footer-compact"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSiteFooter compact brand=&quot;产品名&quot; copyright=&quot;© 2026 某某公司&quot;&gt;
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="site-footer-compact"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSiteFooter compact copyright=&quot;© 2026 某某公司&quot;&gt;
   &lt;template #meta&gt;
     &lt;span&gt;v2.4.11&lt;/span&gt;
   &lt;/template&gt;
 &lt;/UiSiteFooter&gt;</pre></div></div>
+<p class="sub"><b>后台式不带品牌。</b> 左侧的产品名在这里没有意义 —— 用户已经登录、左侧栏有自己的 logo。不传 <code>brand</code>、也不写 <code>#logo</code> 时，左侧整块不渲染，版权自然落到左边、版本在右。需要保留品牌时照常传 <code>brand</code> 或写 <code>#logo</code> 即可。</p>
 <p class="sub">后台式的背景跟随明暗（<code>--surface-page</code>），与工具条同源；内容型固定用 <code>ink-800</code>，两种模式下都是页面上最深的一层。</p>
 <h3 id="h3-用图片-logo">用图片 logo</h3>
 <p class="sub">品牌图形与名称做成一张图时，用 <code>#logo</code> 插槽整块替换：</p>
@@ -118,7 +119,7 @@ const groups = [
   &lt;UiSiteFooter :groups=&quot;groups&quot; brand=&quot;产品名&quot; copyright=&quot;© 2026 某某公司&quot; /&gt;
 &lt;/template&gt;</pre>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>groups</code></td><td><code>FooterGroup[]</code></td><td><code>[]</code></td><td>链接分组，结构见下表</td></tr><tr><td><code>brand</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>品牌名。不传时显示「品牌」</td></tr><tr><td><code>tagline</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>品牌区的一句话说明</td></tr><tr><td><code>copyright</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>底栏版权文字。组件不读当前年份</td></tr><tr><td><code>home</code></td><td><code>string</code></td><td><code>&quot;/&quot;</code></td><td>logo 链接地址</td></tr><tr><td><code>navLabel</code></td><td><code>string</code></td><td><code>&quot;页脚导航&quot;</code></td><td>链接区的可访问名称</td></tr><tr><td><code>compact</code></td><td><code>boolean</code></td><td><code>false</code></td><td>后台式：只有一行，不渲染链接栏</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>groups</code></td><td><code>FooterGroup[]</code></td><td><code>[]</code></td><td>链接分组，结构见下表</td></tr><tr><td><code>brand</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>品牌名。内容型不传时显示「品牌」；<b>后台式不传则不渲染</b></td></tr><tr><td><code>tagline</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>品牌区的一句话说明</td></tr><tr><td><code>copyright</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>底栏版权文字。组件不读当前年份</td></tr><tr><td><code>home</code></td><td><code>string</code></td><td><code>&quot;/&quot;</code></td><td>logo 链接地址</td></tr><tr><td><code>navLabel</code></td><td><code>string</code></td><td><code>&quot;页脚导航&quot;</code></td><td>链接区的可访问名称</td></tr><tr><td><code>compact</code></td><td><code>boolean</code></td><td><code>false</code></td><td>后台式：只有一行，不渲染链接栏</td></tr></tbody></table></div>
 <p class="sub sub--caption"><code>groups</code> 数组里每一项（<code>FooterGroup</code>）的字段：</p>
 <div class="tablewrap"><table><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>title</code></td><td><code>string</code></td><td><b>必需</b>。分组标题</td></tr><tr><td><code>links</code></td><td><code>FooterLink[]</code></td><td><b>必需</b>。该组链接，每项 <code>{ href, label }</code></td></tr></tbody></table></div>
 <p class="sub"><code>FooterLink</code> 只有两个字段：<code>href</code>（地址）与 <code>label</code>（文字），都必需。</p>

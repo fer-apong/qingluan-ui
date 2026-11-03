@@ -868,10 +868,11 @@ export const DemoSiteFooter = defineComponent({
 
     return () => {
       if (props.variant === "compact") {
+        /* 后台式**不传 brand**：左侧产品名在这里没有意义，
+           不传就不渲染，版权落到左侧、版本在右。 */
         return h("div", { class: "shdemo__stage" }, [
           h(UiSiteFooter, {
             compact: true,
-            brand: "产品名",
             copyright: "© 2026 某某公司",
           }, {
             meta: () => h("span", {}, "v2.4.11"),

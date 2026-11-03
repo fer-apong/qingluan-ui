@@ -103,12 +103,37 @@ describe("链接栏渲染", () => {
 describe("形态", () => {
   it("compact 不渲染链接栏，品牌在底栏行内", () => {
     const w = track(
-      mount(UiSiteFooter, { props: { groups: GROUPS, compact: true, copyright: "© 2026" } }),
+      mount(UiSiteFooter, {
+        props: { groups: GROUPS, compact: true, brand: "产品名", copyright: "© 2026" },
+      }),
     );
     expect(w.find(".site-footer__cols").exists()).toBe(false);
     expect(w.find(".site-footer__inner").exists()).toBe(false);
     expect(w.get(".site-footer__bottom--compact").exists()).toBe(true);
     expect(w.get(".site-footer__logo").classes()).toContain("site-footer__logo--inline");
+  });
+
+  /* 后台式左侧的产品名通常没有意义（用户已登录、侧栏有自己的 logo）。
+     不传 brand 时整块不渲染，而不是留一个占位「品牌」。 */
+  it("compact 不传 brand 时品牌块不渲染，版权落到左侧", () => {
+    const w = track(
+      mount(UiSiteFooter, { props: { compact: true, copyright: "© 2026" } }),
+    );
+    expect(w.find(".site-footer__logo").exists()).toBe(false);
+    const bottom = w.get(".site-footer__bottom--compact");
+    /* 第一个子节点就是版权行 —— 没有品牌占位 */
+    expect(bottom.element.firstElementChild?.className).toContain("site-footer__copy");
+  });
+
+  it("compact 传 slot 时仍渲染品牌块（插槽优先）", () => {
+    const Host = defineComponent({
+      setup: () => () =>
+        h(UiSiteFooter, { compact: true, copyright: "© 2026" }, {
+          logo: () => h("img", { src: "/mark.svg", alt: "标志" }),
+        }),
+    });
+    const w = track(mount(Host));
+    expect(w.get(".site-footer__logo img").exists()).toBe(true);
   });
 
   it("内容型有品牌区、链接栏与底栏", () => {

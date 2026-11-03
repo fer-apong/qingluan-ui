@@ -70,12 +70,16 @@ const groups = [
 <!-- demo: site-footer-compact -->
 
 ```vue
-<UiSiteFooter compact brand="产品名" copyright="© 2026 某某公司">
+<UiSiteFooter compact copyright="© 2026 某某公司">
   <template #meta>
     <span>v2.4.11</span>
   </template>
 </UiSiteFooter>
 ```
+
+**后台式不带品牌。** 左侧的产品名在这里没有意义 —— 用户已经登录、左侧栏有
+自己的 logo。不传 `brand`、也不写 `#logo` 时，左侧整块不渲染，版权自然落到
+左边、版本在右。需要保留品牌时照常传 `brand` 或写 `#logo` 即可。
 
 后台式的背景跟随明暗（`--surface-page`），与工具条同源；内容型固定用
 `ink-800`，两种模式下都是页面上最深的一层。
@@ -139,7 +143,7 @@ const groups = [
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `groups` | `FooterGroup[]` | `[]` | 链接分组，结构见下表 |
-| `brand` | `string` | `""` | 品牌名。不传时显示「品牌」 |
+| `brand` | `string` | `""` | 品牌名。内容型不传时显示「品牌」；**后台式不传则不渲染** |
 | `tagline` | `string` | `""` | 品牌区的一句话说明 |
 | `copyright` | `string` | `""` | 底栏版权文字。组件不读当前年份 |
 | `home` | `string` | `"/"` | logo 链接地址 |
