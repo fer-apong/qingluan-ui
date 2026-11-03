@@ -79,15 +79,15 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：`v2.4.14` 的改动待提交
+- 工作区：`v2.4.15` 的改动待提交
 - 进行中：组件页按「一页页过」整理。已过 10 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer。
   其中 tooltip、toast、pagination、site-header、site-footer 各修出了真缺陷
-- 版本：`2.4.14`。后台式页脚（`compact`）不传 `brand` 时品牌块整块
-  不渲染 —— 后台左侧的产品名通常没有意义，原先不传会显示占位「品牌」。
-  内容型不受影响（那栏不传仍显示「品牌」，空着会像没加载完）。
-  上一版 2.4.13 是页脚演示的上方空白（`.site-footer` 的 `margin-top`
-  在演示舞台里变成纯空白）。
+- 版本：`2.4.15`。页面标题区整理：补上漏写的 `fluid` 属性、修正
+  「元信息在右侧」与「`#meta` 不自动分隔」两处错误描述、补 `compact` /
+  `fluid` 两个演示。**演示岛里的 `<h1>` 现在统一降成 `<h2>`**
+  （`main.ts` 的 `mountDemoIslands`）—— 组件页本身就是一页，
+  演示再渲染 h1 会让一页出现多个主标题。
   上一版 2.4.12 是页脚页整理，**「文档传了属性、组件没声明」这一批已清完** ——
   页头 `links` / `brand`、页脚 `groups` / `brand` 都曾是演示一直在传、
   组件从未声明的属性，未声明时它们被挂到根元素上、内容区渲染成空。

@@ -273,6 +273,13 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "registered-icon": DemoRegisteredIcon,
   prose: DemoProse,
   "page-head": DemoPageHead,
+  /* 内页与「已在容器里」两种形态 */
+  "page-head-compact": defineComponent({
+    setup: () => () => h(DemoPageHead, { variant: "compact" }),
+  }),
+  "page-head-fluid": defineComponent({
+    setup: () => () => h(DemoPageHead, { variant: "fluid" }),
+  }),
   "visually-hidden": DemoVisuallyHidden,
   /* 弹窗按形式拆开：一形式一个岛，才能与「① 外观」的代码块一一配对。
      注册名 = modal-<variant>。 */

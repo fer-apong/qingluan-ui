@@ -28,18 +28,30 @@
 
   <div class="component-doc" data-component="page-head">
 <h1>UiPageHead 页面标题区</h1>
-<p class="sub">页面顶部的 h1 + 导语 + 元信息。</p>
+<p class="sub">页面顶部的 <code>&lt;h1&gt;</code> + 一句导语 + 可选的元信息行。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">页面顶部的标题区：大标题、一句导语、右侧可选的一组元信息。 <code>compact</code> 用于内页，上方留白减半。</p>
-<p class="sub">演示带了两条元信息（版本、更新时间）。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPageHead title=&quot;页面标题&quot; lead=&quot;一句话说明这个页面解决什么问题。&quot;&gt;
+<p class="sub">标题区只有文字，没有背景、图片或按钮。三部分自上而下：</p>
+<ol class="md-list"><li><b>标题</b> —— 渲染成 <code>&lt;h1&gt;</code>，一页只能有一个</li><li><b>导语</b> —— 一句说明这页解决什么问题，最宽 64 个字符（超出折行）</li><li><b>元信息</b> —— 可选的一行：版本、更新时间、标签这类附属信息。等宽字体、字号比导语小一档，多个项目之间自动留间距</li></ol>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPageHead title=&quot;页面标题&quot; lead=&quot;一句话说明这个页面解决什么问题。&quot;&gt;
   &lt;template #meta&gt;
     &lt;span&gt;版本 v2.0.0&lt;/span&gt;
     &lt;span&gt;更新于 2026-10-26&lt;/span&gt;
   &lt;/template&gt;
 &lt;/UiPageHead&gt;</pre></div></div>
-<p class="sub">内页用 <code>compact</code>：</p>
-<pre class="lang-vue">&lt;UiPageHead compact title=&quot;订单详情&quot; lead=&quot;查看与修改单条订单。&quot; /&gt;</pre>
+<p class="sub">内页用 <code>compact</code>：上方留白从 48px 降到 32px。适合「列表 → 详情」这类已经在页面中段的标题区。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head-compact"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPageHead compact title=&quot;订单详情&quot; lead=&quot;查看与修改单条订单。&quot; /&gt;</pre></div></div>
+<h3 id="h3-已经在容器里时用-fluid">已经在容器里时用 <code>fluid</code></h3>
+<p class="sub">组件默认自带一层 <code>.container</code>（限宽居中）。如果它已经在一个有内边距的容器里 —— SPA 应用壳、文档正文列、卡片 —— 再套一层会<b>多缩进一次</b>。此时传 <code>fluid</code>，组件只渲染内容，不再包容器。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head-fluid"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;div class=&quot;app-main&quot;&gt;
+  &lt;UiPageHead fluid title=&quot;页面标题&quot; lead=&quot;外层已经是容器，这里不再套一层。&quot;&gt;
+    &lt;template #meta&gt;
+      &lt;span&gt;版本 v2.0.0&lt;/span&gt;
+      &lt;span&gt;更新于 2026-10-26&lt;/span&gt;
+    &lt;/template&gt;
+  &lt;/UiPageHead&gt;
+&lt;/div&gt;</pre></div></div>
+<p class="sub">演示里的虚线框代表外层容器，真实项目里没有这个框。</p>
+<p class="sub"><b>什么时候该传 <code>fluid</code>：</b> 把它放进任何已经有水平内边距的元素里时都该传。判断方法 —— 打开页面看一眼标题的左边缘是否比下方的正文更靠右，偏了就是多缩进了一层。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiPageHead } from &quot;ui-standards&quot;;
@@ -54,14 +66,15 @@ import { UiPageHead } from &quot;ui-standards&quot;;
   &lt;/UiPageHead&gt;
 &lt;/template&gt;</pre>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>title</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标题；也可用默认插槽</td></tr><tr><td><code>lead</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>导语；也可用 <code>#lead</code> 插槽</td></tr><tr><td><code>compact</code></td><td><code>boolean</code></td><td><code>false</code></td><td>紧凑模式，上方留白减半</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>title</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标题文字；也可用默认插槽</td></tr><tr><td><code>lead</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>导语；也可用 <code>#lead</code> 插槽</td></tr><tr><td><code>compact</code></td><td><code>boolean</code></td><td><code>false</code></td><td>内页模式：上方留白减半</td></tr><tr><td><code>fluid</code></td><td><code>boolean</code></td><td><code>false</code></td><td>不渲染内层 <code>.container</code>，用于已经在容器里的场景</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th></tr></thead><tbody><tr><td>默认</td><td>标题（覆盖 <code>title</code>）</td></tr><tr><td><code>#lead</code></td><td>导语（覆盖 <code>lead</code>）</td></tr><tr><td><code>#meta</code></td><td>元信息行（版本、日期、标签）</td></tr></tbody></table></div>
 <p class="sub">无事件。</p>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th><th>替换掉什么</th><th>换来的效果</th></tr></thead><tbody><tr><td>默认</td><td>标题</td><td><code>title</code> 属性</td><td>标题里放图标、状态徽章</td></tr><tr><td><code>#lead</code></td><td>导语</td><td><code>lead</code> 属性</td><td>导语里放链接、强调文字</td></tr><tr><td><code>#meta</code></td><td>元信息行</td><td>——</td><td>版本、日期、标签；整块不传就不渲染</td></tr></tbody></table></div>
+<ul class="md-list"><li>默认插槽里放的不是纯文字时，<code>&lt;h1&gt;</code> 的可访问名称仍来自这段内容 —— <b>必须有文字</b>，只放一个图标会得到一个没有名字的主标题。</li><li><code>#meta</code> 的内容按行内项排列，相邻项之间自动留间距，但<b>不加分隔符</b> （竖线、圆点要自己写）。</li></ul>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>一页只能有一个。</b> 它渲染 <code>&lt;h1&gt;</code>，出现两次会让文档大纲出现两个主标题。</li><li><b>不自动生成导航或面包屑。</b> 面包屑用 <code>UiBreadcrumb</code>。</li><li><b>不做背景图/大图 hero。</b> 只有文字区；带图的头图自己拼。</li><li><b><code>#meta</code> 不自动分隔。</b> 多个 span 需要间距时自己加 <code>gap</code> 或分隔符。</li></ul>
+<ul class="md-list"><li><b>一页只能有一个。</b> 它渲染 <code>&lt;h1&gt;</code>，出现两次会让文档大纲出现两个主标题，读屏用户按标题跳转时会分不清哪个是页面标题。</li><li><b>不自动生成面包屑。</b> 面包屑是导航，用 <code>UiBreadcrumb</code>，放在标题区之前。</li><li><b>不做背景图 / 大图 hero。</b> 只有文字区。带图的头图自己拼，或者用 <code>UiSiteHeader</code> 的 <code>overlay</code> 叠在 hero 上。</li><li><b><code>#meta</code> 不加分隔符。</b> 项与项之间只有间距（等宽字体下两段信息很容易读成一串）。要竖线或圆点分隔，自己在插槽里写。</li><li><b>导语最宽 64 个字符。</b> 超出折行；不提供更宽或更窄的档位。</li><li><b>不提供「返回上一页」按钮。</b> 返回是导航行为，放在面包屑或<code>UiPageHead</code> 之外的工具栏里。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
-<ul class="md-list"><li>纯展示，不可聚焦、无键盘行为。</li><li>读屏：标题渲染成 <code>&lt;h1&gt;</code>，是页面的主标题。</li></ul>
+<ul class="md-list"><li><b>纯展示</b>：没有可聚焦元素、没有键盘行为、不发事件。</li><li><b><code>#meta</code> 里的链接</b>（如果有）是原生 <code>&lt;a&gt;</code>，照常可聚焦、<code>Enter</code> 跳转。</li><li><b>读屏</b>：标题是 <code>&lt;h1&gt;</code>，是页面的主标题；导语与元信息是普通文本，不参与标题大纲。</li></ul>
   </div>
 
 </div>

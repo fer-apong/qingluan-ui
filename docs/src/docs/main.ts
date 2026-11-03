@@ -60,6 +60,19 @@ function mountDemoIslands(): void {
     app.config.idPrefix = `demo-${name}`;
     app.mount(node);
     demoApps.push(app);
+
+    /* 演示里的 <h1> 降成 <h2>。
+       组件页本身就是一页，「页面标题区」这类演示每渲染一个就多一个 h1 ——
+       实测 page-head 页有 4 个 h1（页面标题 + 三个演示），既破坏文档大纲，
+       也正好违反被演示组件自己写的边界「一页只能有一个」。
+       视觉不受影响：字号来自 .page-head__title 这个类，不是标签名。
+       只降 h1：演示里出现的 h2/h3 是示例内容的一部分，留着更真实。 */
+    for (const h1 of node.querySelectorAll("h1")) {
+      const h2 = document.createElement("h2");
+      for (const attr of h1.attributes) h2.setAttribute(attr.name, attr.value);
+      h2.innerHTML = h1.innerHTML;
+      h1.replaceWith(h2);
+    }
   }
 }
 

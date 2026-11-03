@@ -534,13 +534,54 @@ export const DemoProse = defineComponent({
   },
 });
 
-/* ---------- 页面标题区 ---------- */
+/* ---------- 页面标题区 ----------
+   三个变体，对应组件页的三段代码：
+
+     default  默认形态：大标题 + 导语 + 元信息行
+     compact  内页：上方留白减半
+     fluid    已在容器里：不渲染内层 .container（演示用虚线框标出容器边界）
+
+   ⚠️ fluid 的演示要在外面套一个「假容器」才能看出差别 ——
+      直接放在演示舞台里时，有没有 .container 都是满宽，看不出缩进。 */
 export const DemoPageHead = defineComponent({
-  setup() {
-    return () =>
-      h(UiPageHead, { title: "页面标题", lead: "一句话说明这个页面解决什么问题。" }, {
-        meta: () => [h("span", null, "版本 v2.0.0"), h("span", null, "更新于 2026-10-26")],
-      });
+  props: {
+    variant: {
+      type: String as PropType<"default" | "compact" | "fluid">,
+      default: "default",
+    },
+  },
+  setup(props) {
+    const meta = {
+      meta: () => [
+        h("span", null, "版本 v2.0.0"),
+        h("span", null, "更新于 2026-10-26"),
+      ],
+    };
+
+    return () => {
+      if (props.variant === "compact") {
+        return h(UiPageHead, {
+          compact: true,
+          title: "订单详情",
+          lead: "查看与修改单条订单。",
+        });
+      }
+
+      if (props.variant === "fluid") {
+        return h("div", { class: "phdemo__shell" }, [
+          h(UiPageHead, {
+            fluid: true,
+            title: "页面标题",
+            lead: "外层已经是容器，这里不再套一层。",
+          }, meta),
+        ]);
+      }
+
+      return h(UiPageHead, {
+        title: "页面标题",
+        lead: "一句话说明这个页面解决什么问题。",
+      }, meta);
+    };
   },
 });
 
