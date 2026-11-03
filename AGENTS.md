@@ -79,11 +79,13 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：`v2.4.20` 的改动待提交
+- 工作区：`v2.4.21` 的改动待提交
 - 进行中：组件页按「一页页过」整理。已过 10 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer。
   其中 tooltip、toast、pagination、site-header、site-footer 各修出了真缺陷
-- 版本：`2.4.20`。卡片页整理：默认插槽从 `<p>` 改为 `<div>`（`<p>`
+- 版本：`2.4.21`。卡片：底栏双重内边距修正、① 段演示拆成一一对应；
+  **文档站裸标签规则第四次漏进演示区**（`.component-doc h3` 命中组件标题）。
+  上一版 2.4.20 是卡片页整理：默认插槽从 `<p>` 改为 `<div>`（`<p>`
   放不了 `<ul>`）、`padded=false` 补齐正文与底栏、`interactive` 缺 `href`
   时给警告。
   上一版 2.4.19：**`.hero` 发布为布局原语**（推翻 2.4.18 的「不发布」）——

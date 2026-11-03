@@ -248,10 +248,18 @@ export const FORM_DEMOS: Record<string, unknown> = {
   empty: DemoEmpty,
   skeleton: DemoSkeleton,
   card: DemoCard,
+  /* ① 外观拆成两个岛：「一个变体只演示一件事」 */
+  "card-basic": defineComponent({ setup: () => () => h(DemoCard, { variant: "basic" }) }),
+  "card-interactive": defineComponent({
+    setup: () => () => h(DemoCard, { variant: "interactive" }),
+  }),
   /* 卡片的三个插槽各一个岛：媒体区 / 标题行 / 底栏 */
   "card-media": defineComponent({ setup: () => () => h(DemoCard, { variant: "media" }) }),
   "card-title": defineComponent({ setup: () => () => h(DemoCard, { variant: "title" }) }),
   "card-footer": defineComponent({ setup: () => () => h(DemoCard, { variant: "footer" }) }),
+  "card-footer-note": defineComponent({
+    setup: () => () => h(DemoCard, { variant: "footer-note" }),
+  }),
   /* 默认插槽放结构（列表）/ padded=false 自己控制留白 */
   "card-rich": defineComponent({ setup: () => () => h(DemoCard, { variant: "rich" }) }),
   "card-flush": defineComponent({ setup: () => () => h(DemoCard, { variant: "flush" }) }),

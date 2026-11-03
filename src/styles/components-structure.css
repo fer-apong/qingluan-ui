@@ -486,6 +486,10 @@
 .card__body { padding: var(--space-card); }
 
 .card__title {
+  /* ⚠️ 显式清零。base.css 的 `* { margin: 0 }` 在 reset 层，而使用方的
+     `h3 { margin-top: … }` 通常不在层里 —— 无层规则稳定赢过分层规则，
+     标题会被顶下一整段距离（文档站实测 24px，卡片顶部看起来像漏了内边距）。 */
+  margin: 0;
   font-size: var(--fs-h4);
   line-height: 1.4;
   font-weight: var(--fw-semibold);
@@ -504,6 +508,18 @@
   align-items: center;
   gap: var(--space-2);
   padding: 0 var(--space-card) var(--space-card);
+}
+
+/* ⚠️ 卡片自身有内边距时（无媒体区的普通卡片），底栏不能再缩进一次。
+   卡片 .card--pad 已经给了 24px，底栏再来一份就变成 48px ——
+   实测底栏内容比标题多缩进一倍、离底边也远一倍，整块内容"挤在中间"。
+   改为不带内边距 + 一个上间距，与上下两条边的距离都回到 24px。
+   间距用 space-card 而不是 space-4：有媒体区的卡片
+   （正文区 padding-bottom 就是 24）文字到底栏的距离也是 24，两种卡片一致。
+   有媒体区的卡片不套 card--pad，底栏仍走上面那条规则（与正文区对齐）。 */
+.card--pad .card__foot {
+  padding: 0;
+  margin-top: var(--space-card);
 }
 
 /* padded=false：卡片本身、正文区、底栏都不留内边距。

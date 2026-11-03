@@ -122,9 +122,14 @@
   font-weight: inherit;
 }
 
-.component-doc h2 { margin-top: var(--space-10); }
-.component-doc h3 { margin-top: var(--space-6); }
-.component-doc h4 { margin-top: var(--space-5); }
+/* ⚠️ 必须是直接子节点（>）。
+   用后代选择器时这三条会命中演示区里的组件标题 —— 卡片标题、页头标题、
+   插槽里的小标题全被顶下 24px。实测卡片标题距卡片顶部 49px（内边距只有
+   24），看起来像卡片自己漏了内边距；而这是「文档站样式溢出到组件」的
+   第四次（前三次：表题被压成正文、Toast 深底深字、页脚标题被撑大）。 */
+.component-doc > h2 { margin-top: var(--space-10); }
+.component-doc > h3 { margin-top: var(--space-6); }
+.component-doc > h4 { margin-top: var(--space-5); }
 
 /* 段内的小组标题。
    h2 是六段契约，h3 是段内分组（组件属性 / 推送方法 / 推送参数、

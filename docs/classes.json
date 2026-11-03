@@ -5802,10 +5802,10 @@
         },
         {
           "name": "card__text",
-          "note": "",
+          "note": "⚠️ 显式清零。base.css 的 `* { margin: 0 }` 在 reset 层，而使用方的`h3 { margin-top: … }` 通常不在层里 —— 无层规则稳定赢过分层规则，标题会被顶下一整段距离（文档站实测 24px，卡片顶部看起来像漏了内边距）。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 495,
+          "line": 499,
           "selector": ".card__text",
           "media": "",
           "demos": [
@@ -5816,10 +5816,10 @@
         },
         {
           "name": "card__foot",
-          "note": "",
+          "note": "⚠️ 显式清零。base.css 的 `* { margin: 0 }` 在 reset 层，而使用方的`h3 { margin-top: … }` 通常不在层里 —— 无层规则稳定赢过分层规则，标题会被顶下一整段距离（文档站实测 24px，卡片顶部看起来像漏了内边距）。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 502,
+          "line": 506,
           "selector": ".card__foot",
           "media": "",
           "demos": [
@@ -5832,7 +5832,7 @@
           "note": "padded=false：卡片本身、正文区、底栏都不留内边距。⚠️ 底栏的 padding 是硬编码在 .card__foot 上的，不跟着 padded 走 —— 不覆盖这条的话，传了 padded=false 正文贴边、底栏却还缩进，看起来像「下半截被裁了」。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 513,
+          "line": 529,
           "selector": ".card--flush .card__body",
           "media": "",
           "demos": [
@@ -5852,7 +5852,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 526,
+          "line": 542,
           "selector": ".dark-panel",
           "media": "",
           "demos": [
@@ -5866,7 +5866,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 534,
+          "line": 550,
           "selector": ".dark-panel__title",
           "media": "",
           "demos": [
@@ -5880,7 +5880,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 541,
+          "line": 557,
           "selector": ".dark-panel__text",
           "media": "",
           "demos": [
@@ -5901,7 +5901,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 554,
+          "line": 570,
           "selector": ".tint-box",
           "media": "",
           "demos": [
@@ -5914,7 +5914,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 560,
+          "line": 576,
           "selector": ".tint-box__title",
           "media": "",
           "demos": [
@@ -5927,7 +5927,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 566,
+          "line": 582,
           "selector": ".tint-box__text",
           "media": "",
           "demos": [
@@ -5947,7 +5947,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 595,
+          "line": 611,
           "selector": ".side-nav",
           "media": "",
           "demos": [
@@ -5960,7 +5960,7 @@
           "note": "默认宽度来自公共令牌 —— 使用方的外框按同一个变量预留列宽，这里再写一次 220px 就会变成两份拷贝。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 611,
+          "line": 627,
           "selector": ".side-nav--mini",
           "media": "",
           "demos": [],
@@ -5971,7 +5971,7 @@
           "note": "默认宽度来自公共令牌 —— 使用方的外框按同一个变量预留列宽，这里再写一次 220px 就会变成两份拷贝。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 617,
+          "line": 633,
           "selector": ".side-nav--hidden",
           "media": "",
           "demos": [],
@@ -5982,7 +5982,7 @@
           "note": "品牌区",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 625,
+          "line": 641,
           "selector": ".side-nav__brand",
           "media": "",
           "demos": [
@@ -5995,7 +5995,7 @@
           "note": "与右侧工具条同高（--topbar-h），两条底边才对得齐。底部分割线保留：它是「应用标题」与「导航列表」之间唯一的分界，去掉后品牌名会和第一个分组标题挨在一起，两种标题层级难以区分。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 640,
+          "line": 656,
           "selector": ".side-nav__brand-mark",
           "media": "",
           "demos": [
@@ -6008,7 +6008,7 @@
           "note": "与右侧工具条同高（--topbar-h），两条底边才对得齐。底部分割线保留：它是「应用标题」与「导航列表」之间唯一的分界，去掉后品牌名会和第一个分组标题挨在一起，两种标题层级难以区分。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 648,
+          "line": 664,
           "selector": ".side-nav__brand-text",
           "media": "",
           "demos": [
@@ -6021,7 +6021,7 @@
           "note": "滚动区",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 658,
+          "line": 674,
           "selector": ".side-nav__scroll",
           "media": "",
           "demos": [
@@ -6034,7 +6034,7 @@
           "note": "滚动区",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 667,
+          "line": 683,
           "selector": ".side-nav__group + .side-nav__group",
           "media": "",
           "demos": [
@@ -6047,7 +6047,7 @@
           "note": "滚动区",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 669,
+          "line": 685,
           "selector": ".side-nav__group-title",
           "media": "",
           "demos": [
@@ -6060,7 +6060,7 @@
           "note": "滚动区",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 680,
+          "line": 696,
           "selector": ".side-nav__list, .side-nav__sublist",
           "media": "",
           "demos": [
@@ -6073,7 +6073,7 @@
           "note": "滚动区",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 680,
+          "line": 696,
           "selector": ".side-nav__list, .side-nav__sublist",
           "media": "",
           "demos": [
@@ -6086,7 +6086,7 @@
           "note": "单项",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 691,
+          "line": 707,
           "selector": ".side-nav__item",
           "media": "",
           "demos": [
@@ -6099,7 +6099,7 @@
           "note": "单项",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 719,
+          "line": 735,
           "selector": ".side-nav__item--active",
           "media": "",
           "demos": [
@@ -6112,7 +6112,7 @@
           "note": "实心品牌块：底色与文字色成对取自自适应层（--action-primary text-on-primary）。自动判定模式下亮主色留 500 档、文字翻深；预置主题声明了固定白字，就是标准色 + 白字。为什么不是「品牌色文字 + 浅底」：深色下 --surface-tint 已经退化成中性灰（#4b4e4d），品牌色只剩文字那一处点缀，整块读起来像黑白灰。⚠️ 不加描边。导航里的层级与选中态各走一条通道：层级靠缩进，选中靠底色 + 文字色。再加一圈边框会和下一级的实心块叠在一起（父级也带 --active），看着像两个框打架。⚠️ 但深色模式下有四个预置的实心色几乎等于侧栏底（洒蓝 1.04:1、星灰绿 1.12:1、皇家紫 1.39:1、晶石紫 1.48:1），只靠底色看不出选中。补一条左侧指示条 —— 它是「标记」而不是「边框」：只占左边 3px、60% 高度，不构成第二个框。⚠️ 指示条只给「自己是选中项」的项，排除父级 —— 父级是透明底，在上面画白条等于凭空多出一根线。⚠️ 指示条带 45% 透明度。不透明的白条会和侧栏底同色（亮色下两者都是白的），看着像色块被挖掉一块；半透明后它变成色块上的浅色高亮。alpha 取 0.45 是量出来的：深色下它相对侧栏底仍有 5:1 以上（保底作用不丢），亮色下相对块色 1.4–2:1（读作高亮，不读作缺口）。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 749,
+          "line": 765,
           "selector": ".side-nav__item--active:not(.side-nav__item--parent)::before",
           "media": "",
           "demos": [
@@ -6125,7 +6125,7 @@
           "note": "父级「当前项在它下面」与「自己就是选中项」不是一回事。两者都带 --active：若都做实心，点开「组件」看某一篇文档时父级和子级会同时是两个实心块，视觉上重复。父级只加粗 + 品牌文字，不加底。text-brand 压侧栏底：浅色 6.72:1、深色 5.47:1，两种模式都达标。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 787,
+          "line": 803,
           "selector": ".side-nav__item--disabled",
           "media": "",
           "demos": [
@@ -6138,7 +6138,7 @@
           "note": "子级缩进。用 padding 而不是 margin：margin 会让 hover 底色跟着缩进，视觉上像\"悬空的块\"。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 795,
+          "line": 811,
           "selector": ".side-nav__item--depth-1",
           "media": "",
           "demos": [
@@ -6151,7 +6151,7 @@
           "note": "子级缩进。用 padding 而不是 margin：margin 会让 hover 底色跟着缩进，视觉上像\"悬空的块\"。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 797,
+          "line": 813,
           "selector": ".side-nav__text",
           "media": "",
           "demos": [
@@ -6164,7 +6164,7 @@
           "note": "子级缩进。用 padding 而不是 margin：margin 会让 hover 底色跟着缩进，视觉上像\"悬空的块\"。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 804,
+          "line": 820,
           "selector": ".side-nav__badge",
           "media": "",
           "demos": [
@@ -6177,7 +6177,7 @@
           "note": "选中项本身是实心品牌块，badge 若继续用 --action-primary 在浅色下就是同一个色，整个融掉。改为「同色系叠加」：底是半透明的黑（配白字时）或白（配深字时），字仍是选中项的文字色 —— 比值由叠加层决定，不与主块对称，主块临界时角标仍读得清。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 826,
+          "line": 842,
           "selector": ".side-nav__chevron",
           "media": "",
           "demos": [
@@ -6190,7 +6190,7 @@
           "note": "选中项本身是实心品牌块，badge 若继续用 --action-primary 在浅色下就是同一个色，整个融掉。改为「同色系叠加」：底是半透明的黑（配白字时）或白（配深字时），字仍是选中项的文字色 —— 比值由叠加层决定，不与主块对称，主块临界时角标仍读得清。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 830,
+          "line": 846,
           "selector": ".side-nav__item--open .side-nav__chevron",
           "media": "",
           "demos": [
@@ -6203,7 +6203,7 @@
           "note": "tooltip 的包裹盒：让它在 mini 下按图标尺寸成盒。默认 <span> 在 flex 行里宽度由内容决定 —— 里面没有内容时就是 0×0，hover 永远命中不了，tooltip 一次都不会出现。inline-flex 让它包住图标，尺寸与图标一致。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 842,
+          "line": 858,
           "selector": ".side-nav--mini .side-nav__item .tooltip-ref",
           "media": "",
           "demos": [
@@ -6216,7 +6216,7 @@
           "note": "mini 浮层",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 852,
+          "line": 868,
           "selector": ".side-nav__parent",
           "media": "",
           "demos": [
@@ -6229,7 +6229,7 @@
           "note": "mini 浮层",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 854,
+          "line": 870,
           "selector": ".side-nav__flyout-trigger",
           "media": "",
           "demos": [
@@ -6242,7 +6242,7 @@
           "note": "⚠️ UiPopover 把 class 透传给它自己的 <button>，所以 .side-nav__flyout 落在**按钮**上而不是浮层面板。不显式清掉浏览器默认样式，这一格就是一个带 2px outset 边框的原生按钮 —— 视觉上像多出来的方块。（mini 模式下曾因此出现「多一个图标」：父项一个、这个按钮一个。）",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 871,
+          "line": 887,
           "selector": "button.side-nav__flyout",
           "media": "",
           "demos": [
@@ -6255,7 +6255,7 @@
           "note": "⚠️ UiPopover 把 class 透传给它自己的 <button>，所以 .side-nav__flyout 落在**按钮**上而不是浮层面板。不显式清掉浏览器默认样式，这一格就是一个带 2px outset 边框的原生按钮 —— 视觉上像多出来的方块。（mini 模式下曾因此出现「多一个图标」：父项一个、这个按钮一个。）",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 887,
+          "line": 903,
           "selector": ".side-nav__flyout-title",
           "media": "",
           "demos": [
@@ -6268,7 +6268,7 @@
           "note": "浮层内容（mini 模式）不设固定高度：高度由内容决定；只有超出视口可用空间时，才由 UiPopover 的 size 中间件压 max-height 并允许滚动。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 898,
+          "line": 914,
           "selector": ".side-nav__flyout-list",
           "media": "",
           "demos": [
@@ -6281,7 +6281,7 @@
           "note": "浮层内容（mini 模式）不设固定高度：高度由内容决定；只有超出视口可用空间时，才由 UiPopover 的 size 中间件压 max-height 并允许滚动。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 905,
+          "line": 921,
           "selector": ".side-nav__item--flyout",
           "media": "",
           "demos": [
@@ -6294,7 +6294,7 @@
           "note": "有子级的项：右侧 chevron 提示还能再展开一层。⚠️ 用图标不用「>」字符：字符的宽度与基线随字体漂，图标是固定尺寸。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 951,
+          "line": 967,
           "selector": ".side-nav__flyout-chevron",
           "media": "",
           "demos": [
@@ -6307,7 +6307,7 @@
           "note": "有子级的项：右侧 chevron 提示还能再展开一层。⚠️ 用图标不用「>」字符：字符的宽度与基线随字体漂，图标是固定尺寸。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 958,
+          "line": 974,
           "selector": ".side-nav__item--has-children.is-open .side-nav__flyout-chevron",
           "media": "",
           "demos": [
@@ -6320,7 +6320,7 @@
           "note": "有子级的项：右侧 chevron 提示还能再展开一层。⚠️ 用图标不用「>」字符：字符的宽度与基线随字体漂，图标是固定尺寸。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 958,
+          "line": 974,
           "selector": ".side-nav__item--has-children.is-open .side-nav__flyout-chevron",
           "media": "",
           "demos": [
@@ -6333,7 +6333,7 @@
           "note": "嵌套层：靠左内边距递进，在同一面板里向下展开 —— 侧栏不动，鼠标也不必追着新窗口跑。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 964,
+          "line": 980,
           "selector": ".side-nav__flyout-nested",
           "media": "",
           "demos": [
@@ -6346,7 +6346,7 @@
           "note": "底部形态切换",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 969,
+          "line": 985,
           "selector": ".side-nav__foot",
           "media": "",
           "demos": [
@@ -6359,7 +6359,7 @@
           "note": "底部形态切换",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 975,
+          "line": 991,
           "selector": ".side-nav__mode-btn",
           "media": "",
           "demos": [
@@ -6372,7 +6372,7 @@
           "note": "文字独占整行、真正居中。⚠️ 不要用 flex + gap + justify-content: center —— 那样居中的是「图标 + 间隙 + 文字」这个整体，文字本身会偏右 14px （实测按钮中心 110，文字中心 124）。图标改用绝对定位到左侧。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 1001,
+          "line": 1017,
           "selector": ".side-nav__mode-text",
           "media": "",
           "demos": [
@@ -6385,7 +6385,7 @@
           "note": "三级缩进：组件分类 → 组件页",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 1014,
+          "line": 1030,
           "selector": ".side-nav__item--depth-2",
           "media": "",
           "demos": [
@@ -6398,7 +6398,7 @@
           "note": "紧凑形态：后台式页脚，只有一行与完整形态共用 .site-footer__bottom 的分隔线与字号，区别只是「品牌从上方移到行内」。不新造一套字号或间距。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 1023,
+          "line": 1039,
           "selector": ".site-footer--compact",
           "media": "",
           "demos": [
@@ -6411,7 +6411,7 @@
           "note": "compact 形态下的文字色：完整形态那套是为深底配的浅字，放在浅底上会看不见，必须整体换成语义文字色。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 1052,
+          "line": 1068,
           "selector": ".site-footer__bottom--compact",
           "media": "",
           "demos": [
@@ -6424,7 +6424,7 @@
           "note": "compact 形态下的文字色：完整形态那套是为深底配的浅字，放在浅底上会看不见，必须整体换成语义文字色。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 1059,
+          "line": 1075,
           "selector": ".site-footer__logo--inline",
           "media": "",
           "demos": [

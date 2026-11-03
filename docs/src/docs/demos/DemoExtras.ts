@@ -106,17 +106,29 @@ export const DemoSkeleton = defineComponent({
 });
 
 /* ---------- 卡片 ----------
-   变体名与组件页的演示标记一一对应：
-     gallery   ① 外观：基础 / 可点击 / 带底栏
-     media     ④ #media：顶部媒体区
-     title     ④ #title：标题行加徽章
-     footer    ④ #footer：价格 + 两个动作
+   变体名与组件页的演示标记一一对应，**一个变体只演示一件事**：
+     basic        ① 基础：标题 + 正文
+     interactive  ① 可点击：整块是 <a>
+     media        ④ #media：顶部媒体区
+     title        ④ #title：标题行加徽章
+     footer       ④ #footer：价格 + 两个动作
+     rich         ② 默认插槽：正文放列表
+     flush        ④ padded=false：内容贴边
    ⚠️ 演示类名用单横线前缀（card-media-fill 等），避开 .card__*。 */
 export const DemoCard = defineComponent({
   props: {
     variant: {
-      type: String as PropType<"gallery" | "media" | "title" | "footer" | "rich" | "flush">,
-      default: "gallery",
+      type: String as PropType<
+        | "basic"
+        | "interactive"
+        | "media"
+        | "title"
+        | "footer"
+        | "footer-note"
+        | "rich"
+        | "flush"
+      >,
+      default: "basic",
     },
   },
   setup(props) {
@@ -131,7 +143,7 @@ export const DemoCard = defineComponent({
           [
             h(UiCard, { title: "型号 A1", text: "入门型号，适合小团队" }, {
               media,
-              footer: () => h("span", { class: "mono" }, "¥ 1,299"),
+              footer: () => h("span", { class: "text-mono" }, "¥ 1,299"),
             }),
           ],
         );
@@ -160,7 +172,7 @@ export const DemoCard = defineComponent({
           [
             h(UiCard, { title: "型号 A1", text: "入门型号，适合小团队" }, {
               footer: () => [
-                h("span", { class: "mono" }, "¥ 1,299"),
+                h("span", { class: "text-mono" }, "¥ 1,299"),
                 h("span", { class: "card-foot-actions" }, [
                   h("button", { class: "btn btn--outline btn--sm", type: "button" }, "对比"),
                   h("button", { class: "btn btn--primary btn--sm", type: "button" }, "加入购物车"),
@@ -169,6 +181,15 @@ export const DemoCard = defineComponent({
             }),
           ],
         );
+      }
+
+      /* 底栏只放一行说明 —— 与 ① 段的「价格 + 动作」不重复 */
+      if (props.variant === "footer-note") {
+        return h("div", { class: "cdemo__card-stage" }, [
+          h(UiCard, { title: "型号 A1", text: "入门型号，适合小团队" }, {
+            footer: () => h("span", { class: "card-foot-note" }, "预计 3 个工作日内发货"),
+          }),
+        ]);
       }
 
       /* 正文用默认插槽放列表 —— 演示「插槽能放结构」，
@@ -197,31 +218,19 @@ export const DemoCard = defineComponent({
         ]);
       }
 
-      return h("div", { class: "demo__grid" }, [
-        h("div", { class: "demo__item" }, [
-          h("span", { class: "demo__lab" }, "基础"),
-          h(UiCard, { title: "标准装", text: "适合团队日常使用，供应稳定，10 件/套" }),
-        ]),
-        h("div", { class: "demo__item" }, [
-          h("span", { class: "demo__lab" }, "可点击"),
+      if (props.variant === "interactive") {
+        return h("div", { class: "cdemo__card-stage" }, [
           h(UiCard, {
             title: "型号 A1",
             text: "入门型号，适合小团队",
             href: "#",
             interactive: true,
           }),
-        ]),
-        h("div", { class: "demo__item" }, [
-          h("span", { class: "demo__lab" }, "带底栏"),
-          h(UiCard, { title: "升级版", text: "更高配置" }, {
-            footer: () => [
-              h("span", { class: "text-mono" }, "¥ 2,999"),
-              h("span", { class: "card-foot-actions" }, [
-                h("button", { class: "btn btn--primary btn--sm", type: "button" }, "购买"),
-              ]),
-            ],
-          }),
-        ]),
+        ]);
+      }
+
+      return h("div", { class: "cdemo__card-stage" }, [
+        h(UiCard, { title: "标准装", text: "适合团队日常使用，供应稳定，10 件/套" }),
       ]);
     };
   },

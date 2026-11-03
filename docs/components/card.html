@@ -30,19 +30,26 @@
 <h1>UiCard 卡片</h1>
 <p class="sub">把标题、正文、媒体、底栏收进一张卡片。可点击时渲染成链接。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">带边框、圆角与内边距的内容块。三种基本形态：</p>
-<div class="tablewrap"><table><thead><tr><th>形态</th><th>组成</th></tr></thead><tbody><tr><td>基础</td><td>标题 + 正文</td></tr><tr><td>可点击</td><td>整块是 <code>&lt;a&gt;</code>，悬停时加阴影并上移 2px</td></tr><tr><td>带底栏</td><td>最下面一条 flex 行：价格在左、操作在右</td></tr></tbody></table></div>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="card"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard title=&quot;标准装&quot; text=&quot;适合团队日常使用，供应稳定，10 件/套&quot; /&gt;</pre></div></div>
-<pre class="lang-vue">&lt;UiCard title=&quot;型号 A1&quot; text=&quot;入门型号，适合小团队&quot; href=&quot;/products/a1&quot; interactive /&gt;</pre>
-<pre class="lang-vue">&lt;UiCard title=&quot;升级版&quot; text=&quot;更高配置&quot;&gt;
+<p class="sub">带边框、圆角与内边距的内容块。三种基本形态，一个演示只演示一件事：</p>
+<h3 id="h3-基础">基础</h3>
+<p class="sub">标题 + 正文。内边距 24px 由卡片自己给，不需要外层再加工具类。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-basic"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard title=&quot;标准装&quot; text=&quot;适合团队日常使用，供应稳定，10 件/套&quot; /&gt;</pre></div></div>
+<h3 id="h3-可点击">可点击</h3>
+<p class="sub">传 <code>interactive</code> 时整块渲染成 <code>&lt;a&gt;</code>，悬停加阴影并上移 2px。<b>必须同时传 <code>href</code></b> —— 没有地址的 <code>&lt;a&gt;</code> 不可聚焦、也不会被读屏当成链接，看起来能点但键盘用户完全够不到（开发期会给出警告）。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-interactive"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard title=&quot;型号 A1&quot; text=&quot;入门型号，适合小团队&quot; href=&quot;#products&quot; interactive /&gt;</pre></div></div>
+<h3 id="h3-带底栏">带底栏</h3>
+<p class="sub"><code>#footer</code> 是卡片最下面一条 flex 行：左价格、右操作。适合「商品卡」这类需要同时展示价格与动作的场景。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-footer"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard title=&quot;型号 A1&quot; text=&quot;入门型号，适合小团队&quot;&gt;
   &lt;template #footer&gt;
-    &lt;span class=&quot;text-mono&quot;&gt;¥ 2,999&lt;/span&gt;
+    &lt;span class=&quot;text-mono&quot;&gt;¥ 1,299&lt;/span&gt;
     &lt;span class=&quot;card-foot-actions&quot;&gt;
-      &lt;button class=&quot;btn btn--primary btn--sm&quot; type=&quot;button&quot;&gt;购买&lt;/button&gt;
+      &lt;button class=&quot;btn btn--outline btn--sm&quot; type=&quot;button&quot;&gt;对比&lt;/button&gt;
+      &lt;button class=&quot;btn btn--primary btn--sm&quot; type=&quot;button&quot;&gt;加入购物车&lt;/button&gt;
     &lt;/span&gt;
   &lt;/template&gt;
-&lt;/UiCard&gt;</pre>
-<p class="sub">边距与圆角已内置，不需要再加工具类。<code>interactive</code> 时才渲染成 <code>&lt;a&gt;</code> 并加悬停态 —— <b>必须同时传 <code>href</code></b>，没有地址的链接键盘够不到。</p>
+&lt;/UiCard&gt;</pre></div></div>
+<pre class="lang-css">.card-foot-actions { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); }</pre>
+<ul class="md-list"><li><b>底栏与正文的间距由组件给足。</b> 卡片自身有 24px 内边距时，底栏不再重复缩进，与标题、正文的左边缘对齐。细节见 ⑤ 段。</li><li><b>底栏不做分隔线，也不自动换行。</b> 动作多到放不下时自己改成两行。</li><li><code>interactive</code> 的卡片里<b>不要放按钮</b>：整块是 <code>&lt;a&gt;</code>，里面的按钮会落进链接，浏览器会把它拆成两个链接。这种场景用非交互卡片。</li></ul>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiCard } from &quot;ui-standards&quot;;
@@ -102,18 +109,15 @@ import { UiCard } from &quot;ui-standards&quot;;
 <pre class="lang-css">.card-title-row { display: inline-flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }</pre>
 <ul class="md-list"><li>用了 <code>#title</code> 就不要再传 <code>title</code> 属性，两者同时写时插槽生效、属性被忽略。</li><li>可点击卡片（<code>interactive</code>）的链接名称来自标题与正文。标题插槽里<b>必须保留文字</b>，只放一个图标会得到一个没有名字的链接。</li></ul>
 <h3 id="h3-底栏插槽">底栏插槽</h3>
-<p class="sub"><code>#footer</code> 是卡片最下面一条 flex 行（<code>align-items: center</code>）。放价格和按钮时，用 <code>margin-left: auto</code> 把操作推到右侧：</p>
-<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-footer"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard title=&quot;型号 A1&quot; text=&quot;入门型号，适合小团队&quot;&gt;
+<p class="sub"><code>#footer</code> 是卡片最下面一条 flex 行（<code>align-items: center</code>），左对齐、不换行。它替换掉「组件默认不画底栏」这个状态 —— 不传就没有底栏，</p>
+<p class="sub"><b>能换来的是：</b> 底栏里放几个东西、怎么排，完全由你定。两个动作 + 价格按「价格在左、动作在右」排是最常见的形态（见 ① 段的「带底栏」），也可以只放一行说明文字：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-footer-note"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard title=&quot;型号 A1&quot; text=&quot;入门型号，适合小团队&quot;&gt;
   &lt;template #footer&gt;
-    &lt;span class=&quot;text-mono&quot;&gt;¥ 1,299&lt;/span&gt;
-    &lt;span class=&quot;card-foot-actions&quot;&gt;
-      &lt;button class=&quot;btn btn--outline btn--sm&quot; type=&quot;button&quot;&gt;对比&lt;/button&gt;
-      &lt;button class=&quot;btn btn--primary btn--sm&quot; type=&quot;button&quot;&gt;加入购物车&lt;/button&gt;
-    &lt;/span&gt;
+    &lt;span class=&quot;card-foot-note&quot;&gt;预计 3 个工作日内发货&lt;/span&gt;
   &lt;/template&gt;
 &lt;/UiCard&gt;</pre></div></div>
-<pre class="lang-css">.card-foot-actions { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); }</pre>
-<ul class="md-list"><li><b>底栏不做分隔线，也不自动换行。</b> 动作多到放不下时自己改成两行。</li><li><code>interactive</code> 的卡片里<b>不要放按钮</b>。整块是 <code>&lt;a&gt;</code>，里面的按钮会落进链接，浏览器会把它拆成两个链接 —— 交互不可预测。这个场景用非交互卡片。</li></ul>
+<pre class="lang-css">.card-foot-note { font-size: var(--fs-sm); color: var(--text-muted); }</pre>
+<ul class="md-list"><li><b>底栏不自动换行。</b> 东西多到放不下时自己改成两行。</li><li><b>底栏不画分隔线。</b> 它靠留白与正文分开；需要分割线请自己加 border。</li><li><code>interactive</code> 的卡片里<b>不要放按钮</b>。整块是 <code>&lt;a&gt;</code>，里面的按钮会落进链接，浏览器会把它拆成两个链接。</li></ul>
 <h3 id="h3-不要内边距时">不要内边距时</h3>
 <p class="sub">传 <code>padded=&quot;false&quot;</code>：卡片、正文区、底栏都不留内边距，留白完全由内容自己控制。适合卡片里嵌表格、嵌整幅图这类「内容自带边距」的情况。</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-flush"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard title=&quot;型号 A1&quot; text=&quot;正文贴边，内边距交给你自己控制。&quot; :padded=&quot;false&quot;&gt;

@@ -4,37 +4,59 @@
 
 ## ① 外观
 
-带边框、圆角与内边距的内容块。三种基本形态：
+带边框、圆角与内边距的内容块。三种基本形态，一个演示只演示一件事：
 
-| 形态 | 组成 |
-|---|---|
-| 基础 | 标题 + 正文 |
-| 可点击 | 整块是 `<a>`，悬停时加阴影并上移 2px |
-| 带底栏 | 最下面一条 flex 行：价格在左、操作在右 |
+### 基础
 
-<!-- demo: card -->
+标题 + 正文。内边距 24px 由卡片自己给，不需要外层再加工具类。
+
+<!-- demo: card-basic -->
 
 ```vue
 <UiCard title="标准装" text="适合团队日常使用，供应稳定，10 件/套" />
 ```
 
-```vue
-<UiCard title="型号 A1" text="入门型号，适合小团队" href="/products/a1" interactive />
-```
+### 可点击
+
+传 `interactive` 时整块渲染成 `<a>`，悬停加阴影并上移 2px。
+**必须同时传 `href`** —— 没有地址的 `<a>` 不可聚焦、也不会被读屏当成链接，
+看起来能点但键盘用户完全够不到（开发期会给出警告）。
+
+<!-- demo: card-interactive -->
 
 ```vue
-<UiCard title="升级版" text="更高配置">
+<UiCard title="型号 A1" text="入门型号，适合小团队" href="#products" interactive />
+```
+
+### 带底栏
+
+`#footer` 是卡片最下面一条 flex 行：左价格、右操作。适合「商品卡」这类
+需要同时展示价格与动作的场景。
+
+<!-- demo: card-footer -->
+
+```vue
+<UiCard title="型号 A1" text="入门型号，适合小团队">
   <template #footer>
-    <span class="text-mono">¥ 2,999</span>
+    <span class="text-mono">¥ 1,299</span>
     <span class="card-foot-actions">
-      <button class="btn btn--primary btn--sm" type="button">购买</button>
+      <button class="btn btn--outline btn--sm" type="button">对比</button>
+      <button class="btn btn--primary btn--sm" type="button">加入购物车</button>
     </span>
   </template>
 </UiCard>
 ```
 
-边距与圆角已内置，不需要再加工具类。`interactive` 时才渲染成 `<a>` 并加
-悬停态 —— **必须同时传 `href`**，没有地址的链接键盘够不到。
+```css
+.card-foot-actions { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); }
+```
+
+- **底栏与正文的间距由组件给足。** 卡片自身有 24px 内边距时，底栏不再
+  重复缩进，与标题、正文的左边缘对齐。细节见 ⑤ 段。
+- **底栏不做分隔线，也不自动换行。** 动作多到放不下时自己改成两行。
+- `interactive` 的卡片里**不要放按钮**：整块是 `<a>`，里面的按钮会落进
+  链接，浏览器会把它拆成两个链接。这种场景用非交互卡片。
+
 
 ## ② 基础用法
 
@@ -162,31 +184,33 @@ import { UiCard } from "ui-standards";
 
 ### 底栏插槽
 
-`#footer` 是卡片最下面一条 flex 行（`align-items: center`）。放价格和按钮时，
-用 `margin-left: auto` 把操作推到右侧：
+`#footer` 是卡片最下面一条 flex 行（`align-items: center`），左对齐、
+不换行。它替换掉「组件默认不画底栏」这个状态 —— 不传就没有底栏，
+
+**能换来的是：** 底栏里放几个东西、怎么排，完全由你定。两个动作 + 价格
+按「价格在左、动作在右」排是最常见的形态（见 ① 段的「带底栏」），
+也可以只放一行说明文字：
 
 <!-- demo-layout: stack -->
-<!-- demo: card-footer -->
+<!-- demo: card-footer-note -->
 
 ```vue
 <UiCard title="型号 A1" text="入门型号，适合小团队">
   <template #footer>
-    <span class="text-mono">¥ 1,299</span>
-    <span class="card-foot-actions">
-      <button class="btn btn--outline btn--sm" type="button">对比</button>
-      <button class="btn btn--primary btn--sm" type="button">加入购物车</button>
-    </span>
+    <span class="card-foot-note">预计 3 个工作日内发货</span>
   </template>
 </UiCard>
 ```
 
 ```css
-.card-foot-actions { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); }
+.card-foot-note { font-size: var(--fs-sm); color: var(--text-muted); }
 ```
 
-- **底栏不做分隔线，也不自动换行。** 动作多到放不下时自己改成两行。
-- `interactive` 的卡片里**不要放按钮**。整块是 `<a>`，里面的按钮会落进链接，
-  浏览器会把它拆成两个链接 —— 交互不可预测。这个场景用非交互卡片。
+- **底栏不自动换行。** 东西多到放不下时自己改成两行。
+- **底栏不画分隔线。** 它靠留白与正文分开；需要分割线请自己加 border。
+- `interactive` 的卡片里**不要放按钮**。整块是 `<a>`，里面的按钮会落进
+  链接，浏览器会把它拆成两个链接。
+
 
 ### 不要内边距时
 

@@ -43,8 +43,17 @@ html {
    h2 = --fs-h2 32  区块标题，一个 section 一个
    h3 = --fs-h3 24  区块内的小节
    卡片标题要更小时用 --fs-h4 20，不要再自造 15.5 这种值。
+
+   ⚠️ 全部收窄到「正文层」，不碰演示区。
+      演示里渲染的是真实组件，组件内部有自己的 h1–h6（卡片标题、
+      页头标题、插槽里的小标题）。这些裸标签规则在 @layer 之外，
+      **稳定赢过组件层内的 `* { margin: 0 }`** —— 实测卡片标题被顶下
+      24px，看起来像卡片漏了内边距。这与「表题被压成正文」
+      「Toast 里深底深字」是同一类层叠事故：文档站的样式漏进了组件。
    ------------------------------------------------------------ */
-h1 {
+.container > h1,
+.head > h1,
+.component-doc > h1 {
   font-size: var(--fs-h1);
   line-height: 1.2;
   font-weight: 600;
@@ -52,7 +61,8 @@ h1 {
   color: var(--text-heading);
 }
 
-h2 {
+.container > h2,
+.component-doc > h2 {
   font-size: var(--fs-h2);
   line-height: var(--lh-heading);
   font-weight: 600;
@@ -61,7 +71,8 @@ h2 {
   margin-bottom: var(--space-1);
 }
 
-h3 {
+.container > h3,
+.component-doc > h3 {
   font-size: var(--fs-h3);
   line-height: 1.35;
   font-weight: 600;
@@ -70,7 +81,9 @@ h3 {
   margin-bottom: var(--space-2);
 }
 
-h4 {
+/* h4 只在正文里用（代码块后面的小标题）。演示区不碰，理由见上。 */
+.container > h4,
+.component-doc > h4 {
   font-size: var(--fs-h4);
   line-height: 1.4;
   font-weight: 600;
@@ -247,19 +260,24 @@ span.mid {
 /* 窄屏标题降一档。
    ⚠️ 与发布层的 md 档（768）同一个分界，方向统一为 mobile-first：
       基础档写窄屏值，≥768 再放大。反过来写（max-width: 767）虽然
-      区间等价，但会让文档站与发布层出现两种方向。 */
-h1 { font-size: var(--fs-h2); }
-h2 { font-size: var(--fs-h3); }
-h3 { font-size: var(--fs-h4); }
+      区间等价，但会让文档站与发布层出现两种方向。
+
+   ⚠️ 同样只作用于正文层（.container / .component-doc 的直接子元素）。
+      裸标签会命中演示里的组件标题 —— 卡片标题因此一度被撑到 24px
+      （组件定义的是 20px），连带 margin 也被撑回浏览器默认值。
+      组件页的 h1–h4 由生成器直接输出在 .component-doc 内，所以两组都要列。 */
+.container > h1, .head > h1, .component-doc > h1 { font-size: var(--fs-h2); }
+.container > h2, .component-doc > h2 { font-size: var(--fs-h3); }
+.container > h3, .component-doc > h3 { font-size: var(--fs-h4); }
 
 .head { padding-top: var(--space-8); }
 
 .lead { font-size: var(--fs-body); }
 
 @media (min-width: 768px) {
-  h1 { font-size: var(--fs-h1); }
-  h2 { font-size: var(--fs-h2); }
-  h3 { font-size: var(--fs-h3); }
+  .container > h1, .head > h1, .component-doc > h1 { font-size: var(--fs-h1); }
+  .container > h2, .component-doc > h2 { font-size: var(--fs-h2); }
+  .container > h3, .component-doc > h3 { font-size: var(--fs-h3); }
 
   .head { padding-top: var(--space-12); }
 
