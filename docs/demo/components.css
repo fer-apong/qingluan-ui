@@ -166,6 +166,12 @@
    一圈浅色描边。舞台沿用同一底色，让页脚看起来是「页面最底下的那一条」。 */
 .shdemo__stage--dark{background:var(--color-ink-800)}
 
+/* 演示里的页脚不带上外边距。
+   .site-footer 的 margin-top 是「与上方正文的距离」，演示舞台上方没有正文，
+   留着就变成品牌行前面一大块空白（120px），看起来像页脚自己有问题。
+   置零后演示只呈现页脚本身，上方留白只剩它自己的 padding-top。 */
+.shdemo__stage > .site-footer{margin-top:0}
+
 /* 页头演示里的内联 logo：跟随页头的文字色（浅色页头深色字、
    浮层页头白字），两侧不要留白。 */
 .shdemo__logo{display:block;width:auto;color:inherit}

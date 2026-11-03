@@ -79,11 +79,14 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：干净，与 `v2.4.12` 一致（已推送并打 tag）
+- 工作区：`v2.4.13` 的改动待提交
 - 进行中：组件页按「一页页过」整理。已过 10 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer。
   其中 tooltip、toast、pagination、site-header、site-footer 各修出了真缺陷
-- 版本：`2.4.12`。**「文档传了属性、组件没声明」这一批已清完** ——
+- 版本：`2.4.13`。页脚演示的上方空白：`.site-footer` 自带的 `margin-top`
+  是「与上方正文的距离」，演示舞台上方没有正文，它变成纯空白。
+  演示里置零；边界段补了「嵌进容器要自己置零」。
+  上一版 2.4.12 是页脚页整理，**「文档传了属性、组件没声明」这一批已清完** ——
   页头 `links` / `brand`、页脚 `groups` / `brand` 都曾是演示一直在传、
   组件从未声明的属性，未声明时它们被挂到根元素上、内容区渲染成空。
   同批还修了：`UiTooltip` 的描述挂错节点与聚焦节奏、`UiToast` 的两段式
