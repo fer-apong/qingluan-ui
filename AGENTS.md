@@ -79,11 +79,17 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：`v2.4.18` 的改动待提交
+- 工作区：`v2.4.19` 的改动待提交
 - 进行中：组件页按「一页页过」整理。已过 10 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer。
   其中 tooltip、toast、pagination、site-header、site-footer 各修出了真缺陷
-- 版本：`2.4.18`。`page-head` ① 段补「叠在背景图上（hero）」组合写法：
+- 版本：`2.4.19`。**`.hero` 发布为布局原语**（推翻 2.4.18 的「不发布」）——
+  拆成「`.hero` 管高度 / `.img-frame` 管图 / `UiPageHead fluid` 管字」后它只剩
+  一个职责。**放 components 层而不是 layout 层**：要覆盖 `.img-frame` 的
+  `position`，而 layer 优先级高于选择器权重。
+  **`src/styles/classes.json` 随包发布**（此前包里没有任何类名索引，
+  用户不知道有什么类，只能自己再写）。
+  上一版 2.4.18 是 `page-head` ① 段补「叠在背景图上（hero）」组合写法：
   `UiPageHead fluid` + 页面自己的 `.hero` + 规范自带的叠字图框。
   **不加 `background` 属性、不做 hero 组件** —— 高度跟视口变、源图构图、
   遮罩深度都是页面级决策，「图片」页第 02 节已写明不发布 `.hero` 类。

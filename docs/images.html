@@ -87,35 +87,30 @@
     </div>
 
     <h3>方案：高度跟随视口，比例自由</h3>
-    <p class="sub">hero 用<b>视口高度</b>定高，而不是用比例定高。这样任何设备上它都占满大半个屏幕，比例自然变化。</p>
+    <p class="sub">hero 用<b>视口高度</b>定高，而不是用比例定高。这样任何设备上它都占满大半个屏幕，比例自然变化。<b>这三个类都已发布</b>：<code>.hero</code> 管高度与分层，<code>.img-frame</code> 管图片填满，<code>.img-frame--scrim</code> 管图上压字的遮罩 —— 不用自己在项目里再写一遍。</p>
 
-    <pre><span class="c">&lt;!-- 页面结构：hero 是自定义容器，本规范不发布 .hero 类 --&gt;</span>
+    <pre><span class="c">&lt;!-- .hero 由 components 层发布，高度规则已在规范里 --&gt;</span>
 &lt;section class=<span class="k">"hero"</span>&gt;
-  &lt;img src=<span class="k">"hero-1920.webp"</span>
-       srcset=<span class="k">"hero-800.webp 800w, hero-1280.webp 1280w, hero-1920.webp 1920w, hero-3840.webp 3840w"</span>
-       sizes=<span class="k">"100vw"</span>
-       alt=<span class="k">"…"</span> width=<span class="k">"3840"</span> height=<span class="k">"2160"</span>
-       loading=<span class="k">"eager"</span> fetchpriority=<span class="k">"high"</span> decoding=<span class="k">"async"</span>&gt;
-  &lt;div class=<span class="k">"hero__content"</span>&gt;
+  &lt;div class=<span class="k">"img-frame img-frame--none img-frame--scrim"</span>&gt;
+    &lt;img src=<span class="k">"hero-1920.webp"</span>
+         srcset=<span class="k">"hero-800.webp 800w, hero-1280.webp 1280w, hero-1920.webp 1920w, hero-3840.webp 3840w"</span>
+         sizes=<span class="k">"100vw"</span>
+         alt=<span class="k">""</span> width=<span class="k">"3840"</span> height=<span class="k">"2160"</span>
+         loading=<span class="k">"eager"</span> fetchpriority=<span class="k">"high"</span> decoding=<span class="k">"async"</span>&gt;
+  &lt;/div&gt;
+  &lt;div class=<span class="k">"container"</span>&gt;
     &lt;h1 class=<span class="k">"page-head__title"</span>&gt;…&lt;/h1&gt;
     &lt;button class=<span class="k">"btn btn--primary btn--lg"</span>&gt;…&lt;/button&gt;
   &lt;/div&gt;
 &lt;/section&gt;
 
-<span class="c">/* 高度规则写在项目样式表里（本页只规定数值，不发布类） */</span>
-<span class="k">.hero</span> {
-  height: 70vh;
-  height: 70svh;          <span class="c">/* 移动端地址栏进出时不突跳，旧浏览器回退到 vh */</span>
-  min-height: 420px;      <span class="c">/* 手机横屏可用高只有 300，70% 太矮 */</span>
-  max-height: 760px;      <span class="c">/* 大屏上限，避免 4K 首屏过高 */</span>
-  position: relative;
-  overflow: hidden;
-}
-<span class="k">.hero</span> &gt; img {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover;
-  object-position: 50% 50%;   <span class="c">/* hero 居中，不用卡片的 33% */</span>
-}</pre>
+<span class="c">/* 规范已提供，不需要手写：
+   .hero               height: 70svh; min-height: 420px; max-height: 760px;
+                       position: relative; display: flex; align-items: flex-end;
+   .hero &gt; .img-frame  position: absolute; inset: 0;
+   .hero &gt; .img-frame &gt; img  width/height 100%; object-fit: cover;
+   .hero &gt; .container  position: relative;   ← 内容压在图片之上
+   完整定义与理由见 src/styles/components.css 的 Hero 一节。 */</span></pre>
 
     <div class="note">
       <b>hero 的焦点用居中而不是 33%。</b>前面第 04 节说默认偏上，那是给<b>卡片</b>的规则——卡片矮，主体偏上才不会被裁。hero 是满屏大图，用居中构图最稳，偏上反而会把天空/背景留太多。

@@ -2210,3 +2210,39 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
   比例要跟视口高度变、源图要够大且构图居中、遮罩深度取决于图。
   这些由页面决定，组件只负责标题、导语、元信息的排版。
 - 这条差异记进 `page-head.md` ⑤ 段与 ① 段，避免下一轮再提一次。
+
+---
+
+## 2026-11-03 · `.hero` 发布为类 + 处理发现性（v2.4.19）
+
+**依据存档**：[archive/2026-11-03-页面标题区整理.md](archive/2026-11-03-页面标题区整理.md)（追加）
+
+### 决策反转
+
+- **`.hero` 从「不发布」改为「发布为布局原语」**（2.4.18 的结论反转）。
+  上一轮不发布的理由是它把高度 / 源图 / 遮罩 / 层级四件事耦合在一起；
+  拆成 `.hero`（高度与分层）+ `.img-frame`（图片）+ `.img-frame--scrim`
+  （遮罩）+ `UiPageHead`（文字）之后，它只剩「占多高」一个职责，
+  与 `.container` 只剩「多宽」同类。
+- **仍不做 Vue 组件**：无状态、无 a11y 角色、插槽只是透传。
+
+### 新增
+
+- `.hero` 进 `components.css`（不是 `layout.css`）：它要覆盖 `.img-frame`
+  的 `position: relative`，而 **layer 优先级高于选择器权重** —— 放 layout
+  层会被 components 层压过（第一版实测图片没铺满）。
+- `.hero` 演示：CC0 图片（Wikimedia Commons）+ `.img-frame--none`
+  + `--scrim` + `UiPageHead fluid`，接在 `page-head` 页 ① 段。
+- **`src/styles/classes.json` 随包发布**：发布版只留 name / selector /
+  kind / note / file（173 KB），文档站版保留 demos / snippet（254 KB）。
+  `--check` 同时校验两份。
+- README 加 24 行「预置类」速查表 —— 类名全部用脚本验证过真实存在
+  （第一版 `.mono` 实为 `.text-mono`，验证时抓出）。
+
+### 修改
+
+- `docs/images.html` 第 02 节：`<!-- 不发布 .hero 类 -->` 的注释与手写的
+  `.hero { height: 70svh … }` CSS 一并删掉，改为「规范已提供，不需要手写」
+  + 指向 `components.css` 的 Hero 一节。
+- `page-head.md` ① 段的 hero 小节重写：不再教读者手写高度规则，
+  改为「三个类各管什么」+ 只写白字反色那几行。

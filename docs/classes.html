@@ -54,9 +54,9 @@
     <h2>02 全量清单</h2>
 
     <!-- CLASSES:BEGIN -->
-    <p class="cs-summary" data-total="600" data-undemo="244">
-      共 <b>600</b> 个类，其中 <b>356</b> 个在左侧各页有真实演示，
-      <b class="cs-none">244</b> 个暂无演示（标为「未演示」）。
+    <p class="cs-summary" data-total="601" data-undemo="245">
+      共 <b>601</b> 个类，其中 <b>356</b> 个在左侧各页有真实演示，
+      <b class="cs-none">245</b> 个暂无演示（标为「未演示」）。
       本表由 <span class="mono">scripts/build-class-index.mjs</span> 从样式表生成，
       与源码逐行对应。
     </p>
@@ -2365,114 +2365,131 @@
       </table>
     </div>
 
-    <h3 class="cs-group" id="g-img-frame">18. 图片 <span>17 个 · 组件</span></h3>
+    <h3 class="cs-group" id="g-hero">Hero —— 首屏大图区（布局原语，不是组件） <span>2 个 · 组件</span></h3>
     <div class="tablewrap">
       <table class="cs-table">
         <thead>
           <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
         </thead>
         <tbody>
-        <tr data-name="img-frame" data-note="">
-          <td class="mono cs-name">.img-frame</td>
-          <td class="cs-note"><span class="cs-none">—</span></td>
-          <td class="cs-demo"><a href="images.html">images</a></td>
-          <td class="mono cs-src">components.css:1765</td>
+        <tr data-name="hero" data-note="首屏大图区：只管高度与分层，图片用 .img-frame 叠。" data-undemo="1">
+          <td class="mono cs-name">.hero</td>
+          <td class="cs-note">首屏大图区：只管高度与分层，图片用 .img-frame 叠。</td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">components.css:1783</td>
         </tr>
+        <tr data-name="img-frame" data-note="hero 里的图片铺满整块。⚠️ 圆角不在这里处理：.img-frame 的 border-radius 在 components 层，layout 层写 border-radius: 0 会被它覆盖（层顺序 layout → components）。使用方用现成的 .img-frame--none 变体。⚠️ 铺满这几条能生效，是因为 .img-frame 只管圆角与背景，没有自己设 position / inset —— 层叠上这里加得更具体。">
+          <td class="mono cs-name">.img-frame</td>
+          <td class="cs-note">hero 里的图片铺满整块。⚠️ 圆角不在这里处理：.img-frame 的 border-radius 在 components 层，layout 层写 border-radius: 0 会被它覆盖（层顺序 layout → components）。使用方用现成的 .img-frame--none 变体。⚠️ 铺满这几条能生效，是因为 .img-frame 只管圆角与背景，没有自己设 position / inset —— 层叠上这里加得更具体。</td>
+          <td class="cs-demo"><a href="images.html">images</a></td>
+          <td class="mono cs-src">components.css:1804</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-img-frame--1x1">18. 图片 <span>16 个 · 组件</span></h3>
+    <div class="tablewrap">
+      <table class="cs-table">
+        <thead>
+          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+        </thead>
+        <tbody>
         <tr data-name="img-frame--1x1" data-note="比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。">
           <td class="mono cs-name">.img-frame--1x1</td>
           <td class="cs-note">比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。</td>
           <td class="cs-demo"><a href="images.html">images</a></td>
-          <td class="mono cs-src">components.css:1783</td>
+          <td class="mono cs-src">components.css:1858</td>
         </tr>
         <tr data-name="img-frame--3x2" data-note="比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。" data-undemo="1">
           <td class="mono cs-name">.img-frame--3x2</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:1784</td>
+          <td class="mono cs-src">components.css:1859</td>
         </tr>
         <tr data-name="img-frame--4x3" data-note="比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。">
           <td class="mono cs-name">.img-frame--4x3</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="images.html">images</a></td>
-          <td class="mono cs-src">components.css:1785</td>
+          <td class="mono cs-src">components.css:1860</td>
         </tr>
         <tr data-name="img-frame--16x9" data-note="16:9 仅用于「图文大卡在手机端」的形态切换" data-undemo="1">
           <td class="mono cs-name">.img-frame--16x9</td>
           <td class="cs-note">16:9 仅用于「图文大卡在手机端」的形态切换</td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:1787</td>
+          <td class="mono cs-src">components.css:1862</td>
         </tr>
         <tr data-name="img-frame--card" data-note="圆角跟随所在容器：卡片内用卡片圆角" data-undemo="1">
           <td class="mono cs-name">.img-frame--card</td>
           <td class="cs-note">圆角跟随所在容器：卡片内用卡片圆角</td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:1790</td>
+          <td class="mono cs-src">components.css:1865</td>
         </tr>
         <tr data-name="img-frame--none" data-note="圆角跟随所在容器：卡片内用卡片圆角" data-undemo="1">
           <td class="mono cs-name">.img-frame--none</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:1791</td>
+          <td class="mono cs-src">components.css:1866</td>
         </tr>
         <tr data-name="img-frame--top" data-note="焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。" data-undemo="1">
           <td class="mono cs-name">.img-frame--top</td>
           <td class="cs-note">焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。</td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:1796</td>
+          <td class="mono cs-src">components.css:1871</td>
         </tr>
         <tr data-name="img-frame--center" data-note="焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。">
           <td class="mono cs-name">.img-frame--center</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="images.html">images</a></td>
-          <td class="mono cs-src">components.css:1797</td>
+          <td class="mono cs-src">components.css:1872</td>
         </tr>
         <tr data-name="img-frame--bottom" data-note="焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。">
           <td class="mono cs-name">.img-frame--bottom</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="images.html">images</a></td>
-          <td class="mono cs-src">components.css:1798</td>
+          <td class="mono cs-src">components.css:1873</td>
         </tr>
         <tr data-name="img-frame--fallback" data-note="加载失败降级断图在产品页上很致命（用户会以为资料缺失）。用 ::after 画出占位，比浏览器默认的碎图图标体面得多。">
           <td class="mono cs-name">.img-frame--fallback</td>
           <td class="cs-note">加载失败降级断图在产品页上很致命（用户会以为资料缺失）。用 ::after 画出占位，比浏览器默认的碎图图标体面得多。</td>
           <td class="cs-demo"><a href="images.html">images</a></td>
-          <td class="mono cs-src">components.css:1803</td>
+          <td class="mono cs-src">components.css:1878</td>
         </tr>
         <tr data-name="img-frame--loading" data-note="加载中骨架">
           <td class="mono cs-name">.img-frame--loading</td>
           <td class="cs-note">加载中骨架</td>
           <td class="cs-demo"><a href="images.html">images</a></td>
-          <td class="mono cs-src">components.css:1835</td>
+          <td class="mono cs-src">components.css:1910</td>
         </tr>
         <tr data-name="img-frame--scrim" data-note="叠字：图上压文字的深色渐变用于 hero、大卡这类需要文字可读的地方。渐变只覆盖文字所在的下半部分，不压满整图。" data-undemo="1">
           <td class="mono cs-name">.img-frame--scrim</td>
           <td class="cs-note">叠字：图上压文字的深色渐变用于 hero、大卡这类需要文字可读的地方。渐变只覆盖文字所在的下半部分，不压满整图。</td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:1853</td>
+          <td class="mono cs-src">components.css:1928</td>
         </tr>
         <tr data-name="img-caption" data-note="图上文字容器" data-undemo="1">
           <td class="mono cs-name">.img-caption</td>
           <td class="cs-note">图上文字容器</td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:1867</td>
+          <td class="mono cs-src">components.css:1942</td>
         </tr>
         <tr data-name="img-caption__title" data-note="图上文字容器" data-undemo="1">
           <td class="mono cs-name">.img-caption__title</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:1874</td>
+          <td class="mono cs-src">components.css:1949</td>
         </tr>
         <tr data-name="img-caption__desc" data-note="图上文字容器" data-undemo="1">
           <td class="mono cs-name">.img-caption__desc</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:1880</td>
+          <td class="mono cs-src">components.css:1955</td>
         </tr>
         <tr data-name="img-credit" data-note="素材来源标注本项目大量使用外采/AI 素材，交付须标注来源。这个标记在正式站不出现，只在设计文档和交接阶段使用。">
           <td class="mono cs-name">.img-credit</td>
           <td class="cs-note">素材来源标注本项目大量使用外采/AI 素材，交付须标注来源。这个标记在正式站不出现，只在设计文档和交接阶段使用。</td>
           <td class="cs-demo"><a href="typography.html">typography</a></td>
-          <td class="mono cs-src">components.css:1890</td>
+          <td class="mono cs-src">components.css:1965</td>
         </tr>
         </tbody>
       </table>
@@ -2489,43 +2506,43 @@
           <td class="mono cs-name">.icon</td>
           <td class="cs-note"><span class="cs-none">—</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:1930</td>
+          <td class="mono cs-src">components.css:2005</td>
         </tr>
         <tr data-name="icon--16" data-note="五个尺寸 —— 名称对应像素，不再有别的值" data-undemo="1">
           <td class="mono cs-name">.icon--16</td>
           <td class="cs-note">五个尺寸 —— 名称对应像素，不再有别的值</td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:1944</td>
+          <td class="mono cs-src">components.css:2019</td>
         </tr>
         <tr data-name="icon--20" data-note="默认，正文内" data-undemo="1">
           <td class="mono cs-name">.icon--20</td>
           <td class="cs-note">默认，正文内</td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:1945</td>
+          <td class="mono cs-src">components.css:2020</td>
         </tr>
         <tr data-name="icon--24" data-note="按钮内、列表项" data-undemo="1">
           <td class="mono cs-name">.icon--24</td>
           <td class="cs-note">按钮内、列表项</td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:1946</td>
+          <td class="mono cs-src">components.css:2021</td>
         </tr>
         <tr data-name="icon--32" data-note="空状态" data-undemo="1">
           <td class="mono cs-name">.icon--32</td>
           <td class="cs-note">空状态</td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:1947</td>
+          <td class="mono cs-src">components.css:2022</td>
         </tr>
         <tr data-name="icon--48" data-note="大号空状态、功能入口" data-undemo="1">
           <td class="mono cs-name">.icon--48</td>
           <td class="cs-note">大号空状态、功能入口</td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:1948</td>
+          <td class="mono cs-src">components.css:2023</td>
         </tr>
         <tr data-name="icon--filled" data-note="实心图标（如状态圆点）取消描边设置">
           <td class="mono cs-name">.icon--filled</td>
           <td class="cs-note">实心图标（如状态圆点）取消描边设置</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:1951</td>
+          <td class="mono cs-src">components.css:2026</td>
         </tr>
         </tbody>
       </table>
@@ -2542,259 +2559,259 @@
           <td class="mono cs-name">.dp</td>
           <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;dp&quot;&gt;2026 年 10 月 ‹›&lt;/div&gt;</code></td>
           <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:1959</td>
+          <td class="mono cs-src">components.css:2034</td>
         </tr>
         <tr data-name="dp__head" data-note="">
           <td class="mono cs-name">.dp__head</td>
           <td class="cs-note"><span class="cs-none">—</span></td>
           <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:1968</td>
+          <td class="mono cs-src">components.css:2043</td>
         </tr>
         <tr data-name="dp__title" data-note="标题本身就是年月跳转的开关">
           <td class="mono cs-name">.dp__title</td>
           <td class="cs-note">标题本身就是年月跳转的开关</td>
           <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:1975</td>
+          <td class="mono cs-src">components.css:2050</td>
         </tr>
         <tr data-name="dp__caret" data-note="标题本身就是年月跳转的开关">
           <td class="mono cs-name">.dp__caret</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:1992</td>
+          <td class="mono cs-src">components.css:2067</td>
         </tr>
         <tr data-name="dp__picker" data-note="年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。">
           <td class="mono cs-name">.dp__picker</td>
           <td class="cs-note">年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2003</td>
+          <td class="mono cs-src">components.css:2078</td>
         </tr>
         <tr data-name="dp__picker-head" data-note="年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。">
           <td class="mono cs-name">.dp__picker-head</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2004</td>
+          <td class="mono cs-src">components.css:2079</td>
         </tr>
         <tr data-name="dp__picker-grid" data-note="年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。">
           <td class="mono cs-name">.dp__picker-grid</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2023</td>
+          <td class="mono cs-src">components.css:2098</td>
         </tr>
         <tr data-name="dp__picker-month" data-note="年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。">
           <td class="mono cs-name">.dp__picker-month</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2028</td>
+          <td class="mono cs-src">components.css:2103</td>
         </tr>
         <tr data-name="dp__picker-month--current" data-note="年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。">
           <td class="mono cs-name">.dp__picker-month--current</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2039</td>
+          <td class="mono cs-src">components.css:2114</td>
         </tr>
         <tr data-name="dp__range-head" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td class="mono cs-name">.dp__range-head</td>
           <td class="cs-note">区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2048</td>
+          <td class="mono cs-src">components.css:2123</td>
         </tr>
         <tr data-name="dp__range-start" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td class="mono cs-name">.dp__range-start</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2057</td>
+          <td class="mono cs-src">components.css:2132</td>
         </tr>
         <tr data-name="dp__range-start--empty" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td class="mono cs-name">.dp__range-start--empty</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2070</td>
+          <td class="mono cs-src">components.css:2145</td>
         </tr>
         <tr data-name="dp__range-arrow" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td class="mono cs-name">.dp__range-arrow</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2077</td>
+          <td class="mono cs-src">components.css:2152</td>
         </tr>
         <tr data-name="dp__range-end" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td class="mono cs-name">.dp__range-end</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2078</td>
+          <td class="mono cs-src">components.css:2153</td>
         </tr>
         <tr data-name="dp__range-end--waiting" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td class="mono cs-name">.dp__range-end--waiting</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2079</td>
+          <td class="mono cs-src">components.css:2154</td>
         </tr>
         <tr data-name="dp__nav" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td class="mono cs-name">.dp__nav</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2081</td>
+          <td class="mono cs-src">components.css:2156</td>
         </tr>
         <tr data-name="dp__grid" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td class="mono cs-name">.dp__grid</td>
           <td class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;dp__grid&quot;&gt;…&lt;/div&gt;</code></td>
           <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2092</td>
+          <td class="mono cs-src">components.css:2167</td>
         </tr>
         <tr data-name="dp__dow" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td class="mono cs-name">.dp__dow</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2093</td>
+          <td class="mono cs-src">components.css:2168</td>
         </tr>
         <tr data-name="dp__d" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td class="mono cs-name">.dp__d</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2100</td>
+          <td class="mono cs-src">components.css:2175</td>
         </tr>
         <tr data-name="dp__d--muted" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td class="mono cs-name">.dp__d--muted</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2114</td>
+          <td class="mono cs-src">components.css:2189</td>
         </tr>
         <tr data-name="dp__d--today" data-note="今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆">
           <td class="mono cs-name">.dp__d--today</td>
           <td class="cs-note">今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆</td>
           <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2118</td>
+          <td class="mono cs-src">components.css:2193</td>
         </tr>
         <tr data-name="dp__d--in-range" data-note="区间内、但两端之外的日子：浅底 + 正常文字。不能用实心品牌块 —— 碧青实心底配白字只有 2.44:1，一整段都是这种字会糊。底用 --surface-tint-2，它本来就是「小面积高亮」的令牌。">
           <td class="mono cs-name">.dp__d--in-range</td>
           <td class="cs-note">区间内、但两端之外的日子：浅底 + 正常文字。不能用实心品牌块 —— 碧青实心底配白字只有 2.44:1，一整段都是这种字会糊。底用 --surface-tint-2，它本来就是「小面积高亮」的令牌。</td>
           <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2122</td>
+          <td class="mono cs-src">components.css:2197</td>
         </tr>
         <tr data-name="dp__d--sel" data-note="两端是实心品牌块。区间中间那个格子两侧不留圆角，视觉上连成一条 —— 否则每格都是独立圆角，区间读成散点。">
           <td class="mono cs-name">.dp__d--sel</td>
           <td class="cs-note">两端是实心品牌块。区间中间那个格子两侧不留圆角，视觉上连成一条 —— 否则每格都是独立圆角，区间读成散点。</td>
           <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2130</td>
+          <td class="mono cs-src">components.css:2205</td>
         </tr>
         <tr data-name="dp__d--range-start" data-note="起点右侧、终点左侧的格子把相邻的圆角抹平，让区间连成带">
           <td class="mono cs-name">.dp__d--range-start</td>
           <td class="cs-note">起点右侧、终点左侧的格子把相邻的圆角抹平，让区间连成带</td>
           <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2137</td>
+          <td class="mono cs-src">components.css:2212</td>
         </tr>
         <tr data-name="dp__d--range-end" data-note="起点右侧、终点左侧的格子把相邻的圆角抹平，让区间连成带">
           <td class="mono cs-name">.dp__d--range-end</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2138</td>
+          <td class="mono cs-src">components.css:2213</td>
         </tr>
         <tr data-name="dp__foot" data-note="起点就是终点（区间只有一天）时两侧都保留圆角">
           <td class="mono cs-name">.dp__foot</td>
           <td class="cs-note">起点就是终点（区间只有一天）时两侧都保留圆角<br><code class="cs-snippet">&lt;div class=&quot;dp__foot&quot;&gt;已选 15 天确定&lt;/div&gt;</code></td>
           <td class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2143</td>
+          <td class="mono cs-src">components.css:2218</td>
         </tr>
         <tr data-name="dp__summary" data-note="起点就是终点（区间只有一天）时两侧都保留圆角">
           <td class="mono cs-name">.dp__summary</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2154</td>
+          <td class="mono cs-src">components.css:2229</td>
         </tr>
         <tr data-name="dp__link" data-note="起点就是终点（区间只有一天）时两侧都保留圆角">
           <td class="mono cs-name">.dp__link</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2171</td>
+          <td class="mono cs-src">components.css:2246</td>
         </tr>
         <tr data-name="icon-text" data-note="与文字成对出现时的间距" data-undemo="1">
           <td class="mono cs-name">.icon-text</td>
           <td class="cs-note">与文字成对出现时的间距</td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:2181</td>
+          <td class="mono cs-src">components.css:2256</td>
         </tr>
         <tr data-name="icon-btn" data-note="图标按钮：点击区域与同档位控件等高，图标本身 20px">
           <td class="mono cs-name">.icon-btn</td>
           <td class="cs-note">图标按钮：点击区域与同档位控件等高，图标本身 20px</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2188</td>
+          <td class="mono cs-src">components.css:2263</td>
         </tr>
         <tr data-name="icon-btn--sm" data-note="图标按钮：点击区域与同档位控件等高，图标本身 20px">
           <td class="mono cs-name">.icon-btn--sm</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2205</td>
+          <td class="mono cs-src">components.css:2280</td>
         </tr>
         <tr data-name="icon-btn--danger" data-note="破坏性操作（删除、清空）。只换颜色，不动尺寸与点击区域 —— 红色图标按钮和中性图标按钮必须一样好点。">
           <td class="mono cs-name">.icon-btn--danger</td>
           <td class="cs-note">破坏性操作（删除、清空）。只换颜色，不动尺寸与点击区域 —— 红色图标按钮和中性图标按钮必须一样好点。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2213</td>
+          <td class="mono cs-src">components.css:2288</td>
         </tr>
         <tr data-name="icon-plate" data-note="空状态/降级用的图形容器" data-undemo="1">
           <td class="mono cs-name">.icon-plate</td>
           <td class="cs-note">空状态/降级用的图形容器</td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:2224</td>
+          <td class="mono cs-src">components.css:2299</td>
         </tr>
         <tr data-name="icon-plate--error" data-note="空状态/降级用的图形容器" data-undemo="1">
           <td class="mono cs-name">.icon-plate--error</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:2234</td>
+          <td class="mono cs-src">components.css:2309</td>
         </tr>
         <tr data-name="tabs__icon" data-note="标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制">
           <td class="mono cs-name">.tabs__icon</td>
           <td class="cs-note">标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2244</td>
+          <td class="mono cs-src">components.css:2319</td>
         </tr>
         <tr data-name="tabs__count" data-note="标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制">
           <td class="mono cs-name">.tabs__count</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2246</td>
+          <td class="mono cs-src">components.css:2321</td>
         </tr>
         <tr data-name="skeleton-set" data-note="骨架屏预设布局（v2.1）">
           <td class="mono cs-name">.skeleton-set</td>
           <td class="cs-note">骨架屏预设布局（v2.1）</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2272</td>
+          <td class="mono cs-src">components.css:2347</td>
         </tr>
         <tr data-name="skeleton-set__body" data-note="骨架屏预设布局（v2.1）">
           <td class="mono cs-name">.skeleton-set__body</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2274</td>
+          <td class="mono cs-src">components.css:2349</td>
         </tr>
         <tr data-name="skeleton-set__row" data-note="骨架屏预设布局（v2.1）">
           <td class="mono cs-name">.skeleton-set__row</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2282</td>
+          <td class="mono cs-src">components.css:2357</td>
         </tr>
         <tr data-name="skeleton-set__row--head" data-note="骨架屏预设布局（v2.1）">
           <td class="mono cs-name">.skeleton-set__row--head</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2284</td>
+          <td class="mono cs-src">components.css:2359</td>
         </tr>
         <tr data-name="skeleton-set__avatar" data-note="骨架屏预设布局（v2.1）">
           <td class="mono cs-name">.skeleton-set__avatar</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components.css:2286</td>
+          <td class="mono cs-src">components.css:2361</td>
         </tr>
         <tr data-name="skeleton-set--card" data-note="骨架屏预设布局（v2.1）" data-undemo="1">
           <td class="mono cs-name">.skeleton-set--card</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:2293</td>
+          <td class="mono cs-src">components.css:2368</td>
         </tr>
         <tr data-name="skeleton-set--table" data-note="骨架屏预设布局（v2.1）" data-undemo="1">
           <td class="mono cs-name">.skeleton-set--table</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components.css:2295</td>
+          <td class="mono cs-src">components.css:2370</td>
         </tr>
         </tbody>
       </table>

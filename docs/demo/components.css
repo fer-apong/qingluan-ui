@@ -184,6 +184,16 @@
   border-radius:var(--radius-media);
 }
 
+/* 页面标题区演示：带图页头。
+   图片在 .hero 里由 .hero > .img-frame 铺满（那两条是 layout 层的）。
+   这里只补演示舞台需要的两项：裁掉圆角、白字反色。 */
+.phdemo__hero-content{padding-bottom:0}
+.phdemo__hero-content .page-head{padding-top:0}
+.phdemo__hero-content .page-head__title,
+.phdemo__hero-content .page-head__lead{color:#fff}
+.phdemo__hero-content .page-head__lead{opacity:.92}
+.phdemo__hero-content .page-head__meta{color:rgba(255,255,255,.82)}
+
 /* 页面标题区演示：标题里放图标与徽章时的行内排列。
    ⚠️ 只作用于演示；组件页的代码块把这两行原样给出。 */
 .phdemo__title{display:inline-flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}

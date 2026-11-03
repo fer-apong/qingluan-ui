@@ -53,22 +53,23 @@
 <p class="sub">演示里的虚线框代表外层容器，真实项目里没有这个框。</p>
 <p class="sub"><b>什么时候该传 <code>fluid</code>：</b> 把它放进任何已经有水平内边距的元素里时都该传。判断方法 —— 打开页面看一眼标题的左边缘是否比下方的正文更靠右，偏了就是多缩进了一层。</p>
 <h3 id="h3-叠在背景图上-hero">叠在背景图上（hero）</h3>
-<p class="sub">组件本身不做背景图 —— 那是页面的视觉层，不是标题的语义。做法是<b>在外面套一个容器</b>，把图片铺满、&quot;标题区&quot;用 <code>fluid</code> 放进去。规范里的 <code>.img-frame</code> + <code>--scrim</code> 就是为此提供的：</p>
-<pre class="lang-vue">&lt;section class=&quot;hero&quot;&gt;
-  &lt;div class=&quot;img-frame img-frame--scrim hero__media&quot;&gt;
+<p class="sub">hero 是<b>布局原语，不是组件</b> —— 它只管「占多高」，其余各归各的：</p>
+<div class="tablewrap"><table><thead><tr><th>关注点</th><th>归谁</th></tr></thead><tbody><tr><td>占多高、怎么随视口变</td><td><code>.hero</code>（<code>layout</code> 层，已发布）</td></tr><tr><td>图片怎么填、要不要叠遮罩</td><td><code>.img-frame</code> / <code>.img-frame--scrim</code></td></tr><tr><td>标题、导语、元信息排版</td><td><code>UiPageHead</code>（传 <code>fluid</code>）</td></tr></tbody></table></div>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head-hero"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;section class=&quot;hero&quot;&gt;
+  &lt;div class=&quot;img-frame img-frame--none img-frame--scrim&quot;&gt;
     &lt;img
-      src=&quot;/hero-1920.webp&quot;
-      srcset=&quot;/hero-800.webp 800w, /hero-1280.webp 1280w, /hero-1920.webp 1920w&quot;
+      src=&quot;/hero-workspace.webp&quot;
+      srcset=&quot;/hero-workspace-960.webp 960w, /hero-workspace.webp 1280w&quot;
       sizes=&quot;100vw&quot;
       alt=&quot;&quot;
-      width=&quot;3840&quot;
-      height=&quot;2160&quot;
+      width=&quot;1280&quot;
+      height=&quot;822&quot;
       loading=&quot;eager&quot;
       fetchpriority=&quot;high&quot;
     /&gt;
   &lt;/div&gt;
 
-  &lt;div class=&quot;container hero__content&quot;&gt;
+  &lt;div class=&quot;container&quot;&gt;
     &lt;UiPageHead
       fluid
       title=&quot;专注产品研发&quot;
@@ -77,36 +78,18 @@
       &lt;template #meta&gt;&lt;span&gt;2026 年度新品&lt;/span&gt;&lt;/template&gt;
     &lt;/UiPageHead&gt;
   &lt;/div&gt;
-&lt;/section&gt;</pre>
-<pre class="lang-css">/* 高度跟随视口，不用固定比例 —— 手机竖屏与桌面差 4 倍，任何比例都会错。
-   数值与理由见「图片」页第 02 节。 */
-.hero {
-  position: relative;
-  height: 70svh;
-  min-height: 420px;
-  max-height: 760px;
-  overflow: hidden;
-  color: #fff;
-}
-.hero__media {
-  position: absolute;
-  inset: 0;
-  border-radius: 0;
-}
-.hero__media &gt; img { width: 100%; height: 100%; object-fit: cover; }
-.hero__content {
-  position: relative;
-  display: flex;
-  align-items: end;
-  height: 100%;
-  padding-bottom: var(--space-12);
-}
-/* 白字压在图上：标题与导语要改成反色。 */
+&lt;/section&gt;</pre></div></div>
+<pre class="lang-css">/* 叠在图上要白字反色 —— .hero 不管配色，浅色 hero 用深字、深色用浅字。 */
 .hero .page-head__title,
 .hero .page-head__lead { color: #fff; }
-.hero .page-head__lead { opacity: 0.9; }</pre>
-<p class="sub"><b>为什么要拆成两层：</b> 背景图、遮罩、高度、文字颜色这四件事都由<b>页面</b> 决定 —— 换一张图、换一个遮罩深度、要不要吸顶，都与「标题区」无关。 <code>UiPageHead</code> 只负责标题、导语、元信息的排版，传 <code>fluid</code> 之后它不再管宽度，交给外层容器。这样两边的职责都不破。</p>
-<ul class="md-list"><li><code>img</code> 的 <code>alt=&quot;&quot;</code>：这是纯装饰背景，文字已经在 HTML 里，读屏不需要再念一遍图。真正承载信息的图片不能留空。</li><li><b>对比度要自己保证。</b> <code>.img-frame--scrim</code> 的下半部渐变只压到 68% 黑，浅色图配白字仍可能不够。深色图不够深就换图，或把遮罩调深 —— 组件不会替你算。</li><li>这一层没有 <code>.hero</code> 这个框架类，是页面自己的容器。规范只规定数值（70svh、min 420、max 760），不发布类名 —— 理由见「图片」页第 02 节。</li></ul>
+.hero .page-head__lead { opacity: 0.92; }
+.hero .page-head__meta { color: rgba(255, 255, 255, 0.82); }</pre>
+<p class="sub"><b>不用写任何高度规则。</b> <code>.hero</code> 已经处理好了三件事：</p>
+<ul class="md-list"><li>高度跟随视口（<code>70svh</code>，加 <code>min-height: 420px</code> 与 <code>max-height: 760px</code>）。固定比例在手机竖屏只占 30% 可用高、手机横屏却超出屏幕 —— 依据见「图片」页第 02 节。</li><li>里面的 <code>.img-frame</code> 自动铺满、<code>object-fit: cover</code> 自动居中。</li><li>内容容器自动压在图片之上（<code>.hero &gt; .container</code> 有 <code>position: relative</code>）。</li></ul>
+<p class="sub"><b>两点必须自己处理：</b></p>
+<ul class="md-list"><li><b>白字反色。</b> <code>.hero</code> 只管高度、不管配色 —— 强制白色会在浅色图上读不出来。上面那几行 CSS 是必需的，不是可选的美化。</li><li><b>对比度。</b> <code>--scrim</code> 的下半部渐变只压到 68% 黑，浅色图配白字仍可能不够。深色图不够深就换图，或把遮罩调深 —— 组件不会替你算。</li></ul>
+<p class="sub"><b>图片本身：</b> <code>alt=&quot;&quot;</code>（纯装饰背景，文字已在 HTML 里；承载信息的图不能留空）、 <code>srcset</code> 按视口出图（不要让手机下载 1280px）。圆角用 <code>.img-frame--none</code> —— <code>.img-frame</code> 默认带卡片圆角，hero 要贴边。</p>
+<div class="note">文档站这张示例图来自 Wikimedia Commons 的 CC0 图片。 <b>组件与规范本身不带任何图片</b> —— 图片是你的资产，<code>.hero</code> 只提供尺寸与分层。</div>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiPageHead } from &quot;ui-standards&quot;;

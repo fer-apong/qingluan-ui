@@ -1753,6 +1753,81 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 }
 
 /* ============================================================
+   Hero —— 首屏大图区（布局原语，不是组件）
+   ---------------------------------------------------------
+   只管一件事：**占多高**。图片、遮罩、标题、按钮都由别的资产承担：
+
+     .hero              高度与分层（本块）
+     .img-frame         图片填满与裁切（同在本文件）
+     .img-frame--scrim  图上压字的深色渐变（同在本文件）
+     UiPageHead fluid   标题 / 导语 / 元信息（组件）
+
+   ⚠️ 为什么放在 components 层而不是 layout 层（.container 那边）：
+      .hero 要覆盖 .img-frame 的 position: relative（改成 absolute 铺满）。
+      layer 的优先级高于选择器权重 —— layout 层的规则无论多具体，都会被
+      components 层的 .img-frame 压过（实测 position 仍是 relative，
+      图片没铺满整块）。和它要覆盖的资产同层，靠更具体才生效。
+
+   ⚠️ 为什么用「高度跟视口」而不是固定比例：
+      16:9 在手机竖屏只占可用高的 30%（太矮），手机横屏却是 158%
+      （比屏幕还高）。同一个比例不可能同时适配 —— 实测跨度从 0.77:1
+      到 2.83:1，接近 4 倍。数值依据见「图片」页第 02 节。
+
+   ⚠️ 不做尺寸变体。70svh + min/max 已经跨设备自适应，再分档只会引出
+      「我的场景该用哪一档」这个没有答案的问题。
+
+   ⚠️ 只管高度，不管配色。浅色 hero 需要深字、深色 hero 需要浅字 ——
+      强制白色会在浅图上读不出来。 */
+
+/* 首屏大图区：只管高度与分层，图片用 .img-frame 叠。 */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  /* svh 而不是 vh：移动端地址栏进出时不突跳。旧浏览器回退到上一行。 */
+  height: 70vh;
+  height: 70svh;
+  /* 手机横屏可用高只有 300px，70% 太矮，撑不起首屏 */
+  min-height: 420px;
+  /* 大屏上限，避免 4K 下首屏过高 */
+  max-height: 760px;
+  overflow: hidden;
+  padding-bottom: var(--space-12);
+}
+
+/* hero 里的图片铺满整块。
+   ⚠️ 圆角不在这里处理：.img-frame 的 border-radius 在 components 层，
+      layout 层写 border-radius: 0 会被它覆盖（层顺序 layout → components）。
+      使用方用现成的 .img-frame--none 变体。
+   ⚠️ 铺满这几条能生效，是因为 .img-frame 只管圆角与背景，
+      没有自己设 position / inset —— 层叠上这里加得更具体。 */
+.hero > .img-frame {
+  position: absolute;
+  inset: 0;
+}
+
+.hero > .img-frame > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* hero 是满屏大图，主体居中比「偏上」稳 —— 卡片才需要偏上 */
+  object-position: 50% 50%;
+}
+
+/* 内容容器压在图片之上。
+   ⚠️ 必须显式 position: relative —— 图片是 absolute，不写这句文字会被
+      盖住（绝对定位元素在 z 序上高于同层的静态元素）。 */
+.hero > .container {
+  position: relative;
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  .hero { padding-bottom: var(--space-8); }
+}
+
+
+/* ============================================================
    18. 图片
    ─────────────────────────────────────────────────────────
    核心思路：**比例由容器定，图片填满**。

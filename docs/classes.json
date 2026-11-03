@@ -1,8 +1,8 @@
 {
   "stats": {
-    "total": 600,
+    "total": 601,
     "withDemo": 356,
-    "withoutDemo": 244
+    "withoutDemo": 245
   },
   "groups": [
     {
@@ -4346,29 +4346,47 @@
       ]
     },
     {
-      "title": "18. 图片",
+      "title": "Hero —— 首屏大图区（布局原语，不是组件）",
       "kind": "组件",
       "file": "components.css",
       "classes": [
         {
-          "name": "img-frame",
-          "note": "",
+          "name": "hero",
+          "note": "首屏大图区：只管高度与分层，图片用 .img-frame 叠。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1765,
-          "selector": ".img-frame",
+          "line": 1783,
+          "selector": ".hero",
+          "media": "",
+          "demos": [],
+          "snippet": ""
+        },
+        {
+          "name": "img-frame",
+          "note": "hero 里的图片铺满整块。⚠️ 圆角不在这里处理：.img-frame 的 border-radius 在 components 层，layout 层写 border-radius: 0 会被它覆盖（层顺序 layout → components）。使用方用现成的 .img-frame--none 变体。⚠️ 铺满这几条能生效，是因为 .img-frame 只管圆角与背景，没有自己设 position / inset —— 层叠上这里加得更具体。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 1804,
+          "selector": ".hero > .img-frame",
           "media": "",
           "demos": [
             "images"
           ],
           "snippet": ""
-        },
+        }
+      ]
+    },
+    {
+      "title": "18. 图片",
+      "kind": "组件",
+      "file": "components.css",
+      "classes": [
         {
           "name": "img-frame--1x1",
           "note": "比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1783,
+          "line": 1858,
           "selector": ".img-frame--1x1",
           "media": "",
           "demos": [
@@ -4381,7 +4399,7 @@
           "note": "比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1784,
+          "line": 1859,
           "selector": ".img-frame--3x2",
           "media": "",
           "demos": [],
@@ -4392,7 +4410,7 @@
           "note": "比例：卡片类只用这三个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。见 images.html 第 02 节。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1785,
+          "line": 1860,
           "selector": ".img-frame--4x3",
           "media": "",
           "demos": [
@@ -4405,7 +4423,7 @@
           "note": "16:9 仅用于「图文大卡在手机端」的形态切换",
           "kind": "组件",
           "file": "components.css",
-          "line": 1787,
+          "line": 1862,
           "selector": ".img-frame--16x9",
           "media": "",
           "demos": [],
@@ -4416,7 +4434,7 @@
           "note": "圆角跟随所在容器：卡片内用卡片圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 1790,
+          "line": 1865,
           "selector": ".img-frame--card",
           "media": "",
           "demos": [],
@@ -4427,7 +4445,7 @@
           "note": "圆角跟随所在容器：卡片内用卡片圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 1791,
+          "line": 1866,
           "selector": ".img-frame--none",
           "media": "",
           "demos": [],
@@ -4438,7 +4456,7 @@
           "note": "焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1796,
+          "line": 1871,
           "selector": ".img-frame--top > img",
           "media": "",
           "demos": [],
@@ -4449,7 +4467,7 @@
           "note": "焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1797,
+          "line": 1872,
           "selector": ".img-frame--center > img",
           "media": "",
           "demos": [
@@ -4462,7 +4480,7 @@
           "note": "焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1798,
+          "line": 1873,
           "selector": ".img-frame--bottom > img",
           "media": "",
           "demos": [
@@ -4475,7 +4493,7 @@
           "note": "加载失败降级断图在产品页上很致命（用户会以为资料缺失）。用 ::after 画出占位，比浏览器默认的碎图图标体面得多。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1803,
+          "line": 1878,
           "selector": ".img-frame--fallback",
           "media": "",
           "demos": [
@@ -4488,7 +4506,7 @@
           "note": "加载中骨架",
           "kind": "组件",
           "file": "components.css",
-          "line": 1835,
+          "line": 1910,
           "selector": ".img-frame--loading::before",
           "media": "",
           "demos": [
@@ -4501,7 +4519,7 @@
           "note": "叠字：图上压文字的深色渐变用于 hero、大卡这类需要文字可读的地方。渐变只覆盖文字所在的下半部分，不压满整图。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1853,
+          "line": 1928,
           "selector": ".img-frame--scrim::after",
           "media": "",
           "demos": [],
@@ -4512,7 +4530,7 @@
           "note": "图上文字容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 1867,
+          "line": 1942,
           "selector": ".img-caption",
           "media": "",
           "demos": [],
@@ -4523,7 +4541,7 @@
           "note": "图上文字容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 1874,
+          "line": 1949,
           "selector": ".img-caption__title",
           "media": "",
           "demos": [],
@@ -4534,7 +4552,7 @@
           "note": "图上文字容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 1880,
+          "line": 1955,
           "selector": ".img-caption__desc",
           "media": "",
           "demos": [],
@@ -4545,7 +4563,7 @@
           "note": "素材来源标注本项目大量使用外采/AI 素材，交付须标注来源。这个标记在正式站不出现，只在设计文档和交接阶段使用。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1890,
+          "line": 1965,
           "selector": ".img-credit",
           "media": "",
           "demos": [
@@ -4565,7 +4583,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1930,
+          "line": 2005,
           "selector": ".icon",
           "media": "",
           "demos": [
@@ -4578,7 +4596,7 @@
           "note": "五个尺寸 —— 名称对应像素，不再有别的值",
           "kind": "组件",
           "file": "components.css",
-          "line": 1944,
+          "line": 2019,
           "selector": ".icon--16",
           "media": "",
           "demos": [],
@@ -4589,7 +4607,7 @@
           "note": "默认，正文内",
           "kind": "组件",
           "file": "components.css",
-          "line": 1945,
+          "line": 2020,
           "selector": ".icon--20",
           "media": "",
           "demos": [],
@@ -4600,7 +4618,7 @@
           "note": "按钮内、列表项",
           "kind": "组件",
           "file": "components.css",
-          "line": 1946,
+          "line": 2021,
           "selector": ".icon--24",
           "media": "",
           "demos": [],
@@ -4611,7 +4629,7 @@
           "note": "空状态",
           "kind": "组件",
           "file": "components.css",
-          "line": 1947,
+          "line": 2022,
           "selector": ".icon--32",
           "media": "",
           "demos": [],
@@ -4622,7 +4640,7 @@
           "note": "大号空状态、功能入口",
           "kind": "组件",
           "file": "components.css",
-          "line": 1948,
+          "line": 2023,
           "selector": ".icon--48",
           "media": "",
           "demos": [],
@@ -4633,7 +4651,7 @@
           "note": "实心图标（如状态圆点）取消描边设置",
           "kind": "组件",
           "file": "components.css",
-          "line": 1951,
+          "line": 2026,
           "selector": ".icon--filled",
           "media": "",
           "demos": [
@@ -4653,7 +4671,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1959,
+          "line": 2034,
           "selector": ".dp",
           "media": "",
           "demos": [
@@ -4667,7 +4685,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1968,
+          "line": 2043,
           "selector": ".dp__head",
           "media": "",
           "demos": [
@@ -4681,7 +4699,7 @@
           "note": "标题本身就是年月跳转的开关",
           "kind": "组件",
           "file": "components.css",
-          "line": 1975,
+          "line": 2050,
           "selector": ".dp__title",
           "media": "",
           "demos": [
@@ -4695,7 +4713,7 @@
           "note": "标题本身就是年月跳转的开关",
           "kind": "组件",
           "file": "components.css",
-          "line": 1992,
+          "line": 2067,
           "selector": ".dp__caret",
           "media": "",
           "demos": [
@@ -4708,7 +4726,7 @@
           "note": "年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2003,
+          "line": 2078,
           "selector": ".dp__picker",
           "media": "",
           "demos": [
@@ -4721,7 +4739,7 @@
           "note": "年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2004,
+          "line": 2079,
           "selector": ".dp__picker-head",
           "media": "",
           "demos": [
@@ -4734,7 +4752,7 @@
           "note": "年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2023,
+          "line": 2098,
           "selector": ".dp__picker-grid",
           "media": "",
           "demos": [
@@ -4747,7 +4765,7 @@
           "note": "年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2028,
+          "line": 2103,
           "selector": ".dp__picker-month",
           "media": "",
           "demos": [
@@ -4760,7 +4778,7 @@
           "note": "年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2039,
+          "line": 2114,
           "selector": ".dp__picker-month--current",
           "media": "",
           "demos": [
@@ -4773,7 +4791,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2048,
+          "line": 2123,
           "selector": ".dp__range-head",
           "media": "",
           "demos": [
@@ -4786,7 +4804,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2057,
+          "line": 2132,
           "selector": ".dp__range-start",
           "media": "",
           "demos": [
@@ -4799,7 +4817,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2070,
+          "line": 2145,
           "selector": ".dp__range-start--empty, .dp__range-start:disabled",
           "media": "",
           "demos": [
@@ -4812,7 +4830,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2077,
+          "line": 2152,
           "selector": ".dp__range-arrow",
           "media": "",
           "demos": [
@@ -4825,7 +4843,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2078,
+          "line": 2153,
           "selector": ".dp__range-end",
           "media": "",
           "demos": [
@@ -4838,7 +4856,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2079,
+          "line": 2154,
           "selector": ".dp__range-end--waiting",
           "media": "",
           "demos": [
@@ -4851,7 +4869,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2081,
+          "line": 2156,
           "selector": ".dp__nav",
           "media": "",
           "demos": [
@@ -4865,7 +4883,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2092,
+          "line": 2167,
           "selector": ".dp__grid",
           "media": "",
           "demos": [
@@ -4879,7 +4897,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2093,
+          "line": 2168,
           "selector": ".dp__dow",
           "media": "",
           "demos": [
@@ -4893,7 +4911,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2100,
+          "line": 2175,
           "selector": ".dp__d",
           "media": "",
           "demos": [
@@ -4907,7 +4925,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2114,
+          "line": 2189,
           "selector": ".dp__d--muted",
           "media": "",
           "demos": [
@@ -4921,7 +4939,7 @@
           "note": "今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆",
           "kind": "组件",
           "file": "components.css",
-          "line": 2118,
+          "line": 2193,
           "selector": ".dp__d--today",
           "media": "",
           "demos": [
@@ -4935,7 +4953,7 @@
           "note": "区间内、但两端之外的日子：浅底 + 正常文字。不能用实心品牌块 —— 碧青实心底配白字只有 2.44:1，一整段都是这种字会糊。底用 --surface-tint-2，它本来就是「小面积高亮」的令牌。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2122,
+          "line": 2197,
           "selector": ".dp__d--in-range",
           "media": "",
           "demos": [
@@ -4949,7 +4967,7 @@
           "note": "两端是实心品牌块。区间中间那个格子两侧不留圆角，视觉上连成一条 —— 否则每格都是独立圆角，区间读成散点。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2130,
+          "line": 2205,
           "selector": ".dp__d--sel",
           "media": "",
           "demos": [
@@ -4963,7 +4981,7 @@
           "note": "起点右侧、终点左侧的格子把相邻的圆角抹平，让区间连成带",
           "kind": "组件",
           "file": "components.css",
-          "line": 2137,
+          "line": 2212,
           "selector": ".dp__d--sel.dp__d--range-start",
           "media": "",
           "demos": [
@@ -4977,7 +4995,7 @@
           "note": "起点右侧、终点左侧的格子把相邻的圆角抹平，让区间连成带",
           "kind": "组件",
           "file": "components.css",
-          "line": 2138,
+          "line": 2213,
           "selector": ".dp__d--sel.dp__d--range-end",
           "media": "",
           "demos": [
@@ -4991,7 +5009,7 @@
           "note": "起点就是终点（区间只有一天）时两侧都保留圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 2143,
+          "line": 2218,
           "selector": ".dp__foot",
           "media": "",
           "demos": [
@@ -5005,7 +5023,7 @@
           "note": "起点就是终点（区间只有一天）时两侧都保留圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 2154,
+          "line": 2229,
           "selector": ".dp__summary",
           "media": "",
           "demos": [
@@ -5018,7 +5036,7 @@
           "note": "起点就是终点（区间只有一天）时两侧都保留圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 2171,
+          "line": 2246,
           "selector": ".dp__link",
           "media": "",
           "demos": [
@@ -5031,7 +5049,7 @@
           "note": "与文字成对出现时的间距",
           "kind": "组件",
           "file": "components.css",
-          "line": 2181,
+          "line": 2256,
           "selector": ".icon-text",
           "media": "",
           "demos": [],
@@ -5042,7 +5060,7 @@
           "note": "图标按钮：点击区域与同档位控件等高，图标本身 20px",
           "kind": "组件",
           "file": "components.css",
-          "line": 2188,
+          "line": 2263,
           "selector": ".icon-btn",
           "media": "",
           "demos": [
@@ -5055,7 +5073,7 @@
           "note": "图标按钮：点击区域与同档位控件等高，图标本身 20px",
           "kind": "组件",
           "file": "components.css",
-          "line": 2205,
+          "line": 2280,
           "selector": ".icon-btn--sm",
           "media": "",
           "demos": [
@@ -5068,7 +5086,7 @@
           "note": "破坏性操作（删除、清空）。只换颜色，不动尺寸与点击区域 —— 红色图标按钮和中性图标按钮必须一样好点。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2213,
+          "line": 2288,
           "selector": ".icon-btn--danger",
           "media": "",
           "demos": [
@@ -5081,7 +5099,7 @@
           "note": "空状态/降级用的图形容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 2224,
+          "line": 2299,
           "selector": ".icon-plate",
           "media": "",
           "demos": [],
@@ -5092,7 +5110,7 @@
           "note": "空状态/降级用的图形容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 2234,
+          "line": 2309,
           "selector": ".icon-plate--error",
           "media": "",
           "demos": [],
@@ -5103,7 +5121,7 @@
           "note": "标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制",
           "kind": "组件",
           "file": "components.css",
-          "line": 2244,
+          "line": 2319,
           "selector": ".tabs__icon",
           "media": "",
           "demos": [
@@ -5116,7 +5134,7 @@
           "note": "标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制",
           "kind": "组件",
           "file": "components.css",
-          "line": 2246,
+          "line": 2321,
           "selector": ".tabs__count",
           "media": "",
           "demos": [
@@ -5129,7 +5147,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 2272,
+          "line": 2347,
           "selector": ".skeleton-set",
           "media": "",
           "demos": [
@@ -5142,7 +5160,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 2274,
+          "line": 2349,
           "selector": ".skeleton-set__body",
           "media": "",
           "demos": [
@@ -5155,7 +5173,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 2282,
+          "line": 2357,
           "selector": ".skeleton-set__row",
           "media": "",
           "demos": [
@@ -5168,7 +5186,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 2284,
+          "line": 2359,
           "selector": ".skeleton-set__row--head",
           "media": "",
           "demos": [
@@ -5181,7 +5199,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 2286,
+          "line": 2361,
           "selector": ".skeleton-set__avatar",
           "media": "",
           "demos": [
@@ -5194,7 +5212,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 2293,
+          "line": 2368,
           "selector": ".skeleton-set--card .skeleton-set__body",
           "media": "",
           "demos": [],
@@ -5205,7 +5223,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 2295,
+          "line": 2370,
           "selector": ".skeleton-set--table .skeleton-set__row > .skeleton",
           "media": "",
           "demos": [],
@@ -8004,6 +8022,7 @@
     "grid-auto",
     "grid-news",
     "grid-split",
+    "hero",
     "icon--16",
     "icon--20",
     "icon--24",

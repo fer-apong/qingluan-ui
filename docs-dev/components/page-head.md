@@ -61,26 +61,33 @@
 
 ### 叠在背景图上（hero）
 
-组件本身不做背景图 —— 那是页面的视觉层，不是标题的语义。做法是**在外面套
-一个容器**，把图片铺满、"标题区"用 `fluid` 放进去。规范里的
-`.img-frame` + `--scrim` 就是为此提供的：
+hero 是**布局原语，不是组件** —— 它只管「占多高」，其余各归各的：
+
+| 关注点 | 归谁 |
+|---|---|
+| 占多高、怎么随视口变 | `.hero`（`layout` 层，已发布） |
+| 图片怎么填、要不要叠遮罩 | `.img-frame` / `.img-frame--scrim` |
+| 标题、导语、元信息排版 | `UiPageHead`（传 `fluid`） |
+
+<!-- demo-layout: stack -->
+<!-- demo: page-head-hero -->
 
 ```vue
 <section class="hero">
-  <div class="img-frame img-frame--scrim hero__media">
+  <div class="img-frame img-frame--none img-frame--scrim">
     <img
-      src="/hero-1920.webp"
-      srcset="/hero-800.webp 800w, /hero-1280.webp 1280w, /hero-1920.webp 1920w"
+      src="/hero-workspace.webp"
+      srcset="/hero-workspace-960.webp 960w, /hero-workspace.webp 1280w"
       sizes="100vw"
       alt=""
-      width="3840"
-      height="2160"
+      width="1280"
+      height="822"
       loading="eager"
       fetchpriority="high"
     />
   </div>
 
-  <div class="container hero__content">
+  <div class="container">
     <UiPageHead
       fluid
       title="专注产品研发"
@@ -93,46 +100,35 @@
 ```
 
 ```css
-/* 高度跟随视口，不用固定比例 —— 手机竖屏与桌面差 4 倍，任何比例都会错。
-   数值与理由见「图片」页第 02 节。 */
-.hero {
-  position: relative;
-  height: 70svh;
-  min-height: 420px;
-  max-height: 760px;
-  overflow: hidden;
-  color: #fff;
-}
-.hero__media {
-  position: absolute;
-  inset: 0;
-  border-radius: 0;
-}
-.hero__media > img { width: 100%; height: 100%; object-fit: cover; }
-.hero__content {
-  position: relative;
-  display: flex;
-  align-items: end;
-  height: 100%;
-  padding-bottom: var(--space-12);
-}
-/* 白字压在图上：标题与导语要改成反色。 */
+/* 叠在图上要白字反色 —— .hero 不管配色，浅色 hero 用深字、深色用浅字。 */
 .hero .page-head__title,
 .hero .page-head__lead { color: #fff; }
-.hero .page-head__lead { opacity: 0.9; }
+.hero .page-head__lead { opacity: 0.92; }
+.hero .page-head__meta { color: rgba(255, 255, 255, 0.82); }
 ```
 
-**为什么要拆成两层：** 背景图、遮罩、高度、文字颜色这四件事都由**页面**
-决定 —— 换一张图、换一个遮罩深度、要不要吸顶，都与「标题区」无关。
-`UiPageHead` 只负责标题、导语、元信息的排版，传 `fluid` 之后它不再管宽度，
-交给外层容器。这样两边的职责都不破。
+**不用写任何高度规则。** `.hero` 已经处理好了三件事：
 
-- `img` 的 `alt=""`：这是纯装饰背景，文字已经在 HTML 里，读屏不需要再念一遍图。
-  真正承载信息的图片不能留空。
-- **对比度要自己保证。** `.img-frame--scrim` 的下半部渐变只压到 68% 黑，
-  浅色图配白字仍可能不够。深色图不够深就换图，或把遮罩调深 —— 组件不会替你算。
-- 这一层没有 `.hero` 这个框架类，是页面自己的容器。规范只规定数值（70svh、
-  min 420、max 760），不发布类名 —— 理由见「图片」页第 02 节。
+- 高度跟随视口（`70svh`，加 `min-height: 420px` 与 `max-height: 760px`）。
+  固定比例在手机竖屏只占 30% 可用高、手机横屏却超出屏幕 —— 依据见
+  「图片」页第 02 节。
+- 里面的 `.img-frame` 自动铺满、`object-fit: cover` 自动居中。
+- 内容容器自动压在图片之上（`.hero > .container` 有 `position: relative`）。
+
+**两点必须自己处理：**
+
+- **白字反色。** `.hero` 只管高度、不管配色 —— 强制白色会在浅色图上读不出来。
+  上面那几行 CSS 是必需的，不是可选的美化。
+- **对比度。** `--scrim` 的下半部渐变只压到 68% 黑，浅色图配白字仍可能不够。
+  深色图不够深就换图，或把遮罩调深 —— 组件不会替你算。
+
+**图片本身：** `alt=""`（纯装饰背景，文字已在 HTML 里；承载信息的图不能留空）、
+`srcset` 按视口出图（不要让手机下载 1280px）。
+圆角用 `.img-frame--none` —— `.img-frame` 默认带卡片圆角，hero 要贴边。
+
+> 文档站这张示例图来自 Wikimedia Commons 的 CC0 图片。
+> **组件与规范本身不带任何图片** —— 图片是你的资产，`.hero` 只提供尺寸与分层。
+
 
 ## ② 基础用法
 

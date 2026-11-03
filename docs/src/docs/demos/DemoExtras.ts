@@ -549,7 +549,7 @@ export const DemoPageHead = defineComponent({
   props: {
     variant: {
       type: String as PropType<
-        "default" | "compact" | "fluid" | "title-slot" | "lead-slot"
+        "default" | "compact" | "fluid" | "title-slot" | "lead-slot" | "hero"
       >,
       default: "default",
     },
@@ -573,6 +573,30 @@ export const DemoPageHead = defineComponent({
             ]),
           meta: meta.meta,
         });
+      }
+
+      if (props.variant === "hero") {
+        return h("section", { class: "hero" }, [
+          h("div", { class: "img-frame img-frame--none img-frame--scrim phdemo__hero-media" }, [
+            h("img", {
+              src: "../demo/hero-workspace.webp",
+              srcset:
+                "../demo/hero-workspace-960.webp 960w, ../demo/hero-workspace.webp 1280w",
+              sizes: "100vw",
+              alt: "",
+              width: "1280",
+              height: "822",
+              loading: "lazy",
+            }),
+          ]),
+          h("div", { class: "container phdemo__hero-content" }, [
+            h(UiPageHead, {
+              fluid: true,
+              title: "专注产品研发",
+              lead: "适合多场景使用的高性能工作站。",
+            }, meta),
+          ]),
+        ]);
       }
 
       if (props.variant === "lead-slot") {

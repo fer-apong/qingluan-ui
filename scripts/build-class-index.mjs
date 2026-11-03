@@ -7,8 +7,14 @@
  *   node scripts/build-class-index.mjs --check  → 只校验是否同步
  *
  * 数据来源是 src/styles 下随包发布的样式表，产物是：
- *   docs/classes.json          机器可读清单
+ *   src/styles/classes.json    机器可读清单（**随包发布**，使用方可直接查）
+ *   docs/classes.json          同一份内容的副本，文档站用
  *   docs/classes.html          页面里 <!-- CLASSES:BEGIN/END --> 之间的表格
+ *
+ * ⚠️ 为什么要发一份进包：使用方拿到的是 18 个 CSS 文件，没有任何索引 ——
+ *    想确认「有没有现成的类」只能通读或用 grep 猜关键词。结果就是
+ *    「规范里预置了，但用户不知道，于是自己再写一遍」。
+ *    这份 JSON 只有几十 KB，配合包内 README 的速查表，是发现性的根治。
  *
  * 为什么必须生成：手写速查表一定会在某次改样式后失真，而失真的速查表
  * 比没有更糟 —— 读者照着写类名，结果没效果。以样式表为唯一来源，
@@ -26,6 +32,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const STYLE_DIR = path.join(ROOT, "src", "styles");
 const DOCS_DIR = path.join(ROOT, "docs");
 const JSON_OUT = path.join(DOCS_DIR, "classes.json");
+/* 随包发布的同一份清单。src/styles 的复制规则是 *.css / *.json，
+   所以放在这里会自动进 dist-package 与 npm 包。 */
+const PKG_JSON_OUT = path.join(STYLE_DIR, "classes.json");
 const PAGE = path.join(DOCS_DIR, "classes.html");
 const CHECK = process.argv.includes("--check");
 
@@ -416,14 +425,37 @@ const json = JSON.stringify({
   missingDemo,
 }, null, 2) + "\n";
 
+/* 随包发布的那份只留「查类名」需要的字段。
+   demos / snippet / line / media 是文档站自用（哪页有演示、示例片段、
+   媒体查询），对使用方是噪声，而且占了大半体积（253 KB → 约 60 KB）。
+   字段名保持与文档站那份一致，方便两边用同一套心智查找。 */
+const pkgJson = JSON.stringify({
+  stats: { total: all.length },
+  groups: groups.map((g) => ({
+    title: g.title,
+    kind: g.kind,
+    file: g.file,
+    classes: g.classes.map((c) => ({
+      name: c.name,
+      selector: c.selector,
+      kind: c.kind,
+      note: c.note,
+      file: c.file,
+    })),
+  })),
+}, null, 2) + "\n";
+fs.writeFileSync(PKG_JSON_OUT, pkgJson);
+
 if (CHECK) {
   const prevJson = fs.existsSync(JSON_OUT) ? fs.readFileSync(JSON_OUT, "utf8") : "";
+  const prevPkgJson = fs.existsSync(PKG_JSON_OUT) ? fs.readFileSync(PKG_JSON_OUT, "utf8") : "";
   const prevPage = fs.existsSync(PAGE) ? fs.readFileSync(PAGE, "utf8") : "";
   const nextPage = prevPage.includes(BEGIN) && prevPage.includes(END)
     ? prevPage.slice(0, prevPage.indexOf(BEGIN)) + generated + prevPage.slice(prevPage.indexOf(END) + END.length)
     : prevPage;
   const problems = [];
   if (prevJson !== json) problems.push("docs/classes.json 与样式表不同步");
+  if (prevPkgJson !== pkgJson) problems.push("src/styles/classes.json（随包发布）与样式表不同步");
   if (prevPage !== nextPage) problems.push("docs/classes.html 的表格与样式表不同步");
   if (problems.length) {
     console.error("✗ " + problems.join("；"));
@@ -435,6 +467,8 @@ if (CHECK) {
 }
 
 fs.writeFileSync(JSON_OUT, json);
+
+
 const page = fs.readFileSync(PAGE, "utf8");
 if (!page.includes(BEGIN) || !page.includes(END)) {
   console.error(`✗ ${path.relative(ROOT, PAGE)} 缺少 ${BEGIN} / ${END} 标记`);

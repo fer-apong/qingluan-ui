@@ -101,6 +101,35 @@ import { UiModal } from 'ui-standards'
 
 完整步骤（含验收清单、换主色、常见问题）见文档站首页「开始使用」。
 
+## 预置类
+
+组件之外，规范还发布了一批**结构类** —— 它们是 HTML 原语，不是组件，
+但已经带好尺寸、间距与多端行为，**不要自己再写一遍**。
+
+| 类 | 用于 | 要点 |
+|---|---|---|
+| `.container` | 页面限宽居中 | 默认带水平内边距 |
+| `.container--narrow` | 长文正文列 | 720px |
+| `.container--full` | 通栏 | 取消限宽与内边距 |
+| `.hero` | 首屏大图区 | 高度跟视口，自动叠图与压层 |
+| `.img-frame` | 图片容器 | 比例由容器定，图片 `object-fit: cover` |
+| `.img-frame--1x1` / `--3x2` / `--4x3` | 固定比例 | 卡片类只用这三个 |
+| `.img-frame--scrim` | 图上压字 | 下半部深色渐变，保证文字可读 |
+| `.img-frame--none` | 贴边大图 | 去掉圆角 |
+| `.row` / `.col` / `.col-auto` | 横向排列 | 自动换行，`.col` 等分 |
+| `.stack` | 纵向排列 | 统一间距 |
+| `.prose` | 长文排版 | 标题、段落、列表、表格一次接好 |
+| `.page-head` | 页面标题区 | 也可用 `UiPageHead` 组件 |
+| `.card` | 内容卡片 | 也可用 `UiCard` 组件 |
+| `.btn` / `.btn--primary` / `--outline` / `--text` | 按钮 | 组件之外需要纯 CSS 时用 |
+| `.tag` / `.tag--success` / `--warning` / `--error` | 标签徽章 | |
+| `.text-mono` | 等宽文字 | 数字、编号、代码片段 |
+| `.u-sticky` / `.u-scroll-x` / `.u-overscroll-contain` / `.u-sr-only` | 行为工具类 | 吸顶、横向滚动、滚动隔离、仅读屏 |
+
+**完整清单（含每个类的说明与所在文件）在
+[`src/styles/classes.json`](src/styles/classes.json)。** 想确认「有没有现成的类」，
+查这个文件，不要凭印象再写一套。文档站的「类名速查」页有同一份数据的可搜索版本。
+
 ## 图标
 
 内置 329 个界面图标（Tabler，MIT）与 71 个品牌 logo（Simple Icons，CC0）。
