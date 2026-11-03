@@ -61,8 +61,12 @@ html {
   color: var(--text-heading);
 }
 
-.container > h2,
-.component-doc > h2 {
+/* ⚠️ :not([data-demo-h2]) 排除演示岛里由 h1 降级来的元素
+   （main.ts 的 mountDemoIslands）。它原本是组件自己的 h1，
+   字号由组件类决定，不该按文档站的 h2 排版 —— 否则 page-head 演示的
+   标题会从 44px 被压成 32px。 */
+.container > h2:not([data-demo-h2]),
+.component-doc > h2:not([data-demo-h2]) {
   font-size: var(--fs-h2);
   line-height: var(--lh-heading);
   font-weight: 600;
@@ -154,7 +158,9 @@ h3.subhead {
   margin-top: var(--space-3);
 }
 
-section {
+/* 区块间距。⚠️ 排除演示区：演示里也可能用 <section>（如 hero），
+   那是组件的结构，不该继承文档站的区块节奏。 */
+section:not([data-demo] section) {
   margin-top: var(--space-14);
 }
 
@@ -267,7 +273,8 @@ span.mid {
       （组件定义的是 20px），连带 margin 也被撑回浏览器默认值。
       组件页的 h1–h4 由生成器直接输出在 .component-doc 内，所以两组都要列。 */
 .container > h1, .head > h1, .component-doc > h1 { font-size: var(--fs-h2); }
-.container > h2, .component-doc > h2 { font-size: var(--fs-h3); }
+.container > h2:not([data-demo-h2]),
+.component-doc > h2:not([data-demo-h2]) { font-size: var(--fs-h3); }
 .container > h3, .component-doc > h3 { font-size: var(--fs-h4); }
 
 .head { padding-top: var(--space-8); }
@@ -275,8 +282,10 @@ span.mid {
 .lead { font-size: var(--fs-body); }
 
 @media (min-width: 768px) {
+  /* 与基础档保持同一套排除：data-demo-h2 是演示岛里由 h1 降级来的元素 */
   .container > h1, .head > h1, .component-doc > h1 { font-size: var(--fs-h1); }
-  .container > h2, .component-doc > h2 { font-size: var(--fs-h2); }
+  .container > h2:not([data-demo-h2]),
+  .component-doc > h2:not([data-demo-h2]) { font-size: var(--fs-h2); }
   .container > h3, .component-doc > h3 { font-size: var(--fs-h3); }
 
   .head { padding-top: var(--space-12); }
@@ -579,16 +588,22 @@ span.mid {
 
    ⚠️ 列 ul/ol 时排除 .md-list：组件页的 Markdown 列表由生成器给出，
       已经带自己的缩进与容器宽度，再套一层限宽会把列表截断在半途。 */
-.docs-columns > .container :is(p, ul:not(.md-list), ol:not(.md-list), .note, .lead, .sub) {
+/* 段落行宽上限。⚠️ 排除演示区 —— 组件里的 <p> 有自己的宽度语义
+   （.page-head__lead 是 64ch），套上 860px 会把它撑宽。 */
+.docs-columns > .container :is(p, ul:not(.md-list), ol:not(.md-list), .note, .lead, .sub):not([data-demo] *) {
   max-width: var(--docs-prose-max);
 }
 
 /* 正文列表 —— 基础层把所有元素的 padding 清零了，列表的缩进与
    标记位也在其中。不补回来，序号和圆点会跑到内容框外面，看不见。
 
-   ⚠️ 只作用于正文直属列表：.md-list 由 components-page.css 管，
-      .pick__list 之类有自己的排版，都不能被这里覆盖。 */
-.docs-columns > .container :is(ul, ol):not(.md-list, .pick__list, .tab-list, [class*="__list"]) {
+   ⚠️ 必须排除整片演示区（:not([data-demo] *)），不能点名单排。
+      演示里渲染的是真实组件，组件自己的列表（.list / .steps /
+      .breadcrumb / .md-list）各有排版。原先只排除了几个已知类名，
+      .list / .steps / .breadcrumb 全漏了 —— 实测它们被塞进 24px
+      缩进 + 12px 外边距 + 14px 字号，整块内容比周围小一圈。
+      「点名单排」永远会漏，排除整片区域才是对的。 */
+.docs-columns > .container :is(ul, ol):not(.md-list, .pick__list, .tab-list, [class*="__list"]):not([data-demo] *) {
   padding-left: var(--space-6);
   margin-block: var(--space-3);
   font-size: var(--fs-ui);
@@ -596,7 +611,7 @@ span.mid {
   color: var(--text-body);
 }
 
-.docs-columns > .container :is(ul, ol):not(.md-list, .pick__list, .tab-list, [class*="__list"]) > li + li {
+.docs-columns > .container :is(ul, ol):not(.md-list, .pick__list, .tab-list, [class*="__list"]):not([data-demo] *) > li + li {
   margin-top: var(--space-2);
 }
 
@@ -719,7 +734,9 @@ span.mid {
 
 /* 窄屏不需要「正文窄、数据宽」的参差 —— 可用宽本来就接近正文行宽，
    再限宽会让段落和表格边缘对不齐，反而更乱。 */
-.docs-columns > .container :is(p, ul:not(.md-list), ol:not(.md-list), .note, .lead, .sub) {
+/* ⚠️ 这条只是把限宽取消，但同样要排除演示区 —— 保持五处规则口径一致，
+   否则将来某处改成 max-width: 某值 时会悄悄污染组件。 */
+.docs-columns > .container :is(p, ul:not(.md-list), ol:not(.md-list), .note, .lead, .sub):not([data-demo] *) {
   max-width: none;
 }
 
@@ -757,7 +774,8 @@ span.mid {
     );
   }
 
-  .docs-columns > .container :is(p, ul:not(.md-list), ol:not(.md-list), .note, .lead, .sub) {
+  /* 与基础档同一套排除，见上文 */
+  .docs-columns > .container :is(p, ul:not(.md-list), ol:not(.md-list), .note, .lead, .sub):not([data-demo] *) {
     max-width: var(--docs-prose-max);
   }
 }

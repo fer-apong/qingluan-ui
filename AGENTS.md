@@ -79,11 +79,15 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：`v2.4.21` 的改动待提交
+- 工作区：`v2.4.22` 的改动待提交
 - 进行中：组件页按「一页页过」整理。已过 10 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer。
   其中 tooltip、toast、pagination、site-header、site-footer 各修出了真缺陷
-- 版本：`2.4.21`。卡片：底栏双重内边距修正、① 段演示拆成一一对应；
+- 版本：`2.4.22`。**`check-overflow` 新增「文档站样式不得漏进演示区」断言**：
+  禁用层外规则、比对组件元素的计算样式。一上线就抓到 breadcrumb / list /
+  steps / tabs / page-head 五页的真实污染。判定组件元素用
+  `docs/classes.json`，不用期望值清单（那是第五份真相）。
+  上一版 2.4.21 是卡片：底栏双重内边距修正、① 段演示拆成一一对应；
   **文档站裸标签规则第四次漏进演示区**（`.component-doc h3` 命中组件标题）。
   上一版 2.4.20 是卡片页整理：默认插槽从 `<p>` 改为 `<div>`（`<p>`
   放不了 `<ul>`）、`padded=false` 补齐正文与底栏、`interactive` 缺 `href`

@@ -65,11 +65,16 @@ function mountDemoIslands(): void {
        组件页本身就是一页，「页面标题区」这类演示每渲染一个就多一个 h1 ——
        实测 page-head 页有 4 个 h1（页面标题 + 三个演示），既破坏文档大纲，
        也正好违反被演示组件自己写的边界「一页只能有一个」。
-       视觉不受影响：字号来自 .page-head__title 这个类，不是标签名。
-       只降 h1：演示里出现的 h2/h3 是示例内容的一部分，留着更真实。 */
+       只降 h1：演示里出现的 h2/h3 是示例内容的一部分，留着更真实。
+
+       ⚠️ 降级后必须打 data-demo-h2，并让文档站的标题规则排除它。
+          否则 .container > h2 会命中这个「本来是 h1 的」元素，
+          把它按文档站的 h2 排版（字号 32、下边距 4），组件定义的字号被盖掉。
+          实测就是这样：page-head 演示的标题从 44px 变成 32px。 */
     for (const h1 of node.querySelectorAll("h1")) {
       const h2 = document.createElement("h2");
       for (const attr of h1.attributes) h2.setAttribute(attr.name, attr.value);
+      h2.setAttribute("data-demo-h2", "");
       h2.innerHTML = h1.innerHTML;
       h1.replaceWith(h2);
     }

@@ -17,7 +17,7 @@
       <div class="tdemo__panel">
         <h3>型号 A1</h3>
         <p>面向小团队的入门型号，标配 16 GB 内存与 512 GB 固态硬盘。</p>
-        <p>
+        <p class="tdemo__tags">
           <span class="tag tag--success">现货</span>
           <span class="tag">含 3 年保修</span>
         </p>

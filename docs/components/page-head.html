@@ -83,7 +83,12 @@
 .hero .page-head__title,
 .hero .page-head__lead { color: #fff; }
 .hero .page-head__lead { opacity: 0.92; }
-.hero .page-head__meta { color: rgba(255, 255, 255, 0.82); }</pre>
+.hero .page-head__meta { color: rgba(255, 255, 255, 0.82); }
+
+/* 压在图上时要去掉标题区自己的上下留白 —— .hero 已经给了 padding-bottom，
+   再叠一层会让文字离底边过远、离顶部过近。 */
+.hero .page-head { padding-top: 0; }
+.hero .container { padding-bottom: 0; }</pre>
 <p class="sub"><b>不用写任何高度规则。</b> <code>.hero</code> 已经处理好了三件事：</p>
 <ul class="md-list"><li>高度跟随视口（<code>70svh</code>，加 <code>min-height: 420px</code> 与 <code>max-height: 760px</code>）。固定比例在手机竖屏只占 30% 可用高、手机横屏却超出屏幕 —— 依据见「图片」页第 02 节。</li><li>里面的 <code>.img-frame</code> 自动铺满、<code>object-fit: cover</code> 自动居中。</li><li>内容容器自动压在图片之上（<code>.hero &gt; .container</code> 有 <code>position: relative</code>）。</li></ul>
 <p class="sub"><b>两点必须自己处理：</b></p>

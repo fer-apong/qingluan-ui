@@ -129,7 +129,11 @@
 .tdemo__panel p{margin:0 0 var(--space-2);font-size:var(--fs-ui);line-height:1.7;color:var(--text-secondary)}
 .tdemo__panel p:last-child{margin-bottom:0}
 .tdemo__panel ul{margin:0;padding-left:1.2em;font-size:var(--fs-ui);line-height:1.8;color:var(--text-secondary)}
-.tdemo__panel .tag{margin-right:var(--space-1)}
+/* 两个并列徽章之间留一点间距。
+   ⚠️ 间距加在包裹行上（.tdemo__tags），不给 .tag 本身加 margin ——
+      .tag 是组件自己的类，给它加任何盒模型属性都会污染组件，
+      check-overflow 的「文档站样式漏进演示区」会直接报出来。 */
+.tdemo__tags{display:flex;flex-wrap:wrap;gap:var(--space-1)}
 .tdemo__kbd{
   display:inline-block;
   min-width:18px;padding:1px 5px;
@@ -169,6 +173,9 @@
 .shdemo__stage--dark{background:var(--color-ink-800)}
 
 /* 演示里的页脚不带上外边距。
+   ⚠️ 这是「演示舞台对组件的有意覆盖」，不是样式泄漏。
+      check-overflow 的「文档站样式漏进演示区」断言会跳过选择器里
+      带 .shdemo__stage 的规则，否则每次都会被判成污染。
    .site-footer 的 margin-top 是「与上方正文的距离」，演示舞台上方没有正文，
    留着就变成品牌行前面一大块空白（120px），看起来像页脚自己有问题。
    置零后演示只呈现页脚本身，上方留白只剩它自己的 padding-top。 */
@@ -189,6 +196,9 @@
 /* 页面标题区演示：带图页头。
    图片在 .hero 里由 .hero > .img-frame 铺满（那两条是 layout 层的）。
    这里只补演示舞台需要的两项：裁掉圆角、白字反色。 */
+/* ⚠️ 下面这几条与组件页示例代码块里的 CSS 逐字对应 —— 演示看到的就是
+   读者复制走的。check-overflow 会把它们当成「有意覆盖」跳过（选择器含
+   .phdemo__），因为它们本来就是示例自己要的样式，不是文档站泄漏。 */
 .phdemo__hero-content{padding-bottom:0}
 .phdemo__hero-content .page-head{padding-top:0}
 .phdemo__hero-content .page-head__title,

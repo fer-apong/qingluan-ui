@@ -105,6 +105,11 @@ hero 是**布局原语，不是组件** —— 它只管「占多高」，其余
 .hero .page-head__lead { color: #fff; }
 .hero .page-head__lead { opacity: 0.92; }
 .hero .page-head__meta { color: rgba(255, 255, 255, 0.82); }
+
+/* 压在图上时要去掉标题区自己的上下留白 —— .hero 已经给了 padding-bottom，
+   再叠一层会让文字离底边过远、离顶部过近。 */
+.hero .page-head { padding-top: 0; }
+.hero .container { padding-bottom: 0; }
 ```
 
 **不用写任何高度规则。** `.hero` 已经处理好了三件事：

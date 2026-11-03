@@ -51,6 +51,19 @@ const WIDTHS = [
 ];
 const HEIGHT = 900;
 
+/* 组件类名清单 —— 判定「哪个元素是组件的」用。
+   来源是生成物 docs/classes.json，不手写第二份。
+   演示里手写的辅助类（.card-media-fill 之类）不在其中，
+   它们的样式本来就来自层外的 docs/demo/*.css，比对时要跳过。 */
+const COMPONENT_CLASSES = (() => {
+  const file = path.join(ROOT, "docs", "classes.json");
+  if (!fs.existsSync(file)) {
+    throw new Error("找不到 docs/classes.json —— 先跑 npm run build:classes");
+  }
+  const data = JSON.parse(fs.readFileSync(file, "utf8"));
+  return data.groups.flatMap((g) => g.classes.map((c) => c.name));
+})();
+
 /* ---------- 页面清单：从 vite.config.ts 读，不另立一份 ---------- */
 
 /* 页面列表的唯一来源是 docs/vite.config.ts 的 PAGES。这里直接解析它，
@@ -261,6 +274,150 @@ const MEASURE = () => {
   };
 };
 
+/* ---------- 文档站样式有没有漏进演示区 ----------
+   把「层外的、能命中演示区元素」的规则逐条禁用，比对组件元素前后的
+   计算样式。两次不同 = 文档站的样式打穿了组件。
+
+   为什么不用「期望值清单」：那需要手抄一份「卡片标题应为 20px」，
+   而真相在 src/styles 里。抄一份就多一个会漂移的真相 —— 组件改了值，
+   清单不跟着改，检查开始说谎，比没有检查更糟。
+
+   这个写法只问「关掉文档站样式后，组件变不变」，不需要知道正确值。
+   而且任何属性被污染都能抓到，不用提前想到要查什么。
+
+   ⚠️ 演示里有一部分样式本来就来自层外的 docs/demo/*.css
+      （.card-media-fill、.card-list 这些示例辅助类）。它们不在
+      classes.json 里，所以不会被当成「组件元素」比对 —— 清单是脚本
+      算的，不用手写第二份。
+
+   ⚠️ 只比非继承属性。font-family / line-height / color 会从祖先继承，
+      关掉文档站样式后祖先变了，元素跟着变是正常的，不是污染。 */
+const PROBE_STYLE_LEAK = ({ componentClasses }) => {
+  const isComponentEl = (el) => {
+    const cls = typeof el.className === "string" ? el.className.split(/\s+/) : [];
+    return cls.some((c) => c && componentClasses.includes(c));
+  };
+
+  /* 继承属性不参与比对：祖先被改时它们跟着变，属于预期 */
+  const PROPS = [
+    "fontSize",
+    "fontWeight",
+    "marginTop",
+    "marginBottom",
+    "marginLeft",
+    "marginRight",
+    "paddingTop",
+    "paddingBottom",
+    "paddingLeft",
+    "paddingRight",
+    "borderTopWidth",
+    "borderBottomWidth",
+    "borderTopLeftRadius",
+    "borderTopRightRadius",
+    "backgroundColor",
+    "display",
+    "gap",
+    "width",
+    "height",
+    "aspectRatio",
+    "alignItems",
+    "justifyContent",
+    "textDecorationLine",
+  ];
+
+  const snap = (els) =>
+    els.map((el) => {
+      const cs = getComputedStyle(el);
+      const rec = {};
+      for (const p of PROPS) rec[p] = cs[p];
+      return rec;
+    });
+
+  /* 只取演示区里、属于组件的元素（最多 200 个，够判定了） */
+  const targets = [...document.querySelectorAll("[data-demo] *")]
+    .filter(isComponentEl)
+    .slice(0, 200);
+  if (targets.length === 0) return { skipped: "演示区里没有组件元素" };
+
+  const before = snap(targets);
+
+  /* 找出所有「层外且能命中任意目标」的规则，逐条禁用 */
+  const disabled = [];
+  const collect = (list, sheet, inLayer) => {
+    for (const rule of list) {
+      if (rule.cssRules && rule.constructor.name === "CSSLayerBlockRule") {
+        collect([...rule.cssRules], sheet, true);
+        continue;
+      }
+      if (!rule.selectorText) {
+        if (rule.cssRules) collect([...rule.cssRules], sheet, inLayer);
+        continue;
+      }
+      if (inLayer) continue;
+      /* 演示舞台对组件的有意覆盖（.shdemo__stage 里那几条）不算泄漏：
+         它们本来就是文档站为了让演示“看起来像真实页面”而写的。
+         用选择器前缀判定，不维护豁免清单。 */
+      /* ⚠️ 演示前缀的规则一律跳过。shdemo__ / phdemo__ 都是演示自己的
+         样式（组件页示例代码块里写着同一份），不是文档站泄漏。
+         命名约定在这里发挥作用：凡是演示专用类都带这两类前缀。 */
+      if (/.(sh|ph|t|cdemo|pdemo|mdemo)demo__/.test(rule.selectorText)) continue;
+      let hits = false;
+      try {
+        hits = targets.some((el) => el.matches(rule.selectorText));
+      } catch {
+        continue; /* 伪类 / 不支持的语法，跳过 */
+      }
+      if (!hits) continue;
+      /* 禁用单条规则：把它的 style 清空，记下原文以便还原 */
+      const saved = rule.style.cssText;
+      rule.style.cssText = "";
+      disabled.push({ rule, saved, selector: rule.selectorText });
+    }
+  };
+  for (const sheet of document.styleSheets) {
+    try {
+      collect([...sheet.cssRules], sheet, false);
+    } catch {
+      /* 跨域样式表读不到，跳过 */
+    }
+  }
+
+  /* 逐条禁用、逐条还原 —— 这样才能报出「是哪一条规则」。
+     一次性全禁只回答「有没有污染」，回答不了「怎么修」。 */
+  const leaks = [];
+  for (const d of disabled) {
+    d.rule.style.cssText = "";
+    const after = snap(targets);
+    d.rule.style.cssText = d.saved;
+    for (let i = 0; i < targets.length; i++) {
+      for (const p of PROPS) {
+        if (before[i][p] !== after[i][p]) {
+          leaks.push({
+            el:
+              targets[i].tagName.toLowerCase() +
+              (typeof targets[i].className === "string"
+                ? "." + targets[i].className.split(/s+/).filter(Boolean).join(".")
+                : ""),
+            prop: p,
+            before: before[i][p],
+            after: after[i][p],
+            rule: d.selector,
+          });
+          break;
+        }
+      }
+      if (leaks.length >= 12) break;
+    }
+    if (leaks.length >= 12) break;
+  }
+
+  return {
+    targets: targets.length,
+    outsideRules: disabled.length,
+    leaks,
+  };
+};
+
 /* ---------- 主流程 ---------- */
 
 async function main() {
@@ -371,6 +528,30 @@ async function main() {
             width,
             reason: `块前题头的间距方向反了（应离上文更远、离下文更近）：${sample}`,
           });
+        }
+        /* 文档站样式有没有漏进演示区。
+           只在组件页、最大档、每页一次 —— 这是「样式作用域」问题，
+           与视口宽度无关，跑 15 遍纯属浪费。
+
+           做法：禁用层外规则，比对组件元素的计算样式。变了 = 污染。
+           见 PROBE_STYLE_LEAK 的注释（为什么不用期望值清单）。 */
+        if (width === WIDTHS[WIDTHS.length - 1] && name.startsWith("components/")) {
+          const probe = await page.evaluate(PROBE_STYLE_LEAK, {
+            componentClasses: COMPONENT_CLASSES,
+          });
+          if (probe.leaks?.length) {
+            const sample = probe.leaks
+              .slice(0, 4)
+              .map((l) => `${l.el} 的 ${l.prop}：应 ${l.after}，被 ${l.rule} 改成 ${l.before}`)
+              .join("；");
+            failures.push({
+              page: name,
+              width,
+              reason:
+                `文档站样式漏进了演示区（${probe.leaks.length} 处，` +
+                `层外规则命中 ${probe.targets} 个组件元素）：${sample}`,
+            });
+          }
         }
         /* 宽档下侧栏必须真的在、且吸顶。
            两种情况都会让「左侧导航消失」而任何既有断言都不报：
