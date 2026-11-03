@@ -52,6 +52,61 @@
 &lt;/div&gt;</pre></div></div>
 <p class="sub">演示里的虚线框代表外层容器，真实项目里没有这个框。</p>
 <p class="sub"><b>什么时候该传 <code>fluid</code>：</b> 把它放进任何已经有水平内边距的元素里时都该传。判断方法 —— 打开页面看一眼标题的左边缘是否比下方的正文更靠右，偏了就是多缩进了一层。</p>
+<h3 id="h3-叠在背景图上-hero">叠在背景图上（hero）</h3>
+<p class="sub">组件本身不做背景图 —— 那是页面的视觉层，不是标题的语义。做法是<b>在外面套一个容器</b>，把图片铺满、&quot;标题区&quot;用 <code>fluid</code> 放进去。规范里的 <code>.img-frame</code> + <code>--scrim</code> 就是为此提供的：</p>
+<pre class="lang-vue">&lt;section class=&quot;hero&quot;&gt;
+  &lt;div class=&quot;img-frame img-frame--scrim hero__media&quot;&gt;
+    &lt;img
+      src=&quot;/hero-1920.webp&quot;
+      srcset=&quot;/hero-800.webp 800w, /hero-1280.webp 1280w, /hero-1920.webp 1920w&quot;
+      sizes=&quot;100vw&quot;
+      alt=&quot;&quot;
+      width=&quot;3840&quot;
+      height=&quot;2160&quot;
+      loading=&quot;eager&quot;
+      fetchpriority=&quot;high&quot;
+    /&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;container hero__content&quot;&gt;
+    &lt;UiPageHead
+      fluid
+      title=&quot;专注产品研发&quot;
+      lead=&quot;适合多场景使用的高性能工作站。&quot;
+    &gt;
+      &lt;template #meta&gt;&lt;span&gt;2026 年度新品&lt;/span&gt;&lt;/template&gt;
+    &lt;/UiPageHead&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</pre>
+<pre class="lang-css">/* 高度跟随视口，不用固定比例 —— 手机竖屏与桌面差 4 倍，任何比例都会错。
+   数值与理由见「图片」页第 02 节。 */
+.hero {
+  position: relative;
+  height: 70svh;
+  min-height: 420px;
+  max-height: 760px;
+  overflow: hidden;
+  color: #fff;
+}
+.hero__media {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+.hero__media &gt; img { width: 100%; height: 100%; object-fit: cover; }
+.hero__content {
+  position: relative;
+  display: flex;
+  align-items: end;
+  height: 100%;
+  padding-bottom: var(--space-12);
+}
+/* 白字压在图上：标题与导语要改成反色。 */
+.hero .page-head__title,
+.hero .page-head__lead { color: #fff; }
+.hero .page-head__lead { opacity: 0.9; }</pre>
+<p class="sub"><b>为什么要拆成两层：</b> 背景图、遮罩、高度、文字颜色这四件事都由<b>页面</b> 决定 —— 换一张图、换一个遮罩深度、要不要吸顶，都与「标题区」无关。 <code>UiPageHead</code> 只负责标题、导语、元信息的排版，传 <code>fluid</code> 之后它不再管宽度，交给外层容器。这样两边的职责都不破。</p>
+<ul class="md-list"><li><code>img</code> 的 <code>alt=&quot;&quot;</code>：这是纯装饰背景，文字已经在 HTML 里，读屏不需要再念一遍图。真正承载信息的图片不能留空。</li><li><b>对比度要自己保证。</b> <code>.img-frame--scrim</code> 的下半部渐变只压到 68% 黑，浅色图配白字仍可能不够。深色图不够深就换图，或把遮罩调深 —— 组件不会替你算。</li><li>这一层没有 <code>.hero</code> 这个框架类，是页面自己的容器。规范只规定数值（70svh、min 420、max 760），不发布类名 —— 理由见「图片」页第 02 节。</li></ul>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiPageHead } from &quot;ui-standards&quot;;

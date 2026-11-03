@@ -79,13 +79,16 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：`v2.4.17` 的改动待提交
+- 工作区：`v2.4.18` 的改动待提交
 - 进行中：组件页按「一页页过」整理。已过 10 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer。
   其中 tooltip、toast、pagination、site-header、site-footer 各修出了真缺陷
-- 版本：`2.4.17`。组件页的「块前题头」间距方向修正：说明段落是下一块
-  的题头，原先上 4 / 下 16（反了），改为上 20 / 下 8。65 页里 33 页存在。
-  **`check-overflow` 加了「题头间距方向」断言**，改回旧值会 33 页全报。
+- 版本：`2.4.18`。`page-head` ① 段补「叠在背景图上（hero）」组合写法：
+  `UiPageHead fluid` + 页面自己的 `.hero` + 规范自带的叠字图框。
+  **不加 `background` 属性、不做 hero 组件** —— 高度跟视口变、源图构图、
+  遮罩深度都是页面级决策，「图片」页第 02 节已写明不发布 `.hero` 类。
+  上一版 2.4.17 是块前题头的间距方向修正（上 4 / 下 16 → 20 / 8，
+  `check-overflow` 加了断言）。
   上一版 2.4.16 是页面标题区补「属性 vs 插槽」对照与两个插槽演示。
   上一版 2.4.15 是页面标题区整理：补上漏写的 `fluid` 属性、修正
   「元信息在右侧」与「`#meta` 不自动分隔」两处错误描述、补 `compact` /

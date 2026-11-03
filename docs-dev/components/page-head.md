@@ -59,6 +59,81 @@
 判断方法 —— 打开页面看一眼标题的左边缘是否比下方的正文更靠右，
 偏了就是多缩进了一层。
 
+### 叠在背景图上（hero）
+
+组件本身不做背景图 —— 那是页面的视觉层，不是标题的语义。做法是**在外面套
+一个容器**，把图片铺满、"标题区"用 `fluid` 放进去。规范里的
+`.img-frame` + `--scrim` 就是为此提供的：
+
+```vue
+<section class="hero">
+  <div class="img-frame img-frame--scrim hero__media">
+    <img
+      src="/hero-1920.webp"
+      srcset="/hero-800.webp 800w, /hero-1280.webp 1280w, /hero-1920.webp 1920w"
+      sizes="100vw"
+      alt=""
+      width="3840"
+      height="2160"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+
+  <div class="container hero__content">
+    <UiPageHead
+      fluid
+      title="专注产品研发"
+      lead="适合多场景使用的高性能工作站。"
+    >
+      <template #meta><span>2026 年度新品</span></template>
+    </UiPageHead>
+  </div>
+</section>
+```
+
+```css
+/* 高度跟随视口，不用固定比例 —— 手机竖屏与桌面差 4 倍，任何比例都会错。
+   数值与理由见「图片」页第 02 节。 */
+.hero {
+  position: relative;
+  height: 70svh;
+  min-height: 420px;
+  max-height: 760px;
+  overflow: hidden;
+  color: #fff;
+}
+.hero__media {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+.hero__media > img { width: 100%; height: 100%; object-fit: cover; }
+.hero__content {
+  position: relative;
+  display: flex;
+  align-items: end;
+  height: 100%;
+  padding-bottom: var(--space-12);
+}
+/* 白字压在图上：标题与导语要改成反色。 */
+.hero .page-head__title,
+.hero .page-head__lead { color: #fff; }
+.hero .page-head__lead { opacity: 0.9; }
+```
+
+**为什么要拆成两层：** 背景图、遮罩、高度、文字颜色这四件事都由**页面**
+决定 —— 换一张图、换一个遮罩深度、要不要吸顶，都与「标题区」无关。
+`UiPageHead` 只负责标题、导语、元信息的排版，传 `fluid` 之后它不再管宽度，
+交给外层容器。这样两边的职责都不破。
+
+- `img` 的 `alt=""`：这是纯装饰背景，文字已经在 HTML 里，读屏不需要再念一遍图。
+  真正承载信息的图片不能留空。
+- **对比度要自己保证。** `.img-frame--scrim` 的下半部渐变只压到 68% 黑，
+  浅色图配白字仍可能不够。深色图不够深就换图，或把遮罩调深 —— 组件不会替你算。
+- 这一层没有 `.hero` 这个框架类，是页面自己的容器。规范只规定数值（70svh、
+  min 420、max 760），不发布类名 —— 理由见「图片」页第 02 节。
+
 ## ② 基础用法
 
 ```vue
