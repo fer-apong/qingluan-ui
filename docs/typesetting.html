@@ -69,18 +69,24 @@
   &lt;<span class="k">p</span>&gt;这段话的行长就是上限值。&lt;/<span class="k">p</span>&gt;
 &lt;/<span class="k">div</span>&gt;</pre>
 
-    <p class="sub">需要并排图表、或内容本身就是宽表格时取消限宽 —— 组件传 <span class="mono">:narrow="false"</span>，纯 CSS 加 <span class="mono">.prose--full</span>。下面并排两块：左边是默认限宽、右边取消，看同一段话的换行次数。</p>
+    <p class="sub">需要并排图表、或内容本身就是宽表格时取消限宽 —— 组件传 <span class="mono">:narrow="false"</span>，纯 CSS 加 <span class="mono">.prose--full</span>。下面上下两块：上面是默认（跟着容器走，这里容器只有 420px），下面取消限宽、占满可用宽。</p>
 
     <div class="tsdemo"><div data-demo="typesetting-full"></div></div>
 
-    <pre>&lt;<span class="c">&lt;!-- 组件：传 :narrow="false" --&gt;</span>
-&lt;<span class="k">UiProse</span> :narrow=<span class="s">"false"</span>&gt;
-  &lt;<span class="k">p</span>&gt;…&lt;/<span class="k">p</span>&gt;
-  &lt;<span class="k">table</span>&gt;…六列数据…&lt;/<span class="k">table</span>&gt;
-&lt;/<span class="k">UiProse</span>&gt;
+    <pre>&lt;<span class="c">&lt;!-- 上面一块：默认，最宽 720px（这里容器只有 420px，跟着容器走） --&gt;</span>
+&lt;<span class="k">div</span> class=<span class="s">"prose"</span>&gt;
+  &lt;<span class="k">p</span>&gt;这段正文放在默认的 .prose 里，最宽 720px。容器比它窄时跟着容器走。&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">table</span>&gt;
+    &lt;<span class="k">thead</span>&gt;&lt;<span class="k">tr</span>&gt;&lt;<span class="k">th</span>&gt;季度&lt;/<span class="k">th</span>&gt;&lt;<span class="k">th</span>&gt;收入&lt;/<span class="k">th</span>&gt;&lt;<span class="k">th</span>&gt;成本&lt;/<span class="k">th</span>&gt;&lt;/<span class="k">tr</span>&gt;&lt;/<span class="k">thead</span>&gt;
+    &lt;<span class="k">tbody</span>&gt;&lt;<span class="k">tr</span>&gt;&lt;<span class="k">td</span>&gt;Q1&lt;/<span class="k">td</span>&gt;&lt;<span class="k">td</span>&gt;¥ 1,284,000&lt;/<span class="k">td</span>&gt;&lt;<span class="k">td</span>&gt;¥ 742,000&lt;/<span class="k">td</span>&gt;&lt;/<span class="k">tr</span>&gt;&lt;/<span class="k">tbody</span>&gt;
+  &lt;/<span class="k">table</span>&gt;
+&lt;/<span class="k">div</span>&gt;
 
-&lt;<span class="c">&lt;!-- 纯 CSS --&gt;</span>
-&lt;<span class="k">div</span> class=<span class="s">"prose prose--full"</span>&gt;…&lt;/<span class="k">div</span>&gt;</pre>
+&lt;<span class="c">&lt;!-- 下面一块：取消限宽，占满可用宽。纯 CSS 等价于 .prose--full --&gt;</span>
+&lt;<span class="k">UiProse</span> :narrow=<span class="s">"false"</span>&gt;
+  &lt;<span class="k">p</span>&gt;这段正文放在 :narrow="false" 里，不设上限。并排图表、宽表格要的就是这个横向空间。&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">table</span>&gt;…同上…&lt;/<span class="k">table</span>&gt;
+&lt;/<span class="k">UiProse</span>&gt;</pre>
 
     <pre><span class="k">.prose</span>        { max-width: <span class="c">/* var(--container-text) = 720px */</span> }
 <span class="k">.prose--full</span>  { max-width: none; }</pre>
@@ -117,9 +123,11 @@
 
     <pre>&lt;<span class="k">div</span> class=<span class="s">"prose"</span>&gt;
   &lt;<span class="k">h2</span>&gt;安装&lt;/<span class="k">h2</span>&gt;
-  &lt;<span class="k">p</span>&gt;安装方式取决于项目环境。&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">p</span>&gt;安装方式取决于项目环境。两种都只用一条命令。&lt;/<span class="k">p</span>&gt;
   &lt;<span class="k">h3</span>&gt;从包管理器安装&lt;/<span class="k">h3</span>&gt;
-  &lt;<span class="k">p</span>&gt;推荐这一种，版本可追溯。&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">p</span>&gt;推荐这一种，版本可追溯。装完引入样式入口，组件与样式就都就位了。&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">h4</span>&gt;离线环境&lt;/<span class="k">h4</span>&gt;
+  &lt;<span class="k">p</span>&gt;不能联网时用仓库里打好的整包 zip，解压后直接引用。&lt;/<span class="k">p</span>&gt;
 &lt;/<span class="k">div</span>&gt;</pre>
 
     <p class="sub"><b>第一个子元素不带顶部间距。</b> 文章以 <span class="mono">h2</span> 开头时，它不会被顶下一段空白 —— 容器顶部已经由外层留好了。</p>
@@ -131,7 +139,10 @@
 
     <div class="tsdemo"><div data-demo="typesetting-inline"></div></div>
 
-    <pre>&lt;<span class="k">p</span>&gt;详见 &lt;<span class="k">a</span> href=<span class="s">"/docs"</span>&gt;文档&lt;/<span class="k">a</span>&gt;，命令是 &lt;<span class="k">code</span>&gt;npm i&lt;/<span class="k">code</span>&gt;。&lt;/<span class="k">p</span>&gt;</pre>
+    <pre>&lt;<span class="k">div</span> class=<span class="s">"prose"</span>&gt;
+  &lt;<span class="k">p</span>&gt;普通段落。链接自动带品牌色与下划线，例如&lt;<span class="k">a</span> href=<span class="s">"#04"</span>&gt;这篇接入说明&lt;/<span class="k">a</span>&gt;，悬停时下划线加粗。&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">p</span>&gt;行内代码也接管了：&lt;<span class="k">code</span>&gt;npm i ui-standards&lt;/<span class="k">code</span>&gt; 显示为等宽字体加浅底。强调用 &lt;<span class="k">strong</span>&gt;加粗&lt;/<span class="k">strong</span>&gt; 或 &lt;<span class="k">em</span>&gt;斜体&lt;/<span class="k">em</span>&gt;。&lt;/<span class="k">p</span>&gt;
+&lt;/<span class="k">div</span>&gt;</pre>
 
     <p class="sub">行内元素都按<b>标签名</b>接管，不需要加类：<span class="mono">a</span> / <span class="mono">code</span> / <span class="mono">strong</span> / <span class="mono">em</span> 各自有样式。写 Markdown 的地方这些标签是自动生成的，不需要额外处理。</p>
   </section>
@@ -142,13 +153,20 @@
 
     <div class="tsdemo"><div data-demo="typesetting-lists"></div></div>
 
-    <pre>&lt;<span class="k">ul</span>&gt;
-  &lt;<span class="k">li</span>&gt;第一项&lt;/<span class="k">li</span>&gt;
-&lt;/<span class="k">ul</span>&gt;
-
-&lt;<span class="k">ol</span>&gt;
-  &lt;<span class="k">li</span>&gt;打开设置&lt;/<span class="k">li</span>&gt;
-&lt;/<span class="k">ol</span>&gt;</pre>
+    <pre>&lt;<span class="k">div</span> class=<span class="s">"prose"</span>&gt;
+  &lt;<span class="k">p</span>&gt;无序列表：&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">ul</span>&gt;
+    &lt;<span class="k">li</span>&gt;第一项，一句话说清一件事&lt;/<span class="k">li</span>&gt;
+    &lt;<span class="k">li</span>&gt;第二项&lt;/<span class="k">li</span>&gt;
+    &lt;<span class="k">li</span>&gt;第三项&lt;/<span class="k">li</span>&gt;
+  &lt;/<span class="k">ul</span>&gt;
+  &lt;<span class="k">p</span>&gt;有序列表同样的缩进与间距，只换标记：&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">ol</span>&gt;
+    &lt;<span class="k">li</span>&gt;打开设置&lt;/<span class="k">li</span>&gt;
+    &lt;<span class="k">li</span>&gt;选择「通知」&lt;/<span class="k">li</span>&gt;
+    &lt;<span class="k">li</span>&gt;关闭不需要的渠道&lt;/<span class="k">li</span>&gt;
+  &lt;/<span class="k">ol</span>&gt;
+&lt;/<span class="k">div</span>&gt;</pre>
 
     <p class="sub"><b>嵌套只支持一层视觉缩进</b>（浏览器默认行为，规则没有额外处理）。三层以上的列表在长文里几乎读不动 —— 需要分组就改用小标题。</p>
   </section>
@@ -159,9 +177,12 @@
 
     <div class="tsdemo"><div data-demo="typesetting-quote"></div></div>
 
-    <pre>&lt;<span class="k">blockquote</span>&gt;引用的一句话&lt;/<span class="k">blockquote</span>&gt;
-
-&lt;<span class="k">hr</span>&gt;</pre>
+    <pre>&lt;<span class="k">div</span> class=<span class="s">"prose"</span>&gt;
+  &lt;<span class="k">blockquote</span>&gt;规范的价值不在写得多全，而在两个人都按同一份做时，结果一样。&lt;/<span class="k">blockquote</span>&gt;
+  &lt;<span class="k">p</span>&gt;分隔线用于切换话题：&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">hr</span>&gt;
+  &lt;<span class="k">p</span>&gt;后半段从头开始，阅读节奏重新起一拍。&lt;/<span class="k">p</span>&gt;
+&lt;/<span class="k">div</span>&gt;</pre>
 
     <p class="sub"><span class="mono">hr</span> 上下各留 32px，是正文里唯一「自己带上下留白」的元素 —— 它本身就是分隔，靠留白才读得出来。</p>
   </section>
@@ -200,9 +221,19 @@
     </div>
 
     <h3>换成 highlight.js</h3>
-    <p class="sub">内置高亮覆盖的是「文档、帮助中心、后台说明页」的常见代码。需要更多语言或更细的着色时，关掉内置的、接一个专门的库：</p>
 
-    <pre><span class="k">import</span> hljs <span class="k">from</span> <span class="s">"highlight.js/lib/core"</span>;
+    <div class="note warn">
+      <b>highlight.js 不是本规范的一部分，要先自己装。</b>
+      内置高亮已经随 <span class="mono">ui-standards</span> 生效，下面的写法是「关掉它、换成外部库」，
+      用之前先执行：
+    </div>
+
+    <pre>npm i highlight.js</pre>
+
+    <p class="sub">装完之后再按下面接线。内置高亮覆盖「文档、帮助中心、后台说明页」的常见代码；需要更多语言或更细的着色时才需要这样换。</p>
+
+    <pre><span class="c">// 先装依赖：npm i highlight.js</span>
+<span class="k">import</span> hljs <span class="k">from</span> <span class="s">"highlight.js/lib/core"</span>;
 <span class="k">import</span> sql <span class="k">from</span> <span class="s">"highlight.js/lib/languages/sql"</span>;
 
 hljs.registerLanguage(<span class="s">"sql"</span>, sql);
@@ -227,10 +258,15 @@ prose.querySelectorAll(<span class="s">"pre code"</span>).forEach((el) =&gt; hlj
 
     <div class="tsdemo"><div data-demo="typesetting-table"></div></div>
 
-    <pre>&lt;<span class="k">table</span>&gt;
-  &lt;<span class="k">thead</span>&gt;&lt;<span class="k">tr</span>&gt;&lt;<span class="k">th</span>&gt;参数&lt;/<span class="k">th</span>&gt;&lt;/<span class="k">tr</span>&gt;&lt;/<span class="k">thead</span>&gt;
-  &lt;<span class="k">tbody</span>&gt;&lt;<span class="k">tr</span>&gt;&lt;<span class="k">td</span>&gt;duration&lt;/<span class="k">td</span>&gt;&lt;/<span class="k">tr</span>&gt;&lt;/<span class="k">tbody</span>&gt;
-&lt;/<span class="k">table</span>&gt;</pre>
+    <pre>&lt;<span class="k">div</span> class=<span class="s">"prose"</span>&gt;
+  &lt;<span class="k">table</span>&gt;
+    &lt;<span class="k">thead</span>&gt;&lt;<span class="k">tr</span>&gt;&lt;<span class="k">th</span>&gt;参数&lt;/<span class="k">th</span>&gt;&lt;<span class="k">th</span>&gt;默认&lt;/<span class="k">th</span>&gt;&lt;<span class="k">th</span>&gt;说明&lt;/<span class="k">th</span>&gt;&lt;/<span class="k">tr</span>&gt;&lt;/<span class="k">thead</span>&gt;
+    &lt;<span class="k">tbody</span>&gt;
+      &lt;<span class="k">tr</span>&gt;&lt;<span class="k">td</span>&gt;duration&lt;/<span class="k">td</span>&gt;&lt;<span class="k">td</span>&gt;4000&lt;/<span class="k">td</span>&gt;&lt;<span class="k">td</span>&gt;自动关闭时间（毫秒）&lt;/<span class="k">td</span>&gt;&lt;/<span class="k">tr</span>&gt;
+      &lt;<span class="k">tr</span>&gt;&lt;<span class="k">td</span>&gt;tone&lt;/<span class="k">td</span>&gt;&lt;<span class="k">td</span>&gt;info&lt;/<span class="k">td</span>&gt;&lt;<span class="k">td</span>&gt;语气，四个可选值&lt;/<span class="k">td</span>&gt;&lt;/<span class="k">tr</span>&gt;
+    &lt;/<span class="k">tbody</span>&gt;
+  &lt;/<span class="k">table</span>&gt;
+&lt;/<span class="k">div</span>&gt;</pre>
 
     <div class="note">
       <b>这里的表格是「文章内容」，不是「表格组件」。</b>
@@ -257,9 +293,19 @@ prose.querySelectorAll(<span class="s">"pre code"</span>).forEach((el) =&gt; hlj
 
     <div class="tsdemo"><div data-demo="typesetting-image"></div></div>
 
-    <pre>&lt;<span class="k">img</span> src=<span class="s">"/images/step-1.webp"</span> alt=<span class="s">"第一步：打开设置面板"</span> width=<span class="s">"960"</span> height=<span class="s">"617"</span>&gt;</pre>
+    <pre>&lt;<span class="k">p</span>&gt;图片单独成段时不加图注；需要图注时在 &lt;<span class="k">figure</span>&gt; 里配 &lt;<span class="k">figcaption</span>&gt;，或用一行小字。&lt;/<span class="k">p</span>&gt;
+&lt;<span class="k">img</span> src=<span class="s">"/images/step-1.webp"</span> alt=<span class="s">"第一步：打开设置面板"</span>&gt;</pre>
 
-    <p class="sub"><b><span class="mono">width</span> / <span class="mono">height</span> 必须写</b>：浏览器靠它预留位置，不写会在图片加载时把整段文字往下推。规则只限制最大宽度，不会替你补这两个属性。</p>
+    <p class="sub"><b>不用写 <span class="mono">width</span> / <span class="mono">height</span> 属性。</b> 规则已经给了 <span class="mono">max-width: 100%; height: auto</span> —— 图片比容器宽时缩到 100%，比容器窄时保持原始宽度，高度一律等比，不会被拉变形。直接 <span class="mono">&lt;img src alt&gt;</span> 插进去就行。</p>
+
+    <div class="note">
+      <b>如果在意首屏抖动</b>：不写宽高时，图片加载完浏览器才知道它多高，那段文字会被往下推一次。介意的话补上
+      <span class="mono">width</span> / <span class="mono">height</span> 两个属性（按原图像素写），浏览器会用它预留位置 ——
+      但<b>不是必须</b>，长文里通常可以接受。
+      <br><br>
+      <span class="mono">height: auto</span> 会覆盖 <span class="mono">height</span> 属性，所以补了也不会限制显示高度，
+      只用于算宽高比。
+    </div>
   </section>
 
   <section>
@@ -306,11 +352,6 @@ prose.querySelectorAll(<span class="s">"pre code"</span>).forEach((el) =&gt; hlj
       </table>
     </div>
 
-    <div class="note">
-      <b>与「字体」页的分工：</b> 字体页讲「单个元素用多大字」（字号阶梯、字重、字体栈）；
-      这一页讲「元素之间怎么排」（间距、行长、组合）。两者互为索引，
-      查字号去字体页，查间距来这里。
-    </div>
   </section>
 </div>
 <!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->

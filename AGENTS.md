@@ -79,11 +79,14 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：`v2.4.25` 的改动待提交
+- 工作区：`v2.4.26` 的改动待提交
 - 进行中：组件页按「一页页过」整理。已过 10 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer。
   其中 tooltip、toast、pagination、site-header、site-footer 各修出了真缺陷
-- 版本：`2.4.25`。排版页补「不限宽」的并排对比演示。
+- 版本：`2.4.26`。排版页五处演示与说明修正：六处演示与代码不符、
+  图片不该要求写宽高、highlight.js 缺「要先装」、不限宽的左右并排不成立
+  （改上下）、删掉自证式的「字体 vs 排版」说明。
+  上一版 2.4.25 是补「不限宽」的对比演示。
   上一版 2.4.24 是排版页六项修正：`UiProse` 加**内置代码高亮**
   （零依赖分词器，六种语言）、修 `narrow=false` 无效、导航图标名写错、
   演示标题污染页面大纲；九处演示都配上了代码块；行长改为说区间。
