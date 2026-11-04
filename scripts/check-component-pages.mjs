@@ -27,6 +27,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC_DIR = path.join(ROOT, "docs-dev", "components");
+const ROOT_DOCS = path.join(ROOT, "docs");
 const REGISTRY = path.join(ROOT, "docs", "src", "docs", "demos", "index.ts");
 const LIST_ONLY = process.argv.includes("--list");
 
@@ -144,6 +145,51 @@ if (LIST_ONLY) {
   );
   console.log(problems.length ? `\n${problems.join("\n")}` : "\n全部合规。");
   process.exit(0);
+}
+
+/* ---------- 手写页面的演示也要配代码块 ----------
+   基础 / 体系 / 指南这几页是手写 HTML，演示直接写
+   `<div data-demo="名字"></div>`。同样的规矩要管：演示后面必须紧跟
+   一个 <pre>，否则读者看得到效果、拿不到能复制的代码。
+
+   ⚠️ 这类页面不走 Markdown 生成器，所以上面那套 DEMO_RE 管不到它们。
+      实测 typesetting.html 第一版九个演示只有活的效果、一段代码都没有，
+      而 check 全部通过 —— 因为检查只扫 docs-dev/components/。 */
+const DEMO_HTML_RE = /data-demo="([a-z0-9-]+)"/g;
+/* 只查「教学型」页面。
+   index.html（首页）是「接上之后长这样」的展示；
+   form.html / components.html 等规范页的演示是整体外观示例，
+   代码块按章节分散写，不是「一个演示配一段代码」。
+   这两类都不该套用这条规则 —— 否则为了过检查得给展示型演示硬凑代码。
+
+   typesetting.html 属于教学型：每个演示都要能复制。 */
+const TEACHING_PAGES = ["typesetting.html"];
+const specFiles = TEACHING_PAGES.filter((f) =>
+  fs.existsSync(path.join(ROOT_DOCS, f)),
+);
+
+for (const file of specFiles) {
+  const rel = `docs/${file}`;
+  const text = read(path.join(ROOT_DOCS, file));
+  for (const m of text.matchAll(DEMO_HTML_RE)) {
+    stats.specDemos = (stats.specDemos ?? 0) + 1;
+    /* 从演示挂载点往后：跳过它自己的 </div> 与外层包裹的 </div>，
+       再跳过空行，下一段必须是 <pre>。 */
+    const after = text.slice(m.index + m[0].length);
+    const stripped = after
+      .replace(/^[^<]*/, "")          // 挂载标签自身的收尾与文本
+      .replace(/^(?:<\/div>\s*)+/, "") // 一层或多层包裹盒（.tsdemo / .demo）
+      .replace(/^(?:\s*\r?\n)+/, "");
+    if (!/^<pre[\s>]/.test(stripped)) {
+      problems.push(
+        `${rel}：演示 "${m[1]}" 后面没有紧跟代码块 —— 手写页面同样要「演示 + 可复制代码」成对`,
+      );
+    }
+    /* ② 演示岛必须在 demos/index.ts 注册（手写页同样适用） */
+    if (!demos.has(m[1])) {
+      problems.push(`${rel}：演示 "${m[1]}" 没有在 demos/index.ts 注册，页面会留一块空白`);
+    }
+  }
 }
 
 if (problems.length) {

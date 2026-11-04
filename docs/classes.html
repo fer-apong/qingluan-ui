@@ -54,9 +54,9 @@
     <h2>02 全量清单</h2>
 
     <!-- CLASSES:BEGIN -->
-    <p class="cs-summary" data-total="602" data-undemo="241">
-      共 <b>602</b> 个类，其中 <b>361</b> 个在左侧各页有真实演示，
-      <b class="cs-none">241</b> 个暂无演示（标为「未演示」）。
+    <p class="cs-summary" data-total="610" data-undemo="252">
+      共 <b>610</b> 个类，其中 <b>358</b> 个在左侧各页有真实演示，
+      <b class="cs-none">252</b> 个暂无演示（标为「未演示」）。
       本表由 <span class="mono">scripts/build-class-index.mjs</span> 从样式表生成，
       与源码逐行对应。
     </p>
@@ -4105,7 +4105,7 @@
       </table>
     </div>
 
-    <h3 class="cs-group" id="g-prose">长文排版 <span>8 个 · 长文</span></h3>
+    <h3 class="cs-group" id="g-prose">代码高亮 <span>16 个 · 长文</span></h3>
     <div class="tablewrap">
       <table class="cs-table">
         <thead>
@@ -4114,8 +4114,8 @@
         <tbody>
         <tr data-name="prose" data-note="Prose —— 长文本排版（独立资产）───────────────────────────────────────────────────────── 帮助中心、博客、后台说明页用。与名为「应用」的文档分区无关。为什么独立成文件而不是并进 components：· 它管的是「文章正文」的排版，不是产品 UI 组件· 项目要么整块需要（有内容页），要么完全不需要· 独立文件便于按需引入：import &quot;ui-standards/styles/prose.css&quot; 行宽 720px（中文约 40 字/行），行高 1.75。">
           <td class="mono cs-name">.prose</td>
-          <td class="cs-note">Prose —— 长文本排版（独立资产）───────────────────────────────────────────────────────── 帮助中心、博客、后台说明页用。与名为「应用」的文档分区无关。为什么独立成文件而不是并进 components：· 它管的是「文章正文」的排版，不是产品 UI 组件· 项目要么整块需要（有内容页），要么完全不需要· 独立文件便于按需引入：import &quot;ui-standards/styles/prose.css&quot; 行宽 720px（中文约 40 字/行），行高 1.75。<br><code class="cs-snippet">&lt;div class=&quot;prose&quot;&gt;…&lt;/div&gt;</code></td>
-          <td class="cs-demo"><a href="typesetting.html">typesetting</a> · <a href="components.html">components</a></td>
+          <td class="cs-note">Prose —— 长文本排版（独立资产）───────────────────────────────────────────────────────── 帮助中心、博客、后台说明页用。与名为「应用」的文档分区无关。为什么独立成文件而不是并进 components：· 它管的是「文章正文」的排版，不是产品 UI 组件· 项目要么整块需要（有内容页），要么完全不需要· 独立文件便于按需引入：import &quot;ui-standards/styles/prose.css&quot; 行宽 720px（中文约 40 字/行），行高 1.75。</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
           <td class="mono cs-src">prose.css:14</td>
         </tr>
         <tr data-name="prose--narrow" data-note="默认按正文宽度约束；.prose--narrow 显式声明同一件事，语义上更清楚（有些项目会关掉默认约束改用全宽）">
@@ -4124,10 +4124,10 @@
           <td class="cs-demo"><a href="components.html">components</a></td>
           <td class="mono cs-src">prose.css:23</td>
         </tr>
-        <tr data-name="prose--full" data-note="默认按正文宽度约束；.prose--narrow 显式声明同一件事，语义上更清楚（有些项目会关掉默认约束改用全宽）" data-undemo="1">
+        <tr data-name="prose--full" data-note="默认按正文宽度约束；.prose--narrow 显式声明同一件事，语义上更清楚（有些项目会关掉默认约束改用全宽）">
           <td class="mono cs-name">.prose--full</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
-          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
           <td class="mono cs-src">prose.css:24</td>
         </tr>
         <tr data-name="note" data-note="提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义">
@@ -4136,29 +4136,77 @@
           <td class="cs-demo"><a href="colors.html">colors</a> · <a href="components.html">components</a> · <a href="dark.html">dark</a></td>
           <td class="mono cs-src">prose.css:133</td>
         </tr>
-        <tr data-name="note--warn" data-note="提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义">
+        <tr data-name="note--warn" data-note="提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义" data-undemo="1">
           <td class="mono cs-name">.note--warn</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
-          <td class="cs-demo"><a href="typesetting.html">typesetting</a></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
           <td class="mono cs-src">prose.css:141</td>
         </tr>
-        <tr data-name="note--success" data-note="其余三个语义变体。底与字成对取自同一语义色，对比度由 tokens.css 保证（text@bg 全部 ≥4.5:1）—— 不要自己配 foreground。">
+        <tr data-name="note--success" data-note="其余三个语义变体。底与字成对取自同一语义色，对比度由 tokens.css 保证（text@bg 全部 ≥4.5:1）—— 不要自己配 foreground。" data-undemo="1">
           <td class="mono cs-name">.note--success</td>
           <td class="cs-note">其余三个语义变体。底与字成对取自同一语义色，对比度由 tokens.css 保证（text@bg 全部 ≥4.5:1）—— 不要自己配 foreground。</td>
-          <td class="cs-demo"><a href="typesetting.html">typesetting</a></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
           <td class="mono cs-src">prose.css:150</td>
         </tr>
-        <tr data-name="note--error" data-note="其余三个语义变体。底与字成对取自同一语义色，对比度由 tokens.css 保证（text@bg 全部 ≥4.5:1）—— 不要自己配 foreground。">
+        <tr data-name="note--error" data-note="其余三个语义变体。底与字成对取自同一语义色，对比度由 tokens.css 保证（text@bg 全部 ≥4.5:1）—— 不要自己配 foreground。" data-undemo="1">
           <td class="mono cs-name">.note--error</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
-          <td class="cs-demo"><a href="typesetting.html">typesetting</a></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
           <td class="mono cs-src">prose.css:157</td>
         </tr>
-        <tr data-name="note--info" data-note="其余三个语义变体。底与字成对取自同一语义色，对比度由 tokens.css 保证（text@bg 全部 ≥4.5:1）—— 不要自己配 foreground。">
+        <tr data-name="note--info" data-note="其余三个语义变体。底与字成对取自同一语义色，对比度由 tokens.css 保证（text@bg 全部 ≥4.5:1）—— 不要自己配 foreground。" data-undemo="1">
           <td class="mono cs-name">.note--info</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
-          <td class="cs-demo"><a href="typesetting.html">typesetting</a></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
           <td class="mono cs-src">prose.css:164</td>
+        </tr>
+        <tr data-name="tok-k" data-note="" data-undemo="1">
+          <td class="mono cs-name">.tok-k</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">prose.css:190</td>
+        </tr>
+        <tr data-name="tok-s" data-note="" data-undemo="1">
+          <td class="mono cs-name">.tok-s</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">prose.css:191</td>
+        </tr>
+        <tr data-name="tok-c" data-note="" data-undemo="1">
+          <td class="mono cs-name">.tok-c</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">prose.css:192</td>
+        </tr>
+        <tr data-name="tok-n" data-note="" data-undemo="1">
+          <td class="mono cs-name">.tok-n</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">prose.css:193</td>
+        </tr>
+        <tr data-name="tok-f" data-note="" data-undemo="1">
+          <td class="mono cs-name">.tok-f</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">prose.css:194</td>
+        </tr>
+        <tr data-name="tok-v" data-note="" data-undemo="1">
+          <td class="mono cs-name">.tok-v</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">prose.css:195</td>
+        </tr>
+        <tr data-name="tok-t" data-note="" data-undemo="1">
+          <td class="mono cs-name">.tok-t</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">prose.css:196</td>
+        </tr>
+        <tr data-name="tok-o" data-note="" data-undemo="1">
+          <td class="mono cs-name">.tok-o</td>
+          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td class="mono cs-src">prose.css:197</td>
         </tr>
         </tbody>
       </table>

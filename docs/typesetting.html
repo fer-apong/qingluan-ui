@@ -20,43 +20,73 @@
 
   <section>
     <h2>01 怎么用</h2>
-    <p class="sub">给一段已经有结构的 HTML 套上 <span class="mono">.prose</span>。标题阶梯、段落间距、列表缩进、引用与代码块的样式一次到位，页面里不需要逐条写。</p>
+    <p class="sub">给一段已经有结构的 HTML 套上 <span class="mono">.prose</span>。页面里不需要逐条写标题字号、段落间距 —— 这些规则都按元素名定义在 <span class="mono">src/styles/prose.css</span> 里。</p>
 
     <pre><span class="c">&lt;!-- 一段 Markdown 渲染出来的 HTML，原样套上即可 --&gt;</span>
-&lt;<span class="k">div</span> class=<span class="k">"prose"</span>&gt;
-  &lt;h2&gt;快速开始&lt;/h2&gt;
-  &lt;p&gt;正文段落。&lt;/p&gt;
-  &lt;ul&gt;
-    &lt;li&gt;列表项&lt;/li&gt;
-  &lt;/ul&gt;
-&lt;/div&gt;</pre>
+&lt;<span class="k">div</span> class=<span class="s">"prose"</span>&gt;
+  &lt;<span class="k">h2</span>&gt;快速开始&lt;/<span class="k">h2</span>&gt;
+  &lt;<span class="k">p</span>&gt;正文段落。&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">ul</span>&gt;
+    &lt;<span class="k">li</span>&gt;列表项&lt;/<span class="k">li</span>&gt;
+  &lt;/<span class="k">ul</span>&gt;
+&lt;/<span class="k">div</span>&gt;</pre>
 
-    <p class="sub">用 Vue 时换成 <span class="mono">&lt;UiProse&gt;</span>：它只做两件事 —— 包一层 <span class="mono">.prose</span>、暴露宽度开关。排版规则本身仍在 <span class="mono">src/styles/prose.css</span>，所以只用样式的项目直接写类名即可，不必引入组件。</p>
+    <p class="sub">Vue 项目换成 <span class="mono">&lt;UiProse&gt;</span>，多出来的能力只有两项：<b>宽度开关</b>与<b>代码高亮</b>。排版规则本身仍在 CSS 里，所以只用样式的项目直接写类名即可。</p>
+
+    <pre>&lt;<span class="k">UiProse</span>&gt;文章内容&lt;/<span class="k">UiProse</span>&gt;
+
+&lt;<span class="c">&lt;!-- 不限宽（默认 720px） --&gt;</span>
+&lt;<span class="k">UiProse</span> :narrow=<span class="s">"false"</span>&gt;需要全宽的内容&lt;/<span class="k">UiProse</span>&gt;
+
+&lt;<span class="c">&lt;!-- 关掉自动高亮，自己接 highlight.js --&gt;</span>
+&lt;<span class="k">UiProse</span> :highlight=<span class="s">"false"</span>&gt;…&lt;/<span class="k">UiProse</span>&gt;</pre>
   </section>
 
   <section>
     <h2>02 行长与行高</h2>
-    <p class="sub">正文默认 <b>最宽 720px</b>、行高 <b>1.75</b>。720px 在 16px 字号下中文约 40 字一行 —— 再宽，眼睛从行尾折回行首时容易串行；再窄，一句话被拆成太多行，读起来断续。</p>
+    <p class="sub">正文最宽 <b>720px</b>、行高 <b>1.75</b>。这是一个<b>区间</b>而不是一个点：只要不超过 720px、不小于约 480px，都落在舒适范围里。</p>
 
-    <div class="tsdemo">
-      <p class="tsdemo__ruler"><span>720px 上限 · 约 40 字/行</span></p>
-      <div class="prose">
-        <p>产品在出厂前会经过三轮测试：功能、环境与寿命。每一轮都有明确的通过标准，任一项不达标都会退回上一环节。用户拿到的说明书里只写结论，但结论背后的测试条件是这套流程的一部分。</p>
-        <p>这段话的行长就是默认值。把浏览器窗口拉宽，文字不会跟着变宽 —— 超过 720px 的部分留白，而不是把句子拉得更长。</p>
-      </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>行长</th><th>中文（16px）</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">&lt; 480px</td><td>约 26 字</td><td class="no">一句话被拆成太多行，读起来断续</td></tr>
+          <tr class="hl"><td class="mono">480–720px</td><td>约 26–40 字</td><td class="ok">舒适区间</td></tr>
+          <tr><td class="mono">&gt; 720px</td><td>40 字以上</td><td class="no">眼睛从行尾折回行首时容易串行</td></tr>
+        </tbody>
+      </table>
     </div>
 
-    <p class="sub">需要并排图表、或内容本身就是宽表格时，用 <span class="mono">.prose--full</span> 取消限宽：</p>
+    <p class="sub">720px 是<b>上限</b>，不是「必须正好 720」。窄一点完全没问题 —— 手机竖屏本来就只有 360 左右。真正要避免的是超过上限：行长一长，读者回到下一行开头时容易看错行。<b>下限由容器决定，不由这条规则决定</b>：父容器只有 400px 宽时，正文就是 400px。</p>
 
-    <pre><span class="k">.prose</span>         { max-width: <span class="c">/* var(--container-text)，720 */</span> }
-<span class="k">.prose--full</span>   { max-width: none; }</pre>
+    <div class="tsdemo">
+      <p class="tsdemo__ruler"><span>上限 720px · 中文约 40 字/行</span></p>
+      <div data-demo="typesetting-measure"></div>
+    </div>
 
-    <p class="sub"><b>限宽不等于居中。</b> <span class="mono">.prose</span> 只给最大宽度，居中由外层容器负责（<span class="mono">.container</span> 已经 <span class="mono">margin-inline: auto</span>）。把 <span class="mono">.prose</span> 直接放进满宽区块时，它会是左对齐的窄栏。</p>
+    <pre>&lt;<span class="k">div</span> class=<span class="s">"prose"</span>&gt;
+  &lt;<span class="k">p</span>&gt;产品在出厂前会经过三轮测试……&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">p</span>&gt;这段话的行长就是上限值。&lt;/<span class="k">p</span>&gt;
+&lt;/<span class="k">div</span>&gt;</pre>
+
+    <p class="sub">需要并排图表、或内容本身就是宽表格时，传 <span class="mono">:narrow="false"</span>（组件）或加 <span class="mono">.prose--full</span>（纯 CSS）：</p>
+
+    <pre><span class="k">.prose</span>        { max-width: <span class="c">/* var(--container-text) = 720px */</span> }
+<span class="k">.prose--full</span>  { max-width: none; }</pre>
+
+    <div class="note warn">
+      <b>不是写 <span class="mono">.prose--narrow</span> / <span class="mono">.prose--full</span> 二选一吗？</b>
+      基础类 <span class="mono">.prose</span> 自带 720px，<span class="mono">.prose--narrow</span> 重复声明同一个值（语义更明确），
+      <span class="mono">.prose--full</span> 取消它。所以「不限宽」必须<b>显式</b>加 <span class="mono">--full</span> ——
+      只「什么修饰类都不加」仍然是 720px。
+    </div>
+
+    <p class="sub"><b>限宽不等于居中。</b> 这条规则只给最大宽度，居中由外层容器负责（<span class="mono">.container</span> 已经 <span class="mono">margin-inline: auto</span>）。把 <span class="mono">.prose</span> 直接放进满宽区块时，它会是左对齐的窄栏。</p>
   </section>
 
   <section>
     <h2>03 标题与段落</h2>
-    <p class="sub">长文里的标题比产品页低一档：文章标题已经在页面头部（<span class="mono">.page-head__title</span>），正文从 <span class="mono">h2</span> 起，最大只到 <span class="mono">--fs-h3</span>（24px）。</p>
+    <p class="sub">长文里的标题比产品页低一档：页面标题已经在头部（<span class="mono">.page-head__title</span>），正文从 <span class="mono">h2</span> 起，最大只到 24px。</p>
 
     <div class="tablewrap">
       <table>
@@ -70,148 +100,181 @@
       </table>
     </div>
 
-    <div class="tsdemo">
-      <div class="prose">
-        <h2>安装</h2>
-        <p>标题的上间距随层级递减：章节之间留得最开，小节紧一些。这样扫读时能看出层级，而不是一片均匀的间隔。</p>
-        <h3>从包管理器安装</h3>
-        <p>推荐用包管理器，版本可追溯。安装后引入样式入口，组件与样式就都就位了。</p>
-        <h4>离线环境</h4>
-        <p>不能联网时用仓库里打好的整包 zip，解压后直接引用。</p>
-      </div>
-    </div>
+    <p class="sub">上间距随层级递减：章节之间留得最开，小节紧一些。扫读时能看出层级，而不是一片均匀的间隔。</p>
 
-    <p class="sub"><b>第一个子元素不带顶部间距。</b> 若文章以 <span class="mono">h2</span> 开头，它不会被顶下一段空白 —— 容器顶部已经由外层留好了。</p>
+    <div class="tsdemo"><div data-demo="typesetting-headings"></div></div>
+
+    <pre>&lt;<span class="k">div</span> class=<span class="s">"prose"</span>&gt;
+  &lt;<span class="k">h2</span>&gt;安装&lt;/<span class="k">h2</span>&gt;
+  &lt;<span class="k">p</span>&gt;安装方式取决于项目环境。&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">h3</span>&gt;从包管理器安装&lt;/<span class="k">h3</span>&gt;
+  &lt;<span class="k">p</span>&gt;推荐这一种，版本可追溯。&lt;/<span class="k">p</span>&gt;
+&lt;/<span class="k">div</span>&gt;</pre>
+
+    <p class="sub"><b>第一个子元素不带顶部间距。</b> 文章以 <span class="mono">h2</span> 开头时，它不会被顶下一段空白 —— 容器顶部已经由外层留好了。</p>
   </section>
 
   <section>
     <h2>04 段落与行内元素</h2>
-    <p class="sub">段落之间固定 16px，不加首行缩进 —— 中文长文里缩进与段距同时用会显得松散。行内元素各有自己的样式，不需要额外加类：</p>
+    <p class="sub">段落之间固定 16px，<b>不加首行缩进</b> —— 中文长文里缩进与段距同时用会显得松散。</p>
 
-    <div class="tsdemo">
-      <div class="prose">
-        <p>普通段落。链接会自动带品牌色与下划线，例如 <a href="#04">这篇接入说明</a>，鼠标悬停时下划线加粗。</p>
-        <p>行内代码也接管了：<code>npm i ui-standards</code> 会显示为等宽字体加浅底。需要强调时用 <strong>加粗</strong> 或 <em>斜体</em>，语义标签本身就有样式。</p>
-      </div>
-    </div>
+    <div class="tsdemo"><div data-demo="typesetting-inline"></div></div>
 
-    <pre><span class="c">&lt;!-- 直接写语义标签，不要加类 --&gt;</span>
-&lt;p&gt;详见 &lt;a href=<span class="k">"/docs"</span>&gt;文档&lt;/a&gt;，命令是 &lt;code&gt;npm i&lt;/code&gt;。&lt;/p&gt;</pre>
+    <pre>&lt;<span class="k">p</span>&gt;详见 &lt;<span class="k">a</span> href=<span class="s">"/docs"</span>&gt;文档&lt;/<span class="k">a</span>&gt;，命令是 &lt;<span class="k">code</span>&gt;npm i&lt;/<span class="k">code</span>&gt;。&lt;/<span class="k">p</span>&gt;</pre>
+
+    <p class="sub">行内元素都按<b>标签名</b>接管，不需要加类：<span class="mono">a</span> / <span class="mono">code</span> / <span class="mono">strong</span> / <span class="mono">em</span> 各自有样式。写 Markdown 的地方这些标签是自动生成的，不需要额外处理。</p>
   </section>
 
   <section>
     <h2>05 列表</h2>
     <p class="sub">无序与有序列表左缩进 20px，列表项之间 4px —— 比段落间距小，因为一组列表项在语义上是一个整体。</p>
 
-    <div class="tsdemo">
-      <div class="prose">
-        <p>无序列表：</p>
-        <ul>
-          <li>第一项，一句话说清一件事</li>
-          <li>第二项</li>
-          <li>第三项</li>
-        </ul>
-        <p>有序列表用同样的缩进与间距，只换标记：</p>
-        <ol>
-          <li>打开设置</li>
-          <li>选择「通知」</li>
-          <li>关闭不需要的渠道</li>
-        </ol>
-      </div>
-    </div>
+    <div class="tsdemo"><div data-demo="typesetting-lists"></div></div>
 
-    <p class="sub"><b>嵌套只支持一层视觉缩进</b>（浏览器默认）。三层以上的列表在长文里几乎读不动，需要分组就改用小标题。</p>
+    <pre>&lt;<span class="k">ul</span>&gt;
+  &lt;<span class="k">li</span>&gt;第一项&lt;/<span class="k">li</span>&gt;
+&lt;/<span class="k">ul</span>&gt;
+
+&lt;<span class="k">ol</span>&gt;
+  &lt;<span class="k">li</span>&gt;打开设置&lt;/<span class="k">li</span>&gt;
+&lt;/<span class="k">ol</span>&gt;</pre>
+
+    <p class="sub"><b>嵌套只支持一层视觉缩进</b>（浏览器默认行为，规则没有额外处理）。三层以上的列表在长文里几乎读不动 —— 需要分组就改用小标题。</p>
   </section>
 
   <section>
     <h2>06 引用与分隔线</h2>
-    <p class="sub">引用块用左侧 3px 竖线 + 次要文字色，不加背景 —— 长文里连续引用时，带底色的块会把页面切得很碎。</p>
+    <p class="sub">引用块用左侧 3px 竖线 + 次要文字色，<b>不加背景</b> —— 长文里连续引用时，带底色的块会把页面切得很碎。</p>
 
-    <div class="tsdemo">
-      <div class="prose">
-        <blockquote>规范的价值不在写得多全，而在两个人都按同一份做时，结果一样。</blockquote>
-        <p>分隔线用于切换话题：</p>
-        <hr>
-        <p>后半段从头开始，阅读节奏重新起一拍。</p>
-      </div>
-    </div>
+    <div class="tsdemo"><div data-demo="typesetting-quote"></div></div>
+
+    <pre>&lt;<span class="k">blockquote</span>&gt;引用的一句话&lt;/<span class="k">blockquote</span>&gt;
+
+&lt;<span class="k">hr</span>&gt;</pre>
+
+    <p class="sub"><span class="mono">hr</span> 上下各留 32px，是正文里唯一「自己带上下留白」的元素 —— 它本身就是分隔，靠留白才读得出来。</p>
   </section>
 
   <section>
-    <h2>07 代码块</h2>
-    <p class="sub">块级代码：浅底、描边、12px 等宽字体、行高 1.8，超长行横向滚动而不换行 —— 换行会破坏缩进，代码就不可读了。</p>
+    <h2>07 代码块与高亮</h2>
+    <p class="sub">块级代码：浅底、描边、<b>12px 等宽字体</b>、行高 1.8，超长行<b>横向滚动而不换行</b> —— 换行会破坏缩进，代码就不可读了。</p>
 
-    <div class="tsdemo">
-      <div class="prose">
-        <pre>npm i ui-standards
-npx ui-theme init</pre>
-      </div>
+    <div class="tsdemo"><div data-demo="typesetting-code"></div></div>
+
+    <pre>&lt;<span class="k">pre</span>&gt;&lt;<span class="k">code</span> class=<span class="s">"language-ts"</span>&gt;
+<span class="c">// 你的代码</span>
+&lt;/<span class="k">code</span>&gt;&lt;/<span class="k">pre</span>&gt;</pre>
+
+    <p class="sub"><b><span class="mono">language-xxx</span> 是唯一需要手动加的东西。</b> 写法与其他高亮库一致（<span class="mono">language-js</span> / <span class="mono">language-html</span> / <span class="mono">language-css</span> …），因为这是通行约定，不是本项目自创。</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>语言名</th><th>可用写法</th></tr></thead>
+        <tbody>
+          <tr><td>HTML / Vue</td><td class="mono">html · vue · xml</td></tr>
+          <tr><td>CSS / SCSS</td><td class="mono">css · scss</td></tr>
+          <tr><td>JavaScript / TypeScript</td><td class="mono">js · javascript · ts · typescript</td></tr>
+          <tr><td>Shell</td><td class="mono">shell · bash · sh · console</td></tr>
+          <tr><td>JSON</td><td class="mono">json</td></tr>
+        </tbody>
+      </table>
     </div>
 
-    <p class="sub">行内 <span class="mono">code</span> 在块内会自动去掉浅底与内边距，避免双重包裹。</p>
+    <p class="sub">没写 <span class="mono">language-xxx</span>、或写了不在表里的语言，代码原样显示（仍然有等宽字体与底色）。</p>
+
+    <div class="note">
+      <b>只有这五种。</b> 别的语言（SQL、Python、Rust…）不认 —— 这是个零依赖的着色器，
+      不是语言解析器。要更多语言：用 <span class="mono">:highlight="false"</span> 关掉内置高亮，
+      按 <a href="#07" class="link-brand">下面</a>的方式接 highlight.js。
+    </div>
+
+    <h3>换成 highlight.js</h3>
+    <p class="sub">内置高亮覆盖的是「文档、帮助中心、后台说明页」的常见代码。需要更多语言或更细的着色时，关掉内置的、接一个专门的库：</p>
+
+    <pre><span class="k">import</span> hljs <span class="k">from</span> <span class="s">"highlight.js/lib/core"</span>;
+<span class="k">import</span> sql <span class="k">from</span> <span class="s">"highlight.js/lib/languages/sql"</span>;
+
+hljs.registerLanguage(<span class="s">"sql"</span>, sql);
+
+<span class="c">// 关掉内置高亮，避免双重包裹</span>
+<span class="k">const</span> prose = document.querySelector(<span class="s">".prose"</span>);
+prose.querySelectorAll(<span class="s">"pre code"</span>).forEach((el) =&gt; hljs.highlightElement(el));</pre>
+
+    <p class="sub"><b>为什么内置的够用还要留这个口子：</b> 一个帮助中心里 95% 的代码是 HTML、CSS、JS、命令行、JSON。为剩下的 5% 让每个使用方都背上 highlight.js（约 100 KB 起）不划算；而需要的人接进来只是一行配置。</p>
+
     <div class="note warn">
-      <b>不做语法高亮。</b> 只给等宽字体与底色。需要着色时在项目里引入 highlight.js 之类的库，由它给 <span class="mono">pre code</span> 加类名 —— <span class="mono">.prose</span> 不会覆盖你加的颜色。
+      <b>接 highlight.js 时必须传 <span class="mono">:highlight="false"</span>。</b>
+      否则内置着色器会先跑一遍、highlight.js 再包一层，嵌套的
+      <span class="mono">&lt;span&gt;</span> 会让颜色错乱。内置着色器会跳过已经有子元素的代码块，
+      但显式关掉更可靠。
     </div>
   </section>
 
   <section>
     <h2>08 表格</h2>
-    <p class="sub">正文里的表格比产品页表格松一档：14px、单元格上下 8px、行间只有底部一条线，表头用浅底。数值列建议自己加等宽字体与右对齐。</p>
+    <p class="sub">正文里的表格比产品页表格松一档：14px、单元格上下 8px、行间只有底部一条线，表头用浅底。</p>
 
-    <div class="tsdemo">
-      <div class="prose">
-        <table>
-          <thead><tr><th>参数</th><th>默认</th><th>说明</th></tr></thead>
-          <tbody>
-            <tr><td class="mono">duration</td><td>4000</td><td>自动关闭时间（毫秒）</td></tr>
-            <tr><td class="mono">tone</td><td>info</td><td>语气，四个可选值</td></tr>
-          </tbody>
-        </table>
-      </div>
+    <div class="tsdemo"><div data-demo="typesetting-table"></div></div>
+
+    <pre>&lt;<span class="k">table</span>&gt;
+  &lt;<span class="k">thead</span>&gt;&lt;<span class="k">tr</span>&gt;&lt;<span class="k">th</span>&gt;参数&lt;/<span class="k">th</span>&gt;&lt;/<span class="k">tr</span>&gt;&lt;/<span class="k">thead</span>&gt;
+  &lt;<span class="k">tbody</span>&gt;&lt;<span class="k">tr</span>&gt;&lt;<span class="k">td</span>&gt;duration&lt;/<span class="k">td</span>&gt;&lt;/<span class="k">tr</span>&gt;&lt;/<span class="k">tbody</span>&gt;
+&lt;/<span class="k">table</span>&gt;</pre>
+
+    <div class="note">
+      <b>这里的表格是「文章内容」，不是「表格组件」。</b>
+      规范给 <span class="mono">.prose table</span> 的是一套排版规则 ——
+      用来渲染 Markdown 里写出来的表格、帮助中心里的参数表。
+      <br><br>
+      <b>没有 <span class="mono">UiTable</span> 组件</b>：排序、分页、列固定、行选择、虚拟滚动这些
+      能力属于「数据表格」，是另一个量级的产品，规范目前不提供。
+      产品页里的表格用的是基础样式（<span class="mono">src/styles/components.css</span> 的全局
+      <span class="mono">table</span> + <span class="mono">.tablewrap</span>），直接手写 <span class="mono">&lt;table&gt;</span> 即可；
+      需要排序分页时用现成的库，不要自己从头写。
     </div>
 
-    <p class="sub">窄屏时表格会横向滚动 —— 外层需要 <span class="mono">.u-scroll-x</span> 或自己包一层 <span class="mono">overflow-x: auto</span>。<span class="mono">.prose</span> 本身不裁切内容。</p>
+    <p class="sub">窄屏时表格会横向滚动 —— 外面包一层 <span class="mono">.tablewrap</span> 或 <span class="mono">.u-scroll-x</span>。<span class="mono">.prose</span> 本身不裁切内容。</p>
+
+    <pre>&lt;<span class="k">div</span> class=<span class="s">"tablewrap"</span>&gt;
+  &lt;<span class="k">table</span>&gt;…&lt;/<span class="k">table</span>&gt;
+&lt;/<span class="k">div</span>&gt;</pre>
   </section>
 
   <section>
     <h2>09 图片</h2>
     <p class="sub">图片最大宽度 100%、高度自适应、圆角 12px。<b>不锁宽高比</b> —— 长文里的配图有竖有横，锁比例会裁掉关键信息；产品页的卡片图才需要固定比例。</p>
 
-    <div class="tsdemo">
-      <div class="prose">
-        <img src="./demo/hero-workspace-960.webp" alt="一张桌面照片，作为长文配图的示例" width="960" height="617">
-        <p>图片单独成段时不加图注；需要图注时在 <span class="mono">figure</span> 里配 <span class="mono">figcaption</span>，或用一行小字。</p>
-      </div>
-    </div>
+    <div class="tsdemo"><div data-demo="typesetting-image"></div></div>
+
+    <pre>&lt;<span class="k">img</span> src=<span class="s">"/images/step-1.webp"</span> alt=<span class="s">"第一步：打开设置面板"</span> width=<span class="s">"960"</span> height=<span class="s">"617"</span>&gt;</pre>
+
+    <p class="sub"><b><span class="mono">width</span> / <span class="mono">height</span> 必须写</b>：浏览器靠它预留位置，不写会在图片加载时把整段文字往下推。规则只限制最大宽度，不会替你补这两个属性。</p>
   </section>
 
   <section>
     <h2>10 提示块</h2>
-    <p class="sub">五套语义变体，底色与文字成对取自同一语义色 —— 对比度由令牌保证，<b>不要自己配前景色</b>。用法是在 <span class="mono">.prose</span> 里放一个 <span class="mono">.note</span>，语气加修饰类。</p>
+    <p class="sub">五套语义变体，<b>底色与文字成对取自同一语义色</b> —— 对比度由令牌保证，不要自己配前景色。</p>
 
-    <div class="tsdemo">
-      <div class="tsdemo__notes">
-        <div class="prose">
-          <div class="note"><b>默认（品牌色）</b>补充说明、前置条件这类中性信息。</div>
-        </div>
-        <div class="prose">
-          <div class="note note--warn"><b>警告</b>可能造成数据丢失或不可逆后果的操作。</div>
-        </div>
-        <div class="prose">
-          <div class="note note--success"><b>成功</b>操作已生效、校验已通过。</div>
-        </div>
-        <div class="prose">
-          <div class="note note--error"><b>错误</b>操作失败，并且说明了原因。</div>
-        </div>
-        <div class="prose">
-          <div class="note note--info"><b>信息</b>背景、延伸阅读、相关链接。</div>
-        </div>
-      </div>
+    <div class="tsdemo"><div data-demo="typesetting-notes"></div></div>
+
+    <pre>&lt;<span class="k">div</span> class=<span class="s">"note"</span>&gt;&lt;<span class="k">b</span>&gt;默认&lt;/<span class="k">b</span>&gt;补充说明…&lt;/<span class="k">div</span>&gt;
+
+&lt;<span class="k">div</span> class=<span class="s">"note note--warn"</span>&gt;&lt;<span class="k">b</span>&gt;警告&lt;/<span class="k">b</span>&gt;正文…&lt;/<span class="k">div</span>&gt;</pre>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>class</th><th>用于</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">note</td><td>中性补充：前置条件、背景说明</td></tr>
+          <tr><td class="mono">note--warn</td><td>可能造成数据丢失或不可逆后果</td></tr>
+          <tr><td class="mono">note--success</td><td>操作已生效、校验通过</td></tr>
+          <tr><td class="mono">note--error</td><td>操作失败，并说明原因</td></tr>
+          <tr><td class="mono">note--info</td><td>背景、延伸阅读、相关链接</td></tr>
+        </tbody>
+      </table>
     </div>
 
-    <pre>&lt;div class=<span class="k">"note note--warn"</span>&gt;&lt;b&gt;警告&lt;/b&gt;正文…&lt;/div&gt;</pre>
-
-    <p class="sub">五个变体的 <span class="mono">b</span> 都跟着自己的语义色走，不要另配颜色。<b>不用 <span class="mono">.note</span> 表达语气之外的装饰</b> —— 彩色块在长文里会抢走正文的注意力，只在真的需要提醒时用。</p>
+    <p class="sub"><b>五个变体的 <span class="mono">b</span> 都跟着自己的语义色走</b>，不要另配颜色。<b>不用 <span class="mono">.note</span> 表达语气之外的装饰</b> —— 彩色块在长文里会抢走正文的注意力，只在真的需要提醒时用。</p>
   </section>
 
   <section>
@@ -226,15 +289,17 @@ npx ui-theme init</pre>
           <tr><td>整篇文章排版</td><td><span class="mono">.prose</span> / <span class="mono">&lt;UiProse&gt;</span></td></tr>
           <tr><td>只要 720px 的正文列，不要排版规则</td><td><span class="mono">.container--narrow</span></td></tr>
           <tr><td>只要一篇文章的标题区</td><td><span class="mono">.page-head</span> / <span class="mono">&lt;UiPageHead&gt;</span></td></tr>
-          <tr><td>结构化内容（卡片、表单、表格页）</td><td>栅格与组件，不要 <span class="mono">.prose</span></td></tr>
+          <tr><td>结构化内容（卡片、表单）</td><td>栅格与组件，不要 <span class="mono">.prose</span></td></tr>
+          <tr><td>要排序 / 分页的表格</td><td>数据表格库，规范不提供</td></tr>
         </tbody>
       </table>
     </div>
 
-    <p class="sub">Vue 项目里用组件包装可以，但它只是 <span class="mono">.prose</span> 的一层薄壳：</p>
-
-    <pre>&lt;<span class="k">UiProse</span>&gt;文章内容&lt;/<span class="k">UiProse</span>&gt;
-&lt;<span class="k">UiProse</span> :narrow=<span class="k">"false"</span>&gt;需要全宽的内容&lt;/<span class="k">UiProse</span>&gt;</pre>
+    <div class="note">
+      <b>与「字体」页的分工：</b> 字体页讲「单个元素用多大字」（字号阶梯、字重、字体栈）；
+      这一页讲「元素之间怎么排」（间距、行长、组合）。两者互为索引，
+      查字号去字体页，查间距来这里。
+    </div>
   </section>
 </div>
 <!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->

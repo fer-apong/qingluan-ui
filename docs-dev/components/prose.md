@@ -53,9 +53,13 @@ import { UiProse } from "ui-standards";
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `narrow` | `boolean` | `true` | 最宽 720px；`false` 时不限宽 |
+| `highlight` | `boolean` | `true` | 给 `pre > code.language-xxx` 上色。已自行高亮的代码块会被跳过 |
 
-**没有别的属性。** 字号、间距、元素样式都由 `prose.css` 按元素名定义，
+**只有这两个开关。** 字号、间距、元素样式都由 `prose.css` 按元素名定义，
 不通过 props 暴露 —— 那些是排版规则，不是实例配置。
+
+**只用 CSS 时高亮不生效** —— 它需要挂载后操作 DOM。纯 CSS 项目请自行接
+highlight.js（见「基础 → 排版」07 节）。
 
 ## ④ 事件与插槽
 
@@ -65,8 +69,9 @@ import { UiProse } from "ui-standards";
 
 - **不是富文本编辑器。** 只负责已有 HTML 的排版，不解析 Markdown、
   不生成目录、不处理锚点。
-- **不处理代码高亮。** 代码块只有等宽字体与浅底；着色由你引入的库负责，
-  `.prose` 不会覆盖它加的颜色。
+- **内置高亮只认五种语言**（html / css / js·ts / shell / json）。更多语言用
+  `:highlight="false"` 关掉内部着色，自己接 highlight.js。
+- **纯 CSS 用法没有高亮。** `.prose` 类只提供排版，着色依赖组件的挂载钩子。
 - **不做容器居中。** `narrow` 只给最大宽度；居中由外层 `.container` 负责。
   直接放进满宽区块时，它是左对齐的窄栏。
 - **不要在 `.prose` 里放应用布局。** 栅格、卡片组、表单有自己的间距体系，

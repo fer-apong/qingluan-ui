@@ -21,6 +21,7 @@ import DemoTextarea from "./DemoTextarea.vue";
 import DemoChoice from "./DemoChoice.vue";
 import DemoTabs from "./DemoTabs.vue";
 import DemoToast from "./DemoToast.vue";
+import DemoTypesetting from "./DemoTypesetting.vue";
 import DemoPagination from "./DemoPagination.vue";
 import DemoLanding from "./DemoLanding.vue";
 import DemoInstallSteps from "./DemoInstallSteps.vue";
@@ -283,6 +284,18 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "brand-wall": DemoBrandWall,
   "registered-icon": DemoRegisteredIcon,
   prose: DemoProse,
+  /* 排版页的九个演示，与页面上的代码块一一对应。
+     ⚠️ 逐个写出来而不是 Object.fromEntries —— check-component-pages
+        从源码里抓注册名，动态生成的键它看不见（会报「没有注册」）。 */
+  "typesetting-measure": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "measure" }) }),
+  "typesetting-headings": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "headings" }) }),
+  "typesetting-inline": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "inline" }) }),
+  "typesetting-lists": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "lists" }) }),
+  "typesetting-quote": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "quote" }) }),
+  "typesetting-code": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "code" }) }),
+  "typesetting-table": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "table" }) }),
+  "typesetting-image": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "image" }) }),
+  "typesetting-notes": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "notes" }) }),
   "page-head": DemoPageHead,
   /* 内页与「已在容器里」两种形态 */
   "page-head-compact": defineComponent({

@@ -57,12 +57,13 @@ import { UiProse } from &quot;ui-standards&quot;;
 <p class="sub">只用样式的项目不需要这个组件，直接写类名：</p>
 <pre class="lang-html">&lt;div class=&quot;prose&quot;&gt;…&lt;/div&gt;</pre>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>narrow</code></td><td><code>boolean</code></td><td><code>true</code></td><td>最宽 720px；<code>false</code> 时不限宽</td></tr></tbody></table></div>
-<p class="sub"><b>没有别的属性。</b> 字号、间距、元素样式都由 <code>prose.css</code> 按元素名定义，不通过 props 暴露 —— 那些是排版规则，不是实例配置。</p>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>narrow</code></td><td><code>boolean</code></td><td><code>true</code></td><td>最宽 720px；<code>false</code> 时不限宽</td></tr><tr><td><code>highlight</code></td><td><code>boolean</code></td><td><code>true</code></td><td>给 <code>pre &gt; code.language-xxx</code> 上色。已自行高亮的代码块会被跳过</td></tr></tbody></table></div>
+<p class="sub"><b>只有这两个开关。</b> 字号、间距、元素样式都由 <code>prose.css</code> 按元素名定义，不通过 props 暴露 —— 那些是排版规则，不是实例配置。</p>
+<p class="sub"><b>只用 CSS 时高亮不生效</b> —— 它需要挂载后操作 DOM。纯 CSS 项目请自行接 highlight.js（见「基础 → 排版」07 节）。</p>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub">默认插槽：任意富文本内容。无事件。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>不是富文本编辑器。</b> 只负责已有 HTML 的排版，不解析 Markdown、不生成目录、不处理锚点。</li><li><b>不处理代码高亮。</b> 代码块只有等宽字体与浅底；着色由你引入的库负责，<code>.prose</code> 不会覆盖它加的颜色。</li><li><b>不做容器居中。</b> <code>narrow</code> 只给最大宽度；居中由外层 <code>.container</code> 负责。直接放进满宽区块时，它是左对齐的窄栏。</li><li><b>不要在 <code>.prose</code> 里放应用布局。</b> 栅格、卡片组、表单有自己的间距体系，塞进来会同时受两套规则约束，行宽约束还会让布局变形。</li><li><b>不裁切表格与代码。</b> 超宽内容由外层加 <code>.u-scroll-x</code> 或<code>overflow-x: auto</code>。</li></ul>
+<ul class="md-list"><li><b>不是富文本编辑器。</b> 只负责已有 HTML 的排版，不解析 Markdown、不生成目录、不处理锚点。</li><li><b>内置高亮只认五种语言</b>（html / css / js·ts / shell / json）。更多语言用<code>:highlight=&quot;false&quot;</code> 关掉内部着色，自己接 highlight.js。</li><li><b>纯 CSS 用法没有高亮。</b> <code>.prose</code> 类只提供排版，着色依赖组件的挂载钩子。</li><li><b>不做容器居中。</b> <code>narrow</code> 只给最大宽度；居中由外层 <code>.container</code> 负责。直接放进满宽区块时，它是左对齐的窄栏。</li><li><b>不要在 <code>.prose</code> 里放应用布局。</b> 栅格、卡片组、表单有自己的间距体系，塞进来会同时受两套规则约束，行宽约束还会让布局变形。</li><li><b>不裁切表格与代码。</b> 超宽内容由外层加 <code>.u-scroll-x</code> 或<code>overflow-x: auto</code>。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li>不接管交互：内部元素保持原生行为（链接跳转、表单提交都由内容自己决定）。</li><li>读屏：容器是普通 <code>&lt;div&gt;</code>，不产生额外语义；标题层级来自你写的标签本身。</li></ul>
   </div>

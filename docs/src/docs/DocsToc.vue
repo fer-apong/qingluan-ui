@@ -44,8 +44,13 @@ const activeId = ref("");
 let observer: IntersectionObserver | null = null;
 
 onMounted(() => {
+  /* ⚠️ 排除演示区里的标题。演示内容里的 h2/h3（如「安装」）是文章内部
+     结构，不是页面章节 —— 放进目录会多出一个点进去没内容的假条目。
+     用 :not([data-demo] *) 整片排除，不点名单个类。 */
   const headings = Array.from(
-    document.querySelectorAll<HTMLElement>(".container h2, .container h3"),
+    document.querySelectorAll<HTMLElement>(
+      ".container h2:not([data-demo] *), .container h3:not([data-demo] *)",
+    ),
   );
 
   items.value = headings

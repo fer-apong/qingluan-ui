@@ -40,6 +40,8 @@ export type { FooterGroup, FooterLink } from "./components/UiSiteFooter.vue";
 export { default as UiPageHead } from "./components/UiPageHead.vue";
 export { default as UiCard } from "./components/UiCard.vue";
 export { default as UiProse } from "./components/UiProse.vue";
+export { highlightCode, highlightProse, isSupportedLang } from "./prose/highlight";
+export type { ProseLang } from "./prose/highlight";
 export { default as UiEmpty } from "./components/UiEmpty.vue";
 export { default as UiSkeleton } from "./components/UiSkeleton.vue";
 export { default as UiBreadcrumb } from "./components/UiBreadcrumb.vue";

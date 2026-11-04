@@ -173,3 +173,25 @@
 .prose .note--success b { color: var(--color-success-text); }
 .prose .note--error b { color: var(--color-error-text); }
 .prose .note--info b { color: var(--color-info-text); }
+
+/* ============================================================
+   代码高亮
+   ---------------------------------------------------------
+   由 src/vue/prose/highlight.ts 在挂载后给 `pre > code.language-xxx`
+   上色，产出 <span class="tok tok-k"> 这类结构。
+
+   ⚠️ 标记放在这里而不是靠 JS 注入内联色：主题切换（尤其是深色模式）
+      直接换变量即可，不需要重新跑一遍分词。
+
+   配色与文档站的代码块同源（.k 用品牌色、.c 用次要文字色），
+   所以帮助中心里的代码与文档读起来是一套语言。
+   ============================================================ */
+
+.prose .tok-k { color: var(--text-brand); font-weight: var(--fw-semibold); }
+.prose .tok-s { color: var(--color-success-text); }
+.prose .tok-c { color: var(--text-muted); font-style: italic; }
+.prose .tok-n { color: var(--color-info-text); }
+.prose .tok-f { color: var(--text-heading); }
+.prose .tok-v { color: var(--color-warning-text); }
+.prose .tok-t { color: var(--text-brand); }
+.prose .tok-o { color: var(--text-secondary); }
