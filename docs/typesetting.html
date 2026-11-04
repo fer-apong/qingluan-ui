@@ -69,7 +69,18 @@
   &lt;<span class="k">p</span>&gt;这段话的行长就是上限值。&lt;/<span class="k">p</span>&gt;
 &lt;/<span class="k">div</span>&gt;</pre>
 
-    <p class="sub">需要并排图表、或内容本身就是宽表格时，传 <span class="mono">:narrow="false"</span>（组件）或加 <span class="mono">.prose--full</span>（纯 CSS）：</p>
+    <p class="sub">需要并排图表、或内容本身就是宽表格时取消限宽 —— 组件传 <span class="mono">:narrow="false"</span>，纯 CSS 加 <span class="mono">.prose--full</span>。下面并排两块：左边是默认限宽、右边取消，看同一段话的换行次数。</p>
+
+    <div class="tsdemo"><div data-demo="typesetting-full"></div></div>
+
+    <pre>&lt;<span class="c">&lt;!-- 组件：传 :narrow="false" --&gt;</span>
+&lt;<span class="k">UiProse</span> :narrow=<span class="s">"false"</span>&gt;
+  &lt;<span class="k">p</span>&gt;…&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">table</span>&gt;…六列数据…&lt;/<span class="k">table</span>&gt;
+&lt;/<span class="k">UiProse</span>&gt;
+
+&lt;<span class="c">&lt;!-- 纯 CSS --&gt;</span>
+&lt;<span class="k">div</span> class=<span class="s">"prose prose--full"</span>&gt;…&lt;/<span class="k">div</span>&gt;</pre>
 
     <pre><span class="k">.prose</span>        { max-width: <span class="c">/* var(--container-text) = 720px */</span> }
 <span class="k">.prose--full</span>  { max-width: none; }</pre>

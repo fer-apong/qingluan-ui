@@ -30,6 +30,39 @@ toast.success("已保存", { duration: 3000 });</code></pre>
     </div>
   </div>
 
+  <!-- 全宽 vs 窄栏：同一段内容放进两个容器，看出 max-width 的差别。
+       ⚠️ 演示舞台只有 670 左右宽，放一个 .prose 看不出 720 上限 ——
+          必须给两个不同宽度的容器并排，对比才成立。 -->
+  <div v-else-if="variant === 'full'" class="tsdemo__compare">
+    <div class="tsdemo__compare-col tsdemo__compare-col--narrow">
+      <span class="tsdemo__tag">narrow（默认 720 上限）</span>
+      <UiProse>
+        <p>限宽时正文收在 720px 内。容器比它窄时跟着容器走 —— 像这里，文字只在 237px 内换行，一句话被拆成好几行。</p>
+        <table>
+          <thead><tr><th>季度</th><th>收入</th><th>成本</th><th>毛利</th><th>毛利率</th><th>订单数</th></tr></thead>
+          <tbody>
+            <tr><td>Q1</td><td>¥ 1,284,000</td><td>¥ 742,000</td><td>¥ 542,000</td><td>42.2%</td><td>3,120</td></tr>
+            <tr><td>Q2</td><td>¥ 1,536,000</td><td>¥ 861,000</td><td>¥ 675,000</td><td>43.9%</td><td>3,684</td></tr>
+          </tbody>
+        </table>
+      </UiProse>
+    </div>
+
+    <div class="tsdemo__compare-col">
+      <span class="tsdemo__tag">:narrow="false"</span>
+      <UiProse :narrow="false">
+        <p>取消限宽后内容跟容器走。同一句话在 368px 里只要两三行 —— 并排图表、宽表格要的就是这个横向空间。</p>
+        <table>
+          <thead><tr><th>季度</th><th>收入</th><th>成本</th><th>毛利</th><th>毛利率</th><th>订单数</th></tr></thead>
+          <tbody>
+            <tr><td>Q1</td><td>¥ 1,284,000</td><td>¥ 742,000</td><td>¥ 542,000</td><td>42.2%</td><td>3,120</td></tr>
+            <tr><td>Q2</td><td>¥ 1,536,000</td><td>¥ 861,000</td><td>¥ 675,000</td><td>43.9%</td><td>3,684</td></tr>
+          </tbody>
+        </table>
+      </UiProse>
+    </div>
+  </div>
+
   <!-- 标题阶梯 -->
   <UiProse v-else-if="variant === 'headings'">
     <!-- ⚠️ 这些 h2/h3/h4 是「文章内部」的标题（演示内容），不是页面章节。
@@ -114,6 +147,7 @@ withDefaults(
   defineProps<{
     variant?:
       | "measure"
+      | "full"
       | "headings"
       | "inline"
       | "lists"

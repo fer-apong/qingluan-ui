@@ -45,3 +45,36 @@
 .tsdemo__notes .prose > .note {
   margin-top: 0;
 }
+
+/* 全宽演示：两个不同宽度的容器并排。
+   ⚠️ 演示舞台本身只有 670 左右宽，放一个 .prose 根本触碰不到 720 上限 ——
+      对比必须靠「两个容器宽度不同」，不能靠一个容器。 */
+.tsdemo__compare {
+  display: grid;
+  /* 3:2 —— 左右必须不等宽，否则两种设置的容器一样宽，看不出差别 */
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .tsdemo__compare { grid-template-columns: minmax(0, 1fr); }
+}
+
+.tsdemo__compare-col {
+  min-width: 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-media);
+}
+
+/* 左栏再压窄到 300 —— 模拟手机竖屏，六列表格会横向滚动 */
+.tsdemo__compare-col--narrow { max-width: 300px; }
+
+.tsdemo__tag {
+  display: inline-block;
+  margin-bottom: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}

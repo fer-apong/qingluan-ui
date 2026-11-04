@@ -288,6 +288,7 @@ export const FORM_DEMOS: Record<string, unknown> = {
      ⚠️ 逐个写出来而不是 Object.fromEntries —— check-component-pages
         从源码里抓注册名，动态生成的键它看不见（会报「没有注册」）。 */
   "typesetting-measure": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "measure" }) }),
+  "typesetting-full": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "full" }) }),
   "typesetting-headings": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "headings" }) }),
   "typesetting-inline": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "inline" }) }),
   "typesetting-lists": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "lists" }) }),
