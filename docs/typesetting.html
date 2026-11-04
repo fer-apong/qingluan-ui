@@ -140,11 +140,35 @@
     <div class="tsdemo"><div data-demo="typesetting-inline"></div></div>
 
     <pre>&lt;<span class="k">div</span> class=<span class="s">"prose"</span>&gt;
-  &lt;<span class="k">p</span>&gt;普通段落。链接自动带品牌色与下划线，例如&lt;<span class="k">a</span> href=<span class="s">"#04"</span>&gt;这篇接入说明&lt;/<span class="k">a</span>&gt;，悬停时下划线加粗。&lt;/<span class="k">p</span>&gt;
-  &lt;<span class="k">p</span>&gt;行内代码也接管了：&lt;<span class="k">code</span>&gt;npm i ui-standards&lt;/<span class="k">code</span>&gt; 显示为等宽字体加浅底。强调用 &lt;<span class="k">strong</span>&gt;加粗&lt;/<span class="k">strong</span>&gt; 或 &lt;<span class="k">em</span>&gt;斜体&lt;/<span class="k">em</span>&gt;。&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">p</span>&gt;链接自动带品牌色与下划线，例如&lt;<span class="k">a</span> href=<span class="s">"#04"</span>&gt;这篇接入说明&lt;/<span class="k">a</span>&gt;。&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">p</span>&gt;行内代码显示为等宽字体加浅底：&lt;<span class="k">code</span>&gt;npm i ui-standards&lt;/<span class="k">/code</span>&gt;。&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">p</span>&gt;&lt;<span class="k">strong</span>&gt;strong 把字重从 400 提到 600&lt;/<span class="k">/strong</span>&gt;，同一行里未加粗的这段是 400。&lt;/<span class="k">p</span>&gt;
+  &lt;<span class="k">p</span>&gt;&lt;<span class="k">em</span>&gt;em 只把字重提到 500，而且不是斜体&lt;/<span class="k">/em</span>&gt;。&lt;/<span class="k">p</span>&gt;
 &lt;/<span class="k">div</span>&gt;</pre>
 
     <p class="sub">行内元素都按<b>标签名</b>接管，不需要加类：<span class="mono">a</span> / <span class="mono">code</span> / <span class="mono">strong</span> / <span class="mono">em</span> 各自有样式。写 Markdown 的地方这些标签是自动生成的，不需要额外处理。</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>标签</th><th>效果</th><th>为什么</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">strong / b</td><td>字重 400 → 600</td><td>整页只声明 400 / 500 / 600 / 700 四档，600 是「行内强调」那一档，与标题同重</td></tr>
+          <tr><td class="mono">em</td><td>字重 400 → 500，<b>不是斜体</b></td><td>中文没有真正的斜体字形，浏览器合成出来的倾斜会让笔画发糊，规范直接关掉了 <span class="mono">font-style: italic</span></td></tr>
+          <tr><td class="mono">code</td><td>等宽字体 + 浅底</td><td>与块级代码块同源，缩短内边距</td></tr>
+          <tr><td class="mono">a</td><td>品牌色 + 下划线，悬停加粗</td><td>长文里链接不能只靠颜色区分（色觉障碍读不出）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>需要更强的强调时用 <span class="mono">.text-strong</span> 或 <span class="mono">.text-em</span>。</b>
+      <span class="mono">.text-strong</span> 与 <span class="mono">strong</span> 同为 600；
+      <span class="mono">.text-em</span> 用<b>品牌色</b>（<span class="mono">--text-brand</span>）而不是字重 ——
+      用在已经加粗的地方（标题里强调一个词），再提字重就看不出来了。
+      <br><br>
+      别指望 <span class="mono">em</span> 出斜体：中文长文里它读起来与正文几乎一样。
+      要强调一段，用 <span class="mono">strong</span>；要标出一个词，用 <span class="mono">.text-em</span>。
+    </div>
   </section>
 
   <section>
