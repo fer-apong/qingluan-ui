@@ -51,9 +51,12 @@ html {
       24px，看起来像卡片漏了内边距。这与「表题被压成正文」
       「Toast 里深底深字」是同一类层叠事故：文档站的样式漏进了组件。
    ------------------------------------------------------------ */
-.container > h1,
-.head > h1,
-.component-doc > h1 {
+/* ⚠️ 教学页（typography / layout / typesetting…）把每个章节包在 <section> 里，
+   标题是 .container > section > h2，并不在 .container 的直接子节点上。
+   早先只写了 `.container > h2`，一条都没命中 —— h2/h3 一直用浏览器默认值
+   （24px / 18.72px，margin 0），所以 h3 会贴住上面的提示块。
+   两处都要列，且都停在直接子节点：演示区在 section 里更深一层。 */
+:is(.container > h1, .head > h1, .component-doc > h1) {
   font-size: var(--fs-h1);
   line-height: 1.2;
   font-weight: 600;
@@ -69,8 +72,7 @@ html {
    [data-demo-h2]         —— 演示岛里由 h1 降级来的元素
    [data-demo-heading]    —— 演示内容自己的 h2/h3/h4（文章内部标题）
    这些元素的字号由组件类决定，不该按文档站的章节排版。 */
-.container > h2:not([data-demo-h2]):not([data-demo-heading]),
-.component-doc > h2:not([data-demo-h2]):not([data-demo-heading]) {
+:is(.container > h2, .container > section > h2, .component-doc > h2):not([data-demo-h2]):not([data-demo-heading]) {
   font-size: var(--fs-h2);
   line-height: var(--lh-heading);
   font-weight: 600;
@@ -79,8 +81,9 @@ html {
   margin-bottom: var(--space-1);
 }
 
-.container > h3:not([data-demo-heading]),
-.component-doc > h3:not([data-demo-heading]) {
+/* ⚠️ 排除 .subhead / .cs-group：它们是页面自己的小节标题（16px），
+   由各自的规则定义。不排除会被这里的 24px 顶掉。 */
+:is(.container > h3, .container > section > h3, .component-doc > h3):not([data-demo-heading]):not(.subhead):not(.cs-group) {
   font-size: var(--fs-h3);
   line-height: 1.35;
   font-weight: 600;
@@ -90,8 +93,7 @@ html {
 }
 
 /* h4 只在正文里用（代码块后面的小标题）。演示区不碰，理由见上。 */
-.container > h4:not([data-demo-heading]),
-.component-doc > h4:not([data-demo-heading]) {
+:is(.container > h4, .container > section > h4, .component-doc > h4):not([data-demo-heading]) {
   font-size: var(--fs-h4);
   line-height: 1.4;
   font-weight: 600;
@@ -118,12 +120,19 @@ html {
 
 /* 小节内的「说明性标题」：层级仍是 h3，但视觉上只比正文高半档。
    用于一页里并列几个小论点、又不想让它们和三档标题争夺注意力。
-   不要用行内 font-size 覆盖 h3 —— 那正是字号阶梯分叉的来源。 */
+   不要用行内 font-size 覆盖 h3 —— 那正是字号阶梯分叉的来源。
+
+   ⚠️ 字重与颜色要写全。上面那条 h3 规则排除了 .subhead（否则 24px
+   会顶掉这里的 16px），排除之后就只剩浏览器默认值 —— 实测字重 700、
+   颜色取正文色，与页面里其他标题的 600 / --text-heading 不一致。 */
 h3.subhead {
   margin-top: var(--space-8);
+  margin-bottom: var(--space-1);
   font-size: var(--fs-body);
+  font-weight: 600;
   line-height: var(--lh-heading);
   letter-spacing: 0;
+  color: var(--text-heading);
 }
 
 /* ------------------------------------------------------------
@@ -286,11 +295,9 @@ span.mid {
       裸标签会命中演示里的组件标题 —— 卡片标题因此一度被撑到 24px
       （组件定义的是 20px），连带 margin 也被撑回浏览器默认值。
       组件页的 h1–h4 由生成器直接输出在 .component-doc 内，所以两组都要列。 */
-.container > h1, .head > h1, .component-doc > h1 { font-size: var(--fs-h2); }
-.container > h2:not([data-demo-h2]):not([data-demo-heading]),
-.component-doc > h2:not([data-demo-h2]):not([data-demo-heading]) { font-size: var(--fs-h3); }
-.container > h3:not([data-demo-heading]),
-.component-doc > h3:not([data-demo-heading]) { font-size: var(--fs-h4); }
+:is(.container > h1, .head > h1, .component-doc > h1) { font-size: var(--fs-h2); }
+:is(.container > h2, .container > section > h2, .component-doc > h2):not([data-demo-h2]):not([data-demo-heading]) { font-size: var(--fs-h3); }
+:is(.container > h3, .container > section > h3, .component-doc > h3):not([data-demo-heading]):not(.subhead):not(.cs-group) { font-size: var(--fs-h4); }
 
 .head { padding-top: var(--space-8); }
 
@@ -298,11 +305,9 @@ span.mid {
 
 @media (min-width: 768px) {
   /* 与基础档保持同一套排除：data-demo-h2 是演示岛里由 h1 降级来的元素 */
-  .container > h1, .head > h1, .component-doc > h1 { font-size: var(--fs-h1); }
-  .container > h2:not([data-demo-h2]):not([data-demo-heading]),
-  .component-doc > h2:not([data-demo-h2]):not([data-demo-heading]) { font-size: var(--fs-h2); }
-  .container > h3:not([data-demo-heading]),
-  .component-doc > h3:not([data-demo-heading]) { font-size: var(--fs-h3); }
+  :is(.container > h1, .head > h1, .component-doc > h1) { font-size: var(--fs-h1); }
+  :is(.container > h2, .container > section > h2, .component-doc > h2):not([data-demo-h2]):not([data-demo-heading]) { font-size: var(--fs-h2); }
+  :is(.container > h3, .container > section > h3, .component-doc > h3):not([data-demo-heading]):not(.subhead):not(.cs-group) { font-size: var(--fs-h3); }
 
   .head { padding-top: var(--space-12); }
 

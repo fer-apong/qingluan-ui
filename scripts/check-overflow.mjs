@@ -271,6 +271,49 @@ const MEASURE = () => {
       }
       return out.slice(0, 6);
     })(),
+    /* 教学页（基础 / 体系 / 指南）的标题间距方向。
+       组件页由生成器输出，结构固定，上面那条只管 .component-doc；
+       教学页是手写的，每个章节包在 <section> 里，标题的位置靠
+       docs.css 的 `.container > section > h2/h3` 决定。
+
+       实测踩过的坑：这组选择器早先只写了 `.container > h2`（直接子节点），
+       一条都没命中 —— 标题退回浏览器默认值（18.72px、margin 0），
+       提示块下面的 h3 直接贴上去，而「不溢出」之类的断言完全看不出来。
+
+       判据与组件页一致：标题是下一块内容的题头，必须离上文更远、
+       离下文更近。第一个子元素的「上文」按上一个兄弟区块算 ——
+       间距来自 section 的 margin-top，量标题自身会得到 0。 */
+    headingLeadIn: (() => {
+      if (document.querySelector(".component-doc")) return [];
+      const root = document.querySelector(".container");
+      if (!root) return [];
+      /* 页面自己的小节标题字号、间距另有规则，不参与这条判断 */
+      const SKIP = ["subhead", "cs-group", "card__title", "anatomy__title",
+        "dark-panel__title", "comp-card__title"];
+      const out = [];
+      for (const h of root.querySelectorAll("h2, h3, h4")) {
+        if (h.closest("[data-demo]")) continue;
+        if (h.hasAttribute("data-demo-heading") || h.hasAttribute("data-demo-h2")) continue;
+        if (SKIP.some((c) => h.classList.contains(c))) continue;
+        const next = h.nextElementSibling;
+        if (!next) continue;
+        const hb = h.getBoundingClientRect();
+        const prev = h.previousElementSibling;
+        const prevSec = h.parentElement.previousElementSibling;
+        const ref = prev ?? prevSec;
+        if (!ref) continue;
+        const above = hb.top - ref.getBoundingClientRect().bottom;
+        const below = next.getBoundingClientRect().top - hb.bottom;
+        if (below > above + 1) {
+          out.push({
+            text: (h.textContent || "").trim().slice(0, 30),
+            above: Math.round(above),
+            below: Math.round(below),
+          });
+        }
+      }
+      return out.slice(0, 6);
+    })(),
   };
 };
 
@@ -527,6 +570,19 @@ async function main() {
             page: name,
             width,
             reason: `块前题头的间距方向反了（应离上文更远、离下文更近）：${sample}`,
+          });
+        }
+        /* 教学页的标题同样要有这个方向。分开报错是因为修法不同：
+           上面那条是「题头段落」的间距，这条是「章节标题」的间距，
+           后者由 docs.css 的标题选择器负责。 */
+        if (width === WIDTHS[WIDTHS.length - 1] && m.headingLeadIn?.length) {
+          const sample = m.headingLeadIn
+            .map((o) => `「${o.text}」上 ${o.above} / 下 ${o.below}`)
+            .join("；");
+          failures.push({
+            page: name,
+            width,
+            reason: `章节标题贴住了上文（应离上文更远、离下文更近）：${sample}`,
           });
         }
         /* 文档站样式有没有漏进演示区。

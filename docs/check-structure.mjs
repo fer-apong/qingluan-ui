@@ -21,9 +21,17 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input",
   "link", "meta", "param", "source", "track", "wbr"]);
+/* ⚠️ 行内强调标签也要管。实测 typography.html 的提示块里写成了
+   `<b>…有三个原因：<b>①</b> …` —— 外层 <b> 再没闭合，浏览器把后面
+   三个 <section> 全当成了它的内容。总数仍然平衡（外层吸收了一切），
+   页面上也看不出明显异常，只是那三节的 h2 不再匹配 .container 的标题
+   规则，悄悄退回浏览器默认的 24px / margin 0。
+   所以这里多收一类：会改变包含关系的行内标签。 */
 const TRACKED = new Set(["div", "section", "nav", "main", "header", "footer", "aside",
   "article", "table", "thead", "tbody", "tr", "td", "th",
-  "ul", "ol", "li", "p", "span", "a", "button", "label"]);
+  "ul", "ol", "li", "p", "span", "a", "button", "label",
+  "b", "strong", "em", "i", "code", "figure", "figcaption",
+  "h1", "h2", "h3", "h4", "h5", "h6"]);
 
 const TAG_RE = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/gs;
 

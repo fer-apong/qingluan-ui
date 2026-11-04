@@ -2472,3 +2472,41 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 加粗不明显的问题不在规则（600 与标题同重，是对的），在演示只有一个词。
 改成同一段里放加粗与未加粗两种，差别可见。04 节补一张四行的对照表。
+
+## 2026-11-04 · 标题间距与图注、提示块代码（v2.4.28）
+
+**依据存档**：[archive/2026-11-04-标题间距与图注、提示块代码.md](archive/2026-11-04-标题间距与图注、提示块代码.md)
+
+用户三张截图，第一条是「这种基础规范错误，要避免」。三处问题的根因都
+不在排版页本身，而在文档站的标题选择器。
+
+### 新增
+
+- `prose.css` 补 `figure` / `figcaption` 规则：`figure` 归零浏览器默认的
+  40px 左右外边距，`figcaption` 次要色 12px、距图 8px。图注此前只在页面文字里
+  被「描述」过一次，样式表里其实没有对应规则。
+- `docs/check-structure.mjs` 的 `TRACKED` 扩到行内标签（`b` / `strong` /
+  `em` / `i` / `code` / `figure` / `figcaption` / `h1`–`h6`）。
+- `check-overflow` 新增 `headingLeadIn`：教学页的章节标题必须离上文更远、
+  离下文更近。原来只有组件页（`.component-doc`）有这条断言。
+
+### 修改
+
+- `docs.css` 的标题规则补 `.container > section > h2/h3/h4`。它们是教学页
+  实际的结构，早先只写了 `.container > h2`（直接子节点）—— 15 个页面里
+  一条都没命中，标题一直用浏览器默认值（h2 24px、h3 18.72px、margin 0）。
+  提示块下面的 `<h3>换成 highlight.js</h3>` 贴住上文就是这么来的。
+- `h3.subhead` 补 `font-weight: 600`、`color: var(--text-heading)` 与
+  `margin-bottom`。被新的标题规则排除后，它只剩浏览器默认的 700 字重。
+- 排版页 09 节拆成两个演示：「不带图注」与「带图注」，各配一段代码。
+- 排版页 10 节的代码块补全五个变体；演示改成一个 `.prose` 装五条。
+- `DemoTypesetting.vue` 的 `image` 变体去掉那句改用 figure 的说明（它现在
+  是独立演示了），并新增 `figure` 变体；`demos/index.ts` 注册
+  `typesetting-figure`。
+- `typography.html` §06 的提示块补上外层 `<b>` 的闭合 —— 它把后面三个
+  `<section>` 全吞了进去，07–09 三节的标题因此不匹配文档站的标题规则。
+
+### 删除
+
+- `docs/demo/typesetting.css` 的 `.tsdemo__notes` 与它的 `.note` 归零规则 ——
+  演示不再需要五个独立的 `.prose`，这层包裹在真实项目里也没有用途。

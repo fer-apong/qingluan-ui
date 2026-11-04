@@ -296,6 +296,7 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "typesetting-code": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "code" }) }),
   "typesetting-table": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "table" }) }),
   "typesetting-image": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "image" }) }),
+  "typesetting-figure": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "figure" }) }),
   "typesetting-notes": defineComponent({ setup: () => () => h(DemoTypesetting, { variant: "notes" }) }),
   "page-head": DemoPageHead,
   /* 内页与「已在容器里」两种形态 */

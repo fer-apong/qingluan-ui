@@ -103,6 +103,17 @@
   border-radius: var(--radius-xl);
 }
 
+/* 图注：figure 归零浏览器的 40px 左右外边距，否则图片比正文缩进一截。
+   figcaption 用次要色小字，与正文拉开一档，不抢图片。 */
+.prose figure { margin: 0; }
+
+.prose figcaption {
+  margin-top: var(--space-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-secondary);
+}
+
 .prose hr {
   margin-block: var(--space-8);
   border: 0;

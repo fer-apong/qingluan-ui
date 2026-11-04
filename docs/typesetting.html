@@ -317,10 +317,20 @@ prose.querySelectorAll(<span class="s">"pre code"</span>).forEach((el) =&gt; hlj
 
     <div class="tsdemo"><div data-demo="typesetting-image"></div></div>
 
-    <pre>&lt;<span class="k">p</span>&gt;图片单独成段时不加图注；需要图注时在 &lt;<span class="k">figure</span>&gt; 里配 &lt;<span class="k">figcaption</span>&gt;，或用一行小字。&lt;/<span class="k">p</span>&gt;
-&lt;<span class="k">img</span> src=<span class="s">"/images/step-1.webp"</span> alt=<span class="s">"第一步：打开设置面板"</span>&gt;</pre>
+    <pre>&lt;<span class="k">img</span> src=<span class="s">"hero-workspace-960.webp"</span> alt=<span class="s">"一张桌面照片，作为长文配图的示例"</span>&gt;</pre>
 
     <p class="sub"><b>不用写 <span class="mono">width</span> / <span class="mono">height</span> 属性。</b> 规则已经给了 <span class="mono">max-width: 100%; height: auto</span> —— 图片比容器宽时缩到 100%，比容器窄时保持原始宽度，高度一律等比，不会被拉变形。直接 <span class="mono">&lt;img src alt&gt;</span> 插进去就行。</p>
+
+    <h3>带图注</h3>
+
+    <p class="sub">需要说明图片内容时，把图片和说明包进 <span class="mono">figure</span>，说明写成 <span class="mono">figcaption</span>：次要色、12px、距图片 8px。不加图注就直接插 <span class="mono">&lt;img&gt;</span>，不要为了对齐硬套 <span class="mono">figure</span>。</p>
+
+    <div class="tsdemo"><div data-demo="typesetting-figure"></div></div>
+
+    <pre>&lt;<span class="k">figure</span>&gt;
+  &lt;<span class="k">img</span> src=<span class="s">"hero-workspace-960.webp"</span> alt=<span class="s">"一张桌面照片，作为长文配图的示例"</span>&gt;
+  &lt;<span class="k">figcaption</span>&gt;图 1　桌面工作台。图注用次要色小字，跟在图片下方 8px。&lt;/<span class="k">figcaption</span>&gt;
+&lt;/<span class="k">figure</span>&gt;</pre>
 
     <div class="note">
       <b>如果在意首屏抖动</b>：不写宽高时，图片加载完浏览器才知道它多高，那段文字会被往下推一次。介意的话补上
@@ -338,9 +348,13 @@ prose.querySelectorAll(<span class="s">"pre code"</span>).forEach((el) =&gt; hlj
 
     <div class="tsdemo"><div data-demo="typesetting-notes"></div></div>
 
-    <pre>&lt;<span class="k">div</span> class=<span class="s">"note"</span>&gt;&lt;<span class="k">b</span>&gt;默认&lt;/<span class="k">b</span>&gt;补充说明…&lt;/<span class="k">div</span>&gt;
-
-&lt;<span class="k">div</span> class=<span class="s">"note note--warn"</span>&gt;&lt;<span class="k">b</span>&gt;警告&lt;/<span class="k">b</span>&gt;正文…&lt;/<span class="k">div</span>&gt;</pre>
+    <pre>&lt;<span class="k">div</span> class=<span class="s">"prose"</span>&gt;
+  &lt;<span class="k">div</span> class=<span class="s">"note"</span>&gt;&lt;<span class="k">b</span>&gt;默认（品牌色）&lt;/<span class="k">b</span>&gt;补充说明、前置条件这类中性信息。&lt;/<span class="k">div</span>&gt;
+  &lt;<span class="k">div</span> class=<span class="s">"note note--warn"</span>&gt;&lt;<span class="k">b</span>&gt;警告&lt;/<span class="k">b</span>&gt;可能造成数据丢失或不可逆后果的操作。&lt;/<span class="k">div</span>&gt;
+  &lt;<span class="k">div</span> class=<span class="s">"note note--success"</span>&gt;&lt;<span class="k">b</span>&gt;成功&lt;/<span class="k">b</span>&gt;操作已生效、校验已通过。&lt;/<span class="k">div</span>&gt;
+  &lt;<span class="k">div</span> class=<span class="s">"note note--error"</span>&gt;&lt;<span class="k">b</span>&gt;错误&lt;/<span class="k">b</span>&gt;操作失败，并且说明了原因。&lt;/<span class="k">div</span>&gt;
+  &lt;<span class="k">div</span> class=<span class="s">"note note--info"</span>&gt;&lt;<span class="k">b</span>&gt;信息&lt;/<span class="k">b</span>&gt;背景、延伸阅读、相关链接。&lt;/<span class="k">div</span>&gt;
+&lt;/<span class="k">div</span>&gt;</pre>
 
     <div class="tablewrap">
       <table>

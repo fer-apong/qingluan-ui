@@ -34,17 +34,8 @@
   border-radius: var(--radius-xs);
 }
 
-/* 提示块五个变体竖排 —— 并排会挤成窄条，看不出正文排版 */
-.tsdemo__notes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-/* 五个 .note 各自在独立的 .prose 里，互相的 margin 不会串 */
-.tsdemo__notes .prose > .note {
-  margin-top: 0;
-}
+/* 提示块五个变体直接放在一个 .prose 里，间距由 .prose 的段落节奏负责。
+   这里不再定义 .tsdemo__notes：多包一层只会让读者照抄时多出无用结构。 */
 
 /* 限宽 / 不限宽的对比：上下两块，宽度差直接可见。
    ⚠️ 不用左右并排 —— 演示舞台只有 670 左右宽，并排后每栏不到 340，

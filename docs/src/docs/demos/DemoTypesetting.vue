@@ -11,24 +11,14 @@ const toast = useToast();
 toast.success("已保存", { duration: 3000 });</code></pre>
   </UiProse>
 
-  <!-- 五种语义提示块 -->
-  <div v-else-if="variant === 'notes'" class="tsdemo__notes">
-    <div class="prose">
-      <div class="note"><b>默认（品牌色）</b>补充说明、前置条件这类中性信息。</div>
-    </div>
-    <div class="prose">
-      <div class="note note--warn"><b>警告</b>可能造成数据丢失或不可逆后果的操作。</div>
-    </div>
-    <div class="prose">
-      <div class="note note--success"><b>成功</b>操作已生效、校验已通过。</div>
-    </div>
-    <div class="prose">
-      <div class="note note--error"><b>错误</b>操作失败，并且说明了原因。</div>
-    </div>
-    <div class="prose">
-      <div class="note note--info"><b>信息</b>背景、延伸阅读、相关链接。</div>
-    </div>
-  </div>
+  <!-- 五种语义提示块。用一个 .prose 装下全部五条，与页面上的代码块一致。 -->
+  <UiProse v-else-if="variant === 'notes'">
+    <div class="note"><b>默认（品牌色）</b>补充说明、前置条件这类中性信息。</div>
+    <div class="note note--warn"><b>警告</b>可能造成数据丢失或不可逆后果的操作。</div>
+    <div class="note note--success"><b>成功</b>操作已生效、校验已通过。</div>
+    <div class="note note--error"><b>错误</b>操作失败，并且说明了原因。</div>
+    <div class="note note--info"><b>信息</b>背景、延伸阅读、相关链接。</div>
+  </UiProse>
 
   <!-- 限宽 vs 不限宽：上下两块。
        ⚠️ 不要左右并排 —— 演示舞台只有 670 左右宽，并排后每栏不到 340，
@@ -126,10 +116,17 @@ toast.success("已保存", { duration: 3000 });</code></pre>
     </table>
   </UiProse>
 
-  <!-- 图片 -->
+  <!-- 图片：不带图注 -->
   <UiProse v-else-if="variant === 'image'">
-    <img src="../../../demo/hero-workspace-960.webp" alt="一张桌面照片，作为长文配图的示例" width="960" height="617">
-    <p>图片单独成段时不加图注；需要图注时在 figure 里配 figcaption，或用一行小字。</p>
+    <img src="../../../demo/hero-workspace-960.webp" alt="一张桌面照片，作为长文配图的示例">
+  </UiProse>
+
+  <!-- 图片：带图注。演示与代码块逐字对应：figure > img + figcaption -->
+  <UiProse v-else-if="variant === 'figure'">
+    <figure>
+      <img src="../../../demo/hero-workspace-960.webp" alt="一张桌面照片，作为长文配图的示例">
+      <figcaption>图 1　桌面工作台。图注用次要色小字，跟在图片下方 8px。</figcaption>
+    </figure>
   </UiProse>
 </template>
 
@@ -158,6 +155,7 @@ withDefaults(
       | "code"
       | "table"
       | "image"
+      | "figure"
       | "notes";
   }>(),
   { variant: "measure" },
