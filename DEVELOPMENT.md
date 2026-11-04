@@ -574,6 +574,28 @@ import "ui-standards/styles";
   提供轮廓 —— 深品牌色压深色卡片的亮度差只有 1.04–1.47:1。hover / active 的
   方向由文字色决定：白字往深走，否则往亮走。
 
+### 字体与斜体
+
+- **拉丁字体带真斜体。** `assets/fonts/latin/` 里有两支：`Geist-Variable.woff2`
+  （正体，68 KB）与 `Geist-Italic-Variable.woff2`（斜体，73 KB）。斜体独立成
+  文件是刻意的 —— 浏览器只在页面真的出现斜体字符时才取它，没用到的页面不付这笔
+  流量。**不要给它加 `<link rel="preload">`**：那会让所有页面都下载它。
+- **`<em>` 的斜体按字符生效，不按元素语言。** 规则在 `text.css`：
+
+  ```css
+  em { font-style: italic; font-synthesis-style: none; font-weight: var(--fw-medium); }
+  ```
+
+  西文（拉丁 / 希腊 / 西里尔）有真斜体字面，直接拿到倾斜；中日韩没有斜体字形，
+  `font-synthesis-style: none` 让浏览器**不做合成倾斜**，汉字保持直立 ——
+  合成倾斜会把汉字笔画糊掉。浏览器本来逐字符选字体，所以一个 `em` 里混排的
+  中英文会自动各取所需。
+- **不要用 `:lang(zh) em { font-style: normal }` 这类按元素语言的一刀切。**
+  中文页面里夹一句英文强调，那句话是拉丁字母，理应拿到真斜体；按元素语言判断
+  会把它一起关掉。
+- 断言：`check-overflow` 的「斜体策略」检查演示里的 `em` 计算样式为 `italic`、
+  合成为 `none`、字重 500，并用 `document.fonts.load()` 确认斜体字面真的能取到。
+
 ### i18n
 
 - 只翻**组件内置文案**（aria-label、默认标题、占位提示）。

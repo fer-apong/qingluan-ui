@@ -337,14 +337,14 @@
    * 不要写 -apple-system 在最前 —— 那会让苹果设备用 SF 而非苹方。
    */
   --font-sans:
-    "Geist",                /* ① 拉丁 + 数字：自托管 68 KB，可变字重 100-900 */
+    "Geist",                /* ① 拉丁 + 数字：自托管 68 KB（斜体另 73 KB，按需），可变字重 100-900 */
     "PingFang SC",          /* ② 中文 · 苹果：系统自带，0 KB */
     "Noto Sans SC",         /* ③ 中文 · Windows / 安卓：自托管 400-700 可变 */
     "Microsoft YaHei",      /* ④ 兜底：字体加载失败时 */
     "Helvetica Neue", Arial,
     sans-serif;
 
-  /* 英文版页面单独用这条，整站只下载 68 KB */
+  /* 英文版页面单独用这条，整站下载 68 KB（用到斜体再加 73 KB） */
   --font-sans-en: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* 等宽栈 —— 西文用系统等宽字体，中文必须显式给无衬线回退。

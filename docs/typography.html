@@ -247,9 +247,12 @@
 
   <section>
     <h2>05 英文字体：Geist</h2>
-    <p class="sub">Vercel 出品，SIL OFL 可商用，可变字体一个文件覆盖 100–900 全部字重，68 KB。</p>
+    <p class="sub">Vercel 出品，SIL OFL 可商用，可变字体一个文件覆盖 100–900 全部字重，68 KB。斜体另有一支（73 KB），只在使用到西文斜体时才下载。</p>
     <div class="note">
       <b>选它的原因：</b>以商业无衬线 <b>Suisse Int'l</b>（cap 0.725、笔画覆盖率 27.7%）为度量基准，Geist 的 cap 差 0.015、笔画覆盖率 27.3%，两项在所有候选里都最小。
+      <br><br>
+      <b>斜体是配套的真字面</b>，不是浏览器合成的倾斜 —— 这也是 <code>&lt;em&gt;</code>
+      在西文里能直接用斜体的前提。思源黑体没有斜体字形，中日韩那一路仍按直立处理。
     </div>
 
     <h3>选型是怎么做的：度量对比</h3>
@@ -275,7 +278,7 @@
     <pre><span class="c">&lt;!-- Geist 随 index.css 一起加载，页面侧同样不需要额外操作 --&gt;</span>
 &lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"/src/styles/index.css"</span>&gt;
 
-<span class="c">&lt;!-- 纯英文站换轻量入口：不含中文分包，整站字体只有 68 KB --&gt;</span>
+<span class="c">&lt;!-- 纯英文站换轻量入口：不含中文分包，字体 68 KB（用到斜体再加 73 KB） --&gt;</span>
 &lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"/src/styles/latin.css"</span>&gt;
 
 <span class="c">&lt;!-- 之后拉丁字母与数字自动使用 Geist，无需指定 font-family --&gt;</span>
@@ -526,7 +529,7 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
         <thead><tr><th>标签</th><th>浏览器默认</th><th>本规范</th></tr></thead>
         <tbody>
           <tr class="hl"><td class="mono">&lt;strong&gt; / &lt;b&gt;</td><td>700</td><td>600（<code>--fw-semibold</code>），把 700 留给大数字</td></tr>
-          <tr><td class="mono">&lt;em&gt;</td><td>斜体</td><td>不倾斜 + 500 —— 中文斜体是合成倾斜，笔画会糊</td></tr>
+          <tr><td class="mono">&lt;em&gt;</td><td>斜体（中文为合成倾斜）</td><td>西文真斜体 + 500；中日韩直立 + 500（关掉合成倾斜）</td></tr>
           <tr class="hl"><td class="mono">&lt;small&gt;</td><td>0.833em（13.33px）</td><td>12px（<code>--fs-sm</code>），落回阶梯</td></tr>
           <tr><td class="mono">&lt;mark&gt;</td><td>浏览器黄底</td><td>品牌浅底 + 深字，深色模式自动翻转</td></tr>
         </tbody>
@@ -767,11 +770,14 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
 
   <section>
     <h2>08 加载策略</h2>
-    <pre><span class="c">&lt;!-- Geist：预加载，让它和 CSS 并行下载 --&gt;</span>
+    <pre><span class="c">&lt;!-- Geist 正体：预加载，让它和 CSS 并行下载 --&gt;</span>
 &lt;link rel=<span class="k">"preload"</span> as=<span class="k">"font"</span> type=<span class="k">"font/woff2"</span> <span class="k">crossorigin</span>
       href=<span class="k">"/assets/fonts/latin/Geist-Variable.woff2"</span>&gt;
 
-<span class="c">&lt;!-- 中文字体：不 preload，由 index.css 里的 @font-face</span>
+<span class="c">&lt;!-- 斜体不要 preload：没有 &lt;em&gt; / &lt;i&gt; 的页面用不到它，</span>
+<span class="c">     @font-face 会在第一个斜体字符出现时才去取 --&gt;</span>
+
+<span class="c">&lt;!-- 中文字体：同样不 preload，由 index.css 里的 @font-face</span>
 <span class="c">     按 unicode-range 自动按需下载 --&gt;</span>
 &lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"/src/styles/index.css"</span>&gt;</pre>
     <div class="tablewrap">
@@ -779,6 +785,7 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
         <thead><tr><th>规则</th><th>做法</th><th>原因</th></tr></thead>
         <tbody>
           <tr class="hl"><td>Geist 预加载</td><td>preload + <code>crossorigin</code></td><td><b>crossorigin 必须写</b>——字体请求按 CORS 处理，漏掉会导致预加载被丢弃、字体下两次</td></tr>
+          <tr><td>Geist 斜体</td><td>不 preload</td><td>独立文件，只在页面出现斜体字符时下载；预加载会让所有页面都付这 73 KB</td></tr>
           <tr><td>中文字体</td><td>不 preload</td><td>分包由 <code>unicode-range</code> 按需下载，预加载会拉低首屏</td></tr>
           <tr><td>渲染时机</td><td><code>font-display: swap</code></td><td>字体未到位时先用系统字体渲染，避免白屏。中文站首屏文字量大，这一点尤其重要</td></tr>
           <tr><td>字体名</td><td>必须与字体文件内的名称完全一致</td><td>思源在 CSS 里是 <code>"Noto Sans SC"</code>，不是 <code>"Source Han Sans SC"</code>。写错会静默回退到系统字体，不报错</td></tr>
@@ -793,9 +800,9 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
     <div class="stat">
       <div class="s"><div class="k">英文字体</div><div class="v">Geist ✓</div><div class="d">命中</div></div>
       <div class="s"><div class="k">中文字体</div><div class="v">思源 ✓</div><div class="d">命中</div></div>
-      <div class="s"><div class="k">拉丁分包</div><div class="v">1 个</div><div class="d">68 KB</div></div>
+      <div class="s"><div class="k">拉丁正体</div><div class="v">1 个</div><div class="d">68 KB</div></div>
       <div class="s"><div class="k">中文分包</div><div class="v">19 个</div><div class="d">本页实测</div></div>
-      <div class="s"><div class="k">字体总下载</div><div class="v">约 1.1 MB</div><div class="d">首访，缓存前</div></div>
+      <div class="s"><div class="k">字体总下载</div><div class="v">约 1.2 MB</div><div class="d">首访，含斜体</div></div>
     </div>
     <div class="tablewrap">
       <table>
@@ -803,8 +810,9 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
         <tbody>
           <tr><td>Geist 已加载</td><td>是</td><td>是</td><td class="ok">通过</td></tr>
           <tr><td>思源黑体已加载</td><td>是</td><td>是</td><td class="ok">通过</td></tr>
-          <tr><td>拉丁字体只下 1 个文件</td><td>1 个</td><td>1 个</td><td class="ok">通过</td></tr>
-          <tr><td>Geist 体积</td><td>约 68 KB</td><td>68 KB</td><td class="ok">通过</td></tr>
+          <tr><td>拉丁正体只下 1 个文件</td><td>1 个</td><td>1 个</td><td class="ok">通过</td></tr>
+          <tr><td>Geist 正体体积</td><td>约 68 KB</td><td>68 KB</td><td class="ok">通过</td></tr>
+          <tr><td>斜体文件按需下载</td><td>页面有斜体才下</td><td>本页有 <code>&lt;em&gt;</code>，下了 1 个 · 72 KB</td><td class="ok">通过</td></tr>
           <tr><td>中文分包总量</td><td>按页面文字量浮动</td><td>19 个 · 1055 KB</td><td class="ok">通过</td></tr>
           <tr><td>未引入 Suisse（商业字体）</td><td>0 次请求</td><td>0 次</td><td class="ok">通过</td></tr>
           <tr><td>字体栈首项是 Geist</td><td>Geist</td><td>Geist</td><td class="ok">通过</td></tr>

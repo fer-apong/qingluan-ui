@@ -2510,3 +2510,37 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 - `docs/demo/typesetting.css` 的 `.tsdemo__notes` 与它的 `.note` 归零规则 ——
   演示不再需要五个独立的 `.prose`，这层包裹在真实项目里也没有用途。
+
+## 2026-11-04 · 斜体按字符生效（v2.4.29）
+
+**依据存档**：[archive/2026-11-04-斜体按字符生效.md](archive/2026-11-04-斜体按字符生效.md)
+
+### 新增
+
+- `assets/fonts/latin/Geist-Italic-Variable.woff2`（73 KB，可变字重 100–900）。
+  来源与正体同一仓库，SIL OFL 1.1。法国重音字符 `é è à ç ô û ï œ` 全部
+  有真字面，不是子集。
+- `fonts-latin.css` 新增 `font-style: italic` 的 `@font-face`。
+- `check-overflow` 新增「斜体策略」断言：演示里的 `em` 必须是
+  `italic` + `synthesis: none` + `500`，并用 `document.fonts.load()`
+  确认斜体字面可获取（`check()` 只回答「当前是否已加载」，会因惰性下载误报）。
+
+### 修改
+
+- **`text.css` 的 `em` 从「一刀切直立」改为「按字符生效」**：
+  `font-style: italic; font-synthesis-style: none; font-weight: 500`。
+  西文拿到真斜体，中日韩因没有斜体字面而保持直立 —— 合成的倾斜会让汉字
+  笔画发糊，这一条仍然成立，只是不再连累西文。
+- 排版页 04 节：演示从四段加到五段（中文 `em` 与西文 `em` 各一段），
+  对照表与 note 改写为「按字符、不按元素语言」。
+- 字体页：05 节的斜体说明、08 节加载策略新增「斜体不 preload」一行、
+  09 节实测数据改为「拉丁正体 1 个 · 68 KB / 斜体按需 1 个 · 72 KB」。
+- `tokens.css`、`index.css`、`ARCHITECTURE.md`、`README.md`、
+  `scripts/build-package.mjs` 的字体描述同步为「正体 + 斜体」。
+- `DEVELOPMENT.md` §11 新增「字体与斜体」：两支文件、按字符生效、
+  禁止按 `:lang()` 一刀切、禁止给斜体 preload，以及断言位置。
+
+### 删除
+
+- `<em>` 上原来的 `font-style: normal`。它修好了中文，却让西文强调
+  只剩一档字重 —— 法文、德文的 `<em>` 斜体是排版惯例，不该被一起关掉。

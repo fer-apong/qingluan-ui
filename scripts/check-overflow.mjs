@@ -816,6 +816,74 @@ async function main() {
       process.stdout.write(`  ${spec.name} · 演示完整性 ✓\n`);
     }
 
+    /* ---------- 斜体策略 ----------
+       `<em>` 的行为是「按字符」的：西文拿 Geist 的真斜体字面，中日韩没有
+       斜体字形，靠 font-synthesis-style: none 挡住合成倾斜（合成倾斜会把
+       汉字笔画糊掉）。这两条规则必须成对存在 ——
+       只写 font-style: italic 会让汉字被硬斜，只写 normal 又会让西文丢掉
+       本身就该有的斜体。
+
+       实测过的错误：text.css 里 `em { font-style: normal }` 让西文强调
+       完全失效，而页面文字还在描述「斜体」。这条断言同时钉住三件事：
+       计算样式为 italic、合成被关掉、斜体字面真的存在。
+
+       ⚠️ 「字面是否存在」用 fonts.load() 显式触发，不用 fonts.check()：
+          check() 只回答「当前是否已加载」，而斜体是惰性下载的 ——
+          一旦哪天把演示里的斜体句子删了，check() 会返回 false，
+          报出一条「字体文件缺失」的假错误。load() 会真的去取，
+          取不到才说明 @font-face 或文件有问题。 */
+    currentPage = "typesetting";
+    await page.goto(`${base}/docs/typesetting.html`, { waitUntil: "load", timeout: 20000 });
+    await page.evaluate(() => document.fonts?.ready).catch(() => {});
+    await page.waitForTimeout(300);
+    {
+      const r = await page.evaluate(async () => {
+        const ems = [...document.querySelectorAll('[data-demo="typesetting-inline"] em')];
+        /* 显式取一次斜体字面；失败时返回空数组，不当成已加载 */
+        let italicFace = false;
+        try {
+          const faces = await document.fonts.load("italic 500 16px Geist", "Latin");
+          italicFace = faces.length > 0;
+        } catch {
+          italicFace = false;
+        }
+        return {
+          count: ems.length,
+          styles: ems.map((el) => {
+            const c = getComputedStyle(el);
+            return {
+              text: (el.textContent || "").trim().slice(0, 24),
+              fontStyle: c.fontStyle,
+              fontWeight: c.fontWeight,
+              synthesis: c.fontSynthesisStyle ?? "unsupported",
+            };
+          }),
+          italicFace,
+        };
+      });
+      const bad = r.styles.filter(
+        (s) =>
+          s.fontStyle !== "italic" ||
+          s.synthesis !== "none" ||
+          s.fontWeight !== "500",
+      );
+      if (r.count < 2 || bad.length || !r.italicFace) {
+        failures.push({
+          page: "typesetting",
+          width: "—",
+          reason:
+            `斜体策略不对（应为「西文真斜体 + 中日韩不合成倾斜」）：` +
+            (r.count < 2 ? "演示里的 <em> 少于两个；" : "") +
+            (bad.length
+              ? bad.map((s) => `「${s.text}」style=${s.fontStyle} synth=${s.synthesis} w=${s.fontWeight}`).join("；") + "；"
+              : "") +
+            (r.italicFace ? "" : "Geist 斜体字面没有加载（@font-face 或字体文件缺失）"),
+        });
+      } else {
+        process.stdout.write("  斜体策略（西文真斜体 / 汉字不合成倾斜） ✓\n");
+      }
+    }
+
     /* ---------- 自定义主色的跨页生效 ----------
        预置主题靠 CSS 与每页的 data-brand 脚本生效；自定义色靠运行时算出的
        变量块 —— 它只在「颜色」「主题」「深色」「表面」四页有色彩数学。

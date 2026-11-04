@@ -120,7 +120,8 @@
 │  └─ check-overflow.mjs      视觉回归（16 页 × 11 档视口）
 │
 └─ assets/fonts/           字体（发布）
-   ├─ latin/Geist-Variable.woff2
+   ├─ latin/Geist-Variable.woff2          正体，68 KB
+   ├─ latin/Geist-Italic-Variable.woff2   真斜体，73 KB（用到斜体时才下载）
    └─ noto-sans-sc/*.woff2  101 个分包
 ```
 
@@ -332,7 +333,7 @@ npm **不支持**从 git 仓库的子目录安装（只有 `#<commit-ish>` / `#s
 
 ```json
 "dependencies": {
-  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v2.4.28"
+  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v2.4.29"
 }
 ```
 

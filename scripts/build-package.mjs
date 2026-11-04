@@ -276,6 +276,7 @@ ${fs
 
 - \`noto-sans-sc/\`：思源黑体 101 个 unicode-range 分包，按需下载
 - \`latin/Geist-Variable.woff2\`：英文可变字体，单文件 68 KB
+- \`latin/Geist-Italic-Variable.woff2\`：英文真斜体，73 KB，页面出现斜体时才下载
 `,
 );
 

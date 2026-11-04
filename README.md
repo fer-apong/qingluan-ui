@@ -36,7 +36,7 @@ src/                       ← 新项目会安装/复制的一切
     ├─ index.css           唯一入口（按层 @import）
     ├─ base.css            盒模型 + 边距清零 + body 基线
     ├─ fonts.css           中文思源黑体分包
-    ├─ fonts-latin.css     英文 Geist
+    ├─ fonts-latin.css     英文 Geist（正体 + 真斜体）
     ├─ tokens.css          设计令牌（手工维护）
     ├─ tokens.generated.css 主色阶 + 深色覆盖（生成器输出，勿手改）
     ├─ theme-presets.generated.css 各预置主题的变量块（生成器输出，勿手改）
