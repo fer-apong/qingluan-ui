@@ -27,7 +27,7 @@ import DemoLanding from "./DemoLanding.vue";
 import DemoInstallSteps from "./DemoInstallSteps.vue";
 import {
   DemoBreadcrumb, DemoCard, DemoEmpty, DemoIcon, DemoList,
-  DemoPageHead, DemoProse, DemoSkeleton, DemoSteps,
+  DemoPageHead, DemoProse, DemoProseCode, DemoSkeleton, DemoSteps,
   DemoTooltip, DemoVisuallyHidden,
   DemoSiteHeader, DemoSiteFooter, DemoSideNav, DemoThemeToggle, DemoThemePicker, DemoLocaleProvider,
   DemoStepTabs, DemoBackToTop, DemoIconButton, DemoIconInterface, DemoIconSizes,
@@ -284,6 +284,8 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "brand-wall": DemoBrandWall,
   "registered-icon": DemoRegisteredIcon,
   prose: DemoProse,
+  "prose-highlight-on": defineComponent({ setup: () => () => h(DemoProseCode, { variant: "on" }) }),
+  "prose-highlight-off": defineComponent({ setup: () => () => h(DemoProseCode, { variant: "off" }) }),
   /* 排版页的九个演示，与页面上的代码块一一对应。
      ⚠️ 逐个写出来而不是 Object.fromEntries —— check-component-pages
         从源码里抓注册名，动态生成的键它看不见（会报「没有注册」）。 */

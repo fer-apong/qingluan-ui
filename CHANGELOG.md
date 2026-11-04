@@ -941,6 +941,23 @@ Vite 只处理 `<script type="module">`，普通 script 既不解析也不拷贝
 - `dark.html` 第 03 节重写（表面：近中性阶梯；品牌暗面只用于有界色块）
 - 核心决策速查、主题页的推导表、常见错误清单同步更新
 
+## [2.4.30] - 2026-11-04
+
+### 文档
+
+- **长文排版页补上代码高亮的演示。** 此前属性表写着 `highlight` 控制
+  `pre > code.language-xxx` 的上色，但整页一次都没出现过 `language-xxx`
+  的实物 —— 读者只能凭一行文字猜这个开关在开什么。现在 ③ 段有「开」
+  与「关」两个演示，各配一段可复制代码。
+- **写清语言的选择方式。** `highlight` 只决定要不要内置上色；按哪种语言
+  上色由每块代码自己的 `language-xxx` 类名决定，不是组件属性 —— 一篇
+  文章里通常同时有 shell、json、ts 几块代码。类名写法与
+  highlight.js、Prism 一致。
+- **补齐三个已导出但没文档的函数**：`highlightProse(root)`、
+  `highlightCode(code, lang)`、`isSupportedLang(lang)`。它们用于内容由接口
+  返回、或需要自己控制上色时机的场景。组件页、`ARCHITECTURE.md`、
+  `README.md` 三处同步。
+
 ## [2.4.29] - 2026-11-04
 
 ### 修复

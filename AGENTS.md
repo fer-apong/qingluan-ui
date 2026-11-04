@@ -79,11 +79,19 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：`v2.4.29` 的改动待提交
-- 进行中：组件页按「一页页过」整理。已过 10 页：modal / drawer / tabs /
-  card / popover / tooltip / toast / pagination / site-header / site-footer。
-  其中 tooltip、toast、pagination、site-header、site-footer 各修出了真缺陷
-- 版本：`2.4.29`。**`<em>` 的斜体改为按字符生效**：西文用 Geist 的真斜体
+- 工作区：`v2.4.30` 的改动待提交
+- 进行中：组件页按「一页页过」整理。已过 11 页：modal / drawer / tabs /
+  card / popover / tooltip / toast / pagination / site-header / site-footer /
+  prose。其中 tooltip、toast、pagination、site-header、site-footer 各修出了
+  真缺陷；prose 补齐了高亮演示与三个函数的文档
+- 版本：`2.4.30`。**`UiProse` 的语言选择在类名上，不在属性上**：
+  `highlight` 只决定要不要内置上色，按哪种语言上色由每块代码自己的
+  `language-xxx` 决定 —— 一篇文章里通常同时有 shell / json / ts，
+  容器级属性只能表达其中一种。**不要重新提给 `UiProse` 加 `lang` /
+  `langs` 属性**。`highlightProse` / `highlightCode` / `isSupportedLang`
+  三个导出此前「有导出、没文档」，现已写进组件页 ③ 段、
+  `ARCHITECTURE.md` 与 `README.md`。
+  上一版 2.4.29：**`<em>` 的斜体改为按字符生效**，西文用 Geist 的真斜体
   字面（随包新增斜体文件，按需下载、不要 preload），中日韩没有斜体字形，
   靠 `font-synthesis-style: none` 挡住合成倾斜、保持直立，字重都是 500。
   **禁止用 `:lang(zh) em { font-style: normal }` 一刀切** —— 中文页里夹的
@@ -101,8 +109,8 @@
   必须带上这一层，同时不能改成后代选择器（会重新漏进演示区）。
   上一版 2.4.28 是排版页的 `em` 不是斜体（`text.css` 关掉了），
   原文写成「强调用加粗或斜体」是错的；加粗 400→600 在演示里看不出差别，
-  改成同段对照 + 四行标签对照表。**这一版把 `em` 的斜体改回来了** ——
-  2.4.27 的结论只对中文成立，不该连西文一起关掉，见上。
+  改成同段对照 + 四行标签对照表。2.4.27 的结论只对中文成立，
+  2.4.29 已把它改回来，见上。
   上一版 2.4.26 是排版页五处演示与说明修正：六处演示与代码不符、
   图片不该要求写宽高、highlight.js 缺「要先装」、不限宽的左右并排不成立
   （改上下）、删掉自证式的「字体 vs 排版」说明。

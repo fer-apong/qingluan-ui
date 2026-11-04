@@ -574,6 +574,45 @@ export const DemoProse = defineComponent({
   },
 });
 
+/* ---------- 长文本排版：代码高亮 ----------
+   两个变体，对应 ③ 段的两段代码块：
+
+     on    默认行为：类名写了 language-ts 就自动上色
+     off   :highlight="false"：同样的代码块保持纯文本
+
+   语言由每块代码自己的 language-xxx 决定，不是容器属性 —— 一篇文章
+   里可能同时有 shell、json、ts，容器级属性只能表达其中一种。 */
+const PROSE_CODE = `interface ToastOptions {
+  duration?: number;   // 0 = 不自动关闭
+  description?: string;
+}
+
+const toast = useToast();
+toast.success("已保存", { duration: 3000 });`;
+
+export const DemoProseCode = defineComponent({
+  props: {
+    variant: {
+      type: String as PropType<"on" | "off">,
+      default: "on",
+    },
+  },
+  setup(props) {
+    return () =>
+      h(
+        UiProse,
+        { highlight: props.variant !== "off" },
+        {
+          default: () => [
+            h("pre", null, [
+              h("code", { class: "language-ts" }, PROSE_CODE),
+            ]),
+          ],
+        },
+      );
+  },
+});
+
 /* ---------- 页面标题区 ----------
    五个变体，对应组件页的代码块：
 

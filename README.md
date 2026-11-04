@@ -130,6 +130,31 @@ import { UiModal } from 'ui-standards'
 [`src/styles/classes.json`](src/styles/classes.json)。** 想确认「有没有现成的类」，
 查这个文件，不要凭印象再写一套。文档站的「类名速查」页有同一份数据的可搜索版本。
 
+## 长文排版与代码高亮
+
+`<UiProse>` 是一层薄壳：包 `.prose`、给宽度开关、给代码块上色。
+**语言写在每块代码的类名上**，不是组件属性 —— 一篇文章里通常同时有
+shell、json、ts 几块代码：
+
+```vue
+<UiProse>
+  <pre><code class="language-ts">const a = 1;</code></pre>
+</UiProse>
+```
+
+类名写法与 highlight.js / Prism 一致。支持 html / css / js / ts / shell / json
+六种，超出这六种用 `:highlight="false"` 关掉内置着色、自己接外部库。
+
+组件之外还导出三个函数，用于非组件场景或自己控制时机：
+
+| 导出 | 用途 |
+|---|---|
+| `highlightProse(root)` | 扫描 `root` 里所有 `pre > code.language-xxx` 并上色；幂等 |
+| `highlightCode(code, lang)` | 返回带 `tok-*` 类名的 HTML 字符串（内部已转义） |
+| `isSupportedLang(lang)` | 语言名是否受支持 |
+
+**纯 CSS 用法没有高亮** —— 着色依赖挂载后操作 DOM。
+
 ## 图标
 
 内置 329 个界面图标（Tabler，MIT）与 71 个品牌 logo（Simple Icons，CC0）。

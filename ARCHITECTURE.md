@@ -166,6 +166,19 @@ base → fonts → fonts-latin → tokens → layout → components
 
 `prose`（长文本排版）是**独立资产**，与 `docs.css` 不同：它服务于帮助中心、博客、后台说明页，属于发布内容。已落地为 `src/styles/prose.css`。
 
+`prose` 的代码高亮由 `UiProse` 组件负责，并额外导出三个函数（`src/vue/prose/highlight.ts`），
+供非组件场景或自己控制时机时使用：
+
+| 导出 | 签名 | 用途 |
+|---|---|---|
+| `highlightProse` | `(root: ParentNode) => void` | 扫描 `pre > code.language-xxx` 并上色；幂等，已有子元素的跳过 |
+| `highlightCode` | `(code: string, lang: string) => string` | 返回带 `tok-*` 类名的 HTML 字符串（内部已转义） |
+| `isSupportedLang` | `(lang: string) => boolean` | 语言名是否受支持，决定要不要写 `language-xxx` |
+
+**语言由每块代码自己的 `language-xxx` 类名决定，不是容器属性** —— 一篇文章里通常
+同时有 shell、json、ts，容器级属性只能表达其中一种。类名写法与 highlight.js / Prism
+一致。支持 html / css / js / ts / shell / json 六种。
+
 ---
 
 ## 5. 命名约定
@@ -333,7 +346,7 @@ npm **不支持**从 git 仓库的子目录安装（只有 `#<commit-ish>` / `#s
 
 ```json
 "dependencies": {
-  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v2.4.29"
+  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v2.4.30"
 }
 ```
 

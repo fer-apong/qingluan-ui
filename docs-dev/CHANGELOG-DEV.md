@@ -2544,3 +2544,32 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 - `<em>` 上原来的 `font-style: normal`。它修好了中文，却让西文强调
   只剩一档字重 —— 法文、德文的 `<em>` 斜体是排版惯例，不该被一起关掉。
+
+## 2026-11-04 · prose 高亮演示与函数导出（v2.4.30）
+
+**依据存档**：[archive/2026-11-04-prose-高亮演示与函数导出.md](archive/2026-11-04-prose-高亮演示与函数导出.md)
+
+### 新增
+
+- 组件页 ③ 段补两个演示：`prose-highlight-on`（默认给
+  `pre > code.language-ts` 上色）与 `prose-highlight-off`
+  （`:highlight="false"` 保持纯文本），都配代码块。演示岛在
+  `DemoExtras.ts` 的 `DemoProseCode`，按 `variant` 切换。
+- 组件页 ③ 段新增「配套函数」小节：`highlightProse` / `highlightCode` /
+  `isSupportedLang` 的签名、用途与一段调用示例。
+- `ARCHITECTURE.md` 与 `README.md` 同步这三个函数的说明。
+
+### 修改
+
+- 两个演示都用 `<!-- demo-layout: stack -->`。左右分栏时演示格只有约
+  360px，多行代码块触发横向滚动、右侧代码面板折行 —— 这正是
+  `demo-pair--stack` 存在的场景。
+- 属性表下面补「语言写在类名上」的说明：`highlight` 只决定要不要上色，
+  按哪种语言上色由每块代码自己的 `language-xxx` 决定。
+
+### 删除
+
+- 无。**没有给 `UiProse` 加 `lang` 属性** —— 理由见存档：一篇文章里通常
+  同时有 shell / json / ts，容器级属性只能表达其中一种，且会与
+  `language-xxx` 形成两份真相。
+- 

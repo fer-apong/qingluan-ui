@@ -58,6 +58,77 @@ import { UiProse } from "ui-standards";
 **只有这两个开关。** 字号、间距、元素样式都由 `prose.css` 按元素名定义，
 不通过 props 暴露 —— 那些是排版规则，不是实例配置。
 
+### 代码高亮：语言写在类名上
+
+`highlight` 只决定**要不要**内置上色；**按哪种语言上色由每块代码自己的
+`language-xxx` 决定**，不是组件属性。一篇文章里通常同时有 shell、json、
+ts 几块代码，容器级属性只能表达其中一种。
+
+类名写法与 highlight.js、Prism 一致，Markdown 的围栏代码块渲染出来就是它。
+
+<!-- demo-layout: stack -->
+<!-- demo: prose-highlight-on -->
+
+```vue
+<UiProse>
+  <pre><code class="language-ts">interface ToastOptions {
+  duration?: number;   // 0 = 不自动关闭
+  description?: string;
+}
+
+const toast = useToast();
+toast.success("已保存", { duration: 3000 });</code></pre>
+</UiProse>
+```
+
+支持的语言与可用写法见「基础 → 排版」07 节。没写 `language-xxx`、或写了
+不认识的，代码原样显示（仍有等宽字体与浅底）。
+
+### 关掉内置高亮
+
+传 `:highlight="false"`，内置着色器不再处理任何代码块。用于两种情况：
+接了自己的高亮库（避免两层 `<span>` 嵌套把颜色搞乱），或这段内容不需要颜色。
+
+<!-- demo-layout: stack -->
+<!-- demo: prose-highlight-off -->
+
+```vue
+<UiProse :highlight="false">
+  <pre><code class="language-ts">interface ToastOptions {
+  duration?: number;   // 0 = 不自动关闭
+  description?: string;
+}
+
+const toast = useToast();
+toast.success("已保存", { duration: 3000 });</code></pre>
+</UiProse>
+```
+
+### 配套函数
+
+组件之外还导出三个函数，用于自己控制时机或非组件场景：
+
+| 函数 | 签名 | 用途 |
+|---|---|---|
+| `highlightProse` | `(root: ParentNode) => void` | 扫描 `root` 里所有 `pre > code.language-xxx` 并上色。幂等，有子元素的跳过 |
+| `highlightCode` | `(code: string, lang: string) => string` | 把一段代码转成带 `tok-*` 类名的 HTML 字符串，内部已做转义 |
+| `isSupportedLang` | `(lang: string) => boolean` | 语言名是否受支持；用来决定要不要写 `language-xxx` |
+
+```ts
+import { highlightProse, highlightCode, isSupportedLang } from "ui-standards";
+
+// 页面内容由接口返回、自己插入 DOM 时，插入后手动扫一次
+el.innerHTML = articleHtml;
+highlightProse(el);
+
+// 只需要字符串（例如 SSR 输出）
+if (isSupportedLang("ts")) {
+  const html = highlightCode("const a = 1", "ts");
+}
+```
+
+**纯 CSS 用法没有高亮** —— 着色依赖挂载后操作 DOM，`.prose` 类自身做不到。
+
 **只用 CSS 时高亮不生效** —— 它需要挂载后操作 DOM。纯 CSS 项目请自行接
 highlight.js（见「基础 → 排版」07 节）。
 
