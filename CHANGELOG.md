@@ -3,6 +3,15 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.4.38] - 2026-11-05
+
+### 文档
+
+- 发版 tag 统一为注解式（`git tag -a`）。此前 `v2.4.28`–`v2.4.30` 是轻量
+  tag，`git describe` 会跳过它们、报出「上一个注解式 tag + 后面几个提交」。
+  这条规则写进了 `DEVELOPMENT.md` §7；历史那三个不再改写（改写已发布的
+  引用需要强推，指向的提交虽然不变，但没有收益）。
+
 ## [2.4.37] - 2026-11-05
 
 ### 修复

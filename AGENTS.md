@@ -79,7 +79,7 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：`v2.4.37` 的改动待提交
+- 工作区：`v2.4.38` 的改动待提交
 - 进行中：组件页按「一页页过」整理。已过 17 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer /
   prose / side-nav / breadcrumb / list / steps / step-tabs / back-to-top。
@@ -92,7 +92,7 @@
   steps 的标题完全不显示、且读屏分不出三态；step-tabs 的受控值无效时
   整组失联（无面板、不可聚焦）且折行后多出悬空连接线；back-to-top 的
   淡入淡出从未生效（`v-show` 的 `display:none` 让过渡一次都不跑）
-- 版本：`2.4.37`。**`UiBackToTop` 的显隐只能靠修饰类与 visibility，
+- 版本：`2.4.38`。**`UiBackToTop` 的显隐只能靠修饰类与 visibility，
   不许用 `v-show` / `display:none`** —— 那会让 CSS 里的过渡一次都不跑，
   按钮变成「突然蹦出来」。`offset` 传 0 表示「始终显示」，
   不是「滚动超过 0 才显示」。演示必须挂真实组件；新增的 `to` 属性
