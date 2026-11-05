@@ -11,6 +11,7 @@ import DemoSlider from "./DemoSlider.vue";
 import DemoCardSelect from "./DemoCardSelect.vue";
 import DemoMultiSelect from "./DemoMultiSelect.vue";
 import DemoDatePicker from "./DemoDatePicker.vue";
+import DemoSideNav from "./DemoSideNav.vue";
 import DemoFieldStructure from "./DemoFieldStructure.vue";
 import DemoModal from "./DemoModal.vue";
 import DemoDrawer from "./DemoDrawer.vue";
@@ -29,8 +30,8 @@ import {
   DemoBreadcrumb, DemoCard, DemoEmpty, DemoIcon, DemoList,
   DemoPageHead, DemoProse, DemoProseCode, DemoSkeleton, DemoSteps,
   DemoTooltip, DemoVisuallyHidden,
-  DemoSiteHeader, DemoSiteFooter, DemoSideNav, DemoThemeToggle, DemoThemePicker, DemoLocaleProvider,
-  DemoStepTabs, DemoBackToTop, DemoIconButton, DemoIconInterface, DemoIconSizes,
+  DemoSiteHeader, DemoSiteFooter, DemoThemeToggle, DemoThemePicker, DemoLocaleProvider,
+  DemoStepTabs, DemoStepTabsDynamic, DemoBackToTop, DemoIconButton, DemoIconInterface, DemoIconSizes,
   DemoIconWall, DemoBrandWall, DemoRegisteredIcon,
 } from "./DemoExtras";
 
@@ -265,10 +266,56 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "card-rich": defineComponent({ setup: () => () => h(DemoCard, { variant: "rich" }) }),
   "card-flush": defineComponent({ setup: () => () => h(DemoCard, { variant: "flush" }) }),
   breadcrumb: DemoBreadcrumb,
+  /* 中间层没有地址：是分组节点，不该画成当前页 */
+  "breadcrumb-group": defineComponent({
+    setup: () => () => h(DemoBreadcrumb, { variant: "group" }),
+  }),
+  /* 折叠后的结果：首项 + … + 末两项（组件不做折叠，靠裁 items） */
+  "breadcrumb-folded": defineComponent({
+    setup: () => () => h(DemoBreadcrumb, { variant: "folded" }),
+  }),
   list: DemoList,
+  /* 整列都是按钮：点了在下方回显 */
+  "list-buttons": defineComponent({
+    setup: () => () => h(DemoList, { variant: "buttons" }),
+  }),
+  /* 五个字段齐全：图标 + 标题/说明 + 右侧元信息 + 链接 */
+  "list-rich": defineComponent({
+    setup: () => () => h(DemoList, { variant: "rich" }),
+  }),
+  /* 无分隔线、不可点：纯展示 */
+  "list-plain": defineComponent({
+    setup: () => () => h(DemoList, { variant: "plain" }),
+  }),
   steps: DemoSteps,
+  /* 停在第 1 步：没有已完成项 */
+  "steps-start": defineComponent({
+    setup: () => () => h(DemoSteps, { variant: "start" }),
+  }),
+  /* 停在最后一步：全部完成 */
+  "steps-end": defineComponent({
+    setup: () => () => h(DemoSteps, { variant: "end" }),
+  }),
+  /* 九步：步数多时横向滚动 */
+  "steps-many": defineComponent({
+    setup: () => () => h(DemoSteps, { variant: "many" }),
+  }),
   "step-tabs": DemoStepTabs,
+  /* 五步：折行后整组连接线关掉 */
+  "step-tabs-five": defineComponent({
+    setup: () => () => h(DemoStepTabs, { variant: "five" }),
+  }),
+  /* start=0：序号从 0 开始 */
+  "step-tabs-zero": defineComponent({
+    setup: () => () => h(DemoStepTabs, { variant: "zero" }),
+  }),
+  /* 步骤与每步内容都来自（模拟的）接口，插槽名动态生成 */
+  "step-tabs-dynamic": DemoStepTabsDynamic,
   "back-to-top": DemoBackToTop,
+  /* 真实阈值：跟着页面滚动显隐 */
+  "back-to-top-live": defineComponent({
+    setup: () => () => h(DemoBackToTop, { variant: "live" }),
+  }),
   tooltip: DemoTooltip,
   /* 文字提示的四个首选方向 */
   "tooltip-placement": defineComponent({
@@ -383,6 +430,24 @@ export const FORM_DEMOS: Record<string, unknown> = {
     setup: () => () => h(DemoSiteFooter, { variant: "logo" }),
   }),
   "side-nav": DemoSideNav,
+  "side-nav-mini": defineComponent({
+    setup: () => () => h(DemoSideNav, { variant: "mini" }),
+  }),
+  "side-nav-hidden": defineComponent({
+    setup: () => () => h(DemoSideNav, { variant: "hidden" }),
+  }),
+  "side-nav-brand-slot": defineComponent({
+    setup: () => () => h(DemoSideNav, { variant: "brand-slot" }),
+  }),
+  "side-nav-brand-text": defineComponent({
+    setup: () => () => h(DemoSideNav, { variant: "brand-text" }),
+  }),
+  "side-nav-brand-compact": defineComponent({
+    setup: () => () => h(DemoSideNav, { variant: "brand-compact" }),
+  }),
+  "side-nav-states": defineComponent({
+    setup: () => () => h(DemoSideNav, { variant: "states" }),
+  }),
   "theme-toggle": DemoThemeToggle,
   "theme-picker": DemoThemePicker,
   "locale-provider": DemoLocaleProvider,

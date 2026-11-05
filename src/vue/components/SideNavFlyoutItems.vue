@@ -9,7 +9,9 @@
           :class="{ 'is-open': openIds.includes(node.id), 'side-nav__item--disabled': node.disabled }"
           :aria-expanded="openIds.includes(node.id)"
           :aria-disabled="node.disabled || undefined"
-          @click="toggle(node.id)"
+          :disabled="node.disabled || undefined"
+          :tabindex="node.disabled ? -1 : undefined"
+          @click="toggle(node)"
         >
           <UiIcon v-if="node.icon" :name="node.icon" :size="16" />
           <span class="side-nav__text">{{ node.label }}</span>
@@ -28,22 +30,28 @@
         />
       </template>
 
-      <!-- 叶子项：直接跳转 -->
-      <button
+      <!-- 叶子项：有 href 时和侧栏主列表一样渲染成 <a>，否则是按钮。
+           ⚠️ 不能一律写 <button>：文档站自己的侧栏在 mini 下全靠浮层导航，
+              一律按钮会让所有站内链接变成「点了不跳转」的假链接。 -->
+      <component
         v-else
-        type="button"
+        :is="node.href ? 'a' : 'button'"
+        :type="node.href ? undefined : 'button'"
         class="side-nav__item side-nav__item--flyout"
         :class="{
           'side-nav__item--active': node.id === activeId,
           'side-nav__item--disabled': node.disabled,
         }"
-        :disabled="node.disabled"
-        @click="emit('navigate', node)"
+        :href="node.disabled ? undefined : node.href"
+        :disabled="!node.href && node.disabled ? true : undefined"
+        :aria-disabled="node.disabled || undefined"
+        :tabindex="node.disabled ? -1 : undefined"
+        @click="onLeafClick(node)"
       >
         <UiIcon v-if="node.icon" :name="node.icon" :size="16" />
         <span class="side-nav__text">{{ node.label }}</span>
         <span v-if="node.badge !== undefined" class="side-nav__badge">{{ node.badge }}</span>
-      </button>
+      </component>
     </li>
   </ul>
 </template>
@@ -92,7 +100,15 @@ const emit = defineEmits<{
    这里只读，改动通过事件上抛。 */
 const openIds = computed(() => props.openIds);
 
-function toggle(id: string): void {
-  emit("toggle-child", id);
+function toggle(node: SideNavItem): void {
+  if (node.disabled) return;
+  emit("toggle-child", node.id);
+}
+
+function onLeafClick(node: SideNavItem): void {
+  if (node.disabled) return;
+  /* href 项不 preventDefault —— 关闭浮层不妨碍浏览器完成导航。
+     关浮层由 SideNavNode 在收到 navigate 后做。 */
+  emit("navigate", node);
 }
 </script>

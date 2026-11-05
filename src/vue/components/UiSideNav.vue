@@ -4,13 +4,23 @@
     class="side-nav"
     :class="[`side-nav--${mode}`, { 'side-nav--collapsed': mode === 'hidden' }]"
     :aria-label="label"
+    :inert="mode === 'hidden'"
   >
-    <!-- 品牌区 -->
-    <div v-if="$slots.brand || brand" class="side-nav__brand">
-      <slot name="brand">
+    <!-- 品牌区。
+         mini 形态可用 #brand-compact 换一份方形素材 —— 整张横排字标缩进
+         56px 宽里只剩几像素高，等于看不见（实测 400×56 的图渲染成 47×7）。
+         两个素材都缺一个时互相回退，避免出现空品牌位：
+           · 只给 #brand            → mini 也用它（行为与没有 compact 之前一致）
+           · 只给 #brand-compact    → full 也用它
+           · 都没给、只传 brand 字符串 → 用默认色块 + 文字，mini 下文字隐藏 -->
+    <div v-if="$slots.brand || $slots['brand-compact'] || brand" class="side-nav__brand">
+      <slot v-if="mode === 'mini' && $slots['brand-compact']" name="brand-compact" />
+      <slot v-else-if="$slots.brand" name="brand" />
+      <slot v-else-if="$slots['brand-compact']" name="brand-compact" />
+      <template v-else>
         <span class="side-nav__brand-mark" aria-hidden="true"></span>
         <span class="side-nav__brand-text">{{ brand }}</span>
-      </slot>
+      </template>
     </div>
 
     <!-- 分组 -->
@@ -45,7 +55,7 @@
         class="side-nav__mode-btn"
         :aria-label="modeButtonLabel"
         :title="modeButtonLabel"
-        @click="cycleMode"
+        @click="toggleMode"
       >
         <UiIcon :name="mode === 'mini' ? 'layout-sidebar-left-expand' : 'layout-sidebar-left-collapse'" :size="20" />
         <span v-if="mode === 'full'" class="side-nav__mode-text">{{ modeLabel }}</span>
@@ -58,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import UiIcon from "./UiIcon.vue";
 import SideNavNode from "./SideNavNode.vue";
 import { useUiLocale } from "../i18n";
@@ -75,14 +85,18 @@ import { useUiLocale } from "../i18n";
    ③ 不加载数据：groups 就是最终要显示的树，没有异步、没有缓存。
 
    三种形态（mode）：
-     full   图标 + 文字 + 角标，分组标题可见，子级缩进展开
-     mini   只留图标，宽度约 56px；子级 hover 弹浮层
+     full   图标 + 文字 + 角标，分组标题可见，子级缩进内联展开
+     mini   只留图标，宽度约 56px；子级在点击弹出的浮层里
      hidden 宽度收成 0，不占位；唤出按钮由使用方负责
 
-   ⚠️ mini 模式下子级用 UiPopover 弹浮层（hover 触发）。
-      触摸设备没有 hover，所以 mini 模式在触摸设备上不推荐 ——
-      需要使用方在窄屏/触摸时切回 full。组件不做这个判断，
-      因为「什么算触摸设备」是产品决策。
+   ⚠️ mini 的浮层由**点击**打开（不是 hover）。触摸设备照样能用，
+      但浮层比内联列表多一步，窄屏或触摸设备仍建议切回 full。
+      组件不做「什么算触摸设备」的判断 —— 那是产品决策。
+
+   ⚠️ 底部的形态切换按钮只在 full ↔ mini 之间往返。hidden 不能由它
+      进入：按钮在侧栏内部，宽度归零后用户点不到，也没有任何入口
+      把它叫回来。hidden 的唤出入口必须在侧栏之外（工具条、悬浮把手），
+      由使用方提供。
    ============================================================ */
 
 export interface SideNavItem {
@@ -96,9 +110,13 @@ export interface SideNavItem {
   href?: string;
   /** 角标（数量、状态） */
   badge?: string | number;
-  /** 禁用：不可点击，但仍在无障碍树里 */
+  /** 禁用：不可点击、不可聚焦（Tab 会跳过），读屏仍会读到 */
   disabled?: boolean;
-  /** 子级。建议最多两级 —— 更深的层级在 mini 模式下无法表达 */
+  /**
+   * 子级。层数不限，但两种形态的表达能力不同：
+   *   full  内联展开，层数由缩进表达 —— 建议不超过三层，再深就该重排导航
+   *   mini  浮层里逐层向下展开，缩进固定 12px
+   */
   children?: SideNavItem[];
 }
 
@@ -123,7 +141,7 @@ const props = withDefaults(
     brand?: string;
     /** 导航的可访问名称 */
     label?: string;
-    /** 是否显示底部的形态切换按钮 */
+    /** 是否显示底部的形态切换按钮。只在 full 与 mini 之间切换 */
     showModeToggle?: boolean;
     /**
      * 一级项的兜底图标。某项没配 icon 时用它。
@@ -144,11 +162,12 @@ const props = withDefaults(
 const emit = defineEmits<{
   /** 用户点了一项。href 也在 payload 里，跳不跳由使用方定 */
   navigate: [item: SideNavItem];
-  /** 形态变化（仅在 showModeToggle 时发出） */
+  /** 形态变化（仅在 showModeToggle 时发出，只在 full ↔ mini 之间） */
   "update:mode": [mode: SideNavMode];
 }>();
 
 const { t } = useUiLocale();
+
 
 /* 已展开的父级 id 集合。
    v2.1 起支持多层：文档站的组件导航是「页面 → 分类 → 组件」三层。
@@ -166,11 +185,14 @@ const modeButtonLabel = computed(() =>
   props.mode === "mini" ? t("sideNav.expand") : t("sideNav.collapse"),
 );
 
-const MODES: SideNavMode[] = ["full", "mini", "hidden"];
-
-function cycleMode(): void {
-  const index = MODES.indexOf(props.mode);
-  emit("update:mode", MODES[(index + 1) % MODES.length]!);
+/* 只在 full ↔ mini 之间切换。
+   hidden 不给按钮走到：按钮自己在侧栏里，一旦收起就跟着看不见，
+   用户没有任何入口把它叫回来。hidden 的唤出入口必须由使用方放在
+   侧栏之外（工具条、悬浮把手），所以这里不越界代办。
+   同时按钮的文字与动作才对得上 —— 它在 mini 下写着「展开导航」，
+   就应该展开回 full，而不是继续收成 hidden。 */
+function toggleMode(): void {
+  emit("update:mode", props.mode === "full" ? "mini" : "full");
 }
 
 function toggleGroup(id: string): void {
@@ -194,7 +216,9 @@ function onNodeToggle(id: string): void {
   else toggleGroup(id);
 }
 
-/* 当前项在某个分类下时，自动展开那一层 —— 否则用户进来只看到收起的大类 */
+/* 当前项在某个分类下时，自动展开那一层 —— 否则用户进来只看到收起的大类。
+   mini 的 openIds 也一起填：打开浮层时直接停在当前页所在的那一层，
+   不必自己再点开分类找。 */
 watch(
   () => [props.activeId, props.groups] as const,
   () => {
@@ -212,7 +236,12 @@ watch(
     for (const group of props.groups) walk(group.items, []);
     if (path.size > 0) {
       expandedIds.value = [...new Set([...expandedIds.value, ...path])];
+      openIds.value = [...new Set([...openIds.value, ...path])];
     }
+    /* 数据通常是异步来的：挂载时 groups 还是空数组，activeId 先到、
+       groups 后到，之后 activeId 不再变化 —— 只监听 activeId 的话，
+       滚动永远不会发生。 */
+    void syncActiveIntoView();
   },
   { immediate: true, deep: true },
 );
@@ -221,15 +250,41 @@ watch(
    把当前项滚进视野
    ------------------------------------------------------------
    侧栏项多了以后（文档站有五十多项），打开页面得先看到自己在哪。
-   用 block: "nearest" 而不是 "center"：已经在视野里就不滚动，
-   避免每次导航都把侧栏抖一下。
+
+   ⚠️ 不能用 scrollIntoView：它会连**页面**一起滚。侧栏通常装在
+      固定高度的外框里，当前项离得远时整页会被拽下去一屏，
+      表现为「刚打开页面就跳到了别处」。只动 .side-nav__scroll
+      自己的 scrollTop，按「够到就行」的最小距离调整。
    ============================================================ */
 const rootEl = ref<HTMLElement | null>(null);
 
 function scrollActiveIntoView(): void {
-  const active = rootEl.value?.querySelector<HTMLElement>('[aria-current="page"]');
-  active?.scrollIntoView({ block: "nearest" });
+  const root = rootEl.value;
+  const scroller = root?.querySelector<HTMLElement>(".side-nav__scroll");
+  const active = root?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (!scroller || !active) return;
+
+  const view = scroller.getBoundingClientRect();
+  const item = active.getBoundingClientRect();
+  if (item.height === 0) return;
+  if (item.top < view.top) {
+    scroller.scrollTop -= view.top - item.top;
+  } else if (item.bottom > view.bottom) {
+    scroller.scrollTop += item.bottom - view.bottom;
+  }
 }
+
+/* 挂载后再对一次：immediate 的那次在 setup 里就跑了，那时 rootEl 还没挂上。
+   暴露出去是为了「内容高度稍后才变」（图片加载、异步渲染完毕）这类
+   组件无法预知的情况 —— 那时由使用方自己补一次。 */
+async function syncActiveIntoView(): Promise<void> {
+  await nextTick();
+  scrollActiveIntoView();
+}
+
+onMounted(() => {
+  void syncActiveIntoView();
+});
 
 defineExpose({ scrollActiveIntoView });
 </script>

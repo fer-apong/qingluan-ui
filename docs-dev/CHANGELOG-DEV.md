@@ -2572,4 +2572,284 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 - 无。**没有给 `UiProse` 加 `lang` 属性** —— 理由见存档：一篇文章里通常
   同时有 shell / json / ts，容器级属性只能表达其中一种，且会与
   `language-xxx` 形成两份真相。
-- 
+-
+
+## 2026-11-05 · 侧栏品牌区的 mini 素材（v2.4.32）
+
+**依据存档**：[archive/2026-11-04-侧边导航页整理与浮层导航修复.md](archive/2026-11-04-侧边导航页整理与浮层导航修复.md)（追加节「mini 下的品牌素材」）
+
+### 新增
+
+- `UiSideNav` 新增 `#brand-compact` 插槽，只在 `mini` 形态渲染。
+  `#brand` 给 `full`、`#brand-compact` 给 `mini`，组件按 `mode` 自己选。
+- 回退规则双向：只给 `#brand` 时 `mini` 用它（与改动前一致），
+  只给 `#brand-compact` 时 `full` 用它，只传 `brand` 字符串时用默认色块。
+  品牌区是否渲染的判断也扩到两个插槽。
+- 组件页新增演示 `side-nav-brand-compact`（带形态切换按钮，可来回切）。
+
+### 修改
+
+- 组件页 ④ 段补品牌区尺寸口径表（48px 高 / 195px 可用宽 / 建议图高 24px /
+  宽高比上限约 8:1）与三种形式的推荐尺寸。
+- ⑤ 段修正一条错误建议：`mini` 下换素材**不能用 `<picture>` 的 `media`** ——
+  它判断视口宽度，而 `mini` 是侧栏自身形态，视口不变。改用 `#brand-compact`。
+- ⑤ 段补「插槽只能判断存在、判断不了内容」：`#brand` 里写 `v-if="false"`
+  仍会渲染出空品牌区。
+- `side-nav.md` 属性表的 `brand` 行指向两个插槽。
+- 品牌区三处 CSS 代码块（`.brand-logo` / `.brand-row` 等 / `.brand-compact`）
+  统一在首行加注「不是框架自带的类，是这一页示例自己的」—— 这几个类名看起来
+  像框架自带的工具类，读者照着 `<img class="brand-logo">` 只复制模板部分时
+  会得到一个按原始像素铺开的图，且没有任何报错。
+
+### 删除
+
+- 无。
+
+## 2026-11-04 · 侧边导航页整理与浮层导航修复
+
+**依据存档**：[archive/2026-11-04-侧边导航页整理与浮层导航修复.md](archive/2026-11-04-侧边导航页整理与浮层导航修复.md)
+
+### 新增
+
+- 组件页拆成五个演示岛，各配逐字对应的代码：`side-nav`（full）、
+  `side-nav-mini`（图标 + `defaultIcon` 兜底）、`side-nav-hidden`（宽度 0 +
+  使用方自己的唤出按钮）、`side-nav-states`（角标 / 禁用 / 链接 / 三级缩进）、
+  `side-nav-brand-slot`（`#brand` 插槽）。演示岛抽成
+  `docs/src/docs/demos/DemoSideNav.vue`，按 `variant` 切换。
+- `side-nav-hidden` 的外部按钮同时负责显示与收起：展开后按钮仍在，点一次
+  就能再收回去。只在 `hidden` 时渲染按钮的话，点开一次就再也回不去，
+  演示无法重复体验 —— 组件页代码与演示同步改成双向切换。
+- `side-nav-brand-slot` 演示换成真实 `<img>` logo（`docs/demo/logo-demo.svg`，
+  400×56 的横宽图：图形 + 全称文字做在一张里，正是客户最常见的形态）。
+  品牌区放的是使用者自己做好的整张 logo 图，不是 `UiIcon` + 文字拼一个
+  近似物 —— 后者会让读者照抄出一个与自家品牌无关的图形。
+- 示例给出自适应规则 `.brand-logo { max-width: 100%; max-height: 100% }`，
+  并在页面上标明它不是框架自带的类。只写 `height` 时横宽 logo 会被裁：
+  实测 800×56 的图在 `height="24"` 下渲染成 343px，右侧裁掉 136px；
+  两个 `max` 都写后缩到 195px 完整显示。
+- ④ 段补「先说尺寸」表：品牌区 `--topbar-h`（48px）高、左右各 12px 内边距、
+  可用宽约 195px、建议图高 24px、24px 时宽高比上限约 8:1。给出三种形式的
+  推荐尺寸（整张图 400×56、纯图形 48×48、图文分开时图形 48×48 + 站点字号）。
+- ④ 段新增「图形与文字分开」小节与演示 `side-nav-brand-text`：图形 `alt=""`
+  （旁边已有名称，避免读屏念两遍）、行容器 `min-width: 0` + 名称
+  `overflow/text-overflow` 让长名称省略（实测 294px 的名称压到 163px，
+  右侧仍落在品牌区内）、图形高度与整张 logo 一致（24px）避免切换时跳动。
+- ⑤ 段补两条实测边界：mini 形态（56px 宽）下横宽 logo 被压到 47×7px、
+  图文形式文字被省略成几个点，必须换方形标识；品牌区 `overflow: hidden`，
+  外溢会直接裁掉而不是撑开。
+- 组件页 ③ 段补 `defaultIcon`（默认 `"circle"`），④ 段补
+  `scrollActiveIntoView()` 与它的调用时机。
+- `UiSideNav` 挂载、`activeId` 或 `groups` 变化时自动把当前项滚进视野 ——
+  只调 `.side-nav__scroll` 自己的 `scrollTop`，不动页面滚动。
+
+### 修改
+
+- **mini 浮层里的叶子项按 `href` 渲染成 `<a>`。** 原先一律 `<button>`，
+  文档站 mini 侧栏的 15 个站内链接全部点了不跳转。
+- **mini 下当前页所在分组的触发器带实心选中底与 `aria-current="true"`。**
+  原先整个 mini 侧栏没有任何「我在哪」的指示。
+- **点浮层里的导航项后自动收起面板。** `UiPopover` 插槽模式只在命中
+  `role="menuitem"` 时关闭，侧栏浮层没有这个 role，面板会一直挂着。
+- **`hidden` 态整条导航加 `inert`。** 原先 Tab 仍能走进宽度为 0 的侧栏，
+  焦点凭空消失。
+- **形态切换按钮只在 `full` ↔ `mini` 之间往返。** 原三态循环在 `mini` 下
+  文字写着「展开导航」却继续收成 `hidden`，而 `hidden` 下按钮自己也看不见 ——
+  死路。`hidden` 的进出改由使用方在侧栏之外提供（文档站改为工具条按钮）。
+- 禁用项在 `full` 父级、mini 触发器、浮层父项三处都不可点、不可聚焦。
+- `UiPopover` 的 `Esc` 关闭移出菜单分支：插槽模式同样关闭并把焦点还给触发器。
+- 文档站：`.docs-columns > .container :is(ul, ol) :is(ul, ol)` 补
+  `:not([data-demo] *)` —— 三层嵌套的侧栏演示被套上 24px 缩进与 8px 外边距，
+  分组被撑高 289 → 321px。
+- 文档站：窄屏覆盖层展开期间不渲染工具条的侧栏按钮（它被侧栏盖住，
+  看得见点不到），收起交给遮罩 / Esc / 点导航。
+- 生成器在 `:root` 补输出 `--solid-ring` 与 `--solid-badge-bg`。原先只在
+  `tokens.css` 里手写了兜底值，亮色下角标是白字压 90% 白底。
+- 组件页 ⑤ / ⑥ 段修正三处与实现不符的描述：mini 子级是点击不是 hover、
+  层级不限（三级是舒适上限）、`hidden` 的唤出按钮不在组件内；补
+  「`mini` 下 `#brand` 插槽不自动隐藏」。
+
+### 删除
+
+- `DemoExtras.ts` 里的内联 `DemoSideNav`（拆到独立 `.vue`），
+  `side-nav` 的「两段代码讲三种形态」写法。
+
+## 2026-11-05 · 面包屑页整理与字段统一（v2.4.33）
+
+**依据存档**：[archive/2026-11-05-面包屑页整理与字段统一.md](archive/2026-11-05-面包屑页整理与字段统一.md)
+
+### 新增
+
+- `BreadcrumbItem.label` 成为显示文字的正式字段（`text` 保留兼容，
+  两者都给时 `label` 优先），取值集中在 `textOf()` 一处。
+- 中间层没有 `href` 时新增 `.breadcrumb__text` 样式：中性色、不可聚焦，
+  与当前页区分。
+- 组件页新增两个演示：`breadcrumb-group`（中间层是分组、没有地址）与
+  `breadcrumb-folded`（折叠后的结果：首项 + `…` + 末两项，
+  详见 `foldPath()` 裁剪函数）。`DemoBreadcrumb` 改为按 `variant` 切换。
+- `check-overflow` 新增「breadcrumb · 演示内容非空」断言：遍历
+  `[data-demo^="breadcrumb"]` 的每一项，要求文字非空；折叠演示必须真的
+  出现不带链接的「…」。这条守的是「数据驱动演示的字段名与实现脱节」——
+  结构、配对、六段检查全部通过，页面却渲染成空 `<li>`。
+
+### 修改
+
+- **修复整条路径渲染成空白。** 模板读 `item.text`，而文档、演示、
+  属性表全部写 `label` —— 三个空 `<li>`、两个空链接、一个空当前页，
+  控制台无任何提示。
+- 中间层没有 `href` 时不再复用 `.breadcrumb__current`。原实现让它加粗、
+  用标题色，看起来就是当前页，却不带 `aria-current`。
+- 空数组时不渲染 `<nav>`。
+- 演示的 `href` 从 `"#"` 改为与代码块一致的页内锚点
+  （`#home` / `#products` / …）。
+- 组件页 ⑤ 段修正两处错误描述：层级深时是**换行**不是挤成一行；
+  分隔符虽不可配置，但给了 `@layer overrides` 的覆盖写法。
+- 组件页 ① 段删掉「层级多于三层时可只保留首项与末项」—— 组件没有这个能力。
+- ① 段「层级深时」由「六级原路径 + 说明不折叠」改为「折叠后的实际结果 +
+  `foldPath()` 裁剪函数」：原文那一节只演示了一条放得下的完整路径，
+  既没显示折叠也没显示换行，等于什么都没演示。
+
+### 删除
+
+- 控件注释里「层级超过 4 级时，中间层要折叠成省略号」的说法（实现从未折叠，
+  也与最终取舍相反）。
+
+## 2026-11-05 · 列表页整理与可点语义（v2.4.34）
+
+**依据存档**：[archive/2026-11-05-列表页整理与可点语义.md](archive/2026-11-05-列表页整理与可点语义.md)
+
+### 新增
+
+- `ListItem.href`：给了就渲染成 `<a>`，走原生导航，不需要 `interactive`。
+  组件页、属性表、演示从第一版起就在写这个字段，实现里一直没有。
+- 组件页 ① 段拆成四个演示，各自只演示一种行为：`list`（整列链接）、
+  `list-buttons`（整列按钮，点了回显）、`list-rich`（五个字段齐全）、
+  `list-plain`（无分隔线、不可点）。`DemoList` 按 `variant` 切换。
+- 组件页写明全库链接字段统一叫 `href`（List / Breadcrumb / Card /
+  Popover / SideNav / SiteHeader / SiteFooter 一致，没有 url / link / to
+  这类别名）。
+- `check-overflow` 新增「list · li 语义与可点元素」断言：每个
+  `.list__item` 不许带 `role`；行元素只能是 `a` / `button` / `div`；
+  有可点样式就必须真的是可点元素；**同一个演示岛不许混用链接项与按钮项**。
+
+### 修改
+
+- **`<li>` 不再带 `role="button"` 与 `tabindex`。** 原实现让 `<ul>` 里
+  一个列表项都没有，读屏把整块读成空列表；可点的是内部新增的
+  `.list__row`（`<a>` / `<button>` / `<div>`）。
+- 键盘交给原生元素：不再自己接 `keydown.enter` / `keydown.space`，
+  也就不再需要 `Space` 的 `preventDefault`。
+- 新增 `.list__row` / `.list__row--interactive` 样式，`.list__item` 只留
+  列表语义。悬停时整行加底色、标题与图标转品牌色。
+- `.list` 用 `padding-inline: 8px` + `margin-inline: -8px` 做左右对齐；
+  行用 `width: 100%`。原写法 `calc(100% + 16px)` + 负 margin 会让整行比
+  父容器宽 16px，右侧 `meta` 被推出列表并判为横向溢出。
+- 组件页属性表补齐 `ListItem` 的 `id` / `icon` / `meta` / `href` 四个字段
+  （此前只写了 `title` / `desc` / `href`）。
+
+### 删除
+
+- 无。
+
+## 2026-11-05 · 步骤条页整理与读屏状态（v2.4.35）
+
+**依据存档**：[archive/2026-11-05-步骤条页整理与读屏状态.md](archive/2026-11-05-步骤条页整理与读屏状态.md)
+
+### 新增
+
+- `StepItem.label` 成为显示文字的正式字段（`title` 保留兼容，两者都给时
+  `label` 优先），取值集中在 `textOf()` 一处。
+- 每步补一段仅读屏可见的状态文字（`u-sr-only` + 语言包
+  `steps.done` / `steps.current` / `steps.pending`）。视觉三态的对勾、高亮、
+  序号读屏拿不到，只靠 `aria-current` 时「已完成」与「未开始」听起来一样。
+- 组件页新增三个演示：`steps-start`（停在第 1 步）、`steps-end`（走完最后
+  一步）、`steps-many`（九步，看横向滚动）。`DemoSteps` 按 `variant` 切换。
+- `check-overflow` 新增「steps · 标题与状态可见」断言：每步标题非空、
+  每步有状态文字、`aria-current="step"` 恰好一个、序号标记带 `aria-hidden`。
+
+### 修改
+
+- **修复步骤标题全部为空。** 模板读 `item.label`，而文档、演示、属性表
+  全部写 `title` —— 三个空标题，序号还在，看起来像「演示没写数据」。
+- `.steps__item` 改为 `flex: 1 0 auto` + `min-width: 6.5em`，
+  `.steps` 加 `overflow-x: auto` + `max-width: 100%`。原来 `flex: 1` +
+  `min-width: 0` 会把每项压到 12px 宽（标题竖成一列）并横向溢出。
+- `.steps__item` 加 `position: relative`。`u-sr-only` 是绝对定位，
+  祖先无定位元素时会相对页面根定位、跑到滚动容器裁剪范围之外，
+  把 `documentElement.scrollWidth` 撑宽（实测 880 视口溢出 129px）。
+- 空数组时不渲染 `<ol>`。
+- 组件页 ⑤ 段修正两处错误描述：**窄屏 ≤640px 会转纵向**（原文写「一直
+  横向」）；步数多时**横向滚动**而不是「压缩间距」。
+- 组件页移除 `StepItem.desc` —— 组件从未支持，CSS 里也没有对应类。
+
+### 删除
+
+- 文档里的 `desc` 字段（从未实现）。
+
+## 2026-11-05 · 步骤导航页整理与折行连接线（v2.4.36）
+
+**依据存档**：[archive/2026-11-05-步骤导航页整理与折行连接线.md](archive/2026-11-05-步骤导航页整理与折行连接线.md)
+
+### 新增
+
+- 组件页补三个演示：`step-tabs-five`（五步，折行后整组连接线关闭）、
+  `step-tabs-zero`（`start="0"`，序号与数组下标对齐）、`step-tabs-dynamic`
+  （步骤与内容都来自模拟接口，插槽名由 `v-for` 动态生成）。`DemoStepTabs`
+  按 `variant` 切换；动态那个是独立岛 `DemoStepTabsDynamic`。
+- 组件页新增「步骤与内容都来自接口」小节：动态插槽名 `#[step.id]` 的写法、
+  加载占位、`active` 先于数据到达时的回退。
+- `check-overflow` 新增「step-tabs · 选中项与折行连接线」断言：tab 文字非空、
+  选中态恰好 1 个、可 Tab 聚焦恰好 1 个、可见面板恰好 1 个、
+  折行后连接线必须全部关闭，且**折行演示本身必须真的折行**。
+  该断言等待异步演示渲染完再取值（模拟接口 700ms 返回）。
+
+### 修改
+
+- **受控值不在 `steps` 里时回退到第一项。** 原实现直接拿 `modelValue` 比对，
+  值不存在时所有面板 `display:none`、所有 tab `tabindex="-1"` ——
+  整组既没内容也进不了 Tab 顺序，控制台无提示（实测可见面板 0、
+  可聚焦 tab 0）。`modelValue` 为空字符串时同样回退。
+- **折行后整组关闭连接线。** `:not(:last-child)` 排除不了每行的末项，
+  5 步折成两行时第一行末项右边多出一截悬空短线。改为组件测量折行
+  （`ResizeObserver` + `top` 比对）后加 `.step-tabs__list--wrapped`。
+- 内部 `internal` 状态也跟随 `steps` 回落，避免受控改回非受控时跳回旧值。
+- 组件页 ⑤ 段修正：原来只写「步骤多时换行（窄屏隐藏连接线）」，
+  实际中宽下折行也会关线；补「受控值无效时回退」这条边界。
+- 折行演示套一层 `max-width: 340px` 的窄舞台。演示列在宽屏下可达 560px，
+  五步在那里正好排成一行 —— 实测 1920 视口下 `rows=1`，
+  那一节讲的折行与连接线关闭完全看不到。
+
+### 删除
+
+- 无。
+
+## 2026-11-05 · 回到顶部页整理与真实组件演示（v2.4.37）
+
+**依据存档**：[archive/2026-11-05-回到顶部页整理与真实组件演示.md](archive/2026-11-05-回到顶部页整理与真实组件演示.md)
+
+### 新增
+
+- `UiBackToTop` 新增可选属性 `to`（Teleport 目标，默认 `"body"`）。
+  存在的理由是让演示能挂真实组件：舞台带 `transform` 时 `fixed` 相对舞台
+  定位，按钮落在演示框右下角而不是整个视口。不传时行为不变。
+- 组件页拆成两个演示：`back-to-top`（`offset: 0`，停在可见态）与
+  `back-to-top-live`（默认 400，跟着页面滚动显隐）。两个都挂真实组件。
+- `check-overflow` 新增「back-to-top · 真实组件与显隐方式」断言：
+  演示里必须有 `.back-to-top` 且带图标与可访问名称；不许用 `display:none`
+  控制显隐；第一个演示必须停在可见态。
+
+### 修改
+
+- **删掉模板里的 `v-show`。** 它加的是 `display: none`，而 CSS 明确写着
+  「不用 display:none，否则过渡失效」—— 两者直接矛盾。实测滚动到位后
+  opacity 在一帧内从 0 跳到 1，过渡一次都没跑。显隐完全交给
+  `.back-to-top--visible`（`visibility: hidden` 本身就不会被聚焦）。
+- **`offset: 0` 改为「始终显示」。** 原判断 `scrollY > 0` 让它在上方时
+  反而隐藏，与「0 = 没有阈值」相反。
+- 演示从手写的 `<button class="back-to-top">` 换成真实组件 —— 复制品在
+  组件改尺寸、换图标时不会跟着变，违反「演示即真实组件」。
+- 组件页 ⑥ 段修正：不可聚焦的原因是 `visibility: hidden`，不是
+  `pointer-events: none`（后者只挡鼠标、挡不住 Tab）。
+
+### 删除
+
+- 无。 

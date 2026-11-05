@@ -230,3 +230,76 @@
   transition: border-color var(--motion-color), color var(--motion-color);
 }
 .comp-index__item:hover { border-color: var(--border-brand); color: var(--text-brand); }
+
+/* ---------- 侧边导航演示 ----------
+   演示要看起来像「后台内容区左边的一条栏」，所以给一个固定高度、
+   带描边的舞台；组件自身是 height: 100%。
+   ⚠️ 这里的规则只命中演示舞台自己，不碰 .side-nav__* —— 演示辅助
+      类一旦与组件类重名就会无条件压过组件样式（见 DEMO 规则）。 */
+.sndemo__frame{
+  display:flex;
+  height:320px;
+  border:var(--border-width) solid var(--border-subtle);
+  border-radius:var(--radius-media);
+  overflow:hidden;
+}
+/* hidden 形态：侧栏宽度归零后，唤出按钮是框里唯一的东西 */
+.sndemo__frame--hidden{position:relative;align-items:flex-start;padding:var(--space-3)}
+.sndemo__reveal{flex:none}
+/* #brand 插槽里的 logo 图：让它按品牌区的可用空间缩下来。
+   ⚠️ .brand-logo 不是框架自带的类，是组件页示例里的自定义类 ——
+      这里必须与示例代码块里的那条规则逐字一致，否则演示与读者
+      复制到的代码就不是同一个东西。
+   两个 max 都写才叫自适应：只写 height 的话，横宽 logo（文字做在
+   图里那种）会按固定高度算出很大的宽度，右侧被品牌区的 overflow
+   裁掉（实测 800×56 在 height=24 下渲染 343px，裁掉 136px）。 */
+.brand-logo{max-width:100%;max-height:100%}
+
+/* 传统形式：图形与名称是两个元素，排成一行。
+   ⚠️ .brand-row / .brand-mark / .brand-name 同样不是框架自带的类，
+      与组件页代码块里的那段 CSS 逐字一致。 */
+.brand-row{display:flex;align-items:center;gap:var(--space-2);min-width:0}
+.brand-mark{display:block;flex:none;height:24px;width:auto}
+.brand-name{
+  font-size:var(--fs-ui);font-weight:var(--fw-semibold);color:var(--text-heading);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* 两份素材演示里 mini 用的方形图形。
+   类名与组件页代码块里的 .brand-compact 逐字一致：48px 宽的品牌区里
+   32px 图形四周各留 8px。别拿 24px 的图放大 —— 非整数倍会糊。 */
+.brand-compact{display:block;height:32px;width:32px}
+
+/* 列表演示：点了按钮项之后的回显。
+   类名与组件页代码块里的逐字一致（不是框架类，示例自带）。 */
+.picked{
+  margin:var(--space-3) 0 0;
+  font-size:var(--fs-sm);
+  color:var(--text-brand);
+}
+
+/* 步骤导航的折行演示：把可用宽压到放不下五步。
+   演示列在宽屏下能到 ~560px，五步在那里正好排成一行 ——
+   不压窄就看不到折行，也看不到连接线整组关掉。 */
+.stdemo__narrow{max-width:340px}
+
+/* 数据驱动演示：加载中的占位与面板里的要点列表 */
+.stdemo__loading{margin:0;font-size:var(--fs-sm);color:var(--text-muted)}
+.stdemo__tips{margin:var(--space-2) 0 0;padding-left:1.2em;font-size:var(--fs-sm);line-height:1.8;color:var(--text-secondary)}
+
+/* 回到顶部的演示舞台。
+   transform 是关键：位置固定的子元素会相对「有 transform 的祖先」定位，
+   按钮因此落在舞台右下角而不是整个视口 —— 这样才能挂真实组件来演示。
+   高度只为演示留出足够空间，不模拟真实页面长度。 */
+.stdemo__btt{
+  position:relative;
+  transform:translateZ(0);
+  height:180px;
+  border:var(--border-width) solid var(--border-subtle);
+  border-radius:var(--radius-media);
+  background:var(--surface-page);
+}
+.stdemo__btt-note{
+  margin:0;padding:var(--space-3);
+  font-size:var(--fs-sm);color:var(--text-muted);
+}

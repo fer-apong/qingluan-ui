@@ -1,7 +1,7 @@
 {
   "stats": {
-    "total": 610,
-    "withDemo": 358,
+    "total": 613,
+    "withDemo": 361,
     "withoutDemo": 252
   },
   "groups": [
@@ -6257,10 +6257,10 @@
         },
         {
           "name": "side-nav__flyout-title",
-          "note": "⚠️ UiPopover 把 class 透传给它自己的 <button>，所以 .side-nav__flyout 落在**按钮**上而不是浮层面板。不显式清掉浏览器默认样式，这一格就是一个带 2px outset 边框的原生按钮 —— 视觉上像多出来的方块。（mini 模式下曾因此出现「多一个图标」：父项一个、这个按钮一个。）",
+          "note": "mini 下当前页在这个分组里：触发器自己带选中底。⚠️ 必须写在 button.side-nav__flyout 之后并带上 button 前缀 —— 通用 .side-nav__item--active 是 (0,1,0)，而 button.side-nav__flyout 是 (0,1,1)，后者会把底色改回 transparent，选中态整个消失。hover 同理：不显式写 hover，选中块一悬停就退回普通底色。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 903,
+          "line": 918,
           "selector": ".side-nav__flyout-title",
           "media": "",
           "demos": [
@@ -6273,7 +6273,7 @@
           "note": "浮层内容（mini 模式）不设固定高度：高度由内容决定；只有超出视口可用空间时，才由 UiPopover 的 size 中间件压 max-height 并允许滚动。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 914,
+          "line": 929,
           "selector": ".side-nav__flyout-list",
           "media": "",
           "demos": [
@@ -6286,7 +6286,7 @@
           "note": "浮层内容（mini 模式）不设固定高度：高度由内容决定；只有超出视口可用空间时，才由 UiPopover 的 size 中间件压 max-height 并允许滚动。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 921,
+          "line": 936,
           "selector": ".side-nav__item--flyout",
           "media": "",
           "demos": [
@@ -6299,7 +6299,7 @@
           "note": "有子级的项：右侧 chevron 提示还能再展开一层。⚠️ 用图标不用「>」字符：字符的宽度与基线随字体漂，图标是固定尺寸。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 967,
+          "line": 982,
           "selector": ".side-nav__flyout-chevron",
           "media": "",
           "demos": [
@@ -6312,7 +6312,7 @@
           "note": "有子级的项：右侧 chevron 提示还能再展开一层。⚠️ 用图标不用「>」字符：字符的宽度与基线随字体漂，图标是固定尺寸。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 974,
+          "line": 989,
           "selector": ".side-nav__item--has-children.is-open .side-nav__flyout-chevron",
           "media": "",
           "demos": [
@@ -6325,7 +6325,7 @@
           "note": "有子级的项：右侧 chevron 提示还能再展开一层。⚠️ 用图标不用「>」字符：字符的宽度与基线随字体漂，图标是固定尺寸。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 974,
+          "line": 989,
           "selector": ".side-nav__item--has-children.is-open .side-nav__flyout-chevron",
           "media": "",
           "demos": [
@@ -6338,7 +6338,7 @@
           "note": "嵌套层：靠左内边距递进，在同一面板里向下展开 —— 侧栏不动，鼠标也不必追着新窗口跑。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 980,
+          "line": 995,
           "selector": ".side-nav__flyout-nested",
           "media": "",
           "demos": [
@@ -6351,7 +6351,7 @@
           "note": "底部形态切换",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 985,
+          "line": 1000,
           "selector": ".side-nav__foot",
           "media": "",
           "demos": [
@@ -6364,7 +6364,7 @@
           "note": "底部形态切换",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 991,
+          "line": 1006,
           "selector": ".side-nav__mode-btn",
           "media": "",
           "demos": [
@@ -6377,7 +6377,7 @@
           "note": "文字独占整行、真正居中。⚠️ 不要用 flex + gap + justify-content: center —— 那样居中的是「图标 + 间隙 + 文字」这个整体，文字本身会偏右 14px （实测按钮中心 110，文字中心 124）。图标改用绝对定位到左侧。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 1017,
+          "line": 1032,
           "selector": ".side-nav__mode-text",
           "media": "",
           "demos": [
@@ -6390,7 +6390,7 @@
           "note": "三级缩进：组件分类 → 组件页",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 1030,
+          "line": 1045,
           "selector": ".side-nav__item--depth-2",
           "media": "",
           "demos": [
@@ -6403,7 +6403,7 @@
           "note": "紧凑形态：后台式页脚，只有一行与完整形态共用 .site-footer__bottom 的分隔线与字号，区别只是「品牌从上方移到行内」。不新造一套字号或间距。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 1039,
+          "line": 1054,
           "selector": ".site-footer--compact",
           "media": "",
           "demos": [
@@ -6416,7 +6416,7 @@
           "note": "compact 形态下的文字色：完整形态那套是为深底配的浅字，放在浅底上会看不见，必须整体换成语义文字色。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 1068,
+          "line": 1083,
           "selector": ".site-footer__bottom--compact",
           "media": "",
           "demos": [
@@ -6429,7 +6429,7 @@
           "note": "compact 形态下的文字色：完整形态那套是为深底配的浅字，放在浅底上会看不见，必须整体换成语义文字色。",
           "kind": "组件",
           "file": "components-structure.css",
-          "line": 1075,
+          "line": 1090,
           "selector": ".site-footer__logo--inline",
           "media": "",
           "demos": [
@@ -7151,11 +7151,24 @@
         },
         {
           "name": "breadcrumb__current",
-          "note": "<ol> 默认带序号和缩进，必须清掉 —— 面包屑的层级由内容表达，不需要数字编号。",
+          "note": "当前页：最重的一档，与前面几层的链接拉开差距",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 52,
+          "line": 53,
           "selector": ".breadcrumb__current",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "breadcrumb__text",
+          "note": "中间层没有地址的分组节点：既不是链接、也不是当前页。⚠️ 不要复用 .breadcrumb__current —— 那会把中间层画成当前页的样子。",
+          "kind": "组件",
+          "file": "components-content.css",
+          "line": 61,
+          "selector": ".breadcrumb__text",
           "media": "",
           "demos": [
             "components"
@@ -7167,7 +7180,7 @@
           "note": "分隔符用伪元素，避免在 DOM 里塞装饰字符被读屏念出来",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 59,
+          "line": 67,
           "selector": ".breadcrumb__item + .breadcrumb__item::before",
           "media": "",
           "demos": [
@@ -7187,7 +7200,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 73,
+          "line": 81,
           "selector": ".list",
           "media": "",
           "demos": [
@@ -7197,10 +7210,10 @@
         },
         {
           "name": "list--divided",
-          "note": "",
+          "note": "行内左右各有 8px 内边距，列表自身反向让出同样的宽度 —— 这样标题左边缘与页面其他内容对齐，而可点区域仍然是整行。用 padding 而不用负 margin：负 margin 会让元素比容器宽，在窄容器里直接造成横向溢出。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 79,
+          "line": 92,
           "selector": ".list--divided > .list__item + .list__item",
           "media": "",
           "demos": [
@@ -7210,10 +7223,10 @@
         },
         {
           "name": "list__item",
-          "note": "",
+          "note": "行内左右各有 8px 内边距，列表自身反向让出同样的宽度 —— 这样标题左边缘与页面其他内容对齐，而可点区域仍然是整行。用 padding 而不用负 margin：负 margin 会让元素比容器宽，在窄容器里直接造成横向溢出。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 79,
+          "line": 92,
           "selector": ".list--divided > .list__item + .list__item",
           "media": "",
           "demos": [
@@ -7222,12 +7235,38 @@
           "snippet": ""
         },
         {
-          "name": "list__item--interactive",
-          "note": "",
+          "name": "list__row",
+          "note": "一行内容：图标 + 主体 + 右侧元信息。⚠️ 必须清掉 <button> 的原生外观（边框、背景、字体、内边距），否则列表项会变成一个带 2px outset 边框的按钮；<a> 也要去掉下划线。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 93,
-          "selector": ".list__item--interactive",
+          "line": 107,
+          "selector": ".list__row",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "list__row--interactive",
+          "note": "可点时的悬停与焦点。纯展示项（<div>，没有 interactive 也没有 href）不给这两条 —— 看着能点却没反应比没有样式更糟。",
+          "kind": "组件",
+          "file": "components-content.css",
+          "line": 129,
+          "selector": ".list__row--interactive",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "list__title",
+          "note": "可点时的悬停与焦点。纯展示项（<div>，没有 interactive 也没有 href）不给这两条 —— 看着能点却没反应比没有样式更糟。",
+          "kind": "组件",
+          "file": "components-content.css",
+          "line": 138,
+          "selector": ".list__row--interactive:hover .list__title",
           "media": "",
           "demos": [
             "components"
@@ -7236,10 +7275,10 @@
         },
         {
           "name": "list__icon",
-          "note": "",
+          "note": "可点时的悬停与焦点。纯展示项（<div>，没有 interactive 也没有 href）不给这两条 —— 看着能点却没反应比没有样式更糟。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 110,
+          "line": 147,
           "selector": ".list__icon",
           "media": "",
           "demos": [
@@ -7249,24 +7288,11 @@
         },
         {
           "name": "list__body",
-          "note": "",
+          "note": "可点时的悬停与焦点。纯展示项（<div>，没有 interactive 也没有 href）不给这两条 —— 看着能点却没反应比没有样式更糟。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 116,
+          "line": 157,
           "selector": ".list__body",
-          "media": "",
-          "demos": [
-            "components"
-          ],
-          "snippet": ""
-        },
-        {
-          "name": "list__title",
-          "note": "span 默认 inline，标题和说明会挤在同一行",
-          "kind": "组件",
-          "file": "components-content.css",
-          "line": 123,
-          "selector": ".list__title",
           "media": "",
           "demos": [
             "components"
@@ -7278,7 +7304,7 @@
           "note": "span 默认 inline，标题和说明会挤在同一行",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 129,
+          "line": 170,
           "selector": ".list__desc",
           "media": "",
           "demos": [
@@ -7291,7 +7317,7 @@
           "note": "span 默认 inline，标题和说明会挤在同一行",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 136,
+          "line": 177,
           "selector": ".list__meta",
           "media": "",
           "demos": [
@@ -7304,7 +7330,7 @@
           "note": "描述列表",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 145,
+          "line": 186,
           "selector": ".desc-list",
           "media": "",
           "demos": [],
@@ -7315,7 +7341,7 @@
           "note": "描述列表",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 154,
+          "line": 195,
           "selector": ".desc-list__term",
           "media": "",
           "demos": [],
@@ -7326,7 +7352,7 @@
           "note": "描述列表",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 159,
+          "line": 200,
           "selector": ".desc-list__detail",
           "media": "",
           "demos": [],
@@ -7344,7 +7370,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 187,
+          "line": 228,
           "selector": ".steps",
           "media": "",
           "demos": [
@@ -7355,10 +7381,10 @@
         },
         {
           "name": "steps__item",
-          "note": "",
+          "note": "滚动到当前步时不要带动整页横向滚动",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 196,
+          "line": 250,
           "selector": ".steps__item",
           "media": "",
           "demos": [
@@ -7368,10 +7394,10 @@
         },
         {
           "name": "steps__marker",
-          "note": "",
+          "note": "⚠️ 必须定位：里面那段仅读屏可见的状态文字是 position: absolute 的，祖先链上没有定位元素时它会相对页面根定位 —— 于是跑到 overflow-x 的裁剪范围之外，直接把 documentElement.scrollWidth 撑宽（实测 880 视口下溢出 129px，而视觉上一切正常）。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 205,
+          "line": 267,
           "selector": ".steps__marker",
           "media": "",
           "demos": [
@@ -7381,10 +7407,10 @@
         },
         {
           "name": "steps__label",
-          "note": "",
+          "note": "⚠️ 必须定位：里面那段仅读屏可见的状态文字是 position: absolute 的，祖先链上没有定位元素时它会相对页面根定位 —— 于是跑到 overflow-x 的裁剪范围之外，直接把 documentElement.scrollWidth 撑宽（实测 880 视口下溢出 129px，而视觉上一切正常）。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 221,
+          "line": 283,
           "selector": ".steps__label",
           "media": "",
           "demos": [
@@ -7397,7 +7423,7 @@
           "note": "已完成",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 228,
+          "line": 290,
           "selector": ".steps__item--done .steps__marker",
           "media": "",
           "demos": [
@@ -7410,7 +7436,7 @@
           "note": "当前",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 237,
+          "line": 299,
           "selector": ".steps__item--active .steps__marker",
           "media": "",
           "demos": [
@@ -7430,7 +7456,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 287,
+          "line": 349,
           "selector": ".step-tabs",
           "media": "",
           "demos": [
@@ -7443,7 +7469,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 293,
+          "line": 355,
           "selector": ".step-tabs__list",
           "media": "",
           "demos": [
@@ -7456,7 +7482,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 303,
+          "line": 365,
           "selector": ".step-tabs__tab",
           "media": "",
           "demos": [
@@ -7465,11 +7491,24 @@
           "snippet": ""
         },
         {
-          "name": "step-tabs__marker",
-          "note": "连接线：除最后一项外，向右延伸穿过间隙。⚠️ 用 --border-default 而不是 --border-subtle：#EDEDED 在 16px 这么短的线段上几乎看不见，实测截图里就是一片空白，看起来像几个孤立的圆点。连接线短就要求对比更明显；.steps 能用 subtle 是因为它横跨很长。",
+          "name": "step-tabs__list--wrapped",
+          "note": "连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 334,
+          "line": 402,
+          "selector": ".step-tabs__list--wrapped .step-tabs__tab::before",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "step-tabs__marker",
+          "note": "连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。",
+          "kind": "组件",
+          "file": "components-content.css",
+          "line": 404,
           "selector": ".step-tabs__marker",
           "media": "",
           "demos": [
@@ -7479,10 +7518,10 @@
         },
         {
           "name": "step-tabs__label",
-          "note": "连接线：除最后一项外，向右延伸穿过间隙。⚠️ 用 --border-default 而不是 --border-subtle：#EDEDED 在 16px 这么短的线段上几乎看不见，实测截图里就是一片空白，看起来像几个孤立的圆点。连接线短就要求对比更明显；.steps 能用 subtle 是因为它横跨很长。",
+          "note": "连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 352,
+          "line": 422,
           "selector": ".step-tabs__label",
           "media": "",
           "demos": [
@@ -7495,7 +7534,7 @@
           "note": "键盘焦点必须可见 —— roving tabindex 下焦点位置全靠视觉提示",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 376,
+          "line": 446,
           "selector": ".step-tabs__panel",
           "media": "",
           "demos": [
@@ -7515,7 +7554,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 415,
+          "line": 485,
           "selector": ".tooltip",
           "media": "",
           "demos": [
@@ -7535,7 +7574,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 449,
+          "line": 519,
           "selector": ".progress--indeterminate .progress__bar",
           "media": "",
           "demos": [],
@@ -7553,7 +7592,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 474,
+          "line": 544,
           "selector": ".back-to-top",
           "media": "",
           "demos": [
@@ -7566,7 +7605,7 @@
           "note": "隐藏用 opacity + visibility，不用 display:none —— 后者会让过渡失效，出现「突然蹦出来」的观感；也保留可聚焦性判断（下面用 pointer-events 挡住不可见时的点击）。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 508,
+          "line": 578,
           "selector": ".back-to-top--visible",
           "media": "",
           "demos": [

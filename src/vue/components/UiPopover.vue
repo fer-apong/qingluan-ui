@@ -510,6 +510,16 @@ function onTriggerKeydown(event: KeyboardEvent): void {
 /* ---------- 面板事件 ---------- */
 
 function onPanelKeydown(event: KeyboardEvent): void {
+  /* Esc 与面板语义无关：里面任何内容按下 Esc 都关闭并把焦点还给触发器。
+     插槽模式（如侧栏 mini 浮层）同样适用 —— 面板随 v-if 移除后焦点会落到
+     body，键盘用户得从页面开头重新 Tab。
+     重复的 setOpen(false) 是幂等的。 */
+  if (event.key === "Escape") {
+    event.preventDefault();
+    void closeAndRestore();
+    return;
+  }
+
   if (panelRole.value !== "menu") return;
   const list = items();
   if (list.length === 0) return;
@@ -531,12 +541,6 @@ function onPanelKeydown(event: KeyboardEvent): void {
     case "End":
       event.preventDefault();
       focusItem(list.length - 1);
-      break;
-    case "Escape":
-      /* useDismiss 也会关，但它在 document 上，不会还焦点。
-         这里先关再还焦点，重复的 setOpen(false) 是幂等的。 */
-      event.preventDefault();
-      void closeAndRestore();
       break;
     default:
       break;

@@ -867,6 +867,15 @@ describe("UiTabs 药丸式与图标计数", () => {
 });
 
 describe("UiSideNav", () => {
+  /* mini 浮层 Teleport 到 body。上一个用例残留的面板会被
+     document.querySelector 抓到 —— 那是旧实例，navigate 不会
+     发到当前 wrapper 上（实测踩到）。每个用例前后都清一次。 */
+  function clearFlyout() {
+    document.body.querySelectorAll(".popover").forEach((n) => n.remove());
+  }
+  beforeEach(clearFlyout);
+  afterEach(clearFlyout);
+
   const groups = [
     {
       id: "trade",
@@ -1038,5 +1047,166 @@ describe("UiSideNav", () => {
     });
     await on.get(".side-nav__mode-btn").trigger("click");
     expect(on.emitted("update:mode")?.[0]).toEqual(["mini"]);
+  });
+
+  /* 形态切换按钮只在 full ↔ mini 之间往返。
+     让它走到 hidden 会有两个问题：
+       ① 按钮在侧栏内部，宽度归零后用户点不到，也没有入口叫回来
+       ② mini 下按钮文字是「展开导航」，点下去却把侧栏收得更窄 —— 名不副实 */
+  it("形态切换按钮在 mini 下回到 full，不进入 hidden", async () => {
+    const wrapper = mount(UiSideNav, {
+      props: { groups, activeId: "", showModeToggle: true, mode: "mini" },
+    });
+    await wrapper.get(".side-nav__mode-btn").trigger("click");
+    expect(wrapper.emitted("update:mode")?.[0]).toEqual(["full"]);
+  });
+
+  /* hidden 态宽度为 0，但内部元素还在 DOM 里。
+     不标 inert 的话 Tab 仍能走进看不见的按钮 —— 焦点消失，
+     键盘用户得按半天 Tab 才出得来。 */
+  it("hidden 态整个导航 inert，Tab 进不去", () => {
+    const shown = mount(UiSideNav, {
+      props: { groups, activeId: "", mode: "full" },
+    });
+    expect(shown.get(".side-nav").attributes("inert")).toBeUndefined();
+
+    const hidden = mount(UiSideNav, {
+      props: { groups, activeId: "", mode: "hidden" },
+    });
+    expect(hidden.get(".side-nav").attributes("inert")).toBeDefined();
+  });
+
+  /* mini 下叶子项不在 DOM 里（在关着的浮层里），
+     整条侧栏若没有任何指示，用户看不出当前在哪一页。 */
+  it("mini 下当前页所在分组的触发器带选中态与 aria-current", () => {
+    const wrapper = mount(UiSideNav, {
+      props: { groups, activeId: "list", mode: "mini" },
+    });
+    const trigger = wrapper.get("button.side-nav__flyout");
+    expect(trigger.classes()).toContain("side-nav__item--active");
+    expect(trigger.attributes("aria-current")).toBe("true");
+    expect(trigger.attributes("aria-label")).toBe("商品");
+  });
+
+  /* 带 href 的项要渲染成 <a>，浮层里也一样。
+     一律写 <button> 会让使用方的站内链接变成「点了不跳转」的假链接。 */
+  it("浮层里的叶子项有 href 时渲染成链接", async () => {
+    const wrapper = mount(UiSideNav, {
+      props: {
+        groups: [
+          {
+            id: "g",
+            items: [
+              {
+                id: "a",
+                label: "一级",
+                children: [{ id: "b", label: "二级", href: "/b" }],
+              },
+            ],
+          },
+        ],
+        activeId: "",
+        mode: "mini",
+      },
+      attachTo: document.body,
+    });
+    await wrapper.get("button.side-nav__flyout").trigger("click");
+    await nextTick();
+
+    const panel = document.querySelector(".popover");
+    const leaf = panel!.querySelector("a.side-nav__item--flyout") as HTMLElement;
+    expect(leaf).toBeTruthy();
+    expect(leaf.getAttribute("href")).toBe("/b");
+    wrapper.unmount();
+  });
+
+  /* mini 的品牌区只剩 48px 宽，横排字标在那里会被压成一条细线
+     （实测 400×56 的图渲染成 47×7）。#brand-compact 让使用方给 mini
+     换一份方形素材，不必自己在模板里判断 mode。 */
+  it("#brand-compact 只在 mini 生效，full 用 #brand", () => {
+    const Brand = {
+      template: `
+        <UiSideNav :groups="groups" active-id="orders" :mode="mode">
+          <template #brand><i class="wide" /></template>
+          <template #brand-compact><i class="square" /></template>
+        </UiSideNav>`,
+      components: { UiSideNav },
+      props: ["mode"],
+      data: () => ({ groups }),
+    };
+
+    const full = mount(Brand, { props: { mode: "full" } });
+    expect(full.find(".side-nav__brand .wide").exists()).toBe(true);
+    expect(full.find(".side-nav__brand .square").exists()).toBe(false);
+
+    const mini = mount(Brand, { props: { mode: "mini" } });
+    expect(mini.find(".side-nav__brand .square").exists()).toBe(true);
+    expect(mini.find(".side-nav__brand .wide").exists()).toBe(false);
+  });
+
+  it("只给 #brand 时 mini 仍用它（回退）", () => {
+    const Brand = {
+      template: `
+        <UiSideNav :groups="groups" active-id="orders" mode="mini">
+          <template #brand><i class="wide" /></template>
+        </UiSideNav>`,
+      components: { UiSideNav },
+      data: () => ({ groups }),
+    };
+    const wrapper = mount(Brand);
+    expect(wrapper.find(".side-nav__brand .wide").exists()).toBe(true);
+  });
+
+  it("只给 #brand-compact 时 full 也用它（回退）", () => {
+    const Brand = {
+      template: `
+        <UiSideNav :groups="groups" active-id="orders" mode="full">
+          <template #brand-compact><i class="square" /></template>
+        </UiSideNav>`,
+      components: { UiSideNav },
+      data: () => ({ groups }),
+    };
+    const wrapper = mount(Brand);
+    expect(wrapper.find(".side-nav__brand .square").exists()).toBe(true);
+  });
+
+  /* 点浮层里的一项之后面板要关。
+     不关的话看起来像没点中，用户会再点一次。 */
+  it("点浮层里的项发出 navigate 并关闭浮层", async () => {
+    const wrapper = mount(UiSideNav, {
+      props: {
+        groups: [
+          {
+            id: "g",
+            items: [
+              {
+                id: "a",
+                label: "一级",
+                children: [{ id: "b", label: "二级" }],
+              },
+            ],
+          },
+        ],
+        activeId: "",
+        mode: "mini",
+      },
+      attachTo: document.body,
+    });
+    await wrapper.get("button.side-nav__flyout").trigger("click");
+    await nextTick();
+
+    /* 叶子项是那组里唯一没有 --has-children 的按钮 */
+    const panel = document.querySelector(".popover")!;
+    const leaf = [...panel.querySelectorAll(".side-nav__item--flyout")].find(
+      (el) => el.tagName === "BUTTON",
+    ) as HTMLButtonElement;
+    leaf.click();
+    await nextTick();
+    await nextTick();
+
+    const payload = wrapper.emitted("navigate")?.[0]?.[0] as { id: string };
+    expect(payload.id).toBe("b");
+    expect(document.querySelector(".popover")).toBeNull();
+    wrapper.unmount();
   });
 });

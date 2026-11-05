@@ -54,8 +54,8 @@
     <h2>02 全量清单</h2>
 
     <!-- CLASSES:BEGIN -->
-    <p class="cs-summary" data-total="610" data-undemo="252">
-      共 <b>610</b> 个类，其中 <b>358</b> 个在左侧各页有真实演示，
+    <p class="cs-summary" data-total="613" data-undemo="252">
+      共 <b>613</b> 个类，其中 <b>361</b> 个在左侧各页有真实演示，
       <b class="cs-none">252</b> 个暂无演示（标为「未演示」）。
       本表由 <span class="mono">scripts/build-class-index.mjs</span> 从样式表生成，
       与源码逐行对应。
@@ -3345,89 +3345,89 @@
           <td class="cs-demo"><a href="components.html">components</a></td>
           <td class="mono cs-src">components-structure.css:887</td>
         </tr>
-        <tr data-name="side-nav__flyout-title" data-note="⚠️ UiPopover 把 class 透传给它自己的 &lt;button&gt;，所以 .side-nav__flyout 落在**按钮**上而不是浮层面板。不显式清掉浏览器默认样式，这一格就是一个带 2px outset 边框的原生按钮 —— 视觉上像多出来的方块。（mini 模式下曾因此出现「多一个图标」：父项一个、这个按钮一个。）">
+        <tr data-name="side-nav__flyout-title" data-note="mini 下当前页在这个分组里：触发器自己带选中底。⚠️ 必须写在 button.side-nav__flyout 之后并带上 button 前缀 —— 通用 .side-nav__item--active 是 (0,1,0)，而 button.side-nav__flyout 是 (0,1,1)，后者会把底色改回 transparent，选中态整个消失。hover 同理：不显式写 hover，选中块一悬停就退回普通底色。">
           <td class="mono cs-name">.side-nav__flyout-title</td>
-          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-note">mini 下当前页在这个分组里：触发器自己带选中底。⚠️ 必须写在 button.side-nav__flyout 之后并带上 button 前缀 —— 通用 .side-nav__item--active 是 (0,1,0)，而 button.side-nav__flyout 是 (0,1,1)，后者会把底色改回 transparent，选中态整个消失。hover 同理：不显式写 hover，选中块一悬停就退回普通底色。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-structure.css:903</td>
+          <td class="mono cs-src">components-structure.css:918</td>
         </tr>
         <tr data-name="side-nav__flyout-list" data-note="浮层内容（mini 模式）不设固定高度：高度由内容决定；只有超出视口可用空间时，才由 UiPopover 的 size 中间件压 max-height 并允许滚动。">
           <td class="mono cs-name">.side-nav__flyout-list</td>
           <td class="cs-note">浮层内容（mini 模式）不设固定高度：高度由内容决定；只有超出视口可用空间时，才由 UiPopover 的 size 中间件压 max-height 并允许滚动。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-structure.css:914</td>
+          <td class="mono cs-src">components-structure.css:929</td>
         </tr>
         <tr data-name="side-nav__item--flyout" data-note="浮层内容（mini 模式）不设固定高度：高度由内容决定；只有超出视口可用空间时，才由 UiPopover 的 size 中间件压 max-height 并允许滚动。">
           <td class="mono cs-name">.side-nav__item--flyout</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-structure.css:921</td>
+          <td class="mono cs-src">components-structure.css:936</td>
         </tr>
         <tr data-name="side-nav__flyout-chevron" data-note="有子级的项：右侧 chevron 提示还能再展开一层。⚠️ 用图标不用「&gt;」字符：字符的宽度与基线随字体漂，图标是固定尺寸。">
           <td class="mono cs-name">.side-nav__flyout-chevron</td>
           <td class="cs-note">有子级的项：右侧 chevron 提示还能再展开一层。⚠️ 用图标不用「&gt;」字符：字符的宽度与基线随字体漂，图标是固定尺寸。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-structure.css:967</td>
+          <td class="mono cs-src">components-structure.css:982</td>
         </tr>
         <tr data-name="side-nav__item--has-children" data-note="有子级的项：右侧 chevron 提示还能再展开一层。⚠️ 用图标不用「&gt;」字符：字符的宽度与基线随字体漂，图标是固定尺寸。">
           <td class="mono cs-name">.side-nav__item--has-children</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-structure.css:974</td>
+          <td class="mono cs-src">components-structure.css:989</td>
         </tr>
         <tr data-name="is-open" data-note="有子级的项：右侧 chevron 提示还能再展开一层。⚠️ 用图标不用「&gt;」字符：字符的宽度与基线随字体漂，图标是固定尺寸。">
           <td class="mono cs-name">.is-open</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-structure.css:974</td>
+          <td class="mono cs-src">components-structure.css:989</td>
         </tr>
         <tr data-name="side-nav__flyout-nested" data-note="嵌套层：靠左内边距递进，在同一面板里向下展开 —— 侧栏不动，鼠标也不必追着新窗口跑。">
           <td class="mono cs-name">.side-nav__flyout-nested</td>
           <td class="cs-note">嵌套层：靠左内边距递进，在同一面板里向下展开 —— 侧栏不动，鼠标也不必追着新窗口跑。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-structure.css:980</td>
+          <td class="mono cs-src">components-structure.css:995</td>
         </tr>
         <tr data-name="side-nav__foot" data-note="底部形态切换">
           <td class="mono cs-name">.side-nav__foot</td>
           <td class="cs-note">底部形态切换</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-structure.css:985</td>
+          <td class="mono cs-src">components-structure.css:1000</td>
         </tr>
         <tr data-name="side-nav__mode-btn" data-note="底部形态切换">
           <td class="mono cs-name">.side-nav__mode-btn</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-structure.css:991</td>
+          <td class="mono cs-src">components-structure.css:1006</td>
         </tr>
         <tr data-name="side-nav__mode-text" data-note="文字独占整行、真正居中。⚠️ 不要用 flex + gap + justify-content: center —— 那样居中的是「图标 + 间隙 + 文字」这个整体，文字本身会偏右 14px （实测按钮中心 110，文字中心 124）。图标改用绝对定位到左侧。">
           <td class="mono cs-name">.side-nav__mode-text</td>
           <td class="cs-note">文字独占整行、真正居中。⚠️ 不要用 flex + gap + justify-content: center —— 那样居中的是「图标 + 间隙 + 文字」这个整体，文字本身会偏右 14px （实测按钮中心 110，文字中心 124）。图标改用绝对定位到左侧。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-structure.css:1017</td>
+          <td class="mono cs-src">components-structure.css:1032</td>
         </tr>
         <tr data-name="side-nav__item--depth-2" data-note="三级缩进：组件分类 → 组件页">
           <td class="mono cs-name">.side-nav__item--depth-2</td>
           <td class="cs-note">三级缩进：组件分类 → 组件页</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-structure.css:1030</td>
+          <td class="mono cs-src">components-structure.css:1045</td>
         </tr>
         <tr data-name="site-footer--compact" data-note="紧凑形态：后台式页脚，只有一行与完整形态共用 .site-footer__bottom 的分隔线与字号，区别只是「品牌从上方移到行内」。不新造一套字号或间距。">
           <td class="mono cs-name">.site-footer--compact</td>
           <td class="cs-note">紧凑形态：后台式页脚，只有一行与完整形态共用 .site-footer__bottom 的分隔线与字号，区别只是「品牌从上方移到行内」。不新造一套字号或间距。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-structure.css:1039</td>
+          <td class="mono cs-src">components-structure.css:1054</td>
         </tr>
         <tr data-name="site-footer__bottom--compact" data-note="compact 形态下的文字色：完整形态那套是为深底配的浅字，放在浅底上会看不见，必须整体换成语义文字色。">
           <td class="mono cs-name">.site-footer__bottom--compact</td>
           <td class="cs-note">compact 形态下的文字色：完整形态那套是为深底配的浅字，放在浅底上会看不见，必须整体换成语义文字色。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-structure.css:1068</td>
+          <td class="mono cs-src">components-structure.css:1083</td>
         </tr>
         <tr data-name="site-footer__logo--inline" data-note="compact 形态下的文字色：完整形态那套是为深底配的浅字，放在浅底上会看不见，必须整体换成语义文字色。">
           <td class="mono cs-name">.site-footer__logo--inline</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-structure.css:1075</td>
+          <td class="mono cs-src">components-structure.css:1090</td>
         </tr>
         </tbody>
       </table>
@@ -3789,7 +3789,7 @@
       </table>
     </div>
 
-    <h3 class="cs-group" id="g-breadcrumb">Breadcrumb —— 面包屑 <span>4 个 · 组件</span></h3>
+    <h3 class="cs-group" id="g-breadcrumb">Breadcrumb —— 面包屑 <span>5 个 · 组件</span></h3>
     <div class="tablewrap">
       <table class="cs-table">
         <thead>
@@ -3808,23 +3808,29 @@
           <td class="cs-demo"><a href="components.html">components</a></td>
           <td class="mono cs-src">components-content.css:34</td>
         </tr>
-        <tr data-name="breadcrumb__current" data-note="&lt;ol&gt; 默认带序号和缩进，必须清掉 —— 面包屑的层级由内容表达，不需要数字编号。">
+        <tr data-name="breadcrumb__current" data-note="当前页：最重的一档，与前面几层的链接拉开差距">
           <td class="mono cs-name">.breadcrumb__current</td>
-          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-note">当前页：最重的一档，与前面几层的链接拉开差距</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:52</td>
+          <td class="mono cs-src">components-content.css:53</td>
+        </tr>
+        <tr data-name="breadcrumb__text" data-note="中间层没有地址的分组节点：既不是链接、也不是当前页。⚠️ 不要复用 .breadcrumb__current —— 那会把中间层画成当前页的样子。">
+          <td class="mono cs-name">.breadcrumb__text</td>
+          <td class="cs-note">中间层没有地址的分组节点：既不是链接、也不是当前页。⚠️ 不要复用 .breadcrumb__current —— 那会把中间层画成当前页的样子。</td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:61</td>
         </tr>
         <tr data-name="breadcrumb__item" data-note="分隔符用伪元素，避免在 DOM 里塞装饰字符被读屏念出来">
           <td class="mono cs-name">.breadcrumb__item</td>
           <td class="cs-note">分隔符用伪元素，避免在 DOM 里塞装饰字符被读屏念出来</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:59</td>
+          <td class="mono cs-src">components-content.css:67</td>
         </tr>
         </tbody>
       </table>
     </div>
 
-    <h3 class="cs-group" id="g-list">List —— 列表 <span>12 个 · 组件</span></h3>
+    <h3 class="cs-group" id="g-list">List —— 列表 <span>13 个 · 组件</span></h3>
     <div class="tablewrap">
       <table class="cs-table">
         <thead>
@@ -3835,73 +3841,79 @@
           <td class="mono cs-name">.list</td>
           <td class="cs-note"><span class="cs-none">—</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:73</td>
+          <td class="mono cs-src">components-content.css:81</td>
         </tr>
-        <tr data-name="list--divided" data-note="">
+        <tr data-name="list--divided" data-note="行内左右各有 8px 内边距，列表自身反向让出同样的宽度 —— 这样标题左边缘与页面其他内容对齐，而可点区域仍然是整行。用 padding 而不用负 margin：负 margin 会让元素比容器宽，在窄容器里直接造成横向溢出。">
           <td class="mono cs-name">.list--divided</td>
-          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-note">行内左右各有 8px 内边距，列表自身反向让出同样的宽度 —— 这样标题左边缘与页面其他内容对齐，而可点区域仍然是整行。用 padding 而不用负 margin：负 margin 会让元素比容器宽，在窄容器里直接造成横向溢出。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:79</td>
+          <td class="mono cs-src">components-content.css:92</td>
         </tr>
-        <tr data-name="list__item" data-note="">
+        <tr data-name="list__item" data-note="行内左右各有 8px 内边距，列表自身反向让出同样的宽度 —— 这样标题左边缘与页面其他内容对齐，而可点区域仍然是整行。用 padding 而不用负 margin：负 margin 会让元素比容器宽，在窄容器里直接造成横向溢出。">
           <td class="mono cs-name">.list__item</td>
-          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:79</td>
+          <td class="mono cs-src">components-content.css:92</td>
         </tr>
-        <tr data-name="list__item--interactive" data-note="">
-          <td class="mono cs-name">.list__item--interactive</td>
-          <td class="cs-note"><span class="cs-none">—</span></td>
+        <tr data-name="list__row" data-note="一行内容：图标 + 主体 + 右侧元信息。⚠️ 必须清掉 &lt;button&gt; 的原生外观（边框、背景、字体、内边距），否则列表项会变成一个带 2px outset 边框的按钮；&lt;a&gt; 也要去掉下划线。">
+          <td class="mono cs-name">.list__row</td>
+          <td class="cs-note">一行内容：图标 + 主体 + 右侧元信息。⚠️ 必须清掉 &lt;button&gt; 的原生外观（边框、背景、字体、内边距），否则列表项会变成一个带 2px outset 边框的按钮；&lt;a&gt; 也要去掉下划线。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:93</td>
+          <td class="mono cs-src">components-content.css:107</td>
         </tr>
-        <tr data-name="list__icon" data-note="">
-          <td class="mono cs-name">.list__icon</td>
-          <td class="cs-note"><span class="cs-none">—</span></td>
+        <tr data-name="list__row--interactive" data-note="可点时的悬停与焦点。纯展示项（&lt;div&gt;，没有 interactive 也没有 href）不给这两条 —— 看着能点却没反应比没有样式更糟。">
+          <td class="mono cs-name">.list__row--interactive</td>
+          <td class="cs-note">可点时的悬停与焦点。纯展示项（&lt;div&gt;，没有 interactive 也没有 href）不给这两条 —— 看着能点却没反应比没有样式更糟。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:110</td>
+          <td class="mono cs-src">components-content.css:129</td>
         </tr>
-        <tr data-name="list__body" data-note="">
-          <td class="mono cs-name">.list__body</td>
-          <td class="cs-note"><span class="cs-none">—</span></td>
-          <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:116</td>
-        </tr>
-        <tr data-name="list__title" data-note="span 默认 inline，标题和说明会挤在同一行">
+        <tr data-name="list__title" data-note="可点时的悬停与焦点。纯展示项（&lt;div&gt;，没有 interactive 也没有 href）不给这两条 —— 看着能点却没反应比没有样式更糟。">
           <td class="mono cs-name">.list__title</td>
-          <td class="cs-note">span 默认 inline，标题和说明会挤在同一行</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:123</td>
+          <td class="mono cs-src">components-content.css:138</td>
+        </tr>
+        <tr data-name="list__icon" data-note="可点时的悬停与焦点。纯展示项（&lt;div&gt;，没有 interactive 也没有 href）不给这两条 —— 看着能点却没反应比没有样式更糟。">
+          <td class="mono cs-name">.list__icon</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:147</td>
+        </tr>
+        <tr data-name="list__body" data-note="可点时的悬停与焦点。纯展示项（&lt;div&gt;，没有 interactive 也没有 href）不给这两条 —— 看着能点却没反应比没有样式更糟。">
+          <td class="mono cs-name">.list__body</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:157</td>
         </tr>
         <tr data-name="list__desc" data-note="span 默认 inline，标题和说明会挤在同一行">
           <td class="mono cs-name">.list__desc</td>
-          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-note">span 默认 inline，标题和说明会挤在同一行</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:129</td>
+          <td class="mono cs-src">components-content.css:170</td>
         </tr>
         <tr data-name="list__meta" data-note="span 默认 inline，标题和说明会挤在同一行">
           <td class="mono cs-name">.list__meta</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:136</td>
+          <td class="mono cs-src">components-content.css:177</td>
         </tr>
         <tr data-name="desc-list" data-note="描述列表" data-undemo="1">
           <td class="mono cs-name">.desc-list</td>
           <td class="cs-note">描述列表</td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components-content.css:145</td>
+          <td class="mono cs-src">components-content.css:186</td>
         </tr>
         <tr data-name="desc-list__term" data-note="描述列表" data-undemo="1">
           <td class="mono cs-name">.desc-list__term</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components-content.css:154</td>
+          <td class="mono cs-src">components-content.css:195</td>
         </tr>
         <tr data-name="desc-list__detail" data-note="描述列表" data-undemo="1">
           <td class="mono cs-name">.desc-list__detail</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components-content.css:159</td>
+          <td class="mono cs-src">components-content.css:200</td>
         </tr>
         </tbody>
       </table>
@@ -3918,43 +3930,43 @@
           <td class="mono cs-name">.steps</td>
           <td class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;steps&quot;&gt;…&lt;/div&gt;</code></td>
           <td class="cs-demo"><a href="dark.html">dark</a> · <a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:187</td>
+          <td class="mono cs-src">components-content.css:228</td>
         </tr>
-        <tr data-name="steps__item" data-note="">
+        <tr data-name="steps__item" data-note="滚动到当前步时不要带动整页横向滚动">
           <td class="mono cs-name">.steps__item</td>
-          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-note">滚动到当前步时不要带动整页横向滚动</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:196</td>
+          <td class="mono cs-src">components-content.css:250</td>
         </tr>
-        <tr data-name="steps__marker" data-note="">
+        <tr data-name="steps__marker" data-note="⚠️ 必须定位：里面那段仅读屏可见的状态文字是 position: absolute 的，祖先链上没有定位元素时它会相对页面根定位 —— 于是跑到 overflow-x 的裁剪范围之外，直接把 documentElement.scrollWidth 撑宽（实测 880 视口下溢出 129px，而视觉上一切正常）。">
           <td class="mono cs-name">.steps__marker</td>
-          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-note">⚠️ 必须定位：里面那段仅读屏可见的状态文字是 position: absolute 的，祖先链上没有定位元素时它会相对页面根定位 —— 于是跑到 overflow-x 的裁剪范围之外，直接把 documentElement.scrollWidth 撑宽（实测 880 视口下溢出 129px，而视觉上一切正常）。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:205</td>
+          <td class="mono cs-src">components-content.css:267</td>
         </tr>
-        <tr data-name="steps__label" data-note="">
+        <tr data-name="steps__label" data-note="⚠️ 必须定位：里面那段仅读屏可见的状态文字是 position: absolute 的，祖先链上没有定位元素时它会相对页面根定位 —— 于是跑到 overflow-x 的裁剪范围之外，直接把 documentElement.scrollWidth 撑宽（实测 880 视口下溢出 129px，而视觉上一切正常）。">
           <td class="mono cs-name">.steps__label</td>
-          <td class="cs-note"><span class="cs-none">—</span></td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:221</td>
+          <td class="mono cs-src">components-content.css:283</td>
         </tr>
         <tr data-name="steps__item--done" data-note="已完成">
           <td class="mono cs-name">.steps__item--done</td>
           <td class="cs-note">已完成</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:228</td>
+          <td class="mono cs-src">components-content.css:290</td>
         </tr>
         <tr data-name="steps__item--active" data-note="当前">
           <td class="mono cs-name">.steps__item--active</td>
           <td class="cs-note">当前</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:237</td>
+          <td class="mono cs-src">components-content.css:299</td>
         </tr>
         </tbody>
       </table>
     </div>
 
-    <h3 class="cs-group" id="g-step-tabs">StepTabs —— 可点击的步骤导航 + 面板 <span>6 个 · 组件</span></h3>
+    <h3 class="cs-group" id="g-step-tabs">StepTabs —— 可点击的步骤导航 + 面板 <span>7 个 · 组件</span></h3>
     <div class="tablewrap">
       <table class="cs-table">
         <thead>
@@ -3965,37 +3977,43 @@
           <td class="mono cs-name">.step-tabs</td>
           <td class="cs-note"><span class="cs-none">—</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:287</td>
+          <td class="mono cs-src">components-content.css:349</td>
         </tr>
         <tr data-name="step-tabs__list" data-note="">
           <td class="mono cs-name">.step-tabs__list</td>
           <td class="cs-note"><span class="cs-none">—</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:293</td>
+          <td class="mono cs-src">components-content.css:355</td>
         </tr>
         <tr data-name="step-tabs__tab" data-note="">
           <td class="mono cs-name">.step-tabs__tab</td>
           <td class="cs-note"><span class="cs-none">—</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:303</td>
+          <td class="mono cs-src">components-content.css:365</td>
         </tr>
-        <tr data-name="step-tabs__marker" data-note="连接线：除最后一项外，向右延伸穿过间隙。⚠️ 用 --border-default 而不是 --border-subtle：#EDEDED 在 16px 这么短的线段上几乎看不见，实测截图里就是一片空白，看起来像几个孤立的圆点。连接线短就要求对比更明显；.steps 能用 subtle 是因为它横跨很长。">
-          <td class="mono cs-name">.step-tabs__marker</td>
-          <td class="cs-note">连接线：除最后一项外，向右延伸穿过间隙。⚠️ 用 --border-default 而不是 --border-subtle：#EDEDED 在 16px 这么短的线段上几乎看不见，实测截图里就是一片空白，看起来像几个孤立的圆点。连接线短就要求对比更明显；.steps 能用 subtle 是因为它横跨很长。</td>
+        <tr data-name="step-tabs__list--wrapped" data-note="连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。">
+          <td class="mono cs-name">.step-tabs__list--wrapped</td>
+          <td class="cs-note">连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:334</td>
+          <td class="mono cs-src">components-content.css:402</td>
         </tr>
-        <tr data-name="step-tabs__label" data-note="连接线：除最后一项外，向右延伸穿过间隙。⚠️ 用 --border-default 而不是 --border-subtle：#EDEDED 在 16px 这么短的线段上几乎看不见，实测截图里就是一片空白，看起来像几个孤立的圆点。连接线短就要求对比更明显；.steps 能用 subtle 是因为它横跨很长。">
+        <tr data-name="step-tabs__marker" data-note="连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。">
+          <td class="mono cs-name">.step-tabs__marker</td>
+          <td class="cs-note"><span class="cs-none">同上</span></td>
+          <td class="cs-demo"><a href="components.html">components</a></td>
+          <td class="mono cs-src">components-content.css:404</td>
+        </tr>
+        <tr data-name="step-tabs__label" data-note="连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。">
           <td class="mono cs-name">.step-tabs__label</td>
           <td class="cs-note"><span class="cs-none">同上</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:352</td>
+          <td class="mono cs-src">components-content.css:422</td>
         </tr>
         <tr data-name="step-tabs__panel" data-note="键盘焦点必须可见 —— roving tabindex 下焦点位置全靠视觉提示">
           <td class="mono cs-name">.step-tabs__panel</td>
           <td class="cs-note">键盘焦点必须可见 —— roving tabindex 下焦点位置全靠视觉提示</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:376</td>
+          <td class="mono cs-src">components-content.css:446</td>
         </tr>
         </tbody>
       </table>
@@ -4012,7 +4030,7 @@
           <td class="mono cs-name">.tooltip</td>
           <td class="cs-note"><span class="cs-none">—</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:415</td>
+          <td class="mono cs-src">components-content.css:485</td>
         </tr>
         </tbody>
       </table>
@@ -4029,7 +4047,7 @@
           <td class="mono cs-name">.progress--indeterminate</td>
           <td class="cs-note"><span class="cs-none">—</span></td>
           <td class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td class="mono cs-src">components-content.css:449</td>
+          <td class="mono cs-src">components-content.css:519</td>
         </tr>
         </tbody>
       </table>
@@ -4046,13 +4064,13 @@
           <td class="mono cs-name">.back-to-top</td>
           <td class="cs-note"><span class="cs-none">—</span></td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:474</td>
+          <td class="mono cs-src">components-content.css:544</td>
         </tr>
         <tr data-name="back-to-top--visible" data-note="隐藏用 opacity + visibility，不用 display:none —— 后者会让过渡失效，出现「突然蹦出来」的观感；也保留可聚焦性判断（下面用 pointer-events 挡住不可见时的点击）。">
           <td class="mono cs-name">.back-to-top--visible</td>
           <td class="cs-note">隐藏用 opacity + visibility，不用 display:none —— 后者会让过渡失效，出现「突然蹦出来」的观感；也保留可聚焦性判断（下面用 pointer-events 挡住不可见时的点击）。</td>
           <td class="cs-demo"><a href="components.html">components</a></td>
-          <td class="mono cs-src">components-content.css:508</td>
+          <td class="mono cs-src">components-content.css:578</td>
         </tr>
         </tbody>
       </table>

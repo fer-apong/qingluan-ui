@@ -49,9 +49,17 @@
   box-shadow: var(--focus-ring);
 }
 
+/* 当前页：最重的一档，与前面几层的链接拉开差距 */
 .breadcrumb__current {
   color: var(--text-heading);
   font-weight: var(--fw-medium);
+  padding: 2px 4px;
+}
+
+/* 中间层没有地址的分组节点：既不是链接、也不是当前页。
+   ⚠️ 不要复用 .breadcrumb__current —— 那会把中间层画成当前页的样子。 */
+.breadcrumb__text {
+  color: var(--text-secondary);
   padding: 2px 4px;
 }
 
@@ -73,36 +81,65 @@
 .list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  /* 行内左右各有 8px 内边距，列表自身反向让出同样的宽度 ——
+     这样标题左边缘与页面其他内容对齐，而可点区域仍然是整行。
+     用 padding 而不用负 margin：负 margin 会让元素比容器宽，
+     在窄容器里直接造成横向溢出。 */
+  padding: 0 var(--space-2);
+  margin-inline: calc(var(--space-2) * -1);
 }
 
 .list--divided > .list__item + .list__item {
   border-top: var(--border-width) solid var(--border-subtle);
 }
 
+/* <li> 只负责列表语义与分隔线，不参与布局 ——
+   可点的那一行是它里面的 .list__row（<a> / <button> / <div>）。 */
 .list__item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
   font-size: var(--fs-ui);
   line-height: 1.7;
   color: var(--text-body);
 }
 
-.list__item--interactive {
-  padding-inline: var(--space-2);
-  margin-inline: calc(var(--space-2) * -1);
+/* 一行内容：图标 + 主体 + 右侧元信息。
+   ⚠️ 必须清掉 <button> 的原生外观（边框、背景、字体、内边距），
+      否则列表项会变成一个带 2px outset 边框的按钮；<a> 也要去掉下划线。 */
+.list__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  /* ⚠️ 不要用负外边距把可点区域撑出列表。
+      负 margin 会让整行比父容器宽出 16px（实测 row 273–616 / ul 281–608），
+      横向溢出检查会判这一页溢出，而且右侧边缘被裁掉。
+      对齐靠内边距：整行宽度 100%，左右各留 8px，视觉上与标题左边缘对齐。 */
+  width: 100%;
+  padding: var(--space-3) var(--space-2);
+  margin: 0;
+  border: 0;
   border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: background-color var(--motion-color);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
 }
 
-.list__item--interactive:hover {
+/* 可点时的悬停与焦点。纯展示项（<div>，没有 interactive 也没有 href）
+   不给这两条 —— 看着能点却没反应比没有样式更糟。 */
+.list__row--interactive {
+  cursor: pointer;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+
+.list__row--interactive:hover {
   background: var(--surface-subtle);
 }
 
-.list__item--interactive:focus-visible {
+.list__row--interactive:hover .list__title {
+  color: var(--text-brand);
+}
+
+.list__row--interactive:focus-visible {
   outline: 0;
   box-shadow: var(--focus-ring);
 }
@@ -111,6 +148,10 @@
   flex: none;
   margin-top: 2px;
   color: var(--text-muted);
+}
+
+.list__row--interactive:hover .list__icon {
+  color: var(--text-heading);
 }
 
 .list__body {
@@ -191,15 +232,36 @@
   padding: 0;
   list-style: none;
   counter-reset: step;
+  /* ⚠️ max-width: 100% 不能省。flex 子项的 min-width 会参与父级宽度计算：
+      只写 overflow-x: auto 时，.steps 自身仍会被内容撑到 773px
+      （实测 767/768 视口溢出 5–6px，880 视口溢出 129px）——
+      overflow 裁的是绘制，不约束自身尺寸。 */
+  max-width: 100%;
+  /* 步数多、或容器窄时横向滚动，而不是把每一项压成「一字一行」——
+     实测 9 步塞进 327px 时每项只剩 12px 宽、标题竖成一列，
+     既读不出也看不出进度。横向滚动至少保住可读性。
+     `check-overflow` 的溢出判定会把被滚动容器裁住的元素排除在外
+     （它沿祖先链看 overflow-x），所以这里是有意为之的滚动，不是漏网。 */
+  overflow-x: auto;
+  /* 滚动到当前步时不要带动整页横向滚动 */
+  overscroll-behavior-x: contain;
 }
 
 .steps__item {
-  flex: 1;
-  min-width: 0;
+  /* flex-basis: auto + 最小宽度，让每项按内容占宽；
+     空间不够时由 .steps 横向滚动，而不是无限压缩。
+     空间富余时 flex-grow 把剩余宽度均分 —— 与原来的 flex: 1 观感一致。 */
+  flex: 1 0 auto;
+  min-width: 6.5em;
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
   font-size: var(--fs-sm);
+  /* ⚠️ 必须定位：里面那段仅读屏可见的状态文字是 position: absolute 的，
+      祖先链上没有定位元素时它会相对页面根定位 —— 于是跑到 overflow-x
+      的裁剪范围之外，直接把 documentElement.scrollWidth 撑宽
+      （实测 880 视口下溢出 129px，而视觉上一切正常）。 */
+  position: relative;
 }
 
 .steps__marker {
@@ -320,6 +382,12 @@
    ⚠️ 用 --border-default 而不是 --border-subtle：#EDEDED 在 16px 这么短的
       线段上几乎看不见，实测截图里就是一片空白，看起来像几个孤立的圆点。
       连接线短就要求对比更明显；.steps 能用 subtle 是因为它横跨很长。 */
+/* 连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。
+   ⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的
+      末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截
+      悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，
+      折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线
+      （见 UiStepTabs 的 measureWrap）。 */
 .step-tabs__tab:not(:last-child)::before {
   content: "";
   position: absolute;
@@ -330,6 +398,8 @@
   background: var(--border-default);
   transform: translateY(-50%);
 }
+
+.step-tabs__list--wrapped .step-tabs__tab::before { display: none; }
 
 .step-tabs__marker {
   flex: none;

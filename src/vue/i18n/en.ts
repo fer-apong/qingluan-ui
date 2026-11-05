@@ -21,6 +21,9 @@ export const en: UiMessages = {
   "tabs.label": "Tabs",
   "segmented.label": "View",
   "stepTabs.label": "Steps",
+  "steps.done": "Completed",
+  "steps.current": "Current step",
+  "steps.pending": "Not started",
   "backToTop.label": "Back to top",
 
   "upload.pick": "browse",

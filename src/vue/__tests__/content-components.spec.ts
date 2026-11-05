@@ -6,6 +6,7 @@ import UiSteps from "../components/UiSteps.vue";
 import UiStepTabs from "../components/UiStepTabs.vue";
 import UiBackToTop from "../components/UiBackToTop.vue";
 import UiBreadcrumb from "../components/UiBreadcrumb.vue";
+import UiList from "../components/UiList.vue";
 import UiEmpty from "../components/UiEmpty.vue";
 import UiSkeleton from "../components/UiSkeleton.vue";
 import UiSiteFooter from "../components/UiSiteFooter.vue";
@@ -92,6 +93,47 @@ describe("UiSteps", () => {
     const current = w.find('[aria-current="step"]');
     expect(current.text()).toContain("完成");
   });
+
+  /* 组件页与演示长期写 title，而模板读 item.label ——
+     三个步骤的标题全是空字符串，marker 序号还在，所以看起来「只是没写标题」。
+     label 与 UiStepTabs / UiSideNav / UiTabs 一致，定为正式字段。 */
+  it("用 label 字段渲染标题", () => {
+    const w = track(
+      mount(UiSteps, { props: { items: [{ label: "甲" }, { label: "乙" }] } }),
+    );
+    expect(w.findAll(".steps__label").map((n) => n.text())).toEqual(["甲", "乙"]);
+  });
+
+  it("title 作为兼容字段仍然可用，label 优先", () => {
+    const legacy = track(
+      mount(UiSteps, { props: { items: [{ title: "旧字段" }] } }),
+    );
+    expect(legacy.get(".steps__label").text()).toBe("旧字段");
+
+    const both = track(
+      mount(UiSteps, { props: { items: [{ label: "优先", title: "忽略" }] } }),
+    );
+    expect(both.get(".steps__label").text()).toBe("优先");
+  });
+
+  /* 对勾、高亮、序号这些差别读屏拿不到；只靠 aria-current 的话
+     「已完成」和「未开始」听起来一模一样。 */
+  it("每项都带仅读屏可见的状态文字", () => {
+    const w = track(
+      mount(UiSteps, {
+        props: { items: [{ label: "甲" }, { label: "乙" }, { label: "丙" }], active: 1 },
+      }),
+    );
+    const texts = w.findAll(".steps__item").map((n) => n.find(".u-sr-only").text());
+    expect(texts).toEqual(["、已完成", "、当前步骤", "、未开始"]);
+    /* 状态文案不能进视觉层 */
+    expect(w.findAll(".steps__marker")[0]!.text()).toBe("");
+  });
+
+  it("空数组时不渲染列表", () => {
+    const w = track(mount(UiSteps, { props: { items: [] } }));
+    expect(w.find("ol").exists()).toBe(false);
+  });
 });
 
 describe("UiStepTabs", () => {
@@ -162,6 +204,30 @@ describe("UiStepTabs", () => {
     const w = track(mount(UiStepTabs, { props: { steps, start: 0 }, slots }));
     expect(w.find(".step-tabs__marker").text()).toBe("0");
   });
+
+  /* 受控值不在 steps 里时（数据晚到、步骤被裁、id 写错），
+     原实现会得到一个「谁都不匹配」的值：所有面板 display:none、
+     所有 tab 的 tabindex 都是 -1 —— 既没有内容也进不了 Tab 顺序，
+     控制台一句提示都没有。现在统一回退到第一项。 */
+  it("受控值不在 steps 里时回退到第一项，面板与键盘都可进入", () => {
+    const w = track(mount(UiStepTabs, { props: { steps, modelValue: "gone" }, slots }));
+    const panels = w.findAll(".step-tabs__panel");
+    expect(panels[0]?.attributes("style")).toBeUndefined();
+    expect(panels[1]?.attributes("style")).toContain("display: none");
+    expect(w.findAll('[aria-selected="true"]')).toHaveLength(1);
+    expect(w.findAll('[role="tab"][tabindex="0"]')).toHaveLength(1);
+  });
+
+  it("受控值为空字符串时同样回退", () => {
+    const w = track(mount(UiStepTabs, { props: { steps, modelValue: "" }, slots }));
+    expect(w.findAll('[role="tab"][tabindex="0"]')).toHaveLength(1);
+    expect(w.find('[aria-selected="true"]').text()).toContain("第一步");
+  });
+
+  it("合法的受控值不受影响", () => {
+    const w = track(mount(UiStepTabs, { props: { steps, modelValue: "b" }, slots }));
+    expect(w.find('[aria-selected="true"]').text()).toContain("第二步");
+  });
 });
 
 describe("UiBackToTop", () => {
@@ -174,16 +240,36 @@ describe("UiBackToTop", () => {
     Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
   });
 
-  it("初始隐藏，滚动超过阈值后出现", async () => {
+  /* 显隐靠 .back-to-top--visible（opacity + visibility），
+     不靠 display。用 v-show 会加 display:none，元素退出渲染树，
+     CSS 里那组过渡一次都不会跑 —— 实测 opacity 一帧内从 0 跳到 1。 */
+  it("初始隐藏，滚动超过阈值后出现，且不靠 display 切换", async () => {
     track(mount(UiBackToTop, { props: { offset: 400 }, attachTo: document.body }));
     await nextTick();
-    expect(btn()?.style.display).toBe("none");
+    expect(btn()?.classList.contains("back-to-top--visible")).toBe(false);
+    expect(btn()?.style.display ?? "").not.toBe("none");
 
     Object.defineProperty(window, "scrollY", { value: 500, configurable: true });
     window.dispatchEvent(new Event("scroll"));
     await new Promise((r) => requestAnimationFrame(() => r(null)));
     await nextTick();
-    expect(btn()?.style.display ?? "").not.toBe("none");
+    expect(btn()?.classList.contains("back-to-top--visible")).toBe(true);
+  });
+
+  it("to 可以把按钮挂到指定容器", async () => {
+    const host = document.createElement("div");
+    host.id = "btt-host";
+    document.body.appendChild(host);
+    track(
+      mount(UiBackToTop, {
+        props: { to: "#btt-host" },
+        attachTo: document.body,
+      }),
+    );
+    await nextTick();
+    await nextTick();
+    expect(host.querySelector(".back-to-top")).toBeTruthy();
+    host.remove();
   });
 
   it("有可访问名称", async () => {
@@ -215,9 +301,9 @@ describe("UiBreadcrumb", () => {
       mount(UiBreadcrumb, {
         props: {
           items: [
-            { text: "首页", href: "/" },
-            { text: "产品", href: "/products" },
-            { text: "详情" },
+            { label: "首页", href: "/" },
+            { label: "产品", href: "/products" },
+            { label: "详情" },
           ],
         },
       }),
@@ -229,11 +315,140 @@ describe("UiBreadcrumb", () => {
   it("最后一项即使有 href 也不渲染成链接", () => {
     const w = track(
       mount(UiBreadcrumb, {
-        props: { items: [{ text: "首页", href: "/" }, { text: "当前", href: "/now" }] },
+        props: { items: [{ label: "首页", href: "/" }, { label: "当前", href: "/now" }] },
       }),
     );
     expect(w.findAll("a").length).toBe(1);
     expect(w.find(".breadcrumb__current").text()).toBe("当前");
+  });
+
+  /* 文档与演示一直写的是 label，而模板读的是 text —— 整条路径渲染成空白
+     <li>，没有任何报错。label 与库内 UiSideNav / UiTabs / UiSegmented
+     的字段名一致，定为正式字段。 */
+  it("用 label 字段渲染文字", () => {
+    const w = track(
+      mount(UiBreadcrumb, {
+        props: {
+          items: [{ label: "首页", href: "/" }, { label: "产品" }],
+        },
+      }),
+    );
+    expect(w.findAll(".breadcrumb__item").map((n) => n.text())).toEqual(["首页", "产品"]);
+  });
+
+  it("text 作为兼容字段仍然可用，label 优先", () => {
+    const legacy = track(
+      mount(UiBreadcrumb, {
+        props: { items: [{ text: "首页", href: "/" }, { text: "详情" }] },
+      }),
+    );
+    expect(legacy.find('[aria-current="page"]').text()).toBe("详情");
+
+    const both = track(
+      mount(UiBreadcrumb, {
+        props: { items: [{ label: "优先", text: "忽略" }] },
+      }),
+    );
+    expect(both.find(".breadcrumb__current").text()).toBe("优先");
+  });
+
+  /* 中间层没有地址时曾经复用 .breadcrumb__current —— 于是「分组节点」
+     和「当前页」长得一样，还多出一个没有 aria-current 的 current。 */
+  it("中间层没有 href 时渲染成中性文字，不冒充当前页", () => {
+    const w = track(
+      mount(UiBreadcrumb, {
+        props: {
+          items: [{ label: "首页", href: "/" }, { label: "设置" }, { label: "角色权限" }],
+        },
+      }),
+    );
+    const middle = w.findAll(".breadcrumb__item")[1]!;
+    expect(middle.find(".breadcrumb__text").text()).toBe("设置");
+    expect(middle.find(".breadcrumb__current").exists()).toBe(false);
+    expect(middle.find("a").exists()).toBe(false);
+    expect(w.findAll('[aria-current="page"]').length).toBe(1);
+  });
+
+  it("空数组时不渲染 nav", () => {
+    const w = track(mount(UiBreadcrumb, { props: { items: [] } }));
+    expect(w.find("nav").exists()).toBe(false);
+  });
+});
+
+describe("UiList", () => {
+  /* <li> 必须保持 listitem 角色。
+     原实现把 role="button" + tabindex 直接放在 <li> 上，
+     <ul> 里一个列表项都没有 —— 读屏会把整块读成空列表。 */
+  it("<li> 保持列表项角色，可点的是内部一行", () => {
+    const w = track(
+      mount(UiList, {
+        props: { items: [{ title: "A" }, { title: "B" }], interactive: true },
+      }),
+    );
+    for (const li of w.findAll("li")) {
+      expect(li.attributes("role")).toBeUndefined();
+      expect(li.attributes("tabindex")).toBeUndefined();
+    }
+    const rows = w.findAll(".list__row");
+    expect(rows.map((r) => r.element.tagName)).toEqual(["BUTTON", "BUTTON"]);
+    expect(rows.map((r) => r.element.tabIndex)).toEqual([0, 0]);
+  });
+
+  it("有 href 的项是链接，不需要 interactive", () => {
+    const w = track(
+      mount(UiList, {
+        props: { items: [{ title: "A", href: "/a" }, { title: "B" }] },
+      }),
+    );
+    const rows = w.findAll(".list__row");
+    expect(rows[0]!.element.tagName).toBe("A");
+    expect(rows[0]!.attributes("href")).toBe("/a");
+    /* 没有 interactive 时其余项是纯展示，不可聚焦 */
+    expect(rows[1]!.element.tagName).toBe("DIV");
+    expect(rows[1]!.element.tabIndex).toBe(-1);
+  });
+
+  it("href 与 interactive 混用：链接与按钮并存", () => {
+    const w = track(
+      mount(UiList, {
+        props: { items: [{ title: "A", href: "/a" }, { title: "B" }], interactive: true },
+      }),
+    );
+    const rows = w.findAll(".list__row");
+    expect(rows[0]!.element.tagName).toBe("A");
+    expect(rows[1]!.element.tagName).toBe("BUTTON");
+    /* 链接项也要有可点样式（悬停 / 光标） */
+    expect(rows.every((r) => r.classes().includes("list__row--interactive"))).toBe(true);
+  });
+
+  it("纯展示列表没有可点样式", () => {
+    const w = track(
+      mount(UiList, {
+        props: { items: [{ title: "A" }], interactive: false, divided: false },
+      }),
+    );
+    expect(w.get(".list__row").classes()).not.toContain("list__row--interactive");
+    expect(w.get(".list").classes()).not.toContain("list--divided");
+  });
+
+  it("点按钮项发 select，带 item 与下标", async () => {
+    const w = track(
+      mount(UiList, { props: { items: [{ title: "A" }, { title: "B" }], interactive: true } }),
+    );
+    await w.findAll(".list__row")[1]!.trigger("click");
+    const [item, index] = w.emitted("select")?.[0] ?? [];
+    expect((item as { title: string }).title).toBe("B");
+    expect(index).toBe(1);
+  });
+
+  it("渲染 icon 与 meta", () => {
+    const w = track(
+      mount(UiList, {
+        props: { items: [{ title: "A", icon: "list", meta: "128" }] },
+      }),
+    );
+    expect(w.find(".list__icon").exists()).toBe(true);
+    expect(w.get(".list__meta").text()).toBe("128");
   });
 });
 

@@ -12,10 +12,11 @@
     }"
     :type="item.href ? undefined : 'button'"
     :href="item.disabled ? undefined : item.href"
+    :disabled="!item.href && item.disabled ? true : undefined"
     :aria-current="item.id === activeId ? 'page' : undefined"
     :aria-disabled="item.disabled || undefined"
     :tabindex="item.disabled ? -1 : undefined"
-    :title="mode === 'mini' ? item.label : undefined"
+    :aria-label="mode === 'mini' ? item.label : undefined"
     @click="onClick"
   >
     <!-- mini：图标包在 tooltip 里，不另起一个空节点。
@@ -26,11 +27,11 @@
             tooltip 一次都不会出现。
             把图标放进去：span 有了图标的尺寸，既不影响居中，tooltip 也能触发。 -->
     <UiTooltip v-if="mode === 'mini'" :content="item.label" placement="right">
-      <UiIcon :name="leafIcon" :size="20" />
+      <UiIcon v-if="leafIcon" :name="leafIcon" :size="20" />
     </UiTooltip>
 
     <template v-else>
-      <UiIcon :name="leafIcon" :size="20" />
+      <UiIcon v-if="leafIcon" :name="leafIcon" :size="20" />
       <span class="side-nav__text">{{ item.label }}</span>
       <span v-if="item.badge !== undefined" class="side-nav__badge">
         {{ item.badge }}
@@ -54,9 +55,11 @@
       }"
       :aria-expanded="expandedIds.includes(item.id)"
       :aria-disabled="item.disabled || undefined"
+      :disabled="item.disabled || undefined"
+      :tabindex="item.disabled ? -1 : undefined"
       @click="onParentClick"
     >
-      <UiIcon :name="leafIcon" :size="20" />
+      <UiIcon v-if="leafIcon" :name="leafIcon" :size="20" />
       <span class="side-nav__text">{{ item.label }}</span>
       <UiIcon name="chevron-down" :size="16" class="side-nav__chevron" />
     </button>
@@ -64,17 +67,28 @@
     <!-- mini：只有浮层这一个按钮。
          ⚠️ 不要再额外渲染一个「父项按钮」—— 那样侧栏里会出现两个图标：
             一个来自父项、一个来自浮层触发器，且触发器是无样式的原生
-            button（2px outset 边框），看起来像多出来的方块。 -->
+            button（2px outset 边框），看起来像多出来的方块。
+
+         当前页在这个分组里时，触发器本身要带选中态：mini 下叶子项不在
+         DOM 里（在关着的浮层里），整个侧栏若没有任何高亮，用户看不出
+         自己在哪里。aria-current 用 "true"（集合内的当前项）而不是
+         "page" —— 当前页是分组里的某一项，不是这个按钮。 -->
     <UiPopover
       v-else
+      ref="flyoutRef"
       class="side-nav__flyout"
+      :class="{ 'side-nav__item--active': isAncestorActive(item) }"
+      :aria-label="item.label"
+      :title="item.label"
+      :aria-current="isAncestorActive(item) ? 'true' : undefined"
       placement="right-start"
       :offset="8"
+      :disabled="item.disabled"
       @update:model-value="onFlyoutToggle"
     >
       <template #trigger>
-        <span class="side-nav__flyout-trigger" :aria-label="item.label" :title="item.label">
-          <UiIcon :name="leafIcon" :size="20" />
+        <span class="side-nav__flyout-trigger">
+          <UiIcon v-if="leafIcon" :name="leafIcon" :size="20" />
         </span>
       </template>
 
@@ -83,7 +97,7 @@
         :items="item.children ?? []"
         :active-id="activeId"
         :open-ids="openIds"
-        @navigate="emit('navigate', $event)"
+        @navigate="onFlyoutNavigate"
         @toggle-child="emit('toggle', $event)"
       />
     </UiPopover>
@@ -107,7 +121,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import UiIcon from "./UiIcon.vue";
 import UiPopover from "./UiPopover.vue";
 import UiTooltip from "./UiTooltip.vue";
@@ -144,6 +158,11 @@ const emit = defineEmits<{
   toggle: [id: string];
 }>();
 
+/* mini 浮层的开关由 UiPopover 自己管，但「点了一项之后要关」只有外面知道：
+   叶子项在浮层里，它们只发 navigate。用暴露的 close() 收起来，
+   否则点完导航项面板还挂在那里，像是没点中。 */
+const flyoutRef = ref<InstanceType<typeof UiPopover> | null>(null);
+
 const hasChildren = computed(() => Boolean(props.item.children?.length));
 
 /* 一级项：没配图标时用 defaultIcon —— mini 形态只剩图标，
@@ -170,6 +189,13 @@ function onClick(): void {
 function onParentClick(): void {
   if (props.item.disabled) return;
   if (props.mode === "full") emit("toggle", props.item.id);
+}
+
+/** 浮层里点了一项：先上抛 navigate，再收起面板。
+    href 项不拦默认行为 —— 面板关闭不影响浏览器完成跳转。 */
+function onFlyoutNavigate(item: SideNavItem): void {
+  emit("navigate", item);
+  flyoutRef.value?.close();
 }
 
 function onFlyoutToggle(open: boolean): void {

@@ -21,6 +21,9 @@ export const zhCN: UiMessages = {
   "tabs.label": "标签页",
   "segmented.label": "视图切换",
   "stepTabs.label": "步骤导航",
+  "steps.done": "已完成",
+  "steps.current": "当前步骤",
+  "steps.pending": "未开始",
   "backToTop.label": "回到顶部",
 
   "upload.pick": "点击选择",

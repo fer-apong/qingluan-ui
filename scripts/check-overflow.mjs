@@ -923,6 +923,394 @@ async function main() {
       process.stdout.write("  自定义色跨页生效 ✓\n");
     }
 
+    /* ---------- 组件页：演示真的渲染出内容 ----------
+       `UiBreadcrumb` 的模板读 item.text，而文档、演示、属性表全部写 label ——
+       结果是三个空的 <li>：链接在、aria-current 在，文字是空字符串。
+       页面渲染正常、不报错、不溢出，六段与代码配对检查也全部通过，
+       只有真的把演示的内容读一遍才发现。
+
+       这里对这类「数据驱动、字段名可能对不上」的演示做一次内容断言：
+       每条路径项必须有非空文字；折叠演示必须真的出现折叠标记，
+       否则「层级深时折叠」那一节没有演示到任何东西。 */
+    {
+      currentPage = "components/breadcrumb";
+      await page.goto(`${base}/docs/components/breadcrumb.html`, { waitUntil: "load", timeout: 20000 });
+      await page.waitForTimeout(500);
+
+      const bc = await page.evaluate(() => {
+        const demos = [...document.querySelectorAll('[data-demo^="breadcrumb"]')];
+        return demos.map((el) => ({
+          name: el.getAttribute("data-demo"),
+          items: [...el.querySelectorAll(".breadcrumb__item")].map((n) => ({
+            text: (n.textContent || "").trim(),
+            isLink: Boolean(n.querySelector("a")),
+          })),
+        }));
+      });
+
+      for (const d of bc) {
+        if (d.items.length === 0) {
+          failures.push({
+            page: "components/breadcrumb",
+            width: "—",
+            reason: `演示 ${d.name} 一项都没渲染 —— 演示岛没挂载或 items 传空`,
+          });
+          continue;
+        }
+        const empty = d.items.filter((i) => !i.text);
+        if (empty.length > 0) {
+          failures.push({
+            page: "components/breadcrumb",
+            width: "—",
+            reason: `演示 ${d.name} 有 ${empty.length}/${d.items.length} 项文字为空 —— 字段名与组件读取的不一致（文档写 label、实现读 text 那类问题）`,
+          });
+        }
+      }
+
+      /* 折叠演示必须真的折起来：有一个不带链接的「…」 */
+      const folded = bc.find((d) => d.name === "breadcrumb-folded");
+      if (folded) {
+        const dots = folded.items.find((i) => i.text === "…");
+        if (!dots) {
+          failures.push({
+            page: "components/breadcrumb",
+            width: "—",
+            reason: "折叠演示里没有「…」—— 这一节讲的是折叠，演示必须真的折起来",
+          });
+        } else if (dots.isLink) {
+          failures.push({
+            page: "components/breadcrumb",
+            width: "—",
+            reason: "折叠标记「…」被渲染成了链接 —— 它是不带 href 的普通项",
+          });
+        }
+      }
+      process.stdout.write("  breadcrumb · 演示内容非空 ✓\n");
+    }
+
+    /* ---------- 列表：<li> 不许被 role 顶掉 ----------
+       原实现把 role="button" + tabindex 直接放在 <li> 上：<ul> 里
+       一个列表项都没有，读屏把整块读成空列表；而视觉上一切正常。
+       这条断言查两件事：
+         ① 每个 .list__item 都不带 role（保持 listitem）
+         ② 凡是能点的一行，要么是 <a>、要么是 <button>
+       ② 还顺带守住「看着能点、点了没反应」—— 那个 bug 的形态是
+       <li role="button"> 但没有任何点击处理。 */
+    {
+      currentPage = "components/list";
+      await page.goto(`${base}/docs/components/list.html`, { waitUntil: "load", timeout: 20000 });
+      await page.waitForTimeout(400);
+
+      const lists = await page.evaluate(() => {
+        const out = [];
+        for (const demo of document.querySelectorAll('[data-demo^="list"]')) {
+          const items = [...demo.querySelectorAll(".list__item")];
+          const rows = [...demo.querySelectorAll(".list__row")];
+          out.push({
+            name: demo.getAttribute("data-demo"),
+            items: items.length,
+            roles: items.map((n) => n.getAttribute("role")).filter(Boolean),
+            rowTags: rows.map((n) => n.tagName),
+            clickable: rows.filter((n) => n.classList.contains("list__row--interactive")).length,
+          });
+        }
+        return out;
+      });
+
+      for (const l of lists) {
+        if (l.items === 0) {
+          failures.push({
+            page: "components/list",
+            width: "—",
+            reason: `演示 ${l.name} 一项都没渲染 —— 演示岛没挂载或 items 传空`,
+          });
+          continue;
+        }
+        if (l.roles.length > 0) {
+          failures.push({
+            page: "components/list",
+            width: "—",
+            reason: `演示 ${l.name} 有 ${l.roles.length} 个 <li> 带了 role（${l.roles[0]}）—— 会顶掉 listitem 角色，列表在无障碍树里变成空列表`,
+          });
+        }
+        const bad = l.rowTags.filter((t) => !["A", "BUTTON", "DIV"].includes(t));
+        if (bad.length > 0) {
+          failures.push({
+            page: "components/list",
+            width: "—",
+            reason: `演示 ${l.name} 的行元素是 ${bad[0]} —— 只能是 a / button / div`,
+          });
+        }
+        /* 有可点样式就必须真的是可点元素 */
+        if (l.clickable > 0 && !l.rowTags.some((t) => t === "A" || t === "BUTTON")) {
+          failures.push({
+            page: "components/list",
+            width: "—",
+            reason: `演示 ${l.name} 有 ${l.clickable} 行带可点样式，但没有一个是 a / button —— 看着能点却点不动`,
+          });
+        }
+        /* 一个演示只演示一种行为：要么整列链接、要么整列按钮。
+           混用时外观相同（都是可点整行）而行为不同（跳转 / 发事件），
+           用户点开之前无法预判。之前的首屏演示正是这样：
+           三项长得一模一样，两项跳转、一项只发事件。 */
+        const kinds = new Set(
+          l.rowTags.filter((t) => t === "A" || t === "BUTTON").map((t) => (t === "A" ? "link" : "button")),
+        );
+        if (kinds.size > 1) {
+          failures.push({
+            page: "components/list",
+            width: "—",
+            reason: `演示 ${l.name} 同时混了链接项与按钮项 —— 两者外观相同、行为不同，演示岛应只演示一种`,
+          });
+        }
+      }
+      process.stdout.write("  list · li 语义与可点元素 ✓\n");
+    }
+
+    /* ---------- 步骤条：文字非空 + 状态对读屏可见 ----------
+       UiSteps 的模板读 item.label，而组件页与演示长期写 title ——
+       三个步骤的标题渲染成空字符串。序号标记还在，所以看起来
+       「只是没写标题」，很容易被当成演示数据的问题。
+
+       同时守第二条：视觉上的对勾 / 高亮 / 序号差别读屏拿不到，
+       每项必须带一段状态文字，否则「已完成」与「未开始」听起来一样。 */
+    {
+      currentPage = "components/steps";
+      await page.goto(`${base}/docs/components/steps.html`, { waitUntil: "load", timeout: 20000 });
+      await page.waitForTimeout(400);
+
+      const stepsDemos = await page.evaluate(() => {
+        return [...document.querySelectorAll('[data-demo^="steps"]')].map((el) => ({
+          name: el.getAttribute("data-demo"),
+          items: [...el.querySelectorAll(".steps__item")].map((n) => ({
+            label: (n.querySelector(".steps__label")?.textContent ?? "").trim(),
+            status: (n.querySelector(".u-sr-only")?.textContent ?? "").trim(),
+            current: n.getAttribute("aria-current"),
+            done: n.classList.contains("steps__item--done"),
+          })),
+          markersHidden: [...el.querySelectorAll(".steps__marker")].every(
+            (n) => n.getAttribute("aria-hidden") === "true",
+          ),
+        }));
+      });
+
+      for (const d of stepsDemos) {
+        if (d.items.length === 0) {
+          failures.push({
+            page: "components/steps",
+            width: "—",
+            reason: `演示 ${d.name} 一项都没渲染 —— 演示岛没挂载或 items 传空`,
+          });
+          continue;
+        }
+        const blank = d.items.filter((i) => !i.label);
+        if (blank.length > 0) {
+          failures.push({
+            page: "components/steps",
+            width: "—",
+            reason: `演示 ${d.name} 有 ${blank.length}/${d.items.length} 步标题为空 —— 字段名与组件读取的不一致（文档写 title、实现读 label 那类问题）`,
+          });
+        }
+        const noStatus = d.items.filter((i) => !i.status);
+        if (noStatus.length > 0) {
+          failures.push({
+            page: "components/steps",
+            width: "—",
+            reason: `演示 ${d.name} 有 ${noStatus.length} 步没有读屏状态文字 —— 对勾 / 高亮 / 序号读屏拿不到`,
+          });
+        }
+        const currents = d.items.filter((i) => i.current === "step").length;
+        if (currents > 1) {
+          failures.push({
+            page: "components/steps",
+            width: "—",
+            reason: `演示 ${d.name} 有 ${currents} 步带 aria-current="step"，应恰好 1 个`,
+          });
+        }
+        if (!d.markersHidden) {
+          failures.push({
+            page: "components/steps",
+            width: "—",
+            reason: `演示 ${d.name} 的序号标记没有 aria-hidden —— 读屏会先念「1、2、3」再念标题`,
+          });
+        }
+      }
+      process.stdout.write("  steps · 标题与状态可见 ✓\n");
+    }
+
+    /* ---------- 步骤导航：每步可进入、且只有一步选中 ----------
+       受控值不在 steps 里时（数据晚到、id 写错），原实现会得到
+       「谁都不匹配」：所有面板 display:none、所有 tab 的 tabindex 都是 -1，
+       整组既没内容也进不了 Tab 顺序，控制台无提示。
+
+       顺带守折行时的连接线：列表折行后整组连接线必须关掉，
+       否则行尾那段悬空的短线看起来像还有下一步。 */
+    {
+      currentPage = "components/step-tabs";
+      await page.goto(`${base}/docs/components/step-tabs.html`, { waitUntil: "load", timeout: 20000 });
+      /* 有一个演示是异步取数的（模拟接口 700ms 才返回），
+         等它渲染完再断言 —— 否则会把「还在加载」误判成「一个 tab 都没渲染」。 */
+      await page
+        .waitForFunction(
+          () => {
+            const d = document.querySelector('[data-demo="step-tabs-dynamic"]');
+            return d && d.querySelectorAll('[role="tab"]').length > 0;
+          },
+          { timeout: 5000 },
+        )
+        .catch(() => {});
+      await page.waitForTimeout(200);
+
+      const tabsDemos = await page.evaluate(() => {
+        return [...document.querySelectorAll('[data-demo^="step-tabs"]')].map((el) => {
+          const list = el.querySelector(".step-tabs__list");
+          const buttons = [...(list?.querySelectorAll("button") ?? [])];
+          const tops = buttons.map((b) => Math.round(b.getBoundingClientRect().top));
+          const wrapped = new Set(tops).size > 1;
+          return {
+            name: el.getAttribute("data-demo"),
+            tabs: buttons.length,
+            selected: el.querySelectorAll('[aria-selected="true"]').length,
+            focusable: el.querySelectorAll('[role="tab"][tabindex="0"]').length,
+            visiblePanels: [...el.querySelectorAll('[role="tabpanel"]')].filter(
+              (n) => getComputedStyle(n).display !== "none",
+            ).length,
+            blankLabels: buttons.filter((b) => !(b.textContent ?? "").trim()).length,
+            wrapped,
+            lines: buttons.map((b) => getComputedStyle(b, "::before").display),
+          };
+        });
+      });
+
+      for (const d of tabsDemos) {
+        if (d.tabs === 0) {
+          failures.push({
+            page: "components/step-tabs",
+            width: "—",
+            reason: `演示 ${d.name} 一个 tab 都没渲染 —— 演示岛没挂载或 steps 传空`,
+          });
+          continue;
+        }
+        if (d.blankLabels > 0) {
+          failures.push({
+            page: "components/step-tabs",
+            width: "—",
+            reason: `演示 ${d.name} 有 ${d.blankLabels} 个 tab 文字为空 —— 字段名与组件读取的不一致`,
+          });
+        }
+        if (d.selected !== 1) {
+          failures.push({
+            page: "components/step-tabs",
+            width: "—",
+            reason: `演示 ${d.name} 有 ${d.selected} 个 tab 处于选中态，应恰好 1 个 —— 受控值可能不在 steps 里`,
+          });
+        }
+        if (d.focusable !== 1) {
+          failures.push({
+            page: "components/step-tabs",
+            width: "—",
+            reason: `演示 ${d.name} 有 ${d.focusable} 个 tab 可 Tab 聚焦，应恰好 1 个 —— 键盘用户可能进不去`,
+          });
+        }
+        if (d.visiblePanels !== 1) {
+          failures.push({
+            page: "components/step-tabs",
+            width: "—",
+            reason: `演示 ${d.name} 可见面板 ${d.visiblePanels} 个，应恰好 1 个`,
+          });
+        }
+        /* 折行演示必须真的折起来。
+           演示列在宽屏下能到 560px 左右，五步在那里正好排成一行 ——
+           「步骤多时折行」那一节就白写了（实测 1920 视口下 rows=1）。
+           所以折行演示套了一层窄舞台，这里守住它别再退化。 */
+        if (d.name === "step-tabs-five" && !d.wrapped) {
+          failures.push({
+            page: "components/step-tabs",
+            width: "—",
+            reason:
+              "折行演示没有折行 —— 五步排成了一行，这一节讲的折行与连接线关闭都看不到",
+          });
+        }
+        /* 折行时必须整组关掉连接线，否则行尾那段是悬空的 */
+        if (d.wrapped && d.lines.some((v) => v !== "none")) {
+          failures.push({
+            page: "components/step-tabs",
+            width: "—",
+            reason: `演示 ${d.name} 的 tab 已折行，但连接线仍然画着 —— 行尾会多出一截悬空的短线`,
+          });
+        }
+      }
+      process.stdout.write("  step-tabs · 选中项与折行连接线 ✓\n");
+    }
+
+    /* ---------- 回到顶部：演示真的是组件，且显隐不靠 display ----------
+       原演示是手画的静态按钮（`<button class="back-to-top">`），
+       不是真实组件 —— 违反「演示即真实组件」，按钮尺寸或图标改了
+       演示不会跟着变。
+
+       顺带守第二条：显隐必须靠 .back-to-top--visible，不能靠 display。
+       模板里用 v-show 会加 display:none，元素退出渲染树，
+       CSS 里 opacity + visibility 的过渡一次都不会跑（实测一帧内
+       从 0 跳到 1），也就是「突然蹦出来」。 */
+    {
+      currentPage = "components/back-to-top";
+      await page.goto(`${base}/docs/components/back-to-top.html`, { waitUntil: "load", timeout: 20000 });
+      await page.waitForTimeout(600);
+
+      const btt = await page.evaluate(() => {
+        return [...document.querySelectorAll('[data-demo^="back-to-top"]')].map((el) => {
+          const btn = el.querySelector(".back-to-top");
+          return {
+            name: el.getAttribute("data-demo"),
+            hasButton: Boolean(btn),
+            hasIcon: Boolean(btn?.querySelector("svg")),
+            hasLabel: Boolean(btn?.getAttribute("aria-label")),
+            displayNone: btn ? getComputedStyle(btn).display === "none" : null,
+            usesVisibleClass: btn
+              ? btn.classList.contains("back-to-top--visible")
+              : null,
+            visible: btn ? getComputedStyle(btn).visibility === "visible" : null,
+          };
+        });
+      });
+
+      for (const d of btt) {
+        if (!d.hasButton) {
+          failures.push({
+            page: "components/back-to-top",
+            width: "—",
+            reason: `演示 ${d.name} 里没有 .back-to-top —— 演示岛没挂载或不是真实组件`,
+          });
+          continue;
+        }
+        if (!d.hasIcon || !d.hasLabel) {
+          failures.push({
+            page: "components/back-to-top",
+            width: "—",
+            reason: `演示 ${d.name} 的按钮缺图标或可访问名称 —— 可能是手画的 replica 而不是真实组件`,
+          });
+        }
+        if (d.displayNone) {
+          failures.push({
+            page: "components/back-to-top",
+            width: "—",
+            reason: `演示 ${d.name} 用 display:none 控制显隐 —— 过渡不会跑，按钮会突然蹦出来`,
+          });
+        }
+      }
+
+      /* 固定的那个演示必须是可见态，否则读者只看到一个空舞台 */
+      const fixed = btt.find((d) => d.name === "back-to-top");
+      if (fixed && !fixed.visible) {
+        failures.push({
+          page: "components/back-to-top",
+          width: "—",
+          reason: "第一个演示的按钮不可见 —— 它演示的是外观，必须停在可见态",
+        });
+      }
+      process.stdout.write("  back-to-top · 真实组件与显隐方式 ✓\n");
+    }
+
     /* ---------- 软导航：只换右侧内容 ----------
        点导航必须满足三件事，任何一条坏掉都不会报错、也不会溢出：
 

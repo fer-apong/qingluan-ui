@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 610
+    "total": 613
   },
   "groups": [
     {
@@ -3631,7 +3631,7 @@
           "name": "side-nav__flyout-title",
           "selector": ".side-nav__flyout-title",
           "kind": "组件",
-          "note": "⚠️ UiPopover 把 class 透传给它自己的 <button>，所以 .side-nav__flyout 落在**按钮**上而不是浮层面板。不显式清掉浏览器默认样式，这一格就是一个带 2px outset 边框的原生按钮 —— 视觉上像多出来的方块。（mini 模式下曾因此出现「多一个图标」：父项一个、这个按钮一个。）",
+          "note": "mini 下当前页在这个分组里：触发器自己带选中底。⚠️ 必须写在 button.side-nav__flyout 之后并带上 button 前缀 —— 通用 .side-nav__item--active 是 (0,1,0)，而 button.side-nav__flyout 是 (0,1,1)，后者会把底色改回 transparent，选中态整个消失。hover 同理：不显式写 hover，选中块一悬停就退回普通底色。",
           "file": "components-structure.css"
         },
         {
@@ -4142,7 +4142,14 @@
           "name": "breadcrumb__current",
           "selector": ".breadcrumb__current",
           "kind": "组件",
-          "note": "<ol> 默认带序号和缩进，必须清掉 —— 面包屑的层级由内容表达，不需要数字编号。",
+          "note": "当前页：最重的一档，与前面几层的链接拉开差距",
+          "file": "components-content.css"
+        },
+        {
+          "name": "breadcrumb__text",
+          "selector": ".breadcrumb__text",
+          "kind": "组件",
+          "note": "中间层没有地址的分组节点：既不是链接、也不是当前页。⚠️ 不要复用 .breadcrumb__current —— 那会把中间层画成当前页的样子。",
           "file": "components-content.css"
         },
         {
@@ -4170,42 +4177,49 @@
           "name": "list--divided",
           "selector": ".list--divided > .list__item + .list__item",
           "kind": "组件",
-          "note": "",
+          "note": "行内左右各有 8px 内边距，列表自身反向让出同样的宽度 —— 这样标题左边缘与页面其他内容对齐，而可点区域仍然是整行。用 padding 而不用负 margin：负 margin 会让元素比容器宽，在窄容器里直接造成横向溢出。",
           "file": "components-content.css"
         },
         {
           "name": "list__item",
           "selector": ".list--divided > .list__item + .list__item",
           "kind": "组件",
-          "note": "",
+          "note": "行内左右各有 8px 内边距，列表自身反向让出同样的宽度 —— 这样标题左边缘与页面其他内容对齐，而可点区域仍然是整行。用 padding 而不用负 margin：负 margin 会让元素比容器宽，在窄容器里直接造成横向溢出。",
           "file": "components-content.css"
         },
         {
-          "name": "list__item--interactive",
-          "selector": ".list__item--interactive",
+          "name": "list__row",
+          "selector": ".list__row",
           "kind": "组件",
-          "note": "",
+          "note": "一行内容：图标 + 主体 + 右侧元信息。⚠️ 必须清掉 <button> 的原生外观（边框、背景、字体、内边距），否则列表项会变成一个带 2px outset 边框的按钮；<a> 也要去掉下划线。",
+          "file": "components-content.css"
+        },
+        {
+          "name": "list__row--interactive",
+          "selector": ".list__row--interactive",
+          "kind": "组件",
+          "note": "可点时的悬停与焦点。纯展示项（<div>，没有 interactive 也没有 href）不给这两条 —— 看着能点却没反应比没有样式更糟。",
+          "file": "components-content.css"
+        },
+        {
+          "name": "list__title",
+          "selector": ".list__row--interactive:hover .list__title",
+          "kind": "组件",
+          "note": "可点时的悬停与焦点。纯展示项（<div>，没有 interactive 也没有 href）不给这两条 —— 看着能点却没反应比没有样式更糟。",
           "file": "components-content.css"
         },
         {
           "name": "list__icon",
           "selector": ".list__icon",
           "kind": "组件",
-          "note": "",
+          "note": "可点时的悬停与焦点。纯展示项（<div>，没有 interactive 也没有 href）不给这两条 —— 看着能点却没反应比没有样式更糟。",
           "file": "components-content.css"
         },
         {
           "name": "list__body",
           "selector": ".list__body",
           "kind": "组件",
-          "note": "",
-          "file": "components-content.css"
-        },
-        {
-          "name": "list__title",
-          "selector": ".list__title",
-          "kind": "组件",
-          "note": "span 默认 inline，标题和说明会挤在同一行",
+          "note": "可点时的悬停与焦点。纯展示项（<div>，没有 interactive 也没有 href）不给这两条 —— 看着能点却没反应比没有样式更糟。",
           "file": "components-content.css"
         },
         {
@@ -4261,21 +4275,21 @@
           "name": "steps__item",
           "selector": ".steps__item",
           "kind": "组件",
-          "note": "",
+          "note": "滚动到当前步时不要带动整页横向滚动",
           "file": "components-content.css"
         },
         {
           "name": "steps__marker",
           "selector": ".steps__marker",
           "kind": "组件",
-          "note": "",
+          "note": "⚠️ 必须定位：里面那段仅读屏可见的状态文字是 position: absolute 的，祖先链上没有定位元素时它会相对页面根定位 —— 于是跑到 overflow-x 的裁剪范围之外，直接把 documentElement.scrollWidth 撑宽（实测 880 视口下溢出 129px，而视觉上一切正常）。",
           "file": "components-content.css"
         },
         {
           "name": "steps__label",
           "selector": ".steps__label",
           "kind": "组件",
-          "note": "",
+          "note": "⚠️ 必须定位：里面那段仅读屏可见的状态文字是 position: absolute 的，祖先链上没有定位元素时它会相对页面根定位 —— 于是跑到 overflow-x 的裁剪范围之外，直接把 documentElement.scrollWidth 撑宽（实测 880 视口下溢出 129px，而视觉上一切正常）。",
           "file": "components-content.css"
         },
         {
@@ -4321,17 +4335,24 @@
           "file": "components-content.css"
         },
         {
+          "name": "step-tabs__list--wrapped",
+          "selector": ".step-tabs__list--wrapped .step-tabs__tab::before",
+          "kind": "组件",
+          "note": "连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。",
+          "file": "components-content.css"
+        },
+        {
           "name": "step-tabs__marker",
           "selector": ".step-tabs__marker",
           "kind": "组件",
-          "note": "连接线：除最后一项外，向右延伸穿过间隙。⚠️ 用 --border-default 而不是 --border-subtle：#EDEDED 在 16px 这么短的线段上几乎看不见，实测截图里就是一片空白，看起来像几个孤立的圆点。连接线短就要求对比更明显；.steps 能用 subtle 是因为它横跨很长。",
+          "note": "连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。",
           "file": "components-content.css"
         },
         {
           "name": "step-tabs__label",
           "selector": ".step-tabs__label",
           "kind": "组件",
-          "note": "连接线：除最后一项外，向右延伸穿过间隙。⚠️ 用 --border-default 而不是 --border-subtle：#EDEDED 在 16px 这么短的线段上几乎看不见，实测截图里就是一片空白，看起来像几个孤立的圆点。连接线短就要求对比更明显；.steps 能用 subtle 是因为它横跨很长。",
+          "note": "连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。",
           "file": "components-content.css"
         },
         {

@@ -1,4 +1,4 @@
-import { defineComponent, h, ref, type PropType } from "vue";
+import { defineComponent, h, onBeforeUnmount, onMounted, ref, type PropType } from "vue";
 import { registerIcons } from "@/vue";
 import IconWall from "./IconWall.vue";
 import {
@@ -25,7 +25,6 @@ import {
   UiDatePicker,
   UiSiteHeader,
   UiSiteFooter,
-  UiSideNav,
   UiThemeToggle,
   UiThemePicker,
   UiLocaleProvider,
@@ -238,74 +237,356 @@ export const DemoCard = defineComponent({
 
 /* ---------- 面包屑 ---------- */
 export const DemoBreadcrumb = defineComponent({
-  setup() {
-    const items = [
-      { label: "首页", href: "#" },
-      { label: "产品", href: "#" },
-      { label: "型号 A1" },
-    ];
-    return () => h(UiBreadcrumb, { items });
+  props: {
+    variant: {
+      type: String as PropType<"basic" | "group" | "folded">,
+      default: "basic",
+    },
+  },
+  setup(props) {
+    /* basic   三级路径，中间层是链接
+       group   中间层是分组、没有地址（渲染成中性文字，不是当前页）
+       folded  折叠后的结果：首项 + … + 末两项。
+               组件不做折叠，「裁 items」就是折叠的全部实现 ——
+               演示要把这一步的结果演出来，否则读者看不到折叠长什么样。 */
+    const sets = {
+      basic: [
+        { label: "首页", href: "#home" },
+        { label: "产品", href: "#products" },
+        { label: "型号 A1" },
+      ],
+      group: [
+        { label: "首页", href: "#home" },
+        { label: "设置" },
+        { label: "成员", href: "#team" },
+        { label: "角色权限" },
+      ],
+      folded: [
+        { label: "首页", href: "#home" },
+        /* 折叠标记：不带 href，所以渲染成不可点的中性文字 */
+        { label: "…" },
+        { label: "华东区", href: "#east" },
+        { label: "合同明细" },
+      ],
+    };
+    return () => h(UiBreadcrumb, { items: sets[props.variant] });
   },
 });
 
 /* ---------- 列表 ---------- */
 export const DemoList = defineComponent({
-  setup() {
-    const items = [
-      { title: "笔记本电脑", desc: "型号 A1 · 在售" },
-      { title: "显示器", desc: "27 寸 · 在售" },
-      { title: "键鼠外设", desc: "缺货" },
-    ];
-    return () => h(UiList, { items, divided: true, interactive: true });
+  props: {
+    variant: {
+      type: String as PropType<"links" | "buttons" | "rich" | "plain">,
+      default: "links",
+    },
+  },
+  setup(props) {
+    /* 每个岛只演示一种「能不能点、点了做什么」，不混用 ——
+       链接项与按钮项外观相同（都是可点的整行），混在一个演示里
+       读者会以为「长得一样、行为却不一样」是组件的毛病。
+       混用的写法在组件页正文里说明。
+
+       links    整列都是链接（有 href）
+       buttons  整列都是按钮（interactive、没有 href），点了在下方回显
+       rich     五个字段齐全：图标 + 标题 + 说明 + 元信息 + 链接
+       plain    无分隔线、不可点 */
+    const sets = {
+      links: [
+        { title: "笔记本电脑", desc: "型号 A1 · 在售", href: "#a1" },
+        { title: "显示器", desc: "27 寸 · 在售", href: "#m27" },
+        { title: "键鼠外设", desc: "三件套 · 在售", href: "#kit" },
+      ],
+      buttons: [
+        { title: "导出本月报表", desc: "生成 xlsx，约 2 秒" },
+        { title: "归档已完成的订单", desc: "归档后不在列表内显示" },
+        { title: "清理失效的优惠券", desc: "不可撤销" },
+      ],
+      rich: [
+        { title: "本周新增订单", desc: "较上周增长 12%", icon: "list", meta: "128", href: "#orders" },
+        { title: "待处理退款", desc: "超时 24 小时的需优先处理", icon: "receipt", meta: "6", href: "#refunds" },
+        { title: "成员", desc: "3 人待接受邀请", icon: "users", meta: "24", href: "#members" },
+      ],
+      plain: [
+        { title: "笔记本电脑", desc: "型号 A1" },
+        { title: "显示器", desc: "27 寸" },
+      ],
+    };
+    const opts = {
+      links: { divided: true, interactive: false },
+      buttons: { divided: true, interactive: true },
+      rich: { divided: true, interactive: false },
+      plain: { divided: false, interactive: false },
+    };
+
+    const picked = ref("");
+
+    return () => {
+      const list = h(UiList, {
+        items: sets[props.variant],
+        ...opts[props.variant],
+        /* 只有按钮岛需要接事件：开了 interactive 就必须接，
+           否则可聚焦、有悬停态却点不动 */
+        onSelect: (item: { title: string }) => {
+          picked.value = item.title;
+        },
+      });
+      if (props.variant !== "buttons") return list;
+      return h("div", null, [
+        list,
+        picked.value ? h("p", { class: "picked" }, `已执行：${picked.value}`) : null,
+      ]);
+    };
   },
 });
 
 /* ---------- 步骤条 ---------- */
 export const DemoSteps = defineComponent({
-  setup() {
-    const items = [{ title: "填写资料" }, { title: "确认信息" }, { title: "提交审核" }];
-    return () => h(UiSteps, { items, active: 1, label: "发布流程" });
+  props: {
+    variant: {
+      type: String as PropType<"basic" | "start" | "end" | "many">,
+      default: "basic",
+    },
+  },
+  setup(props) {
+    /* basic  当前在第 2 步（三态同时出现：已完成 / 当前 / 未开始）
+       start  停在第 1 步：没有已完成项
+       end    停在最后一步：全部完成，没有未开始项
+       many   九步：看步数多时的横向滚动（不再把每项压成一字一行） */
+    const three = [
+      { label: "填写资料" },
+      { label: "确认信息" },
+      { label: "提交审核" },
+    ];
+    const sets = {
+      basic: { items: three, active: 1 },
+      start: { items: three, active: 0 },
+      end: { items: three, active: 2 },
+      many: {
+        items: [
+          { label: "填写资料" },
+          { label: "确认信息" },
+          { label: "提交审核" },
+          { label: "等待审批" },
+          { label: "支付" },
+          { label: "发货" },
+          { label: "收货" },
+          { label: "评价" },
+          { label: "完成" },
+        ],
+        active: 4,
+      },
+    };
+    const cfg = sets[props.variant];
+    return () => h(UiSteps, { items: cfg.items, active: cfg.active, label: "发布流程" });
   },
 });
 
 /* ---------- 步骤导航（可点击 + 面板） ---------- */
 export const DemoStepTabs = defineComponent({
-  setup() {
+  props: {
+    variant: {
+      type: String as PropType<"three" | "five" | "zero">,
+      default: "three",
+    },
+  },
+  setup(props) {
     /* 用组件自己的非受控状态：演示要能点，不能让文档站替它管 modelValue */
-    const steps = [
-      { id: "fill", label: "填写资料" },
-      { id: "confirm", label: "确认信息" },
-      { id: "submit", label: "提交审核" },
-    ];
-    const panels: Record<string, string> = {
-      fill: "第一步：填写标题、描述与负责人。",
-      confirm: "第二步：核对信息。这里可以放只读摘要。",
-      submit: "第三步：提交后进入审核队列。",
+
+    /* three  三步：标准的「填写 → 确认 → 提交」
+       five   五步：看列表折行后连接线整体关掉
+       zero   start=0：序号从 0 开始（后端步骤数组常用 0 起） */
+    const sets = {
+      three: {
+        steps: [
+          { id: "fill", label: "填写资料" },
+          { id: "confirm", label: "确认信息" },
+          { id: "submit", label: "提交审核" },
+        ],
+        panels: {
+          fill: "第一步：填写标题、描述与负责人。",
+          confirm: "第二步：核对信息。这里可以放只读摘要。",
+          submit: "第三步：提交后进入审核队列。",
+        },
+      },
+      five: {
+        steps: [
+          { id: "cart", label: "购物车" },
+          { id: "address", label: "收货地址" },
+          { id: "pay", label: "支付" },
+          { id: "ship", label: "发货" },
+          { id: "done", label: "完成" },
+        ],
+        panels: {
+          cart: "第 1 步：核对商品与数量。",
+          address: "第 2 步：选择或新增收货地址。",
+          pay: "第 3 步：选择支付方式并确认金额。",
+          ship: "第 4 步：仓库出库后填写运单号。",
+          done: "第 5 步：订单完成，可发起售后。",
+        },
+      },
+      zero: {
+        steps: [
+          { id: "draft", label: "草稿" },
+          { id: "review", label: "评审" },
+          { id: "publish", label: "发布" },
+        ],
+        panels: {
+          draft: "数组下标 0：草稿状态。",
+          review: "数组下标 1：等待评审。",
+          publish: "数组下标 2：已发布。",
+        },
+      },
     };
 
-    return () =>
+    const cfg = sets[props.variant];
+    const extra = props.variant === "zero" ? { start: 0 } : {};
+
+    const tabs = () =>
       h(
         UiStepTabs,
-        { steps, label: "发布流程" },
+        { steps: cfg.steps, label: "流程", ...extra },
         Object.fromEntries(
-          steps.map((s) => [s.id, () => h("p", { class: "sub" }, panels[s.id]!)]),
+          cfg.steps.map((s) => [
+            s.id,
+            () => h("p", { class: "sub" }, (cfg.panels as Record<string, string>)[s.id]!),
+          ]),
         ),
       );
+
+    /* 折行那一个套一层窄舞台：文档站演示列在宽屏下能到 559px，
+       五步在那里正好排成一行 —— 演示就白做了。舞台把可用宽压到
+       放不下五步，读者在任何视口下都能看到折行与「连接线整组关掉」。 */
+    return () =>
+      props.variant === "five"
+        ? h("div", { class: "stdemo__narrow" }, [tabs()])
+        : tabs();
+  },
+});
+
+/* ---------- 步骤导航：数据驱动（异步加载） ----------
+   日常最常见的场景：步骤与每步内容都来自接口，不是手写死的。
+   这里演示三件事：
+     ① 动态具名插槽：<template v-for="s in steps" #[s.id]>
+        —— 插槽名来自数据，不必为每个步骤手写一个 template
+     ② 加载中的占位：steps 为空时组件不渲染任何 tab
+     ③ 数据晚到 + 受控值先到：activeId 已从 URL 读到、steps 还没回来，
+        组件回退到第一项而不是整组空白（fallback 修复的直接受益者） */
+export const DemoStepTabsDynamic = defineComponent({
+  setup() {
+    /* 模拟接口：700ms 后返回步骤与每步内容 */
+    const all = [
+      {
+        id: "apply",
+        label: "提交申请",
+        body: "填写申请人、用途与预算，附件最多 5 个。",
+        tips: ["预算超过 5 万需附报价单", "申请提交后不可修改附件"],
+      },
+      {
+        id: "approve",
+        label: "审批",
+        body: "部门负责人 → 财务 → 总经理，三级会签。",
+        tips: ["任一级驳回即退回申请人"],
+      },
+      {
+        id: "archive",
+        label: "归档",
+        body: "审批通过后自动归档，可在「我的申请」中下载。",
+        tips: [],
+      },
+    ];
+
+    const steps = ref<typeof all>([]);
+    /* 当前步骤先于数据到达（真实场景：从 URL 或 localStorage 恢复） */
+    const active = ref("approve");
+    const loading = ref(true);
+
+    onMounted(() => {
+      const timer = setTimeout(() => {
+        steps.value = all;
+        loading.value = false;
+      }, 700);
+      onBeforeUnmount(() => clearTimeout(timer));
+    });
+
+    return () => {
+      if (loading.value) {
+        return h("p", { class: "stdemo__loading" }, "正在加载步骤…");
+      }
+      return h(
+        UiStepTabs,
+        {
+          steps: steps.value.map((s) => ({ id: s.id, label: s.label })),
+          modelValue: active.value,
+          label: "报销流程",
+          "onUpdate:modelValue": (v: string) => {
+            active.value = v;
+          },
+        },
+        /* 插槽名来自数据：一个 v-for 覆盖全部步骤，
+           内容也从数据里取（正文 + 要点），不需要为每步手写 template */
+        Object.fromEntries(
+          steps.value.map((s) => [
+            s.id,
+            () =>
+              h("div", null, [
+                h("p", { class: "sub" }, s.body),
+                s.tips.length > 0
+                  ? h(
+                      "ul",
+                      { class: "stdemo__tips" },
+                      s.tips.map((tip) => h("li", null, tip)),
+                    )
+                  : null,
+              ]),
+          ]),
+        ),
+      );
+    };
   },
 });
 
 /* ---------- 回到顶部 ---------- */
 export const DemoBackToTop = defineComponent({
-  setup() {
-    /* 演示里不能真让它 Teleport 到 body 去抢真实页面的滚动 ——
-       那样截图里会多一个气泡，且和学生真实使用时的位置不一致。
-       这里画一个静态的正圆按钮，尺寸与样式完全一致，
-       行为由右侧那段可复制代码负责。 */
+  props: {
+    variant: {
+      type: String as PropType<"visible" | "live">,
+      default: "visible",
+    },
+  },
+  setup(props) {
+    /* 演示挂的是真实组件，不是手画的 replica。
+
+       两个变体：
+         visible  固定可见：offset=0 让它在舞台里立刻出现。
+                  演示框本身在首屏，读者多半还没滚过阈值 ——
+                  用默认 offset 的话看到的永远是空白舞台。
+         live     真实阈值（400）：跟着页面滚动显隐。
+                  需要读者自己往下滚一段，用来验证「滚过阈值才出现」。
+
+       位置怎么限定在舞台里：给 Teleport 一个目标（舞台），并让舞台
+       带 transform —— 此时 position: fixed 相对舞台定位，
+       按钮落在舞台右下角而不是整个视口。 */
+    const stage = ref<HTMLElement | null>(null);
+    const ready = ref(false);
+    onMounted(() => {
+      ready.value = true;
+    });
+
+    const offset = props.variant === "visible" ? 0 : 400;
+
     return () =>
-      h("div", { class: "cdemo__row cdemo__row--inline" }, [
-        h("button", { class: "back-to-top back-to-top--visible", type: "button", "aria-label": "回到顶部", style: "position:static" },
-          [h(UiIcon, { name: "arrow-up", size: 20 })]),
-        h("span", { class: "sub" }, "滚过 400px 后出现，悬浮在视口右下角"),
+      h("div", { class: "stdemo__btt", ref: stage }, [
+        stage.value && ready.value
+          ? h(UiBackToTop, { to: stage.value, offset })
+          : null,
+        h(
+          "p",
+          { class: "stdemo__btt-note" },
+          props.variant === "visible"
+            ? "按钮固定在右下角（演示用 offset=0 让它立刻可见）"
+            : "滚过 400px 后出现；往下滚一段再回来它会消失",
+        ),
       ]);
   },
 });
@@ -1075,51 +1356,6 @@ export const DemoSiteFooter = defineComponent({
         }),
       ]);
     };
-  },
-});
-
-/* ---------- 侧边导航 ---------- */
-export const DemoSideNav = defineComponent({
-  setup() {
-    const mode = ref<"full" | "mini" | "hidden">("full");
-    const active = ref("orders");
-    const groups = [
-      {
-        id: "trade",
-        title: "交易",
-        items: [
-          { id: "orders", label: "订单", icon: "list", badge: 12 },
-          {
-            id: "products",
-            label: "商品",
-            icon: "package",
-            children: [
-              { id: "product-list", label: "商品列表" },
-              { id: "product-cats", label: "分类管理" },
-            ],
-          },
-        ],
-      },
-      {
-        id: "settings",
-        title: "设置",
-        items: [{ id: "team", label: "成员", icon: "users" }],
-      },
-    ];
-    return () =>
-      h("div", {
-        style: "height: 320px; display: flex; border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-media); overflow: hidden",
-      }, [
-        h(UiSideNav, {
-          groups,
-          activeId: active.value,
-          mode: mode.value,
-          brand: "后台管理",
-          showModeToggle: true,
-          "onUpdate:mode": (v: "full" | "mini" | "hidden") => (mode.value = v),
-          onNavigate: (item: { id: string }) => (active.value = item.id),
-        }),
-      ]);
   },
 });
 

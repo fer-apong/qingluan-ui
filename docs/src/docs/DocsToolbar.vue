@@ -1,16 +1,24 @@
 <template>
   <div class="docs-toolbar">
-    <!-- 侧栏不是 full 时都显示入口：
-         hidden 下必须有（否则打不开），mini 下也需要（想直接回 full） -->
+    <!-- 侧栏形态的唯一入口。侧栏自己的切换按钮只能在 full ↔ mini 之间
+         往返（hidden 下它跟着宽度归零，点不到），所以 hidden 的进出
+         由这里负责 —— 这也是使用方该做的事：唤出入口要放在侧栏之外。
+
+         ⚠️ 窄屏下侧栏是覆盖层，展开后会盖住工具条。那时不渲染这个
+            按钮：它看起来可点却点不到。收起由遮罩点击 / Esc / 点导航
+            负责（见 DocsSidebar）。 -->
     <button
-      v-if="sidebarMode !== 'full'"
+      v-if="!sidebarIsOverlay"
       type="button"
       class="docs-toolbar__nav-btn icon-btn"
-      :aria-label="sidebarMode === 'mini' ? '展开导航' : '显示导航'"
-      :title="sidebarMode === 'mini' ? '展开导航' : '显示导航'"
-      @click="showSidebar"
+      :aria-label="navButtonLabel"
+      :title="navButtonLabel"
+      @click="toggleSidebarMode"
     >
-      <UiIcon name="menu-2" :size="20" />
+      <UiIcon
+        :name="sidebarMode === 'full' ? 'layout-sidebar-left-collapse' : 'layout-sidebar-left-expand'"
+        :size="20"
+      />
     </button>
     <span class="docs-toolbar__version">{{ version }}</span>
     <UiThemePicker />
@@ -19,9 +27,10 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import { UiIcon, UiThemePicker, UiThemeToggle } from "@/vue";
 import { VERSION } from "./site";
-import { setSidebarMode, sidebarMode } from "./shell-state";
+import { setSidebarMode, sidebarIsOverlay, sidebarMode } from "./shell-state";
 
 /* ============================================================
    右栏顶部工具条
@@ -37,8 +46,14 @@ import { setSidebarMode, sidebarMode } from "./shell-state";
 
 const version = VERSION;
 
-/* 从 mini 或 hidden 都直接回到 full —— 点两下才展开没有意义 */
-function showSidebar(): void {
-  setSidebarMode("full");
+const navButtonLabel = computed(() =>
+  sidebarMode.value === "full" ? "收起导航" : "展开导航",
+);
+
+/* full 与 hidden 之间直接切换：
+   mini 只是「占位缩小」，不是隐藏；从 mini 点一次应当回到 full，
+   再点一次才收起。中间那一步（mini → hidden）由侧栏自己的按钮完成。 */
+function toggleSidebarMode(): void {
+  setSidebarMode(sidebarMode.value === "full" ? "hidden" : "full");
 }
 </script>

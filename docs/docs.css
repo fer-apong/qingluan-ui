@@ -636,8 +636,12 @@ span.mid {
   margin-top: var(--space-2);
 }
 
-/* 嵌套一层：外层的编号与内层的圆点要能区分 */
-.docs-columns > .container :is(ul, ol) :is(ul, ol) {
+/* 嵌套一层：外层的编号与内层的圆点要能区分。
+   ⚠️ 这条同样要排除演示区。它原先只写了选择器，没有 `:not([data-demo] *)` ——
+      侧栏演示里当前项在第三层时，组件自己的 .side-nav__sublist 被套上
+      24px 缩进与 8px 外边距，整块被撑高（实测分组高 289 → 321px）。
+      演示区渲染的是真实组件，组件内部列表不受文档站正文排版管辖。 */
+.docs-columns > .container :is(ul, ol):not([data-demo] *) :is(ul, ol):not([data-demo] *) {
   margin-block: var(--space-2);
   padding-left: var(--space-6);
 }

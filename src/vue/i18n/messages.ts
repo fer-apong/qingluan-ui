@@ -27,6 +27,10 @@ export interface UiMessages {
   "tabs.label": string;
   "segmented.label": string;
   "stepTabs.label": string;
+  /** 步骤条的状态文案（仅读屏可见） */
+  "steps.done": string;
+  "steps.current": string;
+  "steps.pending": string;
   "backToTop.label": string;
 
   /** 文件上传 */

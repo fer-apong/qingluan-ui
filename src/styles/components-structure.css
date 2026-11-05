@@ -900,6 +900,21 @@ button.side-nav__flyout {
 
 button.side-nav__flyout:hover { background: var(--surface-subtle); }
 
+/* mini 下当前页在这个分组里：触发器自己带选中底。
+   ⚠️ 必须写在 button.side-nav__flyout 之后并带上 button 前缀 ——
+      通用 .side-nav__item--active 是 (0,1,0)，而 button.side-nav__flyout
+      是 (0,1,1)，后者会把底色改回 transparent，选中态整个消失。
+   hover 同理：不显式写 hover，选中块一悬停就退回普通底色。 */
+button.side-nav__flyout.side-nav__item--active {
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+}
+
+button.side-nav__flyout.side-nav__item--active:hover {
+  background: var(--action-primary-hover);
+  color: var(--text-on-primary);
+}
+
 .side-nav__flyout-title {
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);

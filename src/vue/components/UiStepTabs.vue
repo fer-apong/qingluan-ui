@@ -1,7 +1,9 @@
 <template>
   <div class="step-tabs">
     <div
+      ref="listEl"
       class="step-tabs__list"
+      :class="{ 'step-tabs__list--wrapped': wrapped }"
       role="tablist"
       :aria-label="label || t('stepTabs.label')"
     >
@@ -42,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useId, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
 import { useUiLocale } from "../i18n";
 
 /* ============================================================
@@ -97,16 +99,78 @@ const emit = defineEmits<{
 const idBase = useId();
 const internal = ref(props.steps[0]?.id ?? "");
 
-const activeId = computed(() => props.modelValue ?? internal.value);
+/* 真正的当前项。
+   ⚠️ 不能直接 `props.modelValue ?? internal`：受控值不在 steps 里时
+      （数据晚到、步骤被裁掉、id 写错）会得到一个「谁都不匹配」的值 ——
+      于是所有面板 display:none、所有 tab 的 tabindex 都是 -1，
+      整组既没有内容也进不了 Tab 顺序，而控制台一句提示都没有。
+      实测受控传 "gone" 时：可见面板 0 个、可聚焦 tab 0 个。
+   现在统一回退到第一项：渲染永远有内容可看，键盘也永远进得去。 */
+const activeId = computed(() => {
+  const ids = props.steps.map((s) => s.id);
+  const wanted = props.modelValue ?? internal.value;
+  if (ids.includes(wanted)) return wanted;
+  return ids[0] ?? "";
+});
 
-/* 当前步骤被移除时退回第一步，避免出现空白面板 */
+/* 内部状态也要跟着回落，否则受控值改回 undefined 时会跳回旧值 */
 watch(
   () => props.steps,
   (list) => {
-    if (list.length > 0 && !list.some((s) => s.id === activeId.value)) {
-      internal.value = list[0]!.id;
-    }
+    if (list.length === 0) return;
+    if (!list.some((s) => s.id === internal.value)) internal.value = list[0]!.id;
   },
+);
+
+/* ---------- 折行检测 ----------
+   步骤多到一行放不下时列表会换行，而连接线是用
+   `.step-tabs__tab:not(:last-child)::before` 画的 —— 它只能排除
+   整组的最后一项，排除不了每行的末项。5 步折成两行时第一行末项
+   右边会多出一截悬空的线，看起来像还有下一步。
+
+   CSS 判不出「这一项是不是行尾」（flex-wrap 不暴露行信息），
+   所以在这里实测：任一项的 top 与第一项不同即视为已折行，
+   给列表加一个修饰类，整组连接线一起关掉。
+   用 ResizeObserver 而不是 window.resize —— 侧栏收起、面板变宽
+   这类不改变视口的尺寸变化同样会触发折行。 */
+const listEl = ref<HTMLElement | null>(null);
+const wrapped = ref(false);
+
+function measureWrap(): void {
+  const el = listEl.value;
+  if (!el) return;
+  const items = [...el.children] as HTMLElement[];
+  if (items.length < 2) {
+    wrapped.value = false;
+    return;
+  }
+  const firstTop = items[0]!.getBoundingClientRect().top;
+  wrapped.value = items.some(
+    (item) => Math.abs(item.getBoundingClientRect().top - firstTop) > 1,
+  );
+}
+
+let observer: ResizeObserver | null = null;
+
+onMounted(() => {
+  measureWrap();
+  if (typeof ResizeObserver === "undefined" || !listEl.value) return;
+  observer = new ResizeObserver(measureWrap);
+  observer.observe(listEl.value);
+});
+
+onBeforeUnmount(() => {
+  observer?.disconnect();
+  observer = null;
+});
+
+/* 步骤增删后宽度会变，重新量一次 */
+watch(
+  () => props.steps,
+  () => {
+    void measureWrap();
+  },
+  { flush: "post" },
 );
 
 function select(id: string): void {
