@@ -42,65 +42,153 @@ import {
 
 /* ---------- 空状态 ---------- */
 export const DemoEmpty = defineComponent({
-  setup() {
-    return () =>
-      h("div", { class: "demo__grid" }, [
-        h(
-          "div",
-          { class: "demo__item" },
-          [
-            h("span", { class: "demo__lab" }, "还没有：引导创建"),
-            h(UiEmpty, {
-              icon: "package",
-              title: "还没有添加产品",
-              desc: "添加后可以在这里管理产品信息、使用要点和试验数据",
-            }, {
-              action: () =>
-                h("button", { class: "btn btn--primary btn--sm", type: "button" }, "添加第一个产品"),
-            }),
-          ],
-        ),
-        h(
-          "div",
-          { class: "demo__item" },
-          [
-            h("span", { class: "demo__lab" }, "没找到：引导退出筛选"),
-            h(UiEmpty, {
+  props: {
+    variant: {
+      type: String as PropType<"create" | "filter" | "icon" | "title" | "desc" | "actions">,
+      default: "create",
+    },
+  },
+  setup(props) {
+    /* 一个岛只演示一种语义或一条插槽，代码块才对得上：
+       create   还没创建过：主按钮引导创建
+       filter   筛选没结果：次按钮引导退出筛选
+       icon     #icon：图标外面加一层底色（换成 <img> 就是插画）
+       title    #title：标题旁加状态徽章
+       desc     #desc：说明里放行内代码
+       actions  #action：两个动作并排，主次分明 */
+    const btn = (text: string, variant = "btn--primary") =>
+      h("button", { class: `btn ${variant} btn--sm`, type: "button" }, text);
+
+    return () => {
+      switch (props.variant) {
+        case "filter":
+          return h(
+            UiEmpty,
+            {
               icon: "search",
               title: "没有找到匹配的产品",
               desc: "试试更换关键词，或搜索产品编号",
-            }, {
-              action: () =>
-                h("button", { class: "btn btn--outline btn--sm", type: "button" }, "清除筛选"),
-            }),
-          ],
-        ),
-      ]);
+            },
+            { action: () => btn("清除筛选", "btn--outline") },
+          );
+
+        case "icon":
+          return h(
+            UiEmpty,
+            { title: "还没有绑定支付方式", desc: "绑定后才能开通自动续费" },
+            {
+              icon: () =>
+                h("span", { class: "empty-icon-badge" }, [
+                  h(UiIcon, { name: "credit-card", size: 32 }),
+                ]),
+              action: () => btn("绑定支付方式"),
+            },
+          );
+
+        case "title":
+          return h(
+            UiEmpty,
+            { icon: "credit-card", desc: "绑定后才能开通自动续费" },
+            {
+              title: () =>
+                h("span", { class: "empty-title-row" }, [
+                  h("span", "还没有绑定支付方式"),
+                  h("span", { class: "tag tag--warning" }, "必需"),
+                ]),
+              action: () => btn("绑定支付方式"),
+            },
+          );
+
+        case "desc":
+          return h(
+            UiEmpty,
+            { icon: "upload", title: "还没有导入任何数据" },
+            {
+              desc: () =>
+                h("span", { class: "empty-formats" }, [
+                  "支持 ",
+                  h("code", ".xlsx"),
+                  " 与 ",
+                  h("code", ".csv"),
+                  "，单文件不超过 ",
+                  h("code", "10 MB"),
+                  "。",
+                ]),
+              action: () => btn("导入文件"),
+            },
+          );
+
+        case "actions":
+          return h(
+            UiEmpty,
+            {
+              icon: "package",
+              title: "还没有添加产品",
+              desc: "从零新建，或先用模板带入示例数据",
+            },
+            { action: () => [btn("新建产品"), btn("从模板导入", "btn--outline")] },
+          );
+
+        default:
+          return h(
+            UiEmpty,
+            {
+              icon: "package",
+              title: "还没有添加产品",
+              desc: "添加后可以在这里管理产品信息、使用要点和试验数据",
+            },
+            { action: () => btn("添加第一个产品") },
+          );
+      }
+    };
   },
 });
 
 /* ---------- 骨架屏 ---------- */
 export const DemoSkeleton = defineComponent({
-  setup() {
-    return () =>
-      h("div", { class: "demo__grid" }, [
-        h("div", { class: "demo__item" }, [
-          h("span", { class: "demo__lab" }, "preset=card"),
-          h(UiSkeleton, { preset: "card", class: "card" }),
-        ]),
-        h("div", { class: "demo__item" }, [
-          h("span", { class: "demo__lab" }, "preset=list"),
-          h(UiSkeleton, { preset: "list", rows: 3 }),
-        ]),
-        h("div", { class: "demo__item" }, [
-          h("span", { class: "demo__lab" }, "preset=table"),
-          h(UiSkeleton, { preset: "table", rows: 3, columns: 4 }),
-        ]),
-        h("div", { class: "demo__item" }, [
-          h("span", { class: "demo__lab" }, "preset=paragraph"),
-          h(UiSkeleton, { preset: "paragraph", rows: 4 }),
-        ]),
-      ]);
+  props: {
+    variant: {
+      type: String as PropType<"card" | "list" | "table" | "paragraph" | "block">,
+      default: "card",
+    },
+  },
+  setup(props) {
+    /* 一个岛只演示一种形状，右侧代码块才能与演示逐字对应：
+       card      媒体 + 三行文字（放进 .card 里看真实效果）
+       list      头像 + 两行，按 rows 重复
+       table     表头 + rows 行 × columns 列
+       paragraph 多行正文，末行短
+       block     单块：width / height / radius */
+    return () => {
+      switch (props.variant) {
+        case "list":
+          return h("div", { class: "skdemo" }, [
+            h(UiSkeleton, { preset: "list", rows: 3 }),
+          ]);
+        case "table":
+          return h("div", { class: "skdemo" }, [
+            h(UiSkeleton, { preset: "table", rows: 3, columns: 4 }),
+          ]);
+        case "paragraph":
+          return h("div", { class: "skdemo" }, [
+            h(UiSkeleton, { preset: "paragraph", rows: 4 }),
+          ]);
+        case "block":
+          /* 单块的真正用途：预设覆盖不到的形状，自己拼。
+             三块 + 外层 flex 就是「一行行往下排」，间距由外层给。 */
+          return h("div", { class: "skdemo" }, [
+            h("div", { class: "sk-stack" }, [
+              h(UiSkeleton, { width: "100%", height: "120px", radius: "lg" }),
+              h(UiSkeleton, { width: "72%", height: "15px" }),
+              h(UiSkeleton, { width: "48%", height: "12px" }),
+            ]),
+          ]);
+        default:
+          return h("div", { class: "skdemo" }, [
+            h(UiSkeleton, { preset: "card", class: "card" }),
+          ]);
+      }
+    };
   },
 });
 

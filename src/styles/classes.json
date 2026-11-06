@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 613
+    "total": 614
   },
   "groups": [
     {
@@ -2063,21 +2063,21 @@
           "name": "empty__desc",
           "selector": ".empty__desc",
           "kind": "组件",
-          "note": "",
+          "note": "说明单独限宽：空状态常被放进整个内容区，不加约束时 14px 一行能排七十多个汉字，长说明读起来很累。60ch 约 40 个汉字，与正文行宽同一量级；margin-inline: auto 让它在宽容器里保持居中。",
           "file": "components.css"
         },
         {
           "name": "empty__action",
           "selector": ".empty__action",
           "kind": "组件",
-          "note": "操作区：空状态要给出「现在能做什么」，否则用户只能干看着",
+          "note": "操作区：空状态要给出「现在能做什么」，否则用户只能干看着。用 flex 行接住「一个或两个动作」：多个按钮并排居中、间距统一，单个按钮时与文字居中的效果一致。",
           "file": "components.css"
         },
         {
           "name": "skeleton",
           "selector": ".skeleton",
           "kind": "组件",
-          "note": "操作区：空状态要给出「现在能做什么」，否则用户只能干看着",
+          "note": "骨架块：由内联样式或下面的形状类定宽高，这里只管底色与微光动画",
           "file": "components.css"
         },
         {
@@ -3040,17 +3040,24 @@
           "file": "components.css"
         },
         {
-          "name": "skeleton-set--card",
-          "selector": ".skeleton-set--card .skeleton-set__body",
+          "name": "skeleton-set__media",
+          "selector": ".skeleton-set__media",
           "kind": "组件",
-          "note": "骨架屏预设布局（v2.1）",
+          "note": "卡片的媒体位：比例与顶部圆角跟 .card__media 一致，放进 .card 里时不会露出方角，也不会比真卡片矮一截。",
+          "file": "components.css"
+        },
+        {
+          "name": "skeleton-set--card",
+          "selector": ".skeleton-set--card",
+          "kind": "组件",
+          "note": "卡片预设：媒体与正文之间的间距全部由正文区的 padding 给，所以关掉外层 gap —— 否则会变成 8 + 24 = 32，比真实卡片的 24 多一截。",
           "file": "components.css"
         },
         {
           "name": "skeleton-set--table",
           "selector": ".skeleton-set--table .skeleton-set__row > .skeleton",
           "kind": "组件",
-          "note": "骨架屏预设布局（v2.1）",
+          "note": "卡片预设：媒体与正文之间的间距全部由正文区的 padding 给，所以关掉外层 gap —— 否则会变成 8 + 24 = 32，比真实卡片的 24 多一截。",
           "file": "components.css"
         }
       ]

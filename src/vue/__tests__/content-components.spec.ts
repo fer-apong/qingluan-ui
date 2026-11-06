@@ -470,6 +470,58 @@ describe("UiEmpty", () => {
     );
     expect(w.find(".empty__action button").text()).toBe("新建");
   });
+
+  it("不传操作插槽时不渲染操作区", () => {
+    const w = track(mount(UiEmpty, { props: { title: "空" } }));
+    expect(w.find(".empty__action").exists()).toBe(false);
+  });
+
+  /* 属性用 <p>，插槽用 <div>：<p> 的内容模型只允许行内元素，插槽里放
+     列表或块级内容时浏览器会把 <p> 拆开，内容落到样式外面。
+     标题的元素标签由 titleTag 决定，默认仍是 <p>。 */
+  it("属性渲染成 <p>，插槽渲染成 <div> —— 插槽可以放块级内容", () => {
+    const fromProps = track(mount(UiEmpty, { props: { title: "标题", desc: "说明" } }));
+    expect(fromProps.get(".empty__title").element.tagName).toBe("P");
+    expect(fromProps.get(".empty__desc").element.tagName).toBe("P");
+
+    const fromSlots = track(
+      mount(UiEmpty, {
+        slots: {
+          title: "<span>标题</span>",
+          desc: "<ul><li>一</li><li>二</li></ul>",
+        },
+      }),
+    );
+    /* 标题的元素标签由 titleTag 决定，默认 p —— 插槽只换内容不换标签 */
+    expect(fromSlots.get(".empty__title").element.tagName).toBe("P");
+    expect(fromSlots.get(".empty__desc").element.tagName).toBe("DIV");
+    expect(fromSlots.findAll(".empty__desc li").length).toBe(2);
+  });
+
+  it("图标插槽替换默认图标", () => {
+    const w = track(
+      mount(UiEmpty, { slots: { icon: '<img class="empty-art" src="/art.svg" alt="">' } }),
+    );
+    expect(w.find(".empty .icon").exists()).toBe(false);
+    expect(w.find(".empty .empty-art").exists()).toBe(true);
+  });
+
+  it("titleTag 改变标题元素，不改视觉类", () => {
+    const w = track(
+      mount(UiEmpty, { props: { title: "收件箱是空的", titleTag: "h3" } }),
+    );
+    const title = w.get(".empty__title");
+    expect(title.element.tagName).toBe("H3");
+    expect(title.text()).toBe("收件箱是空的");
+
+    const fromSlot = track(
+      mount(UiEmpty, {
+        props: { titleTag: "h2" },
+        slots: { title: "<span>标题</span>" },
+      }),
+    );
+    expect(fromSlot.get(".empty__title").element.tagName).toBe("H2");
+  });
 });
 
 describe("UiSkeleton", () => {
@@ -514,10 +566,20 @@ describe("UiSkeleton", () => {
     expect(rows[0]!.findAll(".skeleton").length).toBe(4);
   });
 
-  it("preset 形态不接受 label：整体仍是装饰", () => {
-    const w = track(mount(UiSkeleton, { props: { preset: "paragraph", label: "加载中" } }));
-    expect(w.get(".skeleton-set").attributes("aria-hidden")).toBe("true");
-    expect(w.find('[role="status"]').exists()).toBe(false);
+  it("preset 形态也接受 label：整组变成一个 status", () => {
+    const w = track(mount(UiSkeleton, { props: { preset: "paragraph", label: "正在加载" } }));
+    const set = w.get(".skeleton-set");
+    expect(set.attributes("role")).toBe("status");
+    expect(set.attributes("aria-label")).toBe("正在加载");
+    expect(set.attributes("aria-hidden")).toBeUndefined();
+  });
+
+  it("preset=card 的媒体位按 16:9 与卡片圆角，放进 .card 不会露方角", () => {
+    const w = track(mount(UiSkeleton, { props: { preset: "card", class: "card" } }));
+    const media = w.get(".skeleton-set__media");
+    expect(media.classes()).toContain("skeleton");
+    /* 圆角与比例由 CSS 类给，模板里不该再写死高度 */
+    expect(media.attributes("style")).toBeUndefined();
   });
 });
 

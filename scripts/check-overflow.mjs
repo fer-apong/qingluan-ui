@@ -1067,6 +1067,215 @@ async function main() {
       process.stdout.write("  list · li 语义与可点元素 ✓\n");
     }
 
+    /* ---------- 空状态：插槽演示真的换掉了默认内容 ----------
+       这一页的六段与代码配对都齐全，但「演示岛注册了、也渲染了」不等于
+       「它演示的是那一节写的东西」。首屏演示曾把两种语义揉在一个岛里，
+       右侧只能贴一段代码，读者对不上具体哪一块。
+
+       断言三件事：
+         ① 每个岛都有非空标题 —— 字段名对不上时标题会静默变空
+         ② 插槽岛必须真的出现替换后的标记（图标底色 / 标题行 / 行内代码）
+         ③ 操作区是居中可换行的 flex 行 —— 多个动作并排的前提 */
+    {
+      currentPage = "components/empty";
+      await page.goto(`${base}/docs/components/empty.html`, { waitUntil: "load", timeout: 20000 });
+      await page.waitForTimeout(400);
+
+      const empties = await page.evaluate(() => {
+        return [...document.querySelectorAll('[data-demo^="empty"]')].map((el) => {
+          const action = el.querySelector(".empty__action");
+          const cs = action ? getComputedStyle(action) : null;
+          return {
+            name: el.getAttribute("data-demo"),
+            title: (el.querySelector(".empty__title")?.textContent ?? "").trim(),
+            desc: (el.querySelector(".empty__desc")?.textContent ?? "").trim(),
+            titleTag: el.querySelector(".empty__title")?.tagName ?? "",
+            descTag: el.querySelector(".empty__desc")?.tagName ?? "",
+            actionCount: action ? action.children.length : 0,
+            actionDisplay: cs?.display ?? "",
+            actionJustify: cs?.justifyContent ?? "",
+            hasBadge: Boolean(el.querySelector(".empty-icon-badge")),
+            hasTitleRow: Boolean(el.querySelector(".empty-title-row")),
+            hasInlineCode: Boolean(el.querySelector(".empty__desc code")),
+          };
+        });
+      });
+
+      const byName = Object.fromEntries(empties.map((e) => [e.name, e]));
+      for (const e of empties) {
+        if (!e.title) {
+          failures.push({
+            page: "components/empty",
+            width: "—",
+            reason: `演示 ${e.name} 的标题是空的 —— 演示岛没挂载，或字段名与组件读取的不一致`,
+          });
+        }
+      }
+      const slotExpects = [
+        ["empty-icon", "hasBadge", "图标插槽"],
+        ["empty-title", "hasTitleRow", "标题插槽"],
+        ["empty-desc", "hasInlineCode", "说明插槽"],
+      ];
+      for (const [name, key, label] of slotExpects) {
+        const d = byName[name];
+        if (!d) {
+          failures.push({
+            page: "components/empty",
+            width: "—",
+            reason: `缺少演示 ${name} —— ${label}这一节没有可看的例子`,
+          });
+        } else if (!d[key]) {
+          failures.push({
+            page: "components/empty",
+            width: "—",
+            reason: `演示 ${name} 里没有${label}替换后的标记 —— 插槽演示没演示到插槽`,
+          });
+        }
+      }
+      /* 插槽版的说明必须是 <div>：属性版是 <p>，插槽里放块级内容会被浏览器拆开。
+         标题的外层元素由 titleTag 决定，默认仍是 <p>，不在这里判。 */
+      {
+        const d = byName["empty-desc"];
+        if (d && d.descTag !== "DIV") {
+          failures.push({
+            page: "components/empty",
+            width: "—",
+            reason: `演示 empty-desc 的说明插槽外层是 <${d.descTag}> —— 应为 <div>，否则块级插槽内容会被拆到样式外面`,
+          });
+        }
+      }
+      const multi = byName["empty-actions"];
+      if (multi) {
+        if (multi.actionCount < 2) {
+          failures.push({
+            page: "components/empty",
+            width: "—",
+            reason: "多个动作演示只渲染出一个动作 —— 这一节讲的是并排多个动作",
+          });
+        }
+        if (multi.actionDisplay !== "flex" || multi.actionJustify !== "center") {
+          failures.push({
+            page: "components/empty",
+            width: "—",
+            reason: `操作区是 ${multi.actionDisplay} / ${multi.actionJustify} —— 应为居中 flex 行，否则多个动作会挤在左端且无间距`,
+          });
+        }
+      }
+      process.stdout.write("  empty · 插槽演示与操作区 ✓\n");
+    }
+
+    /* ---------- 骨架屏：预设几何与「形状贴近真实内容」----------
+       这一页的检查原本只管「演示能挂上」，可这一页最容易错的地方是
+       **几何**：卡片预设曾经把媒体位写死成 112px 高、圆角 10px，
+       塞进 16:9 / 16px 圆角的 .card 里时上沿露出方角、整体比真卡片矮。
+       页面上看起来只是「有点怪」，构建与既有检查全部沉默。
+
+       断言：
+         ① 五个演示岛都渲染出骨架块
+         ② card 预设的媒体位比例是 16:9，且左/上贴住卡片内沿（不缩进）
+         ③ card 预设的媒体圆角取自卡片令牌（≥16px），不是 10px 的小圆角
+         ④ 媒体与第一行文字之间只有正文区的 padding，没有叠加外层 gap
+         ⑤ 预设默认仍是 aria-hidden（纯装饰） */
+    {
+      currentPage = "components/skeleton";
+      await page.goto(`${base}/docs/components/skeleton.html`, { waitUntil: "load", timeout: 20000 });
+      await page.waitForTimeout(400);
+
+      const sk = await page.evaluate(() => {
+        const demos = [...document.querySelectorAll('[data-demo^="skeleton"]')];
+        const cardSet = document.querySelector('[data-demo="skeleton"] .skeleton-set--card');
+        let card = null;
+        if (cardSet) {
+          const setRect = cardSet.getBoundingClientRect();
+          const mediaEl = cardSet.querySelector(".skeleton-set__media");
+          const body = cardSet.querySelector(".skeleton-set__body");
+          const firstLine = body?.firstElementChild;
+          if (mediaEl && firstLine) {
+            const m = mediaEl.getBoundingClientRect();
+            const f = firstLine.getBoundingClientRect();
+            const mcs = getComputedStyle(mediaEl);
+            const bcs = getComputedStyle(body);
+            const scs = getComputedStyle(cardSet);
+            card = {
+              ratio: m.width / m.height,
+              insetLeft: m.left - setRect.left,
+              insetTop: m.top - setRect.top,
+              radiusTop: parseFloat(mcs.borderTopLeftRadius),
+              gapBetween: f.top - m.bottom,
+              bodyPaddingTop: parseFloat(bcs.paddingTop),
+              setGap: parseFloat(scs.gap) || 0,
+            };
+          }
+        }
+        return {
+          demos: demos.map((el) => ({
+            name: el.getAttribute("data-demo"),
+            blocks: el.querySelectorAll(".skeleton").length,
+            ariaHidden: (el.querySelector(".skeleton-set") || el.querySelector(".skeleton"))
+              ?.getAttribute("aria-hidden"),
+          })),
+          card,
+        };
+      });
+
+      for (const d of sk.demos) {
+        if (d.blocks === 0) {
+          failures.push({
+            page: "components/skeleton",
+            width: "—",
+            reason: `演示 ${d.name} 一块骨架都没渲染 —— 演示岛没挂载或 preset 写错`,
+          });
+        }
+        if (d.ariaHidden !== "true") {
+          failures.push({
+            page: "components/skeleton",
+            width: "—",
+            reason: `演示 ${d.name} 没有 aria-hidden —— 不传 label 时骨架必须是纯装饰`,
+          });
+        }
+      }
+
+      if (!sk.card) {
+        failures.push({
+          page: "components/skeleton",
+          width: "—",
+          reason: "card 预设演示里找不到媒体位或正文行 —— 演示结构变了",
+        });
+      } else {
+        if (Math.abs(sk.card.ratio - 16 / 9) > 0.05) {
+          failures.push({
+            page: "components/skeleton",
+            width: "—",
+            reason: `卡片媒体位比例是 ${sk.card.ratio.toFixed(2)}:1 —— 应贴住真实卡片的 16:9（1.78），否则内容出现时高度会跳`,
+          });
+        }
+        if (sk.card.insetLeft > 2 || sk.card.insetTop > 2) {
+          failures.push({
+            page: "components/skeleton",
+            width: "—",
+            reason: `卡片媒体位距卡片内沿 ${sk.card.insetLeft.toFixed(1)}px / ${sk.card.insetTop.toFixed(1)}px —— 应贴边（≤2px 描边）`,
+          });
+        }
+        if (sk.card.radiusTop < 16) {
+          failures.push({
+            page: "components/skeleton",
+            width: "—",
+            reason: `卡片媒体位顶部圆角只有 ${sk.card.radiusTop}px —— 比卡片的 16px 小，四个角会露出方角`,
+          });
+        }
+        /* 媒体到第一行只应有正文区的 padding，不该再叠一层外层 gap */
+        const expected = sk.card.bodyPaddingTop;
+        if (Math.abs(sk.card.gapBetween - expected) > 2) {
+          failures.push({
+            page: "components/skeleton",
+            width: "—",
+            reason: `卡片媒体位到第一行的间距是 ${sk.card.gapBetween.toFixed(1)}px，正文 padding 是 ${expected}px —— 多出来的 ${(sk.card.gapBetween - expected).toFixed(1)}px 来自外层 gap，与真实卡片对不上`,
+          });
+        }
+      }
+      process.stdout.write("  skeleton · 预设几何与装饰语义 ✓\n");
+    }
+
     /* ---------- 步骤条：文字非空 + 状态对读屏可见 ----------
        UiSteps 的模板读 item.label，而组件页与演示长期写 title ——
        三个步骤的标题渲染成空字符串。序号标记还在，所以看起来

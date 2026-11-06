@@ -278,6 +278,45 @@
   color:var(--text-brand);
 }
 
+/* 骨架屏演示：给一个真实宽度的舞台。
+   预设形状按父容器宽度算，铺满整格时 list 的头像行会被拉得很长，
+   看不出「贴近真实内容」这回事。 */
+.skdemo{width:min(320px,100%)}
+
+/* 单块演示的堆叠容器：类名与组件页代码块里的 .sk-stack 逐字一致。
+   骨架块自己不带外边距，行间距由这个容器给。 */
+.sk-stack{
+  display:flex;
+  flex-direction:column;
+  gap:var(--space-2);
+}
+
+/* 空状态演示的插槽辅助类：类名与组件页代码块里的逐字一致，
+   读者复制过去就能用（不是框架类，示例自带）。
+   单横线前缀刻意避开组件的 .empty__*。 */
+.empty-icon-badge{
+  display:inline-flex;
+  padding:var(--space-4);
+  border-radius:50%;
+  background:var(--surface-tint);
+  color:var(--text-brand);
+}
+.empty-title-row{
+  display:inline-flex;
+  align-items:center;
+  gap:var(--space-2);
+  flex-wrap:wrap;
+}
+/* 说明插槽里的行内代码。框架不给裸 <code> 上样式（那条只属于 .prose），
+   所以这段与组件页代码块里的 .empty-formats code 逐字一致。 */
+.empty-formats code{
+  padding:2px 6px;
+  border-radius:var(--radius-xs);
+  background:var(--surface-subtle);
+  font-family:var(--font-mono);
+  font-size:var(--fs-sm);
+}
+
 /* 步骤导航的折行演示：把可用宽压到放不下五步。
    演示列在宽屏下能到 ~560px，五步在那里正好排成一行 ——
    不压窄就看不到折行，也看不到连接线整组关掉。 */

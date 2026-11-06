@@ -2870,3 +2870,86 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 ### 删除
 
 - 无。 
+
+## 2026-11-05 · 空状态页整理与插槽标签修正（v2.4.39）
+
+**依据存档**：[archive/2026-11-05-空状态页整理与插槽标签修正.md](archive/2026-11-05-空状态页整理与插槽标签修正.md)
+
+### 新增
+
+- `UiEmpty` 新增 `titleTag`（`"p" | "h2" | "h3" | "h4" | "h5" | "h6"`，
+  默认 `"p"`）：标题渲染成什么元素。空状态常是某个区块里唯一的内容，
+  它就是那个区块的标题；由使用方按所在层级传，组件不猜。
+- 组件页 ④ 段补齐三条插槽与多个动作的演示：`empty-icon` / `empty-title` /
+  `empty-desc` / `empty-actions`。`DemoEmpty` 按 `variant` 切换，与
+  `DemoList` / `DemoSteps` 同一套做法。
+- `check-overflow` 新增「empty · 插槽演示与操作区」断言：每个演示岛标题
+  非空；三条插槽演示必须真的出现替换后的标记；说明插槽外层必须是
+  `<div>`；多个动作演示必须有 ≥2 个动作且操作区是居中 flex 行。
+
+### 修改
+
+- **插槽版标题与说明改用 `<div>`。** 原来统一用 `<p>`，而 `<p>` 的内容
+  模型只允许行内元素 —— 插槽里放 `<ul>` / `<div>` 时浏览器会把它拆成
+  「空 `<p>` + 块」，内容落到样式外面且 SSR 水合失配。属性版仍是 `<p>`。
+- **`.empty__desc` 加 `max-width: 60ch` + `margin-inline: auto`。**
+  实测 1120px 容器里 14px 一行排 52 个汉字，长说明读起来很累；
+  60ch 约 40 个汉字，与正文行宽同一量级。
+- **`.empty__action` 改为居中 flex 行**（`flex-wrap` + `gap`）。原来只有
+  `margin-top`，两三个动作会贴左挤在一起。
+- **`.empty__title` / `.empty__desc` 清掉浏览器默认外边距**（`margin: 0`
+  再按令牌给 `margin-top`）。插槽版换成 `<div>` 后不会再多出默认边距。
+- 组件页 ① 段把「一个岛演示两种语义」拆成两个演示，各自紧跟代码块。
+- 组件页 ⑤ 段拆开重写：宽度由父容器决定、虚线框不可关、标题默认不是
+  标题元素、属性是纯文本、不内置动作按钮。
+- 组件页 ⑥ 段补三条：图标是装饰、`<img>` 要给 `alt=""`、异步变成空状态
+  时不会主动播报（没有 `role="status"` / `aria-live`）。
+
+### 删除
+
+- 组件页 ⑤ 段「需要进入读屏的标题导航时，自己写外层结构」—— 有了
+  `titleTag` 这条不再成立。
+
+## 2026-11-05 · 骨架屏页整理与预设几何（v2.4.40）
+
+**依据存档**：[archive/2026-11-05-骨架屏页整理与预设几何.md](archive/2026-11-05-骨架屏页整理与预设几何.md)
+
+### 新增
+
+- `UiSkeleton` 的预设形态接受 `label`：传了以后整组变成 `role="status"`
+  + `aria-label`，不再写死 `aria-hidden`。原来的声明写着「仅单块有效」，
+  而 props 定义里没有这一层限制 —— 传了静默失效。
+- 组件页拆成五个演示岛：`skeleton`（card）、`skeleton-list`、
+  `skeleton-table`、`skeleton-paragraph`、`skeleton-block`（单块自拼）。
+  `DemoSkeleton` 按 `variant` 切换，与 DemoList / DemoSteps / DemoEmpty 同套。
+- `check-overflow` 新增「skeleton · 预设几何与装饰语义」断言：五个演示都
+  必须渲染出骨架块且默认 `aria-hidden`；card 预设的媒体位必须是 16:9、
+  贴住卡片内沿、顶部圆角 ≥16px、媒体到第一行的间距等于正文 padding。
+- `.skeleton-set__media` 形状类：`aspect-ratio: 16 / 9` +
+  `border-radius: var(--radius-card) var(--radius-card) 0 0`。
+
+### 修改
+
+- **卡片预设的媒体位按真实卡片的几何重画。** 原来写死 `height: 112px`、
+  `border-radius: var(--radius-lg)`（10px），放进 16px 圆角的 `.card` 里
+  上沿露出方角，比例也随容器宽度漂移。
+- **卡片预设的正文内边距改用 `--space-card`**（原为 `--space-3` 且左右为 0，
+  文字贴住卡片边缘），并给 `.skeleton-set--card` 加 `gap: 0` —— 否则外层
+  gap 与正文 padding 叠加，媒体到第一行是 32px 而非真实卡片的 24px。
+- 演示舞台限宽 320px（`.skdemo`）：形状按父容器宽度算，铺满演示格时
+  list 的头像行被拉成长带，看不出「贴近真实内容」。
+- 单块演示从「一块 60% × 14px」改成三块 + `.sk-stack` 容器，同时演示
+  「骨架块自带无外边距、行距由外层给」。
+- 组件页 ② 基础用法重写：原示例把三块塞进 `.card` 却不给布局样式，
+  照抄出来三块贴在一起。改为 `aria-busy` + `label` 的最小加载态写法。
+- 组件页 ③ 段补齐四个漏写的属性：`preset` / `rows` / `columns` / `label`。
+  原表只有 `width` / `height` / `radius`，而演示一直在用 `preset`。
+- 组件页 ⑤ 段重写：删掉与实现矛盾的「动画不响应 prefers-reduced-motion
+  以外的情况」（全局规则确实响应），补预设不可无限调、块间无自动间距、
+  只有微光一种观感、媒体固定 16:9 四条真实边界。
+- 组件页 ⑥ 段改正两处：删除「不响应指针事件」（CSS 没有这条规则），
+  把 `aria-busy` 与 `label` 的关系写成两层信息而非二选一。
+
+### 删除
+
+- 组件页 ① 段旧的「演示把四种预设并排摆出来」—— 已拆成四个演示。

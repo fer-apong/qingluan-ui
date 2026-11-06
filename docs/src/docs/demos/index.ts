@@ -248,7 +248,20 @@ export const FORM_DEMOS: Record<string, unknown> = {
 
   /* 其余组件：结构简单或需要触发状态的，统一放在 DemoExtras */
   empty: DemoEmpty,
+  /* 两种语义 + 三条插槽各一个岛：一个岛只演示一件事，代码块才对得上 */
+  "empty-filter": defineComponent({ setup: () => () => h(DemoEmpty, { variant: "filter" }) }),
+  "empty-icon": defineComponent({ setup: () => () => h(DemoEmpty, { variant: "icon" }) }),
+  "empty-title": defineComponent({ setup: () => () => h(DemoEmpty, { variant: "title" }) }),
+  "empty-desc": defineComponent({ setup: () => () => h(DemoEmpty, { variant: "desc" }) }),
+  "empty-actions": defineComponent({ setup: () => () => h(DemoEmpty, { variant: "actions" }) }),
   skeleton: DemoSkeleton,
+  /* 四种预设 + 单块各一个岛：一种形状一段代码 */
+  "skeleton-list": defineComponent({ setup: () => () => h(DemoSkeleton, { variant: "list" }) }),
+  "skeleton-table": defineComponent({ setup: () => () => h(DemoSkeleton, { variant: "table" }) }),
+  "skeleton-paragraph": defineComponent({
+    setup: () => () => h(DemoSkeleton, { variant: "paragraph" }),
+  }),
+  "skeleton-block": defineComponent({ setup: () => () => h(DemoSkeleton, { variant: "block" }) }),
   card: DemoCard,
   /* ① 外观拆成两个岛：「一个变体只演示一件事」 */
   "card-basic": defineComponent({ setup: () => () => h(DemoCard, { variant: "basic" }) }),

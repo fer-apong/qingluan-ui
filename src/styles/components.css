@@ -921,11 +921,32 @@
   border-radius: var(--radius-card);
   background: var(--surface-card);
 }
-.empty__title { font-size: var(--fs-body); font-weight: var(--fw-semibold); color: var(--text-heading); margin-top: var(--space-3); }
-.empty__desc { font-size: var(--fs-ui); color: var(--text-secondary); margin-top: var(--space-2); line-height: 1.7; }
-/* 操作区：空状态要给出「现在能做什么」，否则用户只能干看着 */
-.empty__action { margin-top: var(--space-5); }
+.empty__title { margin: 0; margin-top: var(--space-3); font-size: var(--fs-body); font-weight: var(--fw-semibold); color: var(--text-heading); }
+/* 说明单独限宽：空状态常被放进整个内容区，不加约束时 14px 一行能排
+   七十多个汉字，长说明读起来很累。60ch 约 40 个汉字，与正文行宽同一
+   量级；margin-inline: auto 让它在宽容器里保持居中。 */
+.empty__desc {
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+  /* 标题与说明都可能是 <p>（属性）或 <div>（插槽），先清掉浏览器默认
+     外边距，只留间距令牌 —— 否则插槽版会多出 16px 上下边距。 */
+  margin: 0 auto;
+  margin-top: var(--space-2);
+  line-height: 1.7;
+  max-width: 60ch;
+}
+/* 操作区：空状态要给出「现在能做什么」，否则用户只能干看着。
+   用 flex 行接住「一个或两个动作」：多个按钮并排居中、间距统一，
+   单个按钮时与文字居中的效果一致。 */
+.empty__action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
 
+/* 骨架块：由内联样式或下面的形状类定宽高，这里只管底色与微光动画 */
 .skeleton {
   background: linear-gradient(90deg, var(--surface-subtle) 25%, var(--border-subtle) 37%, var(--surface-subtle) 63%);
   background-size: 400% 100%;
@@ -2365,6 +2386,16 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   border-radius: var(--radius-pill);
 }
 
-.skeleton-set--card .skeleton-set__body { padding: var(--space-3) 0 0; }
+/* 卡片的媒体位：比例与顶部圆角跟 .card__media 一致，
+   放进 .card 里时不会露出方角，也不会比真卡片矮一截。 */
+.skeleton-set__media {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+/* 卡片预设：媒体与正文之间的间距全部由正文区的 padding 给，
+   所以关掉外层 gap —— 否则会变成 8 + 24 = 32，比真实卡片的 24 多一截。 */
+.skeleton-set--card { gap: 0; }
+.skeleton-set--card .skeleton-set__body { padding: var(--space-card); }
 
 .skeleton-set--table .skeleton-set__row > .skeleton { flex: 1; min-width: 0; }

@@ -79,20 +79,45 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：`v2.4.38` 的改动待提交
-- 进行中：组件页按「一页页过」整理。已过 17 页：modal / drawer / tabs /
+- 工作区：`v2.4.40` 的改动待提交
+- 进行中：组件页按「一页页过」整理。已过 19 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer /
-  prose / side-nav / breadcrumb / list / steps / step-tabs / back-to-top。
+  prose / side-nav / breadcrumb / list / steps / step-tabs / back-to-top /
+  empty / skeleton。
   其中 tooltip、toast、pagination、site-header、site-footer、side-nav、
-  breadcrumb、list、steps、step-tabs、back-to-top 各修出了真缺陷；step-tabs 另补了「步骤与内容都来自接口」
+  breadcrumb、list、steps、step-tabs、back-to-top、empty、skeleton
+  各修出了真缺陷；
+  step-tabs 另补了「步骤与内容都来自接口」
   的动态插槽演示
   prose 补齐了高亮演示与三个函数的文档；side-nav 修出 5 个（含文档站
   mini 侧栏所有站内链接点了不跳转）；breadcrumb 的路径文字此前完全不显示；
   list 的 `<li>` 被 `role="button"` 顶掉（读屏读成空列表）且 `href` 不存在；
   steps 的标题完全不显示、且读屏分不出三态；step-tabs 的受控值无效时
   整组失联（无面板、不可聚焦）且折行后多出悬空连接线；back-to-top 的
-  淡入淡出从未生效（`v-show` 的 `display:none` 让过渡一次都不跑）
-- 版本：`2.4.38`。**`UiBackToTop` 的显隐只能靠修饰类与 visibility，
+  淡入淡出从未生效（`v-show` 的 `display:none` 让过渡一次都不跑）；
+  empty 的标题与说明插槽用 `<p>` 包着（块级内容会被写成「空段落 + 块」）、
+  说明不限宽、多个动作贴左挤在一起；skeleton 的卡片预设把媒体尺寸与圆角
+  写死，塞进真实卡片里露方角、比例随容器宽度漂移，正文左右无边距，
+  `label` 在预设形态静默失效，属性表漏了 `preset` / `rows` /
+  `columns` / `label`
+- 版本：`2.4.40`。**`UiSkeleton` 的预设形状必须与真实内容的几何一致**：
+  卡片预设的媒体比例、圆角、正文内边距全部照真实卡片取，外层行距归零，
+  不许让 padding 与 gap 叠加（数值与令牌见组件页 ⑤ 段）。
+  **`label` 两种模式都生效** —— 不传是纯装饰（`aria-hidden`），
+  传了就是 `role="status"`；不许再声明成「仅单块有效」。
+  **演示舞台要给真实宽度**，铺满演示格会把预设形状拉长，那一节就什么都
+  演示不到。**属性表必须覆盖演示里用到的每个属性** —— `preset` 长期在
+  演示里、属性表却没有，读者查不到它的可选值。
+  上一版 2.4.39：**`UiEmpty` 的标题与说明：属性版用 `<p>`、插槽版用
+  `<div>`** —— `<p>` 的内容模型只允许行内元素，插槽里放 `<ul>` / `<div>`
+  时浏览器会把它拆成「空 `<p>` + 块」，内容落到样式外面，SSR 水合也失配。
+  **标题要不要进标题导航，由使用方传 `titleTag` 决定**（默认 `"p"`，
+  组件不知道自己在页面第几层，不许替它猜）。**说明要限宽**（约 40 个汉字
+  一行，令牌见组件页），**操作区是居中 flex 行**，多个动作并排不贴左。
+  上一版 2.4.38 是发版 tag 的规则：**发版一律 `git tag -a`**（轻量 tag
+  `git describe` 默认跳过，会报出「上一个注解式 tag + 几个提交」）。
+  上一版 2.4.37：
+  **`UiBackToTop` 的显隐只能靠修饰类与 visibility，
   不许用 `v-show` / `display:none`** —— 那会让 CSS 里的过渡一次都不跑，
   按钮变成「突然蹦出来」。`offset` 传 0 表示「始终显示」，
   不是「滚动超过 0 才显示」。演示必须挂真实组件；新增的 `to` 属性
