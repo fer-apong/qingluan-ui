@@ -79,7 +79,11 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：`v2.4.40` 的改动待提交
+- 工作区：干净。`v2.4.40` 已发布并推送 —— 注解式 tag 在远端，`git describe`
+  报的就是它，没有待提交改动
+- 基线：`v2.4.40` 是当前基线 —— 组件页整理到第 19 页，空状态与骨架屏的
+  实现缺陷已修，两条新断言已进 `check:overflow`。历史版本交给 `git log`
+  与 `CHANGELOG.md`
 - 进行中：组件页按「一页页过」整理。已过 19 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer /
   prose / side-nav / breadcrumb / list / steps / step-tabs / back-to-top /
@@ -278,10 +282,10 @@
      import 绑定（ESM 语法错误，整个 `main.ts` 不执行，全站演示静默空白），
      `vue-tsc` 与 `npm run check` 都没拦住，只有打开页面才看得见。
      排查「演示区空白」先看浏览器控制台，不要先怀疑 CSS
-  ⑲ 插槽演示已铺到表单类 14 页 + modal / drawer / tabs / card / tooltip /
-     popover。其余有插槽的页（list / empty / steps / skeleton）仍是「表格 +
-     一句话」，按「一页页过」推进。`#item-<key>` 写错名字会静默回退到
-     `label`，目前没有静态检查
+  ⑲ 插槽演示已覆盖所有声明具名插槽的页（表单类 + modal / drawer / tabs /
+     card / page-head / popover / side-nav / site-header / site-footer /
+     tooltip / empty）；list / steps / skeleton 本来就没有插槽，文档已写明。
+     `#item-<key>` 写错名字会静默回退到 `label`，目前没有静态检查
   ㉓ `UiTooltip` 不支持触摸触发（不监听 `touchstart` / `pointerdown`），
      `#content` 里也没有排版能力。两者都要先定它和 `UiPopover` 的分工；
      提示块 `pointer-events: none`，里的文字选不中
