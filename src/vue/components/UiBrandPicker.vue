@@ -11,7 +11,7 @@
       <UiIcon name="palette" :size="20" />
     </template>
 
-    <div class="dropdown__label" role="presentation">{{ t("themePicker.title") }}</div>
+    <div class="dropdown__label" role="presentation">{{ t("brandPicker.title") }}</div>
 
     <!-- 默认槽：项目自己生成的主色，不是任何一套预置 -->
     <button
@@ -21,14 +21,14 @@
       :aria-checked="current === ''"
       @click="choose('')"
     >
-      <span class="theme-picker__swatch theme-picker__swatch--default" aria-hidden="true"></span>
-      <span class="theme-picker__text">
-        <span class="theme-picker__name">{{ t("themePicker.default") }}</span>
-        <span class="theme-picker__line">{{ t("themePicker.defaultLine") }}</span>
+      <span class="brand-picker__swatch brand-picker__swatch--default" aria-hidden="true"></span>
+      <span class="brand-picker__text">
+        <span class="brand-picker__name">{{ t("brandPicker.default") }}</span>
+        <span class="brand-picker__line">{{ t("brandPicker.defaultLine") }}</span>
       </span>
       <UiIcon
         v-if="current === ''"
-        class="theme-picker__check"
+        class="brand-picker__check"
         name="check"
         :size="16"
       />
@@ -46,17 +46,17 @@
       @click="choose(item.id)"
     >
       <span
-        class="theme-picker__swatch"
+        class="brand-picker__swatch"
         :style="{ background: item.primary }"
         aria-hidden="true"
       ></span>
-      <span class="theme-picker__text">
-        <span class="theme-picker__name">{{ item.name }}</span>
-        <span v-if="item.line" class="theme-picker__line">{{ item.line }}</span>
+      <span class="brand-picker__text">
+        <span class="brand-picker__name">{{ item.name }}</span>
+        <span v-if="item.line" class="brand-picker__line">{{ item.line }}</span>
       </span>
       <UiIcon
         v-if="item.id === current"
-        class="theme-picker__check"
+        class="brand-picker__check"
         name="check"
         :size="16"
       />
@@ -73,14 +73,18 @@ import { useThemePreset, type UseThemePresetOptions } from "../theme/useThemePre
 import type { ThemePreset } from "../theme/presets";
 
 /* ============================================================
-   UiThemePicker —— 主题色选择（默认槽 + 预置）
+   UiBrandPicker —— 主色选择（默认槽 + 预置）
    ------------------------------------------------------------
    菜单第一项是「默认」：项目自己用生成器生成的那个主色，取自
-   `--color-primary-default`（预置块不会覆盖它）。下面是十三套预置。
+   `--color-primary-default`（预置块不会覆盖它）。下面是各套预置。
 
    两者可以来回切：
      默认    → 移除 <html data-brand>，色值回到 tokens.generated.css
      预置    → 写 <html data-brand="<id>">
+
+   ⚠️ 名字用 brand 而不是 theme：本组件改的是主色（data-brand），
+      明暗由 UiDarkModeToggle 负责（data-theme）。两者是独立的轴，
+      名字里都带 theme 会让人以为它们是同一件事的两个入口。
 
    ⚠️ 「默认」不能做成预置里的一员。早期版本把某套预置标成默认，
       使用方换了自己的品牌色之后，选择器里就只剩「回到碧青」——
@@ -92,7 +96,7 @@ import type { ThemePreset } from "../theme/presets";
    ⚠️ 首屏闪色要靠 THEME_BRAND_INIT_SCRIPT 内联进 <head>，
       本组件在 onMounted 才接管，来不及阻止第一帧。
 
-   ⚠️ 与深浅色是两条独立的轴：本组件只换主色，不动 data-theme。
+   ⚠️ 与明暗是两条独立的轴：本组件只换主色，不动 data-theme。
    ============================================================ */
 
 const props = withDefaults(
@@ -120,8 +124,8 @@ const { current, presetName, presets, setPreset } = useThemePreset(options);
 
 const triggerLabel = computed(() =>
   presetName.value
-    ? t("themePicker.current").replace("{name}", presetName.value)
-    : t("themePicker.current").replace("{name}", t("themePicker.default")),
+    ? t("brandPicker.current").replace("{name}", presetName.value)
+    : t("brandPicker.current").replace("{name}", t("brandPicker.default")),
 );
 
 function choose(id: string): void {

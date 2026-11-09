@@ -291,6 +291,33 @@
   gap:var(--space-2);
 }
 
+/* 三态演示比单块宽一档：里面有列表行与空状态，320px 会把
+   「陈静 · 产品 · 2026-09 加入」挤成两行，看不出真实排布。 */
+.skdemo--wide{width:min(420px,100%)}
+
+/* UiCard 内骨架的正文堆叠：类名与组件页代码块里的 .sk-card-body 逐字一致。
+   .card__text 只负责字号与颜色，行距要自己给。 */
+.sk-card-body{
+  display:flex;
+  flex-direction:column;
+  gap:var(--space-2);
+}
+
+/* 三态演示的切换按钮行 */
+.sk-states-bar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--space-2);
+  margin-bottom:var(--space-4);
+}
+
+/* 三态演示里点「邀请成员」之后的回显 */
+.sk-demo-note{
+  margin-top:var(--space-3);
+  font-size:var(--fs-sm);
+  color:var(--text-brand);
+}
+
 /* 空状态演示的插槽辅助类：类名与组件页代码块里的逐字一致，
    读者复制过去就能用（不是框架类，示例自带）。
    单横线前缀刻意避开组件的 .empty__*。 */
@@ -341,4 +368,57 @@
 .stdemo__btt-note{
   margin:0;padding:var(--space-3);
   font-size:var(--fs-sm);color:var(--text-muted);
+}
+
+/* 主题色选择演示：按钮行 + 当前生效回显。
+   演示岛只读 data-brand，不接管状态 —— 组件自己写属性。 */
+.tpdemo{display:flex;flex-direction:column;gap:var(--space-3)}
+.tpdemo__readout{
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);
+  min-width:0;
+  font-size:var(--fs-sm);color:var(--text-secondary);
+}
+.tpdemo__lab{color:var(--text-muted)}
+.tpdemo__value{
+  /* 长文案（跟随系统时带括号说明）在 320px 下会撑破容器 ——
+     code 默认不换行，这里允许换行并允许收缩。 */
+  max-width:100%;min-width:0;
+  overflow-wrap:anywhere;
+  padding:2px 6px;border-radius:var(--radius-xs);
+  background:var(--surface-subtle);
+  font-family:var(--font-mono);font-size:var(--fs-sm);
+  color:var(--text-brand);
+}
+
+/* 主题色演示的按钮行：给按钮一块浅底舞台，让它像在工具条里那样立住 */
+.tpdemo__bar{
+  display:flex;
+  align-items:center;
+  padding:var(--space-3) var(--space-4);
+  border:var(--border-width) solid var(--border-subtle);
+  border-radius:var(--radius-media);
+  background:var(--surface-page);
+}
+
+/* 语言上下文演示：语言按钮行 + 受影响的组件 + 一句说明。
+   不用 .cdemo__row —— 那个带边框背景，会把「切换前后」框成两块。 */
+.lpdemo{display:flex;flex-direction:column;gap:var(--space-4)}
+.lpdemo__bar{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.lpdemo__row{max-width:var(--container-text,720px)}
+.lpdemo__note{
+  margin:0;
+  font-size:var(--fs-sm);
+  line-height:1.6;
+  color:var(--text-muted);
+}
+
+/* t() 演示：一个「自己的分页」，全部文字来自 t()。
+   用 flex 排一行，间距与真实分页一致。 */
+.lpdemo__pager{
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);
+}
+.lpdemo__page{
+  font-size:var(--fs-ui);
+  color:var(--text-body);
+  font-variant-numeric:tabular-nums;
 }

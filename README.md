@@ -157,7 +157,7 @@ shell、json、ts 几块代码：
 
 ## 图标
 
-内置 329 个界面图标（Tabler，MIT）与 71 个品牌 logo（Simple Icons，CC0）。
+内置 330 个界面图标（Tabler，MIT）与 71 个品牌 logo（Simple Icons，CC0）。
 名字有类型提示：
 
 ```vue

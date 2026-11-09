@@ -91,8 +91,14 @@ export type { SideNavItem, SideNavGroup, SideNavMode } from "./components/UiSide
 
 /* ---------- 主题与语言（v2 新增） ---------- */
 export { default as UiBackToTop } from "./components/UiBackToTop.vue";
-export { default as UiThemeToggle } from "./components/UiThemeToggle.vue";
-export { default as UiThemePicker } from "./components/UiThemePicker.vue";
+/* 两条独立的颜色轴，名字与 data 属性一一对应：
+   UiDarkModeToggle → <html data-theme>（明暗）
+   UiBrandPicker       → <html data-brand>（主色）
+   ⚠️ 不留 `UiThemeToggle` / `UiThemePicker` 别名：两者都带 theme，
+      而「主题」页讲的是主色 —— 一个名字同时指向两条轴正是要消除的问题。
+      改名记在 CHANGELOG 2.5.0，旧名一次性断掉。 */
+export { default as UiDarkModeToggle } from "./components/UiDarkModeToggle.vue";
+export { default as UiBrandPicker } from "./components/UiBrandPicker.vue";
 export { default as UiLocaleProvider } from "./components/UiLocaleProvider.vue";
 export { useTheme, THEME_INIT_SCRIPT, THEME_STORAGE_KEY } from "./theme/useTheme";
 export type { ThemeMode, ResolvedTheme, UseThemeOptions, UseThemeReturn } from "./theme/useTheme";

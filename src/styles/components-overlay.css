@@ -435,7 +435,7 @@
 
 /* 带两行内容的菜单（预置主题这种「色块 + 色名 + 短句」）需要更宽，
    否则色名与短句都会被挤成两行。 */
-.dropdown__panel:has(.theme-picker__swatch) { min-width: 236px; }
+.dropdown__panel:has(.brand-picker__swatch) { min-width: 236px; }
 
 /* 菜单变长（预置主题 16 项）后会在视口高度不足时滚动。
    滚动容器不要带 overscroll 传递：滚到底时把页面一起带走，
@@ -499,7 +499,7 @@
    副行放短句而不是色值：色值对使用方没有决策价值，而空着又会让
    每一项显得单薄。短句同时也是一条记忆线索 —— 十三项里挑颜色时，
    「雨过天青，瓷从窑里醒」比 #41B5C2 更容易被认出来。 */
-.theme-picker__swatch {
+.brand-picker__swatch {
   width: 20px;
   height: 20px;
   flex: none;
@@ -507,7 +507,7 @@
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
 
-.theme-picker__text {
+.brand-picker__text {
   display: flex;
   flex: 1;
   min-width: 0;
@@ -515,12 +515,12 @@
   gap: 1px;
 }
 
-.theme-picker__name { font-weight: 500; }
+.brand-picker__name { font-weight: 500; }
 
 /* 默认槽的色块：色值就是 --color-primary-default（项目自己生成的主色）。
    这个变量由生成器写在 :root，预置块不会覆盖它 —— 所以切到任何预置后，
    这一格仍然显示「我的色」而不是当前预置的颜色。 */
-.theme-picker__swatch--default {
+.brand-picker__swatch--default {
   background:
     linear-gradient(
       135deg,
@@ -531,7 +531,7 @@
     0 0 0 1px var(--border-subtle);
 }
 
-.theme-picker__line {
+.brand-picker__line {
   /* 12px 而不是 --fs-xs（10px）：这是一整句话，不是刻度数字。
      色阶上的微型字可以 10px，成句的说明在 10px 下几乎读不出来。
      颜色用 --text-secondary 而不是写死的灰：它在深色模式会换成浅字，
@@ -541,7 +541,7 @@
   color: var(--text-secondary);
 }
 
-.theme-picker__check { color: var(--text-brand); }
+.brand-picker__check { color: var(--text-brand); }
 
 .dropdown__sep {
   height: var(--border-width);

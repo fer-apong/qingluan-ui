@@ -91,7 +91,7 @@
       </table>
     </div>
 
-    <p class="sub">329 个界面图标按 12 类组织：导航、搜索筛选、操作、状态、用户权限、媒体文件、
+    <p class="sub">330 个界面图标按 12 类组织：导航、搜索筛选、操作、状态、用户权限、媒体文件、
       数据图表、通信、设备系统、商务、时间、杂项；另有 71 个品牌 logo。
       缺图标见 <a href="#add-icons" class="link-brand">第 10 节</a>，不要把全量打进包里。</p>
   </section>
@@ -121,7 +121,9 @@
 
   <section>
     <h2>04 组件接口</h2>
-    <p class="sub"><code>UiIcon</code>，从包根导出，零配置。下面每个图标由真实组件渲染，标注即属性。</p>
+    <p class="sub">一个组件，五个尺寸档。<b>属性、插槽与无障碍细节见
+      <a href="components/icon.html" class="link-brand">组件页</a></b>——
+      这里不重复一份属性表，免得两处各自漂移。</p>
 
     <div data-demo="icon-interface"></div>
 
@@ -131,62 +133,17 @@
 &lt;UiIcon name=<span class="c">"search"</span> :size=<span class="c">"24"</span> /&gt;
 &lt;UiIcon name=<span class="c">"github"</span> brand /&gt;           <span class="c">&lt;!-- 品牌 logo --&gt;</span>
 &lt;UiIcon name=<span class="c">"star-filled"</span> /&gt;          <span class="c">&lt;!-- 实心：自动按填充渲染 --&gt;</span>
-&lt;UiIcon name=<span class="c">"x"</span> label=<span class="c">"关闭"</span> /&gt;        <span class="c">&lt;!-- 无文字时必须给 label --&gt;</span>
-&lt;UiIcon name=<span class="c">"alert-triangle"</span> :stroke-width=<span class="c">"1.25"</span> /&gt;</pre>
-
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead>
-        <tbody>
-          <tr class="hl">
-            <td class="k">name</td><td class="mono">string</td><td>必填</td>
-            <td>图标名。内置名有类型提示；自注册的名字直接写（见第 10 节）</td>
-          </tr>
-          <tr>
-            <td class="k">size</td><td class="mono">16 | 20 | 24 | 32 | 48</td><td class="mono">20</td>
-            <td>盒子的边长，绝对像素，不随父级字号缩放。只有五档，别的值落回 20。
-              非正方形视框按最长边等比缩放，不拉伸</td>
-          </tr>
-          <tr>
-            <td class="k">brand</td><td class="mono">boolean</td><td class="mono">false</td>
-            <td>从品牌表查找，按填充渲染</td>
-          </tr>
-          <tr>
-            <td class="k">filled</td><td class="mono">boolean</td><td>自动</td>
-            <td>强制按填充渲染。标记里带 <code>fill="currentColor"</code> 且无
-              <code>stroke=</code> 时自动为真，一般不用传</td>
-          </tr>
-          <tr class="hl">
-            <td class="k">label</td><td class="mono">string</td><td class="mono">''</td>
-            <td>读屏替代文字。只有图标没有可见文字时传；旁边已有文字时留空，否则念两遍</td>
-          </tr>
-          <tr>
-            <td class="k">strokeWidth</td><td class="mono">number</td><td class="mono">1.5</td>
-            <td>描边线宽，单位是 24×24 坐标系，不是屏幕像素。填充图标上无效。一般不要改</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+&lt;UiIcon name=<span class="c">"x"</span> label=<span class="c">"关闭"</span> /&gt;        <span class="c">&lt;!-- 无文字时必须给 label --&gt;</span></pre>
   </section>
 
   <section>
-    <h2>05 尺寸</h2>
-    <div data-demo="icon-sizes"></div>
-    <pre>&lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"16"</span> /&gt;   <span class="c">&lt;!-- 表格内、紧凑标签 --&gt;</span>
-&lt;UiIcon name=<span class="k">"search"</span> /&gt;              <span class="c">&lt;!-- 20 默认，正文内 --&gt;</span>
-&lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"24"</span> /&gt;   <span class="c">&lt;!-- 按钮内、列表项 --&gt;</span>
-&lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"32"</span> /&gt;   <span class="c">&lt;!-- 空状态 --&gt;</span>
-&lt;UiIcon name=<span class="k">"search"</span> :size=<span class="k">"48"</span> /&gt;   <span class="c">&lt;!-- 大空状态、功能入口 --&gt;</span></pre>
-  </section>
-
-  <section>
-    <h2>06 界面图标（Tabler · 329 个）</h2>
+    <h2>05 界面图标（Tabler · 330 个）</h2>
     <p class="sub">点任意图标复制 <code>name</code>。</p>
     <div data-demo="icon-wall"></div>
   </section>
 
   <section>
-    <h2>07 品牌 logo（Simple Icons · 71 个）</h2>
+    <h2>06 品牌 logo（Simple Icons · 71 个）</h2>
     <p class="sub">填充路径，渲染方式由 <code>brand</code> 属性切换。点任意图标复制名字。</p>
     <div data-demo="brand-wall"></div>
     <div class="note">
@@ -196,55 +153,28 @@
   </section>
 
   <section>
-    <h2>08 用法</h2>
-
-    <h3>带文字的图标</h3>
-    <p class="sub">含义由文字承担。不要传 <code>label</code>，组件会自动加
-      <code>aria-hidden</code>。</p>
-    <pre>&lt;button class=<span class="k">"btn btn--primary"</span> type=<span class="k">"button"</span>&gt;
-  &lt;UiIcon name=<span class="k">"plus"</span> /&gt;
-  新建产品
-&lt;/button&gt;</pre>
-
-    <h3>纯图标按钮</h3>
-    <p class="sub">用 <code>UiIconButton</code>，点击区域与可访问名称一并处理。</p>
-    <div data-demo="icon-button"></div>
-    <pre>&lt;UiIconButton icon=<span class="k">"search"</span> label=<span class="k">"搜索"</span> /&gt;
-&lt;UiIconButton icon=<span class="k">"settings"</span> label=<span class="k">"设置"</span> size=<span class="k">"sm"</span> /&gt;
-&lt;UiIconButton icon=<span class="k">"trash"</span> label=<span class="k">"删除这条记录"</span> tone=<span class="k">"danger"</span> /&gt;
-&lt;UiIconButton icon=<span class="k">"copy"</span> label=<span class="k">"复制"</span> :disabled=<span class="k">"true"</span> /&gt;</pre>
-
-    <div class="note warn">
-      <b>名字写错不报错，只是显示空白。</b>控制台会警告一次。
-      改完图标看一眼页面，或对照第 06、07 节的图标墙。
-    </div>
-  </section>
-
-  <section>
-    <h2>09 无障碍</h2>
+    <h2>07 在代码里用它</h2>
+    <p class="sub"><code>UiIcon</code> 的属性、插槽、无障碍行为全在
+      <a href="components/icon.html" class="link-brand">组件页</a>。这里只给三条最常查的结论：</p>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>场景</th><th>写法</th><th>为什么</th></tr></thead>
+        <thead><tr><th>问题</th><th>结论</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>装饰性图标<br><span class="mono" style="font-size:var(--fs-sm)">旁边已有文字</span></td><td class="mono">aria-hidden="true"</td><td>不隐藏会把「搜索」念两遍</td></tr>
-          <tr class="hl"><td>纯图标按钮</td><td class="mono">UiIconButton label="搜索"</td><td>没有可见文字时，它是唯一的可访问名称</td></tr>
-          <tr><td>图标单独表达状态</td><td>图标 + 文字</td><td>不要只靠图标和颜色，色盲用户看不出红绿差别</td></tr>
-          <tr><td>点击区域</td><td>≥40px（触摸 44px）</td><td><code>UiIconButton</code> 已内置</td></tr>
+          <tr class="hl"><td>大小怎么定</td><td>五档 <code>16 / 20 / 24 / 32 / 48</code>，绝对像素，默认 20。不随父级字号缩放</td></tr>
+          <tr class="hl"><td>要不要写 <code>label</code></td><td>旁边有文字就不写（自动 <code>aria-hidden</code>）；只有图标没有文字时必写</td></tr>
+          <tr><td>纯图标要能点</td><td>用 <code>UiIconButton</code>，点击区域与可访问名称一并处理</td></tr>
         </tbody>
       </table>
     </div>
-    <div class="note">
-      <code>UiIcon</code> 没传 <code>label</code> 时自动 <code>aria-hidden</code>；
-      传了自动加 <code>role="img"</code> 与 <code>aria-label</code>。
-      <code>UiIconButton</code> 的 <code>label</code> 是必填属性。
-      <br><br>
-      <b>「图标 + 颜色」不能单独承载状态。</b>固定组合是 <code>circle-check</code>
-      与 <code>circle-x</code>，灰度下也能分辨。
+
+    <div class="note warn">
+      <b>名字写错不报错，只是显示空白。</b>控制台会警告一次。
+      改完图标看一眼页面，或对照第 05、06 节的图标墙。
     </div>
   </section>
 
   <section id="add-icons">
-    <h2>10 添加图标</h2>
+    <h2>08 添加图标</h2>
     <p class="sub">缺图标时在自己的项目里补，不需要改依赖包。</p>
 
     <h3>选择器</h3>
@@ -322,7 +252,7 @@ registerIcons({
   </section>
 
   <section>
-    <h2>11 授权与署名</h2>
+    <h2>09 授权与署名</h2>
     <div class="tablewrap">
       <table>
         <thead><tr><th>库</th><th>授权</th><th>需要做什么</th></tr></thead>
@@ -340,7 +270,7 @@ registerIcons({
   </section>
 
   <section>
-    <h2>12 用在哪</h2>
+    <h2>10 用在哪</h2>
     <p class="sub">按场景直接查。</p>
     <div class="tablewrap">
       <table>

@@ -79,18 +79,17 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：干净。`v2.4.40` 已发布并推送 —— 注解式 tag 在远端，`git describe`
-  报的就是它，没有待提交改动
-- 基线：`v2.4.40` 是当前基线 —— 组件页整理到第 19 页，空状态与骨架屏的
-  实现缺陷已修，两条新断言已进 `check:overflow`。历史版本交给 `git log`
-  与 `CHANGELOG.md`
-- 进行中：组件页按「一页页过」整理。已过 19 页：modal / drawer / tabs /
+- 工作区：`v2.4.41` 的改动待提交并推送
+- 基线：`v2.4.41` 是当前基线 —— 命名去歧义（两个颜色轴组件改名）、
+  语言包参考页新建、图标与语言包组件页整理，四条新断言已进 `check:overflow`。
+  历史版本交给 `git log` 与 `CHANGELOG.md`
+- 进行中：组件页按「一页页过」整理。已过 22 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer /
   prose / side-nav / breadcrumb / list / steps / step-tabs / back-to-top /
-  empty / skeleton。
+  empty / skeleton / brand-picker / dark-mode-toggle / locale-provider / icon。
   其中 tooltip、toast、pagination、site-header、site-footer、side-nav、
-  breadcrumb、list、steps、step-tabs、back-to-top、empty、skeleton
-  各修出了真缺陷；
+  breadcrumb、list、steps、step-tabs、back-to-top、empty、skeleton、
+  brand-picker、dark-mode-toggle、locale-provider、icon 各修出了真缺陷；
   step-tabs 另补了「步骤与内容都来自接口」
   的动态插槽演示
   prose 补齐了高亮演示与三个函数的文档；side-nav 修出 5 个（含文档站
@@ -103,8 +102,26 @@
   说明不限宽、多个动作贴左挤在一起；skeleton 的卡片预设把媒体尺寸与圆角
   写死，塞进真实卡片里露方角、比例随容器宽度漂移，正文左右无边距，
   `label` 在预设形态静默失效，属性表漏了 `preset` / `rows` /
-  `columns` / `label`
-- 版本：`2.4.40`。**`UiSkeleton` 的预设形状必须与真实内容的几何一致**：
+  `columns` / `label`；dark-mode-toggle 的「跟随系统」图标是死代码
+  （按 `resolved` 判断，「跟随系统」这一态永远画不到）；
+  brand-picker 的 `change` 事件类型与 `useThemePreset` 返回值文档写错；
+  locale-provider 的演示只改 `aria-label`、屏幕上什么都不变；
+  icon 的默认尺寸写成 24（实现是 20），图标数量写 329（实际 330）
+- 版本：`2.4.41`。**两个颜色轴的名字里不许再出现 `theme`**：
+  `UiDarkModeToggle` 改明暗（`data-theme`）、`UiBrandPicker` 改主色
+  （`data-brand`），名字与 `data` 属性一一对应。被否掉的候选：
+  `ColorScheme`（指配色方案）、`ThemeMode`（仍带 theme）、
+  `Appearance`（撞组件页「① 外观」章节名）。
+  **组件页自足、参考页管全景**：组件页回答「怎么用」（属性、插槽、`t()`
+  的调用方式），参考页回答「为什么 / 还有哪些 / 哪些做不到」（清单、规格、
+  授权、回退链）。同一份属性表不许在两页各写一遍。
+  **「演示必须演得出来」的判定标准是可见文字**，不是 aria-label ——
+  只改 aria-label 的演示在屏幕上什么都没发生。
+  **「元素缺失」在断言里必须是硬失败**，不能只提示后继续比较：
+  空串等于空串会让断言静默通过。
+  **数量类事实从生成物数出来**，不手抄：图标数来自 `data.generated.ts`、
+  预置套数来自 `presets.json`。
+  上一版 2.4.40：**`UiSkeleton` 的预设形状必须与真实内容的几何一致**：
   卡片预设的媒体比例、圆角、正文内边距全部照真实卡片取，外层行距归零，
   不许让 padding 与 gap 叠加（数值与令牌见组件页 ⑤ 段）。
   **`label` 两种模式都生效** —— 不传是纯装饰（`aria-hidden`），
@@ -238,8 +255,8 @@
 - 图标：使用方走 `registerIcons()` / `registerMyIcons()`（文档站「图标」页第 10 节
   + 包内 README）；维护者走 `UI_ICONS` + 三个生成脚本（`DEVELOPMENT.md` §8）。
   `data.generated.ts` 同时生成图标名联合类型，`UiIcon.name` 用它
-- 主题：两条独立的轴 —— 深浅色写 `<html data-theme>`（`UiThemeToggle`），
-  预置主色写 `<html data-brand>`（`UiThemePicker`）。预置清单只有
+- 主题：两条独立的轴 —— 深浅色写 `<html data-theme>`（`UiDarkModeToggle`），
+  预置主色写 `<html data-brand>`（`UiBrandPicker`）。预置清单只有
   `src/theme/presets.json` 一份（13 套，按 OKLCH 色相从赤到紫排列），
   改完跑 `npm run build:theme-presets`。
   **预置色做背景固定用白字**，不按对比度翻深；深色模式下实心底也不提亮。

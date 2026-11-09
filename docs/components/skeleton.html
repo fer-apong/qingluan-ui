@@ -30,9 +30,11 @@
 <h1>UiSkeleton 骨架屏</h1>
 <p class="sub">内容加载中的占位块。形状要贴近真实内容。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">灰色块 + 微光动画，占住「马上会有内容」的位置。四种预设形状，按真实内容的排布画出来：</p>
-<div class="tablewrap"><table><thead><tr><th><code>preset</code></th><th>画出来是什么</th></tr></thead><tbody><tr><td><code>card</code></td><td>16:9 媒体位 + 三行文字，顶部圆角与卡片一致</td></tr><tr><td><code>list</code></td><td>圆形头像 + 两行文字，按 <code>rows</code> 重复</td></tr><tr><td><code>table</code></td><td>表头行 + <code>rows</code> 行，每行 <code>columns</code> 等分列</td></tr><tr><td><code>paragraph</code></td><td><code>rows</code> 行正文，末行短</td></tr></tbody></table></div>
-<p class="sub">卡片预设通常直接放进 <code>.card</code>：</p>
+<p class="sub">灰色块 + 微光动画，占住「马上会有内容」的位置。四种预设形状按真实内容的排布画出来；预设覆盖不到的，用单块自己拼。</p>
+<div class="tablewrap"><table><thead><tr><th>形状</th><th>怎么给</th><th>画出来是什么</th></tr></thead><tbody><tr><td>卡片</td><td><code>preset=&quot;card&quot;</code></td><td>16:9 媒体位 + 三行文字，顶部圆角与卡片一致</td></tr><tr><td>列表</td><td><code>preset=&quot;list&quot;</code></td><td>圆形头像 + 两行文字，按 <code>rows</code> 重复</td></tr><tr><td>表格</td><td><code>preset=&quot;table&quot;</code></td><td>表头行 + <code>rows</code> 行，每行 <code>columns</code> 等分列</td></tr><tr><td>段落</td><td><code>preset=&quot;paragraph&quot;</code></td><td><code>rows</code> 行正文，末行短</td></tr><tr><td>单块</td><td>不传 <code>preset</code></td><td><code>width</code> / <code>height</code> / <code>radius</code> 各画一块，由外层容器排布</td></tr></tbody></table></div>
+<p class="sub">下面五种形态各一段。四种预设的代码只差 <code>preset</code> 与 <code>rows</code> / <code>columns</code>。</p>
+<h3 id="h3-卡片">卡片</h3>
+<p class="sub">卡片预设通常直接放进 <code>.card</code>，媒体位与正文的尺寸都照真实卡片取：</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="skeleton"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSkeleton preset=&quot;card&quot; class=&quot;card&quot; /&gt;</pre></div></div>
 <h3 id="h3-列表">列表</h3>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="skeleton-list"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSkeleton preset=&quot;list&quot; :rows=&quot;3&quot; /&gt;</pre></div></div>
@@ -41,7 +43,7 @@
 <h3 id="h3-段落">段落</h3>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="skeleton-paragraph"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSkeleton preset=&quot;paragraph&quot; :rows=&quot;4&quot; /&gt;</pre></div></div>
 <h3 id="h3-单块">单块</h3>
-<p class="sub">预设覆盖不到的形状，用单块自己拼。骨架块本身不带外边距，行间距由外层容器给：</p>
+<p class="sub">单块本身不带外边距，行间距由外层容器给 —— 要用几块就写几块，用 <code>flex-direction: column</code> 的容器把它们排成一行行：</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="skeleton-block"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;div class=&quot;sk-stack&quot;&gt;
   &lt;UiSkeleton width=&quot;100%&quot; height=&quot;120px&quot; radius=&quot;lg&quot; /&gt;
   &lt;UiSkeleton width=&quot;72%&quot; height=&quot;15px&quot; /&gt;
@@ -62,6 +64,72 @@ import { UiSkeleton } from &quot;ui-standards&quot;;
   &lt;/section&gt;
 &lt;/template&gt;</pre>
 <p class="sub">数据到位后把 <code>aria-busy</code> 去掉、换成真实内容即可 —— 组件不检测加载状态。 <code>aria-busy</code> 与 <code>label</code> 是两层信息，不冲突：外层说「这个区域正在更新」，骨架自己说「正在加载什么」。只给其中一个也能工作。</p>
+<h3 id="h3-嵌进别的组件">嵌进别的组件</h3>
+<p class="sub">骨架要套在真实组件里时，<b>填进那个组件的插槽，不要另写一套结构</b>。 <code>UiCard</code> 有 <code>#media</code> 与默认插槽，把骨架塞进去，卡片自己的边框、圆角、内边距全部照旧：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="skeleton-in-card"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard&gt;
+  &lt;template #media&gt;
+    &lt;UiSkeleton width=&quot;100%&quot; height=&quot;100%&quot; /&gt;
+  &lt;/template&gt;
+  &lt;div class=&quot;sk-card-body&quot;&gt;
+    &lt;UiSkeleton width=&quot;62%&quot; height=&quot;15px&quot; /&gt;
+    &lt;UiSkeleton width=&quot;88%&quot; height=&quot;12px&quot; /&gt;
+    &lt;UiSkeleton width=&quot;44%&quot; height=&quot;12px&quot; /&gt;
+  &lt;/div&gt;
+&lt;/UiCard&gt;</pre></div></div>
+<pre class="lang-css">.sk-card-body { display: flex; flex-direction: column; gap: var(--space-2); }</pre>
+<ul class="md-list"><li><code>#media</code> 是一条 16:9 的裁切带，骨架写 <code>width/height: 100%</code> 就铺满它，不要写固定高度 —— 那会把卡片撑变形。</li><li>正文区已经是 <code>.card__text</code>（14px、次要色），行距仍要自己给。</li></ul>
+<p class="sub">同样的道理适用于任何有插槽的组件：骨架只是「一块占位」，位置由宿主组件的结构决定。<b>没有插槽的组件（如 <code>UiList</code>）不能塞骨架</b> —— 它的每一项都是数据驱动的，加载态应该整个换成 <code>preset=&quot;list&quot;</code>，而不是往列表里插灰块。</p>
+<h3 id="h3-三态切换">三态切换</h3>
+<p class="sub">一个区域通常有「加载中 / 有数据 / 空」三种状态。骨架只管第一种，后两种分别是真实内容与 <code>UiEmpty</code>，三者由使用方按同一个状态变量切换：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="skeleton-states"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+
+const state = ref&lt;&quot;loading&quot; | &quot;ready&quot; | &quot;empty&quot;&gt;(&quot;loading&quot;);
+const invited = ref(false);
+const members = [
+  { title: &quot;陈静&quot;, desc: &quot;产品 · 2026-09 加入&quot;, href: &quot;#chen&quot; },
+  { title: &quot;李明远&quot;, desc: &quot;研发 · 2026-08 加入&quot;, href: &quot;#li&quot; },
+  { title: &quot;王珂&quot;, desc: &quot;设计 · 2026-07 加入&quot;, href: &quot;#wang&quot; },
+];
+
+/* 空态的按钮通常要真的做事，否则它只是个装饰 */
+function invite() {
+  state.value = &quot;ready&quot;;
+  invited.value = true;
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div :aria-busy=&quot;state === 'loading'&quot;&gt;
+    &lt;UiSkeleton
+      v-if=&quot;state === 'loading'&quot;
+      preset=&quot;list&quot;
+      :rows=&quot;3&quot;
+      label=&quot;正在加载成员列表&quot;
+    /&gt;
+
+    &lt;template v-else-if=&quot;state === 'ready'&quot;&gt;
+      &lt;UiList :items=&quot;members&quot; divided /&gt;
+      &lt;p v-if=&quot;invited&quot; class=&quot;sk-demo-note&quot;&gt;已邀请 1 位成员&lt;/p&gt;
+    &lt;/template&gt;
+
+    &lt;UiEmpty
+      v-else
+      icon=&quot;users&quot;
+      title=&quot;还没有成员&quot;
+      desc=&quot;邀请后他们会出现在这里&quot;
+    &gt;
+      &lt;template #action&gt;
+        &lt;button class=&quot;btn btn--primary btn--sm&quot; type=&quot;button&quot; @click=&quot;invite&quot;&gt;
+          邀请成员
+        &lt;/button&gt;
+      &lt;/template&gt;
+    &lt;/UiEmpty&gt;
+  &lt;/div&gt;
+&lt;/template&gt;</pre></div></div>
+<pre class="lang-css">.sk-demo-note { margin-top: var(--space-3); font-size: var(--fs-sm); color: var(--text-brand); }</pre>
+<p class="sub">三条要点：</p>
+<ul class="md-list"><li><b>三态互斥，用 <code>v-if</code> / <code>v-else-if</code> / <code>v-else</code>。</b> 骨架与真实内容同时存在会渲染出两套结构，读屏也会读到两遍。</li><li><b><code>aria-busy</code> 只跟着加载态走。</b> <code>state === 'loading'</code> 时才是 true；写成常量会让有数据的状态一直被标记为「正在更新」。</li><li><b>骨架的形状要与它替换的那个列表一致。</b> 这里真实内容是 <code>UiList</code> （头像 + 标题/说明），所以用 <code>preset=&quot;list&quot;</code>，不用 <code>card</code>。</li></ul>
 <h2 id="h2-属性">③ 属性</h2>
 <div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>preset</code></td><td><code>&quot;card&quot; | &quot;list&quot; | &quot;table&quot; | &quot;paragraph&quot;</code></td><td>—</td><td>预设形状。<b>传了它就忽略 <code>width</code> / <code>height</code> / <code>radius</code></b></td></tr><tr><td><code>rows</code></td><td><code>number</code></td><td><code>3</code></td><td><code>list</code> / <code>table</code> / <code>paragraph</code> 重复几行</td></tr><tr><td><code>columns</code></td><td><code>number</code></td><td><code>4</code></td><td><code>table</code> 每行几列</td></tr><tr><td><code>width</code></td><td><code>string</code></td><td><code>&quot;100%&quot;</code></td><td>单块宽度，任意 CSS 长度</td></tr><tr><td><code>height</code></td><td><code>string</code></td><td><code>&quot;1em&quot;</code></td><td>单块高度，任意 CSS 长度</td></tr><tr><td><code>radius</code></td><td><code>&quot;xs&quot; | &quot;sm&quot; | &quot;md&quot; | &quot;lg&quot; | &quot;xl&quot; | &quot;2xl&quot; | &quot;pill&quot;</code></td><td><code>&quot;sm&quot;</code></td><td>单块圆角档位</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>读屏说明。不传是纯装饰；传了变成 <code>role=&quot;status&quot;</code></td></tr></tbody></table></div>
 <p class="sub"><code>rows</code> / <code>columns</code> 只对预设形态有效；单块忽略它们。</p>

@@ -63,7 +63,7 @@ const CATEGORIES = [
   {
     id: "theme",
     title: "主题与语言",
-    slugs: ["theme-picker", "theme-toggle", "locale-provider"],
+    slugs: ["brand-picker", "dark-mode-toggle", "locale-provider"],
   },
   {
     id: "common",

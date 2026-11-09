@@ -74,7 +74,7 @@ const GROUPS: Array<{ id: string; title: string; files: string[] }> = [
     title: "组件",
     files: ["form.html", "components.html", "classes.html", "icon-picker.html"],
   },
-  { id: "guide", title: "指南", files: ["images.html", "patterns.html"] },
+  { id: "guide", title: "指南", files: ["i18n.html", "images.html", "patterns.html"] },
 ];
 
 /* 组件页按分类收进「组件」这一项的子级 —— 37 个组件平铺会让侧栏失控。

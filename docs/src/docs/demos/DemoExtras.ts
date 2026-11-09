@@ -1,8 +1,10 @@
-import { defineComponent, h, onBeforeUnmount, onMounted, ref, type PropType } from "vue";
+import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref, type PropType } from "vue";
 import { registerIcons } from "@/vue";
 import IconWall from "./IconWall.vue";
 import {
   UiEmpty,
+  UiField,
+  UiInput,
   UiSkeleton,
   UiCard,
   UiBreadcrumb,
@@ -25,10 +27,14 @@ import {
   UiDatePicker,
   UiSiteHeader,
   UiSiteFooter,
-  UiThemeToggle,
-  UiThemePicker,
+  UiDarkModeToggle,
+  UiBrandPicker,
   UiLocaleProvider,
   UiPagination,
+  THEME_PRESETS,
+  uiLocales,
+  registerUiLocale,
+  useUiLocale,
 } from "@/vue";
 
 /* ============================================================
@@ -148,7 +154,9 @@ export const DemoEmpty = defineComponent({
 export const DemoSkeleton = defineComponent({
   props: {
     variant: {
-      type: String as PropType<"card" | "list" | "table" | "paragraph" | "block">,
+      type: String as PropType<
+        "card" | "list" | "table" | "paragraph" | "block" | "in-card" | "states"
+      >,
       default: "card",
     },
   },
@@ -158,7 +166,34 @@ export const DemoSkeleton = defineComponent({
        list      头像 + 两行，按 rows 重复
        table     表头 + rows 行 × columns 列
        paragraph 多行正文，末行短
-       block     单块：width / height / radius */
+       block     单块：width / height / radius
+       in-card   骨架嵌进 UiCard：媒体位与正文各填骨架
+       states    三态切换：加载中 / 有数据 / 空，按钮真能切 */
+
+    /* 三态演示的状态要在 setup 里建一次，不能放在 render 里 ——
+       每次渲染都 new 一个 ref，点按钮就再也改不动了。 */
+    const state = ref<"loading" | "ready" | "empty">("loading");
+    const invited = ref(false);
+    const members = [
+      { title: "陈静", desc: "产品 · 2026-09 加入", href: "#chen" },
+      { title: "李明远", desc: "研发 · 2026-08 加入", href: "#li" },
+      { title: "王珂", desc: "设计 · 2026-07 加入", href: "#wang" },
+    ];
+    const chip = (label: string, value: "loading" | "ready" | "empty") =>
+      h(
+        "button",
+        {
+          class: `btn btn--sm ${state.value === value ? "btn--primary" : "btn--outline"}`,
+          type: "button",
+          "aria-pressed": state.value === value,
+          onClick: () => {
+            state.value = value;
+            if (value !== "empty") invited.value = false;
+          },
+        },
+        label,
+      );
+
     return () => {
       switch (props.variant) {
         case "list":
@@ -182,6 +217,65 @@ export const DemoSkeleton = defineComponent({
               h(UiSkeleton, { width: "72%", height: "15px" }),
               h(UiSkeleton, { width: "48%", height: "12px" }),
             ]),
+          ]);
+        case "in-card":
+          /* 骨架嵌进真实组件：媒体位用 height:100% 铺满 card__media 的
+             16:9 裁切带，正文三行放进默认插槽。骨架跟着卡片结构走，
+             内容出现时卡片高度不跳。 */
+          return h("div", { class: "skdemo" }, [
+            h(UiCard, null, {
+              media: () => h(UiSkeleton, { width: "100%", height: "100%" }),
+              default: () =>
+                h("div", { class: "sk-card-body" }, [
+                  h(UiSkeleton, { width: "62%", height: "15px" }),
+                  h(UiSkeleton, { width: "88%", height: "12px" }),
+                  h(UiSkeleton, { width: "44%", height: "12px" }),
+                ]),
+            }),
+          ]);
+        case "states":
+          return h("div", { class: "skdemo skdemo--wide" }, [
+            h("div", { class: "sk-states-bar" }, [
+              chip("加载中", "loading"),
+              chip("有数据", "ready"),
+              chip("空", "empty"),
+            ]),
+            state.value === "loading"
+              ? h(
+                  "div",
+                  { "aria-busy": "true" },
+                  [h(UiSkeleton, { preset: "list", rows: 3, label: "正在加载成员列表" })],
+                )
+              : state.value === "empty"
+                ? h(
+                    UiEmpty,
+                    {
+                      icon: "users",
+                      title: "还没有成员",
+                      desc: "邀请后他们会出现在这里",
+                    },
+                    {
+                      action: () =>
+                        h(
+                          "button",
+                          {
+                            class: "btn btn--primary btn--sm",
+                            type: "button",
+                            onClick: () => {
+                              invited.value = true;
+                              state.value = "ready";
+                            },
+                          },
+                          "邀请成员",
+                        ),
+                    },
+                  )
+                : h("div", null, [
+                    h(UiList, { items: members, divided: true }),
+                    invited.value
+                      ? h("p", { class: "sk-demo-note" }, "已邀请 1 位成员")
+                      : null,
+                  ]),
           ]);
         default:
           return h("div", { class: "skdemo" }, [
@@ -1447,55 +1541,222 @@ export const DemoSiteFooter = defineComponent({
   },
 });
 
-/* ---------- 主题切换 ---------- */
+/* ---------- 明暗模式切换 ---------- */
 export const DemoThemeToggle = defineComponent({
   setup() {
+    /* 只读当前状态用于回显：真实的切换由组件自己写 data-theme，
+       这里不接管状态。跟随系统时同时显示「实际生效的明暗」——
+       这两者不同正是「跟随系统」这一态的全部内容。 */
+    let observer: MutationObserver | null = null;
+    let mq: MediaQueryList | null = null;
+    const mode = ref<"light" | "dark" | "system">("system");
+    const systemDark = ref(false);
+
+    const read = (): void => {
+      if (typeof document === "undefined") return;
+      const attr = document.documentElement.getAttribute("data-theme");
+      mode.value = attr === "light" || attr === "dark" ? attr : "system";
+      systemDark.value = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    };
+    const onSystem = (): void => read();
+
+    onMounted(() => {
+      read();
+      /* data-theme 是组件直接写的属性，没有事件可听 —— 用 MutationObserver。
+         attributeFilter 只盯这一条，开销可忽略。 */
+      observer = new MutationObserver(read);
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
+      mq = window.matchMedia("(prefers-color-scheme: dark)");
+      mq.addEventListener("change", onSystem);
+    });
+    onBeforeUnmount(() => {
+      observer?.disconnect();
+      mq?.removeEventListener("change", onSystem);
+    });
+
+    const label = computed(() => {
+      if (mode.value === "dark") return "深色";
+      if (mode.value === "light") return "浅色";
+      return `跟随系统（当前系统：${systemDark.value ? "深色" : "浅色"}）`;
+    });
+
     return () =>
-      h("div", { class: "cdemo__row cdemo__row--inline", style: "gap: var(--space-4)" }, [
-        h(UiThemeToggle),
-        h("span", { class: "sub" }, "点一下循环：浅色 → 深色 → 跟随系统。偏好存在 localStorage。"),
+      h("div", { class: "tpdemo" }, [
+        h("div", { class: "tpdemo__bar" }, [h(UiDarkModeToggle)]),
+        h("div", { class: "tpdemo__readout" }, [
+          h("span", { class: "tpdemo__lab" }, "当前模式"),
+          h("code", { class: "tpdemo__value" }, label.value),
+        ]),
       ]);
   },
 });
 
-/* ---------- 主题色（预置）选择 ---------- */
+/* ---------- 主色选择 ---------- */
 export const DemoThemePicker = defineComponent({
   setup() {
+    /* 只读当前生效项用于文字回显：真实的切换由组件自己写 data-brand，
+       这里不接管状态，只在自己被 brandchange / brandsync 通知时更新。 */
+    const current = ref(
+      typeof document === "undefined"
+        ? ""
+        : document.documentElement.getAttribute("data-brand") ?? "",
+    );
+    const label = computed(() => {
+      const found = THEME_PRESETS.find((p) => p.id === current.value);
+      return found ? `${found.name} · ${found.primary}` : "默认（项目自己的主色）";
+    });
+
+    function sync(): void {
+      current.value = document.documentElement.getAttribute("data-brand") ?? "";
+    }
+    onMounted(() => {
+      sync();
+      document.addEventListener("brandchange", sync);
+      document.addEventListener("brandsync", sync);
+    });
+    onBeforeUnmount(() => {
+      document.removeEventListener("brandchange", sync);
+      document.removeEventListener("brandsync", sync);
+    });
+
     return () =>
-      h("div", { class: "cdemo__row cdemo__row--inline", style: "gap: var(--space-4)" }, [
-        h(UiThemePicker),
-        h(
-          "span",
-          { class: "sub" },
-          "点调色板展开八套预置主题，选中后整站换色。偏好存在 localStorage。",
-        ),
+      h("div", { class: "tpdemo" }, [
+        /* 只放按钮本身 —— 页面正文已经说明它是什么，演示区不再重复一句。 */
+        h("div", { class: "tpdemo__bar" }, [h(UiBrandPicker)]),
+        h("div", { class: "tpdemo__readout" }, [
+          h("span", { class: "tpdemo__lab" }, "当前生效"),
+          h("code", { class: "tpdemo__value" }, label.value),
+        ]),
       ]);
   },
 });
 
 /* ---------- 语言上下文 ---------- */
 export const DemoLocaleProvider = defineComponent({
-  setup() {
-    const locale = ref<"zh-CN" | "en">("zh-CN");
+  props: {
+    variant: {
+      type: String as PropType<"switch" | "custom" | "t-fn">,
+      default: "switch",
+    },
+  },
+  setup(props) {
+    /* switch  中文 / English 切换：看得到「选填」「把文件拖到这里」跟着变
+       custom  registerUiLocale 注册第三门语言（日语），缺的键回退中文
+       t-fn    自己的组件用 t() 读内置文案 —— 证明 t() 是响应式的 */
+
+    /* 一个「自己的组件」：只用 t()，不含任何内置组件。
+       它的文字应该跟着 Provider 换语言。 */
+    const CustomPager = defineComponent({
+      setup() {
+        const { t } = useUiLocale();
+        return () =>
+          h("div", { class: "lpdemo__pager" }, [
+            h(
+              "button",
+              { type: "button", class: "btn btn--outline btn--sm" },
+              t("pagination.prev"),
+            ),
+            h("span", { class: "lpdemo__page" }, t("pagination.page", { page: 3 })),
+            h(
+              "button",
+              { type: "button", class: "btn btn--outline btn--sm" },
+              t("pagination.next"),
+            ),
+          ]);
+      },
+    });
+
+    const locale = ref<string>("zh-CN");
+
+    /* 自定义语言包只写两条，其余键靠回退 —— 演示「缺键回退中文」 */
+    registerUiLocale("ja-demo", {
+      ...uiLocales["zh-CN"]!,
+      "field.optional": "任意",
+      "upload.drop": "ここにファイルをドロップ、または",
+      "upload.pick": "クリックして選択",
+    });
+
+    const pick = (name: string) =>
+      h(
+        "button",
+        {
+          class:
+            locale.value === name ? "btn btn--primary btn--sm" : "btn btn--outline btn--sm",
+          type: "button",
+          "aria-pressed": locale.value === name,
+          onClick: () => {
+            locale.value = name;
+          },
+        },
+        name === "ja-demo" ? "日本語" : name === "en" ? "English" : "中文",
+      );
+
+    /* 用「看得见」的文案做演示：分页的「上一页」只在 aria-label 里，
+       视觉上什么都没变 —— 读者点了会以为组件没生效。 */
+    const stage = () =>
+      h(
+        UiLocaleProvider,
+        { locale: locale.value },
+        {
+          default: () => [
+            h(
+              "div",
+              { class: "lpdemo__row" },
+              [
+                h(UiField, { label: "联系人", optional: true }, {
+                  default: () => h(UiInput, { modelValue: "", placeholder: "输入姓名" }),
+                }),
+              ],
+            ),
+            h("div", { class: "lpdemo__row" }, [
+              h(UiUpload, { label: "附件", hint: "" }),
+            ]),
+          ],
+        },
+      );
+
+    if (props.variant === "t-fn") {
+      /* 只有 t()、没有内置组件：证明 t() 也在 Provider 的上下文里，
+         并且是响应式的 —— 切语言时自己的组件跟着变。 */
+      return () =>
+        h("div", { class: "lpdemo" }, [
+          h("div", { class: "lpdemo__bar" }, [pick("zh-CN"), pick("en")]),
+          h(UiLocaleProvider, { locale: locale.value }, {
+            default: () => h(CustomPager),
+          }),
+          h(
+            "p",
+            { class: "lpdemo__note" },
+            "上面这三个字全部来自 t()，没有用任何内置组件 —— 你的组件也能这样读同一套文案。",
+          ),
+        ]);
+    }
+
+    if (props.variant === "custom") {
+      return () =>
+        h("div", { class: "lpdemo" }, [
+          h("div", { class: "lpdemo__bar" }, [pick("zh-CN"), pick("ja-demo")]),
+          stage(),
+          h(
+            "p",
+            { class: "lpdemo__note" },
+            "日语包只注册了三条，其余键回退中文 —— 这正是「缺键不回退成 undefined」的保证。",
+          ),
+        ]);
+    }
+
     return () =>
-      h("div", { class: "cdemo__row cdemo__row--stack" }, [
-        h("div", { style: "display: flex; gap: var(--space-2)" }, [
-          h("button", {
-            class: locale.value === "zh-CN" ? "btn btn--primary btn--sm" : "btn btn--outline btn--sm",
-            type: "button",
-            onClick: () => (locale.value = "zh-CN"),
-          }, "中文"),
-          h("button", {
-            class: locale.value === "en" ? "btn btn--primary btn--sm" : "btn btn--outline btn--sm",
-            type: "button",
-            onClick: () => (locale.value = "en"),
-          }, "English"),
-        ]),
-        /* 只包一个分页：切换语言后它的 aria-label 与翻页按钮名称会跟着变 */
-        h(UiLocaleProvider, { locale: locale.value }, {
-          default: () => h(UiPagination, { page: 3, totalPages: 12 }),
-        }),
-        h("span", { class: "sub" }, "组件的内置文案（上一页 / 第 N 页）跟着语言包切换；业务文案不受影响。"),
+      h("div", { class: "lpdemo" }, [
+        h("div", { class: "lpdemo__bar" }, [pick("zh-CN"), pick("en")]),
+        stage(),
+        h(
+          "p",
+          { class: "lpdemo__note" },
+          "「选填」「把文件拖到这里」这类内置文案跟着语言包变；你传的 label、placeholder 不变。",
+        ),
       ]);
   },
 });

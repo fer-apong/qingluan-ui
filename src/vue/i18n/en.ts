@@ -56,13 +56,13 @@ export const en: UiMessages = {
   "sideNav.expand": "Expand navigation",
   "sideNav.collapse": "Collapse navigation",
 
-  "theme.label": "Appearance",
-  "theme.light": "Light",
-  "theme.dark": "Dark",
-  "theme.system": "System",
+  "darkMode.label": "Dark mode",
+  "darkMode.light": "Light",
+  "darkMode.dark": "Dark",
+  "darkMode.system": "System",
 
-  "themePicker.title": "Theme color",
-  "themePicker.current": "Theme color: {name}",
-  "themePicker.default": "Default",
-  "themePicker.defaultLine": "The color from your own config",
+  "brandPicker.title": "Primary color",
+  "brandPicker.current": "Primary color: {name}",
+  "brandPicker.default": "Default",
+  "brandPicker.defaultLine": "The color from your own config",
 };

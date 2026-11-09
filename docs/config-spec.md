@@ -339,12 +339,12 @@ const r = ThemeLive.resolved();
 | 预置清单 | `src/theme/presets.json` | `{ default, presets: [{ id, name, primary }] }` |
 | 生成的变量块 | `src/styles/theme-presets.generated.css` | 每套输出 `[data-brand="<id>"]` 的浅色 / 深色两组变量 |
 | 生成命令 | `node scripts/build-theme-presets.mjs` | 仓库脚本；使用方把生成的 CSS 一起带走即可 |
-| 切换组件 | `<UiThemePicker />` | 图标按钮 + 下拉菜单，写 `<html data-brand>` |
+| 切换组件 | `<UiBrandPicker />` | 图标按钮 + 下拉菜单，写 `<html data-brand>` |
 | 记住选择 | `localStorage["ui-theme-brand"]` | 没有选择时页面上不存在 `data-brand` |
 
 **后台要不要开放「预置几套、叫什么名字」？** 可以开放，但改完必须重新生成
 CSS 变量块 —— 只改 JSON 不生成，菜单里会多出一项、点下去没有颜色变化。
-调用方也可以给 `UiThemePicker` 传自己的 `:presets` 精简列表。
+调用方也可以给 `UiBrandPicker` 传自己的 `:presets` 精简列表。
 
 **预置与自定义主色互斥。** 一个站点要么在 `theme.config.json` 里定死一个主色，
 要么让用户从预置里选；两条路都能改主色时，预置块的选择器特异性更高，

@@ -3,8 +3,8 @@ import { mount } from "@vue/test-utils";
 import { defineComponent, h, nextTick, ref } from "vue";
 import UiPagination from "../components/UiPagination.vue";
 import UiLocaleProvider from "../components/UiLocaleProvider.vue";
-import UiThemeToggle from "../components/UiThemeToggle.vue";
-import UiThemePicker from "../components/UiThemePicker.vue";
+import UiDarkModeToggle from "../components/UiDarkModeToggle.vue";
+import UiBrandPicker from "../components/UiBrandPicker.vue";
 import UiUpload from "../components/UiUpload.vue";
 import UiSlider from "../components/UiSlider.vue";
 import UiField from "../components/UiField.vue";
@@ -93,7 +93,7 @@ describe("i18n", () => {
   });
 });
 
-describe("主题", () => {
+describe("明暗模式（data-theme）", () => {
   it("防闪白脚本读写约定的存储键", () => {
     expect(THEME_INIT_SCRIPT).toContain(THEME_STORAGE_KEY);
     expect(THEME_INIT_SCRIPT).toContain("data-theme");
@@ -101,7 +101,7 @@ describe("主题", () => {
 
   it("默认跟随系统：移除 data-theme 属性", async () => {
     document.documentElement.removeAttribute("data-theme");
-    const wrapper = mount(UiThemeToggle, { attachTo: document.body });
+    const wrapper = mount(UiDarkModeToggle, { attachTo: document.body });
     await nextTick();
     await nextTick();
     expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
@@ -110,7 +110,7 @@ describe("主题", () => {
 
   it("循环顺序：浅色 → 深色 → 跟随系统", async () => {
     document.documentElement.removeAttribute("data-theme");
-    const wrapper = mount(UiThemeToggle, {
+    const wrapper = mount(UiDarkModeToggle, {
       props: { defaultMode: "light" },
       attachTo: document.body,
     });
@@ -130,15 +130,51 @@ describe("主题", () => {
   });
 
   it("按钮有可访问名称，且说明当前状态", async () => {
-    const wrapper = mount(UiThemeToggle, {
-      props: { defaultMode: "dark" },
+    const wrapper = mount(UiDarkModeToggle, {
+      props: { defaultMode: "dark", storageKey: "probe-aria-dark" },
       attachTo: document.body,
     });
     await nextTick();
     const label = wrapper.get("button").attributes("aria-label");
     expect(label).toBeTruthy();
     expect(label).toContain("深色");
+    /* 前缀要与组件名对上：aria-label 读作「明暗：深色」，
+       不是「外观」或「主题色」—— 后两个词在本仓库指别的东西。 */
+    expect(label).toContain("明暗");
     wrapper.unmount();
+  });
+
+  /* 图标必须按「用户选的模式」画，不能按 resolved 画。
+     resolved 只有 light/dark，按它判断时显示器那个分支是死代码 ——
+     系统浅色下「跟随系统」会画成太阳，用户看不出自己在系统态。
+     三个模式的图标各有一个特征：太阳有 8 条短线、月亮是弧、显示器是圆角矩形。
+
+     ⚠️ 每个用例用独立的 storageKey：读取顺序是「存储值 > defaultMode」，
+        共用键时前一个用例写进去的模式会盖掉后一个的 defaultMode。 */
+  it("三种模式各画各的图标 —— 跟随系统必须是显示器", async () => {
+    const iconOf = (w: ReturnType<typeof mount>): string => {
+      const html = w.get("button svg").html();
+      /* 三个图标的特征片段（取自 data.generated.ts 的实际路径）：
+         显示器 M3 5a1 1 0 / 月亮 7.92 12.446 / 太阳 M8 12a4 4 */
+      if (html.includes("M3 5a1 1 0")) return "monitor";
+      if (html.includes("7.92 12.446")) return "moon";
+      return "sun";
+    };
+
+    for (const [mode, expected] of [
+      ["light", "sun"],
+      ["dark", "moon"],
+      ["system", "monitor"],
+    ] as const) {
+      const wrapper = mount(UiDarkModeToggle, {
+        props: { defaultMode: mode, storageKey: `probe-icon-${mode}` },
+        attachTo: document.body,
+      });
+      await nextTick();
+      await nextTick();
+      expect(iconOf(wrapper), `defaultMode=${mode} 的图标`).toBe(expected);
+      wrapper.unmount();
+    }
   });
 });
 
@@ -254,7 +290,7 @@ describe("UiField 两种关联模式", () => {
   });
 });
 
-describe("UiThemePicker", () => {
+describe("UiBrandPicker（主色 data-brand）", () => {
   /* happy-dom 这个版本的 localStorage 不可用（只挂了个占位对象），
      组件里的 try/catch 会把它吞掉 —— 那样就测不到「偏好被记住」。
      这里装一个最小实现，只覆盖 Storage 的六个成员。 */
@@ -298,7 +334,7 @@ describe("UiThemePicker", () => {
   });
 
   it("菜单 = 默认槽 + 十三套预置，共 14 项", async () => {
-    const wrapper = mount(UiThemePicker, { attachTo: document.body });
+    const wrapper = mount(UiBrandPicker, { attachTo: document.body });
     await nextTick();
     await wrapper.get("button").trigger("click");
     await nextTick();
@@ -312,7 +348,7 @@ describe("UiThemePicker", () => {
   });
 
   it("点击预置写 <html data-brand> 并存 localStorage", async () => {
-    const wrapper = mount(UiThemePicker, { attachTo: document.body });
+    const wrapper = mount(UiBrandPicker, { attachTo: document.body });
     await nextTick();
     await wrapper.get("button").trigger("click");
     await nextTick();
@@ -331,7 +367,7 @@ describe("UiThemePicker", () => {
   it("从预置切回默认槽：移除 data-brand 并清掉存储", async () => {
     document.documentElement.setAttribute("data-brand", "jiao-hong");
     localStorage.setItem("ui-theme-brand", "jiao-hong");
-    const wrapper = mount(UiThemePicker, { attachTo: document.body });
+    const wrapper = mount(UiBrandPicker, { attachTo: document.body });
     await nextTick();
     await wrapper.get("button").trigger("click");
     await nextTick();
@@ -349,7 +385,7 @@ describe("UiThemePicker", () => {
   it("菜单项是 menuitemradio，只有当前项 aria-checked", async () => {
     /* 当前项只认 DOM 上生效的 data-brand —— 先写属性再挂载 */
     document.documentElement.setAttribute("data-brand", "bi-qing");
-    const wrapper = mount(UiThemePicker, { attachTo: document.body });
+    const wrapper = mount(UiBrandPicker, { attachTo: document.body });
     await nextTick();
     await wrapper.get("button").trigger("click");
     await nextTick();
@@ -363,7 +399,7 @@ describe("UiThemePicker", () => {
   });
 
   it("没有 data-brand 时勾在默认槽上，而不是某套预置", async () => {
-    const wrapper = mount(UiThemePicker, { attachTo: document.body });
+    const wrapper = mount(UiBrandPicker, { attachTo: document.body });
     await nextTick();
     await wrapper.get("button").trigger("click");
     await nextTick();
@@ -374,12 +410,12 @@ describe("UiThemePicker", () => {
     expect(checked).toHaveLength(1);
     expect(checked[0]!.textContent).toContain("默认");
     /* 触发器如实说明当前是默认色 */
-    expect(wrapper.get("button").attributes("aria-label")).toBe("主题色：默认");
+    expect(wrapper.get("button").attributes("aria-label")).toBe("主色：默认");
     wrapper.unmount();
   });
 
   it("没选过时不写 data-brand —— 项目自己的主色不被覆盖", async () => {
-    const wrapper = mount(UiThemePicker, { attachTo: document.body });
+    const wrapper = mount(UiBrandPicker, { attachTo: document.body });
     await nextTick();
     await nextTick();
     expect(document.documentElement.hasAttribute("data-brand")).toBe(false);

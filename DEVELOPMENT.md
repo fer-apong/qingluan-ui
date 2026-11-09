@@ -335,8 +335,8 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 
 | 组件 | 文档页 | 六段 | 演示岛 |
 |---|---|---|---|
-| `UiThemePicker` | `theme-picker.md` | ✓ | ✓ |
-| `UiThemeToggle` | `theme-toggle.md` | ✓ | ✓ |
+| `UiBrandPicker` | `brand-picker.md` | ✓ | ✓ |
+| `UiDarkModeToggle` | `dark-mode-toggle.md` | ✓ | ✓ |
 | `UiLocaleProvider` | `locale-provider.md` | ✓ | ✓ |
 
 **通用**
@@ -506,7 +506,7 @@ import "ui-standards/styles";
 ```vue
 <!-- App.vue -->
 <UiLocaleProvider locale="zh-CN">
-  <UiThemeToggle />
+  <UiDarkModeToggle />
   <UiTabs :tabs="tabs" />
 </UiLocaleProvider>
 ```
@@ -541,8 +541,8 @@ import "ui-standards/styles";
 
 | 轴 | 写哪里 | 组件 | 数据来源 |
 |---|---|---|---|
-| 深浅色 | `<html data-theme>` | `UiThemeToggle` / `useTheme()` | 无（三态固定） |
-| 主色（预置） | `<html data-brand>` | `UiThemePicker` / `useThemePreset()` | `src/theme/presets.json` |
+| 深浅色 | `<html data-theme>` | `UiDarkModeToggle` / `useTheme()` | 无（三态固定） |
+| 主色（预置） | `<html data-brand>` | `UiBrandPicker` / `useThemePreset()` | `src/theme/presets.json` |
 
 - `useTheme()` 三态：`light` / `dark` / `system`。跟随系统时**移除**该属性，
   让 `prefers-color-scheme` 生效。

@@ -67,20 +67,20 @@ export interface UiMessages {
   "sideNav.expand": string;
   "sideNav.collapse": string;
 
-  /** 主题切换 */
-  "theme.label": string;
-  "theme.light": string;
-  "theme.dark": string;
-  "theme.system": string;
+  /** 明暗模式（UiDarkModeToggle，写 data-theme） */
+  "darkMode.label": string;
+  "darkMode.light": string;
+  "darkMode.dark": string;
+  "darkMode.system": string;
 
-  /** 主题色选择 */
-  "themePicker.title": string;
+  /** 主色选择（UiBrandPicker，写 data-brand） */
+  "brandPicker.title": string;
   /** 默认槽的显示名（项目自己生成的主色） */
-  "themePicker.default": string;
+  "brandPicker.default": string;
   /** 默认槽的副行说明 */
-  "themePicker.defaultLine": string;
+  "brandPicker.defaultLine": string;
   /** 触发器的可访问名称，"{name}" 会被替换成当前预置名 */
-  "themePicker.current": string;
+  "brandPicker.current": string;
 }
 
 export type UiMessageKey = keyof UiMessages;

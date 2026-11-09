@@ -171,7 +171,8 @@ base → fonts → fonts-latin → tokens → layout → components → utilitie
 
 ### 2b. 预置主题切换
 
-\`styles/theme-presets.generated.css\` 里预置了八套主色，每套是一个
+\`styles/theme-presets.generated.css\` 里预置了若干套主色（清单见
+\`theme/presets.json\`，当前数量以它为准），每套是一个
 \`[data-brand="<id>"]\` 的变量块。用 \`<UiThemePicker />\` 或自己给 \`<html>\`
 写 \`data-brand\` 即可切换，全站生效：
 

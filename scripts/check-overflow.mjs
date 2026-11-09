@@ -64,6 +64,39 @@ const COMPONENT_CLASSES = (() => {
   return data.groups.flatMap((g) => g.classes.map((c) => c.name));
 })();
 
+/* 图标数量 —— 唯一来源是生成物 data.generated.ts。文档里「330 个界面
+   图标」「71 个品牌 logo」这类数字曾经长期写成 329，没有任何检查能发现：
+   页面、README、组件注释各写一份，改图标时没人记得同步。
+
+   这里从源文件数出来，供断言与页面数字对账。 */
+const ICON_COUNTS = (() => {
+  const file = path.join(ROOT, "src", "icons", "data.generated.ts");
+  if (!fs.existsSync(file)) throw new Error("找不到 src/icons/data.generated.ts");
+  const src = fs.readFileSync(file, "utf8");
+  const countIn = (startMark, endMark) => {
+    const start = src.indexOf(startMark);
+    if (start < 0) throw new Error(`data.generated.ts 里找不到 ${startMark}`);
+    const end = endMark ? src.indexOf(endMark, start) : src.length;
+    const block = src.slice(start, end < 0 ? src.length : end);
+    return (block.match(/^\s{2}"[^"]+":/gm) || []).length;
+  };
+  return {
+    ui: countIn("export const UI_ICON_PATHS", "export const BRAND_ICON_PATHS"),
+    brand: countIn("export const BRAND_ICON_PATHS", null),
+  };
+})();
+
+/* 预置主题的套数 —— 唯一来源是 presets.json。文档里写「十三套」这类
+   数字必须与它一致；写死在前端断言里就成了第二份真相。 */
+
+const THEME_PRESET_COUNT = (() => {
+  const file = path.join(ROOT, "src", "theme", "presets.json");
+  if (!fs.existsSync(file)) throw new Error("找不到 src/theme/presets.json");
+  const data = JSON.parse(fs.readFileSync(file, "utf8"));
+  if (!Array.isArray(data.presets)) throw new Error("presets.json 缺少 presets 数组");
+  return data.presets.length;
+})();
+
 /* ---------- 页面清单：从 vite.config.ts 读，不另立一份 ---------- */
 
 /* 页面列表的唯一来源是 docs/vite.config.ts 的 PAGES。这里直接解析它，
@@ -1208,12 +1241,21 @@ async function main() {
           }
         }
         return {
-          demos: demos.map((el) => ({
-            name: el.getAttribute("data-demo"),
-            blocks: el.querySelectorAll(".skeleton").length,
-            ariaHidden: (el.querySelector(".skeleton-set") || el.querySelector(".skeleton"))
-              ?.getAttribute("aria-hidden"),
-          })),
+          demos: demos.map((el) => {
+            /* 只检查骨架自身的根元素。一个演示里可能有多块（嵌进卡片的
+               演示既有媒体位又有正文行），取第一个够用 —— 它们由同一个
+               label 决定，不会一半装饰一半播报。 */
+            const root =
+              el.querySelector(".skeleton-set") ||
+              el.querySelector(".skeleton:not(.card .skeleton)") ||
+              el.querySelector(".skeleton");
+            return {
+              name: el.getAttribute("data-demo"),
+              blocks: el.querySelectorAll(".skeleton").length,
+              ariaHidden: root?.getAttribute("aria-hidden") ?? null,
+              role: root?.getAttribute("role") ?? null,
+            };
+          }),
           card,
         };
       });
@@ -1226,11 +1268,17 @@ async function main() {
             reason: `演示 ${d.name} 一块骨架都没渲染 —— 演示岛没挂载或 preset 写错`,
           });
         }
-        if (d.ariaHidden !== "true") {
+        /* 两种语义都合法：不传 label 是纯装饰（aria-hidden），
+           传了 label 是 role="status"。但**不能两者都没有** ——
+           那样这一组灰块在无障碍树里既没说「是装饰」也没说「在加载什么」。
+           三态演示正是后一种：加载态必须播报，所以它带的是 role=status。 */
+        const decorative = d.ariaHidden === "true";
+        const announced = d.role === "status";
+        if (!decorative && !announced) {
           failures.push({
             page: "components/skeleton",
             width: "—",
-            reason: `演示 ${d.name} 没有 aria-hidden —— 不传 label 时骨架必须是纯装饰`,
+            reason: `演示 ${d.name} 的骨架既没有 aria-hidden 也没有 role="status" —— 不传 label 时必须是纯装饰，传了就要能播报`,
           });
         }
       }
@@ -1274,6 +1322,568 @@ async function main() {
         }
       }
       process.stdout.write("  skeleton · 预设几何与装饰语义 ✓\n");
+    }
+
+    /* ---------- 骨架屏：嵌进组件 + 三态切换真能切 ----------
+       两个应用演示的价值在「点了会变」：三态演示有一排切换按钮，
+       空态的「邀请成员」要真的把状态推进到有数据。
+
+       这类演示失败时页面看起来完全正常 —— 按钮在、样式在、连
+       aria-pressed 都对，只有点下去没反应。所以这里真的点一遍。
+
+       断言：
+         ① 嵌进 UiCard 的演示：媒体位里是骨架，正文三行，卡片本体存在
+         ② 三态演示初始是加载态（有骨架、aria-busy="true"）
+         ③ 点「有数据」→ 出现 .list、骨架消失、aria-busy 不再是 true
+         ④ 点「空」→ 出现 .empty、不再有 aria-busy
+         ⑤ 空态里点「邀请成员」→ 回到有数据并出现回显 */
+    {
+      currentPage = "components/skeleton";
+      await page.goto(`${base}/docs/components/skeleton.html`, { waitUntil: "load", timeout: 20000 });
+      await page.waitForTimeout(500);
+
+      /* ① 嵌进 UiCard */
+      const inCard = await page.evaluate(() => {
+        const d = document.querySelector('[data-demo="skeleton-in-card"]');
+        if (!d) return null;
+        const cardEl = d.querySelector(".card");
+        return {
+          hasCard: !!cardEl,
+          mediaHasSkeleton: !!cardEl?.querySelector(".card__media .skeleton"),
+          bodyLines: cardEl?.querySelectorAll(".sk-card-body .skeleton").length ?? 0,
+        };
+      });
+      if (!inCard) {
+        failures.push({
+          page: "components/skeleton",
+          width: "—",
+          reason: "缺少演示 skeleton-in-card —— 「嵌进别的组件」那一节没有例子",
+        });
+      } else {
+        if (!inCard.hasCard || !inCard.mediaHasSkeleton) {
+          failures.push({
+            page: "components/skeleton",
+            width: "—",
+            reason: "skeleton-in-card 演示里没有真实 .card 或媒体位没有骨架 —— 演示的不再是「嵌进 UiCard」",
+          });
+        }
+        if (inCard.bodyLines < 2) {
+          failures.push({
+            page: "components/skeleton",
+            width: "—",
+            reason: `skeleton-in-card 的正文只有 ${inCard.bodyLines} 行骨架 —— 与真实卡片的正文形状对不上`,
+          });
+        }
+      }
+
+      /* ② 三态：真的点一遍 */
+      const panel = page.locator('[data-demo="skeleton-states"]');
+      if ((await panel.count()) === 0) {
+        failures.push({
+          page: "components/skeleton",
+          width: "—",
+          reason: "缺少演示 skeleton-states —— 「三态切换」那一节没有例子",
+        });
+      } else {
+        const readState = () =>
+          page.evaluate(() => {
+            const s = document.querySelector('[data-demo="skeleton-states"]');
+            const busy = s.querySelector("[aria-busy]");
+            return {
+              hasSkeleton: !!s.querySelector(".skeleton-set"),
+              hasList: !!s.querySelector(".list"),
+              hasEmpty: !!s.querySelector(".empty"),
+              busy: busy?.getAttribute("aria-busy") ?? null,
+              note: s.querySelector(".sk-demo-note")?.textContent?.trim() ?? null,
+            };
+          });
+
+        const initial = await readState();
+        if (!initial.hasSkeleton || initial.busy !== "true") {
+          failures.push({
+            page: "components/skeleton",
+            width: "—",
+            reason: `三态演示初始应是加载态（骨架 + aria-busy=true），实际骨架=${initial.hasSkeleton}、busy=${initial.busy}`,
+          });
+        }
+
+        const clickInPanel = async (name) => {
+          const btn = panel.getByRole("button", { name, exact: true });
+          if ((await btn.count()) !== 1) {
+            failures.push({
+              page: "components/skeleton",
+              width: "—",
+              reason: `三态演示里找不到唯一的「${name}」按钮（命中 ${await btn.count()} 个）`,
+            });
+            return false;
+          }
+          await btn.click();
+          await page.waitForTimeout(150);
+          return true;
+        };
+
+        if (await clickInPanel("有数据")) {
+          const ready = await readState();
+          if (!ready.hasList || ready.hasSkeleton) {
+            failures.push({
+              page: "components/skeleton",
+              width: "—",
+              reason: `点「有数据」后应只剩列表，实际列表=${ready.hasList}、骨架=${ready.hasSkeleton}`,
+            });
+          }
+          if (ready.busy === "true") {
+            failures.push({
+              page: "components/skeleton",
+              width: "—",
+              reason: "点「有数据」后 aria-busy 仍是 true —— 有数据的状态不该继续标记为「正在更新」",
+            });
+          }
+        }
+
+        if (await clickInPanel("空")) {
+          const empty = await readState();
+          if (!empty.hasEmpty || empty.hasList || empty.hasSkeleton) {
+            failures.push({
+              page: "components/skeleton",
+              width: "—",
+              reason: `点「空」后应只剩空状态，实际空状态=${empty.hasEmpty}、列表=${empty.hasList}、骨架=${empty.hasSkeleton}`,
+            });
+          }
+          if (empty.busy !== null) {
+            failures.push({
+              page: "components/skeleton",
+              width: "—",
+              reason: `空状态不该带 aria-busy（读到 ${empty.busy}）—— 骨架已经不在页面上了`,
+            });
+          }
+
+          /* ⑤ 空态里的动作必须真的做事 */
+          const invite = panel.getByRole("button", { name: "邀请成员", exact: true });
+          if ((await invite.count()) === 1) {
+            await invite.click();
+            await page.waitForTimeout(150);
+            const after = await readState();
+            if (!after.hasList || after.hasEmpty) {
+              failures.push({
+                page: "components/skeleton",
+                width: "—",
+                reason: `空态点「邀请成员」后应回到有数据，实际列表=${after.hasList}、空状态=${after.hasEmpty} —— 按钮点了没反应`,
+              });
+            }
+            if (!after.note) {
+              failures.push({
+                page: "components/skeleton",
+                width: "—",
+                reason: "空态点「邀请成员」后没有出现回显文字 —— 演示里看得到、代码块里没有",
+              });
+            }
+          } else {
+            failures.push({
+              page: "components/skeleton",
+              width: "—",
+              reason: "空状态里没有「邀请成员」按钮 —— 空状态没有下一步动作等于死路",
+            });
+          }
+        }
+      }
+      process.stdout.write("  skeleton · 嵌套与三态切换 ✓\n");
+    }
+
+    /* ---------- 主题色选择：菜单项数、默认槽、回显 ----------
+       这一页的文案里写死了两处会随数据变的事实：
+         · 菜单是「默认 + 十三套预置」共 14 项
+         · 默认槽不是预置里的一员，切回它会移除 data-brand 并清存储
+       预置清单从「八套」扩到「十三套」时，演示区的说明文字没跟着改 ——
+       页面上看起来完全正常，只有数字对不上。所以这里直接数 DOM。
+
+       断言：
+         ① 菜单项 = 1 + presets.json 的套数，第一项是默认槽
+         ② 每项都有色块与色名；只有一项 aria-checked
+         ③ 选一套预置：写 data-brand、存 localStorage、回显跟上
+         ④ 切回默认：移除属性、清存储、回显显示「默认」
+         ⑤ 选过预置后刷新，页面上仍是那套（内联脚本 + 组件补写） */
+    {
+      currentPage = "components/brand-picker";
+      await page.goto(`${base}/docs/components/brand-picker.html`, { waitUntil: "load", timeout: 20000 });
+      await page.waitForTimeout(500);
+      /* 从干净状态开始：这一页会改 <html> 属性与 localStorage */
+      await page.evaluate(() => {
+        document.documentElement.removeAttribute("data-brand");
+        try {
+          localStorage.removeItem("ui-theme-brand");
+        } catch {
+          /* ignore */
+        }
+      });
+      await page.reload({ waitUntil: "load" });
+      await page.waitForTimeout(500);
+
+      const expected = THEME_PRESET_COUNT;
+      const trigger = page.locator('[data-demo="brand-picker"] .icon-btn');
+      if ((await trigger.count()) !== 1) {
+        failures.push({
+          page: "components/brand-picker",
+          width: "—",
+          reason: `演示里找不到唯一的调色板按钮（命中 ${await trigger.count()} 个）`,
+        });
+      } else {
+        await trigger.click();
+        await page.waitForTimeout(200);
+
+        const menu = await page.evaluate(() => {
+          const items = [...document.querySelectorAll('[role="menuitemradio"]')];
+          return {
+            count: items.length,
+            first: items[0]?.querySelector(".brand-picker__name")?.textContent?.trim() ?? "",
+            missingSwatch: items.filter((i) => !i.querySelector(".brand-picker__swatch")).length,
+            missingName: items.filter((i) => !i.querySelector(".brand-picker__name")?.textContent?.trim())
+              .length,
+            checkedCount: items.filter((i) => i.getAttribute("aria-checked") === "true").length,
+          };
+        });
+
+        /* ① 项数与数据源对账 —— 文案里的「14 项」不再是手写的 */
+        if (menu.count !== expected + 1) {
+          failures.push({
+            page: "components/brand-picker",
+            width: "—",
+            reason: `菜单有 ${menu.count} 项，presets.json 是 ${expected} 套 + 默认 = ${expected + 1} 项 —— 文档写的数字与实际不符`,
+          });
+        }
+        if (menu.first !== "默认") {
+          failures.push({
+            page: "components/brand-picker",
+            width: "—",
+            reason: `菜单第一项是「${menu.first}」—— 默认槽必须排在最前`,
+          });
+        }
+        if (menu.missingSwatch > 0 || menu.missingName > 0) {
+          failures.push({
+            page: "components/brand-picker",
+            width: "—",
+            reason: `菜单里有 ${menu.missingSwatch} 项缺色块、${menu.missingName} 项缺色名 —— presets 字段名与组件读取的不一致`,
+          });
+        }
+        if (menu.checkedCount !== 1) {
+          failures.push({
+            page: "components/brand-picker",
+            width: "—",
+            reason: `有 ${menu.checkedCount} 项 aria-checked="true" —— 单选状态必须恰好一项`,
+          });
+        }
+
+        /* ③ 选一套预置（取第二项，即第一套预置） */
+        const firstName = await page.evaluate(
+          () =>
+            document
+              .querySelectorAll('[role="menuitemradio"]')[1]
+              ?.querySelector(".brand-picker__name")?.textContent?.trim() ?? "",
+        );
+        const presetItem = page.getByRole("menuitemradio", { name: new RegExp(firstName) }).first();
+        await presetItem.click();
+        await page.waitForTimeout(250);
+
+        const picked = await page.evaluate(() => ({
+          attr: document.documentElement.getAttribute("data-brand"),
+          stored: (() => {
+            try {
+              return localStorage.getItem("ui-theme-brand");
+            } catch {
+              return null;
+            }
+          })(),
+          readout: document.querySelector('[data-demo="brand-picker"] .tpdemo__value')?.textContent?.trim() ?? "",
+        }));
+        if (!picked.attr || picked.attr !== picked.stored) {
+          failures.push({
+            page: "components/brand-picker",
+            width: "—",
+            reason: `选中预置后 data-brand=${picked.attr}、localStorage=${picked.stored} —— 两者必须一致且非空`,
+          });
+        }
+        if (!picked.readout.startsWith(firstName)) {
+          failures.push({
+            page: "components/brand-picker",
+            width: "—",
+            reason: `选中「${firstName}」后演示回显是「${picked.readout}」—— 回显没跟上（brandchange 事件没被收）`,
+          });
+        }
+
+        /* ④ 切回默认槽 */
+        await page.locator('[data-demo="brand-picker"] .icon-btn').click();
+        await page.waitForTimeout(200);
+        await page.getByRole("menuitemradio", { name: /^默认/ }).click();
+        await page.waitForTimeout(250);
+
+        const back = await page.evaluate(() => ({
+          attr: document.documentElement.getAttribute("data-brand"),
+          stored: (() => {
+            try {
+              return localStorage.getItem("ui-theme-brand");
+            } catch {
+              return null;
+            }
+          })(),
+          readout: document.querySelector('[data-demo="brand-picker"] .tpdemo__value')?.textContent?.trim() ?? "",
+        }));
+        if (back.attr !== null || back.stored !== null) {
+          failures.push({
+            page: "components/brand-picker",
+            width: "—",
+            reason: `切回默认后 data-brand=${back.attr}、localStorage=${back.stored} —— 两者都应清空（默认槽 = 项目自己的主色）`,
+          });
+        }
+        if (!back.readout.includes("默认")) {
+          failures.push({
+            page: "components/brand-picker",
+            width: "—",
+            reason: `切回默认后回显是「${back.readout}」—— 应显示默认槽，而不是残留上一套预置`,
+          });
+        }
+      }
+      process.stdout.write("  brand-picker · 菜单项数、默认槽与回显 ✓\n");
+    }
+
+    /* ---------- 明暗切换：图标必须反映「用户选的模式」----------
+       模板曾按 resolved 判断图标：resolved 只有 light/dark，
+       所以「跟随系统」那个显示器图标成了死代码 —— 系统浅色时画太阳、
+       系统深色时画月亮，用户看不出自己处在系统态。而文档写明
+       「跟随系统显示显示器」。页面上看起来就是个正常的太阳按钮。
+
+       断言：三次点击覆盖三种模式，「跟随系统」这一态必须移除
+       data-theme 且图标是显示器（不是太阳/月亮）。 */
+    {
+      currentPage = "components/dark-mode-toggle";
+      await page.goto(`${base}/docs/components/dark-mode-toggle.html`, {
+        waitUntil: "load",
+        timeout: 20000,
+      });
+      await page.waitForTimeout(400);
+
+      const btn = page.locator('[data-demo="dark-mode-toggle"] .icon-btn');
+      if ((await btn.count()) !== 1) {
+        failures.push({
+          page: "components/dark-mode-toggle",
+          width: "—",
+          reason: `演示里找不到唯一的明暗切换按钮（命中 ${await btn.count()} 个）`,
+        });
+      } else {
+        const shots = [];
+        for (let i = 0; i < 3; i++) {
+          const info = await page.evaluate(() => {
+            const b = document.querySelector('[data-demo="dark-mode-toggle"] .icon-btn');
+            const paths = b?.querySelectorAll("svg path") ?? [];
+            const d = paths[0]?.getAttribute("d") ?? "";
+            return {
+              label: b?.getAttribute("aria-label") ?? "",
+              themeAttr: document.documentElement.getAttribute("data-theme"),
+              /* 显示器图标的首段：M3 5a1 1 0（圆角矩形）+ 底座 */
+              looksLikeMonitor: /^M3 5a1 1 0/.test(d),
+            };
+          });
+          shots.push(info);
+          await btn.click();
+          await page.waitForTimeout(180);
+        }
+
+        const systemShot = shots.find((s) => s.label.includes("跟随系统"));
+        if (!systemShot) {
+          failures.push({
+            page: "components/dark-mode-toggle",
+            width: "—",
+            reason: "点了三次没出现「跟随系统」这一态 —— 循环顺序不是 浅色 → 深色 → 跟随系统",
+          });
+        } else {
+          if (systemShot.themeAttr !== null) {
+            failures.push({
+              page: "components/dark-mode-toggle",
+              width: "—",
+              reason: `跟随系统时 data-theme=${systemShot.themeAttr} —— 应移除该属性，让 prefers-color-scheme 生效`,
+            });
+          }
+          if (!systemShot.looksLikeMonitor) {
+            failures.push({
+              page: "components/dark-mode-toggle",
+              width: "—",
+              reason: `跟随系统时图标不是显示器（"${systemShot.label}"）—— 按 resolved 判断时这一态永远画不到，用户看不出自己在系统态`,
+            });
+          }
+        }
+
+        /* 三种模式的图标必须互不相同 */
+        const distinct = new Set(
+          shots.map((s) => `${s.looksLikeMonitor}|${s.label.replace(/（.*?）/g, "")}`),
+        );
+        if (distinct.size < 3) {
+          failures.push({
+            page: "components/dark-mode-toggle",
+            width: "—",
+            reason: `三种模式只有 ${distinct.size} 种不同的图标/名称组合 —— 应各有一种`,
+          });
+        }
+      }
+      process.stdout.write("  dark-mode-toggle · 三态图标与 aria ✓\n");
+    }
+
+    /* ---------- 语言包作用域：切换必须看得出变化 ----------
+       这个演示曾经只包一个分页组件：切到英文后 aria-label 从「上一页」
+       变成 "Previous page"、从「第 N 页」变成 "Page N"，但屏幕上
+       一个像素都没变 —— 读者点完会以为组件没生效。
+
+       「演示必须真的演示到那件事」在这里的具体含义是：切换后**可见
+       文字**必须变化。所以断言取 .field__mark 与上传区的 textContent，
+       而不是 aria-label。
+
+       两个演示各断一次：
+         ① 中文 / English 切换 → 「选填」↔ "Optional"
+         ② 注册的第三门语言 → 「任意」（只翻三条，其余回退中文） */
+    {
+      currentPage = "components/locale-provider";
+      await page.goto(`${base}/docs/components/locale-provider.html`, {
+        waitUntil: "load",
+        timeout: 20000,
+      });
+      await page.waitForTimeout(500);
+
+      const readVisible = (demoName) =>
+        page.evaluate((name) => {
+          const d = document.querySelector(`[data-demo="${name}"]`);
+          if (!d) return null;
+          const mark = d.querySelector(".field__mark")?.textContent?.trim() ?? "";
+          const upload = d.querySelector(".file, .upload")?.textContent?.trim() ?? "";
+          const buttons = [...d.querySelectorAll("button")].map((b) => ({
+            text: b.textContent.trim(),
+            pressed: b.getAttribute("aria-pressed"),
+          }));
+          return { mark, upload, buttons };
+        }, demoName);
+
+      const clickText = async (demoName, text) => {
+        await page.evaluate(
+          ({ name, label }) => {
+            const d = document.querySelector(`[data-demo="${name}"]`);
+            const btn = [...(d?.querySelectorAll("button") ?? [])].find(
+              (b) => b.textContent.trim() === label,
+            );
+            btn?.click();
+          },
+          { name: demoName, label: text },
+        );
+        await page.waitForTimeout(200);
+      };
+
+      /* ① 中文 / English */
+      const zh = await readVisible("locale-provider");
+      if (!zh) {
+        failures.push({
+          page: "components/locale-provider",
+          width: "—",
+          reason: "缺少演示 locale-provider —— 「外观」那一节没有例子",
+        });
+      } else if (!zh.mark) {
+        /* 元素缺失是硬失败，不能只提示：演示挂载失败或只剩 aria 时
+           下面「mark === mark」的比较会变成空串比空串（相等），
+           断言看起来通过了，其实什么都没验。 */
+        failures.push({
+          page: "components/locale-provider",
+          width: "—",
+          reason: "演示里没有 .field__mark ——「选填」这类可见内置文案没渲染出来，切换语言看不出变化",
+        });
+      } else {
+        await clickText("locale-provider", "English");
+        const en = await readVisible("locale-provider");
+        if (en && en.mark === zh.mark) {
+          failures.push({
+            page: "components/locale-provider",
+            width: "—",
+            reason: `切到 English 后「选填」还是「${en.mark}」—— 可见文案没变，读者会以为语言包没生效`,
+          });
+        }
+        if (en && !/drop files|browse/i.test(en.upload)) {
+          failures.push({
+            page: "components/locale-provider",
+            width: "—",
+            reason: `切到 English 后上传区仍是「${en.upload.slice(0, 30)}」—— 应变英文`,
+          });
+        }
+        /* 切回中文，别把后面要用的状态留在英文上 */
+        await clickText("locale-provider", "中文");
+      }
+
+      /* ② 注册的第三门语言 —— 这个演示在 i18n 参考页，不在组件页：
+            组件页只讲 Provider 本身，注册语言属于语言包模块的职责。 */
+      await page.goto(`${base}/docs/i18n.html`, { waitUntil: "load", timeout: 20000 });
+      await page.waitForTimeout(400);
+      const custom = await readVisible("locale-provider-custom");
+      if (!custom) {
+        failures.push({
+          page: "i18n",
+          width: "—",
+          reason: "缺少演示 locale-provider-custom —— 「加一门语言」那一节没有例子",
+        });
+      } else {
+        const jaBtn = custom.buttons.find((b) => b.text === "日本語");
+        if (!jaBtn) {
+          failures.push({
+            page: "i18n",
+            width: "—",
+            reason: `第三个演示里没有「日本語」按钮（读到 ${custom.buttons.map((b) => b.text).join(" / ")}）—— 注册的语言没进菜单`,
+          });
+        } else {
+          await clickText("locale-provider-custom", "日本語");
+          const ja = await readVisible("locale-provider-custom");
+          if (ja && ja.mark === custom.mark) {
+            failures.push({
+              page: "i18n",
+              width: "—",
+              reason: `切到注册的日语包后「选填」还是「${ja.mark}」—— registerUiLocale 没生效`,
+            });
+          }
+          await clickText("locale-provider-custom", "中文");
+        }
+      }
+      process.stdout.write("  locale-provider · 切换后可见文案真的变 ✓\n");
+    }
+
+    /* ---------- 图标数量：文档写的数字必须等于生成物里的条数 ----------
+       「330 个界面图标」这句在参考页、README、组件注释里各写一份。
+       它们曾经一致地错（都写 329），因为都由人肉同步 —— 加了一个图标
+       没人记得改文档，而页面上看不出任何异常。
+
+       这里从 data.generated.ts 数出真实条数，对账参考页标题里的数字。 */
+    {
+      currentPage = "icons";
+      await page.goto(`${base}/docs/icons.html`, { waitUntil: "load", timeout: 20000 });
+      await page.waitForTimeout(300);
+
+      const onPage = await page.evaluate(() => {
+        const heads = [...document.querySelectorAll("h2")].map((x) => x.textContent.trim());
+        const uiHeading = heads.find((t) => /界面图标/.test(t)) ?? "";
+        const brandHeading = heads.find((t) => /品牌 logo/.test(t)) ?? "";
+        const num = (t) => {
+          const m = t.match(/(\d+)\s*个/);
+          return m ? Number(m[1]) : null;
+        };
+        return { ui: num(uiHeading), brand: num(brandHeading), uiHeading, brandHeading };
+      });
+
+      if (onPage.ui !== ICON_COUNTS.ui) {
+        failures.push({
+          page: "icons",
+          width: "—",
+          reason: `参考页标题写「${onPage.uiHeading}」，实际有 ${ICON_COUNTS.ui} 个界面图标 —— 文档数字与生成物不一致`,
+        });
+      }
+      if (onPage.brand !== ICON_COUNTS.brand) {
+        failures.push({
+          page: "icons",
+          width: "—",
+          reason: `参考页标题写「${onPage.brandHeading}」，实际有 ${ICON_COUNTS.brand} 个品牌图标`,
+        });
+      }
+      process.stdout.write(
+        `  icons · 数量与生成物一致（${ICON_COUNTS.ui} + ${ICON_COUNTS.brand}）✓\n`,
+      );
     }
 
     /* ---------- 步骤条：文字非空 + 状态对读屏可见 ----------

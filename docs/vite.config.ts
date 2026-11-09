@@ -59,6 +59,7 @@ const PAGES = [
   "icons",
   "components",
   "classes",
+  "i18n",
   "icon-picker",
   "patterns",
   ...componentPages,

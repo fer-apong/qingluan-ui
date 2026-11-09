@@ -262,6 +262,13 @@ export const FORM_DEMOS: Record<string, unknown> = {
     setup: () => () => h(DemoSkeleton, { variant: "paragraph" }),
   }),
   "skeleton-block": defineComponent({ setup: () => () => h(DemoSkeleton, { variant: "block" }) }),
+  /* 应用演示：骨架嵌进 UiCard / 三态切换 */
+  "skeleton-in-card": defineComponent({
+    setup: () => () => h(DemoSkeleton, { variant: "in-card" }),
+  }),
+  "skeleton-states": defineComponent({
+    setup: () => () => h(DemoSkeleton, { variant: "states" }),
+  }),
   card: DemoCard,
   /* ① 外观拆成两个岛：「一个变体只演示一件事」 */
   "card-basic": defineComponent({ setup: () => () => h(DemoCard, { variant: "basic" }) }),
@@ -461,7 +468,15 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "side-nav-states": defineComponent({
     setup: () => () => h(DemoSideNav, { variant: "states" }),
   }),
-  "theme-toggle": DemoThemeToggle,
-  "theme-picker": DemoThemePicker,
+  "dark-mode-toggle": DemoThemeToggle,
+  "brand-picker": DemoThemePicker,
   "locale-provider": DemoLocaleProvider,
+  /* 注册第三门语言：看「缺键回退中文」 */
+  /* 自己的组件用 t() 读内置文案 */
+  "locale-provider-t-fn": defineComponent({
+    setup: () => () => h(DemoLocaleProvider, { variant: "t-fn" }),
+  }),
+  "locale-provider-custom": defineComponent({
+    setup: () => () => h(DemoLocaleProvider, { variant: "custom" }),
+  }),
 };

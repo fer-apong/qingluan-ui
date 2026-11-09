@@ -39,9 +39,9 @@ npx ui-theme build</pre>
         页面会静默用回包内默认主色。
       </div>
       <div class="note">
-        <b>要用预置主题切换器</b>（页头那个调色板按钮）：样式入口已经带上了
+        <b>要用主色选择</b>（页头那个调色板按钮）：样式入口已经带上了
         <code>theme-presets.generated.css</code>，组件直接用
-        <code>&lt;UiThemePicker /&gt;</code> 即可。预置清单位于
+        <code>&lt;UiBrandPicker /&gt;</code> 即可。预置清单位于
         <code>src/theme/presets.json</code>；改完要重新生成 CSS 变量块，
         使用方项目里把对应的变量块一起放进自己的样式入口。
       </div>

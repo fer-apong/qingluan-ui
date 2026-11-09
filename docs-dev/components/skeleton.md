@@ -4,17 +4,22 @@
 
 ## ① 外观
 
-灰色块 + 微光动画，占住「马上会有内容」的位置。四种预设形状，按真实内容
-的排布画出来：
+灰色块 + 微光动画，占住「马上会有内容」的位置。四种预设形状按真实内容的
+排布画出来；预设覆盖不到的，用单块自己拼。
 
-| `preset` | 画出来是什么 |
-|---|---|
-| `card` | 16:9 媒体位 + 三行文字，顶部圆角与卡片一致 |
-| `list` | 圆形头像 + 两行文字，按 `rows` 重复 |
-| `table` | 表头行 + `rows` 行，每行 `columns` 等分列 |
-| `paragraph` | `rows` 行正文，末行短 |
+| 形状 | 怎么给 | 画出来是什么 |
+|---|---|---|
+| 卡片 | `preset="card"` | 16:9 媒体位 + 三行文字，顶部圆角与卡片一致 |
+| 列表 | `preset="list"` | 圆形头像 + 两行文字，按 `rows` 重复 |
+| 表格 | `preset="table"` | 表头行 + `rows` 行，每行 `columns` 等分列 |
+| 段落 | `preset="paragraph"` | `rows` 行正文，末行短 |
+| 单块 | 不传 `preset` | `width` / `height` / `radius` 各画一块，由外层容器排布 |
 
-卡片预设通常直接放进 `.card`：
+下面五种形态各一段。四种预设的代码只差 `preset` 与 `rows` / `columns`。
+
+### 卡片
+
+卡片预设通常直接放进 `.card`，媒体位与正文的尺寸都照真实卡片取：
 
 <!-- demo: skeleton -->
 
@@ -48,8 +53,8 @@
 
 ### 单块
 
-预设覆盖不到的形状，用单块自己拼。骨架块本身不带外边距，行间距由外层
-容器给：
+单块本身不带外边距，行间距由外层容器给 —— 要用几块就写几块，用
+`flex-direction: column` 的容器把它们排成一行行：
 
 <!-- demo: skeleton-block -->
 
@@ -88,6 +93,108 @@ import { UiSkeleton } from "ui-standards";
 数据到位后把 `aria-busy` 去掉、换成真实内容即可 —— 组件不检测加载状态。
 `aria-busy` 与 `label` 是两层信息，不冲突：外层说「这个区域正在更新」，
 骨架自己说「正在加载什么」。只给其中一个也能工作。
+
+### 嵌进别的组件
+
+骨架要套在真实组件里时，**填进那个组件的插槽，不要另写一套结构**。
+`UiCard` 有 `#media` 与默认插槽，把骨架塞进去，卡片自己的边框、圆角、
+内边距全部照旧：
+
+<!-- demo: skeleton-in-card -->
+
+```vue
+<UiCard>
+  <template #media>
+    <UiSkeleton width="100%" height="100%" />
+  </template>
+  <div class="sk-card-body">
+    <UiSkeleton width="62%" height="15px" />
+    <UiSkeleton width="88%" height="12px" />
+    <UiSkeleton width="44%" height="12px" />
+  </div>
+</UiCard>
+```
+
+```css
+.sk-card-body { display: flex; flex-direction: column; gap: var(--space-2); }
+```
+
+- `#media` 是一条 16:9 的裁切带，骨架写 `width/height: 100%` 就铺满它，
+  不要写固定高度 —— 那会把卡片撑变形。
+- 正文区已经是 `.card__text`（14px、次要色），行距仍要自己给。
+
+同样的道理适用于任何有插槽的组件：骨架只是「一块占位」，位置由宿主组件的
+结构决定。**没有插槽的组件（如 `UiList`）不能塞骨架** —— 它的每一项都是
+数据驱动的，加载态应该整个换成 `preset="list"`，而不是往列表里插灰块。
+
+### 三态切换
+
+一个区域通常有「加载中 / 有数据 / 空」三种状态。骨架只管第一种，后两种
+分别是真实内容与 `UiEmpty`，三者由使用方按同一个状态变量切换：
+
+<!-- demo: skeleton-states -->
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+const state = ref<"loading" | "ready" | "empty">("loading");
+const invited = ref(false);
+const members = [
+  { title: "陈静", desc: "产品 · 2026-09 加入", href: "#chen" },
+  { title: "李明远", desc: "研发 · 2026-08 加入", href: "#li" },
+  { title: "王珂", desc: "设计 · 2026-07 加入", href: "#wang" },
+];
+
+/* 空态的按钮通常要真的做事，否则它只是个装饰 */
+function invite() {
+  state.value = "ready";
+  invited.value = true;
+}
+</script>
+
+<template>
+  <div :aria-busy="state === 'loading'">
+    <UiSkeleton
+      v-if="state === 'loading'"
+      preset="list"
+      :rows="3"
+      label="正在加载成员列表"
+    />
+
+    <template v-else-if="state === 'ready'">
+      <UiList :items="members" divided />
+      <p v-if="invited" class="sk-demo-note">已邀请 1 位成员</p>
+    </template>
+
+    <UiEmpty
+      v-else
+      icon="users"
+      title="还没有成员"
+      desc="邀请后他们会出现在这里"
+    >
+      <template #action>
+        <button class="btn btn--primary btn--sm" type="button" @click="invite">
+          邀请成员
+        </button>
+      </template>
+    </UiEmpty>
+  </div>
+</template>
+```
+
+```css
+.sk-demo-note { margin-top: var(--space-3); font-size: var(--fs-sm); color: var(--text-brand); }
+```
+
+三条要点：
+
+- **三态互斥，用 `v-if` / `v-else-if` / `v-else`。** 骨架与真实内容同时
+  存在会渲染出两套结构，读屏也会读到两遍。
+- **`aria-busy` 只跟着加载态走。** `state === 'loading'` 时才是 true；
+  写成常量会让有数据的状态一直被标记为「正在更新」。
+- **骨架的形状要与它替换的那个列表一致。** 这里真实内容是 `UiList`
+  （头像 + 标题/说明），所以用 `preset="list"`，不用 `card`。
 
 ## ③ 属性
 

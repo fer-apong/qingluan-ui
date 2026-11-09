@@ -56,13 +56,13 @@ export const zhCN: UiMessages = {
   "sideNav.expand": "展开导航",
   "sideNav.collapse": "收起导航",
 
-  "theme.label": "外观",
-  "theme.light": "浅色",
-  "theme.dark": "深色",
-  "theme.system": "跟随系统",
+  "darkMode.label": "明暗",
+  "darkMode.light": "浅色",
+  "darkMode.dark": "深色",
+  "darkMode.system": "跟随系统",
 
-  "themePicker.title": "主题色",
-  "themePicker.current": "主题色：{name}",
-  "themePicker.default": "默认",
-  "themePicker.defaultLine": "项目自己生成的主色",
+  "brandPicker.title": "主色",
+  "brandPicker.current": "主色：{name}",
+  "brandPicker.default": "默认",
+  "brandPicker.defaultLine": "项目自己生成的主色",
 };

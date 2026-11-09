@@ -2953,3 +2953,56 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 ### 删除
 
 - 组件页 ① 段旧的「演示把四种预设并排摆出来」—— 已拆成四个演示。
+
+## 2026-11-09 · 命名去歧义与三页整理（v2.4.41）
+
+**依据存档**：[archive/2026-11-09-命名去歧义与三页整理.md](archive/2026-11-09-命名去歧义与三页整理.md)
+
+### 新增
+
+- `docs/i18n.html`：语言包参考页（10 节）。讲三层结构与职责、内置文案清单、
+  三种切换方式、注册新语言、回退链、做不到的七件事、相关 API。
+  进了 `TEACHING_PAGES`，每个演示必须配代码块。
+- 组件页 `locale-provider` 新增「自己的组件也要说多语言：用 `t()`」子节，
+  含一个只用 `t()`、不含任何内置组件的演示。
+- `check-overflow` 新增四条断言：
+  - 「brand-picker · 菜单项数、默认槽与回显」：项数从 `presets.json` 数，
+    切预置验 `data-brand` + `localStorage` + 回显，切默认验清空。
+  - 「dark-mode-toggle · 三态图标与 aria」：点三次覆盖三态，system 态必须
+    画显示器且移除 `data-theme`。
+  - 「locale-provider · 切换后可见文案真的变」：读可见文字而非 aria-label。
+  - 「icons · 数量与生成物一致」：从 `data.generated.ts` 数出真实条数对账。
+- 组件测试补三条：`UiDarkModeToggle` 三态图标、aria 前缀、`UiBrandPicker`
+  触发器的「主色：默认」。
+
+### 修改
+
+- **`UiThemeToggle` → `UiDarkModeToggle`，`UiThemePicker` → `UiBrandPicker`。**
+  两者原名都带 `theme`，而「主题」页讲的是主色 —— 侧栏两个条目都以「主题」
+  开头，读者分不清谁管哪条轴。现在各自对应自己的 `data` 属性。
+  不保留旧名别名（产品未发布、无外部使用者）。
+- **CSS 类名 `theme-picker__*` → `brand-picker__*`**（6 条）。
+- **i18n 键名 `theme.*` → `darkMode.*`、`themePicker.*` → `brandPicker.*`**（8 条）。
+  中英文语言包、`UiMessages` 类型、两个组件的 `t()` 调用、测试断言同步。
+  菜单标题文案从「主题色」改为「主色」，`aria-label` 前缀从「外观」改为「明暗」。
+- **修 `UiDarkModeToggle` 的图标死代码。** 模板按 `resolved` 判断图标，
+  而 `resolved` 只有 light/dark，第三个分支（跟随系统 → 显示器）永远走不到：
+  系统浅色时画太阳、系统深色时画月亮，用户看不出自己在系统态。改为先判 `mode`。
+- **修图标数量：实际 330，文档写 329。** 参考页两处、`README.md`、
+  `icon-picker.html`、`UiIcon.vue` 注释各写一份，长期一致地错。
+- **修图标页 ① 段「默认 24」**：实现与属性表都是 20。
+- **修图标页 ① 段演示与代码不成对**：三段代码块只配一个演示。
+- **补图标页 ② 段的 `hasIcon()` / `listIcons()`**：⑤ 段让读者去查，但 ② 段
+  从没介绍过这两个函数。
+- **`locale-provider` 组件页瘦身**：注册语言、`t()` 之外的模块能力移到参考页，
+  ⑤ 段第一条写明「不是 i18n 方案，只是它的组件入口」。
+- **`icons.html` 从 12 节收到 10 节**：删掉与组件页重复的属性表、尺寸、用法、
+  无障碍四节，改为指向组件页。
+- **`docs/docs.css` 给标题加 `overflow-wrap: anywhere`**：改名后
+  「UiDarkModeToggle 明暗模式切换」在 320px 下撑宽整页 34px。
+- 文档站侧栏「指南」组新增「语言包」，`vite.config.ts` 的 PAGES 同步。
+
+### 删除
+
+- `docs/components/theme-picker.html`、`docs/components/theme-toggle.html`
+  （旧名页面，未保留跳转 —— 未对外分享过）。

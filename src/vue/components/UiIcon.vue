@@ -41,7 +41,7 @@ import type { BuiltinIconName } from "../../icons/data.generated";
    ⚠️ 填充图标自动识别。默认 .icon 是 fill:none + stroke:currentColor，
       把填充路径按描边渲染会多描一圈边。判定规则：标记里有
       fill="currentColor" 且完全不含 stroke= 。内置的 9 个 -filled
-      变体全部命中，329 个线性图标零误判。想在填充路径上强制描边时
+      变体全部命中，330 个线性图标零误判。想在填充路径上强制描边时
       显式传 :filled="false"。
 
    SSR：纯渲染，无浏览器 API。

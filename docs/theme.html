@@ -175,7 +175,7 @@
     <p class="sub">工具条右上角的调色板按钮就是这个组件：一个图标按钮 + 下拉菜单，菜单项是色块、色名与一句意象短句，当前项带勾。</p>
 
     <pre><span class="c">&lt;!-- 放进页头动作区即可 --&gt;</span>
-&lt;<span class="k">UiThemePicker</span> /&gt;</pre>
+&lt;<span class="k">UiBrandPicker</span> /&gt;</pre>
 
     <pre><span class="c">// 防首屏闪色：把这一行内联进 &lt;head&gt;，与深浅色的初始化脚本并列</span>
 &lt;script&gt;<span class="c">/* THEME_BRAND_INIT_SCRIPT 的内容 */</span>&lt;/script&gt;</pre>
@@ -213,7 +213,7 @@
 
     <pre><span class="c">// 只留两套，并接住选择事件</span>
 &lt;script setup lang=<span class="k">"ts"</span>&gt;
-import { UiThemePicker, type ThemePreset } from <span class="k">"ui-standards"</span>;
+import { UiBrandPicker, type ThemePreset } from <span class="k">"ui-standards"</span>;
 
 const presets: ThemePreset[] = [
   { id: <span class="k">"brand"</span>, name: <span class="k">"品牌色"</span>, line: <span class="k">"品牌的那一抹"</span>, primary: <span class="k">"#41B5C2"</span> },
@@ -226,7 +226,7 @@ function onChange(preset: ThemePreset | null) {
 &lt;/script&gt;
 
 &lt;template&gt;
-  &lt;<span class="k">UiThemePicker</span> :presets=<span class="k">"presets"</span> @change=<span class="k">"onChange"</span> /&gt;
+  &lt;<span class="k">UiBrandPicker</span> :presets=<span class="k">"presets"</span> @change=<span class="k">"onChange"</span> /&gt;
 &lt;/template&gt;</pre>
 
     <div class="note">
@@ -387,7 +387,7 @@ root.classList.remove(<span class="k">"theme-switching"</span>);</pre>
   });
 
   /* ---------- 应用预置 ----------
-     与 UiThemePicker 同一套动作：写属性 + 存偏好 + 广播事件。 */
+     与 UiBrandPicker 同一套动作：写属性 + 存偏好 + 广播事件。 */
   function applyPreset(id) {
     var root = document.documentElement;
     root.classList.add("theme-switching");

@@ -62,6 +62,11 @@ html {
   font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--text-heading);
+  /* 组件页标题常以长英文组件名开头（UiColorSchemeToggle …）。
+     一个不可断的长单词在 320px 下会把整页撑宽 —— 实测 330px 的
+     标题压在 257px 的内容列里，页面多出 34px 横向滚动，而视觉上
+     只是「标题看起来满了点」。允许在词内换行。 */
+  overflow-wrap: anywhere;
 }
 
 /* ⚠️ :not([data-demo-h2]) 排除演示岛里由 h1 降级来的元素

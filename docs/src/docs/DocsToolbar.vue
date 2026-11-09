@@ -21,25 +21,25 @@
       />
     </button>
     <span class="docs-toolbar__version">{{ version }}</span>
-    <UiThemePicker />
-    <UiThemeToggle />
+    <UiBrandPicker />
+    <UiDarkModeToggle />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { UiIcon, UiThemePicker, UiThemeToggle } from "@/vue";
+import { UiBrandPicker, UiDarkModeToggle, UiIcon } from "@/vue";
 import { VERSION } from "./site";
 import { setSidebarMode, sidebarIsOverlay, sidebarMode } from "./shell-state";
 
 /* ============================================================
    右栏顶部工具条
    ------------------------------------------------------------
-   版本号 + 主题色 + 明暗切换。顶部横导航删掉后，这几样移到这里。
+   版本号 + 主色选择 + 明暗模式切换。顶部横导航删掉后，这几样移到这里。
 
    两条轴互不干扰：
-     UiThemePicker  换主色，写 <html data-brand>
-     UiThemeToggle  换深浅色，写 <html data-theme>
+     UiBrandPicker        换主色，写 <html data-brand>
+     UiDarkModeToggle  换明暗，写 <html data-theme>
 
    ⚠️ 版本号来自 site.ts，不要在页面里再写一份。
    ============================================================ */
