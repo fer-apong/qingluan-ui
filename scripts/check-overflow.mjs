@@ -1725,6 +1725,263 @@ async function main() {
       process.stdout.write("  dark-mode-toggle · 三态图标与 aria ✓\n");
     }
 
+    /* ---------- 图标按钮：填充判断 + title + 按下态 ----------
+       三处都是「页面上看起来正常、配置却在无声出错」的类型：
+
+       ① filled 的默认值曾是 false，把 UiIcon 的自动判断压掉了 ——
+          9 个 -filled 图标与 71 个品牌 logo 全被按描边渲染，多出一圈边。
+          页面上只是「图标看起来有点细」，不报错、不警告。
+       ② 纯图标按钮对鼠标用户是「猜」：aria-label 只给读屏，
+          悬停什么都没有。title 必须与 label 同源。
+       ③ 切换型按钮靠 aria-pressed 表达状态，但 CSS 里原本没有
+          [aria-pressed="true"] 的规则 —— 属性透传成功、状态却在视觉上
+          完全看不出来。
+
+       断言：三种图标来源各自的 icon--filled 类；title 自动等于 label；
+       aria-pressed 按下时底色不等于未按下。 */
+    {
+      currentPage = "components/icon-button";
+      await page.goto(`${base}/docs/components/icon-button.html`, {
+        waitUntil: "load",
+        timeout: 20000,
+      });
+      await page.waitForTimeout(400);
+
+      const icons = await page.evaluate(() => {
+        const d = document.querySelector('[data-demo="icon-button-icons"]');
+        if (!d) return null;
+        const svgs = [...d.querySelectorAll("svg")];
+        return svgs.map((s) => s.getAttribute("class") ?? "");
+      });
+      if (!icons) {
+        failures.push({
+          page: "components/icon-button",
+          width: "—",
+          reason: "缺少演示 icon-button-icons —— 三种图标来源那一节没有例子",
+        });
+      } else {
+        /* [线性, 实心, 品牌]：后两个必须带 icon--filled */
+        const filledFlags = icons.map((c) => c.includes("icon--filled"));
+        if (filledFlags[0] === true) {
+          failures.push({
+            page: "components/icon-button",
+            width: "—",
+            reason: "线性图标带上了 icon--filled —— 自动判断误判",
+          });
+        }
+        if (filledFlags[1] !== true) {
+          failures.push({
+            page: "components/icon-button",
+            width: "—",
+            reason: "实心图标（star-filled）没有 icon--filled —— filled 的默认值压掉了自动判断，会被多描一圈边",
+          });
+        }
+        if (filledFlags[2] !== true) {
+          failures.push({
+            page: "components/icon-button",
+            width: "—",
+            reason: "品牌图标没有 icon--filled —— 同上，71 个品牌 logo 都会被描边",
+          });
+        }
+      }
+
+      /* title 与 label 同源 */
+      const titles = await page.evaluate(() => {
+        const d = document.querySelector('[data-demo="icon-button"]');
+        if (!d) return null;
+        return [...d.querySelectorAll("button.icon-btn")].map((b) => ({
+          label: b.getAttribute("aria-label") ?? "",
+          title: b.getAttribute("title") ?? "",
+        }));
+      });
+      if (titles) {
+        const missing = titles.filter((t) => !t.title);
+        if (missing.length > 0) {
+          failures.push({
+            page: "components/icon-button",
+            width: "—",
+            reason: `${missing.length}/${titles.length} 个图标按钮没有 title —— 鼠标用户悬停看不到任何提示`,
+          });
+        }
+      }
+
+      /* 按下态：底色必须与未按下不同 */
+      const pressed = await page.evaluate(() => {
+        const d = document.querySelector('[data-demo="icon-button-toggle"]');
+        if (!d) return null;
+        const btns = [...d.querySelectorAll("button.icon-btn")];
+        const read = () =>
+          btns.map((b) => ({
+            pressed: b.getAttribute("aria-pressed"),
+            bg: getComputedStyle(b).backgroundColor,
+            label: b.getAttribute("aria-label"),
+          }));
+        return { before: read(), buttons: btns.length };
+      });
+      if (!pressed) {
+        failures.push({
+          page: "components/icon-button",
+          width: "—",
+          reason: "缺少演示 icon-button-toggle —— 切换型按钮那一节没有例子",
+        });
+      } else {
+        const on = pressed.before.find((b) => b.pressed === "true");
+        const off = pressed.before.find((b) => b.pressed === "false");
+        if (!on || !off) {
+          failures.push({
+            page: "components/icon-button",
+            width: "—",
+            reason: "切换型演示里没有同时出现已按下与未按下的按钮 —— 看不出两种状态的差别",
+          });
+        } else if (on.bg === off.bg) {
+          failures.push({
+            page: "components/icon-button",
+            width: "—",
+            reason: `aria-pressed="true" 与 "false" 的底色相同（${on.bg}）—— CSS 里缺少 [aria-pressed="true"] 规则，状态在视觉上看不出来`,
+          });
+        }
+      }
+      process.stdout.write("  icon-button · 填充判断、title 与按下态 ✓\n");
+    }
+
+    /* ---------- 仅读屏可见：真的只有 1px，且不挡鼠标 ----------
+       这个组件的两条性质缺一不可，而两条都不会在页面上「看起来坏了」：
+
+       ① 视觉上必须真的不可见（1×1 + clip-path）。写得不对时文字会露出来，
+          那是最尴尬的失败 —— 本以为只是给读屏的一句话，结果满页都是。
+       ② 它不能挡住相邻元素。clip-path 裁掉的内容不参与命中测试，
+          点击落点应该穿透到它所在的控件上。
+
+       还要守住「追加而不是覆盖」这个用法：页面教的是
+       「查看详情 + sr-only 订单号」，而不是 aria-label 覆盖。 */
+    {
+      currentPage = "components/visually-hidden";
+      await page.goto(`${base}/docs/components/visually-hidden.html`, {
+        waitUntil: "load",
+        timeout: 20000,
+      });
+      await page.waitForTimeout(400);
+
+      const probe = await page.evaluate(() => {
+        const d = document.querySelector('[data-demo="visually-hidden"]');
+        const sr = d?.querySelector(".u-sr-only");
+        if (!sr) return null;
+        const cs = getComputedStyle(sr);
+        const r = sr.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return {
+          text: (sr.textContent ?? "").trim(),
+          w: Math.round(r.width),
+          h: Math.round(r.height),
+          position: cs.position,
+          clipPath: cs.clipPath,
+          overflow: cs.overflow,
+          hitIsSelf: hit === sr,
+          hitTag: hit?.tagName ?? null,
+        };
+      });
+
+      if (!probe) {
+        failures.push({
+          page: "components/visually-hidden",
+          width: "—",
+          reason: "演示里找不到 .u-sr-only 元素 —— 演示岛没挂载，或组件没渲染",
+        });
+      } else {
+        if (!probe.text) {
+          failures.push({
+            page: "components/visually-hidden",
+            width: "—",
+            reason: "sr-only 元素里没有文字 —— 读屏只会读到空白",
+          });
+        }
+        /* ① 尺寸：必须是 1×1。变大说明裁剪失效，文字会露出来 */
+        if (probe.w > 1 || probe.h > 1) {
+          failures.push({
+            page: "components/visually-hidden",
+            width: "—",
+            reason: `sr-only 元素是 ${probe.w}×${probe.h} —— 应为 1×1；尺寸变大意味着裁剪失效、文字会露出来`,
+          });
+        }
+        if (probe.position !== "absolute") {
+          failures.push({
+            page: "components/visually-hidden",
+            width: "—",
+            reason: `sr-only 用的是 ${probe.position} 定位 —— 必须是 absolute，否则它会在文档流里占位`,
+          });
+        }
+        if (!probe.clipPath || probe.clipPath === "none") {
+          failures.push({
+            page: "components/visually-hidden",
+            width: "—",
+            reason: "sr-only 没有 clip-path —— 1×1 的框里仍会漏出文字",
+          });
+        }
+        /* ② 不挡鼠标：落点应穿透到外层控件 */
+        if (probe.hitIsSelf) {
+          failures.push({
+            page: "components/visually-hidden",
+            width: "—",
+            reason: "sr-only 元素自己吃掉了点击（elementFromPoint 命中它自己）—— 被裁掉的内容不该参与命中测试",
+          });
+        }
+      }
+
+      /* ③ 第二个演示必须证明「追加」而不是「覆盖」：
+           链接的可见文字保留，sr-only 里是订单号 */
+      const repeat = await page.evaluate(() => {
+        const d = document.querySelector('[data-demo="visually-hidden-repeat"]');
+        if (!d) return null;
+        return [...d.querySelectorAll("a")].map((a) => ({
+          visible: [...a.childNodes]
+            .filter((n) => n.nodeType === Node.TEXT_NODE)
+            .map((n) => n.textContent ?? "")
+            .join("")
+            .trim(),
+          sr: (a.querySelector(".u-sr-only")?.textContent ?? "").trim(),
+          ariaLabel: a.getAttribute("aria-label"),
+        }));
+      });
+      if (!repeat) {
+        failures.push({
+          page: "components/visually-hidden",
+          width: "—",
+          reason: "缺少演示 visually-hidden-repeat —— 「重复链接」那个用例没有例子",
+        });
+      } else if (repeat.length < 2) {
+        failures.push({
+          page: "components/visually-hidden",
+          width: "—",
+          reason: "重复链接演示少于两行 —— 一条链接看不出「相同名称需要区分」",
+        });
+      } else {
+        for (const a of repeat) {
+          if (!a.visible) {
+            failures.push({
+              page: "components/visually-hidden",
+              width: "—",
+              reason: "演示里的链接没有可见文字 —— 演示的重点是「可见文字 + sr-only 追加」，不是只有 sr-only",
+            });
+          }
+          if (!a.sr) {
+            failures.push({
+              page: "components/visually-hidden",
+              width: "—",
+              reason: "链接后面没有 sr-only 追加文字 —— 读屏听不出这几条「查看详情」的区别",
+            });
+          }
+          if (a.ariaLabel) {
+            failures.push({
+              page: "components/visually-hidden",
+              width: "—",
+              reason: "演示用了 aria-label —— 它会覆盖可见文字，这里要教的是 sr-only 的「追加」",
+            });
+          }
+        }
+      }
+      process.stdout.write("  visually-hidden · 1px 裁剪与追加语义 ✓\n");
+    }
+
     /* ---------- 语言包作用域：切换必须看得出变化 ----------
        这个演示曾经只包一个分页组件：切到英文后 aria-label 从「上一页」
        变成 "Previous page"、从「第 N 页」变成 "Page N"，但屏幕上

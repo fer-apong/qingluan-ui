@@ -422,3 +422,27 @@
   color:var(--text-body);
   font-variant-numeric:tabular-nums;
 }
+
+/* 重复链接演示：类名与组件页代码块里的逐字一致（.order-*），
+   读者复制那段 CSS 就能用。
+   ⚠️ 不要写成「.order-row a」这种后代选择器 —— 它会把 sr-only 里的文字
+      也一起选中（实测把 span.u-sr-only 的 fontSize 从 16 压到 14，
+      文档站的「样式漏进演示区」断言会直接拦下）。
+      要用子选择器加具体类名，见最后一行。 */
+.order-list{
+  display:flex;flex-direction:column;gap:var(--space-3);
+  margin:0;padding:0;list-style:none;
+  max-width:var(--container-text,720px);
+}
+.order-row{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-3);
+  padding-bottom:var(--space-2);
+  border-bottom:var(--border-width) solid var(--border-subtle);
+}
+.order-buyer{font-size:var(--fs-ui);color:var(--text-body)}
+/* 链接用独立类名 .order-link，不用发布类 .link-brand ——
+   演示样式不该改发布类的任何属性（文档站的「样式漏进演示区」断言
+   把 .link-brand 当作组件元素守护，改 margin 也会被拦下）。
+   这样读者复制时也不必依赖 .link-brand。 */
+.order-link{margin-inline-start:auto;font-size:var(--fs-ui);color:var(--text-brand);text-decoration:none}
+.order-link:hover{text-decoration:underline}

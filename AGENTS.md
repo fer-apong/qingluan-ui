@@ -79,18 +79,19 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：干净。`v2.4.41` 已发布并推送 —— 注解式 tag 在远端，`git describe`
-  报的就是它，没有待提交改动
-- 基线：`v2.4.41` 是当前基线 —— 命名去歧义（两个颜色轴组件改名）、
-  语言包参考页新建、图标与语言包组件页整理，四条新断言已进 `check:overflow`。
+- 工作区：`v2.4.42` 的改动待提交并推送
+- 基线：`v2.4.42` 是当前基线 —— 图标按钮三处缺陷修复、仅读屏可见页补上
+  「会撑宽页面」这条真实边界，两条新断言已进 `check:overflow`。
   历史版本交给 `git log` 与 `CHANGELOG.md`
-- 进行中：组件页按「一页页过」整理。已过 22 页：modal / drawer / tabs /
+- 进行中：组件页按「一页页过」整理。已过 24 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer /
   prose / side-nav / breadcrumb / list / steps / step-tabs / back-to-top /
-  empty / skeleton / brand-picker / dark-mode-toggle / locale-provider / icon。
+  empty / skeleton / brand-picker / dark-mode-toggle / locale-provider / icon /
+  icon-button / visually-hidden。
   其中 tooltip、toast、pagination、site-header、site-footer、side-nav、
   breadcrumb、list、steps、step-tabs、back-to-top、empty、skeleton、
-  brand-picker、dark-mode-toggle、locale-provider、icon 各修出了真缺陷；
+  brand-picker、dark-mode-toggle、locale-provider、icon、icon-button、
+  visually-hidden 各修出了真缺陷；
   step-tabs 另补了「步骤与内容都来自接口」
   的动态插槽演示
   prose 补齐了高亮演示与三个函数的文档；side-nav 修出 5 个（含文档站
@@ -107,8 +108,25 @@
   （按 `resolved` 判断，「跟随系统」这一态永远画不到）；
   brand-picker 的 `change` 事件类型与 `useThemePreset` 返回值文档写错；
   locale-provider 的演示只改 `aria-label`、屏幕上什么都不变；
-  icon 的默认尺寸写成 24（实现是 20），图标数量写 329（实际 330）
-- 版本：`2.4.41`。**两个颜色轴的名字里不许再出现 `theme`**：
+  icon 的默认尺寸写成 24（实现是 20），图标数量写 329（实际 330）；
+  icon-button 的 `filled` 默认值写成 `false`，压掉了自动填充判断
+  （9 个 `-filled` + 71 个品牌 logo 全被多描一圈边）、没有 `title`、
+  按下态没有样式；visually-hidden 的 ①⑤ 两段关于焦点自相矛盾
+- 版本：`2.4.42`。**透传可选布尔值时不许给 `false` 兜底** ——
+  `true` / `false` / 未指定是三态，两态表达会把「自动判断」关掉。
+  `UiIconButton` 的 `filled` 就是这么错的。
+  **`u-sr-only` 用绝对定位：放在任何滚动容器里都必须给滚动项加
+  `position: relative`**，否则它相对页面根定位、跑到裁剪范围外把整页撑宽，
+  而视觉上毫无异常。实测量级见存档。这条要写在组件的 ⑤ 段，不能只写在
+  这里 —— 使用方看不到维护者文档。
+  **sr-only 是「追加」，`aria-label` 是「覆盖」**：要保留可见文字并补信息
+  用前者，要换掉名称用后者，补描述用 `aria-describedby`。
+  **演示样式不许改发布类**：sr-only 的 span 就在链接内部，
+  任何作用于该链接的字号或 margin 规则都会连带改掉它。
+  **`UiIconButton` 与未来的 `UiButton` 是两个组件**：`label` 必填、
+  图标尺寸固定、无插槽这三条是类型约束，合并会退化成「有时生效」；
+  两者的 `size` 档位、`tone` 命名、焦点环与禁用态约定必须对齐。
+  上一版 2.4.41：**两个颜色轴的名字里不许再出现 `theme`**：
   `UiDarkModeToggle` 改明暗（`data-theme`）、`UiBrandPicker` 改主色
   （`data-brand`），名字与 `data` 属性一一对应。被否掉的候选：
   `ColorScheme`（指配色方案）、`ThemeMode`（仍带 theme）、

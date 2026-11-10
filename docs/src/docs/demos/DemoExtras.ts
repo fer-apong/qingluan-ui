@@ -859,7 +859,7 @@ export const DemoIcon = defineComponent({
 });
 
 /* ---------- 图标按钮 ----------
-   两档尺寸 + 危险态 + 禁用一起摆，比只摆一个更能看出差别。
+   四种基本形态并排：默认 / 小号 / 危险 / 禁用。
    点击要真能响应 —— 演示里看起来可点的东西必须真能点。 */
 export const DemoIconButton = defineComponent({
   setup() {
@@ -885,6 +885,50 @@ export const DemoIconButton = defineComponent({
         }),
         h(UiIconButton, { icon: "copy", label: "复制", disabled: true }),
         h("span", { class: "sub" }, `点了 ${count.value} 次`),
+      ]);
+  },
+});
+
+/* 切换型：靠 aria-pressed 表达「已开启」，再点一次关闭。
+   这两个是真的能切，文案也跟着变（title 用动态值）。 */
+export const DemoIconButtonToggle = defineComponent({
+  setup() {
+    const starred = ref(false);
+    const muted = ref(true);
+    const starCount = ref(128);
+    return () =>
+      h("div", { class: "cdemo__row cdemo__row--inline" }, [
+        h(UiIconButton, {
+          icon: "star-filled",
+          label: starred.value ? "取消收藏" : "收藏",
+          "aria-pressed": starred.value,
+          onClick: () => {
+            starred.value = !starred.value;
+            starCount.value += starred.value ? 1 : -1;
+          },
+        }),
+        h(UiIconButton, {
+          icon: muted.value ? "volume-3" : "volume-off",
+          label: muted.value ? "取消静音" : "静音",
+          "aria-pressed": muted.value,
+          onClick: () => {
+            muted.value = !muted.value;
+          },
+        }),
+        h("span", { class: "sub" }, `收藏 ${starCount.value} · ${muted.value ? "已静音" : "有声"}`),
+      ]);
+  },
+});
+
+/* 图标来源：线性 / 实心 / 品牌。三者的渲染方式必须不同 ——
+   实心与品牌是填充路径，按描边画会多出一圈边。 */
+export const DemoIconButtonIcons = defineComponent({
+  setup() {
+    return () =>
+      h("div", { class: "cdemo__row cdemo__row--inline" }, [
+        h(UiIconButton, { icon: "search", label: "搜索（线性）" }),
+        h(UiIconButton, { icon: "star-filled", label: "收藏（实心）" }),
+        h(UiIconButton, { icon: "github", label: "GitHub（品牌）", brand: true }),
       ]);
   },
 });
@@ -1180,7 +1224,40 @@ export const DemoPageHead = defineComponent({
 
 /* ---------- 仅读屏可见 ---------- */
 export const DemoVisuallyHidden = defineComponent({
-  setup() {
+  props: {
+    variant: {
+      type: String as PropType<"append" | "repeat">,
+      default: "append",
+    },
+  },
+  setup(props) {
+    /* append  给已有文字的控件追加半句：读屏念「按钮，打开筛选面板」
+       repeat  重复的相同链接各自补区分信息：读屏念「查看详情：订单 A123」
+               —— 这是 aria-label 做不到的（它会覆盖可见文字） */
+
+    if (props.variant === "repeat") {
+      const orders = [
+        { no: "A123", buyer: "陈静" },
+        { no: "A124", buyer: "李明远" },
+        { no: "A125", buyer: "王珂" },
+      ];
+      return () =>
+        h(
+          "ul",
+          { class: "order-list" },
+          orders.map((o) =>
+            h("li", { class: "order-row" }, [
+              h("span", { class: "order-buyer" }, `${o.buyer} · 订单 ${o.no}`),
+              h("a", { class: "order-link", href: `#${o.no}` }, [
+                "查看详情",
+                /* 括号与逗号放在可见文字之外，读屏才念得顺 */
+                h(UiVisuallyHidden, null, { default: () => `：订单 ${o.no}` }),
+              ]),
+            ]),
+          ),
+        );
+    }
+
     return () =>
       h("div", { class: "cdemo__row cdemo__row--inline" }, [
         h("button", { class: "btn btn--outline", type: "button" }, [

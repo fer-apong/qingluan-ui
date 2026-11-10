@@ -3006,3 +3006,47 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 - `docs/components/theme-picker.html`、`docs/components/theme-toggle.html`
   （旧名页面，未保留跳转 —— 未对外分享过）。
+
+## 2026-11-10 · 图标按钮与仅读屏可见两页（v2.4.42）
+
+**依据存档**：[archive/2026-11-10-图标按钮与仅读屏可见两页.md](archive/2026-11-10-图标按钮与仅读屏可见两页.md)
+
+### 新增
+
+- `UiIconButton` 新增 `title` 属性：默认取 `label`，可覆盖为动态文案
+  （切换型按钮传「取消收藏」这类）。纯图标按钮原本对鼠标用户完全没有提示。
+- `.icon-btn[aria-pressed="true"]` 的按下态样式（品牌底色 + 对应文字色）。
+  原先 `aria-pressed` 能透传，但没有任何视觉反馈。
+- 组件页两个新演示：`icon-button-toggle`（切换型，真能切）、
+  `icon-button-icons`（线性 / 实心 / 品牌三种来源并排）。
+- 组件页新演示 `visually-hidden-repeat`：三个相同的「查看详情」靠 sr-only
+  补订单号 —— 演示「追加而非覆盖」这个 `aria-label` 做不到的场景。
+- `check-overflow` 新增两条断言：
+  - 「icon-button · 填充判断、title 与按下态」：三种图标来源各自的
+    `icon--filled` 类；`title` 自动等于 `label`；按下态底色不等于未按下。
+  - 「visually-hidden · 1px 裁剪与追加语义」：尺寸必须 1×1、必须 absolute、
+    必须有 clip-path、不能吃掉点击；重复链接演示必须保留可见文字且不用
+    `aria-label`。
+- 组件测试补四条：`filled` 的三态、`title` 同源与覆盖、`aria-pressed` 透传。
+
+### 修改
+
+- **修 `UiIconButton` 的 `filled` 默认值：`false` → `undefined`。**
+  `false` 会覆盖 `UiIcon` 的自动判断，使 9 个 `-filled` 图标与 71 个品牌
+  logo 全被按描边渲染、多出一圈边。组件注释里恰好写着「品牌用描边渲染
+  会多出一圈边」—— 它在犯自己警告过的错。
+- 组件页 `icon-button` 按「将来会有 `UiButton`」的前提重写：① 段拆成
+  「四种形态 / 切换型 / 三种图标来源」三块，每块演示与代码一一对应；
+  ⑤ 段三条「直接用 `.icon-btn` 类」的绕过路径标注为过渡状态。
+- 组件页 `visually-hidden` 重写：修掉 ① 与 ⑤ 关于焦点的自相矛盾；
+  ⑤ 段补上「`u-sr-only` 会撑宽页面」（实测 129px）这条真实故障 ——
+  它此前只写在 `AGENTS.md` 与存档里；新增「什么时候该用它」一节说明
+  与 `aria-label` / `aria-describedby` 的区别；② 段的裸 `<svg>` 改为 `UiIcon`。
+- 演示样式的链接改用独立类 `.order-link`，不碰发布类 `.link-brand` ——
+  sr-only 的 span 就在 `.link-brand` 内部，任何作用于该链接的字号或
+  margin 规则都会连带改掉它，被「样式漏进演示区」断言拦下。
+
+### 删除
+
+- 组件页 ⑥ 段「`Ctrl+F` 不会命中 sr-only 文字」的说法 —— 那是推断，
+  未在本环境验证；改为实测确认的「鼠标点不到」。

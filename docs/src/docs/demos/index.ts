@@ -32,6 +32,7 @@ import {
   DemoTooltip, DemoVisuallyHidden,
   DemoSiteHeader, DemoSiteFooter, DemoThemeToggle, DemoThemePicker, DemoLocaleProvider,
   DemoStepTabs, DemoStepTabsDynamic, DemoBackToTop, DemoIconButton, DemoIconInterface, DemoIconSizes,
+  DemoIconButtonIcons, DemoIconButtonToggle,
   DemoIconWall, DemoBrandWall, DemoRegisteredIcon,
 } from "./DemoExtras";
 
@@ -345,6 +346,9 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "tooltip-content": defineComponent({ setup: () => () => h(DemoTooltip, { variant: "content" }) }),
   icon: DemoIcon,
   "icon-button": DemoIconButton,
+  /* 切换型（aria-pressed）与三种图标来源 */
+  "icon-button-toggle": DemoIconButtonToggle,
+  "icon-button-icons": DemoIconButtonIcons,
   "icon-interface": DemoIconInterface,
   "icon-sizes": DemoIconSizes,
   "icon-wall": DemoIconWall,
@@ -387,6 +391,10 @@ export const FORM_DEMOS: Record<string, unknown> = {
     setup: () => () => h(DemoPageHead, { variant: "hero" }),
   }),
   "visually-hidden": DemoVisuallyHidden,
+  /* 重复的相同链接各自补区分信息 —— aria-label 做不到的那个用例 */
+  "visually-hidden-repeat": defineComponent({
+    setup: () => () => h(DemoVisuallyHidden, { variant: "repeat" }),
+  }),
   /* 弹窗按形式拆开：一形式一个岛，才能与「① 外观」的代码块一一配对。
      注册名 = modal-<variant>。 */
   ...modalVariants({

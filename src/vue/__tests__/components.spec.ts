@@ -260,6 +260,74 @@ describe("UiIconButton", () => {
     await btn.trigger("click");
     expect(onClick).not.toHaveBeenCalled();
   });
+
+  /* filled 的默认值必须是 undefined。写成 false 会覆盖 UiIcon 的自动判断，
+     让 9 个 -filled 与 71 个品牌 logo 全被按描边渲染 —— 多出一圈边，
+     而页面上看不出「配置错了」。 */
+  it("实心与品牌图标自动按填充渲染，线性图标不受影响", () => {
+    const line = track(
+      mount(UiIconButton, { props: { icon: "search", label: "搜索" }, attachTo: document.body }),
+    );
+    const solid = track(
+      mount(UiIconButton, { props: { icon: "star-filled", label: "收藏" }, attachTo: document.body }),
+    );
+    const brandIcon = track(
+      mount(UiIconButton, { props: { icon: "github", label: "GitHub", brand: true }, attachTo: document.body }),
+    );
+
+    expect(line.get("svg").classes()).not.toContain("icon--filled");
+    expect(solid.get("svg").classes()).toContain("icon--filled");
+    expect(brandIcon.get("svg").classes()).toContain("icon--filled");
+  });
+
+  it("显式传 filled=false 时仍能强制关掉填充", () => {
+    const wrapper = track(
+      mount(UiIconButton, {
+        props: { icon: "star-filled", label: "收藏", filled: false },
+        attachTo: document.body,
+      }),
+    );
+    expect(wrapper.get("svg").classes()).not.toContain("icon--filled");
+  });
+
+  it("title 与 label 同源；传 title 时以 title 为准", () => {
+    const same = track(
+      mount(UiIconButton, { props: { icon: "star", label: "收藏" }, attachTo: document.body }),
+    );
+    expect(same.get("button").attributes("title")).toBe("收藏");
+
+    const override = track(
+      mount(UiIconButton, {
+        props: { icon: "star", label: "收藏", title: "取消收藏" },
+        attachTo: document.body,
+      }),
+    );
+    expect(override.get("button").attributes("title")).toBe("取消收藏");
+    /* aria-label 不受 title 影响 */
+    expect(override.get("button").attributes("aria-label")).toBe("收藏");
+  });
+
+  /* 切换型按钮靠 aria-pressed 表达状态。属性透传必须通，
+     否则使用方没法做「收藏 / 已收藏」这类按钮。 */
+  it("aria-pressed 透传到 <button>，布尔值渲染成 true/false", () => {
+    const on = track(
+      mount(UiIconButton, {
+        props: { icon: "star", label: "取消收藏" },
+        attrs: { "aria-pressed": true },
+        attachTo: document.body,
+      }),
+    );
+    expect(on.get("button").attributes("aria-pressed")).toBe("true");
+
+    const off = track(
+      mount(UiIconButton, {
+        props: { icon: "star", label: "收藏" },
+        attrs: { "aria-pressed": false },
+        attachTo: document.body,
+      }),
+    );
+    expect(off.get("button").attributes("aria-pressed")).toBe("false");
+  });
 });
 
 describe("useToast", () => {
