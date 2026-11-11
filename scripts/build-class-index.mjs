@@ -364,6 +364,13 @@ const missingDemo = all.filter((c) => !c.demos.length).map((c) => c.name).sort()
 /* ---------- 渲染表格 ---------- */
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+/* 注释里的 `**强调**` 转成 <b>。
+   ⚠️ 必须在 esc() 之后调用 —— 先转义再插标签，顺序反了 <b> 会被转义掉。
+   CSS 注释是写给读源码的人看的，在那里写 Markdown 星号没有错；
+   但类名速查页是纯 HTML，不解析 Markdown，不转就会原样露出星号
+   （实测 3 处：u-fixed、side-nav__flyout、step-tabs__list--wrapped）。 */
+const escNote = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+
 function renderRows(list) {
   /* 同一组里连续的几个类常共用一段注释（.col-grow-1 … 12 就是如此）。
      逐行重复会让表格变成复读流水账，所以相同的说明只留在第一条，
@@ -382,7 +389,8 @@ function renderRows(list) {
       ? '<span class="cs-none">—</span>'
       : repeat
         ? '<span class="cs-none">同上</span>'
-        : esc(c.note);
+        : escNote(c.note);
+    /* data-note 保持纯文本（搜索匹配用），不带标签 */
     return `        <tr data-name="${c.name}" data-note="${esc(c.note)}"${c.demos.length ? "" : ' data-undemo="1"'}>
           <td class="mono cs-name">.${c.name}</td>
           <td class="cs-note">${noteCell}${snippet ? `<br>${snippet}` : ""}</td>
@@ -406,6 +414,62 @@ ${renderRows(g.classes)}
     </div>`;
 }).join("\n\n");
 
+/* 分组跳转索引。50 个分组散在 4000 多行里，没有索引就只能靠搜索；
+   而搜索是按类名找，想「先看看有哪些组」时用不上。
+
+   ⚠️ 按「源文件」分两级，不把 50 组平铺：components.css 的 20 组带
+      1.–19. 的节号，其余 7 个文件的分组没有节号。平铺时那些编号
+      失去了语境（读者不知道「4」是谁的第 4 节），而且看起来像漏号。
+      分组后编号回到它真实的语境，跳号也能就地说明。
+
+   跳号不补、不重排：节号对应源码横幅注释的字面文本，索引改了就与源码
+   对不上。缺的 16 是「移动端：触摸目标放大」——那是媒体查询，只覆盖
+   已有类、不定义新类，所以索引里没有它。 */
+const groupsByFile = (() => {
+  const map = new Map();
+  for (const g of groups) {
+    const file = g.classes[0].file;
+    if (!map.has(file)) map.set(file, []);
+    map.get(file).push(g);
+  }
+  return map;
+})();
+
+/* 文件级说明。只写「这一层是什么」，不重复组名。 */
+const FILE_NOTES = {
+  "layout.css": "布局：容器、栅格、区块节奏",
+  /* 节号从源码横幅注释来，缺 16。补一句说明，否则读者会以为漏了一节。 */
+  "components.css":
+    "表单与交互组件。节号取自源码横幅注释；第 16 节「移动端：触摸目标放大」只覆盖已有类的媒体查询、不定义新类，故不在表中",
+  "components-structure.css": "结构与导航类组件",
+  "components-overlay.css": "浮层：对话框、抽屉、浮层、轻提示",
+  "components-content.css": "内容展示类组件",
+  "text.css": "行内文字工具",
+  "prose.css": "长文排版",
+  "utilities.css": "行为工具类",
+};
+
+const groupIndex = `<details class="cs-index">
+      <summary>分组索引（${groups.length} 组 · ${groupsByFile.size} 个样式表）</summary>
+${[...groupsByFile.entries()]
+  .map(([file, list]) => {
+    const note = FILE_NOTES[file] ? `<span class="cs-index__note">${esc(FILE_NOTES[file])}</span>` : "";
+    const items = list
+      .map(
+        (g) =>
+          `          <li><a href="#g-${g.classes[0].name}">${esc(g.title)}</a> <span class="cs-none">${g.classes.length}</span></li>`,
+      )
+      .join("\n");
+    return `      <div class="cs-index__file">
+        <div class="cs-index__file-name">${esc(file)} <span class="cs-none">${list.length} 组</span>${note}</div>
+        <ul class="cs-index__list">
+${items}
+        </ul>
+      </div>`;
+  })
+  .join("\n")}
+    </details>`;
+
 const generated = `${BEGIN}
     <p class="cs-summary" data-total="${all.length}" data-undemo="${missingDemo.length}">
       共 <b>${all.length}</b> 个类，其中 <b>${withDemo}</b> 个在左侧各页有真实演示，
@@ -413,6 +477,8 @@ const generated = `${BEGIN}
       本表由 <span class="mono">scripts/build-class-index.mjs</span> 从样式表生成，
       与源码逐行对应。
     </p>
+
+${groupIndex}
 
 ${blocks}
 ${END}`;

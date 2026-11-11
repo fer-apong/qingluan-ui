@@ -38,3 +38,52 @@ td:first-child{color:var(--text-secondary);white-space:nowrap}
   background:repeating-linear-gradient(90deg,var(--color-primary-500) 0 6px,transparent 6px 12px);
   transform:translateX(-50%);
 }
+
+/* 多端 hero 模拟：每个设备一个小视口，里面是真图片 + 渐变遮罩 + 压字。
+   原本写在 demo/icons.css 里，但 icons.html 从来没引用过它 —— 只有本页用，
+   却因为引错文件，整块塌成纯文字（实测页面上只剩标题与设备名）。 */
+
+/* 多端 hero 模拟 */
+.viewport-sim{position:relative;border:1px solid var(--border-subtle);border-radius:var(--radius-media);overflow:hidden;background:var(--surface-card)}
+.viewport-sim .bar{height:22px;background:var(--surface-subtle);border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;padding:0 8px;gap:4px}
+.viewport-sim .bar i{width:6px;height:6px;border-radius:50%;background:var(--border-default)}
+.viewport-sim .stage{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;background-image:url("hero-workspace-960.webp");background-size:cover;background-position:50% 50%}
+.viewport-sim .scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,10,.72) 0%,rgba(10,10,10,.34) 42%,rgba(10,10,10,0) 72%)}
+.viewport-sim .txt{position:relative;z-index:1;color:#fff}
+.viewport-sim .txt .t{font-size:var(--fs-ui);font-weight:600;line-height:1.35}
+.viewport-sim .txt .d{font-size:var(--fs-xs);color:rgba(255,255,255,.8);margin-top:3px}
+.viewport-sim .meta{font-size:var(--fs-xs);font-family:var(--font-mono);color:var(--text-secondary);padding:7px 10px;border-top:1px solid var(--border-subtle);background:var(--surface-card)}
+.sims{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:18px;align-items:start}
+
+/* 第 10 节「压暗」的三格对比：同一张图 + 同一行白字。
+   baked-good  用滤镜模拟「烘焙进像素」的压暗（真实项目里是导出时压的）
+   baked-bad   不压暗，白字压在亮部上
+   baked-css   用 CSS 叠层补 —— 看起来也救回来了，但换图就失效 */
+.baked-txt{
+  position:absolute;inset:auto 0 0 0;z-index:2;
+  padding:var(--space-4);
+  color:#fff;
+  line-height:1.35;
+}
+.baked-txt b{display:block;font-size:var(--fs-body);font-weight:600}
+.baked-txt span{display:block;font-size:var(--fs-sm);color:rgba(255,255,255,.82);margin-top:2px}
+
+/* 第一格用的是真·烘焙图（scripts/bake-image.mjs 生成，压暗已在像素里），
+   不需要再叠 CSS 滤镜 —— 那会重复压一次，看不出「烘焙 vs 未烘焙」的差别。 */
+.baked-good > img{filter:none}
+/* 未压暗：原样，白字直接压在图上 */
+.baked-bad > img{filter:none}
+
+
+
+/* CSS 补丁那一格：用「一张亮部在上方的图」才看得出问题 ——
+   这条渐变是按前两格那张图的构图手调的，换图就不成立。
+   .baked-css 用同一张图，但渐变位置固定在上半 45%，
+   一旦图片主体上移/更亮，这层遮罩就会盖住主体。 */
+.baked-css > img{filter:none}
+.baked-css::before{
+  content:"";position:absolute;inset:0;z-index:1;
+  /* 注意：这里刻意压的是「上半部分」—— 为了让位于底部的白字能被压住，
+     实际项目里往往被迫压满整张图，图片就整体变暗了 */
+  background:linear-gradient(to bottom,rgba(0,0,0,.55) 0%,rgba(0,0,0,.55) 100%);
+}

@@ -97,6 +97,36 @@ const THEME_PRESET_COUNT = (() => {
   return data.presets.length;
 })();
 
+/* 图片比例类 —— 唯一来源是 components.css 里的 .img-frame--* 定义。
+   图片页的比例清单要与它一致：多写一个（样式表没有）读者照着写没效果，
+   少写一个读者不知道有这个比例。
+
+   抓「比例类」而不是「所有 .img-frame--*」：焦点位置（--top/center/bottom）、
+   圆角（--card/--none）与降级（--fallback）不是比例，不该进这份清单。
+   比例类的特征是「自己声明 aspect-ratio」—— 按这个判，--split 这种
+   带媒体查询的形态类也能正确收进来。 */
+const IMG_FRAME_RATIOS = (() => {
+  const file = path.join(ROOT, "src", "styles", "components.css");
+  if (!fs.existsSync(file)) throw new Error("找不到 src/styles/components.css");
+  const src = fs.readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, " ");
+  const names = new Set();
+  /* 逐条规则看：选择器里有 .img-frame--x 且声明块里有 aspect-ratio */
+  for (const m of src.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+    const [, selector, body] = m;
+    if (!/(^|\s|\})aspect-ratio\s*:/.test(`}${body}`)) continue;
+    for (const c of selector.matchAll(/\.img-frame--([a-z0-9-]+)/g)) names.add(c[1]);
+  }
+  return [...names].sort();
+})();
+
+/* 样式表里定义的**全部** .img-frame--* 修饰类（含焦点位置、圆角、遮罩、降级）。
+   用来反查「页面提到了、样式表却没有」—— 这类笔误读者照抄会静默失效。 */
+const IMG_FRAME_ALL = (() => {
+  const file = path.join(ROOT, "src", "styles", "components.css");
+  const src = fs.readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, " ");
+  return [...new Set([...src.matchAll(/\.img-frame--([a-z0-9-]+)/g)].map((m) => m[1]))].sort();
+})();
+
 /* ---------- 页面清单：从 vite.config.ts 读，不另立一份 ---------- */
 
 /* 页面列表的唯一来源是 docs/vite.config.ts 的 PAGES。这里直接解析它，
@@ -1980,6 +2010,353 @@ async function main() {
         }
       }
       process.stdout.write("  visually-hidden · 1px 裁剪与追加语义 ✓\n");
+    }
+
+    /* ---------- 类名速查：目录不被分组标题挤爆 + 不露 Markdown ----------
+       这一页是生成物，两处问题都不会报错、只在页面上看得见：
+
+       ① 页内目录被抓了 50 个 .cs-group（表格分组标题）。它们不是章节，
+          却全是 <h3> —— 目录变成 51 项，3 个真章节被彻底淹没。
+       ② CSS 注释里的 \`**强调**\` 直接漏到页面上变成星号。注释写给
+          读源码的人看，写 Markdown 星号没错；错在速查页当纯文本渲染。
+
+       断言：
+         ① 目录项必须很少（这一页只有 3 个章节），不含分组标题
+         ② 可见文字里不许出现 \`**\`
+         ③ 分组索引必须存在且项数等于分组数（50 组散在几千行里，没索引只能靠搜索） */
+    {
+      currentPage = "classes";
+      await page.goto(`${base}/docs/classes.html`, { waitUntil: "load", timeout: 20000 });
+      await page.waitForTimeout(500);
+
+      const info = await page.evaluate(() => {
+        const toc = [...document.querySelectorAll(".docs-toc__link")].map((a) =>
+          (a.textContent ?? "").trim(),
+        );
+        const bodyText = document.querySelector(".container")?.innerText ?? "";
+        return {
+          toc,
+          starPairs: (bodyText.match(/\*\*/g) || []).length,
+          indexItems: document.querySelectorAll(".cs-index__list li").length,
+          groupCount: document.querySelectorAll("h3.cs-group").length,
+          hasIndex: !!document.querySelector(".cs-index"),
+        };
+      });
+
+      /* ① 目录：这一页只有三个 h2 章节，多出来的必然是分组标题 */
+      if (info.toc.length > 6) {
+        failures.push({
+          page: "classes",
+          width: "—",
+          reason: `页内目录有 ${info.toc.length} 项 —— 这一页只有 3 个章节，多出来的是表格分组标题被当成章节抓进了目录`,
+        });
+      }
+      const groupInToc = info.toc.find((t) => /个 · (布局|组件|文字|长文|行为)$/.test(t));
+      if (groupInToc) {
+        failures.push({
+          page: "classes",
+          width: "—",
+          reason: `目录里出现了分组标题「${groupInToc}」—— .cs-group 是列表分隔，不是页面章节`,
+        });
+      }
+
+      /* ② Markdown 星号不许漏到页面上 */
+      if (info.starPairs > 0) {
+        failures.push({
+          page: "classes",
+          width: "—",
+          reason: `页面可见文字里有 ${info.starPairs} 处 \*\* —— CSS 注释里的 Markdown 强调被原样渲染了`,
+        });
+      }
+
+      /* ③ 分组索引 */
+      if (!info.hasIndex) {
+        failures.push({
+          page: "classes",
+          width: "—",
+          reason: "缺少分组索引 —— 50 个分组散在几千行里，没有索引只能靠搜索（而搜索是按类名找的）",
+        });
+      } else if (info.indexItems !== info.groupCount) {
+        failures.push({
+          page: "classes",
+          width: "—",
+          reason: `分组索引有 ${info.indexItems} 项，实际有 ${info.groupCount} 个分组 —— 索引与内容不同步`,
+        });
+      }
+
+      /* ④ 使用者页面不许出现维护者的口吻。
+            这一页曾经写着「如果某个业务组件整组都没演示，那就是文档缺口，
+            应该补示例」—— 那是维护者的待办，读者照着做不了任何事。
+            「改样式时按它定位」同理：读者不改样式表，他们只是来找类名的。 */
+      const prose = await page.evaluate(() => {
+        const container = document.querySelector(".container");
+        if (!container) return "";
+        /* 去掉表格与脚本，只看说明文字 */
+        const clone = container.cloneNode(true);
+        clone.querySelectorAll("script, table, .cs-index").forEach((n) => n.remove());
+        return clone.innerText.replace(/\s+/g, " ");
+      });
+
+      /* 每条给一个「为什么读者关心」的判断，不是简单的词表：
+         这几个词只在「写给维护者」的语境里才出现。 */
+      const MAINTAINER_PHRASES = [
+        ["文档缺口", "读者不负责补文档"],
+        ["应该补示例", "读者不负责补示例"],
+        ["改样式时按它定位", "读者不改样式表，只找类名"],
+        ["维护者", "这一页面向使用方"],
+      ];
+      const found = MAINTAINER_PHRASES.filter(([w]) => prose.includes(w)).map(
+        ([w, why]) => `${w}（${why}）`,
+      );
+      if (found.length > 0) {
+        failures.push({
+          page: "classes",
+          width: "—",
+          reason: `页面说明里出现维护者口吻：${found.join("、")} —— 这一页面向使用方`,
+        });
+      }
+
+      /* ⑤ 「未演示怎么办」必须覆盖「不该自己写」这一类。
+            252 个未演示类里有 52 个既不是连续档位、也不是内部类或修饰变体 ——
+            它们是 .tok-*（代码高亮生成）、.theme-switching（切主题时临时加）、
+            .step-tabs__list--wrapped（组件测量后加）。这类类的正确结论是
+            「不要自己写」，而原来的三分表把读者引向「去找参考写法」，
+            方向就错了：有些类不需要参考，因为使用者根本不该写它们。 */
+      const undemo = await page.evaluate(() => {
+        const section = [...document.querySelectorAll("h2")].find((h) =>
+          h.textContent.includes("未演示"),
+        )?.closest("section");
+        if (!section) return null;
+        const rows = [...section.querySelectorAll("tbody tr")].map((tr) =>
+          [...tr.children].map((td) => td.textContent.replace(/\s+/g, " ").trim()),
+        );
+        return {
+          rowCount: rows.length,
+          rows,
+          hasAutoClassRow: rows.some((r) => /自动加/.test(r[0] ?? "") && /不要自己写/.test(r[2] ?? "")),
+          text: section.innerText.replace(/\s+/g, " "),
+        };
+      });
+
+      if (!undemo) {
+        failures.push({
+          page: "classes",
+          width: "—",
+          reason: "找不到「标未演示的类怎么办」这一节 —— 252 个未演示类没有判断依据",
+        });
+      } else {
+        if (!undemo.hasAutoClassRow) {
+          failures.push({
+            page: "classes",
+            width: "—",
+            reason:
+              "「未演示」的分情况表里没有「由组件或行为自动加的类」—— 有一批类（.tok-* / .theme-switching / --wrapped）压根不该由使用者手写，" +
+              "把读者引向「找参考写法」是错的方向",
+          });
+        }
+        /* 说明文字里要给「前几类怎么判断」的可操作结论，不能只是描述现状 */
+        if (!/按规律类推|看说明列/.test(undemo.text)) {
+          failures.push({
+            page: "classes",
+            width: "—",
+            reason: "「未演示」这一节没有给出读者可操作的判断方法 —— 只描述「没有示例区块」等于没回答「那我怎么办」",
+          });
+        }
+      }
+      process.stdout.write("  classes · 目录、Markdown、分组索引、措辞与未演示指引 ✓\n");
+    }
+
+    /* ---------- 图片页：比例清单必须与实际定义的类一致 ----------
+       这一页讲「能用哪几个比例」，而比例类定义在 components.css。
+       两处曾经对不上：页面说「三个比例」，实现里却多一个 .img-frame--16x9 ——
+       那个类全库没有任何地方引用，是死代码；同时 UiCard 的 #media 槽
+       硬编码 16:9，页面的表格里却根本没提这一条。
+
+       断言三件事：
+         ① 页面列出的 .img-frame--* 类，必须与样式表里定义的完全一致
+            （多一个 = 页面漏写；少一个 = 页面写了不存在的类）
+         ② 卡片媒体的 16:9 必须在页面里出现 —— 它是最常被用到的固定比例，
+            漏掉它读者会以为卡片媒体可以用三个比例之一去调
+         ③ 不许出现「实测」这类内部过程词（页面面向使用者） */
+    {
+      currentPage = "images";
+      await page.goto(`${base}/docs/images.html`, { waitUntil: "load", timeout: 20000 });
+      await page.waitForTimeout(400);
+
+      const pageInfo = await page.evaluate(() => {
+        const body = document.querySelector(".container");
+        const text = body ? body.innerText.replace(/\s+/g, " ") : "";
+        /* 页面上提到的所有 .img-frame--x（含代码块里的） */
+        const all = [...(body?.innerHTML ?? "").matchAll(/img-frame--([a-z0-9-]+)/g)].map(
+          (m) => m[1],
+        );
+        /* 比例类：NxN 或 split，这些要覆盖「样式表有的页面都得提」 */
+        const isRatio = (n) => /^\d+x\d+$/.test(n) || n === "split";
+        return {
+          mentioned: [...new Set(all.filter(isRatio))].sort(),
+          mentionedAll: [...new Set(all)].sort(),
+          hasCardMediaNote: /卡片.{0,12}16:9|16:9.{0,12}卡片|#media/i.test(text),
+          hasShiyan: text.includes("实测"),
+        };
+      });
+
+      const defined = IMG_FRAME_RATIOS;
+      const missingInPage = defined.filter((c) => !pageInfo.mentioned.includes(c));
+      const phantomInPage = pageInfo.mentionedAll.filter((c) => !IMG_FRAME_ALL.includes(c));
+
+      if (phantomInPage.length > 0) {
+        failures.push({
+          page: "images",
+          width: "—",
+          reason: `页面提到 ${phantomInPage.map((c) => ".img-frame--" + c).join("、")}，但样式表里没有定义 —— 读者照着写会没效果`,
+        });
+      }
+      /* 页面可以只列「能选的」比例，但只要有定义就必须在清单里出现一次，
+         否则会出现「规范里预置了、读者不知道」的老问题 */
+      if (missingInPage.length > 0) {
+        failures.push({
+          page: "images",
+          width: "—",
+          reason: `样式表定义了 .img-frame--${missingInPage.join(" / .img-frame--")}，但页面第 01 节的比例清单里没提 —— 读者不知道有这个比例`,
+        });
+      }
+      if (!pageInfo.hasCardMediaNote) {
+        failures.push({
+          page: "images",
+          width: "—",
+          reason: "页面没提卡片媒体带的 16:9 —— 那是实际在用的固定比例，漏掉它读者会以为卡片媒体能调成三个比例之一",
+        });
+      }
+      if (pageInfo.hasShiyan) {
+        failures.push({
+          page: "images",
+          width: "—",
+          reason: "页面出现「实测」—— 那是内部验证过程，面向使用方的页面不该出现",
+        });
+      }
+      process.stdout.write("  images · 比例清单与样式表一致 ✓\n");
+    }
+
+    /* ---------- 图上压字：三层结构必须演示到文字位置 ----------
+       原来这一节只给了 <div class="img-frame img-frame--scrim">…</div>
+       加一句「文字压在底部」—— 但文字块本身不在示例里，读者照着写
+       只会得到一个空容器。而框架里其实有 .img-caption，只是全库零引用、
+       也没在文档里出现过。
+
+       断言四件事：
+         ① 页面上必须出现 .img-caption（文字块类），不能只有遮罩类
+         ② 底部/顶部两档：遮罩与文字类必须成对（scrim→caption、
+            scrim-top→caption--top），方向错了文字落在没压暗的地方
+         ③ 居中那档不许配遮罩 —— 整图均匀压暗会把图片蒙成灰纱，
+            而居中的正确解法是文字阴影。它必须有 text-shadow
+         ④ 三种方向各有实际渲染的演示，不只是代码 */
+    {
+      currentPage = "images";
+      await page.goto(`${base}/docs/images.html`, { waitUntil: "load", timeout: 20000 });
+      await page.waitForTimeout(400);
+
+      const pairs = await page.evaluate(() => {
+        const out = [];
+        for (const frame of document.querySelectorAll(".img-frame")) {
+          const cap = frame.querySelector(".img-caption");
+          if (!cap) continue;
+          const scrim = ["scrim", "scrim-top", "scrim-full"].find((c) =>
+            frame.classList.contains(`img-frame--${c}`),
+          );
+          const where = cap.classList.contains("img-caption--top")
+            ? "top"
+            : cap.classList.contains("img-caption--center")
+              ? "center"
+              : "bottom";
+          const title = cap.querySelector(".img-caption__title");
+          out.push({
+            scrim: scrim ?? null,
+            where,
+            titleShadow: title ? getComputedStyle(title).textShadow : "none",
+          });
+        }
+        const container = document.querySelector(".container");
+        return {
+          pairs: out,
+          hasCaptionClassOnPage: /img-caption/.test(container?.innerHTML ?? ""),
+        };
+      });
+
+      if (!pairs.hasCaptionClassOnPage) {
+        failures.push({
+          page: "images",
+          width: "—",
+          reason:
+            "页面里没有 .img-caption —— 图上压字是三层，只写容器和遮罩、不写文字块，读者照着写只会得到一个空图",
+        });
+      } else if (pairs.pairs.length === 0) {
+        failures.push({
+          page: "images",
+          width: "—",
+          reason: ".img-caption 只出现在代码块里，没有实际渲染 —— 读者看不出文字最终落在哪一侧",
+        });
+      } else {
+        /* ② 底部/顶部：遮罩方向与文字位置必须一致；
+           ③ 居中：不许配遮罩，必须有文字阴影 */
+        const EXPECT = { scrim: "bottom", "scrim-top": "top" };
+        for (const p of pairs.pairs) {
+          if (p.where === "center") {
+            if (p.scrim) {
+              failures.push({
+                page: "images",
+                width: "—",
+                reason: `居中文字配了 .img-frame--${p.scrim} —— 居中该靠文字阴影，均匀压暗会把整张图蒙成灰纱`,
+              });
+            }
+            if (!p.titleShadow || p.titleShadow === "none") {
+              failures.push({
+                page: "images",
+                width: "—",
+                reason: "居中文字没有 text-shadow —— 不压图又没有阴影，白字压在亮图上看不清",
+              });
+            }
+            continue;
+          }
+          if (!p.scrim) {
+            failures.push({
+              page: "images",
+              width: "—",
+              reason: `${p.where} 位置的文字没有配 scrim 类 —— 文字直接压在图上，没压暗读不清`,
+            });
+            continue;
+          }
+          if (EXPECT[p.scrim] !== p.where) {
+            failures.push({
+              page: "images",
+              width: "—",
+              reason: `.img-frame--${p.scrim} 配了 ${p.where} 位置的文字 —— 遮罩压的那一侧与文字所在侧不一致，文字会落在没压暗的地方`,
+            });
+          }
+        }
+        /* ④ 三种方向都要有实例 */
+        const shown = new Set(pairs.pairs.map((p) => p.where));
+        for (const need of ["bottom", "top", "center"]) {
+          if (!shown.has(need)) {
+            failures.push({
+              page: "images",
+              width: "—",
+              reason: `没有 ${need} 位置的实际演示 —— 三种方向各配一个文字类，少了读者不知道那一种怎么用`,
+            });
+          }
+        }
+        /* ⑤ 已删除的 --scrim-full 不许再出现在页面里 */
+        const stillMentionsFull = await page.evaluate(() =>
+          /scrim-full/.test(document.querySelector(".container")?.innerHTML ?? ""),
+        );
+        if (stillMentionsFull) {
+          failures.push({
+            page: "images",
+            width: "—",
+            reason: "页面还在提 .img-frame--scrim-full —— 那个类已删除，读者照着写没效果",
+          });
+        }
+      }
+      process.stdout.write("  images · 三层结构、文字位置与居中策略 ✓\n");
     }
 
     /* ---------- 语言包作用域：切换必须看得出变化 ----------

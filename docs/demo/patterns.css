@@ -58,8 +58,19 @@ button.fitbtn .txt{font-size:var(--fs-ui);margin-top:8px;color:var(--text-headin
 
 /* 玻璃层对照 */
 .glasswrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
-.glass{position:relative;height:132px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#6b5a4a,#2b2622);display:flex;align-items:flex-end}
-.glass::after{content:"";position:absolute;inset:0;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+/* 玻璃必须有「背后有东西」才看得出效果。
+   原来这里只有 linear-gradient，backdrop-filter 模糊一片纯色等于什么都没做 ——
+   页面上三档看起来一模一样。现在给一张真图作背景。 */
+.glass{position:relative;height:200px;border-radius:12px;overflow:hidden;display:flex;align-items:flex-end;
+  background-image:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.28)),url("hero-workspace-960.webp");background-size:cover;background-position:50% 50%}
+/* ⚠️ 模糊半径不能照抄正文里的 12px：这块演示只有 200px 高，
+   12px 的模糊会把整张图糊成一片色块，三档看起来毫无区别 ——
+   也就演示不出「玻璃透不透」。降到 4px 既保留玻璃感，
+   又能看出背后是张什么图。
+   ⚠️ backdrop-filter 只模糊它身后的内容；它必须真的盖在图片上，
+   不能放在纯色背景上层（那会什么都没效果）。 */
+.glass::after{content:"";position:absolute;inset:0;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .glass--low::after{background:rgba(20,18,16,.30)}
 .glass--ok::after{background:rgba(20,18,16,.40)}
 .glass--high::after{background:rgba(20,18,16,.62)}

@@ -3050,3 +3050,49 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 - 组件页 ⑥ 段「`Ctrl+F` 不会命中 sr-only 文字」的说法 —— 那是推断，
   未在本环境验证；改为实测确认的「鼠标点不到」。
+
+---
+
+## 2026-11-11 · 图片页与图上压字（v2.4.43）
+
+**依据存档**：[`archive/2026-11-11-图片页与图上压字三档.md`](archive/2026-11-11-图片页与图上压字三档.md)
+
+### 新增
+
+| 位置 | 作用 |
+|---|---|
+| `scripts/bake-image.mjs` | 把压暗烘焙进像素：`--dir bottom\|top\|full`、`--alpha`、`--mid-ratio`、`--mid-offset`。用它替代 sharp 的合成合成——本环境里 SVG 渐变经 sharp 渲染恒为单色，只有逐像素计算才能得到真实渐变 |
+| `src/styles/components.css` `.img-caption--top` / `--center` | 图上压字的另外两个位置。`--center` 用文字阴影而不是遮罩 |
+| `docs/demo/hero-baked-demo.webp` | 烘焙示例图，由电脑桌面照生成，只用于第 10 节对比 |
+
+### 删除
+
+- **`.img-frame--scrim-full`（整图均匀压暗）。** 遮罩的语言是「局部强化」，
+  均匀压暗是「整图降级」，与「让读者看清这张图」的目的相反。实测三档的
+  白字对比度分别是 12.3:1 / 11.9:1 / 10.4:1，全都远超 AA —— 均匀压暗是
+  用过剩的安全换掉了图片可读性。这个类是本轮新加、全库零引用，直接删除。
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `docs/images.html` | 图上压字从「容器 + 遮罩」两层补成三层（+ `.img-caption`），配三个真实渲染的演示；第 10 节「烘焙」补上可直接运行的三种做法与三格对比（烘焙 / 未烘焙 / 未烘焙 + CSS 遮罩）；第 11 节「压字玻璃」改为跳转 `patterns.html#glass`，不再重复演示 |
+| `docs/demo/patterns.css` | `.glass` 此前既无背景图也无模糊（一张 200px 高的卡片被 `blur(12px)` 糊成色块），补上真实背景与 `blur(4px)` |
+| `docs/demo/images.css` | 接收 `.viewport-sim` / `.sims`——它们此前在 `demo/icons.css` 里，而 `icons.html` 从未用到，导致图片页那节塌成纯文本 |
+| `src/styles/components.css` `.img-caption` | 底部定位之外补两个变体；`--center` 的文字阴影取「近而深」（2px + 8px 两层），避开大范围扩散的灰晕 |
+| `docs/demo/*.css` 的演示图 | 全站统一为电脑桌面照 `hero-workspace-960.webp`，避免烘焙版被当作未压暗原图、造成双重压暗 |
+
+### 修复
+
+- **`docs/images.html` 声称「仓库存了这个脚本，一条命令」，但当时没有这个脚本。**
+  现在有了，同时写明它**不在发布包内**（`package.json` 的 `files` 不含
+  `scripts/`），npm 用户需自行实现或用 ImageMagick。
+- **`check-docs-truth.mjs` 的章节编号检查只认裸 `<h2>`**，给标题加了
+  `id`（为了锚点）就漏检。正则改为 `<h2(?:\s[^>]*)?>`。
+
+### 检查
+
+- `check-overflow.mjs` 的「图上压字三层」断言组：`.img-caption` 必须在页面上
+  真实渲染（不能只出现在代码块里）、遮罩方向必须与文字位置成对
+  （`scrim`→底部 / `scrim-top`→顶部）、居中那档不许配遮罩、
+  已删除的 `--scrim-full` 不许再被提及。

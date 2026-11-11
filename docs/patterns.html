@@ -386,7 +386,7 @@ document.documentElement.classList.<span class="k">remove</span>(<span class="k"
   </section>
 
   <section>
-    <h2>07 玻璃与压字：不透明度要算，不要猜</h2>
+    <h2 id="glass">07 玻璃与压字：不透明度要算，不要猜</h2>
     <p class="sub">文字压在模糊玻璃上时，唯一可靠的定值方式是<b>按对比度反推</b>。下面三档是同一张图、同一段文字，只改玻璃的不透明度。</p>
 
     <div class="glasswrap">
@@ -406,13 +406,18 @@ document.documentElement.classList.<span class="k">remove</span>(<span class="k"
 
     <pre><span class="c">/* 玻璃 = 半透明底 + 背景模糊。不透明度按最差的那条文字反推 */</span>
 <span class="k">.glass</span> {
-  background: rgba(10, 10, 10, 0.40);   <span class="c">/* 实测得出的最低达标值 */</span>
+  background: rgba(20, 18, 16, 0.40);   <span class="c">/* 按最差的一条文字反推出来的最低达标值 */</span>
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-radius: var(--radius-xl);
 }
 
-<span class="c">/* ⚠️ backdrop-filter 会创建包含块：里面的 position:fixed
+<span class="c">/* ⚠️ 模糊半径跟着尺寸走，不是固定值。同样是 12px：
+   在大卡片（≥320px 高）上是「隐约透出背景」，
+   在 200px 高的卡片上会把整张图糊成一片色块 —— 三档不透明度
+   看起来毫无区别，「透」就演示不出来。上面的演示用 4px 就是这个原因。 */
+
+/* ⚠️ backdrop-filter 会创建包含块：里面的 position:fixed
    不再相对视口，而是相对这个元素。全屏模糊层不要挂在它里面。 */</span></pre>
 
     <h3>怎么定这个值</h3>

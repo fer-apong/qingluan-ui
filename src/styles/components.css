@@ -1873,14 +1873,23 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   object-position: 50% 33%;
 }
 
-/* 比例：卡片类只用这三个。
+/* 比例：四个。
    hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。
-   见 images.html 第 02 节。 */
+   前三个是「选一个用」的档位；--split 是「跟着断点换比例」的形态类，
+   专给图文大卡：桌面半幅用 4:3，手机满宽堆叠后换 16:9（见 images.html 第 02 节）。 */
 .img-frame--1x1   { aspect-ratio: 1 / 1; }
 .img-frame--3x2   { aspect-ratio: 3 / 2; }
 .img-frame--4x3   { aspect-ratio: 4 / 3; }
-/* 16:9 仅用于「图文大卡在手机端」的形态切换 */
-.img-frame--16x9  { aspect-ratio: 16 / 9; }
+
+/* 图文大卡：桌面 4:3 → 手机 16:9。
+   ⚠️ 为什么不做成两个类让使用方自己配媒体查询：那样每张图文大卡都要
+      复制一遍断点，而断点值一旦调整就会漏改。形态类把这件事收在一处。
+   ⚠️ 切比例会改变可见区域，配这个类的那张图必须构图居中
+      （同时加 .img-frame--center）。 */
+.img-frame--split { aspect-ratio: 4 / 3; }
+@media (max-width: 767px) {
+  .img-frame--split { aspect-ratio: 16 / 9; }
+}
 
 /* 圆角跟随所在容器：卡片内用卡片圆角 */
 .img-frame--card  { border-radius: var(--radius-card); }
@@ -1944,22 +1953,75 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 }
 
 /* ---------- 叠字：图上压文字的深色渐变 ----------
-   用于 hero、大卡这类需要文字可读的地方。
-   渐变只覆盖文字所在的下半部分，不压满整图。 */
-.img-frame--scrim::after {
+   两档，按「文字在哪一侧」选，不按强度选 —— 强度取决于图片本身多亮，
+   靠类名猜级数没有意义（亮了就要加深，那是看图决定的，不是看版式）。
+   真要调，覆盖下面两个变量。
+
+     --scrim         文字在底部（hero 标题、图文大卡）—— 默认方向
+     --scrim-top     文字在顶部（面包屑、顶部小标题）
+
+   ⚠️ 为什么没有「整图均匀压暗」这一档：
+      均匀遮罩把整张图蒙上一层灰纱，图的细节与层次一起没了 ——
+      而「整图作背景」的场景，用户恰恰是要看清这张图。
+      文字居中时该强化的是文字（见 .img-caption--center 的文字阴影），
+      不是压掉图片。这个类曾经存在（--scrim-full），已删除：
+      一个错误选项留着就会被误用。
+
+   ⚠️ 这是「叠一层」，不是「烘焙」。遮罩会把文字区域的图片细节一起压掉；
+      要求图片本身就以压暗后的样子出现（og:image、图片可被单独保存）时，
+      必须在导出时压进像素，见 images.html 第 10 节。
+   ⚠️ 强度写死是为了可预测：hero 的白字在 .68 下稳定可读。
+      图特别亮时按下面的变量往上加，不要整体换一套类。 */
+.img-frame--scrim::after,
+.img-frame--scrim-top::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(10, 10, 10, .68) 0%,
-    rgba(10, 10, 10, .32) 38%,
-    rgba(10, 10, 10, 0) 68%
-  );
   pointer-events: none;
 }
 
-/* 图上文字容器 */
+/* 底部压暗（默认方向，与既有用法兼容） */
+.img-frame--scrim {
+  --scrim-from: .68;
+  --scrim-mid: .32;
+}
+.img-frame--scrim::after {
+  background: linear-gradient(
+    to top,
+    rgba(10, 10, 10, var(--scrim-from)) 0%,
+    rgba(10, 10, 10, var(--scrim-mid)) 38%,
+    rgba(10, 10, 10, 0) 68%
+  );
+}
+
+/* 顶部压暗：镜像的同一组数值 */
+.img-frame--scrim-top {
+  --scrim-from: .68;
+  --scrim-mid: .32;
+}
+.img-frame--scrim-top::after {
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 10, 10, var(--scrim-from)) 0%,
+    rgba(10, 10, 10, var(--scrim-mid)) 38%,
+    rgba(10, 10, 10, 0) 68%
+  );
+}
+
+/* 图上文字容器 —— 与 .img-frame--scrim* 配套使用。
+   ------------------------------------------------------------
+   三层的关系（居中场景只有两层，见下）：
+     .img-frame            定位上下文 + 裁切 + 比例（必须有它）
+     .img-frame--scrim*    深色渐变，垫在文字下面
+     .img-caption          文字块本身：绝对定位、白字、给足内边距
+
+   默认贴底（配 --scrim）；配 --scrim-top 时用 --top。
+
+   ⚠️ z-index 必须显式给。::after 渐变是「生成的定位元素」，
+      与普通定位子元素一起按 DOM 顺序绘制 —— 不加 z-index 的话，
+      渐变会盖在文字上面，文字被压灰一层。
+   ⚠️ 只负责「放哪 + 白字 + 内边距」，不负责字号层级以外的排版。
+      需要多列、按钮排在标题旁边时，在里头自己套 flex。 */
 .img-caption {
   position: absolute;
   inset: auto 0 0 0;
@@ -1967,6 +2029,42 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   padding: var(--space-5);
   color: #fff;
 }
+
+/* 文字贴顶：面包屑、顶部小标题。配 .img-frame--scrim-top */
+.img-caption--top {
+  inset: 0 0 auto 0;
+}
+
+/* 文字垂直居中：整图作背景、文字只作一句 slogan 时。
+   ------------------------------------------------------------
+   ⚠️ 这一档不配遮罩，靠文字自己的阴影保证可读性。
+      居中文字没有方向，任何「压哪一侧」的渐变都对不上；而整图均匀
+      压暗会把图片蒙成灰纱 —— 用户看这张图，结果图没了。要压的其实
+      只是文字周围那一小块面积，不是整张图。
+
+      文字阴影的代价远小于压图：只影响笔画边缘几十像素，图的明暗、
+      纹理、层次全部保留。深色图上白字加这层阴影后对比度稳定达标，
+      浅色图上正好反过来压住笔画外缘的杂色。
+
+   ⚠️ 阴影要「近而深」，不要「远而淡」。0 2px 12px 这种大范围扩散会在
+      文字周围糊出一圈灰晕，看起来像图片脏了；2px 的近距离 + 高不透明度
+      才是「把字垫起来」而不是「打光」。 */
+.img-caption--center {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.img-caption--center .img-caption__title {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, .75),
+    0 2px 8px rgba(0, 0, 0, .45);
+}
+.img-caption--center .img-caption__desc {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .75);
+}
+
 .img-caption__title {
   font-size: var(--fs-lead);
   font-weight: var(--fw-semibold);

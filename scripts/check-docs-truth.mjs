@@ -230,7 +230,10 @@ function checkSectionNumbering() {
     const text = fs.readFileSync(abs, "utf8").replace(/<pre[\s\S]*?<\/pre>/g, "");
 
     const nums = [];
-    for (const m of text.matchAll(/<h2>(\d\d)\s/g)) {
+    /* ⚠️ 允许 <h2> 带属性。给某一节加 id（供跨页锚点跳转）时，
+       只认裸 <h2> 的正则会把那一节漏掉，后续序号随之错位一位 ——
+       报出来是「08 应为 07」这类假警报，而真因是被漏掉了那一条。 */
+    for (const m of text.matchAll(/<h2(?:\s[^>]*)?>(\d\d)\s/g)) {
       nums.push({ n: Number(m[1]), line: lineOf(text, m.index) });
     }
     if (!nums.length) continue;

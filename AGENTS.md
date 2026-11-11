@@ -79,16 +79,17 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：干净。`v2.4.42` 已发布并推送 —— 注解式 tag 在远端，`git describe`
-  报的就是它，没有待提交改动
-- 基线：`v2.4.42` 是当前基线 —— 图标按钮三处缺陷修复、仅读屏可见页补上
-  「会撑宽页面」这条真实边界，两条新断言已进 `check:overflow`。
-  历史版本交给 `git log` 与 `CHANGELOG.md`
-- 进行中：组件页按「一页页过」整理。已过 24 页：modal / drawer / tabs /
+- 工作区：`v2.4.43` 的改动待提交并推送
+- 基线：`v2.4.43` 是当前基线 —— 图片页把「图上压字」从两层补成三层，
+  烘焙从「只提标准」变成可执行脚本，类名速查页补上「由组件自动加的类」
+  这一类。历史版本交给 `git log` 与 `CHANGELOG.md`
+- 进行中：组件页按「一页页过」整理。已过 25 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer /
   prose / side-nav / breadcrumb / list / steps / step-tabs / back-to-top /
   empty / skeleton / brand-picker / dark-mode-toggle / locale-provider / icon /
   icon-button / visually-hidden。
+  参考页另行过：classes（分组索引两层级 + 第四类「不要自己写」）、
+  images（图上压字三层 + 烘焙三法）、patterns（玻璃卡片要有真实背景）。
   其中 tooltip、toast、pagination、site-header、site-footer、side-nav、
   breadcrumb、list、steps、step-tabs、back-to-top、empty、skeleton、
   brand-picker、dark-mode-toggle、locale-provider、icon、icon-button、
@@ -113,7 +114,14 @@
   icon-button 的 `filled` 默认值写成 `false`，压掉了自动填充判断
   （9 个 `-filled` + 71 个品牌 logo 全被多描一圈边）、没有 `title`、
   按下态没有样式；visually-hidden 的 ①⑤ 两段关于焦点自相矛盾
-- 版本：`2.4.42`。**透传可选布尔值时不许给 `false` 兜底** ——
+- 版本：`2.4.43`。**图上压字是三层：容器锁比例、遮罩垫在文字下、文字块
+  自己贴边。遮罩方向必须与文字位置一致**，否则文字落在没压暗的地方。
+  **不许再做「整图均匀压暗」那一档** —— 它把图片整体降级，实测白字对比度
+  已是 AA 的两倍多，代价是读者看不清图。文字居中时用文字阴影，不去压图。
+  **遮罩强度不做档位类**：强度取决于图片多亮、不是版式，靠类名猜级数
+  没有意义；要微调就覆盖起止强度变量。**烘焙脚本不在发布包内**（只服务
+  出图环节），页面必须写明，否则 npm 用户会去找一个不存在的文件。
+  上一版 2.4.42：**透传可选布尔值时不许给 `false` 兜底** ——
   `true` / `false` / 未指定是三态，两态表达会把「自动判断」关掉。
   `UiIconButton` 的 `filled` 就是这么错的。
   **`u-sr-only` 用绝对定位：放在任何滚动容器里都必须给滚动项加
