@@ -29,6 +29,43 @@
 
 `ghost` 只用在深色面上。摆在浅色背景里是白字白底，看不见。
 
+### 色调与语义色的分工
+
+**按钮的 `tone` 不是语义色系统。** 两套东西的判据完全不同：
+
+| | 按钮 `tone` | 语义色（成功 / 警告 / 信息 / 错误） |
+|---|---|---|
+| 表达 | **操作层级**：这个动作有多重要 | **结果状态**：事情变成了什么样 |
+| 色相 | `primary` 跟随主色；其余是中性色阶 | 四档色相写死，不随主色变 |
+| 典型位置 | 按钮、链接 | 提示条、Toast、标签、表单校验 |
+| 例子 | 「保存」用 `primary`（重要） | 「已保存」用 `tag--success`（结果） |
+
+所以**没有 `tone="success"` 与 `tone="warning"`**，理由分两层：
+
+**一、语义不成立。** 「成功按钮」说不通 —— 点按钮之前还没发生任何事。
+按钮表达的是意图，成功 / 警告 / 信息是发生之后的结论。「确认收货」是主操作，
+它成功之后该出现的是 `tag--success` 或 `toast--success`，不是把按钮染绿。
+
+**二、对比度不允许。** 四档语义色的 `main` 档配白字的实测值：
+
+| 语义 | main | 配白字 | 能否做按钮底 |
+|---|---|---|---|
+| 成功 | `#278a47` | 4.36:1 | **不够正文 AA**（4.5） |
+| 警告 | `#ae7c00` | 3.70:1 | **不够**（颜色页已注明只够大字） |
+| 错误 | `#bd3d37` | 5.40:1 | 可以 |
+| 信息 | `#3072c1` | 4.88:1 | 可以 |
+
+只有错误与信息两档撑得住。如果按「语义齐四档」去做，成功与警告两档
+必须改用 `bg + text` 这一对（浅底深字），那就不再是按钮的实心观感 ——
+同一个 `tone` 属性里混两套视觉语法，比不做更糟。
+
+**`danger` 是例外，因为它本来就是语义色。** 破坏性操作的红色是跨文化的
+强约定，`--color-error-main` 配白字 5.40:1 达标，所以它是唯一一个
+「按钮色调 = 语义色」的档位。它不是「错误按钮」，是「会造成错误的按钮」。
+
+需要「成功后引导下一步」时，用 `primary` 按钮 + 一条 `toast--success`
+说明发生了什么 —— 动作与结果是两条信息，不该挤在同一个控件里。
+
 ### 三档尺寸
 
 与输入框同源，同档位必然等高同圆角：
@@ -64,6 +101,38 @@
 **纯图标必须给 `label`。** 没有文字时它是唯一的可访问名称来源。给了
 `label` 又写了文字，`label` 会被忽略 —— 名称来自文字，叠加 `aria-label`
 会让读屏念两遍。
+
+### 纯图标按钮：这里和 `UiIconButton` 什么关系
+
+上面前两个纯图标按钮（🔍 / 🗑）走的是 `UiButton` 的 `icon` + `label`。
+同样的东西还有一个专门的组件：[UiIconButton](icon-button.html)。
+
+| | `UiButton` + `icon` + `label` | `UiIconButton` |
+|---|---|---|
+| 可访问名称 | `label` **可选** —— 漏了不报错 | `label` **必填** —— 类型层面就挡住 |
+| 图标尺寸 | 随档位（16 / 20），可 `icon-size` 覆盖 | 恒为 20px，不可改 |
+| 尺寸档位 | `sm` / `md` / `lg` 三档 | `sm` / `md` 两档 |
+| 色调 | 六种 | `neutral` / `danger` 两种 |
+| 插槽 | 有默认插槽与 `#icon` | 无插槽 |
+| 盒子 | 靠 `.btn--icon` 变成正方形 | 天生正方形 |
+
+**该用哪个，按「这个按钮有没有可能带文字」判断：**
+
+- 工具条、表格行内、卡片角上一排纯图标 → 用 `UiIconButton`。
+  它的 `label` 必填，一排五个按钮不会有人漏写可访问名称。
+- 一个位置**现在只有图标、将来可能加文字**（响应式收起、或者同一处
+  既有图标版又有「图标 + 文字」版）→ 用 `UiButton`。换成带文字时只加
+  `label` 换成插槽内容，不用换组件、不用重调尺寸。
+- 已经有文字、还要在前面加个图标 → **只能用 `UiButton`**，
+  `UiIconButton` 不接受插槽。
+
+两者的 `size` 档位、`tone` 命名、焦点环与禁用态约定是对齐的
+（`UiIconButton` 的 `neutral` 对应这里的 `secondary`），所以同一页里
+混用不会看起来像两套东西。
+
+⚠️ **不要为了统一而把纯图标全换成 `UiButton`。** 那会让 `label` 从
+「必填」变成「可选」—— 一排工具条按钮少写一个 `label` 不会有任何报错，
+只是读屏用户点不到。`UiIconButton` 存在的意义就是这条约束。
 
 ### 状态
 
@@ -157,6 +226,61 @@ import { UiButton } from "ui-standards";
 | `#icon` | 自定义前置图标（任意 SVG）。给了它就忽略 `icon` 属性 |
 
 其余属性（`aria-*`、`data-*`、`class`）原样透传到底层元素。
+
+### 两种用法各一个实例
+
+左边是事件：点击累加并反馈「已保存」，1.2 秒后自己退回 ——
+**点一下就能看到回调真的拿到了**。右边是 `#icon` 插槽：
+塞进去的任意 SVG 替换掉 `icon` 属性。
+
+<!-- demo: button-event -->
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiButton } from "ui-standards";
+
+const count = ref(0);
+const justSaved = ref(false);
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+function onSave() {
+  count.value += 1;
+  justSaved.value = true;
+  clearTimeout(timer);
+  timer = setTimeout(() => (justSaved.value = false), 1200);
+}
+</script>
+
+<template>
+  <!-- click 直接绑在组件上，DOM 事件原样透传 -->
+  <UiButton tone="primary" @click="onSave">
+    {{ justSaved ? `已保存 · 第 ${count} 次` : "保存" }}
+  </UiButton>
+
+  <!-- #icon 插槽：给了它就忽略 icon 属性 -->
+  <UiButton tone="outline">
+    <template #icon>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"
+           fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M4 20h16" />
+      </svg>
+    </template>
+    自定义图标
+  </UiButton>
+</template>
+```
+
+三条要注意：
+
+- **`click` 拿到的是原生 `MouseEvent`**，不是自定义载荷。要传业务数据时
+  在回调里闭包捕获（上面 `onSave` 没参数，因为它只累加）。
+- **`#icon` 里的 SVG 必须自己带 `aria-hidden="true"`。** 组件不会替你加 ——
+  它就是「任意内容」，组件无法判断那是装饰还是信息。图标旁边的文字已经
+  说明了动作，所以这里必须是装饰。
+- **禁用与加载中，`click` 不触发。** 不是靠 `@click.prevent`，而是
+  `pointer-events: none` 加原生 `disabled`。要「点击前先校验」的语义，
+  在回调里判断，不要指望禁用态替你做业务校验。
 
 ## ⑤ 边界
 

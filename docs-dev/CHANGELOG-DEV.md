@@ -3268,3 +3268,41 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 - 踩到一个断言错误并修正：`UiIcon` 的尺寸走 `.icon--16` / `.icon--20`
   类名，不是 `width` 属性 —— 按属性断言会得到 `undefined`。
 - 全量：**59 页 × 16 档 = 944 组合**无横向溢出、页头页脚均正常。
+
+## 2026-11-11 · 按钮语义色说明与 tag 信息档（v2.6.2）
+
+**依据存档**：[`archive/2026-11-11-按钮语义色说明与-tag-信息档.md`](archive/2026-11-11-按钮语义色说明与-tag-信息档.md)
+
+### 新增
+
+| 位置 | 作用 |
+|---|---|
+| `button.md` ① 段「色调与语义色的分工」 | 写明按钮 `tone` 与语义色是两套东西、为什么不提供 success / warning / info（语义不成立 + 对比度不够），附四档 `main` 配白字的实测值 |
+| `button.md` ① 段「纯图标按钮：这里和 UiIconButton 什么关系」 | 六行对照表 + 三条选型判据，附 `icon-button.html` 链接 |
+| `button.md` ④ 段「两种用法各一个实例」 | `button-event` 演示：点击真实累加并反馈，`#icon` 插槽真实替换图标 |
+| `src/styles/components.css` `.tag--info` | 语义标签的第四档。语义色系统 / Toast / 提示块都是四档，只有标签缺了「信息」 |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `docs-dev/components/icon-button.md` | 开头加「带文字的按钮用 UiButton」与选型判据，回链 `button.html` |
+| `docs/src/docs/demos/DemoButton.vue` | 新增 `event` 变体 |
+| `docs/src/docs/demos/index.ts` | 注册 `button-event` |
+| `docs/surfaces.html` | 徽章演示补 `tag--info`（「审核中」），代码块同步；「三种语义色」改「四种」 |
+
+### 修复
+
+- **`.tag--info` 长期缺失。** 语义色是四档（颜色页第 05 节）、Toast 是四档、
+  `prose` 提示块是四档，**只有标签是三档**。写「审核中」「已同步」这类
+  中性状态时无处可归，只能借用 `tag--brand` —— 而 brand 跟着主色变，
+  语义状态应该是固定的。
+
+### 检查
+
+- `tag--info` 实测渲染：底 `rgb(231,241,255)` / 字 `rgb(25,77,138)`，
+  与 `--color-info-bg` / `--color-info-text` 一致；四档并排截图核对协调。
+- `button-event` 实测：点两次从「保存」→「已保存 · 第 1 次」→「第 2 次」；
+  `#icon` 插槽的 SVG 三条 path 全部进入，无控制台错误。
+- `tag--info` 的类名索引 demo 从 `[]` 变为 `["surfaces"]`。
+- 400 项测试通过，typecheck 通过。

@@ -900,9 +900,16 @@
    深色下换成同色相的深底，与 --text-on-tint 配对成立。
    直接用 --color-primary-100 会在深色下得到浅底浅字（1.24:1）。 */
 .tag--brand { background: var(--surface-tint-2); color: var(--text-on-tint); }
+/* 语义标签的四档与「颜色」页第 05 节的四种语义色一一对应。
+   ⚠️ 底用 bg 档、字用 text 档，**不要用 main 档做底压白字** ——
+      警告 main 配白字只有 3.70:1，正文不够 AA（见颜色页的限制说明）。
+   ⚠️ info 这一档补得较晚：语义色系统与 Toast 一直是四档，
+      只有标签缺了「信息」，写「已同步」「处理中」这类中性提示时
+      无处可归，只能借用 brand（而 brand 会随主色变，语义应该是固定的）。 */
 .tag--success { background: var(--color-success-bg); color: var(--color-success-text); }
 .tag--warning { background: var(--color-warning-bg); color: var(--color-warning-text); }
 .tag--error { background: var(--color-error-bg); color: var(--color-error-text); }
+.tag--info { background: var(--color-info-bg); color: var(--color-info-text); }
 
 /* 可删除标签 */
 .tag__remove {

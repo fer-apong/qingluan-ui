@@ -36,13 +36,41 @@
   </div>
 
   <!-- 布局：占满整行 / 胶囊 -->
-  <div v-else class="bdemo__stack">
+  <div v-else-if="variant === 'layout'" class="bdemo__stack">
     <UiButton tone="primary" block>占满整行的主操作</UiButton>
     <div class="bdemo__row bdemo__row--inline">
       <UiButton pill tone="primary">全部</UiButton>
       <UiButton pill>进行中</UiButton>
       <UiButton pill tone="outline" icon="filter">筛选</UiButton>
     </div>
+  </div>
+
+  <!-- 事件与插槽：点击真的会累加，#icon 插槽真的换掉图标 -->
+  <div v-else class="bdemo__row bdemo__row--inline">
+    <UiButton tone="primary" @click="onSave">
+      {{ justSaved ? `已保存 · 第 ${count} 次` : "保存" }}
+    </UiButton>
+
+    <UiButton tone="outline">
+      <template #icon>
+        <svg
+          class="icon"
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M12 3v12" />
+          <path d="m7 10 5 5 5-5" />
+          <path d="M4 20h16" />
+        </svg>
+      </template>
+      自定义图标
+    </UiButton>
   </div>
 </template>
 
@@ -70,7 +98,7 @@ import { UiButton } from "@/vue";
    ============================================================ */
 
 withDefaults(
-  defineProps<{ variant?: "tone" | "size" | "icon" | "state" | "layout" }>(),
+  defineProps<{ variant?: "tone" | "size" | "icon" | "state" | "layout" | "event" }>(),
   { variant: "tone" },
 );
 
@@ -82,6 +110,20 @@ function save() {
   saving.value = true;
   clearTimeout(timer);
   timer = setTimeout(() => (saving.value = false), 1600);
+}
+
+/* 事件演示：点击真的会累加，且「已保存」1.2 秒后自己退回。
+   演示的重点不是计数，而是「点击回调拿得到、状态能反馈」——
+   一格静态截图证明不了这件事。 */
+const count = ref(0);
+const justSaved = ref(false);
+let savedTimer: ReturnType<typeof setTimeout> | undefined;
+
+function onSave() {
+  count.value += 1;
+  justSaved.value = true;
+  clearTimeout(savedTimer);
+  savedTimer = setTimeout(() => (justSaved.value = false), 1200);
 }
 </script>
 

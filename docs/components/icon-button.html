@@ -29,6 +29,7 @@
   <div class="component-doc" data-component="icon-button">
 <h1>UiIconButton 图标按钮</h1>
 <p class="sub">只有图标、没有文字的按钮。图标 20px 太小不能直接点，本组件把它包成 40px 的点击区域，并强制要求可访问名称。</p>
+<p class="sub"><b>带文字的按钮用 <a href="button.html" class="link-brand">UiButton</a>。</b> 两者不是替代关系，判据是「这个按钮有没有可能带文字」：工具条上一排纯图标用本组件（<code>label</code> 必填，一排五个不会有人漏写名称）；一个位置现在只有图标、将来可能加文字，或者既要有图标版又要有「图标 + 文字」版，用 <code>UiButton</code>（换形态不用换组件）。两侧的 <code>size</code> 档位、<code>tone</code> 命名、焦点环与禁用态约定是对齐的（本组件的 <code>neutral</code> 对应 <code>UiButton</code> 的 <code>secondary</code>）。</p>
 <h2 id="h2-外观">① 外观</h2>
 <p class="sub">方形按钮，中间一颗 20px 图标。四种形态：</p>
 <div class="tablewrap"><table><thead><tr><th>形态</th><th>怎么给</th><th>用在哪</th></tr></thead><tbody><tr><td>默认</td><td>—</td><td>工具条、卡片角上的次要操作</td></tr><tr><td>小号</td><td><code>size=&quot;sm&quot;</code></td><td>表格行内、紧凑工具条</td></tr><tr><td>危险</td><td><code>tone=&quot;danger&quot;</code></td><td>删除、清空</td></tr><tr><td>禁用</td><td><code>disabled</code></td><td>操作不可用时</td></tr></tbody></table></div>

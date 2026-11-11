@@ -495,6 +495,7 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "button-icon": defineComponent({ setup: () => () => h(DemoButton, { variant: "icon" }) }),
   "button-state": defineComponent({ setup: () => () => h(DemoButton, { variant: "state" }) }),
   "button-layout": defineComponent({ setup: () => () => h(DemoButton, { variant: "layout" }) }),
+  "button-event": defineComponent({ setup: () => () => h(DemoButton, { variant: "event" }) }),
   /* 页面形态：四个「排列方式」，不是新组件。
      每个形态对应 pages.html 里一段可复制骨架。 */
   "shape-list": defineComponent({
