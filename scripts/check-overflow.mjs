@@ -39,7 +39,22 @@ const DIST = path.join(ROOT, "dist-docs");
    ⚠️ 断点边界只测一侧等于没测：新栅格是 mobile-first 的五档
       （sm 640 / md 768 / lg 1024 / xl 1280 / xxl 1440），
       每档都要测「刚好达到」与「刚好差 1px」两个点。
-      880 是文档外壳自己的断点（窄屏侧栏变覆盖层），也要测两侧。 */
+      880 是文档外壳自己的断点（窄屏侧栏变覆盖层），也要测两侧。
+
+   ⚠️ 1920 不是顺手加的大屏档，它是「内容列顶到上限」的那一档：
+      文档站的主内容列上限是 --docs-content-max: 1120px，
+      外包 .docs-columns 的 max-width 是 1524px（实测）。
+      实测宽度链（Chromium，高度 900，侧栏 220）：
+
+        视口    .docs-columns    主内容列
+        1440    1220             896     ← 还在长
+        1600    1380             1056    ← 还在长
+        1920    1524（封顶）      1120（封顶）
+
+      也就是说：1440 只是连续变宽的中间点，**「顶到上限之后」这个状态
+      在加这一档之前从未被测过**。上限态是另一类风险 —— 宽度不再变化时，
+      右侧留白与目录的落位才固定下来，溢出与被推开的元素只会在这里出现。
+      更宽（2560 实测与 1920 完全相同，都已封顶）不提供新信息，故不加。 */
 const WIDTHS = [
   320, 360, 390,          // 手机
   639, 640,               // sm 边界
@@ -48,8 +63,15 @@ const WIDTHS = [
   1023, 1024,             // lg 边界
   1279, 1280,             // xl 边界
   1439, 1440,             // xxl 边界
+  1920,                   // 内容列与 .docs-columns 均已封顶
 ];
 const HEIGHT = 900;
+
+/* 「每页只检查一次」的断言（Foundation 是否生效、题头间距方向、
+   演示区样式是否被污染）固定在本档跑，**不跟着 WIDTHS 末项走**：
+   它们的期望值是在 1440 下量出来的。跟着末项走的话，以后再加一档
+   探测宽度就会把它们悄悄挪到别的视口上，而没有任何地方会报错。 */
+const PRIMARY_WIDTH = 1440;
 
 /* 组件类名清单 —— 判定「哪个元素是组件的」用。
    来源是生成物 docs/classes.json，不手写第二份。
@@ -572,7 +594,7 @@ async function main() {
     if (server) await stopPreview(server.child);
     process.exit(1);
   }
-  const context = await browser.newContext({ viewport: { width: WIDTHS.at(-1), height: HEIGHT } });
+  const context = await browser.newContext({ viewport: { width: PRIMARY_WIDTH, height: HEIGHT } });
   const page = await context.newPage();
 
   /* 页面脚本报错单独记：它和溢出是两个问题，但都说明页面坏了 */
@@ -608,7 +630,7 @@ async function main() {
         }
         /* Foundation 丢了不会导致溢出，但整站会「有结构没样式」。
            只在最大档检查一次，避免同一页报 11 遍。 */
-        if (!m.foundation && width === WIDTHS[WIDTHS.length - 1]) {
+        if (!m.foundation && width === PRIMARY_WIDTH) {
           failures.push({
             page: name,
             width,
@@ -625,7 +647,7 @@ async function main() {
         }
         /* 块前题头的间距方向反了：题头贴上段、远下文。
            只在最大档检查一次 —— 这是排版问题，与视口宽度无关。 */
-        if (width === WIDTHS[WIDTHS.length - 1] && m.leadInInverted?.length) {
+        if (width === PRIMARY_WIDTH && m.leadInInverted?.length) {
           const sample = m.leadInInverted
             .map((o) => `「${o.text}」上 ${o.above} / 下 ${o.below}`)
             .join("；");
@@ -638,7 +660,7 @@ async function main() {
         /* 教学页的标题同样要有这个方向。分开报错是因为修法不同：
            上面那条是「题头段落」的间距，这条是「章节标题」的间距，
            后者由 docs.css 的标题选择器负责。 */
-        if (width === WIDTHS[WIDTHS.length - 1] && m.headingLeadIn?.length) {
+        if (width === PRIMARY_WIDTH && m.headingLeadIn?.length) {
           const sample = m.headingLeadIn
             .map((o) => `「${o.text}」上 ${o.above} / 下 ${o.below}`)
             .join("；");
@@ -654,7 +676,7 @@ async function main() {
 
            做法：禁用层外规则，比对组件元素的计算样式。变了 = 污染。
            见 PROBE_STYLE_LEAK 的注释（为什么不用期望值清单）。 */
-        if (width === WIDTHS[WIDTHS.length - 1] && name.startsWith("components/")) {
+        if (width === PRIMARY_WIDTH && name.startsWith("components/")) {
           const probe = await page.evaluate(PROBE_STYLE_LEAK, {
             componentClasses: COMPONENT_CLASSES,
           });
