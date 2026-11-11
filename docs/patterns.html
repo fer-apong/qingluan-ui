@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实现要点 · 通用 UI 规范</title>
+<title>注意事项 · 通用 UI 规范</title>
 <link rel="stylesheet" href="../src/styles/index.css">
 <link rel="stylesheet" href="docs.css">
 <link rel="stylesheet" href="nav.css">
@@ -16,10 +16,10 @@
 <div class="container">
 
   <div class="head">
-    <h1>实现要点</h1>
-    <p class="lead">前面各页定的是「长什么样」，这一页定的是<b>「怎么做才对」</b>。这里每一条都是从真实项目里踩出来的，
-      共同点是：写错了<b>不报错</b>、看起来也没坏，但在特定尺寸、特定设备或特定交互下会失效。
-      做页面之前扫一遍，能省掉大量返工。</p>
+    <h1>注意事项</h1>
+    <p class="lead">这一页收的是<b>「不报错但会坏」</b>的条目：写错了浏览器不吭声、渲染出来看着也正常，
+      只在特定尺寸、特定设备或特定交互下失效。会报错的（拼错的属性名、写错的选择器）不在这里重复 ——
+      构建工具会说。页面怎么搭见<a href="pages.html">「页面形态」页</a>，这一页是它之后的验收项。</p>
   </div>
 
   <section>
@@ -363,7 +363,7 @@ panel.classList.<span class="k">toggle</span>(<span class="k">'mega--up'</span>,
 <span class="c">// 写入新的主题值 …</span>
 void document.body.offsetHeight;   <span class="c">// 强制同步重排，让新值先生效</span>
 document.documentElement.classList.<span class="k">remove</span>(<span class="k">'theme-switching'</span>);</pre>
-      完整机制见「主题」页第 05 节。
+      完整机制见<a href="theme.html">「主题」页</a>第 05 节「运行时切换」。
     </div>
 
     <h3>三、prefers-reduced-motion：去掉位移，保留颜色</h3>

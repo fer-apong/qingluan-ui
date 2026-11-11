@@ -1,4 +1,5 @@
 import { defineComponent, h } from "vue";
+import DemoPageShapes from "./DemoPageShapes.vue";
 import DemoSelect from "./DemoSelect.vue";
 import DemoSwitch from "./DemoSwitch.vue";
 import DemoCheckboxGroup from "./DemoCheckboxGroup.vue";
@@ -486,5 +487,19 @@ export const FORM_DEMOS: Record<string, unknown> = {
   }),
   "locale-provider-custom": defineComponent({
     setup: () => () => h(DemoLocaleProvider, { variant: "custom" }),
+  }),
+  /* 页面形态：四个「排列方式」，不是新组件。
+     每个形态对应 pages.html 里一段可复制骨架。 */
+  "shape-list": defineComponent({
+    setup: () => () => h(DemoPageShapes, { variant: "list" }),
+  }),
+  "shape-detail": defineComponent({
+    setup: () => () => h(DemoPageShapes, { variant: "detail" }),
+  }),
+  "shape-form": defineComponent({
+    setup: () => () => h(DemoPageShapes, { variant: "form" }),
+  }),
+  "shape-setting": defineComponent({
+    setup: () => () => h(DemoPageShapes, { variant: "setting" }),
   }),
 };

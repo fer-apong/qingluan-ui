@@ -162,8 +162,10 @@ const DEMO_HTML_RE = /data-demo="([a-z0-9-]+)"/g;
    代码块按章节分散写，不是「一个演示配一段代码」。
    这两类都不该套用这条规则 —— 否则为了过检查得给展示型演示硬凑代码。
 
-   typesetting.html 与 i18n.html 属于教学型：每个演示都要能复制。 */
-const TEACHING_PAGES = ["typesetting.html", "i18n.html"];
+   typesetting.html / i18n.html / pages.html 属于教学型：每个演示都要能复制。
+   pages.html 尤其要紧 —— 它的演示就是「可复制的骨架」本身，
+   演示与代码不一致等于教错。 */
+const TEACHING_PAGES = ["typesetting.html", "i18n.html", "pages.html"];
 const specFiles = TEACHING_PAGES.filter((f) =>
   fs.existsSync(path.join(ROOT_DOCS, f)),
 );

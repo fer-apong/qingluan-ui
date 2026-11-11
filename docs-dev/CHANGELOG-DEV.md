@@ -3122,3 +3122,43 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
   被抓出「横向溢出 740px」，同一份改动在 15 档下**一项都不报**。
   验证后已还原，`git diff docs/docs.css` 为空。
 - 全量：57 页 × 16 档 = **912 组合**无横向溢出、页头页脚均正常（原 855）。
+
+## 2026-11-11 · 页面形态页与实现页改名（v2.5.0）
+
+**依据存档**：[`archive/2026-11-11-页面形态页与实现页改名.md`](archive/2026-11-11-页面形态页与实现页改名.md)
+
+### 新增
+
+| 位置 | 作用 |
+|---|---|
+| `docs/pages.html` | 「页面形态」：列表 / 详情 / 表单 / 设置四种骨架。每个形态三段：可复制代码、**组件已替你处理什么**、**哪些是业务决定** |
+| `docs/src/docs/demos/DemoPageShapes.vue` | 四个形态的演示岛（`shape-list` / `shape-detail` / `shape-form` / `shape-setting`），全部挂真实组件 |
+| `docs/demo/pages.css` | 演示舞台 `.shapedemo` 与设置页分组小标题。骨架内部一律用发布类，不自造类名 |
+| 侧栏 `pages.html`「页面形态」/ `patterns.html`「注意事项」 | 两个并列入口；图标分别换成 `dashboard` / `alert-triangle` |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `docs/patterns.html` | 页名「实现要点」→「注意事项」；导语改为「不报错但会坏」，并指向页面形态页；「见主题页第 05 节」补成真链接 |
+| `scripts/check-component-pages.mjs` | `TEACHING_PAGES` 加 `pages.html` —— 形态页的演示就是骨架本身，演示与代码不一致等于教错 |
+| `src/styles/utilities.css` | `u-scroll-x` 的注释原指「第 03 节」（那是相邻色块），改为第 04 节；两处「实现要点」改「注意事项」 |
+| `docs/index.html` / `docs/README.md` | 首页「接下来去哪」加「搭页面」；README 的表补一行 |
+| `docs/vite.config.ts` | `PAGES` 加 `pages` —— **这是页面清单的唯一源**，不加进去页面照常构建、`check` 全过，但 `check:overflow` 根本不测它 |
+| `docs/surfaces.html` / `docs/images.html` | 指向旧页名的两处引用同步 |
+
+### 修复
+
+- **新增页面漏了 `PAGES`，视口回归仍然报「57 页」。** 第一次跑
+  `check:overflow` 出来是 57 页 × 16 档，新页面完全没被测到 —— 而它在
+  320px 下本来可能溢出。补进 `PAGES` 后为 58 页 × 16 档。
+- **详情页面包屑与标题写同一串文字**，读者看到「订单 #A-20482」出现两遍。
+  面包屑改为指层级（订单 / 详情）。
+- **详情页代码块只列了 5 个字段中的 2 个**，与演示不符。补齐 5 个，
+  并补上 `crumbs` 的写法。
+
+### 检查
+
+- 四个形态逐个截图核对：全部真实渲染（`data-demo` 子节点非空）、
+  文案正确、320px 下 `scrollWidth === 320` 无溢出。
+- 全量：**58 页 × 16 档 = 928 组合**无横向溢出、页头页脚均正常。 
