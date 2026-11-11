@@ -3161,4 +3161,32 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 - 四个形态逐个截图核对：全部真实渲染（`data-demo` 子节点非空）、
   文案正确、320px 下 `scrollWidth === 320` 无溢出。
-- 全量：**58 页 × 16 档 = 928 组合**无横向溢出、页头页脚均正常。 
+- 全量：**58 页 × 16 档 = 928 组合**无横向溢出、页头页脚均正常。
+
+## 2026-11-11 · 侧栏补页面形态并加导航检查
+
+**依据存档**：[archive/2026-11-11-侧栏补页面形态并加导航检查.md](archive/2026-11-11-侧栏补页面形态并加导航检查.md)
+
+### 新增
+
+| 位置 | 作用 |
+|---|---|
+| `scripts/check-docs-nav.mjs` | 对账 `PAGES` / `NAV_LINKS` / `GROUPS` 三份清单，已接进 `npm run check` |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `docs/src/docs/site.ts` | `NAV_LINKS` 加 `icon-picker.html`（图标 `select`） |
+| `docs/src/docs/DocsSidebar.vue` | `GROUPS` 的「指南」组加 `pages.html`；「组件」组调整顺序；顶部注释改为「`files` 是白名单，漏了会被静默过滤」 |
+| `package.json` | `check` 里插入 `check-docs-nav.mjs` |
+
+### 修复
+
+- **v2.5.0 的「页面形态」页没有出现在侧栏。** 页面构建正常、`check` 全过、
+  928 组合无溢出，但 `GROUPS` 是白名单，没被收进去的页面被静默过滤。
+  根因是 `DocsSidebar.vue` 的注释写着「这里不出现具体链接」，而代码里
+  逐条枚举文件名 —— 注释与代码相反。
+- **`icon-picker.html` 此前侧栏完全看不到。** 它在 `PAGES` 与 `GROUPS` 里，
+  但不在 `NAV_LINKS`；`classes.html` 有六处指向它，读者只能偶然点进去。
+  新检查第一次运行就报了出来。

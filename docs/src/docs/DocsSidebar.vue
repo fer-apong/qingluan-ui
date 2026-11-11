@@ -46,8 +46,12 @@ import {
    v2 起导航从顶部横条移到左侧竖栏（后台式三栏布局）。
    数据仍来自 site.ts 的 NAV_LINKS —— 只是这里做视觉分组。
 
-   ⚠️ 分组只是呈现，不是第二份导航数据：新增页面仍只改 site.ts +
-      vite.config.ts 的 PAGES，这里不出现具体链接。
+   ⚠️ 分组只是呈现，不是第二份导航数据：链接文字与图标来自 site.ts 的
+      NAV_LINKS。但 **`files` 是白名单** —— NAV_LINKS 里不在任何一组的
+      页面会被静默过滤掉，侧栏里看不到它，而构建、`check`、
+      `check:overflow` 全部通过。所以新增页面要改三处：
+      site.ts 的 NAV_LINKS、vite.config.ts 的 PAGES、这里的 GROUPS。
+      `scripts/check-docs-nav.mjs` 守着三者一致，漏一处就失败。
 
    ⚠️ 用框架自己的 UiSideNav —— 文档站是它的第一个使用方，
       三态（full / mini / hidden）与分级展开都是组件能力，
@@ -72,9 +76,9 @@ const GROUPS: Array<{ id: string; title: string; files: string[] }> = [
   {
     id: "components",
     title: "组件",
-    files: ["form.html", "components.html", "classes.html", "icon-picker.html"],
+    files: ["form.html", "components.html", "icon-picker.html", "classes.html"],
   },
-  { id: "guide", title: "指南", files: ["i18n.html", "images.html", "patterns.html"] },
+  { id: "guide", title: "指南", files: ["i18n.html", "images.html", "pages.html", "patterns.html"] },
 ];
 
 /* 组件页按分类收进「组件」这一项的子级 —— 37 个组件平铺会让侧栏失控。
