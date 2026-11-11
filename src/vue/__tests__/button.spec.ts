@@ -126,6 +126,21 @@ describe("可访问名称", () => {
     expect(w.classes()).toContain("btn--icon");
   });
 
+  /* 空 span 宽度为 0，但 .btn 有 gap —— 它照样参与 flex 排布，
+     内容宽变成「图标 + 8px」，居中后图标左偏 4px（实测 左 8 / 右 16）。
+     所以纯图标时这个 span 必须整个不渲染。 */
+  it("纯图标时不渲染 .btn__label（空 span 会撑出 gap 让图标偏左）", () => {
+    const w = track(mount(UiButton, { props: { icon: "search", label: "搜索" } }));
+    expect(w.find(".btn__label").exists()).toBe(false);
+  });
+
+  it("有文字时仍渲染 .btn__label（加载态要单独把它设透明）", () => {
+    const w = track(
+      mount(UiButton, { props: { icon: "plus" }, slots: { default: "新建" } }),
+    );
+    expect(w.find(".btn__label").exists()).toBe(true);
+  });
+
   it("有文字时不带 btn--icon", () => {
     const w = track(mount(UiButton, { props: { icon: "plus" }, slots: { default: "新建" } }));
     expect(w.classes()).not.toContain("btn--icon");

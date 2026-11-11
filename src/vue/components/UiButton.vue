@@ -17,8 +17,11 @@
     <UiIcon v-else-if="icon" class="btn__icon" :name="icon" :size="iconPx" />
 
     <!-- ⚠️ 文字必须包一层：加载态要把文字单独设成透明，不能给整个按钮设 ——
-         那会连带把 ::after 的转圈颜色也设成透明。 -->
-    <span class="btn__label"><slot /></span>
+         那会连带把 ::after 的转圈颜色也设成透明。
+    ⚠️ 没有默认插槽时**整个 span 都不渲染**。空 span 宽度为 0，但 .btn 有
+         gap: 8px —— 它照样参与 flex 排布，于是纯图标按钮的内容宽变成
+         图标 + 8px 间隙，居中后图标左偏 4px（实测 左 8 / 右 16）。 -->
+    <span v-if="$slots.default" class="btn__label"><slot /></span>
 
     <UiIcon v-if="trailingIcon" class="btn__icon" :name="trailingIcon" :size="iconPx" />
   </component>

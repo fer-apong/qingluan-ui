@@ -509,7 +509,13 @@
 }
 
 /* 图标按钮：宽度等于同档位的高度，保证是正方形 */
-.btn--icon { width: var(--control-h); padding: 0; }
+/* 纯图标：正方形，宽度等于同档位高度。
+   ⚠️ gap 必须归零。.btn 的 gap 是给「图标 + 文字」留的间距；纯图标时
+      内容只有一个图标，但若里层还留着一个空元素，gap 照样生效 ——
+      内容宽变成 图标 + 8，居中后图标左偏 4px（实测 左 8 / 右 16）。
+      组件侧已经用 v-if 不渲染空元素，这里再兜一道：任何情况下纯图标
+      按钮里都不该出现间距。 */
+.btn--icon { width: var(--control-h); padding: 0; gap: 0; }
 .btn--icon.btn--sm { width: var(--control-h-sm); }
 .btn--icon.btn--lg { width: var(--control-h-lg); }
 

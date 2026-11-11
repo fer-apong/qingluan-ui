@@ -104,7 +104,7 @@
 
 ### 纯图标按钮：这里和 `UiIconButton` 什么关系
 
-上面前两个纯图标按钮（🔍 / 🗑）走的是 `UiButton` 的 `icon` + `label`。
+上面前两个纯图标按钮（搜索、删除）走的是 `UiButton` 的 `icon` + `label`。
 同样的东西还有一个专门的组件：[UiIconButton](icon-button.html)。
 
 | | `UiButton` + `icon` + `label` | `UiIconButton` |
