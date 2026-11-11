@@ -3190,3 +3190,46 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 - **`icon-picker.html` 此前侧栏完全看不到。** 它在 `PAGES` 与 `GROUPS` 里，
   但不在 `NAV_LINKS`；`classes.html` 有六处指向它，读者只能偶然点进去。
   新检查第一次运行就报了出来。
+
+## 2026-11-11 · 新增 UiButton 按钮组件（v2.6.0）
+
+**依据存档**：[`archive/2026-11-11-新增-UiButton-按钮组件.md`](archive/2026-11-11-新增-UiButton-按钮组件.md)
+
+### 新增
+
+| 位置 | 作用 |
+|---|---|
+| `src/vue/components/UiButton.vue` | 带文字的按钮：六种色调 × 三档尺寸，`icon` / `trailing-icon` / `#icon` 插槽、`loading`、`block`、`pill`、`href` |
+| `docs-dev/components/button.md` | 六段组件页；⑤ 边界写明链接形态的「半禁用」、不做下拉按钮、`ghost` 只适合深色面 |
+| `docs/src/docs/demos/DemoButton.vue` | 五个演示岛（tone / size / icon / state / layout），加载态可点击触发 |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `src/styles/components.css` | 补 `.btn:focus-visible`（此前只有 `a` 与 `.icon-btn` 有焦点环）；重写 `.btn--loading` 着色；补 `.btn--disabled-link` 与 `.btn__icon` |
+| `docs/src/docs/demos/index.ts` / `docs/build-component-pages.mjs` | 注册 `button-*` 五个岛；「通用」分组加 `button` |
+| `src/vue/index.ts` | 导出 `UiButton` |
+| `docs-dev/components/icon-button.md` | ⑤ 段三处「`UiButton` 提供后改用……」改成现在时 |
+| `DEVELOPMENT.md` | 组件清单重跑（41 → 42） |
+
+### 修复
+
+- **`.btn` 一直没有 `:focus-visible`。** `a:focus-visible` 与
+  `.icon-btn:focus-visible` 都用 `--focus-ring`，只有 `.btn` 靠浏览器默认
+  outline。三种按钮同页是常态，焦点环不一致像某个控件坏了。
+- **`.btn--loading` 的转圈在浅底按钮上不可见。** 旧写法给整个按钮
+  `color: transparent !important`，再单独给 `::after` 指定白色 ——
+  `btn--text`（透明底 + 品牌色字）上的转圈是白纸白线，什么都看不见；
+  `btn--danger` / `btn--ghost` 从未被覆盖到。改为只让文字透明、转圈继承
+  `currentColor`，六种色调一次全对。
+- **加载态的文字改用透明而非 `visibility: hidden`。** 后者会把文字从
+  无障碍树里拿掉，读屏用户在加载中听不到按钮名。
+
+### 检查
+
+- 五个演示逐个截图核对：按钮数量 6 / 3 / 5 / 4 / 4，六种色调的类名逐个
+  比对（`btn--primary` … `btn--ghost`），控制台无错误。
+- 加载态实测：转圈 `border` 为 `rgb(255,255,255)`、文字
+  `rgba(0,0,0,0)`、`aria-busy="true"`，按钮宽度未跳动。
+- 全量：**59 页 × 16 档 = 944 组合**无横向溢出、页头页脚均正常。

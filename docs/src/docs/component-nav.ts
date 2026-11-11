@@ -204,6 +204,10 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
     "title": "通用",
     "items": [
       {
+        "slug": "button",
+        "title": "按钮"
+      },
+      {
         "slug": "icon",
         "title": "图标"
       },

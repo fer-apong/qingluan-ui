@@ -79,12 +79,11 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：干净。`v2.5.1` 已发布并推送 —— 注解式 tag 在远端，`git describe`
+- 工作区：干净。`v2.6.0` 已发布并推送 —— 注解式 tag 在远端，`git describe`
   报的就是它，没有待提交改动
-- 基线：`v2.5.1` 是当前基线 —— 文档站多了一页「页面形态」（四种骨架：
-  列表 / 详情 / 表单 / 设置），原「实现」页改名为「注意事项」；侧栏补上
-  一直缺席的「图标选择器」，导航三份清单由脚本对账。历史版本交给
-  `git log` 与 `CHANGELOG.md`
+- 基线：`v2.6.0` 是当前基线 —— 补上 41 个组件里唯一缺的元组件
+  `UiButton`（此前只能手写 `.btn` 类），同时修掉 `.btn` 缺失的焦点环与
+  浅底按钮上看不见的 loading 转圈。历史版本交给 `git log` 与 `CHANGELOG.md`
 - 进行中：组件页按「一页页过」整理。已过 25 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer /
   prose / side-nav / breadcrumb / list / steps / step-tabs / back-to-top /
@@ -116,7 +115,18 @@
   icon-button 的 `filled` 默认值写成 `false`，压掉了自动填充判断
   （9 个 `-filled` + 71 个品牌 logo 全被多描一圈边）、没有 `title`、
   按下态没有样式；visually-hidden 的 ①⑤ 两段关于焦点自相矛盾
-- 版本：`2.5.1`。**新增页面要改三处，不是两处**：`vite.config.ts` 的
+- 版本：`2.6.0`。**`UiButton` 的默认 `tone` 是 `secondary`，不是
+  `primary`** —— 「一页只有一个主操作」写在页面形态页的验收清单里；默认给
+  主色会让每个顺手写的按钮都变成主色，而写的人不会觉得自己错了。
+  **`UiButton` 与 `UiIconButton` 是两个组件**，合并会让 `label` 与插槽都
+  变成可选，退化成「有时生效」。**两者的 `size` 档位、`tone` 命名、焦点环
+  与禁用态必须对齐**；IconButton 的 `neutral` 对应 Button 的 `secondary`。
+  **加载态只把文字设透明，不许给整个按钮设 `color: transparent`** ——
+  那会连带把 `::after` 的转圈也设成透明，浅底按钮上完全看不见。文字用
+  透明而不是 `visibility: hidden`，否则读屏在加载中听不到按钮名。
+  **图标尺寸收成与 `UiIcon` 同一组字面量**，不收任意数字：否则会出现
+  「按钮声明的尺寸与实际渲染不一致」这种静默降级。
+  上一版 2.5.1：**新增页面要改三处，不是两处**：`vite.config.ts` 的
   `PAGES`、`site.ts` 的 `NAV_LINKS`、`DocsSidebar.vue` 的 `GROUPS`。
   第三处是**白名单** —— 没被任何一组收进去的页面会被静默过滤，侧栏里
   看不到它，而构建、`check`、`check:overflow` 全部通过。v2.5.0 就漏了
@@ -165,8 +175,9 @@
   用前者，要换掉名称用后者，补描述用 `aria-describedby`。
   **演示样式不许改发布类**：sr-only 的 span 就在链接内部，
   任何作用于该链接的字号或 margin 规则都会连带改掉它。
-  **`UiIconButton` 与未来的 `UiButton` 是两个组件**：`label` 必填、
-  图标尺寸固定、无插槽这三条是类型约束，合并会退化成「有时生效」；
+  **`UiIconButton` 与 `UiButton` 是两个组件**：前者 `label` 必填、图标
+  尺寸固定、无插槽；后者有文字与插槽、图标随档位。合并会退化成「有时
+  生效」——纯图标时忘给 `label` 不报错，只是读屏用户点不到。
   两者的 `size` 档位、`tone` 命名、焦点环与禁用态约定必须对齐。
   上一版 2.4.41：**两个颜色轴的名字里不许再出现 `theme`**：
   `UiDarkModeToggle` 改明暗（`data-theme`）、`UiBrandPicker` 改主色

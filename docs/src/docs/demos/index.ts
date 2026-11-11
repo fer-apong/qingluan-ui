@@ -1,4 +1,5 @@
 import { defineComponent, h } from "vue";
+import DemoButton from "./DemoButton.vue";
 import DemoPageShapes from "./DemoPageShapes.vue";
 import DemoSelect from "./DemoSelect.vue";
 import DemoSwitch from "./DemoSwitch.vue";
@@ -488,6 +489,12 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "locale-provider-custom": defineComponent({
     setup: () => () => h(DemoLocaleProvider, { variant: "custom" }),
   }),
+  /* 带文字的按钮。五个变体对应组件页五段代码。 */
+  "button-tone": defineComponent({ setup: () => () => h(DemoButton, { variant: "tone" }) }),
+  "button-size": defineComponent({ setup: () => () => h(DemoButton, { variant: "size" }) }),
+  "button-icon": defineComponent({ setup: () => () => h(DemoButton, { variant: "icon" }) }),
+  "button-state": defineComponent({ setup: () => () => h(DemoButton, { variant: "state" }) }),
+  "button-layout": defineComponent({ setup: () => () => h(DemoButton, { variant: "layout" }) }),
   /* 页面形态：四个「排列方式」，不是新组件。
      每个形态对应 pages.html 里一段可复制骨架。 */
   "shape-list": defineComponent({

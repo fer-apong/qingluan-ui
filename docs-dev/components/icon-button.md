@@ -125,13 +125,12 @@ import { UiIconButton } from "ui-standards";
 ## ⑤ 边界
 
 - **图标不能换尺寸。** 两档 `size` 下图标都是 20px。要 24px 或 48px 图标
-  配按钮，当前只能直接用 `.icon-btn` 类 + `UiIcon :size`；`UiButton`
-  提供后改用它的默认插槽。
-- **不是带文字的按钮。** 需要「图标 + 文字」用 `.btn` 类（`UiButton`
-  提供后改用组件）。本组件的可访问名称完全由 `label` 承担，塞文字进去
+  配按钮，用 `UiButton` 的默认插槽 + `icon-size`。
+- **不是带文字的按钮。** 需要「图标 + 文字」用 `UiButton`（`icon` 属性或
+  `#icon` 插槽）。本组件的可访问名称完全由 `label` 承担，塞文字进去
   会让读屏念两遍。
 - **只接受内置图标名。** 从内置精选集或 `registerIcons()` 注册过的表里按
-  名字取。要放任意 SVG，当前用 `.icon-btn` 类；`UiButton` 提供后用它。
+  名字取。要放任意 SVG，用 `UiButton` 的 `#icon` 插槽。
 - **`danger` 只改颜色。** 不做二次确认、不阻止点击 —— 删除确认由调用方
   自己接（通常是弹 `UiModal`）。
 - **不做 tooltip。** 只有原生 `title`（单行、约 1 秒延迟、样式不可控）。

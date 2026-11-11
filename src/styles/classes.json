@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 617
+    "total": 620
   },
   "groups": [
     {
@@ -1703,6 +1703,20 @@
           "file": "components.css"
         },
         {
+          "name": "btn--disabled-link",
+          "selector": ".btn:focus-visible, .btn--disabled-link:focus-visible",
+          "kind": "组件",
+          "note": "焦点环。与 .icon-btn、a:focus-visible 同一份 --focus-ring —— 三处都写同一条，因为按钮的三种写法（btn / icon-btn / 裸 a）出现在同一页上是常态，焦点环不一致会看起来像某个控件坏了。⚠️ 这条长期缺失：.btn 一直靠浏览器默认 outline，而 a 与 .icon-btn 都改成了 --focus-ring。补上后三者一致。",
+          "file": "components.css"
+        },
+        {
+          "name": "btn__icon",
+          "selector": ".btn__icon",
+          "kind": "组件",
+          "note": "按钮内图标：不参与收缩，否则长中文 + 图标时图标会被压扁。",
+          "file": "components.css"
+        },
+        {
           "name": "btn--primary",
           "selector": ".btn--primary",
           "kind": "组件",
@@ -1783,7 +1797,14 @@
           "name": "btn--loading",
           "selector": ".btn--loading",
           "kind": "组件",
-          "note": "加载态",
+          "note": "加载态。⚠️ 只把 **文字** 设成透明，不能给整个按钮设 color: transparent —— 那样 ::after 的转圈（border 用 currentColor）会跟着变透明。旧写法对整个按钮设了 color: transparent !important，再给转圈单独指定白色，结果 btn--text（透明底 + 品牌色字）上的转圈是白字白底，什么都看不见。现在转圈继承按钮自身的 color，六种色调都对。⚠️ 文字用透明而不是 visibility: hidden —— 后者会把文字从无障碍树里拿掉，读屏用户在加载中就听不到这个按钮叫什么了。",
+          "file": "components.css"
+        },
+        {
+          "name": "btn__label",
+          "selector": ".btn--loading .btn__label",
+          "kind": "组件",
+          "note": "加载态。⚠️ 只把 **文字** 设成透明，不能给整个按钮设 color: transparent —— 那样 ::after 的转圈（border 用 currentColor）会跟着变透明。旧写法对整个按钮设了 color: transparent !important，再给转圈单独指定白色，结果 btn--text（透明底 + 品牌色字）上的转圈是白字白底，什么都看不见。现在转圈继承按钮自身的 color，六种色调都对。⚠️ 文字用透明而不是 visibility: hidden —— 后者会把文字从无障碍树里拿掉，读屏用户在加载中就听不到这个按钮叫什么了。",
           "file": "components.css"
         }
       ]

@@ -423,6 +423,25 @@
 .btn:disabled,
 .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; pointer-events: none; }
 
+/* 焦点环。与 .icon-btn、a:focus-visible 同一份 --focus-ring ——
+   三处都写同一条，因为按钮的三种写法（btn / icon-btn / 裸 a）出现在
+   同一页上是常态，焦点环不一致会看起来像某个控件坏了。
+   ⚠️ 这条长期缺失：.btn 一直靠浏览器默认 outline，而 a 与 .icon-btn
+      都改成了 --focus-ring。补上后三者一致。 */
+.btn:focus-visible,
+.btn--disabled-link:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+/* 链接形态的禁用：<a> 没有 disabled 属性，只能靠 aria-disabled +
+   pointer-events 拦点击。键盘仍需能聚焦（读屏要能读到这个不可用链接），
+   所以不设 tabindex="-1"。 */
+.btn--disabled-link { opacity: .45; cursor: not-allowed; pointer-events: none; }
+
+/* 按钮内图标：不参与收缩，否则长中文 + 图标时图标会被压扁。 */
+.btn__icon { flex: none; }
+
 /* 主按钮：品牌色底 + 品牌色阴影。
    --solid-ring 在浅色模式是透明的，深色模式给一条半透明白边 ——
    深品牌色压在深卡片上亮度几乎相同，没有这条边分不出按钮轮廓。 */
@@ -500,8 +519,17 @@
 /* 胶囊按钮：筛选、标签切换 */
 .btn--pill { border-radius: var(--radius-pill); }
 
-/* 加载态 */
-.btn--loading { position: relative; color: transparent !important; pointer-events: none; }
+/* 加载态。
+   ⚠️ 只把 **文字** 设成透明，不能给整个按钮设 color: transparent ——
+      那样 ::after 的转圈（border 用 currentColor）会跟着变透明。
+      旧写法对整个按钮设了 color: transparent !important，再给转圈单独
+      指定白色，结果 btn--text（透明底 + 品牌色字）上的转圈是白字白底，
+      什么都看不见。现在转圈继承按钮自身的 color，六种色调都对。
+   ⚠️ 文字用透明而不是 visibility: hidden —— 后者会把文字从无障碍树里
+      拿掉，读屏用户在加载中就听不到这个按钮叫什么了。 */
+.btn--loading { position: relative; pointer-events: none; }
+.btn--loading .btn__label { color: transparent; }
+.btn--loading .btn__icon { opacity: 0; }
 .btn--loading::after {
   content: "";
   position: absolute;
@@ -510,10 +538,7 @@
   border-top-color: transparent;
   border-radius: 50%;
   animation: btn-spin .6s linear infinite;
-  color: var(--text-on-primary);
 }
-.btn--secondary.btn--loading::after,
-.btn--outline.btn--loading::after { color: var(--text-body); }
 @keyframes btn-spin { to { transform: rotate(360deg); } }
 
 /* ============================================================

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiButton 按钮 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiButton 按钮</p>
+  </div>
+
+  <div class="component-doc" data-component="button">
+<h1>UiButton 按钮</h1>
+<p class="sub">带文字的按钮。工具条上的纯图标按钮用 <code>UiIconButton</code>，两者是两个组件。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">六种色调 × 三种尺寸。<b>默认 <code>tone</code> 是 <code>secondary</code></b> —— 主操作必须显式写 <code>primary</code>，否则每个顺手写的按钮都变成主色。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="button-tone"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiButton tone=&quot;primary&quot;&gt;立即购买&lt;/UiButton&gt;
+&lt;UiButton&gt;查看详情&lt;/UiButton&gt;
+&lt;UiButton tone=&quot;outline&quot;&gt;加入对比&lt;/UiButton&gt;
+&lt;UiButton tone=&quot;text&quot;&gt;了解更多&lt;/UiButton&gt;
+&lt;UiButton tone=&quot;danger&quot;&gt;删除&lt;/UiButton&gt;
+&lt;UiButton tone=&quot;ghost&quot; class=&quot;on-dark&quot;&gt;联系我们&lt;/UiButton&gt;</pre></div></div>
+<div class="tablewrap"><table><thead><tr><th>色调</th><th>用途</th><th>一页里出现几次</th></tr></thead><tbody><tr><td><code>primary</code></td><td>当前页面唯一的主操作</td><td><b>一次</b></td></tr><tr><td><code>secondary</code>（默认）</td><td>次要操作，与主操作并排</td><td>若干</td></tr><tr><td><code>outline</code></td><td>与内容同层的操作，需要轮廓但不抢注意力</td><td>若干</td></tr><tr><td><code>text</code></td><td>弱操作，含「取消」这类不打紧的出口</td><td>若干</td></tr><tr><td><code>danger</code></td><td>破坏性操作（删除、清空）</td><td>视情况</td></tr><tr><td><code>ghost</code></td><td>深色面上的按钮 —— 白字半透明底</td><td>视情况</td></tr></tbody></table></div>
+<p class="sub"><code>ghost</code> 只用在深色面上。摆在浅色背景里是白字白底，看不见。</p>
+<h3 id="h3-三档尺寸">三档尺寸</h3>
+<p class="sub">与输入框同源，同档位必然等高同圆角：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="button-size"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiButton tone=&quot;primary&quot; size=&quot;sm&quot;&gt;小 32px&lt;/UiButton&gt;
+&lt;UiButton tone=&quot;primary&quot;&gt;默认 40px&lt;/UiButton&gt;
+&lt;UiButton tone=&quot;primary&quot; size=&quot;lg&quot;&gt;大 48px&lt;/UiButton&gt;</pre></div></div>
+<p class="sub">触摸设备（视口 ≤767px 或 <code>pointer: coarse</code>）把 <code>sm</code> 与默认档都提到 44px， <code>lg</code> 保持 48px。</p>
+<h3 id="h3-图标">图标</h3>
+<p class="sub">前置图标、后置图标、纯图标三种：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="button-icon"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiButton tone=&quot;primary&quot; icon=&quot;plus&quot;&gt;新建&lt;/UiButton&gt;
+&lt;UiButton tone=&quot;outline&quot; icon=&quot;download&quot;&gt;导出&lt;/UiButton&gt;
+&lt;UiButton trailing-icon=&quot;arrow-right&quot;&gt;下一步&lt;/UiButton&gt;
+&lt;UiButton icon=&quot;search&quot; label=&quot;搜索&quot; /&gt;
+&lt;UiButton icon=&quot;trash&quot; label=&quot;删除这条记录&quot; tone=&quot;danger&quot; /&gt;</pre></div></div>
+<p class="sub">图标尺寸随档位走：<code>sm</code> / 默认档 16px，<code>lg</code> 20px。需要固定尺寸时传 <code>icon-size</code>。任意 SVG 用 <code>#icon</code> 插槽，会替换掉 <code>icon</code> 属性。</p>
+<p class="sub"><b>纯图标必须给 <code>label</code>。</b> 没有文字时它是唯一的可访问名称来源。给了 <code>label</code> 又写了文字，<code>label</code> 会被忽略 —— 名称来自文字，叠加 <code>aria-label</code> 会让读屏念两遍。</p>
+<h3 id="h3-状态">状态</h3>
+<p class="sub">加载、禁用、链接四种形态：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="button-state"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiButton tone=&quot;primary&quot; :loading=&quot;saving&quot;&gt;{{ saving ? &quot;提交中&quot; : &quot;提交&quot; }}&lt;/UiButton&gt;
+&lt;UiButton tone=&quot;primary&quot; disabled&gt;不可用&lt;/UiButton&gt;
+&lt;UiButton href=&quot;#&quot;&gt;渲染成 &amp;lt;a&amp;gt;&lt;/UiButton&gt;
+&lt;UiButton href=&quot;#&quot; disabled&gt;链接但禁用&lt;/UiButton&gt;</pre></div></div>
+<p class="sub">加载态把文字设为透明、转圈叠在中间 —— <b>按钮宽度不变</b>，所以加载前后不会跳动。文字仍留在无障碍树里，读屏还能念出按钮名。</p>
+<p class="sub">链接形态的禁用是「半禁用」：<code>pointer-events</code> 拦掉点击，<code>aria-disabled</code> 让读屏念「不可用」，但<b>键盘仍能聚焦</b>。原因见 ⑤ 段。</p>
+<h3 id="h3-布局">布局</h3>
+<p class="sub">占满整行与胶囊形：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="button-layout"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiButton tone=&quot;primary&quot; block&gt;占满整行的主操作&lt;/UiButton&gt;
+
+&lt;UiButton pill tone=&quot;primary&quot;&gt;全部&lt;/UiButton&gt;
+&lt;UiButton pill&gt;进行中&lt;/UiButton&gt;
+&lt;UiButton pill tone=&quot;outline&quot; icon=&quot;filter&quot;&gt;筛选&lt;/UiButton&gt;</pre></div></div>
+<p class="sub"><code>block</code> 用于表单底部、抽屉底部这类「操作区只有这一个动作」的位置。 <code>pill</code> 用于筛选与标签切换 —— 它与 <code>UiFilterChips</code> 的区别是：按钮管动作，筛选片管「多选状态」。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiButton } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;!-- 主操作：一页只写一次 --&gt;
+  &lt;UiButton tone=&quot;primary&quot;&gt;保存&lt;/UiButton&gt;
+
+  &lt;!-- 与主操作并排的次要操作 --&gt;
+  &lt;UiButton&gt;取消&lt;/UiButton&gt;
+
+  &lt;!-- 表单提交：type 显式写 submit --&gt;
+  &lt;UiButton tone=&quot;primary&quot; type=&quot;submit&quot;&gt;创建&lt;/UiButton&gt;
+
+  &lt;!-- 导航：给了 href 就渲染成 &lt;a&gt; --&gt;
+  &lt;UiButton href=&quot;/orders&quot;&gt;查看全部订单&lt;/UiButton&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><code>type</code> 默认是 <code>button</code>，不是浏览器的 <code>submit</code>。这一条是为了让按钮放进 <code>&lt;form&gt;</code> 时不会顺手触发提交 —— 要提交就显式写 <code>type=&quot;submit&quot;</code>。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>tone</code></td><td><code>&quot;primary&quot; | &quot;secondary&quot; | &quot;outline&quot; | &quot;text&quot; | &quot;danger&quot; | &quot;ghost&quot;</code></td><td><code>&quot;secondary&quot;</code></td><td>色调。主操作要显式写 <code>primary</code></td></tr><tr><td><code>size</code></td><td><code>&quot;sm&quot; | &quot;md&quot; | &quot;lg&quot;</code></td><td><code>&quot;md&quot;</code></td><td>32 / 40 / 48px。触摸设备提到 44</td></tr><tr><td><code>icon</code></td><td><code>string</code></td><td>—</td><td>前置图标名，与 <code>UiIcon</code> 的 <code>name</code> 同一套</td></tr><tr><td><code>trailing-icon</code></td><td><code>string</code></td><td>—</td><td>后置图标，用于箭头、外链这类方向性图标</td></tr><tr><td><code>icon-size</code></td><td><code>number</code></td><td>随档位</td><td>覆盖图标尺寸（16 或 20）</td></tr><tr><td><code>loading</code></td><td><code>boolean</code></td><td><code>false</code></td><td>转圈、拦截点击、<code>aria-busy=&quot;true&quot;</code></td></tr><tr><td><code>block</code></td><td><code>boolean</code></td><td><code>false</code></td><td>占满整行</td></tr><tr><td><code>pill</code></td><td><code>boolean</code></td><td><code>false</code></td><td>胶囊形，用于筛选与标签切换</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>不可点、不可聚焦（链接形态下仍可聚焦，见 ⑤）</td></tr><tr><td><code>href</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>有值时渲染成 <code>&lt;a&gt;</code></td></tr><tr><td><code>type</code></td><td><code>&quot;button&quot; | &quot;submit&quot; | &quot;reset&quot;</code></td><td><code>&quot;button&quot;</code></td><td>原生 <code>type</code>，仅 <code>&lt;button&gt;</code> 形态有效</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>纯图标时的可访问名称</td></tr><tr><td><code>title</code></td><td><code>string</code></td><td>取 <code>label</code></td><td>纯图标时的悬停提示</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>类型</th><th>触发时机</th></tr></thead><tbody><tr><td><code>click</code></td><td><code>MouseEvent</code></td><td>原生点击。禁用与加载中不触发</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>插槽</th><th>内容</th></tr></thead><tbody><tr><td>默认</td><td>按钮文字。也可以是一小段行内标记（如带计数的标签）</td></tr><tr><td><code>#icon</code></td><td>自定义前置图标（任意 SVG）。给了它就忽略 <code>icon</code> 属性</td></tr></tbody></table></div>
+<p class="sub">其余属性（<code>aria-*</code>、<code>data-*</code>、<code>class</code>）原样透传到底层元素。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做二次确认。</b> <code>tone=&quot;danger&quot;</code> 只改颜色，不拦点击。删除确认要自己接 <code>UiModal</code>。</li><li><b>链接形态的禁用是「半禁用」。</b> <code>href</code> + <code>disabled</code> 渲染成带<code>aria-disabled=&quot;true&quot;</code> 的 <code>&lt;a&gt;</code>：点击被 <code>pointer-events</code> 拦掉，读屏也念「不可用」，但<b>键盘仍能聚焦</b> —— <code>&lt;a&gt;</code> 没有 <code>disabled</code> 属性，强行摘掉 <code>tabindex</code> 会让读屏用户根本不知道这里有个不可用的链接。要彻底从 Tab 顺序里移出，请去掉整个按钮。</li><li><b>不给按钮加宽度。</b> 除 <code>block</code> 外没有宽度属性，<code>width</code> 交给外层布局（<code>col-auto</code> 或 <code>flex: none</code>）。按钮的 <code>width: auto</code> 是 <code>fit-content</code>，在栅格里撑不满 —— 这不属于按钮该管的事。</li><li><b>不做下拉按钮 / 分裂按钮。</b> 「按钮 + 菜单」用 <code>UiPopover</code> 组合，不在按钮上开 <code>#menu</code> 插槽：那会让 <code>click</code> 的语义分叉（点主体跳转、点箭头展开），而两个区域的可访问名称必须不同。</li><li><b>加载态不改变宽度。</b> 转圈用绝对定位叠在中间，文字保持原样只为占位（透明但仍占据宽度）。所以按钮在加载前后不会跳动。</li><li><b><code>ghost</code> 只适合深色面。</b> 浅色面上是白字白底，读不出来。库不检测背景色，传错了没有警告。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>点击</b>：<code>&lt;button&gt;</code> 原生行为，<code>Enter</code> / <code>Space</code> 都能触发。</li><li><b>链接形态</b>：<code>Enter</code> 触发导航，<code>Space</code> 不触发 —— 这是 <code>&lt;a&gt;</code> 的语义，不要改成按钮的行为。</li><li><b>焦点环</b>：<code>box-shadow: var(--focus-ring)</code>，与 <code>.icon-btn</code>、<code>a:focus-visible</code> 同一份令牌。三者出现在同一页上是常态，环不一致会看起来像某个控件坏了。</li><li><b>禁用</b>：<code>&lt;button&gt;</code> 形态下 <code>disabled</code> 后不可聚焦、不响应点击，读屏念「按钮，不可用」。链接形态见 ⑤。</li><li><b>加载中</b>：<code>aria-busy=&quot;true&quot;</code>，点击被拦。文字保留在无障碍树里（设为透明而不是 <code>visibility: hidden</code>），读屏仍能念出按钮名。</li><li><b>触摸</b>：<code>sm</code> 与默认档在触摸设备上提到 44px 高，<code>lg</code> 保持 48px。</li><li><b>减少动效</b>：<code>prefers-reduced-motion</code> 下转圈仍会转 —— 它是状态指示，停住会让用户以为卡死。颜色过渡会关掉。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

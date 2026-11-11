@@ -68,7 +68,7 @@ const CATEGORIES = [
   {
     id: "common",
     title: "通用",
-    slugs: ["icon", "icon-button", "visually-hidden"],
+    slugs: ["button", "icon", "icon-button", "visually-hidden"],
   },
 ];
 
