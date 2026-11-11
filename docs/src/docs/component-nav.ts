@@ -22,6 +22,10 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
     "title": "表单字段",
     "items": [
       {
+        "slug": "button",
+        "title": "按钮"
+      },
+      {
         "slug": "field",
         "title": "字段容器"
       },
@@ -203,10 +207,6 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
     "id": "common",
     "title": "通用",
     "items": [
-      {
-        "slug": "button",
-        "title": "按钮"
-      },
       {
         "slug": "icon",
         "title": "图标"

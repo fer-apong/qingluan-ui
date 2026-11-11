@@ -79,11 +79,11 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：干净。`v2.6.0` 已发布并推送 —— 注解式 tag 在远端，`git describe`
+- 工作区：干净。`v2.6.1` 已发布并推送 —— 注解式 tag 在远端，`git describe`
   报的就是它，没有待提交改动
-- 基线：`v2.6.0` 是当前基线 —— 补上 41 个组件里唯一缺的元组件
-  `UiButton`（此前只能手写 `.btn` 类），同时修掉 `.btn` 缺失的焦点环与
-  浅底按钮上看不见的 loading 转圈。历史版本交给 `git log` 与 `CHANGELOG.md`
+- 基线：`v2.6.1` 是当前基线 —— 按钮补上 30 项单测（三条「改完看不太出来」的
+  决定终于有东西守着），并归入侧栏「表单」组排最前。历史版本交给
+  `git log` 与 `CHANGELOG.md`
 - 进行中：组件页按「一页页过」整理。已过 25 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer /
   prose / side-nav / breadcrumb / list / steps / step-tabs / back-to-top /
@@ -115,7 +115,13 @@
   icon-button 的 `filled` 默认值写成 `false`，压掉了自动填充判断
   （9 个 `-filled` + 71 个品牌 logo 全被多描一圈边）、没有 `title`、
   按下态没有样式；visually-hidden 的 ①⑤ 两段关于焦点自相矛盾
-- 版本：`2.6.0`。**`UiButton` 的默认 `tone` 是 `secondary`，不是
+- 版本：`2.6.1`。**「改完页面看起来一样」的决定必须有单测守着**：
+  默认色调、链接形态的半禁用语义、纯图标 `label` 的两态，三条都不改变
+  任何像素，截图与人眼验收都发现不了回归。单测跑在 happy-dom 里，没有
+  真实布局与计算样式 —— **只断言结构与语义，不断言像素**；视觉由浏览器
+  实测覆盖。**断言图标尺寸要用类名不用属性**：`UiIcon` 的尺寸是
+  `.icon--16` / `.icon--20`，写 `width` 属性只会得到 `undefined`。
+  上一版 2.6.0：**`UiButton` 的默认 `tone` 是 `secondary`，不是
   `primary`** —— 「一页只有一个主操作」写在页面形态页的验收清单里；默认给
   主色会让每个顺手写的按钮都变成主色，而写的人不会觉得自己错了。
   **`UiButton` 与 `UiIconButton` 是两个组件**，合并会让 `label` 与插槽都

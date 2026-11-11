@@ -37,6 +37,9 @@ const CATEGORIES = [
     id: "form",
     title: "表单字段",
     slugs: [
+      /* button 排在最前：它是页面上的主要动作，也是表单的提交出口。
+         读者从「表单」进来第一眼该看到它，而不是先翻过十四个字段。 */
+      "button",
       "field", "input", "textarea", "select", "switch", "checkbox-group",
       "radio-group", "segmented", "filter-chips", "stepper", "upload",
       "slider", "card-select", "multi-select", "date-picker",
@@ -68,7 +71,7 @@ const CATEGORIES = [
   {
     id: "common",
     title: "通用",
-    slugs: ["button", "icon", "icon-button", "visually-hidden"],
+    slugs: ["icon", "icon-button", "visually-hidden"],
   },
 ];
 

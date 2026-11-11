@@ -280,6 +280,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 
 | 组件 | 文档页 | 六段 | 演示岛 |
 |---|---|---|---|
+| `UiButton` | `button.md` | ✓ | ✓ |
 | `UiField` | `field.md` | ✓ | ✓ |
 | `UiInput` | `input.md` | ✓ | ✓ |
 | `UiTextarea` | `textarea.md` | ✓ | ✓ |
@@ -343,7 +344,6 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 
 | 组件 | 文档页 | 六段 | 演示岛 |
 |---|---|---|---|
-| `UiButton` | `button.md` | ✓ | ✓ |
 | `UiIcon` | `icon.md` | ✓ | ✓ |
 | `UiIconButton` | `icon-button.md` | ✓ | ✓ |
 | `UiVisuallyHidden` | `visually-hidden.md` | ✓ | ✓ |
