@@ -3551,3 +3551,37 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
   - `components/table` 页短表 `grid`、长表与手写版保持表格
 - 表格无障碍：351 张表 / 1244 个 th / 350 个滚动容器 / **328 张卡片表**全部合规。
 - 组件页演示数 211，全部配代码块。
+
+## 2026-11-12 · 卡片模式改默认并修宽度
+
+**依据存档**：[`archive/2026-11-12-卡片模式改默认并修宽度.md`](archive/2026-11-12-卡片模式改默认并修宽度.md)
+
+本轮不出号（补 2.7.0 刚交付组件的默认值与溢出隐患）。
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `src/vue/components/UiTable.vue` | `responsive` 默认值 `"scroll"` → `"cards"`；要横滚时显式传 `"scroll"` |
+| `src/styles/components.css` | 卡片网格 `minmax(240px, 1fr)` → `minmax(min(240px, 100%), 1fr)` |
+| `docs-dev/components/table.md` ③ 段 | 属性表更新默认值，并写明 `scroll` 的使用场景（逐行纵向比数字） |
+| `docs-dev/components/table.md` ⑤ 段 | 新增「卡片宽度不是定值」：给出 560/420/320 三档实测，说明 `--table-card-min` 的覆盖方式 |
+| `src/vue/__tests__/table.spec.ts` | 「默认不带 table--cards」→「默认带」，并补一条 `responsive=scroll` 去掉类 |
+
+### 修复
+
+- **卡片模式默认关闭，第一个演示在手机上仍是横滚。** 用户看到的 `table-basic`
+  没传 `responsive`，于是按默认横滚。而横滚时被裁掉的列既看不见、也没人知道
+  该横着滑 —— 默认值应该选「多数情况对」的那个，长表已由行数闸门保护。
+- **`minmax(240px, 1fr)` 的 240px 是硬下限，容器窄于 240 时整行溢出。**
+  窄于 240 的容器会出现（侧栏里的表、手机上内嵌的卡片）。下限改为
+  `min(240px, 100%)`，与 `docs.css` 既有写法一致。
+
+### 检查
+
+- 实测（393px，iPhone 16 模拟）：`table-basic` / `table-caption-visible` /
+  `table-cards` / `table-foot` **四个演示全部 `tbody: grid`**，卡片宽 303 = 容器宽。
+- 卡片宽度随容器实测：560 → 2 张 × 274；430 → 1 张 × 430；320 → 1 张 × 320，
+  三档均 `scrollWidth === clientWidth`（无溢出）。
+- 截图核对：手机宽度下每张卡占满宽度，字段「标签：值」两段清晰。
+- 表格无障碍 352 张 / 329 张卡片表全部合规；414 项测试通过（新增 1 项）。

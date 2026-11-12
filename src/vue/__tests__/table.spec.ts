@@ -105,8 +105,17 @@ describe("插槽位置", () => {
 });
 
 describe("模式类", () => {
-  it("默认不带 table--cards", () => {
+  /* 默认是 cards —— 表格在手机上横滚是最常见的可用性缺口，
+     而 ≥10 行的表由 CSS 行数闸门自动挡掉，默认开不会误伤长表。 */
+  it("默认带 table--cards", () => {
     const w = track(mount(UiTable, { props: { caption: "x" }, slots }));
+    expect(w.get("table").classes()).toContain("table--cards");
+  });
+
+  it("responsive=scroll 时去掉 table--cards（强制横滚）", () => {
+    const w = track(
+      mount(UiTable, { props: { caption: "x", responsive: "scroll" }, slots }),
+    );
     expect(w.get("table").classes()).not.toContain("table--cards");
   });
 

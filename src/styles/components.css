@@ -1926,9 +1926,20 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
        ⚠️ 等宽靠 1fr；行内等高靠 grid 的默认 align-items: stretch ——
           「不要」给 tr 加 margin 做间距，那会让最后一行底部多出一条空隙。
           间距一律用 gap。 */
+    /* 卡片宽度：不是定值，是「最小 N、最多铺满」。
+       minmax(240px, 1fr) + auto-fill 的语义是「每张至少 240，能放几张放几张，
+       剩下的空间均分给每张」。所以卡片宽度跟着容器走：
+         容器 560 → 2 张 × 约 274
+         容器 360 → 1 张 × 全宽
+       ⚠️ 下限必须包一层 min(240px, 100%)。直接写 minmax(240px, 1fr) 时，
+          容器窄于 240 会让整行溢出 —— 卡片比容器还宽，横向滚出一条缝。
+          而窄于 240 的容器是会出现的（侧栏里的表、手机上的内嵌卡片）。 */
     & tbody {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(var(--table-card-min, 240px), 1fr));
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(var(--table-card-min, 240px), 100%), 1fr)
+      );
       gap: var(--space-3);
     }
 

@@ -56,16 +56,17 @@ withDefaults(
     captionVisible?: boolean;
     /**
      * 窄屏行为。
-     * scroll（默认）横向滚动，表格结构不变
-     * cards        容器窄到放不下时，每一行转成一张卡片（需要 data-label）
+     * cards（默认）容器窄到放不下时，每一行转成一张卡片。**≥10 行自动不生效**
+     *              （CSS 行数闸门），长表退回横向滚动，不需要你判断
+     * scroll      强制横向滚动，表格结构不变。需要逐行纵向比较数字时用它
      */
-    responsive?: "scroll" | "cards";
+    responsive?: "cards" | "scroll";
     /** 表头吸顶（跟随页面滚动）。表特别长时才需要 */
     stickyHead?: boolean;
   }>(),
   {
     captionVisible: false,
-    responsive: "scroll",
+    responsive: "cards",
     stickyHead: false,
   },
 );
