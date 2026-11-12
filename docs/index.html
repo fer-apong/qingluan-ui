@@ -53,18 +53,18 @@
   <section>
     <h2>运行环境</h2>
     <div class="tablewrap" tabindex="0" role="region" aria-label="运行环境">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">运行环境</caption>
         <thead><tr><th scope="col">项</th><th scope="col">要求</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">前端框架</td><td>Vue 3.5+（peerDependency，不锁定小版本）</td></tr>
-          <tr><td class="k">构建工具</td><td>任意能编译 <code>.vue</code> 与 <code>.ts</code> 的一套：Vite / Webpack / Rollup</td></tr>
-          <tr class="hl"><td class="k">Node</td><td>≥ 20.19 —— 只在跑生成器与构建时需要，运行时不受限</td></tr>
-          <tr><td class="k">浏览器</td><td>Baseline 2024（Chromium 111 / Safari 16.4 / Firefox 121）</td></tr>
-          <tr class="hl"><td class="k">后端</td><td><b>无关</b>。数据可以从 props、静态 JSON、REST 或模板变量来；也可以没有后端</td></tr>
-          <tr><td class="k">SSR</td><td>可用。组件遵守「setup 不碰 window、ID 用 useId、浮层用 Teleport」等硬规则</td></tr>
-          <tr class="hl"><td class="k">组件文案</td><td>内置 zh-CN / en；业务文案由你传入，不进语言包</td></tr>
-          <tr><td class="k">不提供</td><td>Vue 2 版本、无框架版本、<code>.p-4</code> 这类视觉工具类</td></tr>
+          <tr class="hl"><td class="k" data-label="项">前端框架</td><td data-label="要求">Vue 3.5+（peerDependency，不锁定小版本）</td></tr>
+          <tr><td class="k" data-label="项">构建工具</td><td data-label="要求">任意能编译 <code>.vue</code> 与 <code>.ts</code> 的一套：Vite / Webpack / Rollup</td></tr>
+          <tr class="hl"><td class="k" data-label="项">Node</td><td data-label="要求">≥ 20.19 —— 只在跑生成器与构建时需要，运行时不受限</td></tr>
+          <tr><td class="k" data-label="项">浏览器</td><td data-label="要求">Baseline 2024（Chromium 111 / Safari 16.4 / Firefox 121）</td></tr>
+          <tr class="hl"><td class="k" data-label="项">后端</td><td data-label="要求"><b>无关</b>。数据可以从 props、静态 JSON、REST 或模板变量来；也可以没有后端</td></tr>
+          <tr><td class="k" data-label="项">SSR</td><td data-label="要求">可用。组件遵守「setup 不碰 window、ID 用 useId、浮层用 Teleport」等硬规则</td></tr>
+          <tr class="hl"><td class="k" data-label="项">组件文案</td><td data-label="要求">内置 zh-CN / en；业务文案由你传入，不进语言包</td></tr>
+          <tr><td class="k" data-label="项">不提供</td><td data-label="要求">Vue 2 版本、无框架版本、<code>.p-4</code> 这类视觉工具类</td></tr>
         </tbody>
       </table>
     </div>
@@ -88,15 +88,15 @@
       都正常就说明接入完整。</p>
     <div data-demo="landing"></div>
     <div class="tablewrap" tabindex="0" role="region" aria-label="接上之后长这样">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">接上之后长这样</caption>
         <thead><tr><th scope="col">检查</th><th scope="col">正常的样子</th><th scope="col">不对说明</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">样式生效</td><td>页面底色是浅灰，卡片才是纯白</td><td><code>index.css</code> 没引到，或路径写错</td></tr>
-          <tr><td class="k">中文字体</td><td>中文是黑体、笔画粗细均匀，不是宋体</td><td>字体文件没随包安装，或路径不对</td></tr>
-          <tr class="hl"><td class="k">主色</td><td>主按钮底色等于你配置的 <code>primary</code></td><td>改完配置没跑 <code>ui-theme build</code></td></tr>
-          <tr><td class="k">图标</td><td>图标正常显示，不是空位</td><td>图标名拼错，或组件版本太旧</td></tr>
-          <tr class="hl"><td class="k">控制台</td><td>Network 面板没有 404</td><td>按缺失文件的路径反查</td></tr>
+          <tr class="hl"><td class="k" data-label="检查">样式生效</td><td data-label="正常的样子">页面底色是浅灰，卡片才是纯白</td><td data-label="不对说明"><code>index.css</code> 没引到，或路径写错</td></tr>
+          <tr><td class="k" data-label="检查">中文字体</td><td data-label="正常的样子">中文是黑体、笔画粗细均匀，不是宋体</td><td data-label="不对说明">字体文件没随包安装，或路径不对</td></tr>
+          <tr class="hl"><td class="k" data-label="检查">主色</td><td data-label="正常的样子">主按钮底色等于你配置的 <code>primary</code></td><td data-label="不对说明">改完配置没跑 <code>ui-theme build</code></td></tr>
+          <tr><td class="k" data-label="检查">图标</td><td data-label="正常的样子">图标正常显示，不是空位</td><td data-label="不对说明">图标名拼错，或组件版本太旧</td></tr>
+          <tr class="hl"><td class="k" data-label="检查">控制台</td><td data-label="正常的样子">Network 面板没有 404</td><td data-label="不对说明">按缺失文件的路径反查</td></tr>
         </tbody>
       </table>
     </div>
@@ -107,24 +107,24 @@
 
     <h3 class="subhead">怎么拿到包</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="怎么拿到包">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">怎么拿到包</caption>
         <thead><tr><th scope="col">方式</th><th scope="col">怎么做</th><th scope="col">适合</th></tr></thead>
         <tbody>
           <tr class="hl">
-            <td class="k">npm / git 依赖</td>
-            <td><code>npm i ui-standards</code>（带版本 tag）</td>
-            <td><b>推荐。</b>版本可控，升级显式</td>
+            <td class="k" data-label="方式">npm / git 依赖</td>
+            <td data-label="怎么做"><code>npm i ui-standards</code>（带版本 tag）</td>
+            <td data-label="适合"><b>推荐。</b>版本可控，升级显式</td>
           </tr>
           <tr>
-            <td class="k">新项目模板</td>
-            <td>复制 <code>starter/</code>，<code>npm i</code>，<code>npm run dev</code></td>
-            <td>从零起一个 Vue 3 + TS 项目</td>
+            <td class="k" data-label="方式">新项目模板</td>
+            <td data-label="怎么做">复制 <code>starter/</code>，<code>npm i</code>，<code>npm run dev</code></td>
+            <td data-label="适合">从零起一个 Vue 3 + TS 项目</td>
           </tr>
           <tr>
-            <td class="k">整包 zip</td>
-            <td>仓库根跑 <code>node scripts/build-package.mjs</code></td>
-            <td>内网分发、不能走 npm 的环境。<b>需在本地生成</b>，仓库不提交二进制产物</td>
+            <td class="k" data-label="方式">整包 zip</td>
+            <td data-label="怎么做">仓库根跑 <code>node scripts/build-package.mjs</code></td>
+            <td data-label="适合">内网分发、不能走 npm 的环境。<b>需在本地生成</b>，仓库不提交二进制产物</td>
           </tr>
         </tbody>
       </table>
@@ -142,14 +142,14 @@
 
     <h3 class="subhead">授权</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="授权">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">授权</caption>
         <thead><tr><th scope="col">资产</th><th scope="col">授权</th><th scope="col">要求</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">字体</td><td>思源黑体 / Geist：SIL OFL</td><td>可商用、可修改，保留授权文本</td></tr>
-          <tr><td class="k">界面图标</td><td>Tabler：MIT</td><td><b>保留 sprite 顶部的版权注释</b>，删掉即违约</td></tr>
-          <tr class="hl"><td class="k">品牌 logo</td><td>Simple Icons：CC0</td><td>无需署名；但商标使用权不随 CC0 授予</td></tr>
-          <tr><td class="k">代码</td><td>未声明</td><td>内部项目使用</td></tr>
+          <tr class="hl"><td class="k" data-label="资产">字体</td><td data-label="授权">思源黑体 / Geist：SIL OFL</td><td data-label="要求">可商用、可修改，保留授权文本</td></tr>
+          <tr><td class="k" data-label="资产">界面图标</td><td data-label="授权">Tabler：MIT</td><td data-label="要求"><b>保留 sprite 顶部的版权注释</b>，删掉即违约</td></tr>
+          <tr class="hl"><td class="k" data-label="资产">品牌 logo</td><td data-label="授权">Simple Icons：CC0</td><td data-label="要求">无需署名；但商标使用权不随 CC0 授予</td></tr>
+          <tr><td class="k" data-label="资产">代码</td><td data-label="授权">未声明</td><td data-label="要求">内部项目使用</td></tr>
         </tbody>
       </table>
     </div>
@@ -167,34 +167,34 @@
   <section>
     <h2>常见问题</h2>
     <div class="tablewrap" tabindex="0" role="region" aria-label="常见问题">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">常见问题</caption>
         <thead><tr><th scope="col">现象</th><th scope="col">原因</th><th scope="col">解决</th></tr></thead>
         <tbody>
           <tr class="hl">
-            <td class="k">中文变成宋体</td>
-            <td>字体按相对路径找，没找到就静默回退到系统字体</td>
-            <td>让 <code>assets/fonts</code> 与 <code>src</code> 同级；确认没改用 <code>latin</code> 入口</td>
+            <td class="k" data-label="现象">中文变成宋体</td>
+            <td data-label="原因">字体按相对路径找，没找到就静默回退到系统字体</td>
+            <td data-label="解决">让 <code>assets/fonts</code> 与 <code>src</code> 同级；确认没改用 <code>latin</code> 入口</td>
           </tr>
           <tr class="hl">
-            <td class="k">图标全是空白</td>
-            <td>图标名不在内置精选集里（多半是拼错）</td>
-            <td>查「图标」页；缺的用 <code>registerIcons()</code> 在项目里注册</td>
+            <td class="k" data-label="现象">图标全是空白</td>
+            <td data-label="原因">图标名不在内置精选集里（多半是拼错）</td>
+            <td data-label="解决">查「图标」页；缺的用 <code>registerIcons()</code> 在项目里注册</td>
           </tr>
           <tr>
-            <td class="k">改了主色但颜色没变</td>
-            <td>配置只是输入，要跑生成器算出色阶才生效</td>
-            <td><code>npx ui-theme build</code>；再确认生成结果排在规范样式之后</td>
+            <td class="k" data-label="现象">改了主色但颜色没变</td>
+            <td data-label="原因">配置只是输入，要跑生成器算出色阶才生效</td>
+            <td data-label="解决"><code>npx ui-theme build</code>；再确认生成结果排在规范样式之后</td>
           </tr>
           <tr>
-            <td class="k">生成器说「不能作为基准色」</td>
-            <td>主色明度超出可用带，或色阶退化后会糊成一片</td>
-            <td>照提示换「最近的可用色」，不要改阈值</td>
+            <td class="k" data-label="现象">生成器说「不能作为基准色」</td>
+            <td data-label="原因">主色明度超出可用带，或色阶退化后会糊成一片</td>
+            <td data-label="解决">照提示换「最近的可用色」，不要改阈值</td>
           </tr>
           <tr>
-            <td class="k">控件点了没反应</td>
-            <td>只引了样式、没引组件，或把结构手写了一遍</td>
-            <td>用 <code>&lt;UiTabs&gt;</code> 这类组件，不要用 <code>.tabs</code> 类自己拼</td>
+            <td class="k" data-label="现象">控件点了没反应</td>
+            <td data-label="原因">只引了样式、没引组件，或把结构手写了一遍</td>
+            <td data-label="解决">用 <code>&lt;UiTabs&gt;</code> 这类组件，不要用 <code>.tabs</code> 类自己拼</td>
           </tr>
         </tbody>
       </table>

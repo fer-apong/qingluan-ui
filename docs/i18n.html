@@ -27,13 +27,13 @@
     <h2>01 三层结构与各自的职责</h2>
     <p class="sub">语言包模块、组件、业务文案各管一件事。搞混了就会去翻不该翻的东西。</p>
 
-    <div class="tablewrap" tabindex="0" role="region" aria-label="三层结构与各自的职责"><table>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="三层结构与各自的职责"><table class="table--cards">
 <caption class="u-sr-only">三层结构与各自的职责</caption>
       <thead><tr><th scope="col">层</th><th scope="col">归谁</th><th scope="col">例子</th></tr></thead>
       <tbody>
-        <tr><td>内置文案</td><td>语言包（<code>src/vue/i18n/</code>）</td><td>「上一页」「选填」「正在上传 · 62%」</td></tr>
-        <tr><td>组件结构</td><td>组件自己</td><td>分页有上一页/下一页两个按钮，字段标签后有可选标记的位置</td></tr>
-        <tr><td>业务文案</td><td>使用方传入</td><td><code>label="联系人"</code>、<code>placeholder="输入姓名"</code>、错误信息</td></tr>
+        <tr><td data-label="层">内置文案</td><td data-label="归谁">语言包（<code>src/vue/i18n/</code>）</td><td data-label="例子">「上一页」「选填」「正在上传 · 62%」</td></tr>
+        <tr><td data-label="层">组件结构</td><td data-label="归谁">组件自己</td><td data-label="例子">分页有上一页/下一页两个按钮，字段标签后有可选标记的位置</td></tr>
+        <tr><td data-label="层">业务文案</td><td data-label="归谁">使用方传入</td><td data-label="例子"><code>label="联系人"</code>、<code>placeholder="输入姓名"</code>、错误信息</td></tr>
       </tbody>
     </table></div>
 
@@ -166,13 +166,13 @@ setLocale(<span class="k">"en"</span>);                            <span class="
     <h2>05 回退链</h2>
     <p class="sub">取一条文案时按顺序找，前一层缺才往下走。</p>
 
-    <div class="tablewrap" tabindex="0" role="region" aria-label="回退链"><table>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="回退链"><table class="table--cards">
 <caption class="u-sr-only">回退链</caption>
       <thead><tr><th scope="col">顺序</th><th scope="col">来源</th><th scope="col">什么时候命中</th></tr></thead>
       <tbody>
-        <tr><td>1</td><td>当前语言的这条键</td><td>正常情况</td></tr>
-        <tr><td>2</td><td>中文的同名键</td><td>自定义语言包缺这条键</td></tr>
-        <tr><td>3</td><td>键名本身（如 <code>pagination.prev</code>）</td><td>中文也缺 —— 说明键名写错了，页面会直接显示键名，便于发现</td></tr>
+        <tr><td data-label="顺序">1</td><td data-label="来源">当前语言的这条键</td><td data-label="什么时候命中">正常情况</td></tr>
+        <tr><td data-label="顺序">2</td><td data-label="来源">中文的同名键</td><td data-label="什么时候命中">自定义语言包缺这条键</td></tr>
+        <tr><td data-label="顺序">3</td><td data-label="来源">键名本身（如 <code>pagination.prev</code>）</td><td data-label="什么时候命中">中文也缺 —— 说明键名写错了，页面会直接显示键名，便于发现</td></tr>
       </tbody>
     </table></div>
 
@@ -184,17 +184,17 @@ setLocale(<span class="k">"en"</span>);                            <span class="
     <h2>06 做不到的事</h2>
     <p class="sub">这些都是有意不做的，提前知道能省下试错时间。</p>
 
-    <div class="tablewrap" tabindex="0" role="region" aria-label="做不到的事"><table>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="做不到的事"><table class="table--cards">
 <caption class="u-sr-only">做不到的事</caption>
       <thead><tr><th scope="col">需求</th><th scope="col">结论</th></tr></thead>
       <tbody>
-        <tr class="no"><td>日期 / 数字格式化</td><td>没有 <code>Intl</code> 封装。日期格式、千分位、货币符号要自己处理</td></tr>
-        <tr class="no"><td>复数形态（1 item / 2 items）</td><td>没有复数规则。<code>t()</code> 只做占位符替换，不做数量判断</td></tr>
-        <tr class="no"><td>路由前缀（<code>/en/…</code>）</td><td>语言不进 URL。SEO 多语言要自己在路由层做</td></tr>
-        <tr class="no"><td>按浏览器语言自动选择</td><td>默认恒为 <code>zh-CN</code>。要跟随得自己读 <code>navigator.language</code> 再传进 <code>locale</code></td></tr>
-        <tr class="no"><td>翻译 CSS 里的文字</td><td>框架已把「选填」这类从 <code>content</code> 改成由组件渲染；你自己写的 <code>::after { content: "…" }</code> 仍然不受控</td></tr>
-        <tr class="no"><td>同时显示两种语言</td><td>嵌套 Provider 是覆盖父级，不是并存</td></tr>
-        <tr class="no"><td>业务文案的多语言</td><td>不属于本模块，用独立的 i18n 库</td></tr>
+        <tr class="no"><td data-label="需求">日期 / 数字格式化</td><td data-label="结论">没有 <code>Intl</code> 封装。日期格式、千分位、货币符号要自己处理</td></tr>
+        <tr class="no"><td data-label="需求">复数形态（1 item / 2 items）</td><td data-label="结论">没有复数规则。<code>t()</code> 只做占位符替换，不做数量判断</td></tr>
+        <tr class="no"><td data-label="需求">路由前缀（<code>/en/…</code>）</td><td data-label="结论">语言不进 URL。SEO 多语言要自己在路由层做</td></tr>
+        <tr class="no"><td data-label="需求">按浏览器语言自动选择</td><td data-label="结论">默认恒为 <code>zh-CN</code>。要跟随得自己读 <code>navigator.language</code> 再传进 <code>locale</code></td></tr>
+        <tr class="no"><td data-label="需求">翻译 CSS 里的文字</td><td data-label="结论">框架已把「选填」这类从 <code>content</code> 改成由组件渲染；你自己写的 <code>::after { content: "…" }</code> 仍然不受控</td></tr>
+        <tr class="no"><td data-label="需求">同时显示两种语言</td><td data-label="结论">嵌套 Provider 是覆盖父级，不是并存</td></tr>
+        <tr class="no"><td data-label="需求">业务文案的多语言</td><td data-label="结论">不属于本模块，用独立的 i18n 库</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -203,19 +203,19 @@ setLocale(<span class="k">"en"</span>);                            <span class="
     <h2>07 相关 API</h2>
     <p class="sub">全部从 <code>ui-standards</code> 导出。</p>
 
-    <div class="tablewrap" tabindex="0" role="region" aria-label="相关 API"><table>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="相关 API"><table class="table--cards">
 <caption class="u-sr-only">相关 API</caption>
       <thead><tr><th scope="col">导出</th><th scope="col">用途</th></tr></thead>
       <tbody>
-        <tr><td><code>UiLocaleProvider</code></td><td>组件形式：在自己的子树里提供语言包</td></tr>
-        <tr><td><code>useUiLocale()</code></td><td>组件内取 <code>{ locale, t, setLocale }</code></td></tr>
-        <tr><td><code>setUiLocale(name)</code></td><td>设模块级全局语言</td></tr>
-        <tr><td><code>getUiLocale()</code></td><td>读当前全局语言名</td></tr>
-        <tr><td><code>provideUiLocale(localeRef)</code></td><td>手动提供上下文；<code>UiLocaleProvider</code> 内部就用它</td></tr>
-        <tr><td><code>registerUiLocale(name, messages)</code></td><td>注册一门新语言</td></tr>
-        <tr><td><code>getUiMessages(name)</code></td><td>取某语言的完整副本（注册新语言时作底）</td></tr>
-        <tr><td><code>uiLocales</code></td><td>已注册的语言包表，可读</td></tr>
-        <tr><td><code>uiI18n</code></td><td>Vue 插件形式：<code>app.use(uiI18n, { locale })</code></td></tr>
+        <tr><td data-label="导出"><code>UiLocaleProvider</code></td><td data-label="用途">组件形式：在自己的子树里提供语言包</td></tr>
+        <tr><td data-label="导出"><code>useUiLocale()</code></td><td data-label="用途">组件内取 <code>{ locale, t, setLocale }</code></td></tr>
+        <tr><td data-label="导出"><code>setUiLocale(name)</code></td><td data-label="用途">设模块级全局语言</td></tr>
+        <tr><td data-label="导出"><code>getUiLocale()</code></td><td data-label="用途">读当前全局语言名</td></tr>
+        <tr><td data-label="导出"><code>provideUiLocale(localeRef)</code></td><td data-label="用途">手动提供上下文；<code>UiLocaleProvider</code> 内部就用它</td></tr>
+        <tr><td data-label="导出"><code>registerUiLocale(name, messages)</code></td><td data-label="用途">注册一门新语言</td></tr>
+        <tr><td data-label="导出"><code>getUiMessages(name)</code></td><td data-label="用途">取某语言的完整副本（注册新语言时作底）</td></tr>
+        <tr><td data-label="导出"><code>uiLocales</code></td><td data-label="用途">已注册的语言包表，可读</td></tr>
+        <tr><td data-label="导出"><code>uiI18n</code></td><td data-label="用途">Vue 插件形式：<code>app.use(uiI18n, { locale })</code></td></tr>
       </tbody>
     </table></div>
 

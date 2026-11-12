@@ -61,7 +61,7 @@
 &lt;/UiTable&gt;</pre></div></div>
 <h3 id="h3-卡片模式">卡片模式</h3>
 <p class="sub">容器窄到放不下时，<b>每一行转成一张卡片</b>，横排、排不下换行：</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-cards"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;!-- 外面这层窄舞台只为演示 —— 真实页面不要加 --&gt;
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-cards"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;!-- 外面这层窄舞台只为演示 —— 真实页面不要加 --&gt;
 &lt;div style=&quot;max-width: 420px&quot;&gt;
   &lt;UiTable caption=&quot;属性表&quot; responsive=&quot;cards&quot;&gt;
     &lt;template #head&gt;
@@ -166,7 +166,7 @@ onMounted(async () =&gt; {
 <p class="sub">三件事手动写对了，就和组件一样：</p>
 <ul class="md-list"><li><b><code>.tablewrap</code> 上的三件套</b>：<code>tabindex=&quot;0&quot;</code>（键盘能进去横向滚动）、<code>role=&quot;region&quot;</code>、<code>aria-label</code>（聚焦时念出这是哪张表）</li><li><b><code>&lt;caption&gt;</code></b> —— 视觉隐藏用 <code>u-sr-only</code>，但不能省</li><li><b><code>scope</code></b> —— 列头 <code>col</code>、行标题 <code>row</code></li></ul>
 <p class="sub"><b>卡片模式手写也一样</b>，加 <code>table--cards</code> 类并给每个单元格 <code>data-label</code>：</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-css-cards"></div></div></div><div class="demo-pair__code"><pre class="lang-html">&lt;!-- 外面这层窄舞台只为演示 —— 真实页面不要加 --&gt;
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-css-cards"></div></div></div><div class="demo-pair__code"><pre class="lang-html">&lt;!-- 外面这层窄舞台只为演示 —— 真实页面不要加 --&gt;
 &lt;div style=&quot;max-width: 420px&quot;&gt;
   &lt;div class=&quot;tablewrap&quot; tabindex=&quot;0&quot; role=&quot;region&quot; aria-label=&quot;属性表&quot;&gt;
     &lt;table class=&quot;table table--cards&quot;&gt;
@@ -203,10 +203,10 @@ onMounted(async () =&gt; {
 <h3 id="h3-这些不用写">这些不用写</h3>
 <p class="sub"><code>.table</code> 已经处理了：<code>width: 100%</code>、<code>border-collapse</code>、单元格内边距与下边框、列头的底色与字号、首列的次要文字色。<b>不要在表上再写这些</b>，重复一份日后会和基座漂移。</p>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>caption</code></td><td><code>string</code></td><td>—</td><td><b>必需</b>。表格标题，同时是滚动区域的 <code>aria-label</code></td></tr><tr><td><code>caption-visible</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标题是否可见。默认只给读屏</td></tr><tr><td><code>responsive</code></td><td><code>&quot;scroll&quot; | &quot;cards&quot;</code></td><td><code>&quot;scroll&quot;</code></td><td>窄屏行为。<code>cards</code> 需要每个单元格有 <code>data-label</code></td></tr><tr><td><code>sticky-head</code></td><td><code>boolean</code></td><td><code>false</code></td><td>表头吸顶，长表才需要</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>caption</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">—</td><td data-label="说明"><b>必需</b>。表格标题，同时是滚动区域的 <code>aria-label</code></td></tr><tr><td data-label="属性"><code>caption-visible</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">标题是否可见。默认只给读屏</td></tr><tr><td data-label="属性"><code>responsive</code></td><td data-label="类型"><code>&quot;scroll&quot; | &quot;cards&quot;</code></td><td data-label="默认"><code>&quot;scroll&quot;</code></td><td data-label="说明">窄屏行为。<code>cards</code> 需要每个单元格有 <code>data-label</code></td></tr><tr><td data-label="属性"><code>sticky-head</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">表头吸顶，长表才需要</td></tr></tbody></table></div>
 <p class="sub">其余属性（<code>aria-*</code>、<code>data-*</code>、<code>class</code>）不透传 —— 组件渲染固定结构。</p>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th></tr></thead><tbody><tr><td><code>#head</code></td><td><code>&lt;thead&gt;</code> 的内容。通常是一行 <code>&lt;tr&gt;</code>，每格 <code>&lt;th scope=&quot;col&quot;&gt;</code></td></tr><tr><td>默认</td><td><code>&lt;tbody&gt;</code> 的内容。每个 <code>&lt;tr&gt;</code> 一行</td></tr><tr><td><code>#foot</code></td><td><code>&lt;tfoot&gt;</code> 的内容，可选。用于合计行</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th></tr></thead><tbody><tr><td data-label="插槽"><code>#head</code></td><td data-label="内容"><code>&lt;thead&gt;</code> 的内容。通常是一行 <code>&lt;tr&gt;</code>，每格 <code>&lt;th scope=&quot;col&quot;&gt;</code></td></tr><tr><td data-label="插槽">默认</td><td data-label="内容"><code>&lt;tbody&gt;</code> 的内容。每个 <code>&lt;tr&gt;</code> 一行</td></tr><tr><td data-label="插槽"><code>#foot</code></td><td data-label="内容"><code>&lt;tfoot&gt;</code> 的内容，可选。用于合计行</td></tr></tbody></table></div>
 <p class="sub"><b>没有事件。</b> 排序、筛选、翻页都不做——那是数据表格。</p>
 <p class="sub"><b>组件不写 <code>&lt;tr&gt;</code>。</b> 行由你循环，所以 <code>colspan</code> / <code>rowspan</code> / 条件渲染全都在你手里。</p>
 <h2 id="h2-边界">⑤ 边界</h2>

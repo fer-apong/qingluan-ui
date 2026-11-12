@@ -47,14 +47,14 @@
     </div>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="预置主题">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">预置主题</caption>
         <thead><tr><th scope="col">操作</th><th scope="col">结果</th></tr></thead>
         <tbody>
-          <tr><td>点某一套预置</td><td>写 <span class="mono">&lt;html data-brand="&lt;id&gt;"&gt;</span>，全站换色；偏好存 <span class="mono">localStorage["ui-theme-brand"]</span></td></tr>
-          <tr><td>点「默认」</td><td>移除该属性，回到 <span class="mono">theme.config.json</span> 的主色；在「颜色」页应用过的自定义色一并恢复</td></tr>
-          <tr class="hl"><td>切到预置后再切回「默认」</td><td>自定义色仍在 —— 预置只是一层临时覆盖，不会覆盖掉它</td></tr>
-          <tr><td>刷新或切换到别的页面</td><td>保留上次选择</td></tr>
+          <tr><td data-label="操作">点某一套预置</td><td data-label="结果">写 <span class="mono">&lt;html data-brand="&lt;id&gt;"&gt;</span>，全站换色；偏好存 <span class="mono">localStorage["ui-theme-brand"]</span></td></tr>
+          <tr><td data-label="操作">点「默认」</td><td data-label="结果">移除该属性，回到 <span class="mono">theme.config.json</span> 的主色；在「颜色」页应用过的自定义色一并恢复</td></tr>
+          <tr class="hl"><td data-label="操作">切到预置后再切回「默认」</td><td data-label="结果">自定义色仍在 —— 预置只是一层临时覆盖，不会覆盖掉它</td></tr>
+          <tr><td data-label="操作">刷新或切换到别的页面</td><td data-label="结果">保留上次选择</td></tr>
         </tbody>
       </table>
     </div>
@@ -102,7 +102,7 @@
     <p class="sub">当前主色的十个档位。500 档永远等于配置的主色，其余九档由它推导；换主色或换预置后整条重算。</p>
     <div class="scale" id="scale"></div>
     <div class="tablewrap" tabindex="0" role="region" aria-label="主色阶">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">主色阶</caption>
         <thead><tr><th scope="col">档位</th><th scope="col">色值</th><th scope="col">白字对比</th><th scope="col">用途</th></tr></thead>
         <tbody id="scaleTable"></tbody>
@@ -142,13 +142,13 @@
 }</pre>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="设置主色">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">设置主色</caption>
         <thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">说明</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="mono">primary</td><td>hex string</td><td>是</td><td>品牌主色，落在 500 档</td></tr>
-          <tr><td class="mono">onPrimary</td><td class="mono">"light" | "dark"</td><td>否</td><td>实心面上的文字色。不写则按对比度自动判定</td></tr>
-          <tr><td class="mono">note</td><td>string</td><td>否</td><td>备注，不参与计算</td></tr>
+          <tr class="hl"><td class="mono" data-label="字段">primary</td><td data-label="类型">hex string</td><td data-label="必填">是</td><td data-label="说明">品牌主色，落在 500 档</td></tr>
+          <tr><td class="mono" data-label="字段">onPrimary</td><td class="mono" data-label="类型">"light" | "dark"</td><td data-label="必填">否</td><td data-label="说明">实心面上的文字色。不写则按对比度自动判定</td></tr>
+          <tr><td class="mono" data-label="字段">note</td><td data-label="类型">string</td><td data-label="必填">否</td><td data-label="说明">备注，不参与计算</td></tr>
         </tbody>
       </table>
     </div>
@@ -156,13 +156,13 @@
     <h3 class="subhead">onPrimary：实心面上的文字色</h3>
     <p class="sub">决定主色块上的字用什么颜色。写了就固定，不写则由对比度决定。</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="onPrimary：实心面上的文字色">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">onPrimary：实心面上的文字色</caption>
         <thead><tr><th scope="col">取值</th><th scope="col">实心底</th><th scope="col">文字</th><th scope="col">hover / active</th></tr></thead>
         <tbody>
-          <tr><td class="mono">不写</td><td>白字够 4.5:1 用 500 档，否则升 600</td><td>白字达 3:1 用白字，否则深字</td><td>往深走</td></tr>
-          <tr class="hl"><td class="mono">"light"</td><td><b>固定 500 档</b></td><td><b>固定白字</b></td><td>往深走（600 / 700）</td></tr>
-          <tr><td class="mono">"dark"</td><td>固定 500 档</td><td>固定深字</td><td>往亮走</td></tr>
+          <tr><td class="mono" data-label="取值">不写</td><td data-label="实心底">白字够 4.5:1 用 500 档，否则升 600</td><td data-label="文字">白字达 3:1 用白字，否则深字</td><td data-label="hover / active">往深走</td></tr>
+          <tr class="hl"><td class="mono" data-label="取值">"light"</td><td data-label="实心底"><b>固定 500 档</b></td><td data-label="文字"><b>固定白字</b></td><td data-label="hover / active">往深走（600 / 700）</td></tr>
+          <tr><td class="mono" data-label="取值">"dark"</td><td data-label="实心底">固定 500 档</td><td data-label="文字">固定深字</td><td data-label="hover / active">往亮走</td></tr>
         </tbody>
       </table>
     </div>
@@ -185,35 +185,35 @@
 &lt;script&gt;<span class="c">/* THEME_BRAND_INIT_SCRIPT 的内容 */</span>&lt;/script&gt;</pre>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="主题选择器组件">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">主题选择器组件</caption>
         <thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="mono">presets</td><td class="mono">ThemePreset[]</td><td>包内 13 套</td><td>可选配色。只留两三套时传自己的数组</td></tr>
-          <tr><td class="mono">storageKey</td><td class="mono">string</td><td class="mono">"ui-theme-brand"</td><td>localStorage 键名，同域多站时用来隔离</td></tr>
+          <tr class="hl"><td class="mono" data-label="属性">presets</td><td class="mono" data-label="类型">ThemePreset[]</td><td data-label="默认">包内 13 套</td><td data-label="说明">可选配色。只留两三套时传自己的数组</td></tr>
+          <tr><td class="mono" data-label="属性">storageKey</td><td class="mono" data-label="类型">string</td><td class="mono" data-label="默认">"ui-theme-brand"</td><td data-label="说明">localStorage 键名，同域多站时用来隔离</td></tr>
         </tbody>
       </table>
     </div>
     <div class="tablewrap" tabindex="0" role="region" aria-label="主题选择器组件">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">主题选择器组件</caption>
         <thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="mono">change</td><td class="mono">ThemePreset | null</td><td>选中某项后；回到「默认」槽时传 <span class="mono">null</span></td></tr>
+          <tr class="hl"><td class="mono" data-label="事件">change</td><td class="mono" data-label="参数">ThemePreset | null</td><td data-label="触发时机">选中某项后；回到「默认」槽时传 <span class="mono">null</span></td></tr>
         </tbody>
       </table>
     </div>
 
     <p class="sub"><span class="mono">ThemePreset</span> 的字段：</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="主题选择器组件">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">主题选择器组件</caption>
         <thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">说明</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="mono">id</td><td class="mono">string</td><td>是</td><td>写进 <span class="mono">data-brand</span> 的标识，只用小写字母、数字、连字符</td></tr>
-          <tr class="hl"><td class="mono">name</td><td class="mono">string</td><td>是</td><td>菜单里显示的色名</td></tr>
-          <tr><td class="mono">primary</td><td class="mono">string</td><td>是</td><td>500 档色值</td></tr>
-          <tr><td class="mono">line</td><td class="mono">string</td><td>否</td><td>菜单副行那句短句；省略时只显示色名</td></tr>
+          <tr class="hl"><td class="mono" data-label="字段">id</td><td class="mono" data-label="类型">string</td><td data-label="必填">是</td><td data-label="说明">写进 <span class="mono">data-brand</span> 的标识，只用小写字母、数字、连字符</td></tr>
+          <tr class="hl"><td class="mono" data-label="字段">name</td><td class="mono" data-label="类型">string</td><td data-label="必填">是</td><td data-label="说明">菜单里显示的色名</td></tr>
+          <tr><td class="mono" data-label="字段">primary</td><td class="mono" data-label="类型">string</td><td data-label="必填">是</td><td data-label="说明">500 档色值</td></tr>
+          <tr><td class="mono" data-label="字段">line</td><td class="mono" data-label="类型">string</td><td data-label="必填">否</td><td data-label="说明">菜单副行那句短句；省略时只显示色名</td></tr>
         </tbody>
       </table>
     </div>
@@ -244,14 +244,14 @@ function onChange(preset: ThemePreset | null) {
     </div>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="主题选择器组件">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">主题选择器组件</caption>
         <thead><tr><th scope="col">项</th><th scope="col">位置</th><th scope="col">说明</th></tr></thead>
         <tbody>
-          <tr><td>预置清单</td><td class="mono">src/theme/presets.json</td><td>加一套预置改这里，然后跑 <span class="mono">npm run build:theme-presets</span></td></tr>
-          <tr><td>预置的 CSS 变量块</td><td class="mono">src/styles/theme-presets.generated.css</td><td>生成产物，不手改；每套输出浅色 / 深色两组变量</td></tr>
-          <tr><td>组件数据来源</td><td class="mono">THEME_PRESETS</td><td>组件默认读包内十三套</td></tr>
-          <tr class="hl"><td>「默认」槽的色值</td><td class="mono">--color-primary-default</td><td>生成器写出，预置块不覆盖；在「颜色」页应用自定义色后随之更新</td></tr>
+          <tr><td data-label="项">预置清单</td><td class="mono" data-label="位置">src/theme/presets.json</td><td data-label="说明">加一套预置改这里，然后跑 <span class="mono">npm run build:theme-presets</span></td></tr>
+          <tr><td data-label="项">预置的 CSS 变量块</td><td class="mono" data-label="位置">src/styles/theme-presets.generated.css</td><td data-label="说明">生成产物，不手改；每套输出浅色 / 深色两组变量</td></tr>
+          <tr><td data-label="项">组件数据来源</td><td class="mono" data-label="位置">THEME_PRESETS</td><td data-label="说明">组件默认读包内十三套</td></tr>
+          <tr class="hl"><td data-label="项">「默认」槽的色值</td><td class="mono" data-label="位置">--color-primary-default</td><td data-label="说明">生成器写出，预置块不覆盖；在「颜色」页应用自定义色后随之更新</td></tr>
         </tbody>
       </table>
     </div>
@@ -259,12 +259,12 @@ function onChange(preset: ThemePreset | null) {
     <h3 class="subhead">「默认」槽</h3>
     <p class="sub">菜单第一项，代表项目自己生成的那个主色，与十三套预置并列。</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="「默认」槽">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">「默认」槽</caption>
         <thead><tr><th scope="col">状态</th><th scope="col">页面属性</th><th scope="col">色值来源</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>默认</td><td>无 <span class="mono">data-brand</span></td><td class="mono">--color-primary-default</td></tr>
-          <tr><td>任意预置</td><td class="mono">data-brand="&lt;id&gt;"</td><td>该预置的变量块</td></tr>
+          <tr class="hl"><td data-label="状态">默认</td><td data-label="页面属性">无 <span class="mono">data-brand</span></td><td class="mono" data-label="色值来源">--color-primary-default</td></tr>
+          <tr><td data-label="状态">任意预置</td><td class="mono" data-label="页面属性">data-brand="&lt;id&gt;"</td><td data-label="色值来源">该预置的变量块</td></tr>
         </tbody>
       </table>
     </div>
@@ -293,13 +293,13 @@ root.classList.add(<span class="k">"theme-switching"</span>);
 root.classList.remove(<span class="k">"theme-switching"</span>);</pre>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="运行时切换">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">运行时切换</caption>
         <thead><tr><th scope="col">要点</th><th scope="col">做法</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>移除守卫类</td><td>用同步重排（<span class="mono">void offsetHeight</span>），不要用 <span class="mono">requestAnimationFrame</span> —— 后台标签页里 rAF 不触发，守卫类会一直挂着</td></tr>
-          <tr><td>换主题的观感</td><td>瞬时切换。不该让每个元素各自渐变，看着像页面在闪烁</td></tr>
-          <tr><td>hover 过渡</td><td>保留。守卫只作用于切换的那一瞬</td></tr>
+          <tr class="hl"><td data-label="要点">移除守卫类</td><td data-label="做法">用同步重排（<span class="mono">void offsetHeight</span>），不要用 <span class="mono">requestAnimationFrame</span> —— 后台标签页里 rAF 不触发，守卫类会一直挂着</td></tr>
+          <tr><td data-label="要点">换主题的观感</td><td data-label="做法">瞬时切换。不该让每个元素各自渐变，看着像页面在闪烁</td></tr>
+          <tr><td data-label="要点">hover 过渡</td><td data-label="做法">保留。守卫只作用于切换的那一瞬</td></tr>
         </tbody>
       </table>
     </div>

@@ -34,14 +34,14 @@
     </div>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="层叠顺序：四档就够">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">层叠顺序：四档就够</caption>
         <thead><tr><th scope="col">档位</th><th scope="col">放什么</th><th scope="col">为什么在这一档</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">100</td><td>吸顶导航 / 吸顶工具条</td><td>必须在页面内容之上，但要被所有浮层覆盖</td></tr>
-          <tr><td class="k">110</td><td>二级菜单、下拉、气泡、悬浮卡</td><td>挂在导航上，所以要高于导航；但不能盖住抽屉</td></tr>
-          <tr><td class="k">120</td><td>抽屉、模态、全屏遮罩</td><td>遮罩与面板<b>同档</b>，靠 DOM 顺序决定面板压在遮罩上</td></tr>
-          <tr class="hl"><td class="k">130</td><td>Toast、全局提示</td><td>它要能被用户看到，即使抽屉正开着</td></tr>
+          <tr class="hl"><td class="k" data-label="档位">100</td><td data-label="放什么">吸顶导航 / 吸顶工具条</td><td data-label="为什么在这一档">必须在页面内容之上，但要被所有浮层覆盖</td></tr>
+          <tr><td class="k" data-label="档位">110</td><td data-label="放什么">二级菜单、下拉、气泡、悬浮卡</td><td data-label="为什么在这一档">挂在导航上，所以要高于导航；但不能盖住抽屉</td></tr>
+          <tr><td class="k" data-label="档位">120</td><td data-label="放什么">抽屉、模态、全屏遮罩</td><td data-label="为什么在这一档">遮罩与面板<b>同档</b>，靠 DOM 顺序决定面板压在遮罩上</td></tr>
+          <tr class="hl"><td class="k" data-label="档位">130</td><td data-label="放什么">Toast、全局提示</td><td data-label="为什么在这一档">它要能被用户看到，即使抽屉正开着</td></tr>
         </tbody>
       </table>
     </div>
@@ -132,14 +132,14 @@
       却保留圆角」</b> —— 两个圆角相切，接缝处挤出一个尖角缺口。</p>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="相邻色块的三种形态">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">相邻色块的三种形态</caption>
         <thead><tr><th scope="col">形态</th><th scope="col">写法</th><th scope="col">观感</th><th scope="col">适合</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>直角贴边</td><td><code>gap: 0</code> + <code>border-radius: 0</code></td><td>连续条带，靠底色差或分隔线分区</td><td>按钮组、表格、紧邻的导航块</td></tr>
-          <tr class="hl"><td>细缝分隔</td><td><code>gap: 1–2px</code> + 圆角</td><td>一整条被细线切开，仍有连续感</td><td>分段控件、导航项、标签栏</td></tr>
-          <tr class="hl"><td>彼此独立</td><td><code>gap ≥ 4px</code> + 圆角</td><td>两个独立块</td><td>分页、卡片网格、药丸标签</td></tr>
-          <tr class="no"><td>贴边 + 圆角</td><td><code>gap: 0</code> 却保留圆角</td><td class="no">接缝出现凹槽</td><td class="no">任何情况下都不要</td></tr>
+          <tr class="hl"><td data-label="形态">直角贴边</td><td data-label="写法"><code>gap: 0</code> + <code>border-radius: 0</code></td><td data-label="观感">连续条带，靠底色差或分隔线分区</td><td data-label="适合">按钮组、表格、紧邻的导航块</td></tr>
+          <tr class="hl"><td data-label="形态">细缝分隔</td><td data-label="写法"><code>gap: 1–2px</code> + 圆角</td><td data-label="观感">一整条被细线切开，仍有连续感</td><td data-label="适合">分段控件、导航项、标签栏</td></tr>
+          <tr class="hl"><td data-label="形态">彼此独立</td><td data-label="写法"><code>gap ≥ 4px</code> + 圆角</td><td data-label="观感">两个独立块</td><td data-label="适合">分页、卡片网格、药丸标签</td></tr>
+          <tr class="no"><td data-label="形态">贴边 + 圆角</td><td data-label="写法"><code>gap: 0</code> 却保留圆角</td><td class="no" data-label="观感">接缝出现凹槽</td><td class="no" data-label="适合">任何情况下都不要</td></tr>
         </tbody>
       </table>
     </div>
@@ -304,27 +304,27 @@ panel.classList.<span class="k">toggle</span>(<span class="k">'mega--up'</span>,
 
     <h3>二、菜单列数跟着条目数走，不要留孤儿格</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="二、菜单列数跟着条目数走，不要留孤儿格">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">二、菜单列数跟着条目数走，不要留孤儿格</caption>
         <thead><tr><th scope="col">规则</th><th scope="col">做法</th><th scope="col">原因</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">列数 = 条目数</td><td>条目少时排满一行，不要为了"整齐"固定 4 列</td><td>固定列数会让最后一行剩 1–2 个空格，看着像内容缺失</td></tr>
-          <tr><td class="k">面板紧贴触发元素</td><td>面板上缘与导航下缘不留间隙</td><td>留缝的话鼠标从导航移到面板途中会离开触发区，菜单提前收起</td></tr>
-          <tr><td class="k">缩略图统一尺寸</td><td>每项带等大缩略图 + 文字，尺寸由列数反推</td><td>不统一时整行高度会参差</td></tr>
+          <tr class="hl"><td class="k" data-label="规则">列数 = 条目数</td><td data-label="做法">条目少时排满一行，不要为了"整齐"固定 4 列</td><td data-label="原因">固定列数会让最后一行剩 1–2 个空格，看着像内容缺失</td></tr>
+          <tr><td class="k" data-label="规则">面板紧贴触发元素</td><td data-label="做法">面板上缘与导航下缘不留间隙</td><td data-label="原因">留缝的话鼠标从导航移到面板途中会离开触发区，菜单提前收起</td></tr>
+          <tr><td class="k" data-label="规则">缩略图统一尺寸</td><td data-label="做法">每项带等大缩略图 + 文字，尺寸由列数反推</td><td data-label="原因">不统一时整行高度会参差</td></tr>
         </tbody>
       </table>
     </div>
 
     <h3>三、关闭时机与可达性</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="三、关闭时机与可达性">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">三、关闭时机与可达性</caption>
         <thead><tr><th scope="col">场景</th><th scope="col">做法</th></tr></thead>
         <tbody>
-          <tr><td class="k">鼠标移出</td><td>延迟约 <b>120ms</b> 再关，让用户能跨过导航与面板之间的缝隙</td></tr>
-          <tr><td class="k">键盘</td><td>focus 进入即展开，<kbd>Esc</kbd> 关闭并把焦点还给触发元素</td></tr>
-          <tr><td class="k">触摸设备</td><td>没有 hover，用 <code>matchMedia('(hover: none)')</code> 判断并改成点击展开/收起</td></tr>
-          <tr class="hl"><td class="k">点击外部</td><td>关闭面板；面板打开时给其余内容 <code>pointer-events: none</code>，防止穿透误触</td></tr>
+          <tr><td class="k" data-label="场景">鼠标移出</td><td data-label="做法">延迟约 <b>120ms</b> 再关，让用户能跨过导航与面板之间的缝隙</td></tr>
+          <tr><td class="k" data-label="场景">键盘</td><td data-label="做法">focus 进入即展开，<kbd>Esc</kbd> 关闭并把焦点还给触发元素</td></tr>
+          <tr><td class="k" data-label="场景">触摸设备</td><td data-label="做法">没有 hover，用 <code>matchMedia('(hover: none)')</code> 判断并改成点击展开/收起</td></tr>
+          <tr class="hl"><td class="k" data-label="场景">点击外部</td><td data-label="做法">关闭面板；面板打开时给其余内容 <code>pointer-events: none</code>，防止穿透误触</td></tr>
         </tbody>
       </table>
     </div>
@@ -372,14 +372,14 @@ document.documentElement.classList.<span class="k">remove</span>(<span class="k"
 
     <h3>三、prefers-reduced-motion：去掉位移，保留颜色</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="三、prefers-reduced-motion：去掉位移，保留颜色">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">三、prefers-reduced-motion：去掉位移，保留颜色</caption>
         <thead><tr><th scope="col">类型</th><th scope="col">怎么处理</th><th scope="col">原因</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">位移、缩放、视差</td><td class="no">全部去掉</td><td>这类运动直接影响前庭系统，是硬性要求</td></tr>
-          <tr><td class="k">颜色、透明度</td><td class="ok">保留（可缩短）</td><td>不影响前庭系统，去掉反而显得卡顿、像坏了</td></tr>
-          <tr><td class="k">自动轮播</td><td class="no">用 JS 彻底停掉</td><td>只靠 CSS 遮盖是遮不住的，定时器仍在跑、内容仍在换</td></tr>
-          <tr><td class="k">全局兜底</td><td>动画时长压到 0.01ms</td><td>覆盖没单独处理的第三方组件</td></tr>
+          <tr class="hl"><td class="k" data-label="类型">位移、缩放、视差</td><td class="no" data-label="怎么处理">全部去掉</td><td data-label="原因">这类运动直接影响前庭系统，是硬性要求</td></tr>
+          <tr><td class="k" data-label="类型">颜色、透明度</td><td class="ok" data-label="怎么处理">保留（可缩短）</td><td data-label="原因">不影响前庭系统，去掉反而显得卡顿、像坏了</td></tr>
+          <tr><td class="k" data-label="类型">自动轮播</td><td class="no" data-label="怎么处理">用 JS 彻底停掉</td><td data-label="原因">只靠 CSS 遮盖是遮不住的，定时器仍在跑、内容仍在换</td></tr>
+          <tr><td class="k" data-label="类型">全局兜底</td><td data-label="怎么处理">动画时长压到 0.01ms</td><td data-label="原因">覆盖没单独处理的第三方组件</td></tr>
         </tbody>
       </table>
     </div>
@@ -427,13 +427,13 @@ document.documentElement.classList.<span class="k">remove</span>(<span class="k"
 
     <h3>怎么定这个值</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="怎么定这个值">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">怎么定这个值</caption>
         <thead><tr><th scope="col">步骤</th><th scope="col">做法</th></tr></thead>
         <tbody>
-          <tr><td class="k">1</td><td>取真实裁切下的图片区域，叠上真实的 <code>blur(12px)</code> 与玻璃色</td></tr>
-          <tr><td class="k">2</td><td>在复合结果上，<b>逐条文字</b>算对比度 —— 不是取平均值，是取最差的那一条</td></tr>
-          <tr class="hl"><td class="k">3</td><td>取「所有文字都达标」的最低不透明度，不要再往上加</td></tr>
+          <tr><td class="k" data-label="步骤">1</td><td data-label="做法">取真实裁切下的图片区域，叠上真实的 <code>blur(12px)</code> 与玻璃色</td></tr>
+          <tr><td class="k" data-label="步骤">2</td><td data-label="做法">在复合结果上，<b>逐条文字</b>算对比度 —— 不是取平均值，是取最差的那一条</td></tr>
+          <tr class="hl"><td class="k" data-label="步骤">3</td><td data-label="做法">取「所有文字都达标」的最低不透明度，不要再往上加</td></tr>
         </tbody>
       </table>
     </div>
@@ -550,19 +550,19 @@ document.documentElement.classList.<span class="k">remove</span>(<span class="k"
     <h2>10 动手前的检查清单</h2>
     <p class="sub">新做一个带交互的页面时，按这个顺序核一遍。</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="动手前的检查清单">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">动手前的检查清单</caption>
         <thead><tr><th scope="col">检查项</th><th scope="col">怎么验证</th></tr></thead>
         <tbody>
-          <tr><td class="k">层叠顺序</td><td>浮层只用了 100 / 110 / 120 / 130，没有自定数值</td></tr>
-          <tr><td class="k">页头行为</td><td>滚动时页头滚走、只有导航吸顶</td></tr>
-          <tr class="hl"><td class="k">浮层对齐</td><td>在下拉打开的状态下，把窗口从最宽拖到最窄，浮层始终与上方元素左右对齐</td></tr>
-          <tr><td class="k">窄屏溢出</td><td>把窗口收到最窄，所有横向可滚区域都能滚到第一项</td></tr>
-          <tr><td class="k">长文本</td><td>换成最长的真实文案，相邻按钮没有被挤出屏幕</td></tr>
-          <tr class="hl"><td class="k">减少动效</td><td>系统开启"减少动态效果"后，位移消失、颜色保留、轮播停住</td></tr>
-          <tr><td class="k">触摸</td><td>在触摸设备上，hover 类菜单第一次点击就能展开</td></tr>
-          <tr><td class="k">命中区</td><td>细线控件在触摸下能点中，且不会误触相邻项</td></tr>
-          <tr class="hl"><td class="k">压字对比度</td><td>玻璃与 hero 文字逐条量过，最差的一条也达标</td></tr>
+          <tr><td class="k" data-label="检查项">层叠顺序</td><td data-label="怎么验证">浮层只用了 100 / 110 / 120 / 130，没有自定数值</td></tr>
+          <tr><td class="k" data-label="检查项">页头行为</td><td data-label="怎么验证">滚动时页头滚走、只有导航吸顶</td></tr>
+          <tr class="hl"><td class="k" data-label="检查项">浮层对齐</td><td data-label="怎么验证">在下拉打开的状态下，把窗口从最宽拖到最窄，浮层始终与上方元素左右对齐</td></tr>
+          <tr><td class="k" data-label="检查项">窄屏溢出</td><td data-label="怎么验证">把窗口收到最窄，所有横向可滚区域都能滚到第一项</td></tr>
+          <tr><td class="k" data-label="检查项">长文本</td><td data-label="怎么验证">换成最长的真实文案，相邻按钮没有被挤出屏幕</td></tr>
+          <tr class="hl"><td class="k" data-label="检查项">减少动效</td><td data-label="怎么验证">系统开启"减少动态效果"后，位移消失、颜色保留、轮播停住</td></tr>
+          <tr><td class="k" data-label="检查项">触摸</td><td data-label="怎么验证">在触摸设备上，hover 类菜单第一次点击就能展开</td></tr>
+          <tr><td class="k" data-label="检查项">命中区</td><td data-label="怎么验证">细线控件在触摸下能点中，且不会误触相邻项</td></tr>
+          <tr class="hl"><td class="k" data-label="检查项">压字对比度</td><td data-label="怎么验证">玻璃与 hero 文字逐条量过，最差的一条也达标</td></tr>
         </tbody>
       </table>
     </div>

@@ -90,14 +90,35 @@ for (const abs of targets) {
     const isCards = /class="[^"]*\btable--cards\b/.test(o[1] ?? "");
     if (isCards) {
       stats.cardTables += 1;
-      for (const cell of chunk.matchAll(/<(td|th)(\s[^>]*)?>/g)) {
-        const attrs = cell[2] ?? "";
-        /* 表头里的 th 不需要 data-label（thead 会整体视觉隐藏） */
-        if (/\bscope="col"/.test(attrs)) continue;
-        if (!/\bdata-label=/.test(attrs)) {
-          problems.push(
-            `${rel}:${lineOf(cell.index)} 卡片模式下 <${cell[1]}> 缺 data-label —— 那一格在卡片里没有标签`,
-          );
+
+      /* 表头为空的列不参与判定 —— 那一列是对照维度名（`| | 按钮 tone |`），
+         生成器有意不给它 data-label（空标签在卡片里只剩一个「：」）。
+         要按**列序号**判断，所以先数出哪些列的表头是空的。 */
+      const theadM = chunk.match(/<thead>([\s\S]*?)<\/thead>/);
+      const headerTexts = theadM
+        ? [...theadM[1].matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) =>
+            m[1].replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(),
+          )
+        : [];
+      const emptyCols = new Set(
+        headerTexts.flatMap((t, i) => (t === "" ? [i] : [])),
+      );
+
+      /* 逐行数格子，才能知道每格属于第几列。 */
+      for (const rowM of chunk.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
+        const rowBody = rowM[1];
+        if (/<th[^>]*scope="col"/.test(rowBody)) continue; /* 表头行 */
+        let col = 0;
+        for (const cell of rowBody.matchAll(/<(td|th)(\s[^>]*)?>/g)) {
+          const attrs = cell[2] ?? "";
+          const thisCol = col;
+          col += 1;
+          if (emptyCols.has(thisCol)) continue;
+          if (!/\bdata-label=/.test(attrs)) {
+            problems.push(
+              `${rel}:${lineOf(rowM.index + cell.index)} 卡片模式下 <${cell[1]}> 缺 data-label —— 那一格在卡片里没有标签`,
+            );
+          }
         }
       }
     }

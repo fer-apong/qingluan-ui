@@ -85,7 +85,7 @@ const name = ref(&quot;&quot;);
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub">事件与插槽各有一张表，下面分别是它们的写法。</p>
 <h3 id="h3-事件">事件</h3>
-<div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td><code>update:modelValue</code></td><td><code>(value: string)</code></td><td>每次输入都触发，不等失焦。清除按钮与 <code>v-model</code> 同帧更新</td></tr><tr><td><code>change</code></td><td><code>(value: string)</code></td><td>原生 <code>change</code>：失焦或回车后，值确实变了才触发</td></tr><tr><td><code>clear</code></td><td>无</td><td>点击清除按钮后。此时已经先发出过 <code>update:modelValue: &quot;&quot;</code></td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table class="table table--cards"><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:modelValue</code></td><td data-label="参数"><code>(value: string)</code></td><td data-label="触发时机">每次输入都触发，不等失焦。清除按钮与 <code>v-model</code> 同帧更新</td></tr><tr><td data-label="事件"><code>change</code></td><td data-label="参数"><code>(value: string)</code></td><td data-label="触发时机">原生 <code>change</code>：失焦或回车后，值确实变了才触发</td></tr><tr><td data-label="事件"><code>clear</code></td><td data-label="参数">无</td><td data-label="触发时机">点击清除按钮后。此时已经先发出过 <code>update:modelValue: &quot;&quot;</code></td></tr></tbody></table></div>
 <pre class="lang-vue">&lt;UiInput
   v-model=&quot;keyword&quot;
   label=&quot;关键字&quot;
@@ -110,7 +110,7 @@ function resetPage() {
 }
 &lt;/script&gt;</pre>
 <h3 id="h3-插槽">插槽</h3>
-<div class="tablewrap" tabindex="0" role="region" aria-label="插槽"><table><caption class="u-sr-only">插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th><th scope="col">位置</th></tr></thead><tbody><tr><td><code>prefix</code></td><td>任意内容：图标、货币符号、文字</td><td>控件左侧。有内容时输入框自动加左内边距，图标不接收点击</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="插槽"><table class="table table--cards"><caption class="u-sr-only">插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th><th scope="col">位置</th></tr></thead><tbody><tr><td data-label="插槽"><code>prefix</code></td><td data-label="内容">任意内容：图标、货币符号、文字</td><td data-label="位置">控件左侧。有内容时输入框自动加左内边距，图标不接收点击</td></tr></tbody></table></div>
 <p class="sub"><code>prefix</code> 不是「图标位」，是自由内容区 —— 下面三种都能放：</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="input-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;!-- 图标 --&gt;
 &lt;UiInput v-model=&quot;keyword&quot; label=&quot;搜索&quot; placeholder=&quot;搜索产品、编号&quot;&gt;

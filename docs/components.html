@@ -48,17 +48,17 @@
   <section>
     <h2>02 Composable</h2>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Composable">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">Composable</caption>
         <thead><tr><th scope="col">名称</th><th scope="col">签名</th><th scope="col">用途</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">useFocusTrap</td><td><code>(el, { enabled })</code></td><td>焦点锁在容器内，关闭时还原</td></tr>
-          <tr><td class="k">useDismiss</td><td><code>({ floating, reference, onDismiss })</code></td><td>点击外部 / Esc / 焦点离开</td></tr>
-          <tr><td class="k">useScrollLock</td><td><code>(active)</code></td><td>锁定页面滚动，支持嵌套</td></tr>
-          <tr><td class="k">useSticky</td><td><code>(el)</code></td><td>吸附状态检测 + overflow 祖先诊断</td></tr>
-          <tr><td class="k">useToast</td><td><code>()</code></td><td>提示队列，最多同时 3 条</td></tr>
-          <tr class="hl"><td class="k">registerIcons</td><td><code>(icons, { brand })</code></td><td>注册自定义图标，写在你项目源码里，重装依赖不丢；同名覆盖内置</td></tr>
-          <tr><td class="k">hasIcon / getIconMarkup</td><td><code>(name, { brand })</code></td><td>查图标是否已注册 / 取符号标记</td></tr>
+          <tr class="hl"><td class="k" data-label="名称">useFocusTrap</td><td data-label="签名"><code>(el, { enabled })</code></td><td data-label="用途">焦点锁在容器内，关闭时还原</td></tr>
+          <tr><td class="k" data-label="名称">useDismiss</td><td data-label="签名"><code>({ floating, reference, onDismiss })</code></td><td data-label="用途">点击外部 / Esc / 焦点离开</td></tr>
+          <tr><td class="k" data-label="名称">useScrollLock</td><td data-label="签名"><code>(active)</code></td><td data-label="用途">锁定页面滚动，支持嵌套</td></tr>
+          <tr><td class="k" data-label="名称">useSticky</td><td data-label="签名"><code>(el)</code></td><td data-label="用途">吸附状态检测 + overflow 祖先诊断</td></tr>
+          <tr><td class="k" data-label="名称">useToast</td><td data-label="签名"><code>()</code></td><td data-label="用途">提示队列，最多同时 3 条</td></tr>
+          <tr class="hl"><td class="k" data-label="名称">registerIcons</td><td data-label="签名"><code>(icons, { brand })</code></td><td data-label="用途">注册自定义图标，写在你项目源码里，重装依赖不丢；同名覆盖内置</td></tr>
+          <tr><td class="k" data-label="名称">hasIcon / getIconMarkup</td><td data-label="签名"><code>(name, { brand })</code></td><td data-label="用途">查图标是否已注册 / 取符号标记</td></tr>
         </tbody>
       </table>
     </div>
@@ -67,17 +67,17 @@
   <section>
     <h2>03 组件开发约定</h2>
     <div class="tablewrap" tabindex="0" role="region" aria-label="组件开发约定">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">组件开发约定</caption>
         <thead><tr><th scope="col">约定</th><th scope="col">原因</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">不用 <code>&lt;style scoped&gt;</code></td><td>类名必须可预测、可覆盖；scoped 会生成哈希属性</td></tr>
-          <tr><td class="k">setup 顶层不碰 <code>window</code></td><td>SSR 会直接崩</td></tr>
-          <tr><td class="k">副作用放 <code>onMounted</code></td><td>同上</td></tr>
-          <tr class="hl"><td class="k">ID 用 <code>useId()</code></td><td>SSR 水合时 <code>aria-controls</code> 不能错位</td></tr>
-          <tr><td class="k">组件内不 import CSS</td><td>会被打进 JS，SSR 重复注入并闪烁</td></tr>
-          <tr><td class="k">浮层用 <code>Teleport</code>，目标在挂载后解析</td><td>SSR 期间 <code>body</code> 不存在</td></tr>
-          <tr class="hl"><td class="k">渲染期禁用随机数与当前时间</td><td>SSR 与客户端两次渲染不一致，水合会失配</td></tr>
+          <tr class="hl"><td class="k" data-label="约定">不用 <code>&lt;style scoped&gt;</code></td><td data-label="原因">类名必须可预测、可覆盖；scoped 会生成哈希属性</td></tr>
+          <tr><td class="k" data-label="约定">setup 顶层不碰 <code>window</code></td><td data-label="原因">SSR 会直接崩</td></tr>
+          <tr><td class="k" data-label="约定">副作用放 <code>onMounted</code></td><td data-label="原因">同上</td></tr>
+          <tr class="hl"><td class="k" data-label="约定">ID 用 <code>useId()</code></td><td data-label="原因">SSR 水合时 <code>aria-controls</code> 不能错位</td></tr>
+          <tr><td class="k" data-label="约定">组件内不 import CSS</td><td data-label="原因">会被打进 JS，SSR 重复注入并闪烁</td></tr>
+          <tr><td class="k" data-label="约定">浮层用 <code>Teleport</code>，目标在挂载后解析</td><td data-label="原因">SSR 期间 <code>body</code> 不存在</td></tr>
+          <tr class="hl"><td class="k" data-label="约定">渲染期禁用随机数与当前时间</td><td data-label="原因">SSR 与客户端两次渲染不一致，水合会失配</td></tr>
         </tbody>
       </table>
     </div>

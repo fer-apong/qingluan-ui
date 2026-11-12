@@ -88,8 +88,6 @@ withDefaults(defineProps<{ variant?: "plain" | "cards" }>(), { variant: "plain" 
 </script>
 
 <style scoped>
-/* 卡片模式要窄容器才演示得出来（容器查询 640px）。 */
-.tdemo__narrow {
-  max-width: 420px;
-}
+/* 560 宽刚好 2 张 240px 的卡 —— 1 张演示不到「横排」。 */
+.tdemo__narrow { max-width: 560px; }
 </style>

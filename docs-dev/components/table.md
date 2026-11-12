@@ -57,6 +57,7 @@
 
 容器窄到放不下时，**每一行转成一张卡片**，横排、排不下换行：
 
+<!-- demo-layout: stack -->
 <!-- demo: table-cards -->
 
 ```vue
@@ -201,6 +202,7 @@ onMounted(async () => {
 
 **卡片模式手写也一样**，加 `table--cards` 类并给每个单元格 `data-label`：
 
+<!-- demo-layout: stack -->
 <!-- demo: table-css-cards -->
 
 ```html

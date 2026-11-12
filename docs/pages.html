@@ -26,14 +26,14 @@
       差别只在顺序和密度。</p>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="四种形态，覆盖绝大多数后台页">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">四种形态，覆盖绝大多数后台页</caption>
         <thead><tr><th scope="col">形态</th><th scope="col">回答什么问题</th><th scope="col">典型页面</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">列表页</td><td>「有哪些」—— 一堆同类对象，要筛、要翻</td><td>订单、用户、日志、任务队列</td></tr>
-          <tr><td class="k">详情页</td><td>「这一个是什么」—— 单个对象的全部字段</td><td>订单详情、成员资料、工单</td></tr>
-          <tr><td class="k">表单页</td><td>「要填什么」—— 收集一组字段并提交</td><td>新建、编辑、审批</td></tr>
-          <tr class="hl"><td class="k">设置页</td><td>「改成什么」—— 若干独立开关，改完即生效</td><td>通知、安全、偏好</td></tr>
+          <tr class="hl"><td class="k" data-label="形态">列表页</td><td data-label="回答什么问题">「有哪些」—— 一堆同类对象，要筛、要翻</td><td data-label="典型页面">订单、用户、日志、任务队列</td></tr>
+          <tr><td class="k" data-label="形态">详情页</td><td data-label="回答什么问题">「这一个是什么」—— 单个对象的全部字段</td><td data-label="典型页面">订单详情、成员资料、工单</td></tr>
+          <tr><td class="k" data-label="形态">表单页</td><td data-label="回答什么问题">「要填什么」—— 收集一组字段并提交</td><td data-label="典型页面">新建、编辑、审批</td></tr>
+          <tr class="hl"><td class="k" data-label="形态">设置页</td><td data-label="回答什么问题">「改成什么」—— 若干独立开关，改完即生效</td><td data-label="典型页面">通知、安全、偏好</td></tr>
         </tbody>
       </table>
     </div>
@@ -74,14 +74,14 @@
 
     <h3>这个形态里，组件已经替你处理了什么</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="这个形态里，组件已经替你处理了什么">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">这个形态里，组件已经替你处理了什么</caption>
         <thead><tr><th scope="col">事项</th><th scope="col">谁负责</th></tr></thead>
         <tbody>
-          <tr><td>每个条目是链接还是按钮</td><td><span class="mono">UiList</span> 按 <span class="mono">href</span> 自动选原生元素</td></tr>
-          <tr><td>列表语义（<span class="mono">listitem</span> 角色、可点区域）</td><td><span class="mono">UiList</span></td></tr>
-          <tr class="hl"><td>筛选区窄屏折行、中文不被压成竖条</td><td><span class="mono">.row</span> 的 <span class="mono">min-width: 0</span> + <span class="mono">UiFilterChips</span></td></tr>
-          <tr><td>分页的可访问名称与当前页播报</td><td><span class="mono">UiPagination</span></td></tr>
+          <tr><td data-label="事项">每个条目是链接还是按钮</td><td data-label="谁负责"><span class="mono">UiList</span> 按 <span class="mono">href</span> 自动选原生元素</td></tr>
+          <tr><td data-label="事项">列表语义（<span class="mono">listitem</span> 角色、可点区域）</td><td data-label="谁负责"><span class="mono">UiList</span></td></tr>
+          <tr class="hl"><td data-label="事项">筛选区窄屏折行、中文不被压成竖条</td><td data-label="谁负责"><span class="mono">.row</span> 的 <span class="mono">min-width: 0</span> + <span class="mono">UiFilterChips</span></td></tr>
+          <tr><td data-label="事项">分页的可访问名称与当前页播报</td><td data-label="谁负责"><span class="mono">UiPagination</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -141,13 +141,13 @@
 
     <h3>这个形态里，组件已经替你处理了什么</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="这个形态里，组件已经替你处理了什么">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">这个形态里，组件已经替你处理了什么</caption>
         <thead><tr><th scope="col">事项</th><th scope="col">谁负责</th></tr></thead>
         <tbody>
-          <tr><td>最后一项不是链接（当前页不能点自己）</td><td><span class="mono">UiBreadcrumb</span></td></tr>
-          <tr class="hl"><td>字段两列在 400px 以下被挤成「一列两个字」</td><td><span class="mono">.desc-list</span> 的窄屏堆叠</td></tr>
-          <tr><td>标题进不进标题导航</td><td><span class="mono">UiPageHead</span> 渲染成 <span class="mono">h1</span></td></tr>
+          <tr><td data-label="事项">最后一项不是链接（当前页不能点自己）</td><td data-label="谁负责"><span class="mono">UiBreadcrumb</span></td></tr>
+          <tr class="hl"><td data-label="事项">字段两列在 400px 以下被挤成「一列两个字」</td><td data-label="谁负责"><span class="mono">.desc-list</span> 的窄屏堆叠</td></tr>
+          <tr><td data-label="事项">标题进不进标题导航</td><td data-label="谁负责"><span class="mono">UiPageHead</span> 渲染成 <span class="mono">h1</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -189,14 +189,14 @@
 
     <h3>这个形态里，组件已经替你处理了什么</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="这个形态里，组件已经替你处理了什么">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">这个形态里，组件已经替你处理了什么</caption>
         <thead><tr><th scope="col">事项</th><th scope="col">谁负责</th></tr></thead>
         <tbody>
-          <tr><td>标签与控件的 <span class="mono">for</span> / <span class="mono">id</span> 关联</td><td>每个字段组件内部</td></tr>
-          <tr><td>错误文字与 <span class="mono">aria-invalid</span> 的关联</td><td>每个字段组件内部</td></tr>
-          <tr class="hl"><td>必填 / 选填标记的位置与文案</td><td><span class="mono">required</span> / <span class="mono">optional</span>，不要自己写星号</td></tr>
-          <tr><td>帮助文字与控件的 <span class="mono">aria-describedby</span></td><td>每个字段组件内部</td></tr>
+          <tr><td data-label="事项">标签与控件的 <span class="mono">for</span> / <span class="mono">id</span> 关联</td><td data-label="谁负责">每个字段组件内部</td></tr>
+          <tr><td data-label="事项">错误文字与 <span class="mono">aria-invalid</span> 的关联</td><td data-label="谁负责">每个字段组件内部</td></tr>
+          <tr class="hl"><td data-label="事项">必填 / 选填标记的位置与文案</td><td data-label="谁负责"><span class="mono">required</span> / <span class="mono">optional</span>，不要自己写星号</td></tr>
+          <tr><td data-label="事项">帮助文字与控件的 <span class="mono">aria-describedby</span></td><td data-label="谁负责">每个字段组件内部</td></tr>
         </tbody>
       </table>
     </div>
@@ -247,13 +247,13 @@
 
     <h3>这个形态里，组件已经替你处理了什么</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="这个形态里，组件已经替你处理了什么">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">这个形态里，组件已经替你处理了什么</caption>
         <thead><tr><th scope="col">事项</th><th scope="col">谁负责</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>视觉是开关、语义仍是 <span class="mono">role="switch"</span></td><td><span class="mono">UiSwitch</span></td></tr>
-          <tr><td>标签点击范围（点文字也能切换）</td><td><span class="mono">UiSwitch</span> 的 <span class="mono">label</span> 包裹</td></tr>
-          <tr><td>帮助文字与开关的关联</td><td><span class="mono">UiSwitch</span></td></tr>
+          <tr class="hl"><td data-label="事项">视觉是开关、语义仍是 <span class="mono">role="switch"</span></td><td data-label="谁负责"><span class="mono">UiSwitch</span></td></tr>
+          <tr><td data-label="事项">标签点击范围（点文字也能切换）</td><td data-label="谁负责"><span class="mono">UiSwitch</span> 的 <span class="mono">label</span> 包裹</td></tr>
+          <tr><td data-label="事项">帮助文字与开关的关联</td><td data-label="谁负责"><span class="mono">UiSwitch</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -278,15 +278,15 @@
       是因为给错比不给更糟。</p>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="形态之外：这些不该由形态决定">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">形态之外：这些不该由形态决定</caption>
         <thead><tr><th scope="col">事项</th><th scope="col">为什么不放进形态</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>主色的使用密度</td><td>由品牌决定。骨架里只出现 <span class="mono">btn--primary</span> 一处主操作，其余克制</td></tr>
-          <tr><td>页面是「宽内容」还是「窄内容」</td><td>详情页可能嵌入图表要全宽，也可能纯文本要限宽 —— 同一个形态两种合理</td></tr>
-          <tr><td>区块之间的节奏</td><td>用 <span class="mono">.section</span> 控制；同一页里混用不同节奏会把层级搅乱</td></tr>
-          <tr class="hl"><td>是否需要右侧栏</td><td>详情页常带「时间线 / 相关记录」侧栏，但这不是每个详情页都有</td></tr>
-          <tr><td>空态、加载态、错误态的具体文案</td><td>与业务语义强绑定，库里只给结构与样式</td></tr>
+          <tr class="hl"><td data-label="事项">主色的使用密度</td><td data-label="为什么不放进形态">由品牌决定。骨架里只出现 <span class="mono">btn--primary</span> 一处主操作，其余克制</td></tr>
+          <tr><td data-label="事项">页面是「宽内容」还是「窄内容」</td><td data-label="为什么不放进形态">详情页可能嵌入图表要全宽，也可能纯文本要限宽 —— 同一个形态两种合理</td></tr>
+          <tr><td data-label="事项">区块之间的节奏</td><td data-label="为什么不放进形态">用 <span class="mono">.section</span> 控制；同一页里混用不同节奏会把层级搅乱</td></tr>
+          <tr class="hl"><td data-label="事项">是否需要右侧栏</td><td data-label="为什么不放进形态">详情页常带「时间线 / 相关记录」侧栏，但这不是每个详情页都有</td></tr>
+          <tr><td data-label="事项">空态、加载态、错误态的具体文案</td><td data-label="为什么不放进形态">与业务语义强绑定，库里只给结构与样式</td></tr>
         </tbody>
       </table>
     </div>
@@ -297,17 +297,17 @@
     <p class="sub">新做一个页面时，按这个顺序核一遍。前四条是形态问题，后三条是形态装不下、必须自己决定的部分。</p>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="落地检查清单">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">落地检查清单</caption>
         <thead><tr><th scope="col">检查项</th><th scope="col">怎么验证</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">形态选对</td><td>能一句话说清这页的第一意图是「有哪些 / 是什么 / 填什么 / 改什么」</td></tr>
-          <tr><td class="k">区域顺序</td><td>标题 → 筛选或字段 → 内容 → 操作，没有为了省空间把筛选挪到侧栏</td></tr>
-          <tr class="hl"><td class="k">只有一个主操作</td><td>整页 <span class="mono">btn--primary</span> 只出现一次</td></tr>
-          <tr><td class="k">空态分两种</td><td>「还没有数据」与「筛选后无结果」的文案与动作不同</td></tr>
-          <tr class="hl"><td class="k">窄屏</td><td>收到 320px：字段仍是单列、筛选行折行、操作按钮不溢出</td></tr>
-          <tr><td class="k">开关的反馈</td><td>每个立即生效的开关都给出了「已生效」的可见信号</td></tr>
-          <tr class="hl"><td class="k">标题层级</td><td>页面内 <span class="mono">h2/h3</span> 只出现在真实分节处，没有为了字号而用标题</td></tr>
+          <tr class="hl"><td class="k" data-label="检查项">形态选对</td><td data-label="怎么验证">能一句话说清这页的第一意图是「有哪些 / 是什么 / 填什么 / 改什么」</td></tr>
+          <tr><td class="k" data-label="检查项">区域顺序</td><td data-label="怎么验证">标题 → 筛选或字段 → 内容 → 操作，没有为了省空间把筛选挪到侧栏</td></tr>
+          <tr class="hl"><td class="k" data-label="检查项">只有一个主操作</td><td data-label="怎么验证">整页 <span class="mono">btn--primary</span> 只出现一次</td></tr>
+          <tr><td class="k" data-label="检查项">空态分两种</td><td data-label="怎么验证">「还没有数据」与「筛选后无结果」的文案与动作不同</td></tr>
+          <tr class="hl"><td class="k" data-label="检查项">窄屏</td><td data-label="怎么验证">收到 320px：字段仍是单列、筛选行折行、操作按钮不溢出</td></tr>
+          <tr><td class="k" data-label="检查项">开关的反馈</td><td data-label="怎么验证">每个立即生效的开关都给出了「已生效」的可见信号</td></tr>
+          <tr class="hl"><td class="k" data-label="检查项">标题层级</td><td data-label="怎么验证">页面内 <span class="mono">h2/h3</span> 只出现在真实分节处，没有为了字号而用标题</td></tr>
         </tbody>
       </table>
     </div>

@@ -391,11 +391,13 @@ function renderRows(list) {
         ? '<span class="cs-none">同上</span>'
         : escNote(c.note);
     /* data-note 保持纯文本（搜索匹配用），不带标签 */
+    /* 每行四个字段，列名固定 —— 卡片模式的 data-label 直接写死，
+       不用从表头再推断一遍。 */
     return `        <tr data-name="${c.name}" data-note="${esc(c.note)}"${c.demos.length ? "" : ' data-undemo="1"'}>
-          <td class="mono cs-name">.${c.name}</td>
-          <td class="cs-note">${noteCell}${snippet ? `<br>${snippet}` : ""}</td>
-          <td class="cs-demo">${demo}</td>
-          <td class="mono cs-src">${c.file}:${c.line}${c.media ? `<br><span class="cs-media">@media ${esc(c.media)}</span>` : ""}</td>
+          <td data-label="类名" class="mono cs-name">.${c.name}</td>
+          <td data-label="说明与写法" class="cs-note">${noteCell}${snippet ? `<br>${snippet}` : ""}</td>
+          <td data-label="演示页" class="cs-demo">${demo}</td>
+          <td data-label="来源" class="mono cs-src">${c.file}:${c.line}${c.media ? `<br><span class="cs-media">@media ${esc(c.media)}</span>` : ""}</td>
         </tr>`;
   }).join("\n");
 }
@@ -406,7 +408,7 @@ const blocks = groups.map((g) => {
      这页有 50 张表，靠人事后补必然漏。 */
   return `    <h3 class="cs-group" id="g-${g.classes[0].name}">${esc(g.title)} <span>${g.classes.length} 个 · ${g.kind}</span></h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="${esc(g.title)} 类名">
-      <table class="cs-table">
+      <table class="cs-table table--cards">
         <caption class="u-sr-only">${esc(g.title)} 类名</caption>
         <thead>
           <tr><th scope="col">类名</th><th scope="col">说明与写法</th><th scope="col">演示页</th><th scope="col">来源</th></tr>

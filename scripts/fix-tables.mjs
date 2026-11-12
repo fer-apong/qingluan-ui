@@ -37,7 +37,16 @@ const DOCS = path.join(ROOT, "docs");
 
 const strip = (s) => s.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
 
-const stats = { files: 0, tables: 0, wraps: 0, captions: 0, colScope: 0, rowScope: 0, labels: 0 };
+/** tbody 里的数据行数。与 CSS 的行数闸门（nth-child(10)）用同一判据。 */
+const rowsOf = (chunk) => {
+  const m = chunk.match(/<tbody>([\s\S]*?)<\/tbody>/);
+  return m ? (m[1].match(/<tr[\s>]/g) || []).length : 0;
+};
+
+const stats = {
+  files: 0, tables: 0, wraps: 0, captions: 0,
+  colScope: 0, rowScope: 0, labels: 0, cardTables: 0,
+};
 const problems = [];
 
 /* 生成物不在这里修 —— 改生成器。
@@ -137,6 +146,39 @@ for (const name of fs.readdirSync(DOCS).filter((f) => f.endsWith(".html"))) {
        所以先跳过——真要开时按 headers 逐格补。 */
     void headers;
 
+    /* ④ 卡片模式：≤9 行的表自动开 table--cards 并补 data-label。
+       判据与 CSS 的行数闸门一致：≥10 行不卡片化（一屏能扫的行变成
+       要往下翻的长条）。这里只做「值得做」的那部分，闸门仍由 CSS 兜底 ——
+       数据在运行时变成 10 行时，CSS 会把它退回表格。 */
+    if (headers.length && rowsOf(chunk) < 10) {
+      /* 表头文字 → 每格 data-label。按列序号映射（本仓库没有 colspan/rowspan）。 */
+      chunk = chunk.replace(/<tbody>([\s\S]*?)<\/tbody>/g, (all, body) => {
+        const fixed = body.replace(/<tr[^>]*>([\s\S]*?)<\/tr>/g, (rowAll, rowBody) => {
+          let col = 0;
+          const rowFixed = rowBody.replace(/<(td|th)(\s[^>]*)?>/g, (cellAll, tag, attrs = "") => {
+            const label = headers[col] ?? "";
+            col += 1;
+            if (/\bdata-label=/.test(attrs) || !label) return cellAll;
+            stats.labels += 1;
+            return `<${tag}${attrs} data-label="${label.replace(/"/g, "&quot;")}">`;
+          });
+          return rowAll.replace(rowBody, rowFixed);
+        });
+        return `<tbody>${fixed}</tbody>`;
+      });
+
+      /* 加类。已有 class 的合并，没有的新建。 */
+      const openTag = chunk.match(/<table(\s[^>]*)?>/);
+      if (openTag && !/\btable--cards\b/.test(openTag[1] ?? "")) {
+        const attrs = openTag[1] ?? "";
+        const replaced = /\bclass="/.test(attrs)
+          ? openTag[0].replace(/\bclass="([^"]*)"/, 'class="$1 table--cards"')
+          : openTag[0].replace(/^<table/, '<table class="table--cards"');
+        chunk = chunk.replace(openTag[0], replaced);
+        stats.cardTables += 1;
+      }
+    }
+
     if (chunk !== original) src = src.slice(0, t.start) + chunk + src.slice(t.end);
   }
 
@@ -166,7 +208,8 @@ for (const name of fs.readdirSync(DOCS).filter((f) => f.endsWith(".html"))) {
 console.log(
   (DRY ? "（预演，未写入）\n" : "") +
     `改动文件 ${stats.files} 个 · 表格 ${stats.tables} 张 · 滚动容器 ${stats.wraps} 个\n` +
-    `caption ${stats.captions} 个 · scope=col ${stats.colScope} 个 · scope=row ${stats.rowScope} 个`,
+    `caption ${stats.captions} 个 · scope=col ${stats.colScope} 个 · scope=row ${stats.rowScope} 个\n` +
+    `卡片模式 ${stats.cardTables} 张 · data-label ${stats.labels} 个`,
 );
 if (problems.length) {
   console.log(`\n需人工处理 ${problems.length} 处：`);

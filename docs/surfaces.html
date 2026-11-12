@@ -94,17 +94,17 @@
 }</pre>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="边框">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">边框</caption>
         <thead><tr><th scope="col">Token</th><th scope="col">值</th><th scope="col">用在哪</th></tr></thead>
         <tbody>
-          <tr><td class="k">--border-width</td><td>1px</td><td>所有边框的默认宽度</td></tr>
-          <tr><td class="k">--border-width-emphasis</td><td>2px</td><td>强调态、选中态</td></tr>
-          <tr><td class="k">--border-subtle</td><td>#EDEDED</td><td>卡片边界、区块分隔线、表格行线</td></tr>
-          <tr><td class="k">--border-default</td><td>#D9D9D9</td><td>输入框、可操作边界（1.41:1，见下方取舍说明）</td></tr>
-          <tr><td class="k">--border-strong</td><td>#C2C2C2</td><td>需要明确边界又不想用品牌色时</td></tr>
-          <tr><td class="k">--border-brand</td><td><span data-fill="var:--border-brand">#41B5C2</span></td><td>选中、聚焦、强调；浅色主色下自动用更深一档</td></tr>
-          <tr><td class="k">--border-dark</td><td>rgba(255,255,255,.16)</td><td>深色面上的描边</td></tr>
+          <tr><td class="k" data-label="Token">--border-width</td><td data-label="值">1px</td><td data-label="用在哪">所有边框的默认宽度</td></tr>
+          <tr><td class="k" data-label="Token">--border-width-emphasis</td><td data-label="值">2px</td><td data-label="用在哪">强调态、选中态</td></tr>
+          <tr><td class="k" data-label="Token">--border-subtle</td><td data-label="值">#EDEDED</td><td data-label="用在哪">卡片边界、区块分隔线、表格行线</td></tr>
+          <tr><td class="k" data-label="Token">--border-default</td><td data-label="值">#D9D9D9</td><td data-label="用在哪">输入框、可操作边界（1.41:1，见下方取舍说明）</td></tr>
+          <tr><td class="k" data-label="Token">--border-strong</td><td data-label="值">#C2C2C2</td><td data-label="用在哪">需要明确边界又不想用品牌色时</td></tr>
+          <tr><td class="k" data-label="Token">--border-brand</td><td data-label="值"><span data-fill="var:--border-brand">#41B5C2</span></td><td data-label="用在哪">选中、聚焦、强调；浅色主色下自动用更深一档</td></tr>
+          <tr><td class="k" data-label="Token">--border-dark</td><td data-label="值">rgba(255,255,255,.16)</td><td data-label="用在哪">深色面上的描边</td></tr>
         </tbody>
       </table>
     </div>
@@ -316,19 +316,19 @@
 
     <h3>落到元素上 —— 用哪个类，得到多少</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="落到元素上 —— 用哪个类，得到多少">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">落到元素上 —— 用哪个类，得到多少</caption>
         <thead><tr><th scope="col">元素 / 组件</th><th scope="col">类</th><th scope="col" class="num">间距</th><th scope="col">是哪儿</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>卡片</td><td class="mono">.card--pad</td><td class="num">24</td><td>四边内边距（<code>--space-card</code>）</td></tr>
-          <tr><td>卡片标题→正文</td><td class="mono">.card__text</td><td class="num">8</td><td>上外边距</td></tr>
-          <tr class="hl"><td>表单字段</td><td class="mono">.field</td><td class="num">8</td><td>标签 / 控件 / 提示之间的间隙</td></tr>
-          <tr><td>按钮内图标→文字</td><td class="mono">.btn</td><td class="num">8</td><td>内间隙</td></tr>
-          <tr class="hl"><td>侧栏项图标→文字</td><td class="mono">.side-nav__item</td><td class="num">8</td><td>内间隙</td></tr>
-          <tr><td>等分栅格</td><td class="mono">.row</td><td class="num">24 / 16</td><td>桌面 24，&lt;768 降到 16</td></tr>
-          <tr class="hl"><td>12 栅格</td><td class="mono">.grid-12</td><td class="num">16 / 20 / 24</td><td>随断点递进：手机 16 → 平板 20 → 笔记本 24</td></tr>
-          <tr><td>区块节奏</td><td class="mono">.section</td><td class="num">56 / 80 / 120</td><td>上下留白，随断点递进（<code>--space-section</code>）</td></tr>
-          <tr class="hl"><td>页面标题区</td><td class="mono">.page-head</td><td class="num">48 / 8</td><td>上 48、下 8（<code>--space-12</code> / <code>--space-2</code>）</td></tr>
+          <tr class="hl"><td data-label="元素 / 组件">卡片</td><td class="mono" data-label="类">.card--pad</td><td class="num" data-label="间距">24</td><td data-label="是哪儿">四边内边距（<code>--space-card</code>）</td></tr>
+          <tr><td data-label="元素 / 组件">卡片标题→正文</td><td class="mono" data-label="类">.card__text</td><td class="num" data-label="间距">8</td><td data-label="是哪儿">上外边距</td></tr>
+          <tr class="hl"><td data-label="元素 / 组件">表单字段</td><td class="mono" data-label="类">.field</td><td class="num" data-label="间距">8</td><td data-label="是哪儿">标签 / 控件 / 提示之间的间隙</td></tr>
+          <tr><td data-label="元素 / 组件">按钮内图标→文字</td><td class="mono" data-label="类">.btn</td><td class="num" data-label="间距">8</td><td data-label="是哪儿">内间隙</td></tr>
+          <tr class="hl"><td data-label="元素 / 组件">侧栏项图标→文字</td><td class="mono" data-label="类">.side-nav__item</td><td class="num" data-label="间距">8</td><td data-label="是哪儿">内间隙</td></tr>
+          <tr><td data-label="元素 / 组件">等分栅格</td><td class="mono" data-label="类">.row</td><td class="num" data-label="间距">24 / 16</td><td data-label="是哪儿">桌面 24，&lt;768 降到 16</td></tr>
+          <tr class="hl"><td data-label="元素 / 组件">12 栅格</td><td class="mono" data-label="类">.grid-12</td><td class="num" data-label="间距">16 / 20 / 24</td><td data-label="是哪儿">随断点递进：手机 16 → 平板 20 → 笔记本 24</td></tr>
+          <tr><td data-label="元素 / 组件">区块节奏</td><td class="mono" data-label="类">.section</td><td class="num" data-label="间距">56 / 80 / 120</td><td data-label="是哪儿">上下留白，随断点递进（<code>--space-section</code>）</td></tr>
+          <tr class="hl"><td data-label="元素 / 组件">页面标题区</td><td class="mono" data-label="类">.page-head</td><td class="num" data-label="间距">48 / 8</td><td data-label="是哪儿">上 48、下 8（<code>--space-12</code> / <code>--space-2</code>）</td></tr>
         </tbody>
       </table>
     </div>
@@ -541,16 +541,16 @@
       <code>.border</code> 自由组合。本规范<b>不提供</b>这类类，边框、圆角、阴影已经写死在了元素和组件里。</p>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="为什么没有视觉工具类">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">为什么没有视觉工具类</caption>
         <thead><tr><th scope="col">你要的效果</th><th scope="col">Bootstrap 式写法</th><th scope="col">本规范的写法</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>带边框的卡片</td><td><code>border rounded-3 p-4</code></td><td><code>.card .card--pad</code>（边框与圆角已内置）</td></tr>
-          <tr class="hl"><td>主按钮</td><td><code>bg-primary rounded px-3 py-2</code></td><td><code>.btn .btn--primary</code></td></tr>
-          <tr><td>输入框</td><td><code>border rounded px-3 h-10</code></td><td><code>.input</code></td></tr>
-          <tr><td>空状态虚线框</td><td><code>border-dashed rounded p-5</code></td><td><code>.empty</code></td></tr>
-          <tr class="hl"><td>深色区块</td><td><code>bg-dark text-white rounded shadow</code></td><td><code>.dark-panel</code>（三个类，见 05 节）</td></tr>
-          <tr><td>卡片 20px 圆角</td><td><code>rounded-4xl</code></td><td>加一个修饰类 <code>.card--xl</code>，值取 <code>--radius-card-lg</code></td></tr>
+          <tr class="hl"><td data-label="你要的效果">带边框的卡片</td><td data-label="Bootstrap 式写法"><code>border rounded-3 p-4</code></td><td data-label="本规范的写法"><code>.card .card--pad</code>（边框与圆角已内置）</td></tr>
+          <tr class="hl"><td data-label="你要的效果">主按钮</td><td data-label="Bootstrap 式写法"><code>bg-primary rounded px-3 py-2</code></td><td data-label="本规范的写法"><code>.btn .btn--primary</code></td></tr>
+          <tr><td data-label="你要的效果">输入框</td><td data-label="Bootstrap 式写法"><code>border rounded px-3 h-10</code></td><td data-label="本规范的写法"><code>.input</code></td></tr>
+          <tr><td data-label="你要的效果">空状态虚线框</td><td data-label="Bootstrap 式写法"><code>border-dashed rounded p-5</code></td><td data-label="本规范的写法"><code>.empty</code></td></tr>
+          <tr class="hl"><td data-label="你要的效果">深色区块</td><td data-label="Bootstrap 式写法"><code>bg-dark text-white rounded shadow</code></td><td data-label="本规范的写法"><code>.dark-panel</code>（三个类，见 05 节）</td></tr>
+          <tr><td data-label="你要的效果">卡片 20px 圆角</td><td data-label="Bootstrap 式写法"><code>rounded-4xl</code></td><td data-label="本规范的写法">加一个修饰类 <code>.card--xl</code>，值取 <code>--radius-card-lg</code></td></tr>
         </tbody>
       </table>
     </div>
@@ -572,14 +572,14 @@
 
     <h3>那什么可以组合</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="那什么可以组合">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">那什么可以组合</caption>
         <thead><tr><th scope="col">层</th><th scope="col">能不能组合</th><th scope="col">例子</th></tr></thead>
         <tbody>
-          <tr><td><b>布局</b></td><td class="ok">可以，而且必须</td><td><code>.grid-12 + .g-4</code> · <code>.row + .col</code> · <code>.stack + .stack__item</code></td></tr>
-          <tr><td><b>语气 / 行内强调</b></td><td class="ok">可以</td><td><code>.text-strong</code> · <code>.text-mark</code> · <code>.tag--brand</code></td></tr>
-          <tr class="hl"><td><b>角色变体</b></td><td class="ok">可以，但都是语义变体</td><td><code>.btn--primary</code> · <code>.card--interactive</code> · <code>.card--xl</code></td></tr>
-          <tr class="no"><td><b>单个视觉属性</b></td><td class="no">不提供</td><td><code>.shadow-lg</code> · <code>.rounded-2xl</code> · <code>.p-4</code> · <code>.border-2</code></td></tr>
+          <tr><td data-label="层"><b>布局</b></td><td class="ok" data-label="能不能组合">可以，而且必须</td><td data-label="例子"><code>.grid-12 + .g-4</code> · <code>.row + .col</code> · <code>.stack + .stack__item</code></td></tr>
+          <tr><td data-label="层"><b>语气 / 行内强调</b></td><td class="ok" data-label="能不能组合">可以</td><td data-label="例子"><code>.text-strong</code> · <code>.text-mark</code> · <code>.tag--brand</code></td></tr>
+          <tr class="hl"><td data-label="层"><b>角色变体</b></td><td class="ok" data-label="能不能组合">可以，但都是语义变体</td><td data-label="例子"><code>.btn--primary</code> · <code>.card--interactive</code> · <code>.card--xl</code></td></tr>
+          <tr class="no"><td data-label="层"><b>单个视觉属性</b></td><td class="no" data-label="能不能组合">不提供</td><td data-label="例子"><code>.shadow-lg</code> · <code>.rounded-2xl</code> · <code>.p-4</code> · <code>.border-2</code></td></tr>
         </tbody>
       </table>
     </div>

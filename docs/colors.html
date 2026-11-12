@@ -130,7 +130,7 @@ node src/theme/build-theme.mjs</pre>
     <p class="sub">500 是品牌基准色。50–200 用于浅底、徽章、高亮区块；600–900 用于 hover、按压、深色文字。</p>
     <div class="scale" id="scalePrimary"></div>
     <div class="tablewrap" tabindex="0" role="region" aria-label="主色阶">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">主色阶</caption>
         <thead><tr><th scope="col">档位</th><th scope="col" class="mono">色值</th><th scope="col" class="mono">白字对比</th><th scope="col">用在哪</th></tr></thead>
         <tbody id="scaleTable"></tbody>
@@ -351,14 +351,14 @@ node src/theme/build-theme.mjs</pre>
     </div>
 
     <div class="tablewrap" style="margin-top:var(--space-4)" tabindex="0" role="region" aria-label="语义色对应的用途">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">语义色对应的用途</caption>
         <thead><tr><th scope="col">Token</th><th scope="col">用途</th></tr></thead>
         <tbody>
-          <tr class="ours"><td>--color-success-bg / main / text</td><td>提交成功、库存充足、操作完成</td></tr>
-          <tr><td>--color-warning-bg / main / text</td><td>库存不足、即将截止、需注意</td></tr>
-          <tr><td>--color-error-bg / main / text</td><td>校验失败、优惠码无效、提交出错</td></tr>
-          <tr><td>--color-info-bg / main / text</td><td>通知、提示、补充说明</td></tr>
+          <tr class="ours"><td data-label="Token">--color-success-bg / main / text</td><td data-label="用途">提交成功、库存充足、操作完成</td></tr>
+          <tr><td data-label="Token">--color-warning-bg / main / text</td><td data-label="用途">库存不足、即将截止、需注意</td></tr>
+          <tr><td data-label="Token">--color-error-bg / main / text</td><td data-label="用途">校验失败、优惠码无效、提交出错</td></tr>
+          <tr><td data-label="Token">--color-info-bg / main / text</td><td data-label="用途">通知、提示、补充说明</td></tr>
         </tbody>
       </table>
     </div>
@@ -440,64 +440,64 @@ node src/theme/build-theme.mjs</pre>
 
     <h3>表面</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="文字">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">表面</caption>
         <thead><tr><th scope="col">用途</th><th scope="col">Token</th><th scope="col">值</th><th scope="col">为什么</th></tr></thead>
         <tbody>
-          <tr class="ours"><td>页面底色</td><td class="mono">--surface-page</td><td class="mono"><span class="swatch" style="background:#f9f9f9"></span>#f9f9f9</td><td>不用纯白，卡片才能浮起来</td></tr>
-          <tr><td>卡片 / 浮层</td><td class="mono">--surface-card</td><td class="mono"><span class="swatch" style="background:#fff"></span>#ffffff</td><td>纯白只留给需要抬起的表面</td></tr>
-          <tr><td>次级表面（表头、内嵌块）</td><td class="mono">--surface-subtle</td><td class="mono"><span class="swatch" style="background:#f4f4f4"></span>#f4f4f4</td><td>比页面底色再灰一档</td></tr>
-          <tr><td>高亮浅底（推荐标签、提示块）</td><td class="mono">--surface-tint</td><td class="mono"><span class="swatch" style="background:var(--surface-tint)"></span><span data-fill="var:--surface-tint">—</span></td><td>品牌色的极浅版，不抢主色</td></tr>
-          <tr><td>深色区块 / 页脚</td><td class="mono">--surface-dark</td><td class="mono"><span class="swatch" style="background:var(--surface-dark)"></span><span data-fill="var:--surface-dark">—</span></td><td>同色相深色，不用纯黑</td></tr>
+          <tr class="ours"><td data-label="用途">页面底色</td><td class="mono" data-label="Token">--surface-page</td><td class="mono" data-label="值"><span class="swatch" style="background:#f9f9f9"></span>#f9f9f9</td><td data-label="为什么">不用纯白，卡片才能浮起来</td></tr>
+          <tr><td data-label="用途">卡片 / 浮层</td><td class="mono" data-label="Token">--surface-card</td><td class="mono" data-label="值"><span class="swatch" style="background:#fff"></span>#ffffff</td><td data-label="为什么">纯白只留给需要抬起的表面</td></tr>
+          <tr><td data-label="用途">次级表面（表头、内嵌块）</td><td class="mono" data-label="Token">--surface-subtle</td><td class="mono" data-label="值"><span class="swatch" style="background:#f4f4f4"></span>#f4f4f4</td><td data-label="为什么">比页面底色再灰一档</td></tr>
+          <tr><td data-label="用途">高亮浅底（推荐标签、提示块）</td><td class="mono" data-label="Token">--surface-tint</td><td class="mono" data-label="值"><span class="swatch" style="background:var(--surface-tint)"></span><span data-fill="var:--surface-tint">—</span></td><td data-label="为什么">品牌色的极浅版，不抢主色</td></tr>
+          <tr><td data-label="用途">深色区块 / 页脚</td><td class="mono" data-label="Token">--surface-dark</td><td class="mono" data-label="值"><span class="swatch" style="background:var(--surface-dark)"></span><span data-fill="var:--surface-dark">—</span></td><td data-label="为什么">同色相深色，不用纯黑</td></tr>
         </tbody>
       </table>
     </div>
 
     <h3>文字</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="交互与边界">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">文字</caption>
         <thead><tr><th scope="col">用途</th><th scope="col">Token</th><th scope="col">值</th><th scope="col">对比度</th></tr></thead>
         <tbody>
-          <tr class="ours"><td>标题</td><td class="mono">--text-heading</td><td class="mono"><span class="swatch" style="background:#0a0a0a"></span>#0a0a0a</td><td class="mono ok">18.8:1</td></tr>
-          <tr class="ours"><td>正文（默认）</td><td class="mono">--text-body</td><td class="mono"><span class="swatch" style="background:#262626"></span>#262626</td><td class="mono ok">14.4:1</td></tr>
-          <tr><td>次要文字（日期、单位、注释）</td><td class="mono">--text-secondary</td><td class="mono"><span class="swatch" style="background:#6b6b6b"></span>#6b6b6b</td><td class="mono ok">5.3:1</td></tr>
-          <tr><td>占位符 / 禁用态 / 图标</td><td class="mono">--text-muted</td><td class="mono"><span class="swatch" style="background:#949494"></span><span data-fill="var:--color-neutral-500">#949494</span></td><td class="mono no">3.03:1：够图标与图形边界，<b>仍不足正文</b></td></tr>
-          <tr><td>品牌文字 / 链接</td><td class="mono">--text-brand</td><td class="mono"><span class="swatch" style="background:var(--text-brand)"></span><span data-fill="var:--text-brand">—</span></td><td class="mono ok" data-fill="contrast:--text-brand|--color-neutral-0">—</td></tr>
-          <tr><td>深色面上的文字</td><td class="mono">--text-inverse</td><td class="mono"><span class="swatch" style="background:#fff"></span>#ffffff</td><td class="mono ok">13.6:1</td></tr>
-          <tr><td>深色面上的次要文字</td><td class="mono">--text-inverse-muted</td><td class="mono">rgba(255,255,255,.68)</td><td class="mono ok">约 8:1</td></tr>
+          <tr class="ours"><td data-label="用途">标题</td><td class="mono" data-label="Token">--text-heading</td><td class="mono" data-label="值"><span class="swatch" style="background:#0a0a0a"></span>#0a0a0a</td><td class="mono ok" data-label="对比度">18.8:1</td></tr>
+          <tr class="ours"><td data-label="用途">正文（默认）</td><td class="mono" data-label="Token">--text-body</td><td class="mono" data-label="值"><span class="swatch" style="background:#262626"></span>#262626</td><td class="mono ok" data-label="对比度">14.4:1</td></tr>
+          <tr><td data-label="用途">次要文字（日期、单位、注释）</td><td class="mono" data-label="Token">--text-secondary</td><td class="mono" data-label="值"><span class="swatch" style="background:#6b6b6b"></span>#6b6b6b</td><td class="mono ok" data-label="对比度">5.3:1</td></tr>
+          <tr><td data-label="用途">占位符 / 禁用态 / 图标</td><td class="mono" data-label="Token">--text-muted</td><td class="mono" data-label="值"><span class="swatch" style="background:#949494"></span><span data-fill="var:--color-neutral-500">#949494</span></td><td class="mono no" data-label="对比度">3.03:1：够图标与图形边界，<b>仍不足正文</b></td></tr>
+          <tr><td data-label="用途">品牌文字 / 链接</td><td class="mono" data-label="Token">--text-brand</td><td class="mono" data-label="值"><span class="swatch" style="background:var(--text-brand)"></span><span data-fill="var:--text-brand">—</span></td><td class="mono ok" data-fill="contrast:--text-brand|--color-neutral-0" data-label="对比度">—</td></tr>
+          <tr><td data-label="用途">深色面上的文字</td><td class="mono" data-label="Token">--text-inverse</td><td class="mono" data-label="值"><span class="swatch" style="background:#fff"></span>#ffffff</td><td class="mono ok" data-label="对比度">13.6:1</td></tr>
+          <tr><td data-label="用途">深色面上的次要文字</td><td class="mono" data-label="Token">--text-inverse-muted</td><td class="mono" data-label="值">rgba(255,255,255,.68)</td><td class="mono ok" data-label="对比度">约 8:1</td></tr>
         </tbody>
       </table>
     </div>
 
     <h3>交互与边界</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="状态">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">交互与边界</caption>
         <thead><tr><th scope="col">用途</th><th scope="col">Token</th><th scope="col">值</th><th scope="col">注意</th></tr></thead>
         <tbody>
-          <tr class="ours"><td>主按钮底</td><td class="mono">--action-primary</td><td class="mono"><span class="swatch" style="background:var(--action-primary)"></span><span data-fill="var:--action-primary">—</span></td><td><span data-fill="var:--text-on-primary">—</span>字 <b data-fill="contrast:--action-primary|--text-on-primary">—</b>，判定见第 01 节</td></tr>
-          <tr><td>主按钮 hover</td><td class="mono">--action-primary-hover</td><td class="mono"><span class="swatch" style="background:var(--action-primary-hover)"></span><span data-fill="var:--action-primary-hover">—</span></td><td>悬停档，同组对比见第 01 节</td></tr>
-          <tr><td>主按钮阴影</td><td class="mono">--shadow-button</td><td class="mono">品牌色 · 16% 透明</td><td>不用黑色，黑色会发脏</td></tr>
-          <tr><td>次按钮底</td><td class="mono">--action-neutral</td><td class="mono"><span class="swatch" style="background:#f4f4f4"></span>#f4f4f4</td><td>—</td></tr>
-          <tr><td>聚焦态</td><td class="mono">--focus-ring</td><td class="mono">品牌色 · 3px 14%</td><td>必须可见，不可去掉 outline 而不给替代</td></tr>
-          <tr><td>选中 / 强调边框</td><td class="mono">--border-brand</td><td class="mono">1px <span class="swatch" style="background:var(--border-brand)"></span><span data-fill="var:--border-brand">—</span></td><td>与 focus-ring 成对使用；浅色主色下自动用更深一档</td></tr>
-          <tr><td>卡片边框 / 分隔线</td><td class="mono">--border-subtle</td><td class="mono">1px <span class="swatch" style="background:#ededed"></span>#ededed</td><td>全站只用一种</td></tr>
-          <tr><td>输入框边框</td><td class="mono">--border-default</td><td class="mono">1px <span class="swatch" style="background:#d9d9d9"></span>#d9d9d9</td><td>比卡片深一档。<b>1.41:1 不足以让低视力用户看见边界</b>——这是刻意的取舍，见「表面」页</td></tr>
+          <tr class="ours"><td data-label="用途">主按钮底</td><td class="mono" data-label="Token">--action-primary</td><td class="mono" data-label="值"><span class="swatch" style="background:var(--action-primary)"></span><span data-fill="var:--action-primary">—</span></td><td data-label="注意"><span data-fill="var:--text-on-primary">—</span>字 <b data-fill="contrast:--action-primary|--text-on-primary">—</b>，判定见第 01 节</td></tr>
+          <tr><td data-label="用途">主按钮 hover</td><td class="mono" data-label="Token">--action-primary-hover</td><td class="mono" data-label="值"><span class="swatch" style="background:var(--action-primary-hover)"></span><span data-fill="var:--action-primary-hover">—</span></td><td data-label="注意">悬停档，同组对比见第 01 节</td></tr>
+          <tr><td data-label="用途">主按钮阴影</td><td class="mono" data-label="Token">--shadow-button</td><td class="mono" data-label="值">品牌色 · 16% 透明</td><td data-label="注意">不用黑色，黑色会发脏</td></tr>
+          <tr><td data-label="用途">次按钮底</td><td class="mono" data-label="Token">--action-neutral</td><td class="mono" data-label="值"><span class="swatch" style="background:#f4f4f4"></span>#f4f4f4</td><td data-label="注意">—</td></tr>
+          <tr><td data-label="用途">聚焦态</td><td class="mono" data-label="Token">--focus-ring</td><td class="mono" data-label="值">品牌色 · 3px 14%</td><td data-label="注意">必须可见，不可去掉 outline 而不给替代</td></tr>
+          <tr><td data-label="用途">选中 / 强调边框</td><td class="mono" data-label="Token">--border-brand</td><td class="mono" data-label="值">1px <span class="swatch" style="background:var(--border-brand)"></span><span data-fill="var:--border-brand">—</span></td><td data-label="注意">与 focus-ring 成对使用；浅色主色下自动用更深一档</td></tr>
+          <tr><td data-label="用途">卡片边框 / 分隔线</td><td class="mono" data-label="Token">--border-subtle</td><td class="mono" data-label="值">1px <span class="swatch" style="background:#ededed"></span>#ededed</td><td data-label="注意">全站只用一种</td></tr>
+          <tr><td data-label="用途">输入框边框</td><td class="mono" data-label="Token">--border-default</td><td class="mono" data-label="值">1px <span class="swatch" style="background:#d9d9d9"></span>#d9d9d9</td><td data-label="注意">比卡片深一档。<b>1.41:1 不足以让低视力用户看见边界</b>——这是刻意的取舍，见「表面」页</td></tr>
         </tbody>
       </table>
     </div>
 
     <h3>状态</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="表格">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">状态</caption>
         <thead><tr><th scope="col">用途</th><th scope="col">底 / 字</th><th scope="col">对比度</th><th scope="col">限制</th></tr></thead>
         <tbody>
-          <tr><td>成功</td><td class="mono">#e0fae4 / #0b5d2a</td><td class="mono ok">7.26:1</td><td>—</td></tr>
-          <tr><td>警告</td><td class="mono">#fff0d7 / #775300</td><td class="mono ok">6.19:1</td><td><b>不要用 main 配白字写正文</b>（3.70:1）</td></tr>
-          <tr><td>错误</td><td class="mono">#ffebe8 / #89211e</td><td class="mono ok">7.96:1</td><td>—</td></tr>
-          <tr><td>信息</td><td class="mono">#e7f1ff / #194d8a</td><td class="mono ok">7.46:1</td><td>—</td></tr>
+          <tr><td data-label="用途">成功</td><td class="mono" data-label="底 / 字">#e0fae4 / #0b5d2a</td><td class="mono ok" data-label="对比度">7.26:1</td><td data-label="限制">—</td></tr>
+          <tr><td data-label="用途">警告</td><td class="mono" data-label="底 / 字">#fff0d7 / #775300</td><td class="mono ok" data-label="对比度">6.19:1</td><td data-label="限制"><b>不要用 main 配白字写正文</b>（3.70:1）</td></tr>
+          <tr><td data-label="用途">错误</td><td class="mono" data-label="底 / 字">#ffebe8 / #89211e</td><td class="mono ok" data-label="对比度">7.96:1</td><td data-label="限制">—</td></tr>
+          <tr><td data-label="用途">信息</td><td class="mono" data-label="底 / 字">#e7f1ff / #194d8a</td><td class="mono ok" data-label="对比度">7.46:1</td><td data-label="限制">—</td></tr>
         </tbody>
       </table>
     </div>

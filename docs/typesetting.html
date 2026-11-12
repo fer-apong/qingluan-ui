@@ -47,13 +47,13 @@
     <p class="sub">正文最宽 <b>720px</b>、行高 <b>1.75</b>。这是一个<b>区间</b>而不是一个点：只要不超过 720px、不小于约 480px，都落在舒适范围里。</p>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="行长与行高">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">行长与行高</caption>
         <thead><tr><th scope="col">行长</th><th scope="col">中文（16px）</th><th scope="col">结果</th></tr></thead>
         <tbody>
-          <tr><td class="mono">&lt; 480px</td><td>约 26 字</td><td class="no">一句话被拆成太多行，读起来断续</td></tr>
-          <tr class="hl"><td class="mono">480–720px</td><td>约 26–40 字</td><td class="ok">舒适区间</td></tr>
-          <tr><td class="mono">&gt; 720px</td><td>40 字以上</td><td class="no">眼睛从行尾折回行首时容易串行</td></tr>
+          <tr><td class="mono" data-label="行长">&lt; 480px</td><td data-label="中文（16px）">约 26 字</td><td class="no" data-label="结果">一句话被拆成太多行，读起来断续</td></tr>
+          <tr class="hl"><td class="mono" data-label="行长">480–720px</td><td data-label="中文（16px）">约 26–40 字</td><td class="ok" data-label="结果">舒适区间</td></tr>
+          <tr><td class="mono" data-label="行长">&gt; 720px</td><td data-label="中文（16px）">40 字以上</td><td class="no" data-label="结果">眼睛从行尾折回行首时容易串行</td></tr>
         </tbody>
       </table>
     </div>
@@ -107,14 +107,14 @@
     <p class="sub">长文里的标题比产品页低一档：页面标题已经在头部（<span class="mono">.page-head__title</span>），正文从 <span class="mono">h2</span> 起，最大只到 24px。</p>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="标题与段落">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">标题与段落</caption>
         <thead><tr><th scope="col">元素</th><th scope="col">字号</th><th scope="col">上间距</th><th scope="col">用途</th></tr></thead>
         <tbody>
-          <tr><td class="mono">h2</td><td>24px（--fs-h3）</td><td>40px</td><td>章节</td></tr>
-          <tr><td class="mono">h3</td><td>20px（--fs-h4）</td><td>32px</td><td>小节</td></tr>
-          <tr><td class="mono">h4</td><td>16px（--fs-body）</td><td>24px</td><td>段前小标题，靠字重区分</td></tr>
-          <tr><td class="mono">p</td><td>16px</td><td>16px</td><td>正文段落</td></tr>
+          <tr><td class="mono" data-label="元素">h2</td><td data-label="字号">24px（--fs-h3）</td><td data-label="上间距">40px</td><td data-label="用途">章节</td></tr>
+          <tr><td class="mono" data-label="元素">h3</td><td data-label="字号">20px（--fs-h4）</td><td data-label="上间距">32px</td><td data-label="用途">小节</td></tr>
+          <tr><td class="mono" data-label="元素">h4</td><td data-label="字号">16px（--fs-body）</td><td data-label="上间距">24px</td><td data-label="用途">段前小标题，靠字重区分</td></tr>
+          <tr><td class="mono" data-label="元素">p</td><td data-label="字号">16px</td><td data-label="上间距">16px</td><td data-label="用途">正文段落</td></tr>
         </tbody>
       </table>
     </div>
@@ -152,14 +152,14 @@
     <p class="sub">行内元素都按<b>标签名</b>接管，不需要加类：<span class="mono">a</span> / <span class="mono">code</span> / <span class="mono">strong</span> / <span class="mono">em</span> 各自有样式。写 Markdown 的地方这些标签是自动生成的，不需要额外处理。</p>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="段落与行内元素">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">段落与行内元素</caption>
         <thead><tr><th scope="col">标签</th><th scope="col">效果</th><th scope="col">为什么</th></tr></thead>
         <tbody>
-          <tr><td class="mono">strong / b</td><td>字重 400 → 600</td><td>整页只声明 400 / 500 / 600 / 700 四档，600 是「行内强调」那一档，与标题同重</td></tr>
-          <tr><td class="mono">em</td><td>西文斜体；中日韩直立 + 字重 500</td><td>拉丁字母有真斜体字形，直接用；中日韩没有，<span class="mono">font-synthesis-style: none</span> 关掉合成倾斜（合成的倾斜会让笔画发糊）</td></tr>
-          <tr><td class="mono">code</td><td>等宽字体 + 浅底</td><td>与块级代码块同源，缩短内边距</td></tr>
-          <tr><td class="mono">a</td><td>品牌色 + 下划线，悬停加粗</td><td>长文里链接不能只靠颜色区分（色觉障碍读不出）</td></tr>
+          <tr><td class="mono" data-label="标签">strong / b</td><td data-label="效果">字重 400 → 600</td><td data-label="为什么">整页只声明 400 / 500 / 600 / 700 四档，600 是「行内强调」那一档，与标题同重</td></tr>
+          <tr><td class="mono" data-label="标签">em</td><td data-label="效果">西文斜体；中日韩直立 + 字重 500</td><td data-label="为什么">拉丁字母有真斜体字形，直接用；中日韩没有，<span class="mono">font-synthesis-style: none</span> 关掉合成倾斜（合成的倾斜会让笔画发糊）</td></tr>
+          <tr><td class="mono" data-label="标签">code</td><td data-label="效果">等宽字体 + 浅底</td><td data-label="为什么">与块级代码块同源，缩短内边距</td></tr>
+          <tr><td class="mono" data-label="标签">a</td><td data-label="效果">品牌色 + 下划线，悬停加粗</td><td data-label="为什么">长文里链接不能只靠颜色区分（色觉障碍读不出）</td></tr>
         </tbody>
       </table>
     </div>
@@ -230,15 +230,15 @@
     <p class="sub"><b><span class="mono">language-xxx</span> 是唯一需要手动加的东西。</b> 写法与其他高亮库一致（<span class="mono">language-js</span> / <span class="mono">language-html</span> / <span class="mono">language-css</span> …），因为这是通行约定，不是本项目自创。</p>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="代码块与高亮">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">代码块与高亮</caption>
         <thead><tr><th scope="col">语言名</th><th scope="col">可用写法</th></tr></thead>
         <tbody>
-          <tr><td>HTML / Vue</td><td class="mono">html · vue · xml</td></tr>
-          <tr><td>CSS / SCSS</td><td class="mono">css · scss</td></tr>
-          <tr><td>JavaScript / TypeScript</td><td class="mono">js · javascript · ts · typescript</td></tr>
-          <tr><td>Shell</td><td class="mono">shell · bash · sh · console</td></tr>
-          <tr><td>JSON</td><td class="mono">json</td></tr>
+          <tr><td data-label="语言名">HTML / Vue</td><td class="mono" data-label="可用写法">html · vue · xml</td></tr>
+          <tr><td data-label="语言名">CSS / SCSS</td><td class="mono" data-label="可用写法">css · scss</td></tr>
+          <tr><td data-label="语言名">JavaScript / TypeScript</td><td class="mono" data-label="可用写法">js · javascript · ts · typescript</td></tr>
+          <tr><td data-label="语言名">Shell</td><td class="mono" data-label="可用写法">shell · bash · sh · console</td></tr>
+          <tr><td data-label="语言名">JSON</td><td class="mono" data-label="可用写法">json</td></tr>
         </tbody>
       </table>
     </div>
@@ -364,15 +364,15 @@ prose.querySelectorAll(<span class="s">"pre code"</span>).forEach((el) =&gt; hlj
 &lt;/<span class="k">div</span>&gt;</pre>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="提示块">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">提示块</caption>
         <thead><tr><th scope="col">class</th><th scope="col">用于</th></tr></thead>
         <tbody>
-          <tr><td class="mono">note</td><td>中性补充：前置条件、背景说明</td></tr>
-          <tr><td class="mono">note--warn</td><td>可能造成数据丢失或不可逆后果</td></tr>
-          <tr><td class="mono">note--success</td><td>操作已生效、校验通过</td></tr>
-          <tr><td class="mono">note--error</td><td>操作失败，并说明原因</td></tr>
-          <tr><td class="mono">note--info</td><td>背景、延伸阅读、相关链接</td></tr>
+          <tr><td class="mono" data-label="class">note</td><td data-label="用于">中性补充：前置条件、背景说明</td></tr>
+          <tr><td class="mono" data-label="class">note--warn</td><td data-label="用于">可能造成数据丢失或不可逆后果</td></tr>
+          <tr><td class="mono" data-label="class">note--success</td><td data-label="用于">操作已生效、校验通过</td></tr>
+          <tr><td class="mono" data-label="class">note--error</td><td data-label="用于">操作失败，并说明原因</td></tr>
+          <tr><td class="mono" data-label="class">note--info</td><td data-label="用于">背景、延伸阅读、相关链接</td></tr>
         </tbody>
       </table>
     </div>
@@ -386,15 +386,15 @@ prose.querySelectorAll(<span class="s">"pre code"</span>).forEach((el) =&gt; hlj
     <p class="sub"><b>不用：</b>产品 UI 的页面布局。栅格、卡片组、表单这类结构化内容有自己的间距体系；塞进 <span class="mono">.prose</span> 会同时受两套规则约束，行宽约束也会让布局变形。</p>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="什么时候用，什么时候不用">
-      <table>
+      <table class="table--cards">
 <caption class="u-sr-only">什么时候用，什么时候不用</caption>
         <thead><tr><th scope="col">需求</th><th scope="col">用什么</th></tr></thead>
         <tbody>
-          <tr><td>整篇文章排版</td><td><span class="mono">.prose</span> / <span class="mono">&lt;UiProse&gt;</span></td></tr>
-          <tr><td>只要 720px 的正文列，不要排版规则</td><td><span class="mono">.container--narrow</span></td></tr>
-          <tr><td>只要一篇文章的标题区</td><td><span class="mono">.page-head</span> / <span class="mono">&lt;UiPageHead&gt;</span></td></tr>
-          <tr><td>结构化内容（卡片、表单）</td><td>栅格与组件，不要 <span class="mono">.prose</span></td></tr>
-          <tr><td>要排序 / 分页的表格</td><td>数据表格库，规范不提供</td></tr>
+          <tr><td data-label="需求">整篇文章排版</td><td data-label="用什么"><span class="mono">.prose</span> / <span class="mono">&lt;UiProse&gt;</span></td></tr>
+          <tr><td data-label="需求">只要 720px 的正文列，不要排版规则</td><td data-label="用什么"><span class="mono">.container--narrow</span></td></tr>
+          <tr><td data-label="需求">只要一篇文章的标题区</td><td data-label="用什么"><span class="mono">.page-head</span> / <span class="mono">&lt;UiPageHead&gt;</span></td></tr>
+          <tr><td data-label="需求">结构化内容（卡片、表单）</td><td data-label="用什么">栅格与组件，不要 <span class="mono">.prose</span></td></tr>
+          <tr><td data-label="需求">要排序 / 分页的表格</td><td data-label="用什么">数据表格库，规范不提供</td></tr>
         </tbody>
       </table>
     </div>

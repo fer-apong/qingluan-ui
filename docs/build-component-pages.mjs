@@ -301,17 +301,40 @@ function renderMarkdown(markdown) {
            · scope    表头补 col。首列保持 <td>，不谎称行标题
            · tabindex 滚动容器可聚焦（WCAG 2.1.1），缺了键盘够不到被裁的列
            · role/aria-label  聚焦时念得出这是哪张表
-         check-tables.mjs 守这四条。 */
+         check-tables.mjs 守这四条。
+
+         另外：≤9 行的表自动开卡片模式并补 data-label（≥10 行不卡片化，
+         判据与 CSS 的行数闸门一致）。组件页里绝大多数表都是 3–5 行的
+         短表，手机上一张卡看一条记录，比横滚好读。 */
       const captionText = cellText(lastHeading || "表格");
+      const cards = rows.length < 10;
+      const plainHeader = header.map((c) => cellText(c));
+
       const thead = `<thead><tr>${header
         .map((c) => `<th scope="col">${c}</th>`)
         .join("")}</tr></thead>`;
+
+      /* 卡片模式的标签按列序号映射（组件页没有 colspan / rowspan）。
+         ⚠️ 表头为空的列（`| | 按钮 tone | … |`，第一列是对照维度名）
+            不生成 data-label —— 空标签在卡片里只剩一个「：」。
+            这类列在卡片里靠位置表达，本来也不需要标签。 */
       const tbody = rows
-        .map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`)
+        .map(
+          (r) =>
+            `<tr>${r
+              .map((c, i) => {
+                const label = plainHeader[i] ?? "";
+                const attr = cards && label ? ` data-label="${escapeAttr(label)}"` : "";
+                return `<td${attr}>${c}</td>`;
+              })
+              .join("")}</tr>`,
+        )
         .join("");
+
       html.push(
         `<div class="tablewrap" tabindex="0" role="region" aria-label="${escapeAttr(captionText)}">` +
-          `<table><caption class="u-sr-only">${captionText}</caption>` +
+          `<table${cards ? ' class="table table--cards"' : ""}>` +
+          `<caption class="u-sr-only">${captionText}</caption>` +
           `${thead}<tbody>${tbody}</tbody></table></div>`,
       );
       continue;
