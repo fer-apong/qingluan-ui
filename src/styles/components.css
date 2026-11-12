@@ -1741,7 +1741,14 @@ td {
   vertical-align: top;
 }
 
-th {
+/* 表头。
+   ⚠️ 背景只给 thead 的列头，不能用裸 th 选择器。
+      tbody 里的 <th> 是「行标题」（scope="row"），它跟同一行的 <td>
+      是平等的兄弟 —— 给整列加表头底色会在第一列拉出一条贯穿到底的
+      灰带，看起来像那一列被选中了。行标题只需要「加粗 + 主色」就够了。
+   ⚠️ 字号同理。裸 th 设 fs-sm 会让行标题比同一行的数据小一档，
+      一行里两种字号，读起来像两个层级的表格。 */
+thead th {
   font-weight: var(--fw-semibold);
   color: var(--text-heading);
   font-size: var(--fs-sm);
@@ -1749,6 +1756,26 @@ th {
   /* ⚠️ 这里不设 nowrap。原来写死 nowrap，长表头（尤其德文复合词与
      「说明与写法」这类中文短语）不能折行，直接把表格撑宽到出滚动条 ——
      读者为了看一个表头要横向滚。要单行不折的列用 .nowrap 显式声明。 */
+}
+
+/* 行标题：加粗、主色，但「没有」表头底色与缩小的字号。 */
+tbody th {
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+}
+
+/* 合计行。
+   ⚠️ 上边框必须比普通行重一档：它是「这一列已经汇总完了」的分界线，
+      和行与行之间的细线同粗时，读者会把合计当成又一条数据。
+      用 --border-width-emphasis（2px）+ --border-strong，
+      而不是靠加粗文字 —— 文字加粗在数字列上会破坏等宽对齐的观感。 */
+tfoot th,
+tfoot td {
+  border-top: var(--border-width-emphasis) solid var(--border-strong);
+  border-bottom: 0;
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+  background: transparent;
 }
 
 td { color: var(--text-body); }
@@ -1853,7 +1880,7 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
    ⚠️ 10 行及以上的表不卡片化，退回横向滚动。
       卡片把「一屏能扫的行」变成「要往下翻的长条」：10 行表格在手机上
       约 10 屏，读者既比不了行、也找不到位置。这个阈值由 CSS 自己判断
-      （下面的 :has 闸门），**作者不需要额外传参** —— 传了 responsive="cards"
+      （下面的 :has 闸门），「作者不需要额外传参」 —— 传了 responsive="cards"
       也不会生效，规则交给版式而不是记忆。
 
    ⚠️ 闸门用 `:not(:has(tbody > tr:nth-child(10)))` 而不是「先卡片化、
