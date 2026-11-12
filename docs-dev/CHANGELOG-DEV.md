@@ -3477,3 +3477,42 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
   同行 `<td>` 一致；`tfoot th` 上边框 **2px**，浅色
   `rgb(194,194,194)`、深色 `rgba(255,255,255,.28)`。
 - 两模式截图核对：第一列灰带消失，合计行上方有明确分界。
+
+## 2026-11-12 · 表格手写路径补演示
+
+**依据存档**：[`archive/2026-11-12-表格手写路径补演示.md`](archive/2026-11-12-表格手写路径补演示.md)
+
+本轮不出号（补 2.7.0 刚交付组件的文档缺口）。
+
+### 新增
+
+| 位置 | 作用 |
+|---|---|
+| `docs-dev/components/table.md` ② 段「不用组件：只用两个类」 | 两段完整 HTML（表格版 / 卡片版）+ 用法判断 |
+| `docs/src/docs/demos/DemoTableCss.vue` | 两个手写演示岛，**故意不挂 `UiTable`** —— 演示的就是纯类名路径 |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `src/styles/components.css` | 基座选择器改成 `table, .table`，让 `.table` 成为正式钩子 |
+| `docs-dev/components/table.md` ③ 段 | 把「需要自定义时用 .tablewrap + .table」这句挪进 ② 段展开，③ 段只留「其余属性不透传」 |
+
+### 修复
+
+- **文档让人用的 `.table` 类从来不存在。** 实测：`grep '^\.table\b'` 只命中
+  `.table--sticky`，`classes.json` 里没有 `table`，文档里 `class="table"` 的
+  实际用法 0 处、裸 `<table>` 247 处。基座样式一直挂在裸元素选择器上，
+  而文档与 `UiTable.vue` 都在引用一个空定义。
+  不会报错，也「看起来有样式」（裸 `table` 选择器命中了）—— 所以不会自己暴露。
+- **修法是两条选择器写在同一条规则里**，不是新增一份 `.table` 声明：
+  这个文件的注释开头就记着，表格样式曾被复制 6 遍、漂移出 4 个版本。
+
+### 检查
+
+- 两个手写演示实测（420px）：`table-css-plain` 保持 `table-row-group` /
+  `table-row`；`table-css-cards` 变 `grid` / `block` 且 `::before` 为 `"属性："`。
+  两者 `tabindex="0"`、`role="region"`、列头有底色、行标题背景透明。
+- 截图核对：手写版与组件版外观一致，`tr.hl` 高亮行生效。
+- `.table` 现在出现在 `classes.json` 里（此前不存在）。
+- 组件页演示数 209 → 211。

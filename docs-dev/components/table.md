@@ -153,6 +153,105 @@ onMounted(async () => {
 
 这种情况你已经持有列定义 —— 列模型该在使用方，组件只消费。
 
+### 不用组件：只用两个类
+
+**组件不是必须的。** 表格的样式全挂在 `.tablewrap` + `.table` 两个类上，
+手写 HTML 与用组件得到**同样的外观、同样的无障碍属性**：
+
+<!-- demo: table-css-plain -->
+
+```html
+<div class="tablewrap" tabindex="0" role="region" aria-label="构建产物体积">
+  <table class="table">
+    <caption class="u-sr-only">构建产物体积</caption>
+    <thead>
+      <tr>
+        <th scope="col">文件</th>
+        <th scope="col" class="num">体积</th>
+        <th scope="col">说明</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row" class="mono">main.css</th>
+        <td class="num">276.3 KB</td>
+        <td>全站样式入口</td>
+      </tr>
+      <tr>
+        <th scope="row" class="mono">main.js</th>
+        <td class="num">452.5 KB</td>
+        <td>文档站运行时</td>
+      </tr>
+      <tr class="hl">
+        <th scope="row" class="mono">合计</th>
+        <td class="num">728.8 KB</td>
+        <td>未压缩</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+三件事手动写对了，就和组件一样：
+
+- **`.tablewrap` 上的三件套**：`tabindex="0"`（键盘能进去横向滚动）、
+  `role="region"`、`aria-label`（聚焦时念出这是哪张表）
+- **`<caption>`** —— 视觉隐藏用 `u-sr-only`，但不能省
+- **`scope`** —— 列头 `col`、行标题 `row`
+
+**卡片模式手写也一样**，加 `table--cards` 类并给每个单元格 `data-label`：
+
+<!-- demo: table-css-cards -->
+
+```html
+<!-- 外面这层窄舞台只为演示 —— 真实页面不要加 -->
+<div style="max-width: 420px">
+  <div class="tablewrap" tabindex="0" role="region" aria-label="属性表">
+    <table class="table table--cards">
+      <caption class="u-sr-only">属性表</caption>
+      <thead>
+        <tr>
+          <th scope="col">属性</th>
+          <th scope="col">类型</th>
+          <th scope="col">默认</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row" data-label="属性" class="mono">preset</th>
+          <td data-label="类型" class="mono">string</td>
+          <td data-label="默认" class="mono">—</td>
+        </tr>
+        <tr>
+          <th scope="row" data-label="属性" class="mono">rows</th>
+          <td data-label="类型" class="mono">number</td>
+          <td data-label="默认" class="mono">3</td>
+        </tr>
+        <tr>
+          <th scope="row" data-label="属性" class="mono">columns</th>
+          <td data-label="类型" class="mono">number</td>
+          <td data-label="默认" class="mono">4</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+```
+
+**裸 `<table>` 也有样式**，不需要 `class="table"` —— 文档站 247 张手写表
+就是裸的。`.table` 只是显式钩子，两种写法结果完全一致。
+
+**那什么时候用组件？** 只有一个理由：`caption` 是必填属性，
+`<caption>`、`tabindex`、`role`、`aria-label` 这四样在组件里**不可能漏**
+（类型与结构给的保证），手写则要记四条。团队里表多、人杂时用组件，
+一个人写两张表时手写更快。
+
+### 这些不用写
+
+`.table` 已经处理了：`width: 100%`、`border-collapse`、单元格内边距与
+下边框、列头的底色与字号、首列的次要文字色。**不要在表上再写这些**，
+重复一份日后会和基座漂移。
+
 ## ③ 属性
 
 | 属性 | 类型 | 默认 | 说明 |
@@ -162,8 +261,7 @@ onMounted(async () => {
 | `responsive` | `"scroll" \| "cards"` | `"scroll"` | 窄屏行为。`cards` 需要每个单元格有 `data-label` |
 | `sticky-head` | `boolean` | `false` | 表头吸顶，长表才需要 |
 
-其余属性（`aria-*`、`data-*`、`class`）不透传 —— 组件渲染固定结构，
-需要自定义时直接用 `.tablewrap` + `.table` 类手写。
+其余属性（`aria-*`、`data-*`、`class`）不透传 —— 组件渲染固定结构。
 
 ## ④ 事件与插槽
 

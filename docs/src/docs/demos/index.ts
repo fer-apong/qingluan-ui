@@ -1,6 +1,7 @@
 import { defineComponent, h } from "vue";
 import DemoButton from "./DemoButton.vue";
 import DemoTable from "./DemoTable.vue";
+import DemoTableCss from "./DemoTableCss.vue";
 import DemoPageShapes from "./DemoPageShapes.vue";
 import DemoSelect from "./DemoSelect.vue";
 import DemoSwitch from "./DemoSwitch.vue";
@@ -504,6 +505,13 @@ export const FORM_DEMOS: Record<string, unknown> = {
   }),
   "table-cards": defineComponent({ setup: () => () => h(DemoTable, { variant: "cards" }) }),
   "table-foot": defineComponent({ setup: () => () => h(DemoTable, { variant: "foot" }) }),
+  /* 手写版：只用 .tablewrap + .table 两个类，不挂组件 */
+  "table-css-plain": defineComponent({
+    setup: () => () => h(DemoTableCss, { variant: "plain" }),
+  }),
+  "table-css-cards": defineComponent({
+    setup: () => () => h(DemoTableCss, { variant: "cards" }),
+  }),
   /* 页面形态：四个「排列方式」，不是新组件。
      每个形态对应 pages.html 里一段可复制骨架。 */
   "shape-list": defineComponent({
