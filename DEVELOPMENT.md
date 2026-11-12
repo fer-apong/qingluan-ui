@@ -322,7 +322,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 <!-- gen:inventory:start -->
 <!-- 由 npm run gen:inventory 生成，勿手改。新增组件后重跑。 -->
 
-45 个组件，45 个六段齐全，45 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
+46 个组件，46 个六段齐全，46 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
 
 **表单字段**
 
@@ -402,6 +402,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 |---|---|---|---|
 | `UiTable` | `table.md` | ✓ | ✓ |
 | `UiCollapse` | `collapse.md` | ✓ | ✓ |
+| `UiAvatar` | `avatar.md` | ✓ | ✓ |
 
 **其他**
 

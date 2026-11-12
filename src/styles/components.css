@@ -2192,6 +2192,113 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   color: var(--text-muted);
 }
 
+/* ============================================================
+   21. 头像
+   ---------------------------------------------------------
+   <span class="avatar avatar--md avatar--circle">
+     <img class="avatar__img" src="…" alt="张三">
+   </span>
+
+   构造是「画框」：外面一圈边框 → 一圈页面底色的间隔 → 内容。
+   间隔里透出的是页面底色，不是头像自己的灰 —— 靠 border: transparent
+   + background-clip: padding-box 实现：边框色给 border，底色给
+   background，但 background 只画到 padding box，于是边框内那 1–2px
+   是透明的，露出页面底色。
+
+   ⚠️ 四档尺寸对齐控件高度（sm/md/lg = --control-h-*），头像和按钮、
+      输入框放同一行时天然同高。
+   ⚠️ 间隔随尺寸变：xs/sm 用 1px，md/lg 用 2px。24px 里塞 2px 间隔会
+      吃掉 1/4 可用面积，照片上的人脸认不出来。
+   ⚠️ xs 的 24px 正好卡在最小热区线上，没有余量。做菜单触发器时用文档
+      给的写法把它撑到 32。
+   ============================================================ */
+.avatar {
+  --avatar-size: var(--control-h);
+  --avatar-gap: 2px;
+  --avatar-radius: var(--radius-full);
+
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--avatar-radius);
+  background-color: var(--surface-subtle);
+  background-clip: padding-box;
+  color: var(--text-secondary);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+/* 图片撑满内容区。object-fit 固定 cover —— 头像裁切是唯一合理选择，
+   所以不做 object-fit 属性。 */
+.avatar__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 内层圆角 = 外层 −（边框 + 间隔），与表面页的嵌套圆角规则一致 */
+  border-radius: calc(var(--avatar-radius) - var(--border-width) - var(--avatar-gap));
+}
+
+/* 首字与图标都居中 */
+.avatar__text,
+.avatar__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* 四档尺寸。间隔在 xs/sm 收窄到 1px。 */
+.avatar--xs {
+  --avatar-size: var(--space-6);        /* 24 */
+  --avatar-gap: 1px;
+  font-size: var(--fs-xs);              /* 10 */
+}
+.avatar--sm {
+  --avatar-size: var(--control-h-sm);   /* 32 */
+  --avatar-gap: 1px;
+  font-size: var(--fs-sm);              /* 12 */
+}
+.avatar--md {
+  --avatar-size: var(--control-h);      /* 40 */
+  font-size: var(--fs-ui);              /* 14 */
+}
+.avatar--lg {
+  --avatar-size: var(--control-h-lg);   /* 48 */
+  font-size: var(--fs-body);            /* 16 */
+}
+
+/* 形状。圆形是默认；方形用于项目 / 团队这类对象。 */
+.avatar--circle { --avatar-radius: var(--radius-full); }
+.avatar--square { --avatar-radius: var(--radius-lg); }
+
+/* 空态的人形图标：缩到 70%，否则会顶满内容区。
+   ⚠️ 用 transform 而不是换图标尺寸 —— 图标档位是 16/20/24/32/48，
+      在 24px 的头像里没有合适的一档。 */
+.avatar__icon {
+  transform: scale(0.7);
+}
+
+/* 可点击（作为菜单触发器的内容）：悬停给反馈。
+   ⚠️ 焦点环不在这里。做 UiPopover 的触发器时，焦点落在**外层容器**上
+      （UiPopover 的 as="div" 会给它 role="button" + tabindex），头像
+      自己永远拿不到 :focus-visible —— 在这里写焦点环是死代码。
+      正确做法是给外层触发器写焦点环，组件页 ② 段有可复制的样式。 */
+.avatar--interactive {
+  cursor: pointer;
+}
+.avatar--interactive:hover {
+  border-color: var(--border-strong);
+}
+
 /* 表格内部的色块（色值列常用）。
    ⚠️ 叫 .swatch 不叫 .sw —— .sw 太短，页面里做一个「开关按钮」类
    很容易撞上（layout.html 的演示按钮就撞过），撞了不报错、只是

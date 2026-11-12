@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 637
+    "total": 648
   },
   "groups": [
     {
@@ -2694,6 +2694,90 @@
           "selector": ".collapse__item--disabled .collapse__header",
           "kind": "组件",
           "note": "禁用：整项不可展开。cursor 与颜色一起降级 —— 只降颜色会让人反复点。",
+          "file": "components.css"
+        }
+      ]
+    },
+    {
+      "title": "21. 头像",
+      "kind": "组件",
+      "file": "components.css",
+      "classes": [
+        {
+          "name": "avatar",
+          "selector": ".avatar",
+          "kind": "组件",
+          "note": "",
+          "file": "components.css"
+        },
+        {
+          "name": "avatar__img",
+          "selector": ".avatar__img",
+          "kind": "组件",
+          "note": "图片撑满内容区。object-fit 固定 cover —— 头像裁切是唯一合理选择，所以不做 object-fit 属性。",
+          "file": "components.css"
+        },
+        {
+          "name": "avatar__text",
+          "selector": ".avatar__text, .avatar__icon",
+          "kind": "组件",
+          "note": "首字与图标都居中",
+          "file": "components.css"
+        },
+        {
+          "name": "avatar__icon",
+          "selector": ".avatar__text, .avatar__icon",
+          "kind": "组件",
+          "note": "首字与图标都居中",
+          "file": "components.css"
+        },
+        {
+          "name": "avatar--xs",
+          "selector": ".avatar--xs",
+          "kind": "组件",
+          "note": "四档尺寸。间隔在 xs/sm 收窄到 1px。",
+          "file": "components.css"
+        },
+        {
+          "name": "avatar--sm",
+          "selector": ".avatar--sm",
+          "kind": "组件",
+          "note": "10",
+          "file": "components.css"
+        },
+        {
+          "name": "avatar--md",
+          "selector": ".avatar--md",
+          "kind": "组件",
+          "note": "12",
+          "file": "components.css"
+        },
+        {
+          "name": "avatar--lg",
+          "selector": ".avatar--lg",
+          "kind": "组件",
+          "note": "14",
+          "file": "components.css"
+        },
+        {
+          "name": "avatar--circle",
+          "selector": ".avatar--circle",
+          "kind": "组件",
+          "note": "形状。圆形是默认；方形用于项目 / 团队这类对象。",
+          "file": "components.css"
+        },
+        {
+          "name": "avatar--square",
+          "selector": ".avatar--square",
+          "kind": "组件",
+          "note": "形状。圆形是默认；方形用于项目 / 团队这类对象。",
+          "file": "components.css"
+        },
+        {
+          "name": "avatar--interactive",
+          "selector": ".avatar--interactive",
+          "kind": "组件",
+          "note": "可点击（作为菜单触发器的内容）：悬停给反馈。⚠️ 焦点环不在这里。做 UiPopover 的触发器时，焦点落在**外层容器**上（UiPopover 的 as=\"div\" 会给它 role=\"button\" + tabindex），头像自己永远拿不到 :focus-visible —— 在这里写焦点环是死代码。正确做法是给外层触发器写焦点环，组件页 ② 段有可复制的样式。",
           "file": "components.css"
         },
         {

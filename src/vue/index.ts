@@ -46,6 +46,7 @@ export type { ProseLang } from "./prose/highlight";
 export { default as UiEmpty } from "./components/UiEmpty.vue";
 export { default as UiSkeleton } from "./components/UiSkeleton.vue";
 export { default as UiTable } from "./components/UiTable.vue";
+export { default as UiAvatar } from "./components/UiAvatar.vue";
 export { default as UiCollapse } from "./components/UiCollapse.vue";
 export { default as UiCollapseItem } from "./components/UiCollapseItem.vue";
 export type { CollapseName } from "./components/collapse-context";

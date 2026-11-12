@@ -82,7 +82,7 @@ const CATEGORIES = [
           的 MERGED_INTO），所以这里只有 collapse，没有 collapse-item。 */
     id: "other",
     title: "其他",
-    slugs: ["table", "collapse"],
+    slugs: ["table", "collapse", "avatar"],
   },
 ];
 

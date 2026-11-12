@@ -1,5 +1,6 @@
 import { defineComponent, h } from "vue";
 import DemoButton from "./DemoButton.vue";
+import DemoAvatar from "./DemoAvatar.vue";
 import DemoCollapse from "./DemoCollapse.vue";
 import DemoTable from "./DemoTable.vue";
 import DemoTableCss from "./DemoTableCss.vue";
@@ -499,6 +500,12 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "button-state": defineComponent({ setup: () => () => h(DemoButton, { variant: "state" }) }),
   "button-layout": defineComponent({ setup: () => () => h(DemoButton, { variant: "layout" }) }),
   "button-event": defineComponent({ setup: () => () => h(DemoButton, { variant: "event" }) }),
+  /* 头像：四档尺寸 / 形状 / 三种回退 / 菜单 / 表格行内 */
+  "avatar-size": defineComponent({ setup: () => () => h(DemoAvatar, { variant: "size" }) }),
+  "avatar-shape": defineComponent({ setup: () => () => h(DemoAvatar, { variant: "shape" }) }),
+  "avatar-fallback": defineComponent({ setup: () => () => h(DemoAvatar, { variant: "fallback" }) }),
+  "avatar-menu": defineComponent({ setup: () => () => h(DemoAvatar, { variant: "menu" }) }),
+  "avatar-table": defineComponent({ setup: () => () => h(DemoAvatar, { variant: "table" }) }),
   /* 折叠面板：基础 / 摘要 / 手风琴 / 标题层级 / 禁用 / 受控 */
   "collapse-basic": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "basic" }) }),
   "collapse-extra": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "extra" }) }),
