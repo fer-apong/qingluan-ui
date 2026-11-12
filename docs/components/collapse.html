@@ -28,17 +28,17 @@
 
   <div class="component-doc" data-component="collapse">
 <h1>UiCollapse 折叠面板</h1>
-<p class="sub">一组可展开 / 收起的区块。<b>内容是「留」在 DOM 里的</b>（不是 <code>v-if</code>）：能做高度过渡、页内 Ctrl+F 找得到被折叠的文字、面板里的表单值不会因为折叠丢失。</p>
+<p class="sub">一组可展开 / 收起的区块。折叠时内容<b>留在页面里</b>（不销毁）：页内搜索能找到被折叠的文字，面板里的表单值不会丢。</p>
+<p class="sub">由两个组件组成：<code>UiCollapse</code> 是容器，<code>UiCollapseItem</code> 是每一块。属性、插槽、事件都在这一页。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">每一项由三部分组成：<b>标题</b>（整行可点）、可选的<b>右侧摘要</b>、右侧<b>箭头</b>。</p>
+<p class="sub">每一项由标题、可选的右侧摘要、右侧箭头组成。整行可点。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="collapse-basic"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCollapse :default-expanded=&quot;['bronze']&quot;&gt;
   &lt;UiCollapseItem name=&quot;bronze&quot; title=&quot;青铜&quot;&gt;青铜会员：每月 1 次免费配送。&lt;/UiCollapseItem&gt;
   &lt;UiCollapseItem name=&quot;silver&quot; title=&quot;白银&quot;&gt;白银会员：每月 3 次免费配送，优先客服。&lt;/UiCollapseItem&gt;
   &lt;UiCollapseItem name=&quot;gold&quot; title=&quot;黄金&quot;&gt;黄金会员：无限次免费配送，专属客户经理。&lt;/UiCollapseItem&gt;
 &lt;/UiCollapse&gt;</pre></div></div>
-<p class="sub">分隔线由每一项的上边框给，容器不画外框 —— 所以最后一项下面不封口，与 <code>.list--divided</code> 同一套语言。</p>
 <h3 id="h3-右侧摘要">右侧摘要</h3>
-<p class="sub"><code>#extra</code> 插槽放在标题右端，箭头左侧。适合「本周 58 小时」这类一眼可看的补充信息：</p>
+<p class="sub"><code>#extra</code> 插槽放在标题右边，适合「本周 58 小时」这类一眼能看的补充信息。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="collapse-extra"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCollapse :default-expanded=&quot;['zhang']&quot;&gt;
   &lt;UiCollapseItem name=&quot;zhang&quot; title=&quot;张三&quot;&gt;
     &lt;template #extra&gt;本周 58 小时&lt;/template&gt;
@@ -49,27 +49,26 @@
     有两天调休，代码评审参与度高。
   &lt;/UiCollapseItem&gt;
 &lt;/UiCollapse&gt;</pre></div></div>
-<p class="sub">摘要<b>不参与点击热区判断</b> —— 整行都能点，摘要只是文字。不要指望它单独可点。</p>
+<p class="sub">摘要只是文字，不单独可点。</p>
 <h3 id="h3-标题前的图标">标题前的图标</h3>
-<p class="sub"><code>#icon</code> 插槽放在标题左侧。图标会继承标题的颜色 —— 悬停时标题变色，图标跟着变：</p>
+<p class="sub"><code>#icon</code> 插槽放在标题左边，颜色跟随标题。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="collapse-icon"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCollapse :default-expanded=&quot;['ship']&quot;&gt;
   &lt;UiCollapseItem name=&quot;ship&quot; title=&quot;配送方式&quot;&gt;
     &lt;template #icon&gt;
-      &lt;UiIcon name=&quot;truck&quot; :size=&quot;18&quot; aria-hidden=&quot;true&quot; /&gt;
+      &lt;UiIcon name=&quot;truck&quot; aria-hidden=&quot;true&quot; /&gt;
     &lt;/template&gt;
     默认顺丰，偏远地区转邮政。
   &lt;/UiCollapseItem&gt;
   &lt;UiCollapseItem name=&quot;refund&quot; title=&quot;售后政策&quot;&gt;
     &lt;template #icon&gt;
-      &lt;UiIcon name=&quot;rotate-clockwise&quot; :size=&quot;18&quot; aria-hidden=&quot;true&quot; /&gt;
+      &lt;UiIcon name=&quot;rotate-clockwise&quot; aria-hidden=&quot;true&quot; /&gt;
     &lt;/template&gt;
     七天无理由，运费由买家承担。
   &lt;/UiCollapseItem&gt;
 &lt;/UiCollapse&gt;</pre></div></div>
-<p class="sub"><b>图标必须自己带 <code>aria-hidden=&quot;true&quot;</code>。</b> 它是装饰 —— 标题文字已经说明了这一项是什么，再让读屏念一遍图标名会让每个标题都念两个名字。组件不替你加：它无法判断你放进插槽的是装饰还是信息。</p>
-<p class="sub">尺寸建议 18px：比标题字号略大一点，与标题的视觉重量相当；用 20px 会让图标压过文字。</p>
+<p class="sub"><b>图标要带 <code>aria-hidden=&quot;true&quot;</code>。</b> 它是装饰：标题已经说明这一项是什么，不加会让读屏把「卡车 配送方式」念成两个名字。</p>
 <h3 id="h3-手风琴">手风琴</h3>
-<p class="sub"><code>accordion</code> 让同时只展开一项。<b>受控值的形态也会跟着变</b>：从数组变成单值。</p>
+<p class="sub"><code>accordion</code> 让同时只展开一项。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="collapse-accordion"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
 
@@ -83,8 +82,9 @@ const single = ref&lt;string | null&gt;(&quot;dyn&quot;);
     &lt;UiCollapseItem name=&quot;none&quot; title=&quot;无类型&quot;&gt;没有类型系统，一切靠约定与测试。&lt;/UiCollapseItem&gt;
   &lt;/UiCollapse&gt;
 &lt;/template&gt;</pre></div></div>
+<p class="sub">开了手风琴，受控值从数组变成单值 —— 见 ③ 属性表。</p>
 <h3 id="h3-标题层级">标题层级</h3>
-<p class="sub">默认标题渲染成 <code>&lt;p&gt;</code>（不进标题导航）。面板常做页面分节，这时传 <code>title-tag</code>：</p>
+<p class="sub">标题默认是 <code>&lt;p&gt;</code>，不进标题导航。面板做页面分节时传 <code>title-tag</code>：</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="collapse-heading"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCollapse :default-expanded=&quot;['a']&quot;&gt;
   &lt;UiCollapseItem name=&quot;a&quot; title=&quot;配送方式&quot; title-tag=&quot;h3&quot;&gt;
     默认顺丰，偏远地区转邮政。
@@ -93,14 +93,14 @@ const single = ref&lt;string | null&gt;(&quot;dyn&quot;);
     七天无理由，运费由买家承担。
   &lt;/UiCollapseItem&gt;
 &lt;/UiCollapse&gt;</pre></div></div>
-<p class="sub"><b>组件不知道自己在页面第几层</b>，所以不替使用者猜 —— 与 <code>UiEmpty</code> 的 <code>titleTag</code> 同一条理由。</p>
+<p class="sub"><b>默认不是标题</b>：组件不知道自己在页面第几层，不替你猜层级。与 <code>UiEmpty</code> 的 <code>title-tag</code> 同一条规则。</p>
 <h3 id="h3-禁用">禁用</h3>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="collapse-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCollapse :default-expanded=&quot;[1]&quot;&gt;
   &lt;UiCollapseItem :name=&quot;1&quot; title=&quot;可展开&quot;&gt;这一项正常。&lt;/UiCollapseItem&gt;
-  &lt;UiCollapseItem :name=&quot;2&quot; title=&quot;已归档（不可展开）&quot; disabled&gt;这一项不会出现。&lt;/UiCollapseItem&gt;
+  &lt;UiCollapseItem :name=&quot;2&quot; title=&quot;已归档（不可展开）&quot; disabled&gt;这一项看得到，打不开。&lt;/UiCollapseItem&gt;
   &lt;UiCollapseItem :name=&quot;3&quot; title=&quot;也可展开&quot;&gt;这一项也正常。&lt;/UiCollapseItem&gt;
 &lt;/UiCollapse&gt;</pre></div></div>
-<p class="sub">禁用的项<b>不在 Tab 顺序里</b>（原生 <code>disabled</code> 的效果），不是只有颜色变灰。</p>
+<p class="sub">禁用的项不在 Tab 顺序里。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
@@ -119,44 +119,44 @@ const open = ref&lt;string[]&gt;([&quot;contact&quot;]);
     &lt;/UiCollapseItem&gt;
   &lt;/UiCollapse&gt;
 &lt;/template&gt;</pre>
-<p class="sub sub--caption"><b>受控与非受控两种写法都要能用</b>：</p>
-<div class="tablewrap" tabindex="0" role="region" aria-label="② 基础用法"><table class="table table--cards"><caption class="u-sr-only">② 基础用法</caption><thead><tr><th scope="col">写法</th><th scope="col">状态归谁</th></tr></thead><tbody><tr><td data-label="写法"><code>v-model:expanded=&quot;open&quot;</code></td><td data-label="状态归谁">你（值是 <code>string[]</code>；手风琴时是 <code>string | number | null</code>）</td></tr><tr><td data-label="写法"><code>:default-expanded=&quot;['a']&quot;</code></td><td data-label="状态归谁">组件内部，你只给初始值</td></tr><tr><td data-label="写法">都不传</td><td data-label="状态归谁">组件内部，初始全收起</td></tr></tbody></table></div>
-<p class="sub"><b>传 <code>expanded</code> 才算受控</b>，<code>default-expanded</code> 只在挂载时读一次。</p>
-<h3 id="h3-受控-外部按钮控制开合">受控：外部按钮控制开合</h3>
+<h3 id="h3-三种写法">三种写法</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="三种写法"><table class="table table--cards"><caption class="u-sr-only">三种写法</caption><thead><tr><th scope="col">写法</th><th scope="col">展开状态归谁</th><th scope="col">初始值</th></tr></thead><tbody><tr><td data-label="写法"><code>v-model:expanded=&quot;open&quot;</code></td><td data-label="展开状态归谁">你</td><td data-label="初始值">你的 ref 决定</td></tr><tr><td data-label="写法"><code>:default-expanded=&quot;['a']&quot;</code></td><td data-label="展开状态归谁">组件内部</td><td data-label="初始值">你给的那一次</td></tr><tr><td data-label="写法">都不传</td><td data-label="展开状态归谁">组件内部</td><td data-label="初始值">全部收起</td></tr></tbody></table></div>
+<p class="sub"><b>传了 <code>expanded</code> 就是受控</b>（哪怕传 <code>null</code>，那是「受控且全收起」）。只有完全不传，<code>default-expanded</code> 才会生效。</p>
+<h3 id="h3-从外部控制">从外部控制</h3>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="collapse-controlled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { computed, ref } from &quot;vue&quot;;
 
 const names = [&quot;x&quot;, &quot;y&quot;];
-const controlled = ref&lt;string[]&gt;([...names]);
-const allOpen = computed(() =&gt; controlled.value.length &gt; 0);
+const expanded = ref&lt;string[]&gt;([...names]);
+const allOpen = computed(() =&gt; expanded.value.length &gt; 0);
 
 function toggleAll() {
-  controlled.value = controlled.value.length ? [] : [...names];
+  expanded.value = expanded.value.length ? [] : [...names];
 }
 &lt;/script&gt;
 
 &lt;template&gt;
   &lt;button type=&quot;button&quot; @click=&quot;toggleAll&quot;&gt;{{ allOpen ? &quot;全部收起&quot; : &quot;全部展开&quot; }}&lt;/button&gt;
-  &lt;UiCollapse v-model:expanded=&quot;controlled&quot;&gt;
-    &lt;UiCollapseItem name=&quot;x&quot; title=&quot;第一项&quot;&gt;受控：外部改 expanded，这里跟着变。&lt;/UiCollapseItem&gt;
+  &lt;UiCollapse v-model:expanded=&quot;expanded&quot;&gt;
+    &lt;UiCollapseItem name=&quot;x&quot; title=&quot;第一项&quot;&gt;外部改 expanded，这里跟着变。&lt;/UiCollapseItem&gt;
     &lt;UiCollapseItem name=&quot;y&quot; title=&quot;第二项&quot;&gt;点上面的按钮试试。&lt;/UiCollapseItem&gt;
   &lt;/UiCollapse&gt;
 &lt;/template&gt;</pre></div></div>
 <h2 id="h2-属性">③ 属性</h2>
 <h3 id="h3-uicollapse">UiCollapse</h3>
-<div class="tablewrap" tabindex="0" role="region" aria-label="UiCollapse"><table class="table table--cards"><caption class="u-sr-only">UiCollapse</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>expanded</code></td><td data-label="类型"><code>string | number | Array&lt;string | number&gt; | null</code></td><td data-label="默认"><code>undefined</code></td><td data-label="说明">受控的展开项。<b>只有传 undefined 才是非受控</b> —— 传 <code>null</code> 是「受控且全收起」</td></tr><tr><td data-label="属性"><code>default-expanded</code></td><td data-label="类型"><code>string | number | Array&lt;string | number&gt;</code></td><td data-label="默认"><code>[]</code></td><td data-label="说明">非受控的初始展开项，只在挂载时读一次</td></tr><tr><td data-label="属性"><code>accordion</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">同时只展开一项。<b>此时 <code>expanded</code> 是单值，不是数组</b></td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="UiCollapse"><table class="table table--cards"><caption class="u-sr-only">UiCollapse</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>expanded</code></td><td data-label="类型"><code>string | number | Array&lt;string | number&gt; | null</code></td><td data-label="默认">不传</td><td data-label="说明">受控的展开项。<b>传了它就是受控</b>，<code>null</code> 表示全收起</td></tr><tr><td data-label="属性"><code>default-expanded</code></td><td data-label="类型"><code>string | number | Array&lt;string | number&gt;</code></td><td data-label="默认"><code>[]</code></td><td data-label="说明">非受控的初始展开项，只在挂载时读一次</td></tr><tr><td data-label="属性"><code>accordion</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">同时只展开一项。<b>此时 <code>expanded</code> 用单值</b>，不用数组</td></tr></tbody></table></div>
 <h3 id="h3-uicollapseitem">UiCollapseItem</h3>
-<div class="tablewrap" tabindex="0" role="region" aria-label="UiCollapseItem"><table class="table table--cards"><caption class="u-sr-only">UiCollapseItem</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>name</code></td><td data-label="类型"><code>string | number</code></td><td data-label="默认">内部 id</td><td data-label="说明">这一项的名字。<b>不传就无法被外部受控</b></td></tr><tr><td data-label="属性"><code>title</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">标题文字。自定义结构用 <code>#header</code> 插槽</td></tr><tr><td data-label="属性"><code>title-tag</code></td><td data-label="类型"><code>&quot;p&quot; | &quot;h2&quot; | &quot;h3&quot; | &quot;h4&quot;</code></td><td data-label="默认"><code>&quot;p&quot;</code></td><td data-label="说明">标题渲染成什么元素。做页面分节时传 <code>h3</code></td></tr><tr><td data-label="属性"><code>disabled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">不可展开、不可聚焦</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="UiCollapseItem"><table class="table table--cards"><caption class="u-sr-only">UiCollapseItem</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>name</code></td><td data-label="类型"><code>string | number</code></td><td data-label="默认">内部 id</td><td data-label="说明">这一项的身份。<b>要受控就必须传</b>，不传外部控制不了它</td></tr><tr><td data-label="属性"><code>title</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">标题文字</td></tr><tr><td data-label="属性"><code>title-tag</code></td><td data-label="类型"><code>&quot;p&quot; | &quot;h2&quot; | &quot;h3&quot; | &quot;h4&quot;</code></td><td data-label="默认"><code>&quot;p&quot;</code></td><td data-label="说明">标题渲染成什么元素</td></tr><tr><td data-label="属性"><code>disabled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">打不开、不在 Tab 顺序里</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<h3 id="h3-uicollapse">UiCollapse</h3>
-<div class="tablewrap" tabindex="0" role="region" aria-label="UiCollapse"><table class="table table--cards"><caption class="u-sr-only">UiCollapse</caption><thead><tr><th scope="col">事件</th><th scope="col">载荷</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:expanded</code></td><td data-label="载荷"><code>string | number | Array&lt;...&gt; | null</code></td><td data-label="触发时机">任一项开或关。配合 <code>v-model:expanded</code></td></tr><tr><td data-label="事件"><code>toggle</code></td><td data-label="载荷"><code>(name, open: boolean)</code></td><td data-label="触发时机">同上，但带上是哪一项、新状态是什么</td></tr></tbody></table></div>
-<h3 id="h3-uicollapseitem">UiCollapseItem</h3>
-<div class="tablewrap" tabindex="0" role="region" aria-label="UiCollapseItem"><table class="table table--cards"><caption class="u-sr-only">UiCollapseItem</caption><thead><tr><th scope="col">插槽</th><th scope="col">作用域</th><th scope="col">内容</th></tr></thead><tbody><tr><td data-label="插槽">默认</td><td data-label="作用域"><code>{ open }</code></td><td data-label="内容">面板内容</td></tr><tr><td data-label="插槽"><code>#icon</code></td><td data-label="作用域"><code>{ open }</code></td><td data-label="内容">标题前的图标。<b>必须自带 <code>aria-hidden=&quot;true&quot;</code></b> —— 它是装饰，标题文字已经说明了一切</td></tr><tr><td data-label="插槽"><code>#header</code></td><td data-label="作用域"><code>{ open }</code></td><td data-label="内容">自定义标题结构。给了它就忽略 <code>title</code> 属性</td></tr><tr><td data-label="插槽"><code>#extra</code></td><td data-label="作用域"><code>{ open }</code></td><td data-label="内容">右侧摘要</td></tr><tr><td data-label="插槽"><code>#arrow</code></td><td data-label="作用域"><code>{ open }</code></td><td data-label="内容">自定义箭头图标。不给就用内置的旋转箭头</td></tr></tbody></table></div>
-<p class="sub"><b>没有 click 事件</b> —— 标题是原生 <code>&lt;button&gt;</code>，需要时直接写 <code>@click</code> 即可（会冒泡）。</p>
+<h3 id="h3-uicollapse-的事件">UiCollapse 的事件</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="UiCollapse 的事件"><table class="table table--cards"><caption class="u-sr-only">UiCollapse 的事件</caption><thead><tr><th scope="col">事件</th><th scope="col">载荷</th><th scope="col">何时触发</th></tr></thead><tbody><tr><td data-label="事件"><code>update:expanded</code></td><td data-label="载荷"><code>string | number | Array&lt;...&gt; | null</code></td><td data-label="何时触发">任一项开或关。配合 <code>v-model:expanded</code></td></tr><tr><td data-label="事件"><code>toggle</code></td><td data-label="载荷"><code>(name, open: boolean)</code></td><td data-label="何时触发">同上，带上哪一项、新状态是什么</td></tr></tbody></table></div>
+<h3 id="h3-uicollapseitem-的插槽">UiCollapseItem 的插槽</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="UiCollapseItem 的插槽"><table class="table table--cards"><caption class="u-sr-only">UiCollapseItem 的插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">作用域</th><th scope="col">内容</th></tr></thead><tbody><tr><td data-label="插槽">默认</td><td data-label="作用域"><code>{ open }</code></td><td data-label="内容">面板内容</td></tr><tr><td data-label="插槽"><code>#icon</code></td><td data-label="作用域"><code>{ open }</code></td><td data-label="内容">标题前的图标（记得带 <code>aria-hidden</code>）</td></tr><tr><td data-label="插槽"><code>#header</code></td><td data-label="作用域"><code>{ open }</code></td><td data-label="内容">替换整个标题结构。给了它就忽略 <code>title</code></td></tr><tr><td data-label="插槽"><code>#extra</code></td><td data-label="作用域"><code>{ open }</code></td><td data-label="内容">右侧摘要</td></tr><tr><td data-label="插槽"><code>#arrow</code></td><td data-label="作用域"><code>{ open }</code></td><td data-label="内容">自定义箭头，不给就用内置的</td></tr></tbody></table></div>
+<p class="sub"><b>没有 <code>click</code> 事件。</b> 标题是原生 <code>&lt;button&gt;</code>，需要时直接写 <code>@click</code>。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>折叠时内容留在 DOM 里，不销毁。</b> 这是刻意的：能做高度过渡、Ctrl+F 能找到被折叠的文字、表单值不丢。代价是 <b>iframe / 视频 / 重组件在折叠时仍在运行</b> —— 那种场景自己用 <code>v-if</code> 包住面板内容。</li><li><b>不做 <code>display-directive</code>（if / show）开关。</b> 只有「留」这一种行为。两套渲染语义会让「折叠后能不能搜到」变成一个随配置而变的答案。</li><li><b>不做 <code>trigger-areas</code>（分别控制哪个区域能点）。</b> 整行可点是唯一形态 —— 拆成多个触发区后读屏不知道哪里能点，是可访问性的反模式。</li><li><b>箭头固定在右侧。</b> 不做 <code>arrow-placement</code>：左侧箭头挤占标题空间，而标题才是主要内容。</li><li><b><code>accordion</code> 下 <code>expanded</code> 必须传单值。</b> 传数组不会报错，但「同时只开一项」会静默失效（数组里的第二项也会被打开）。</li><li><b><code>name</code> 不传时用内部 id。</b> 这一项仍然能开合，但外部无法受控它 —— 要受控就必须显式给 <code>name</code>。</li><li><b>不做嵌套的专门 API。</b> 面板里放面板天然可行，不需要额外配置。</li><li><b>不提供「全部展开 / 收起」的内置按钮。</b> 那是页面级操作，状态在你手里（见 ② 段的受控演示），组件不该替你决定按钮放哪。</li></ul>
+<ul class="md-list"><li><b>折叠时内容留在页面里，不销毁。</b> 这是刻意的：能过渡、能页内搜索、表单值不丢。代价是 iframe、视频、重组件折叠后仍在运行 —— 这种内容自己用<code>v-if</code> 包住。</li><li><b>没有 <code>display-directive</code> 开关</b>（别的库有 <code>if</code> / <code>show</code> 两档）。这里只有「留」一种行为，所以「折叠后能不能搜到」不随配置变。</li><li><b>整行可点，不能只让箭头可点。</b> 没有 <code>trigger-areas</code> 这类分区配置。</li><li><b>箭头固定在右侧</b>，不能换到左边。</li><li><b><code>accordion</code> 下 <code>expanded</code> 必须用单值。</b> 传数组不会报错，但「只开一项」会失效。</li><li><b><code>name</code> 不传就没有外部控制。</b> 仍然能点开，但你无法从外部指定它开或关。</li><li><b>面板可以嵌套</b>，不需要额外配置。</li><li><b>没有内置的「全部展开 / 收起」按钮。</b> 那是页面级操作，按钮放哪、要不要放由你决定（② 段有完整写法）。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
-<ul class="md-list"><li><b>整行可点</b>：标题栏撑满整行，不只是文字。</li><li><b>标题是原生 <code>&lt;button&gt;</code>。</b> <code>Enter</code> 与 <code>Space</code> 都能开合，读屏自动播报「按钮，已展开 / 已折叠」。<b>不要改成 <code>div</code> + <code>keydown</code></b> —— 实测 Naive UI 的折叠面板用的就是 <code>div</code>，结果无 <code>aria-expanded</code>、无 <code>role</code>、<code>tabIndex</code> 为 <code>-1</code>、面板内零个可聚焦元素：键盘与读屏用户完全拿不到内容。</li><li><b>折叠时面板整棵子树 <code>inert</code>。</b> 里面的链接与表单控件不在 Tab 顺序里，读屏也读不到 —— 只靠 CSS 压高度做不到这一点（视觉裁剪不影响无障碍树）。</li><li><b>焦点环</b>：<code>box-shadow: var(--focus-ring)</code>，与全站控件同一份。</li><li><b>禁用项不在 Tab 顺序里</b>，读屏念「按钮，不可用」。</li><li><b>箭头旋转有过渡</b>（180ms），两态是同一个字形旋转 —— 不换图标，否则过渡中会消失一帧。</li><li><b>减少动效</b>：<code>prefers-reduced-motion</code> 下高度与箭头都瞬变，功能不受影响。</li></ul>
+<ul class="md-list"><li><b>整行可点。</b></li><li><b>标题是原生 <code>&lt;button&gt;</code></b>：<code>Enter</code> 与 <code>Space</code> 都能开合，读屏会念「按钮，已展开 / 已折叠」。</li><li><b>折叠起来的内容不在 Tab 顺序里</b>，读屏也读不到 —— 需要展开才能访问。</li><li><b>禁用项不在 Tab 顺序里</b>，读屏念「按钮，不可用」。</li><li><b>焦点环</b>与全站其他控件一致。</li><li><b>系统开启「减少动态效果」时</b>高度与箭头直接切换，功能不受影响。</li></ul>
   </div>
 
 </div>

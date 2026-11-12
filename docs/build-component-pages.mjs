@@ -78,11 +78,11 @@ const CATEGORIES = [
        ⚠️ leftovers 的顺序取决于「未被任何分类收进去的页面按什么排」，
           加一个页面就可能让它插到任意位置。显式列出才能保证：
           已有的表格不会被新组件挤走位置。
-       ⚠️ collapse-item 是 UiCollapse 的子组件，排在 collapse 之后 ——
-          它是父组件页的补充，不是并列的独立能力。 */
+       ⚠️ UiCollapseItem 与 UiCollapse 共用一页（见 component-docs.mjs
+          的 MERGED_INTO），所以这里只有 collapse，没有 collapse-item。 */
     id: "other",
     title: "其他",
-    slugs: ["table", "collapse", "collapse-item"],
+    slugs: ["table", "collapse"],
   },
 ];
 

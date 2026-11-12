@@ -98,6 +98,20 @@ export function pageProblems(text) {
 }
 
 /**
+ * 与父组件共用一页的组件。
+ * ------------------------------------------------------------
+ * 有些导出组件是父组件的「部件」（UiCollapseItem 之于 UiCollapse）。
+ * 单独建页只是把同一件事说两遍 —— 使用者查折叠面板时，属性表里本就
+ * 该同时看到容器与每一项的属性。
+ *
+ * 登记在这里的组件不单独建页，但**父页必须存在且六段齐全** ——
+ * 这不是豁免检查，是把检查换到父页上。父页不存在会直接报错。
+ */
+const MERGED_INTO = {
+  UiCollapseItem: "collapse",
+};
+
+/**
  * 全量对账结果。
  * 返回 { rows, missing, orphans } —— rows 含每个导出组件的文档状态。
  */
@@ -107,6 +121,23 @@ export function collectInventory() {
   const missing = [];
 
   for (const { name } of components) {
+    /* 合并在父页里的组件：检查父页，而不是自己的页 */
+    const parentSlug = MERGED_INTO[name];
+    if (parentSlug) {
+      const parentFile = `${parentSlug}.md`;
+      const parentAbs = path.join(DOCS_DIR, parentFile);
+      if (!fs.existsSync(parentAbs)) {
+        const problems = [`登记为合并到 ${parentFile}，但那一页不存在`];
+        rows.push({ name, file: parentFile, exists: false, problems, demo: false, merged: true });
+        missing.push({ name, file: parentFile, problems });
+        continue;
+      }
+      const problems = pageProblems(fs.readFileSync(parentAbs, "utf8"));
+      rows.push({ name, file: parentFile, exists: true, problems, demo: true, merged: true });
+      if (problems.length) missing.push({ name, file: parentFile, problems });
+      continue;
+    }
+
     const file = docNameFor(name);
     const abs = path.join(DOCS_DIR, file);
     if (!fs.existsSync(abs)) {
@@ -120,10 +151,15 @@ export function collectInventory() {
     if (problems.length) missing.push({ name, file, problems });
   }
 
-  /* 反向：有页面但没有导出组件 */
+  /* 反向：有页面但没有导出组件。
+     合并在父页里的组件不产生独立页，它的默认文件名不该被当成期望页 ——
+     否则删掉 collapse-item.md 会被报成「没有对应导出组件」。 */
   const orphans = [];
   if (fs.existsSync(DOCS_DIR)) {
     const expected = new Set(components.map((c) => docNameFor(c.name)));
+    for (const name of Object.keys(MERGED_INTO)) {
+      expected.delete(docNameFor(name));
+    }
     for (const file of fs.readdirSync(DOCS_DIR)) {
       if (!file.endsWith(".md") || file === "README.md") continue;
       if (!expected.has(file)) orphans.push(file);

@@ -28,11 +28,9 @@
 
   <div class="component-doc" data-component="table">
 <h1>UiTable 表格</h1>
-<p class="sub">普通表格。<b>不是数据表格</b> —— 没有 <code>columns</code> / <code>rows</code> 数据模型，不认识任何字段名，表头与单元格都由插槽写。</p>
-<p class="sub">它只负责三件「漏了不报错、但只有键盘与读屏用户会撞上」的事：<code>caption</code> 必填、滚动区域可聚焦、语义角色正确。</p>
+<p class="sub">普通表格。<b>不是数据表格</b> —— 没有 <code>columns</code> / <code>rows</code>，不认识任何字段名，表头与单元格都由你写。</p>
+<p class="sub">组件帮你接好三件容易漏、且只有键盘与读屏用户会撞上的事：表格名称、滚动区域可聚焦、行列语义。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">表格样式来自 <code>.table</code> 这套类，组件与手写 HTML 结果完全一致。</p>
-<p class="sub"><b>宽度够就一定是表格形态 —— 但判据是这张表自己的容器宽度，不是屏幕宽度。</b> 下面三段演示都用整行排版（854px）所以是表格；把同样的表放进 400px 的侧栏，桌面宽屏上也会变卡片。这不是 bug：400px 里排四列本来就放不下。</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-basic"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTable caption=&quot;构建产物体积&quot;&gt;
   &lt;template #head&gt;
     &lt;tr&gt;
@@ -47,10 +45,10 @@
     &lt;td data-label=&quot;说明&quot;&gt;{{ f.note }}&lt;/td&gt;
   &lt;/tr&gt;
 &lt;/UiTable&gt;</pre></div></div>
-<p class="sub">三列：名称（行标题，<code>&lt;th scope=&quot;row&quot;&gt;</code>）、数字（<code>class=&quot;num&quot;</code> 右对齐 + 等宽字形）、说明文字。</p>
+<p class="sub">三列：名称（行标题，用 <code>&lt;th scope=&quot;row&quot;&gt;</code>）、数字（<code>class=&quot;num&quot;</code> 右对齐 + 等宽字形）、说明文字。</p>
+<p class="sub"><b>表格还是卡片，看的是这张表自己能有多宽，不是你的屏幕有多宽。</b> 下面三段演示占满整行（854px）所以是表格；把同样的表放进 400px 的侧栏，即便在宽屏显示器上它也会变成卡片 —— 400px 里排四列本来就放不下。</p>
 <h3 id="h3-标题默认只给读屏">标题默认只给读屏</h3>
-<p class="sub"><code>caption</code> 是<b>必填</b>的，但默认<b>视觉隐藏</b>（<code>.u-sr-only</code>）。</p>
-<p class="sub">理由：它是读屏用户在表格导航里区分「哪张表」的唯一依据，但视觉上每张表上方多一行字会明显改变页面观感。需要显示时传 <code>caption-visible</code>：</p>
+<p class="sub"><code>caption</code> 是<b>必填</b>的，但默认只给读屏，不在页面上显示。它是读屏用户在表格导航里区分「哪张表」的唯一依据；视觉上每张表上方多一行字会改变版面。需要显示时传 <code>caption-visible</code>：</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-caption-visible"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTable caption=&quot;构建产物体积&quot; caption-visible&gt;
   &lt;template #head&gt;
     &lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;文件&lt;/th&gt;&lt;th scope=&quot;col&quot; class=&quot;num&quot;&gt;体积&lt;/th&gt;&lt;/tr&gt;
@@ -63,8 +61,8 @@
 <h3 id="h3-卡片模式">卡片模式</h3>
 <p class="sub">容器窄到放不下时，<b>每一行转成一张卡片</b>，横排、排不下换行：</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-cards"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;!-- 外面这层窄舞台只为演示 —— 真实页面不要加 --&gt;
-&lt;div style=&quot;max-width: 420px&quot;&gt;
-  &lt;UiTable caption=&quot;属性表&quot; responsive=&quot;cards&quot;&gt;
+&lt;div style=&quot;max-width: 560px&quot;&gt;
+  &lt;UiTable caption=&quot;属性表&quot;&gt;
     &lt;template #head&gt;
       &lt;tr&gt;
         &lt;th scope=&quot;col&quot;&gt;属性&lt;/th&gt;
@@ -79,7 +77,8 @@
     &lt;/tr&gt;
   &lt;/UiTable&gt;
 &lt;/div&gt;</pre></div></div>
-<p class="sub">卡片里的每个字段是「标签：值」两段，<b>标签来自单元格自己的 <code>data-label</code></b>。组件不知道列名，<code>::before</code> 也不知道——这是「不要列模型」的必然代价。</p>
+<p class="sub">卡片里每个字段是「标签：值」两段，标签来自单元格自己的 <code>data-label</code>。组件不知道列名，所以这个标签必须你写 —— 这是「不做数据表格」的代价。</p>
+<p class="sub"><b>10 行及以上的表不会卡片化</b>，自动退回横向滚动：10 行卡片在手机上约 10 屏，既比不了行也找不到位置。这条规则不需要你判断，也不会因为你没传参而失效。</p>
 <h3 id="h3-合计行">合计行</h3>
 <p class="sub"><code>#foot</code> 渲染 <code>&lt;tfoot&gt;</code>，自带一条加重上边框：</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-foot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTable caption=&quot;第三季度收入&quot; caption-visible&gt;
@@ -211,12 +210,12 @@ onMounted(async () =&gt; {
 <p class="sub"><b>没有事件。</b> 排序、筛选、翻页都不做——那是数据表格。</p>
 <p class="sub"><b>组件不写 <code>&lt;tr&gt;</code>。</b> 行由你循环，所以 <code>colspan</code> / <code>rowspan</code> / 条件渲染全都在你手里。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>不做数据表格。</b> 排序、筛选、分页、虚拟滚动、列宽拖拽、列显隐、行选择、行展开一律不提供。需要时接 TanStack Table（headless，只算状态不渲染），本组件只当壳。<b>看到「表格」就想加排序是这条边界最常见的越界。</b></li><li><b>卡片模式要求每个单元格有 <code>data-label</code>。</b> 漏写的那一格在卡片里没有标签，只剩一个孤零零的值。组件不补、也不报错（静态 HTML 用户没有控制台）。写了 <code>data-label</code> 的列在宽屏表格里不受影响。</li><li><b>10 行及以上的表不会卡片化，退回横向滚动。</b> 这条由 CSS 自己判断（<code>:has(tbody &gt; tr:nth-child(10))</code>），<b>传了 <code>responsive=&quot;cards&quot;</code> 也不生效</b>，不需要你数行数。理由：卡片把「一屏能扫的行」变成「要往下翻的长条」—— 10 行表格在手机上约 10 屏，读者既比不了行、也找不到位置。边缘情况：合计行在 <code>&lt;tfoot&gt;</code> 里，不参与行数计算；用 <code>v-if</code> 动态增删行时卡片模式会跟着实时切换（数据从 9 行变 10 行时自动退回表格）。</li><li><b>卡片模式不能逐行不同。</b> 判据是<b>容器宽度</b>（容器查询，640px），不是视口宽度，也不是行数。同一张表放进侧栏和放进正文会得到不同的判断—— 这是刻意的：真正决定要不要卡片的是「这张表有多少可用宽度」。</li><li><b>卡片宽度不是定值，是「最小 240、最多铺满」。</b> 布局用<code>repeat(auto-fill, minmax(min(240px, 100%), 1fr))</code>：每张卡片至少 240px，能放几张放几张，剩余空间均分。所以宽度跟着容器走，不是写死的像素：</li></ul>
-<div class="tablewrap" tabindex="0" role="region" aria-label="⑤ 边界"><table class="table table--cards"><caption class="u-sr-only">⑤ 边界</caption><thead><tr><th scope="col">容器宽</th><th scope="col">结果</th></tr></thead><tbody><tr><td data-label="容器宽">560</td><td data-label="结果">2 张 × 约 274px</td></tr><tr><td data-label="容器宽">420</td><td data-label="结果">1 张 × 全宽</td></tr><tr><td data-label="容器宽">320</td><td data-label="结果">1 张 × 全宽</td></tr></tbody></table></div>
-<p class="sub">要改下限就覆盖 <code>--table-card-min</code>（写在 <code>.tablewrap</code> 上或更外层）： <code>style=&quot;--table-card-min: 200px&quot;</code>。</p>
-<ul class="md-list"><li><b>卡片模式下宽度是等宽的，行内等高。</b> 同一行卡片由 Grid 拉到等高，不同行各自独立。<b>别给 <code>tr</code> 加 <code>margin</code></b>——那会让最后一行底部多出空隙，间距一律由组件用 <code>gap</code> 控制。</li><li><b>数字列在卡片里不右对齐。</b> 卡片每行只有一个数字，右对齐会把它推到卡片最右侧、和标签脱开。这一条由 CSS 处理，不需要你写两套类。</li><li><b>卡片模式没有「尾部补齐」。</b> 最后一行不满时右侧留白，不做<code>span</code> 撑满——那会破坏等宽，读者又要逐张找「值在哪」。</li><li><b>表头吸顶只在页面滚动时生效。</b> 横向滚动不会让表头粘住左边。</li><li><b>不做移动端的「减少列 / 拆表」建议。</b> 那是内容决策，库管不了。一屏放不下的表，卡片化不是唯一答案——真需要并排比较时，横滚 + 卡片反而都不如减列。</li></ul>
+<ul class="md-list"><li><b>不做数据表格。</b> 排序、筛选、分页、虚拟滚动、列宽拖拽、列显隐、行选择、行展开一律不提供。需要这些时接 TanStack Table（只算状态、不负责渲染），本组件只当外壳。</li><li><b>卡片模式的标签要你写。</b> 每个单元格的 <code>data-label</code> 就是卡片里那一行的「标签：」。漏写的那一格在卡片里只剩一个孤零零的值 —— 组件不补，也不报错。宽屏表格形态下 <code>data-label</code> 不起作用，写了不影响。</li><li><b>10 行及以上的表不会卡片化。</b> 自动退回横向滚动，不需要你判断。合计行（<code>&lt;tfoot&gt;</code>）不计入行数。用 <code>v-if</code> 动态增删行时，9 行变 10 行的瞬间会切回表格形态。</li><li><b>卡片宽度跟着容器走。</b> 每张至少 240px，能放几张放几张，剩余空间均分：</li></ul>
+<div class="tablewrap" tabindex="0" role="region" aria-label="⑤ 边界"><table class="table table--cards"><caption class="u-sr-only">⑤ 边界</caption><thead><tr><th scope="col">容器宽</th><th scope="col">结果</th></tr></thead><tbody><tr><td data-label="容器宽">560</td><td data-label="结果">2 张</td></tr><tr><td data-label="容器宽">420</td><td data-label="结果">1 张，占满</td></tr><tr><td data-label="容器宽">320</td><td data-label="结果">1 张，占满</td></tr></tbody></table></div>
+<p class="sub">改下限用 <code>--table-card-min</code>：<code>style=&quot;--table-card-min: 200px&quot;</code>。</p>
+<ul class="md-list"><li><b>同一行的卡片等高，不同行各自独立。</b> 别给 <code>tr</code> 加 <code>margin</code> —— 间距由组件用 <code>gap</code> 控制，加 <code>margin</code> 会让最后一行底部多出空隙。</li><li><b>最后一行不满时右侧留白</b>，不撑满。撑满会破坏等宽。</li><li><b>数字列在卡片里不右对齐。</b> 卡片每行只有一个数字，右对齐会把它推到最右、和标签脱开。这一条组件已处理好。</li><li><b>表头吸顶只管页面滚动</b>，横向滚动时表头不会粘住左边。</li><li><b>一屏放不下的表，卡片化不是唯一答案。</b> 真要并排比较时，减列或拆成两张表往往比卡片和横滚都好用 —— 这是内容决定，组件不替你判断。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
-<ul class="md-list"><li><b>滚动区域可聚焦。</b> <code>.tablewrap</code> 有 <code>tabindex=&quot;0&quot;</code>，键盘用户按 Tab 能进入容器、用方向键横向滚动。这是 WCAG 2.1.1（Level A）的要求，漏了读屏与键盘用户够不到被裁掉的列。</li><li><b>聚焦有可见焦点环</b>（<code>--focus-ring</code>，与全站控件同一份）。</li><li><b>滚动区域有名称。</b> 外层有 <code>role=&quot;region&quot;</code> 与 <code>aria-label=&quot;&lt;caption&gt;&quot;</code>，读屏聚焦时会念「构建产物体积，区域」而不是「区域」。</li><li><b>表头读法。</b> <code>&lt;th scope=&quot;col&quot;&gt;</code> 让读屏知道这是列标题，<code>&lt;th scope=&quot;row&quot;&gt;</code> 让读屏在每格前念出行标题。<b>用 <code>&lt;td&gt;</code> 当首列会让读屏丢掉行名</b>——这也是首列要用 <code>&lt;th scope=&quot;row&quot;&gt;</code> 的原因。</li><li><b>卡片与表格的无障碍树完全一致。</b> 卡片模式只是改 <code>display</code>，<code>table</code> / <code>row</code> / <code>cell</code> / <code>columnheader</code> / <code>rowheader</code> 五类角色在两种模式下数量相同（实测 1 / 5 / 8 / 3 / 2）。读屏用户拿到的语义不因屏幕宽窄而变。</li><li><b><code>&lt;caption&gt;</code> 在两个模式下都保留在无障碍树里</b>，即使视觉隐藏。</li></ul>
+<ul class="md-list"><li><b>Tab 能进滚动区域</b>，进去后用方向键横向滚动。没有这一步，键盘用户够不到被裁掉的列。</li><li><b>聚焦时有可见焦点环</b>，与全站其他控件一致。</li><li><b>滚动区域有名称</b>：聚焦时读屏念出「&lt;表格标题&gt;，区域」，不是一个光秃秃的「区域」。</li><li><b>首列用 <code>&lt;th scope=&quot;row&quot;&gt;</code></b>：读屏会在每个格前念出行名。用 <code>&lt;td&gt;</code> 的话行名就丢了。</li><li><b>卡片形态下这些语义全部保留</b>：读屏读到的仍然是一张表，不会因为屏幕窄就变成一堆散文字。</li><li><b>标题在两种形态下都保留</b>，即使视觉上隐藏。</li></ul>
   </div>
 
 </div>
