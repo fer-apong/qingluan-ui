@@ -15,6 +15,13 @@
         :disabled="disabled"
         @click="onClick"
       >
+        <!-- 图标位：标题之前。用 v-if 控制插槽自身，**不包一层 div** ——
+             空包装元素宽度为 0 但仍吃 flex 的 gap，会把标题推右 8px
+             （UiButton 的纯图标偏移就是同一个原因）。 -->
+        <span v-if="$slots.icon" class="collapse__icon">
+          <slot name="icon" :open="open" />
+        </span>
+
         <slot name="header" :open="open">
           <span class="collapse__title">{{ title }}</span>
         </slot>

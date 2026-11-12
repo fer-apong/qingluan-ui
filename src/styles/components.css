@@ -2064,7 +2064,12 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 .collapse__header {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  /* 基础间距 8px，各段再按语义补足：
+       图标 → 标题   8 + 4 = 12（图标与它的标题是一组，不该拉开）
+       标题 → 摘要   由 extra 的 auto 外边距推开
+       摘要 → 箭头   8 + 8 = 16
+     不用一个统一的大 gap：图标与标题、摘要与箭头的关系不一样。 */
+  gap: var(--space-2);
   width: 100%;
   /* 整行可点：热区撑满，不是只有文字可点。左右不设 padding，
      让标题与正文左对齐（折叠面板常与正文同列）。 */
@@ -2088,6 +2093,18 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   border-radius: var(--radius-xs);
 }
 
+/* 标题前的图标位。
+   ⚠️ 颜色用 currentColor 继承标题色 —— 悬停时标题变色，图标跟着变，
+      两色不一致会看起来像图标没被选中。
+   ⚠️ 图标本身必须由使用方带 aria-hidden：它是装饰，标题文字已经说明了
+      这一项是什么。组件无法判断插槽里放的是装饰还是信息。 */
+.collapse__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-end: var(--space-1);
+}
+
 /* 标题占满剩余空间，把 extra 与箭头推到右边 */
 .collapse__title {
   flex: 1;
@@ -2098,6 +2115,8 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 /* 右侧摘要。次要文字色，不参与点击热区以外的强调 */
 .collapse__extra {
   flex: none;
+  margin-inline-start: auto;
+  padding-inline-start: var(--space-2);
   color: var(--text-secondary);
   font-size: var(--fs-sm);
   font-weight: var(--fw-regular);
@@ -2110,7 +2129,7 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   flex: none;
   width: 7px;
   height: 7px;
-  margin-inline-start: var(--space-1);
+  margin-inline-start: var(--space-2);
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: rotate(45deg) translate(-1px, -1px);

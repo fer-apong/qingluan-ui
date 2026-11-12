@@ -220,6 +220,46 @@ describe("受控与非受控", () => {
   });
 });
 
+describe("图标位", () => {
+  it("给了 #icon 才渲染 .collapse__icon", () => {
+    const w = track(
+      mount(UiCollapse, {
+        slots: {
+          default: () => [
+            h(UiCollapseItem, { name: "a", title: "A" }, {
+              icon: () => h("svg", { "aria-hidden": "true" }),
+              default: () => "内容",
+            }),
+            h(UiCollapseItem, { name: "b", title: "B" }, { default: () => "内容" }),
+          ],
+        },
+      }),
+    );
+    const items = w.findAll(".collapse__item");
+    expect(items[0].find(".collapse__icon").exists()).toBe(true);
+    /* 这条是关键：空包装元素宽度为 0 但仍吃 flex 的 gap，
+       会把没有图标的标题推右 8px。必须整个不渲染。 */
+    expect(items[1].find(".collapse__icon").exists()).toBe(false);
+  });
+
+  it("图标位在标题之前", () => {
+    const w = track(
+      mount(UiCollapse, {
+        slots: {
+          default: () =>
+            h(UiCollapseItem, { name: "a", title: "A" }, {
+              icon: () => h("span", { class: "fake-icon" }),
+              default: () => "内容",
+            }),
+        },
+      }),
+    );
+    const header = w.get(".collapse__header");
+    const html = header.html();
+    expect(html.indexOf("collapse__icon")).toBeLessThan(html.indexOf("collapse__title"));
+  });
+});
+
 describe("禁用", () => {
   it("原生 disabled，不在 Tab 顺序里", () => {
     const w = track(

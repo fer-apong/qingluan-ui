@@ -38,6 +38,28 @@
     <UiCollapseItem :name="3" title="也可展开">这一项也正常。</UiCollapseItem>
   </UiCollapse>
 
+  <!-- 标题前图标 -->
+  <UiCollapse v-else-if="variant === 'icon'" :default-expanded="['ship']">
+    <UiCollapseItem name="ship" title="配送方式">
+      <template #icon>
+        <UiIcon name="truck" :size="18" aria-hidden="true" />
+      </template>
+      默认顺丰，偏远地区转邮政。
+    </UiCollapseItem>
+    <UiCollapseItem name="refund" title="售后政策">
+      <template #icon>
+        <UiIcon name="rotate-clockwise" :size="18" aria-hidden="true" />
+      </template>
+      七天无理由，运费由买家承担。
+    </UiCollapseItem>
+    <UiCollapseItem name="lock" title="账号安全">
+      <template #icon>
+        <UiIcon name="lock" :size="18" aria-hidden="true" />
+      </template>
+      支持两步验证与登录设备管理。
+    </UiCollapseItem>
+  </UiCollapse>
+
   <!-- 标题层级：h3，进标题导航 -->
   <UiCollapse v-else-if="variant === 'heading'" :default-expanded="['a']">
     <UiCollapseItem name="a" title="配送方式" title-tag="h3">
@@ -66,7 +88,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { UiCollapse, UiCollapseItem } from "@/vue";
+import { UiCollapse, UiCollapseItem, UiIcon } from "@/vue";
 
 /* ============================================================
    UiCollapse 演示岛
@@ -85,7 +107,7 @@ import { UiCollapse, UiCollapseItem } from "@/vue";
 
 withDefaults(
   defineProps<{
-    variant?: "basic" | "accordion" | "extra" | "disabled" | "heading" | "controlled";
+    variant?: "basic" | "accordion" | "extra" | "icon" | "disabled" | "heading" | "controlled";
   }>(),
   { variant: "basic" },
 );

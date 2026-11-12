@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 636
+    "total": 637
   },
   "groups": [
     {
@@ -2631,6 +2631,13 @@
           "selector": ".collapse__header",
           "kind": "组件",
           "note": "标题层级由使用方决定（h2 / h3 / h4 / p），所以这里不能用元素选择器。用 .collapse__heading 上的一组重置把标题的默认字号与外边距抹平 —— 面板标题不该继承文章的标题排版。",
+          "file": "components.css"
+        },
+        {
+          "name": "collapse__icon",
+          "selector": ".collapse__icon",
+          "kind": "组件",
+          "note": "标题前的图标位。⚠️ 颜色用 currentColor 继承标题色 —— 悬停时标题变色，图标跟着变，两色不一致会看起来像图标没被选中。⚠️ 图标本身必须由使用方带 aria-hidden：它是装饰，标题文字已经说明了这一项是什么。组件无法判断插槽里放的是装饰还是信息。",
           "file": "components.css"
         },
         {

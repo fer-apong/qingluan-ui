@@ -40,6 +40,37 @@
 
 摘要**不参与点击热区判断** —— 整行都能点，摘要只是文字。不要指望它单独可点。
 
+### 标题前的图标
+
+`#icon` 插槽放在标题左侧。图标会继承标题的颜色 —— 悬停时标题变色，
+图标跟着变：
+
+<!-- demo: collapse-icon -->
+
+```vue
+<UiCollapse :default-expanded="['ship']">
+  <UiCollapseItem name="ship" title="配送方式">
+    <template #icon>
+      <UiIcon name="truck" :size="18" aria-hidden="true" />
+    </template>
+    默认顺丰，偏远地区转邮政。
+  </UiCollapseItem>
+  <UiCollapseItem name="refund" title="售后政策">
+    <template #icon>
+      <UiIcon name="rotate-clockwise" :size="18" aria-hidden="true" />
+    </template>
+    七天无理由，运费由买家承担。
+  </UiCollapseItem>
+</UiCollapse>
+```
+
+**图标必须自己带 `aria-hidden="true"`。** 它是装饰 —— 标题文字已经说明了
+这一项是什么，再让读屏念一遍图标名会让每个标题都念两个名字。
+组件不替你加：它无法判断你放进插槽的是装饰还是信息。
+
+尺寸建议 18px：比标题字号略大一点，与标题的视觉重量相当；
+用 20px 会让图标压过文字。
+
 ### 手风琴
 
 `accordion` 让同时只展开一项。**受控值的形态也会跟着变**：从数组变成单值。
@@ -186,6 +217,7 @@ function toggleAll() {
 | 插槽 | 作用域 | 内容 |
 |---|---|---|
 | 默认 | `{ open }` | 面板内容 |
+| `#icon` | `{ open }` | 标题前的图标。**必须自带 `aria-hidden="true"`** —— 它是装饰，标题文字已经说明了一切 |
 | `#header` | `{ open }` | 自定义标题结构。给了它就忽略 `title` 属性 |
 | `#extra` | `{ open }` | 右侧摘要 |
 | `#arrow` | `{ open }` | 自定义箭头图标。不给就用内置的旋转箭头 |

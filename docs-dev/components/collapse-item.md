@@ -62,6 +62,7 @@ import { UiCollapse, UiCollapseItem } from "ui-standards";
 | 插槽 | 作用域 | 内容 |
 |---|---|---|
 | 默认 | `{ open }` | 面板内容 |
+| `#icon` | `{ open }` | 标题前的图标。**必须自带 `aria-hidden="true"`** —— 它是装饰，标题文字已经说明了一切 |
 | `#header` | `{ open }` | 自定义标题结构。给了它就忽略 `title` 属性 |
 | `#extra` | `{ open }` | 右侧摘要 |
 | `#arrow` | `{ open }` | 自定义箭头图标。不给就用内置的旋转箭头 |

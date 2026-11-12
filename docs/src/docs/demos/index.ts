@@ -503,6 +503,7 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "collapse-basic": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "basic" }) }),
   "collapse-extra": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "extra" }) }),
   "collapse-accordion": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "accordion" }) }),
+  "collapse-icon": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "icon" }) }),
   "collapse-heading": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "heading" }) }),
   "collapse-disabled": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "disabled" }) }),
   "collapse-controlled": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "controlled" }) }),

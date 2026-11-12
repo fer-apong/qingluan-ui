@@ -3667,3 +3667,41 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 - 禁用实测：`:enabled` 为 `false`，Tab 从第一项直接跳到第三项（跳过禁用项）。
 - 内容留在 DOM：收起状态 `innerText` 仍含被折叠的文字。
 - 432 项测试通过（新增 17 项）；45 个组件 / 218 个演示六段齐全。
+
+## 2026-11-12 · 折叠面板补图标插槽
+
+**依据存档**：[`archive/2026-11-12-折叠面板补图标插槽.md`](archive/2026-11-12-折叠面板补图标插槽.md)
+
+本轮不出号（补 2.8.0 刚交付组件的插槽）。
+
+### 新增
+
+| 位置 | 作用 |
+|---|---|
+| `UiCollapseItem` 的 `#icon` 插槽 | 标题前的图标位，作用域 `{ open }` |
+| `collapse.md` ① 段「标题前的图标」 | 演示 + 代码 + `aria-hidden` 与尺寸的说明 |
+| `collapse.spec.ts` 两项 | `#icon` 给了才渲染、图标位在标题之前 |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `src/styles/components.css` `.collapse__header` | `gap` 从统一 12px 改成基础 8px + 分段补足（图标 +4、箭头 +8、摘要靠 `margin-inline-start: auto`） |
+| `src/styles/components.css` 新增 `.collapse__icon` | `currentColor` 继承、`flex: none`、`margin-inline-end: 4px` |
+| 两页插槽表 | 补 `#icon` 一行，注明「必须自带 `aria-hidden="true"`」 |
+| `DemoCollapse.vue` | 新增 `icon` 变体（配送 / 售后 / 账号安全三项） |
+
+### 修复
+
+- **不能无条件渲染图标包装元素。** 空包装宽度为 0 但仍吃 flex 的 `gap`，
+  会把没有图标的标题推右 8px —— 与 `UiButton` 纯图标偏移是同一个 bug 的
+  两种表现（那次偏 `gap / 2` 因为居中，这里偏整个 `gap` 因为左对齐）。
+  插槽用 `v-if` 控制自身，实测无图标时标题左偏移 **0**。
+
+### 检查
+
+- 实测：图标在标题左侧、间隙 12px；图标色与标题色一致
+  `rgb(10,10,10)`；悬停后一起变 `rgb(3,118,129)`；
+  无图标时标题左偏移 0 且不渲染空包装；SVG 带 `aria-hidden="true"`。
+- 摘要仍靠右：摘要右缘距箭头左缘 15px。
+- 434 项测试通过（新增 2 项）；219 个演示全配代码块。
