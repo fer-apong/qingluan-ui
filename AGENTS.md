@@ -79,11 +79,13 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：干净。`v2.8.0` 已发布并推送 —— 注解式 tag 在远端，`git describe`
+- 工作区：干净。`v2.8.1` 已发布并推送 —— 注解式 tag 在远端，`git describe`
   报的就是它，没有待提交改动
-- 基线：`v2.8.0` 是当前基线 —— 新增 `UiCollapse` / `UiCollapseItem`
-  （折叠时留 DOM、标题是原生 button、面板 inert），放在侧栏「其他」组与
-  表格同级。历史版本交给 `git log` 与 `CHANGELOG.md`
+- 基线：`v2.8.1` 是当前基线 —— 折叠面板补上 `#icon` 插槽，折叠项不再单独
+  成页（并入父页），组件页的文字清理成只写使用者需要的内容。
+  **`CHANGELOG.md` 此前停在 `2.4.43`，`2.4.44`–`2.7.0` 共 8 个版本仍缺
+  面向使用方的条目**（本轮只补了 2.8.0 / 2.8.1）。历史版本交给
+  `git log` 与 `CHANGELOG.md`
 - 进行中：组件页按「一页页过」整理。已过 25 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer /
   prose / side-nav / breadcrumb / list / steps / step-tabs / back-to-top /
