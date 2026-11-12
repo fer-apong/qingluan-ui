@@ -1848,96 +1848,113 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 /* 卡片模式：窄到放不下时把每一行转成一张卡片，标签由单元格自己的
    data-label 提供（组件不知道列名，::before 也不知道）。
    --table-card-min 是卡片最小宽度：低于它就不再横排，改为减少每行张数。
-   240 是按「属性：preset」这类中英混排的典型长度量的。 */
+   240 是按「属性：preset」这类中英混排的典型长度量的。
+
+   ⚠️ 10 行及以上的表不卡片化，退回横向滚动。
+      卡片把「一屏能扫的行」变成「要往下翻的长条」：10 行表格在手机上
+      约 10 屏，读者既比不了行、也找不到位置。这个阈值由 CSS 自己判断
+      （下面的 :has 闸门），**作者不需要额外传参** —— 传了 responsive="cards"
+      也不会生效，规则交给版式而不是记忆。
+
+   ⚠️ 闸门用 `:not(:has(tbody > tr:nth-child(10)))` 而不是「先卡片化、
+      再写一套撤销规则」：卡片规则整段不生效时，基座表格样式一个字都不用改，
+      也就不存在「撤销漏了一条」这种 bug。代价是闸门要重复十次 ——
+      所以这里用 CSS 嵌套把它提成一层，让条件只出现一次。
+      嵌套是 Baseline 2023，本仓库基线是 Baseline 2024。 */
 @container (max-width: 640px) {
-  .table--cards {
+  /* 只有「数据行不足 10 行」时才进入卡片模式。
+     :nth-child(10) 数的是 tbody 的直接子元素，<tfoot> 的合计行不参与 ——
+     合计行本来也不该被算成一条数据。 */
+  .table--cards:not(:has(tbody > tr:nth-child(10))) {
     /* 表格自身不参与网格：由 tbody 变网格，table 保持 display: table，
        这样表格语义不会被 display 改写（实测 table/row/cell/columnheader
        四类角色在两种模式下完全一致）。 */
-    border-collapse: separate;
-    border-spacing: 0;
-  }
+    & {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
 
-  /* 表头视觉隐藏、保留给读屏。用 position: absolute 而不是 display: none ——
-     后者会把 columnheader 角色一起拿掉，卡片里的「属性：」就没有列名可对应。 */
-  .table--cards thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+    /* 表头视觉隐藏、保留给读屏。用 position: absolute 而不是 display: none ——
+       后者会把 columnheader 角色一起拿掉，卡片里的「属性：」就没有列名可对应。 */
+    & thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
 
-  /* 行变卡片，横排、排不下换行。
-     ⚠️ 等宽靠 1fr；行内等高靠 grid 的默认 align-items: stretch ——
-        「不要」给 tr 加 margin 做间距，那会让最后一行底部多出一条空隙。
-        间距一律用 gap。 */
-  .table--cards tbody {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(var(--table-card-min, 240px), 1fr));
-    gap: var(--space-3);
-  }
+    /* 行变卡片，横排、排不下换行。
+       ⚠️ 等宽靠 1fr；行内等高靠 grid 的默认 align-items: stretch ——
+          「不要」给 tr 加 margin 做间距，那会让最后一行底部多出一条空隙。
+          间距一律用 gap。 */
+    & tbody {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--table-card-min, 240px), 1fr));
+      gap: var(--space-3);
+    }
 
-  .table--cards tr {
-    display: block;
-    padding: var(--space-3) var(--space-4);
-    background: var(--surface-card);
-    border: var(--border-width) solid var(--border-subtle);
-    border-radius: var(--radius-card);
-  }
+    & tr {
+      display: block;
+      padding: var(--space-3) var(--space-4);
+      background: var(--surface-card);
+      border: var(--border-width) solid var(--border-subtle);
+      border-radius: var(--radius-card);
+    }
 
-  /* 字段是「标签：值」的 flex 行。
-     ⚠️ 顶部对齐（flex-start）是默认值，不要改成 space-between：
-        表格转卡片后读者要横向比较同一字段，末行一旦贴底就比不了了。 */
-  .table--cards th,
-  .table--cards td {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-2);
-    padding: 2px 0;
-    border: 0;
-    text-align: left;
-    /* 卡片里必须允许折行 —— 基座的 nowrap 规则在这里会把卡片撑破 */
-    white-space: normal;
-    /* ⚠️ 行标题（th）在卡片里只是普通字段，必须清掉表头背景。
-       基座给 th 设了 background: --surface-subtle（表格里那是列头底色），
-       卡片模式下会变成每张卡第一行一条灰带，看起来像标题栏 —— 但它
-       只是个参数名。 */
-    background: transparent;
-    font-size: inherit;
-    font-weight: inherit;
-    color: var(--text-body);
-  }
+    /* 字段是「标签：值」的 flex 行。
+       ⚠️ 顶部对齐（flex-start）是默认值，不要改成 space-between：
+          表格转卡片后读者要横向比较同一字段，末行一旦贴底就比不了了。 */
+    & th,
+    & td {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      padding: 2px 0;
+      border: 0;
+      text-align: left;
+      /* 卡片里必须允许折行 —— 基座的 nowrap 规则在这里会把卡片撑破 */
+      white-space: normal;
+      /* ⚠️ 行标题（th）在卡片里只是普通字段，必须清掉表头背景。
+         基座给 th 设了 background: --surface-subtle（表格里那是列头底色），
+         卡片模式下会变成每张卡第一行一条灰带，看起来像标题栏 —— 但它
+         只是个参数名。 */
+      background: transparent;
+      font-size: inherit;
+      font-weight: inherit;
+      color: var(--text-body);
+    }
 
-  .table--cards [data-label]::before {
-    content: attr(data-label) "：";
-    flex: none;
-    color: var(--text-secondary);
-  }
+    & [data-label]::before {
+      content: attr(data-label) "：";
+      flex: none;
+      color: var(--text-secondary);
+    }
 
-  /* 首列在基座里被弱化成次要文字色（当作键名列）。卡片模式下每个字段
-     都有标签了，值应该统一用正文色 —— 否则第一张卡的「属性：」值比
-     其余字段淡一档，像是不可用。 */
-  .table--cards td:first-child {
-    color: var(--text-body);
-  }
+    /* 首列在基座里被弱化成次要文字色（当作键名列）。卡片模式下每个字段
+       都有标签了，值应该统一用正文色 —— 否则第一张卡的「属性：」值比
+       其余字段淡一档，像是不可用。 */
+    & td:first-child {
+      color: var(--text-body);
+    }
 
-  /* 数字列在卡片里不右对齐 —— 每一行只有一个数字，右对齐会把它推到
-     卡片最右侧、与上面的标签脱开八丈远。 */
-  .table--cards .num {
-    text-align: left;
-  }
+    /* 数字列在卡片里不右对齐 —— 每一行只有一个数字，右对齐会把它推到
+       卡片最右侧、与上面的标签脱开八丈远。 */
+    & .num {
+      text-align: left;
+    }
 
-  /* 高亮行在卡片模式：整张卡片加边，而不是只染单元格背景 ——
-     卡片有自己的底色，只染单元格会露出卡片底色。 */
-  .table--cards tr.hl {
-    background: var(--surface-tint-2);
-    border-color: var(--border-brand);
-  }
-  .table--cards tr.hl td,
-  .table--cards tr.hl th {
-    background: transparent;
+    /* 高亮行在卡片模式：整张卡片加边，而不是只染单元格背景 ——
+       卡片有自己的底色，只染单元格会露出卡片底色。 */
+    & tr.hl {
+      background: var(--surface-tint-2);
+      border-color: var(--border-brand);
+    }
+    & tr.hl td,
+    & tr.hl th {
+      background: transparent;
+    }
   }
 }
 

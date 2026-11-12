@@ -120,6 +120,21 @@ for (const abs of targets) {
   }
 }
 
+/* ---------- ⑤ 卡片模式的行数闸门必须在 ----------
+   ≥10 行的表不能卡片化（一屏能扫的行变成要往下翻的长条）。
+   这条由 CSS 的 :has 闸门实现，删掉它不会报任何错 —— 只会让所有长表
+   在手机上变成 10 屏卡片。所以这里守一句：闸门选择器必须还在。 */
+{
+  const css = fs.readFileSync(path.join(ROOT, "src", "styles", "components.css"), "utf8");
+  if (!/\.table--cards:not\(:has\(tbody\s*>\s*tr:nth-child\(10\)\)\)/.test(css)) {
+    problems.push(
+      "components.css 里找不到卡片模式的行数闸门 " +
+        "(.table--cards:not(:has(tbody > tr:nth-child(10)))) —— " +
+        "删掉它会让 ≥10 行的表也卡片化，手机上变成 10 屏长条",
+    );
+  }
+}
+
 const summary =
   `${stats.files} 个文件 / ${stats.tables} 张表 / ${stats.th} 个 th / ` +
   `${stats.wraps} 个滚动容器 / ${stats.cardTables} 张卡片表`;
