@@ -32,7 +32,8 @@
 <p class="sub">它只负责三件「漏了不报错、但只有键盘与读屏用户会撞上」的事：<code>caption</code> 必填、滚动区域可聚焦、语义角色正确。</p>
 <h2 id="h2-外观">① 外观</h2>
 <p class="sub">表格样式来自 <code>.table</code> 这套类，组件与手写 HTML 结果完全一致。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-basic"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTable caption=&quot;构建产物体积&quot;&gt;
+<p class="sub"><b>宽度够就一定是表格形态 —— 但判据是这张表自己的容器宽度，不是屏幕宽度。</b> 下面三段演示都用整行排版（854px）所以是表格；把同样的表放进 400px 的侧栏，桌面宽屏上也会变卡片。这不是 bug：400px 里排四列本来就放不下。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-basic"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTable caption=&quot;构建产物体积&quot;&gt;
   &lt;template #head&gt;
     &lt;tr&gt;
       &lt;th scope=&quot;col&quot;&gt;文件&lt;/th&gt;
@@ -50,7 +51,7 @@
 <h3 id="h3-标题默认只给读屏">标题默认只给读屏</h3>
 <p class="sub"><code>caption</code> 是<b>必填</b>的，但默认<b>视觉隐藏</b>（<code>.u-sr-only</code>）。</p>
 <p class="sub">理由：它是读屏用户在表格导航里区分「哪张表」的唯一依据，但视觉上每张表上方多一行字会明显改变页面观感。需要显示时传 <code>caption-visible</code>：</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-caption-visible"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTable caption=&quot;构建产物体积&quot; caption-visible&gt;
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-caption-visible"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTable caption=&quot;构建产物体积&quot; caption-visible&gt;
   &lt;template #head&gt;
     &lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;文件&lt;/th&gt;&lt;th scope=&quot;col&quot; class=&quot;num&quot;&gt;体积&lt;/th&gt;&lt;/tr&gt;
   &lt;/template&gt;
@@ -81,7 +82,7 @@
 <p class="sub">卡片里的每个字段是「标签：值」两段，<b>标签来自单元格自己的 <code>data-label</code></b>。组件不知道列名，<code>::before</code> 也不知道——这是「不要列模型」的必然代价。</p>
 <h3 id="h3-合计行">合计行</h3>
 <p class="sub"><code>#foot</code> 渲染 <code>&lt;tfoot&gt;</code>，自带一条加重上边框：</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-foot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTable caption=&quot;第三季度收入&quot; caption-visible&gt;
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-foot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTable caption=&quot;第三季度收入&quot; caption-visible&gt;
   &lt;template #head&gt;
     &lt;tr&gt;
       &lt;th scope=&quot;col&quot;&gt;月份&lt;/th&gt;

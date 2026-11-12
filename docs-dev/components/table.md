@@ -10,6 +10,11 @@
 
 表格样式来自 `.table` 这套类，组件与手写 HTML 结果完全一致。
 
+**宽度够就一定是表格形态 —— 但判据是这张表自己的容器宽度，不是屏幕宽度。**
+下面三段演示都用整行排版（854px）所以是表格；把同样的表放进 400px 的侧栏，
+桌面宽屏上也会变卡片。这不是 bug：400px 里排四列本来就放不下。
+
+<!-- demo-layout: stack -->
 <!-- demo: table-basic -->
 
 ```vue
@@ -39,6 +44,7 @@
 理由：它是读屏用户在表格导航里区分「哪张表」的唯一依据，但视觉上每张表上方
 多一行字会明显改变页面观感。需要显示时传 `caption-visible`：
 
+<!-- demo-layout: stack -->
 <!-- demo: table-caption-visible -->
 
 ```vue
@@ -87,6 +93,7 @@
 
 `#foot` 渲染 `<tfoot>`，自带一条加重上边框：
 
+<!-- demo-layout: stack -->
 <!-- demo: table-foot -->
 
 ```vue
