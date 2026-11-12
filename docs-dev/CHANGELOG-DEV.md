@@ -3622,3 +3622,48 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
   桌面各档正文列都在 724 以上，表格全部保持形态；只有 900px 一档正文掉到
   600（页内目录仍占位），才转卡片。
+
+## 2026-11-12 · 新增折叠面板组件（v2.8.0）
+
+**依据存档**：[`archive/2026-11-12-新增折叠面板组件.md`](archive/2026-11-12-新增折叠面板组件.md)
+
+### 新增
+
+| 位置 | 作用 |
+|---|---|
+| `src/vue/components/UiCollapse.vue` | 容器：受控 / 非受控、`accordion`、`update:expanded` 与 `toggle` 事件 |
+| `src/vue/components/UiCollapseItem.vue` | 一项：原生 `<button>` 标题 + `inert` 面板 + `#header` / `#extra` / `#arrow` 插槽 |
+| `src/vue/components/collapse-context.ts` | provide/inject 契约与 `CollapseName` 类型 |
+| `src/styles/components.css` | `.collapse` 一套类；`0fr → 1fr` 高度过渡；三层结构（panel / body / content） |
+| `docs-dev/components/collapse.md` | 六段组件页，6 个演示 |
+| `docs-dev/components/collapse-item.md` | 子组件页（check-components 要求每个导出都有一页） |
+| `docs/src/docs/demos/DemoCollapse.vue` | 6 个演示变体 |
+| `src/vue/__tests__/collapse.spec.ts` | 17 项：语义、留 DOM、inert、手风琴、受控、禁用、单独使用 |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `docs/build-component-pages.mjs` | 「其他」组改成**显式定义**（`table`, `collapse`, `collapse-item`），不再靠 leftovers 兜底 |
+| `src/vue/index.ts` | 导出两个组件与 `CollapseName` |
+
+### 修复
+
+- **`0fr` 的网格轨道不接受 padding。** 第一版把 `overflow: hidden` 与
+  `padding-bottom` 写在同一个 `.collapse__body` 上，收起状态的面板高度是
+  **16px**（正好等于 padding），内容没被藏起来。原因：`0fr` 的最小尺寸是
+  「内容的最小内容尺寸」，而 padding 不可压缩，元素的 padding 也不会被
+  自己的 `overflow` 裁掉。拆成三层后收起项 `grid-template-rows: 0px`、
+  面板高 0。
+
+### 检查
+
+- 实测（Chromium，组件页）：三项 `aria-expanded` 为 `[true,false,false]`，
+  `inert` 为 `[false,true,true]`，收起项 `panelH: 0`，箭头角度
+  开 `-135°` / 收 `45°`。
+- 键盘实测：点第二项能开；焦点在第三项时按 `Space` 也能开。
+- 手风琴实测：开第二项后第一项自动收起（`[false,true,false]`）。
+- 受控实测：点外部按钮，两项 `aria-expanded` 同时从 `true` 变 `false`。
+- 禁用实测：`:enabled` 为 `false`，Tab 从第一项直接跳到第三项（跳过禁用项）。
+- 内容留在 DOM：收起状态 `innerText` 仍含被折叠的文字。
+- 432 项测试通过（新增 17 项）；45 个组件 / 218 个演示六段齐全。

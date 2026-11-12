@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 624
+    "total": 636
   },
   "groups": [
     {
@@ -2597,12 +2597,103 @@
           "kind": "组件",
           "note": "",
           "file": "components.css"
+        }
+      ]
+    },
+    {
+      "title": "20. 折叠面板",
+      "kind": "组件",
+      "file": "components.css",
+      "classes": [
+        {
+          "name": "collapse",
+          "selector": ".collapse",
+          "kind": "组件",
+          "note": "",
+          "file": "components.css"
+        },
+        {
+          "name": "collapse__item",
+          "selector": ".collapse__item",
+          "kind": "组件",
+          "note": "分隔线由每一项的上边框给，容器不画框 —— 这样「最后一项下面不封口」，与列表的 .list--divided 同一套语言。",
+          "file": "components.css"
+        },
+        {
+          "name": "collapse__heading",
+          "selector": ".collapse__heading",
+          "kind": "组件",
+          "note": "标题层级由使用方决定（h2 / h3 / h4 / p），所以这里不能用元素选择器。用 .collapse__heading 上的一组重置把标题的默认字号与外边距抹平 —— 面板标题不该继承文章的标题排版。",
+          "file": "components.css"
+        },
+        {
+          "name": "collapse__header",
+          "selector": ".collapse__header",
+          "kind": "组件",
+          "note": "标题层级由使用方决定（h2 / h3 / h4 / p），所以这里不能用元素选择器。用 .collapse__heading 上的一组重置把标题的默认字号与外边距抹平 —— 面板标题不该继承文章的标题排版。",
+          "file": "components.css"
+        },
+        {
+          "name": "collapse__title",
+          "selector": ".collapse__title",
+          "kind": "组件",
+          "note": "标题占满剩余空间，把 extra 与箭头推到右边",
+          "file": "components.css"
+        },
+        {
+          "name": "collapse__extra",
+          "selector": ".collapse__extra",
+          "kind": "组件",
+          "note": "右侧摘要。次要文字色，不参与点击热区以外的强调",
+          "file": "components.css"
+        },
+        {
+          "name": "collapse__arrow",
+          "selector": ".collapse__arrow",
+          "kind": "组件",
+          "note": "箭头：用边框画，不依赖图标名。⚠️ 只在「已展开」时旋转，两态都是同一个字形 —— 换图标（▸ → ▾）会让它在过渡中消失一帧。",
+          "file": "components.css"
+        },
+        {
+          "name": "collapse__item--open",
+          "selector": ".collapse__item--open .collapse__arrow",
+          "kind": "组件",
+          "note": "箭头：用边框画，不依赖图标名。⚠️ 只在「已展开」时旋转，两态都是同一个字形 —— 换图标（▸ → ▾）会让它在过渡中消失一帧。",
+          "file": "components.css"
+        },
+        {
+          "name": "collapse__panel",
+          "selector": ".collapse__panel",
+          "kind": "组件",
+          "note": "面板：0fr → 1fr 的高度过渡。⚠️ 不用 max-height 猜一个上限 —— 内容高过上限会被截断，而猜大了动画前段会「空跑」一段看不见的位移。",
+          "file": "components.css"
+        },
+        {
+          "name": "collapse__body",
+          "selector": ".collapse__body",
+          "kind": "组件",
+          "note": "⚠️ 这三层缺一不可，每一层只做一件事：.collapse__panel 外层网格，0fr ↔ 1fr .collapse__body 被压扁的那层：overflow: hidden + min-height: 0 .collapse__content 内容本体：padding 在这里⚠️ padding 绝不能和 overflow: hidden 写在同一层。0fr 的最小尺寸是「内容的最小内容尺寸」，而 padding 不可压缩 —— 实测把 padding-bottom 放在有 overflow 的那层，收起后 grid 轨道仍是 16px（正好等于 padding），内容并没有被藏起来。拆成三层后 padding 属于最内层，被外层整体裁掉。",
+          "file": "components.css"
+        },
+        {
+          "name": "collapse__content",
+          "selector": ".collapse__content",
+          "kind": "组件",
+          "note": "⚠️ 这三层缺一不可，每一层只做一件事：.collapse__panel 外层网格，0fr ↔ 1fr .collapse__body 被压扁的那层：overflow: hidden + min-height: 0 .collapse__content 内容本体：padding 在这里⚠️ padding 绝不能和 overflow: hidden 写在同一层。0fr 的最小尺寸是「内容的最小内容尺寸」，而 padding 不可压缩 —— 实测把 padding-bottom 放在有 overflow 的那层，收起后 grid 轨道仍是 16px（正好等于 padding），内容并没有被藏起来。拆成三层后 padding 属于最内层，被外层整体裁掉。",
+          "file": "components.css"
+        },
+        {
+          "name": "collapse__item--disabled",
+          "selector": ".collapse__item--disabled .collapse__header",
+          "kind": "组件",
+          "note": "禁用：整项不可展开。cursor 与颜色一起降级 —— 只降颜色会让人反复点。",
+          "file": "components.css"
         },
         {
           "name": "swatch",
           "selector": ".swatch",
           "kind": "组件",
-          "note": "表格内部的色块（色值列常用）。⚠️ 叫 .swatch 不叫 .sw —— .sw 太短，页面里做一个「开关按钮」类很容易撞上（layout.html 的演示按钮就撞过），撞了不报错、只是悄悄继承这里的 13×13 尺寸，按钮被压成一个小方块，极难排查。",
+          "note": "表格内部的色块（色值列常用）。⚠️ 叫 .swatch 不叫 .sw —— .sw 太短，页面里做一个「开关按钮」类很容易撞上（layout.html 的演示按钮就撞过），撞了不报错、只是悄悄继承这里的 13×13 尺寸，按钮被压成一个方块，极难排查。",
           "file": "components.css"
         }
       ]

@@ -55,15 +55,15 @@
     <h2>02 全量清单</h2>
 
     <!-- CLASSES:BEGIN -->
-    <p class="cs-summary" data-total="624" data-undemo="250">
-      共 <b>624</b> 个类，其中 <b>374</b> 个在左侧各页有真实演示，
+    <p class="cs-summary" data-total="636" data-undemo="250">
+      共 <b>636</b> 个类，其中 <b>386</b> 个在左侧各页有真实演示，
       <b class="cs-none">250</b> 个暂无演示（标为「未演示」）。
       本表由 <span class="mono">scripts/build-class-index.mjs</span> 从样式表生成，
       与源码逐行对应。
     </p>
 
 <details class="cs-index">
-      <summary>分组索引（51 组 · 8 个样式表）</summary>
+      <summary>分组索引（52 组 · 8 个样式表）</summary>
       <div class="cs-index__file">
         <div class="cs-index__file-name">layout.css <span class="cs-none">8 组</span><span class="cs-index__note">布局：容器、栅格、区块节奏</span></div>
         <ul class="cs-index__list">
@@ -78,7 +78,7 @@
         </ul>
       </div>
       <div class="cs-index__file">
-        <div class="cs-index__file-name">components.css <span class="cs-none">21 组</span><span class="cs-index__note">表单与交互组件。节号取自源码横幅注释；第 16 节「移动端：触摸目标放大」只覆盖已有类的媒体查询、不定义新类，故不在表中</span></div>
+        <div class="cs-index__file-name">components.css <span class="cs-none">22 组</span><span class="cs-index__note">表单与交互组件。节号取自源码横幅注释；第 16 节「移动端：触摸目标放大」只覆盖已有类的媒体查询、不定义新类，故不在表中</span></div>
         <ul class="cs-index__list">
           <li><a href="#g-field">1. 表单结构</a> <span class="cs-none">9</span></li>
           <li><a href="#g-input">2. 输入框 / 文本域</a> <span class="cs-none">15</span></li>
@@ -96,7 +96,8 @@
           <li><a href="#g-stepper-row">14. 数字步进器</a> <span class="cs-none">8</span></li>
           <li><a href="#g-slider">15. 滑块</a> <span class="cs-none">9</span></li>
           <li><a href="#g-table">17. 数据表格</a> <span class="cs-none">7</span></li>
-          <li><a href="#g-tablewrap">滚动容器 + 卡片模式</a> <span class="cs-none">2</span></li>
+          <li><a href="#g-tablewrap">滚动容器 + 卡片模式</a> <span class="cs-none">1</span></li>
+          <li><a href="#g-collapse">20. 折叠面板</a> <span class="cs-none">13</span></li>
           <li><a href="#g-hero">Hero —— 首屏大图区（布局原语，不是组件）</a> <span class="cs-none">2</span></li>
           <li><a href="#g-img-frame--1x1">18. 图片</a> <span class="cs-none">19</span></li>
           <li><a href="#g-icon">19. 图标</a> <span class="cs-none">7</span></li>
@@ -2515,7 +2516,7 @@
       </table>
     </div>
 
-    <h3 class="cs-group" id="g-tablewrap">滚动容器 + 卡片模式 <span>2 个 · 组件</span></h3>
+    <h3 class="cs-group" id="g-tablewrap">滚动容器 + 卡片模式 <span>1 个 · 组件</span></h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="滚动容器 + 卡片模式 类名">
       <table class="cs-table table--cards">
         <caption class="u-sr-only">滚动容器 + 卡片模式 类名</caption>
@@ -2529,11 +2530,95 @@
           <td data-label="演示页" class="cs-demo"><a href="colors.html">colors</a> · <a href="components.html">components</a> · <a href="dark.html">dark</a></td>
           <td data-label="来源" class="mono cs-src">components.css:1873</td>
         </tr>
-        <tr data-name="swatch" data-note="表格内部的色块（色值列常用）。⚠️ 叫 .swatch 不叫 .sw —— .sw 太短，页面里做一个「开关按钮」类很容易撞上（layout.html 的演示按钮就撞过），撞了不报错、只是悄悄继承这里的 13×13 尺寸，按钮被压成一个小方块，极难排查。">
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-collapse">20. 折叠面板 <span>13 个 · 组件</span></h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="20. 折叠面板 类名">
+      <table class="cs-table table--cards">
+        <caption class="u-sr-only">20. 折叠面板 类名</caption>
+        <thead>
+          <tr><th scope="col">类名</th><th scope="col">说明与写法</th><th scope="col">演示页</th><th scope="col">来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="collapse" data-note="">
+          <td data-label="类名" class="mono cs-name">.collapse</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:2043</td>
+        </tr>
+        <tr data-name="collapse__item" data-note="分隔线由每一项的上边框给，容器不画框 —— 这样「最后一项下面不封口」，与列表的 .list--divided 同一套语言。">
+          <td data-label="类名" class="mono cs-name">.collapse__item</td>
+          <td data-label="说明与写法" class="cs-note">分隔线由每一项的上边框给，容器不画框 —— 这样「最后一项下面不封口」，与列表的 .list--divided 同一套语言。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:2050</td>
+        </tr>
+        <tr data-name="collapse__heading" data-note="标题层级由使用方决定（h2 / h3 / h4 / p），所以这里不能用元素选择器。用 .collapse__heading 上的一组重置把标题的默认字号与外边距抹平 —— 面板标题不该继承文章的标题排版。">
+          <td data-label="类名" class="mono cs-name">.collapse__heading</td>
+          <td data-label="说明与写法" class="cs-note">标题层级由使用方决定（h2 / h3 / h4 / p），所以这里不能用元素选择器。用 .collapse__heading 上的一组重置把标题的默认字号与外边距抹平 —— 面板标题不该继承文章的标题排版。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:2057</td>
+        </tr>
+        <tr data-name="collapse__header" data-note="标题层级由使用方决定（h2 / h3 / h4 / p），所以这里不能用元素选择器。用 .collapse__heading 上的一组重置把标题的默认字号与外边距抹平 —— 面板标题不该继承文章的标题排版。">
+          <td data-label="类名" class="mono cs-name">.collapse__header</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:2064</td>
+        </tr>
+        <tr data-name="collapse__title" data-note="标题占满剩余空间，把 extra 与箭头推到右边">
+          <td data-label="类名" class="mono cs-name">.collapse__title</td>
+          <td data-label="说明与写法" class="cs-note">标题占满剩余空间，把 extra 与箭头推到右边</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:2092</td>
+        </tr>
+        <tr data-name="collapse__extra" data-note="右侧摘要。次要文字色，不参与点击热区以外的强调">
+          <td data-label="类名" class="mono cs-name">.collapse__extra</td>
+          <td data-label="说明与写法" class="cs-note">右侧摘要。次要文字色，不参与点击热区以外的强调</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:2099</td>
+        </tr>
+        <tr data-name="collapse__arrow" data-note="箭头：用边框画，不依赖图标名。⚠️ 只在「已展开」时旋转，两态都是同一个字形 —— 换图标（▸ → ▾）会让它在过渡中消失一帧。">
+          <td data-label="类名" class="mono cs-name">.collapse__arrow</td>
+          <td data-label="说明与写法" class="cs-note">箭头：用边框画，不依赖图标名。⚠️ 只在「已展开」时旋转，两态都是同一个字形 —— 换图标（▸ → ▾）会让它在过渡中消失一帧。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:2109</td>
+        </tr>
+        <tr data-name="collapse__item--open" data-note="箭头：用边框画，不依赖图标名。⚠️ 只在「已展开」时旋转，两态都是同一个字形 —— 换图标（▸ → ▾）会让它在过渡中消失一帧。">
+          <td data-label="类名" class="mono cs-name">.collapse__item--open</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:2120</td>
+        </tr>
+        <tr data-name="collapse__panel" data-note="面板：0fr → 1fr 的高度过渡。⚠️ 不用 max-height 猜一个上限 —— 内容高过上限会被截断，而猜大了动画前段会「空跑」一段看不见的位移。">
+          <td data-label="类名" class="mono cs-name">.collapse__panel</td>
+          <td data-label="说明与写法" class="cs-note">面板：0fr → 1fr 的高度过渡。⚠️ 不用 max-height 猜一个上限 —— 内容高过上限会被截断，而猜大了动画前段会「空跑」一段看不见的位移。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:2127</td>
+        </tr>
+        <tr data-name="collapse__body" data-note="⚠️ 这三层缺一不可，每一层只做一件事：.collapse__panel 外层网格，0fr ↔ 1fr .collapse__body 被压扁的那层：overflow: hidden + min-height: 0 .collapse__content 内容本体：padding 在这里⚠️ padding 绝不能和 overflow: hidden 写在同一层。0fr 的最小尺寸是「内容的最小内容尺寸」，而 padding 不可压缩 —— 实测把 padding-bottom 放在有 overflow 的那层，收起后 grid 轨道仍是 16px（正好等于 padding），内容并没有被藏起来。拆成三层后 padding 属于最内层，被外层整体裁掉。">
+          <td data-label="类名" class="mono cs-name">.collapse__body</td>
+          <td data-label="说明与写法" class="cs-note">⚠️ 这三层缺一不可，每一层只做一件事：.collapse__panel 外层网格，0fr ↔ 1fr .collapse__body 被压扁的那层：overflow: hidden + min-height: 0 .collapse__content 内容本体：padding 在这里⚠️ padding 绝不能和 overflow: hidden 写在同一层。0fr 的最小尺寸是「内容的最小内容尺寸」，而 padding 不可压缩 —— 实测把 padding-bottom 放在有 overflow 的那层，收起后 grid 轨道仍是 16px（正好等于 padding），内容并没有被藏起来。拆成三层后 padding 属于最内层，被外层整体裁掉。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:2147</td>
+        </tr>
+        <tr data-name="collapse__content" data-note="⚠️ 这三层缺一不可，每一层只做一件事：.collapse__panel 外层网格，0fr ↔ 1fr .collapse__body 被压扁的那层：overflow: hidden + min-height: 0 .collapse__content 内容本体：padding 在这里⚠️ padding 绝不能和 overflow: hidden 写在同一层。0fr 的最小尺寸是「内容的最小内容尺寸」，而 padding 不可压缩 —— 实测把 padding-bottom 放在有 overflow 的那层，收起后 grid 轨道仍是 16px（正好等于 padding），内容并没有被藏起来。拆成三层后 padding 属于最内层，被外层整体裁掉。">
+          <td data-label="类名" class="mono cs-name">.collapse__content</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:2152</td>
+        </tr>
+        <tr data-name="collapse__item--disabled" data-note="禁用：整项不可展开。cursor 与颜色一起降级 —— 只降颜色会让人反复点。">
+          <td data-label="类名" class="mono cs-name">.collapse__item--disabled</td>
+          <td data-label="说明与写法" class="cs-note">禁用：整项不可展开。cursor 与颜色一起降级 —— 只降颜色会让人反复点。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:2168</td>
+        </tr>
+        <tr data-name="swatch" data-note="表格内部的色块（色值列常用）。⚠️ 叫 .swatch 不叫 .sw —— .sw 太短，页面里做一个「开关按钮」类很容易撞上（layout.html 的演示按钮就撞过），撞了不报错、只是悄悄继承这里的 13×13 尺寸，按钮被压成一个方块，极难排查。">
           <td data-label="类名" class="mono cs-name">.swatch</td>
-          <td data-label="说明与写法" class="cs-note">表格内部的色块（色值列常用）。⚠️ 叫 .swatch 不叫 .sw —— .sw 太短，页面里做一个「开关按钮」类很容易撞上（layout.html 的演示按钮就撞过），撞了不报错、只是悄悄继承这里的 13×13 尺寸，按钮被压成一个小方块，极难排查。</td>
+          <td data-label="说明与写法" class="cs-note">表格内部的色块（色值列常用）。⚠️ 叫 .swatch 不叫 .sw —— .sw 太短，页面里做一个「开关按钮」类很容易撞上（layout.html 的演示按钮就撞过），撞了不报错、只是悄悄继承这里的 13×13 尺寸，按钮被压成一个方块，极难排查。</td>
           <td data-label="演示页" class="cs-demo"><a href="colors.html">colors</a> · <a href="dark.html">dark</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2013</td>
+          <td data-label="来源" class="mono cs-src">components.css:2180</td>
         </tr>
         </tbody>
       </table>
@@ -2551,13 +2636,13 @@
           <td data-label="类名" class="mono cs-name">.hero</td>
           <td data-label="说明与写法" class="cs-note">首屏大图区：只管高度与分层，图片用 .img-frame 叠。</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2051</td>
+          <td data-label="来源" class="mono cs-src">components.css:2218</td>
         </tr>
         <tr data-name="img-frame" data-note="hero 里的图片铺满整块。⚠️ 圆角不在这里处理：.img-frame 的 border-radius 在 components 层，layout 层写 border-radius: 0 会被它覆盖（层顺序 layout → components）。使用方用现成的 .img-frame--none 变体。⚠️ 铺满这几条能生效，是因为 .img-frame 只管圆角与背景，没有自己设 position / inset —— 层叠上这里加得更具体。">
           <td data-label="类名" class="mono cs-name">.img-frame</td>
           <td data-label="说明与写法" class="cs-note">hero 里的图片铺满整块。⚠️ 圆角不在这里处理：.img-frame 的 border-radius 在 components 层，layout 层写 border-radius: 0 会被它覆盖（层顺序 layout → components）。使用方用现成的 .img-frame--none 变体。⚠️ 铺满这几条能生效，是因为 .img-frame 只管圆角与背景，没有自己设 position / inset —— 层叠上这里加得更具体。</td>
           <td data-label="演示页" class="cs-demo"><a href="images.html">images</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2072</td>
+          <td data-label="来源" class="mono cs-src">components.css:2239</td>
         </tr>
         </tbody>
       </table>
@@ -2575,115 +2660,115 @@
           <td data-label="类名" class="mono cs-name">.img-frame--1x1</td>
           <td data-label="说明与写法" class="cs-note">比例：四个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。前三个是「选一个用」的档位；--split 是「跟着断点换比例」的形态类，专给图文大卡：桌面半幅用 4:3，手机满宽堆叠后换 16:9（见 images.html 第 02 节）。</td>
           <td data-label="演示页" class="cs-demo"><a href="images.html">images</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2127</td>
+          <td data-label="来源" class="mono cs-src">components.css:2294</td>
         </tr>
         <tr data-name="img-frame--3x2" data-note="比例：四个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。前三个是「选一个用」的档位；--split 是「跟着断点换比例」的形态类，专给图文大卡：桌面半幅用 4:3，手机满宽堆叠后换 16:9（见 images.html 第 02 节）。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.img-frame--3x2</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2128</td>
+          <td data-label="来源" class="mono cs-src">components.css:2295</td>
         </tr>
         <tr data-name="img-frame--4x3" data-note="比例：四个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。前三个是「选一个用」的档位；--split 是「跟着断点换比例」的形态类，专给图文大卡：桌面半幅用 4:3，手机满宽堆叠后换 16:9（见 images.html 第 02 节）。">
           <td data-label="类名" class="mono cs-name">.img-frame--4x3</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="images.html">images</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2129</td>
+          <td data-label="来源" class="mono cs-src">components.css:2296</td>
         </tr>
         <tr data-name="img-frame--split" data-note="图文大卡：桌面 4:3 → 手机 16:9。⚠️ 为什么不做成两个类让使用方自己配媒体查询：那样每张图文大卡都要复制一遍断点，而断点值一旦调整就会漏改。形态类把这件事收在一处。⚠️ 切比例会改变可见区域，配这个类的那张图必须构图居中（同时加 .img-frame--center）。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.img-frame--split</td>
           <td data-label="说明与写法" class="cs-note">图文大卡：桌面 4:3 → 手机 16:9。⚠️ 为什么不做成两个类让使用方自己配媒体查询：那样每张图文大卡都要复制一遍断点，而断点值一旦调整就会漏改。形态类把这件事收在一处。⚠️ 切比例会改变可见区域，配这个类的那张图必须构图居中（同时加 .img-frame--center）。</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2136</td>
+          <td data-label="来源" class="mono cs-src">components.css:2303</td>
         </tr>
         <tr data-name="img-frame--card" data-note="圆角跟随所在容器：卡片内用卡片圆角" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.img-frame--card</td>
           <td data-label="说明与写法" class="cs-note">圆角跟随所在容器：卡片内用卡片圆角</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2142</td>
+          <td data-label="来源" class="mono cs-src">components.css:2309</td>
         </tr>
         <tr data-name="img-frame--none" data-note="圆角跟随所在容器：卡片内用卡片圆角" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.img-frame--none</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2143</td>
+          <td data-label="来源" class="mono cs-src">components.css:2310</td>
         </tr>
         <tr data-name="img-frame--top" data-note="焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.img-frame--top</td>
           <td data-label="说明与写法" class="cs-note">焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2148</td>
+          <td data-label="来源" class="mono cs-src">components.css:2315</td>
         </tr>
         <tr data-name="img-frame--center" data-note="焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。">
           <td data-label="类名" class="mono cs-name">.img-frame--center</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="images.html">images</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2149</td>
+          <td data-label="来源" class="mono cs-src">components.css:2316</td>
         </tr>
         <tr data-name="img-frame--bottom" data-note="焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。">
           <td data-label="类名" class="mono cs-name">.img-frame--bottom</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="images.html">images</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2150</td>
+          <td data-label="来源" class="mono cs-src">components.css:2317</td>
         </tr>
         <tr data-name="img-frame--fallback" data-note="加载失败降级断图在产品页上很致命（用户会以为资料缺失）。用 ::after 画出占位，比浏览器默认的碎图图标体面得多。">
           <td data-label="类名" class="mono cs-name">.img-frame--fallback</td>
           <td data-label="说明与写法" class="cs-note">加载失败降级断图在产品页上很致命（用户会以为资料缺失）。用 ::after 画出占位，比浏览器默认的碎图图标体面得多。</td>
           <td data-label="演示页" class="cs-demo"><a href="images.html">images</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2155</td>
+          <td data-label="来源" class="mono cs-src">components.css:2322</td>
         </tr>
         <tr data-name="img-frame--loading" data-note="加载中骨架">
           <td data-label="类名" class="mono cs-name">.img-frame--loading</td>
           <td data-label="说明与写法" class="cs-note">加载中骨架</td>
           <td data-label="演示页" class="cs-demo"><a href="images.html">images</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2187</td>
+          <td data-label="来源" class="mono cs-src">components.css:2354</td>
         </tr>
         <tr data-name="img-frame--scrim" data-note="叠字：图上压文字的深色渐变两档，按「文字在哪一侧」选，不按强度选 —— 强度取决于图片本身多亮，靠类名猜级数没有意义（亮了就要加深，那是看图决定的，不是看版式）。真要调，覆盖下面两个变量。scrim 文字在底部（hero 标题、图文大卡）—— 默认方向scrim-top 文字在顶部（面包屑、顶部小标题）⚠️ 为什么没有「整图均匀压暗」这一档：均匀遮罩把整张图蒙上一层灰纱，图的细节与层次一起没了 —— 而「整图作背景」的场景，用户恰恰是要看清这张图。文字居中时该强化的是文字（见 .img-caption--center 的文字阴影），不是压掉图片。这个类曾经存在（--scrim-full），已删除：一个错误选项留着就会被误用。⚠️ 这是「叠一层」，不是「烘焙」。遮罩会把文字区域的图片细节一起压掉；要求图片本身就以压暗后的样子出现（og:image、图片可被单独保存）时，必须在导出时压进像素，见 images.html 第 10 节。⚠️ 强度写死是为了可预测：hero 的白字在 .68 下稳定可读。图特别亮时按下面的变量往上加，不要整体换一套类。">
           <td data-label="类名" class="mono cs-name">.img-frame--scrim</td>
           <td data-label="说明与写法" class="cs-note">叠字：图上压文字的深色渐变两档，按「文字在哪一侧」选，不按强度选 —— 强度取决于图片本身多亮，靠类名猜级数没有意义（亮了就要加深，那是看图决定的，不是看版式）。真要调，覆盖下面两个变量。scrim 文字在底部（hero 标题、图文大卡）—— 默认方向scrim-top 文字在顶部（面包屑、顶部小标题）⚠️ 为什么没有「整图均匀压暗」这一档：均匀遮罩把整张图蒙上一层灰纱，图的细节与层次一起没了 —— 而「整图作背景」的场景，用户恰恰是要看清这张图。文字居中时该强化的是文字（见 .img-caption--center 的文字阴影），不是压掉图片。这个类曾经存在（--scrim-full），已删除：一个错误选项留着就会被误用。⚠️ 这是「叠一层」，不是「烘焙」。遮罩会把文字区域的图片细节一起压掉；要求图片本身就以压暗后的样子出现（og:image、图片可被单独保存）时，必须在导出时压进像素，见 images.html 第 10 节。⚠️ 强度写死是为了可预测：hero 的白字在 .68 下稳定可读。图特别亮时按下面的变量往上加，不要整体换一套类。</td>
           <td data-label="演示页" class="cs-demo"><a href="images.html">images</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2222</td>
+          <td data-label="来源" class="mono cs-src">components.css:2389</td>
         </tr>
         <tr data-name="img-frame--scrim-top" data-note="叠字：图上压文字的深色渐变两档，按「文字在哪一侧」选，不按强度选 —— 强度取决于图片本身多亮，靠类名猜级数没有意义（亮了就要加深，那是看图决定的，不是看版式）。真要调，覆盖下面两个变量。scrim 文字在底部（hero 标题、图文大卡）—— 默认方向scrim-top 文字在顶部（面包屑、顶部小标题）⚠️ 为什么没有「整图均匀压暗」这一档：均匀遮罩把整张图蒙上一层灰纱，图的细节与层次一起没了 —— 而「整图作背景」的场景，用户恰恰是要看清这张图。文字居中时该强化的是文字（见 .img-caption--center 的文字阴影），不是压掉图片。这个类曾经存在（--scrim-full），已删除：一个错误选项留着就会被误用。⚠️ 这是「叠一层」，不是「烘焙」。遮罩会把文字区域的图片细节一起压掉；要求图片本身就以压暗后的样子出现（og:image、图片可被单独保存）时，必须在导出时压进像素，见 images.html 第 10 节。⚠️ 强度写死是为了可预测：hero 的白字在 .68 下稳定可读。图特别亮时按下面的变量往上加，不要整体换一套类。">
           <td data-label="类名" class="mono cs-name">.img-frame--scrim-top</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="images.html">images</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2222</td>
+          <td data-label="来源" class="mono cs-src">components.css:2389</td>
         </tr>
         <tr data-name="img-caption" data-note="图上文字容器 —— 与 .img-frame--scrim* 配套使用。三层的关系（居中场景只有两层，见下）：.img-frame 定位上下文 + 裁切 + 比例（必须有它）.img-frame--scrim* 深色渐变，垫在文字下面.img-caption 文字块本身：绝对定位、白字、给足内边距默认贴底（配 --scrim）；配 --scrim-top 时用 --top。⚠️ z-index 必须显式给。::after 渐变是「生成的定位元素」，与普通定位子元素一起按 DOM 顺序绘制 —— 不加 z-index 的话，渐变会盖在文字上面，文字被压灰一层。⚠️ 只负责「放哪 + 白字 + 内边距」，不负责字号层级以外的排版。需要多列、按钮排在标题旁边时，在里头自己套 flex。">
           <td data-label="类名" class="mono cs-name">.img-caption</td>
           <td data-label="说明与写法" class="cs-note">图上文字容器 —— 与 .img-frame--scrim* 配套使用。三层的关系（居中场景只有两层，见下）：.img-frame 定位上下文 + 裁切 + 比例（必须有它）.img-frame--scrim* 深色渐变，垫在文字下面.img-caption 文字块本身：绝对定位、白字、给足内边距默认贴底（配 --scrim）；配 --scrim-top 时用 --top。⚠️ z-index 必须显式给。::after 渐变是「生成的定位元素」，与普通定位子元素一起按 DOM 顺序绘制 —— 不加 z-index 的话，渐变会盖在文字上面，文字被压灰一层。⚠️ 只负责「放哪 + 白字 + 内边距」，不负责字号层级以外的排版。需要多列、按钮排在标题旁边时，在里头自己套 flex。</td>
           <td data-label="演示页" class="cs-demo"><a href="images.html">images</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2272</td>
+          <td data-label="来源" class="mono cs-src">components.css:2439</td>
         </tr>
         <tr data-name="img-caption--top" data-note="文字贴顶：面包屑、顶部小标题。配 .img-frame--scrim-top">
           <td data-label="类名" class="mono cs-name">.img-caption--top</td>
           <td data-label="说明与写法" class="cs-note">文字贴顶：面包屑、顶部小标题。配 .img-frame--scrim-top</td>
           <td data-label="演示页" class="cs-demo"><a href="images.html">images</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2281</td>
+          <td data-label="来源" class="mono cs-src">components.css:2448</td>
         </tr>
         <tr data-name="img-caption--center" data-note="文字垂直居中：整图作背景、文字只作一句 slogan 时。⚠️ 这一档不配遮罩，靠文字自己的阴影保证可读性。居中文字没有方向，任何「压哪一侧」的渐变都对不上；而整图均匀压暗会把图片蒙成灰纱 —— 用户看这张图，结果图没了。要压的其实只是文字周围那一小块面积，不是整张图。文字阴影的代价远小于压图：只影响笔画边缘几十像素，图的明暗、纹理、层次全部保留。深色图上白字加这层阴影后对比度稳定达标，浅色图上正好反过来压住笔画外缘的杂色。⚠️ 阴影要「近而深」，不要「远而淡」。0 2px 12px 这种大范围扩散会在文字周围糊出一圈灰晕，看起来像图片脏了；2px 的近距离 + 高不透明度才是「把字垫起来」而不是「打光」。">
           <td data-label="类名" class="mono cs-name">.img-caption--center</td>
           <td data-label="说明与写法" class="cs-note">文字垂直居中：整图作背景、文字只作一句 slogan 时。⚠️ 这一档不配遮罩，靠文字自己的阴影保证可读性。居中文字没有方向，任何「压哪一侧」的渐变都对不上；而整图均匀压暗会把图片蒙成灰纱 —— 用户看这张图，结果图没了。要压的其实只是文字周围那一小块面积，不是整张图。文字阴影的代价远小于压图：只影响笔画边缘几十像素，图的明暗、纹理、层次全部保留。深色图上白字加这层阴影后对比度稳定达标，浅色图上正好反过来压住笔画外缘的杂色。⚠️ 阴影要「近而深」，不要「远而淡」。0 2px 12px 这种大范围扩散会在文字周围糊出一圈灰晕，看起来像图片脏了；2px 的近距离 + 高不透明度才是「把字垫起来」而不是「打光」。</td>
           <td data-label="演示页" class="cs-demo"><a href="images.html">images</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2299</td>
+          <td data-label="来源" class="mono cs-src">components.css:2466</td>
         </tr>
         <tr data-name="img-caption__title" data-note="文字垂直居中：整图作背景、文字只作一句 slogan 时。⚠️ 这一档不配遮罩，靠文字自己的阴影保证可读性。居中文字没有方向，任何「压哪一侧」的渐变都对不上；而整图均匀压暗会把图片蒙成灰纱 —— 用户看这张图，结果图没了。要压的其实只是文字周围那一小块面积，不是整张图。文字阴影的代价远小于压图：只影响笔画边缘几十像素，图的明暗、纹理、层次全部保留。深色图上白字加这层阴影后对比度稳定达标，浅色图上正好反过来压住笔画外缘的杂色。⚠️ 阴影要「近而深」，不要「远而淡」。0 2px 12px 这种大范围扩散会在文字周围糊出一圈灰晕，看起来像图片脏了；2px 的近距离 + 高不透明度才是「把字垫起来」而不是「打光」。">
           <td data-label="类名" class="mono cs-name">.img-caption__title</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="images.html">images</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2306</td>
+          <td data-label="来源" class="mono cs-src">components.css:2473</td>
         </tr>
         <tr data-name="img-caption__desc" data-note="文字垂直居中：整图作背景、文字只作一句 slogan 时。⚠️ 这一档不配遮罩，靠文字自己的阴影保证可读性。居中文字没有方向，任何「压哪一侧」的渐变都对不上；而整图均匀压暗会把图片蒙成灰纱 —— 用户看这张图，结果图没了。要压的其实只是文字周围那一小块面积，不是整张图。文字阴影的代价远小于压图：只影响笔画边缘几十像素，图的明暗、纹理、层次全部保留。深色图上白字加这层阴影后对比度稳定达标，浅色图上正好反过来压住笔画外缘的杂色。⚠️ 阴影要「近而深」，不要「远而淡」。0 2px 12px 这种大范围扩散会在文字周围糊出一圈灰晕，看起来像图片脏了；2px 的近距离 + 高不透明度才是「把字垫起来」而不是「打光」。">
           <td data-label="类名" class="mono cs-name">.img-caption__desc</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;img-caption__desc&quot;&gt;三步完成配置&lt;/div&gt;</code></td>
           <td data-label="演示页" class="cs-demo"><a href="images.html">images</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2311</td>
+          <td data-label="来源" class="mono cs-src">components.css:2478</td>
         </tr>
         <tr data-name="img-credit" data-note="素材来源标注本项目大量使用外采/AI 素材，交付须标注来源。这个标记在正式站不出现，只在设计文档和交接阶段使用。">
           <td data-label="类名" class="mono cs-name">.img-credit</td>
           <td data-label="说明与写法" class="cs-note">素材来源标注本项目大量使用外采/AI 素材，交付须标注来源。这个标记在正式站不出现，只在设计文档和交接阶段使用。</td>
           <td data-label="演示页" class="cs-demo"><a href="typography.html">typography</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2331</td>
+          <td data-label="来源" class="mono cs-src">components.css:2498</td>
         </tr>
         </tbody>
       </table>
@@ -2701,43 +2786,43 @@
           <td data-label="类名" class="mono cs-name">.icon</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2371</td>
+          <td data-label="来源" class="mono cs-src">components.css:2538</td>
         </tr>
         <tr data-name="icon--16" data-note="五个尺寸 —— 名称对应像素，不再有别的值" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.icon--16</td>
           <td data-label="说明与写法" class="cs-note">五个尺寸 —— 名称对应像素，不再有别的值</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2385</td>
+          <td data-label="来源" class="mono cs-src">components.css:2552</td>
         </tr>
         <tr data-name="icon--20" data-note="默认，正文内" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.icon--20</td>
           <td data-label="说明与写法" class="cs-note">默认，正文内</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2386</td>
+          <td data-label="来源" class="mono cs-src">components.css:2553</td>
         </tr>
         <tr data-name="icon--24" data-note="按钮内、列表项" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.icon--24</td>
           <td data-label="说明与写法" class="cs-note">按钮内、列表项</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2387</td>
+          <td data-label="来源" class="mono cs-src">components.css:2554</td>
         </tr>
         <tr data-name="icon--32" data-note="空状态" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.icon--32</td>
           <td data-label="说明与写法" class="cs-note">空状态</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2388</td>
+          <td data-label="来源" class="mono cs-src">components.css:2555</td>
         </tr>
         <tr data-name="icon--48" data-note="大号空状态、功能入口" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.icon--48</td>
           <td data-label="说明与写法" class="cs-note">大号空状态、功能入口</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2389</td>
+          <td data-label="来源" class="mono cs-src">components.css:2556</td>
         </tr>
         <tr data-name="icon--filled" data-note="实心图标（如状态圆点）取消描边设置">
           <td data-label="类名" class="mono cs-name">.icon--filled</td>
           <td data-label="说明与写法" class="cs-note">实心图标（如状态圆点）取消描边设置</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2392</td>
+          <td data-label="来源" class="mono cs-src">components.css:2559</td>
         </tr>
         </tbody>
       </table>
@@ -2755,265 +2840,265 @@
           <td data-label="类名" class="mono cs-name">.dp</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;dp&quot;&gt;2026 年 10 月 ‹›&lt;/div&gt;</code></td>
           <td data-label="演示页" class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2400</td>
+          <td data-label="来源" class="mono cs-src">components.css:2567</td>
         </tr>
         <tr data-name="dp__head" data-note="">
           <td data-label="类名" class="mono cs-name">.dp__head</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span></td>
           <td data-label="演示页" class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2409</td>
+          <td data-label="来源" class="mono cs-src">components.css:2576</td>
         </tr>
         <tr data-name="dp__title" data-note="标题本身就是年月跳转的开关">
           <td data-label="类名" class="mono cs-name">.dp__title</td>
           <td data-label="说明与写法" class="cs-note">标题本身就是年月跳转的开关</td>
           <td data-label="演示页" class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2416</td>
+          <td data-label="来源" class="mono cs-src">components.css:2583</td>
         </tr>
         <tr data-name="dp__caret" data-note="标题本身就是年月跳转的开关">
           <td data-label="类名" class="mono cs-name">.dp__caret</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2433</td>
+          <td data-label="来源" class="mono cs-src">components.css:2600</td>
         </tr>
         <tr data-name="dp__picker" data-note="年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。">
           <td data-label="类名" class="mono cs-name">.dp__picker</td>
           <td data-label="说明与写法" class="cs-note">年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2444</td>
+          <td data-label="来源" class="mono cs-src">components.css:2611</td>
         </tr>
         <tr data-name="dp__picker-head" data-note="年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。">
           <td data-label="类名" class="mono cs-name">.dp__picker-head</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2445</td>
+          <td data-label="来源" class="mono cs-src">components.css:2612</td>
         </tr>
         <tr data-name="dp__picker-grid" data-note="年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。">
           <td data-label="类名" class="mono cs-name">.dp__picker-grid</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2464</td>
+          <td data-label="来源" class="mono cs-src">components.css:2631</td>
         </tr>
         <tr data-name="dp__picker-month" data-note="年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。">
           <td data-label="类名" class="mono cs-name">.dp__picker-month</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2469</td>
+          <td data-label="来源" class="mono cs-src">components.css:2636</td>
         </tr>
         <tr data-name="dp__picker-month--current" data-note="年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。">
           <td data-label="类名" class="mono cs-name">.dp__picker-month--current</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2480</td>
+          <td data-label="来源" class="mono cs-src">components.css:2647</td>
         </tr>
         <tr data-name="dp__range-head" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td data-label="类名" class="mono cs-name">.dp__range-head</td>
           <td data-label="说明与写法" class="cs-note">区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2489</td>
+          <td data-label="来源" class="mono cs-src">components.css:2656</td>
         </tr>
         <tr data-name="dp__range-start" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td data-label="类名" class="mono cs-name">.dp__range-start</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2498</td>
+          <td data-label="来源" class="mono cs-src">components.css:2665</td>
         </tr>
         <tr data-name="dp__range-start--empty" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td data-label="类名" class="mono cs-name">.dp__range-start--empty</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2511</td>
+          <td data-label="来源" class="mono cs-src">components.css:2678</td>
         </tr>
         <tr data-name="dp__range-arrow" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td data-label="类名" class="mono cs-name">.dp__range-arrow</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2518</td>
+          <td data-label="来源" class="mono cs-src">components.css:2685</td>
         </tr>
         <tr data-name="dp__range-end" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td data-label="类名" class="mono cs-name">.dp__range-end</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2519</td>
+          <td data-label="来源" class="mono cs-src">components.css:2686</td>
         </tr>
         <tr data-name="dp__range-end--waiting" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td data-label="类名" class="mono cs-name">.dp__range-end--waiting</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2520</td>
+          <td data-label="来源" class="mono cs-src">components.css:2687</td>
         </tr>
         <tr data-name="dp__nav" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td data-label="类名" class="mono cs-name">.dp__nav</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2522</td>
+          <td data-label="来源" class="mono cs-src">components.css:2689</td>
         </tr>
         <tr data-name="dp__grid" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td data-label="类名" class="mono cs-name">.dp__grid</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;dp__grid&quot;&gt;…&lt;/div&gt;</code></td>
           <td data-label="演示页" class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2533</td>
+          <td data-label="来源" class="mono cs-src">components.css:2700</td>
         </tr>
         <tr data-name="dp__dow" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td data-label="类名" class="mono cs-name">.dp__dow</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2534</td>
+          <td data-label="来源" class="mono cs-src">components.css:2701</td>
         </tr>
         <tr data-name="dp__d" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td data-label="类名" class="mono cs-name">.dp__d</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2541</td>
+          <td data-label="来源" class="mono cs-src">components.css:2708</td>
         </tr>
         <tr data-name="dp__d--muted" data-note="区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。">
           <td data-label="类名" class="mono cs-name">.dp__d--muted</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2555</td>
+          <td data-label="来源" class="mono cs-src">components.css:2722</td>
         </tr>
         <tr data-name="dp__d--today" data-note="今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆">
           <td data-label="类名" class="mono cs-name">.dp__d--today</td>
           <td data-label="说明与写法" class="cs-note">今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆</td>
           <td data-label="演示页" class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2559</td>
+          <td data-label="来源" class="mono cs-src">components.css:2726</td>
         </tr>
         <tr data-name="dp__d--in-range" data-note="区间内、但两端之外的日子：浅底 + 正常文字。不能用实心品牌块 —— 碧青实心底配白字只有 2.44:1，一整段都是这种字会糊。底用 --surface-tint-2，它本来就是「小面积高亮」的令牌。">
           <td data-label="类名" class="mono cs-name">.dp__d--in-range</td>
           <td data-label="说明与写法" class="cs-note">区间内、但两端之外的日子：浅底 + 正常文字。不能用实心品牌块 —— 碧青实心底配白字只有 2.44:1，一整段都是这种字会糊。底用 --surface-tint-2，它本来就是「小面积高亮」的令牌。</td>
           <td data-label="演示页" class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2563</td>
+          <td data-label="来源" class="mono cs-src">components.css:2730</td>
         </tr>
         <tr data-name="dp__d--sel" data-note="两端是实心品牌块。区间中间那个格子两侧不留圆角，视觉上连成一条 —— 否则每格都是独立圆角，区间读成散点。">
           <td data-label="类名" class="mono cs-name">.dp__d--sel</td>
           <td data-label="说明与写法" class="cs-note">两端是实心品牌块。区间中间那个格子两侧不留圆角，视觉上连成一条 —— 否则每格都是独立圆角，区间读成散点。</td>
           <td data-label="演示页" class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2571</td>
+          <td data-label="来源" class="mono cs-src">components.css:2738</td>
         </tr>
         <tr data-name="dp__d--range-start" data-note="起点右侧、终点左侧的格子把相邻的圆角抹平，让区间连成带">
           <td data-label="类名" class="mono cs-name">.dp__d--range-start</td>
           <td data-label="说明与写法" class="cs-note">起点右侧、终点左侧的格子把相邻的圆角抹平，让区间连成带</td>
           <td data-label="演示页" class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2578</td>
+          <td data-label="来源" class="mono cs-src">components.css:2745</td>
         </tr>
         <tr data-name="dp__d--range-end" data-note="起点右侧、终点左侧的格子把相邻的圆角抹平，让区间连成带">
           <td data-label="类名" class="mono cs-name">.dp__d--range-end</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2579</td>
+          <td data-label="来源" class="mono cs-src">components.css:2746</td>
         </tr>
         <tr data-name="dp__foot" data-note="起点就是终点（区间只有一天）时两侧都保留圆角">
           <td data-label="类名" class="mono cs-name">.dp__foot</td>
           <td data-label="说明与写法" class="cs-note">起点就是终点（区间只有一天）时两侧都保留圆角<br><code class="cs-snippet">&lt;div class=&quot;dp__foot&quot;&gt;已选 15 天确定&lt;/div&gt;</code></td>
           <td data-label="演示页" class="cs-demo"><a href="form.html">form</a> · <a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2584</td>
+          <td data-label="来源" class="mono cs-src">components.css:2751</td>
         </tr>
         <tr data-name="dp__summary" data-note="起点就是终点（区间只有一天）时两侧都保留圆角">
           <td data-label="类名" class="mono cs-name">.dp__summary</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2595</td>
+          <td data-label="来源" class="mono cs-src">components.css:2762</td>
         </tr>
         <tr data-name="dp__link" data-note="起点就是终点（区间只有一天）时两侧都保留圆角">
           <td data-label="类名" class="mono cs-name">.dp__link</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2612</td>
+          <td data-label="来源" class="mono cs-src">components.css:2779</td>
         </tr>
         <tr data-name="icon-text" data-note="与文字成对出现时的间距" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.icon-text</td>
           <td data-label="说明与写法" class="cs-note">与文字成对出现时的间距</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2622</td>
+          <td data-label="来源" class="mono cs-src">components.css:2789</td>
         </tr>
         <tr data-name="icon-btn" data-note="图标按钮：点击区域与同档位控件等高，图标本身 20px">
           <td data-label="类名" class="mono cs-name">.icon-btn</td>
           <td data-label="说明与写法" class="cs-note">图标按钮：点击区域与同档位控件等高，图标本身 20px</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2629</td>
+          <td data-label="来源" class="mono cs-src">components.css:2796</td>
         </tr>
         <tr data-name="icon-btn--sm" data-note="切换型图标按钮（收藏、置顶、静音）：靠 aria-pressed 表达「已开启」。⚠️ 底色用 --surface-tint-2 而不是 --color-primary-100：后者在深色下仍是浅底，配深色模式的浅字会看不清。这一对（底 + 字）是成对的。不带 [aria-pressed] 的普通按钮完全不受影响。">
           <td data-label="类名" class="mono cs-name">.icon-btn--sm</td>
           <td data-label="说明与写法" class="cs-note">切换型图标按钮（收藏、置顶、静音）：靠 aria-pressed 表达「已开启」。⚠️ 底色用 --surface-tint-2 而不是 --color-primary-100：后者在深色下仍是浅底，配深色模式的浅字会看不清。这一对（底 + 字）是成对的。不带 [aria-pressed] 的普通按钮完全不受影响。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2660</td>
+          <td data-label="来源" class="mono cs-src">components.css:2827</td>
         </tr>
         <tr data-name="icon-btn--danger" data-note="破坏性操作（删除、清空）。只换颜色，不动尺寸与点击区域 —— 红色图标按钮和中性图标按钮必须一样好点。">
           <td data-label="类名" class="mono cs-name">.icon-btn--danger</td>
           <td data-label="说明与写法" class="cs-note">破坏性操作（删除、清空）。只换颜色，不动尺寸与点击区域 —— 红色图标按钮和中性图标按钮必须一样好点。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2668</td>
+          <td data-label="来源" class="mono cs-src">components.css:2835</td>
         </tr>
         <tr data-name="icon-plate" data-note="空状态/降级用的图形容器" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.icon-plate</td>
           <td data-label="说明与写法" class="cs-note">空状态/降级用的图形容器</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2679</td>
+          <td data-label="来源" class="mono cs-src">components.css:2846</td>
         </tr>
         <tr data-name="icon-plate--error" data-note="空状态/降级用的图形容器" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.icon-plate--error</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2689</td>
+          <td data-label="来源" class="mono cs-src">components.css:2856</td>
         </tr>
         <tr data-name="tabs__icon" data-note="标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制">
           <td data-label="类名" class="mono cs-name">.tabs__icon</td>
           <td data-label="说明与写法" class="cs-note">标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2699</td>
+          <td data-label="来源" class="mono cs-src">components.css:2866</td>
         </tr>
         <tr data-name="tabs__count" data-note="标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制">
           <td data-label="类名" class="mono cs-name">.tabs__count</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2701</td>
+          <td data-label="来源" class="mono cs-src">components.css:2868</td>
         </tr>
         <tr data-name="skeleton-set" data-note="骨架屏预设布局（v2.1）">
           <td data-label="类名" class="mono cs-name">.skeleton-set</td>
           <td data-label="说明与写法" class="cs-note">骨架屏预设布局（v2.1）</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2727</td>
+          <td data-label="来源" class="mono cs-src">components.css:2894</td>
         </tr>
         <tr data-name="skeleton-set__body" data-note="骨架屏预设布局（v2.1）">
           <td data-label="类名" class="mono cs-name">.skeleton-set__body</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2729</td>
+          <td data-label="来源" class="mono cs-src">components.css:2896</td>
         </tr>
         <tr data-name="skeleton-set__row" data-note="骨架屏预设布局（v2.1）">
           <td data-label="类名" class="mono cs-name">.skeleton-set__row</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2737</td>
+          <td data-label="来源" class="mono cs-src">components.css:2904</td>
         </tr>
         <tr data-name="skeleton-set__row--head" data-note="骨架屏预设布局（v2.1）">
           <td data-label="类名" class="mono cs-name">.skeleton-set__row--head</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2739</td>
+          <td data-label="来源" class="mono cs-src">components.css:2906</td>
         </tr>
         <tr data-name="skeleton-set__avatar" data-note="骨架屏预设布局（v2.1）">
           <td data-label="类名" class="mono cs-name">.skeleton-set__avatar</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2741</td>
+          <td data-label="来源" class="mono cs-src">components.css:2908</td>
         </tr>
         <tr data-name="skeleton-set__media" data-note="卡片的媒体位：比例与顶部圆角跟 .card__media 一致，放进 .card 里时不会露出方角，也不会比真卡片矮一截。">
           <td data-label="类名" class="mono cs-name">.skeleton-set__media</td>
           <td data-label="说明与写法" class="cs-note">卡片的媒体位：比例与顶部圆角跟 .card__media 一致，放进 .card 里时不会露出方角，也不会比真卡片矮一截。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2750</td>
+          <td data-label="来源" class="mono cs-src">components.css:2917</td>
         </tr>
         <tr data-name="skeleton-set--card" data-note="卡片预设：媒体与正文之间的间距全部由正文区的 padding 给，所以关掉外层 gap —— 否则会变成 8 + 24 = 32，比真实卡片的 24 多一截。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.skeleton-set--card</td>
           <td data-label="说明与写法" class="cs-note">卡片预设：媒体与正文之间的间距全部由正文区的 padding 给，所以关掉外层 gap —— 否则会变成 8 + 24 = 32，比真实卡片的 24 多一截。</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2757</td>
+          <td data-label="来源" class="mono cs-src">components.css:2924</td>
         </tr>
         <tr data-name="skeleton-set--table" data-note="卡片预设：媒体与正文之间的间距全部由正文区的 padding 给，所以关掉外层 gap —— 否则会变成 8 + 24 = 32，比真实卡片的 24 多一截。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.skeleton-set--table</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:2760</td>
+          <td data-label="来源" class="mono cs-src">components.css:2927</td>
         </tr>
         </tbody>
       </table>

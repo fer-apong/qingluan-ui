@@ -79,11 +79,11 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：干净。`v2.7.0` 已发布并推送 —— 注解式 tag 在远端，`git describe`
+- 工作区：干净。`v2.8.0` 已发布并推送 —— 注解式 tag 在远端，`git describe`
   报的就是它，没有待提交改动
-- 基线：`v2.7.0` 是当前基线 —— 新增 `UiTable`（插槽版，卡片模式按容器宽度
-  切换），并修掉全站 351 张表的无障碍缺陷（caption / scope / 可聚焦容器）。
-  历史版本交给 `git log` 与 `CHANGELOG.md`
+- 基线：`v2.8.0` 是当前基线 —— 新增 `UiCollapse` / `UiCollapseItem`
+  （折叠时留 DOM、标题是原生 button、面板 inert），放在侧栏「其他」组与
+  表格同级。历史版本交给 `git log` 与 `CHANGELOG.md`
 - 进行中：组件页按「一页页过」整理。已过 25 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer /
   prose / side-nav / breadcrumb / list / steps / step-tabs / back-to-top /
@@ -115,7 +115,21 @@
   icon-button 的 `filled` 默认值写成 `false`，压掉了自动填充判断
   （9 个 `-filled` + 71 个品牌 logo 全被多描一圈边）、没有 `title`、
   按下态没有样式；visually-hidden 的 ①⑤ 两段关于焦点自相矛盾
-- 版本：`2.7.0`。**`UiTable` 是插槽版，不做数据表格**：没有 `columns` /
+- 版本：`2.8.0`。**折叠面板的标题必须是原生 `<button>`，不许用 `<div>`**：
+  实测 Naive UI 用 `<div>` 做标题 —— 无 `aria-expanded`、无 `role`、
+  `tabIndex` 为 `-1`、面板内零个可聚焦元素，整个组件没有 Tab 停靠点。
+  原生 button 顺带解决三件事：Enter/Space 原生可用、读屏自动播报
+  已展开/已折叠、disabled 自动不可聚焦。
+  **`0fr` 的网格轨道不接受 padding**：`0fr` 的最小尺寸是内容的最小内容
+  尺寸，而 padding 不可压缩，也不会被自己的 `overflow` 裁掉 —— 实测把
+  padding 与 `overflow: hidden` 写在同一层，收起后仍留一条 padding 高的
+  空白。高度过渡必须三层：外层网格（0fr↔1fr）/ 中层 `overflow: hidden`
+  / 内层承担 padding。
+  **压扁高度不等于屏蔽无障碍**：`0fr` + `overflow` 只是视觉裁剪，读屏仍
+  读到、Tab 仍走进去。留 DOM 就必须同时给面板 `inert`。
+  **折叠时内容留在 DOM 里**（可过渡、Ctrl+F 能找到、表单值不丢），
+  代价是重内容仍在跑 —— 那种场景使用方自己加 `v-if`。
+  上一版 2.7.0：**`UiTable` 是插槽版，不做数据表格**：没有 `columns` /
   `rows`，表头与单元格都由插槽写。做数据模型会封死 `colspan` 与条件渲染行。
   需要排序筛选时接 TanStack Table，本组件只当壳。
   **卡片模式是纯 CSS，不是两套 DOM**：只改 `display` 与 `::before`，

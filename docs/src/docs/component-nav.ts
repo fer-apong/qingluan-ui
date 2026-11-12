@@ -228,6 +228,14 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
       {
         "slug": "table",
         "title": "表格"
+      },
+      {
+        "slug": "collapse",
+        "title": "折叠面板"
+      },
+      {
+        "slug": "collapse-item",
+        "title": "折叠项"
       }
     ]
   }

@@ -1,5 +1,6 @@
 import { defineComponent, h } from "vue";
 import DemoButton from "./DemoButton.vue";
+import DemoCollapse from "./DemoCollapse.vue";
 import DemoTable from "./DemoTable.vue";
 import DemoTableCss from "./DemoTableCss.vue";
 import DemoPageShapes from "./DemoPageShapes.vue";
@@ -498,6 +499,13 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "button-state": defineComponent({ setup: () => () => h(DemoButton, { variant: "state" }) }),
   "button-layout": defineComponent({ setup: () => () => h(DemoButton, { variant: "layout" }) }),
   "button-event": defineComponent({ setup: () => () => h(DemoButton, { variant: "event" }) }),
+  /* 折叠面板：基础 / 摘要 / 手风琴 / 标题层级 / 禁用 / 受控 */
+  "collapse-basic": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "basic" }) }),
+  "collapse-extra": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "extra" }) }),
+  "collapse-accordion": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "accordion" }) }),
+  "collapse-heading": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "heading" }) }),
+  "collapse-disabled": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "disabled" }) }),
+  "collapse-controlled": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "controlled" }) }),
   /* 表格：caption 隐藏 / 可见 / 卡片模式 / 合计行 */
   "table-basic": defineComponent({ setup: () => () => h(DemoTable, { variant: "basic" }) }),
   "table-caption-visible": defineComponent({

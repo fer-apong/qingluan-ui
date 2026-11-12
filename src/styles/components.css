@@ -2006,10 +2006,177 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   }
 }
 
+/* ============================================================
+   20. 折叠面板
+   ---------------------------------------------------------
+   <div class="collapse">
+     <div class="collapse__item collapse__item--open">
+       <h3 class="collapse__heading">
+         <button class="collapse__header" aria-expanded="true" aria-controls="p1">
+           <span class="collapse__title">标题</span>
+           <span class="collapse__extra">摘要</span>
+           <span class="collapse__arrow" aria-hidden="true"></span>
+         </button>
+       </h3>
+       <div class="collapse__panel" id="p1" role="region" aria-labelledby="h1">
+         <div class="collapse__body">内容</div>
+       </div>
+     </div>
+   </div>
+
+   ⚠️ header 必须是 <button>，不能是 <div>。实测 Naive UI 的折叠面板用
+      div 做标题：无 aria-expanded、无 role、tabIndex 为 -1、面板内零个
+      可聚焦元素 —— 整个组件没有任何 Tab 停靠点，键盘与读屏用户完全
+      拿不到内容。这里按 disclosure 模式做（button + aria-expanded +
+      aria-controls，面板 role="region" + aria-labelledby）。
+
+   ⚠️ 高度过渡用 grid-template-rows: 0fr → 1fr，不在 JS 里量高度。
+      padding 必须放在 .collapse__body 这一层（外层被压扁，overflow
+      裁掉它）—— 若 padding 写在外层，折叠后仍会留出一段空白。
+
+   ⚠️ 折叠时内容**留在 DOM 里**（v-show 语义，不是 v-if）：
+        · 能做高度过渡（v-if 没有高度可过渡）
+        · 页内 Ctrl+F 仍能找到被折叠的文字
+        · 面板里的表单控件不会因为折叠丢掉已填值
+      代价是重内容（iframe / 视频）折叠时仍在跑 —— 那种场景自己加 v-if。
+   ============================================================ */
+.collapse {
+  display: flex;
+  flex-direction: column;
+  /* 分隔线由每一项的上边框给，容器不画框 —— 这样「最后一项下面不封口」，
+     与列表的 .list--divided 同一套语言。 */
+}
+
+.collapse__item {
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+/* 标题层级由使用方决定（h2 / h3 / h4 / p），所以这里不能用元素选择器。
+   用 .collapse__heading 上的一组重置把标题的默认字号与外边距抹平 ——
+   面板标题不该继承文章的标题排版。 */
+.collapse__heading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.collapse__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  /* 整行可点：热区撑满，不是只有文字可点。左右不设 padding，
+     让标题与正文左对齐（折叠面板常与正文同列）。 */
+  padding: var(--space-4) 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--text-heading);
+  text-align: left;
+  cursor: pointer;
+}
+
+.collapse__header:hover {
+  color: var(--text-brand);
+}
+
+.collapse__header:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-xs);
+}
+
+/* 标题占满剩余空间，把 extra 与箭头推到右边 */
+.collapse__title {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--fw-semibold);
+}
+
+/* 右侧摘要。次要文字色，不参与点击热区以外的强调 */
+.collapse__extra {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+}
+
+/* 箭头：用边框画，不依赖图标名。
+   ⚠️ 只在「已展开」时旋转，两态都是同一个字形 —— 换图标（▸ → ▾）
+      会让它在过渡中消失一帧。 */
+.collapse__arrow {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-inline-start: var(--space-1);
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translate(-1px, -1px);
+  transition: transform var(--motion-move);
+}
+
+.collapse__item--open .collapse__arrow {
+  transform: rotate(-135deg) translate(-1px, -1px);
+}
+
+/* 面板：0fr → 1fr 的高度过渡。
+   ⚠️ 不用 max-height 猜一个上限 —— 内容高过上限会被截断，
+      而猜大了动画前段会「空跑」一段看不见的位移。 */
+.collapse__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-move);
+}
+
+.collapse__item--open .collapse__panel {
+  grid-template-rows: 1fr;
+}
+
+/* ⚠️ 这三层缺一不可，每一层只做一件事：
+     .collapse__panel   外层网格，0fr ↔ 1fr
+     .collapse__body    被压扁的那层：overflow: hidden + min-height: 0
+     .collapse__content 内容本体：padding 在这里
+
+   ⚠️ padding 绝不能和 overflow: hidden 写在同一层。
+      0fr 的最小尺寸是「内容的最小内容尺寸」，而 padding 不可压缩 ——
+      实测把 padding-bottom 放在有 overflow 的那层，收起后 grid 轨道
+      仍是 16px（正好等于 padding），内容并没有被藏起来。
+      拆成三层后 padding 属于最内层，被外层整体裁掉。 */
+.collapse__body {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.collapse__content {
+  padding-bottom: var(--space-4);
+  color: var(--text-body);
+}
+
+/* 减少动效：高度瞬变，不播放过渡。
+   ⚠️ 不能只写 transition: none —— grid-template-rows 的初始值仍是 0fr，
+      没有过渡时它会直接跳到 1fr，观感与正常一致，这才是要的效果。 */
+@media (prefers-reduced-motion: reduce) {
+  .collapse__panel,
+  .collapse__arrow {
+    transition: none;
+  }
+}
+
+/* 禁用：整项不可展开。cursor 与颜色一起降级 —— 只降颜色会让人反复点。 */
+.collapse__item--disabled .collapse__header {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+.collapse__item--disabled .collapse__header:hover {
+  color: var(--text-muted);
+}
+
 /* 表格内部的色块（色值列常用）。
    ⚠️ 叫 .swatch 不叫 .sw —— .sw 太短，页面里做一个「开关按钮」类
    很容易撞上（layout.html 的演示按钮就撞过），撞了不报错、只是
-   悄悄继承这里的 13×13 尺寸，按钮被压成一个小方块，极难排查。 */
+   悄悄继承这里的 13×13 尺寸，按钮被压成一个方块，极难排查。 */
 .swatch {
   display: inline-block;
   width: 13px;
