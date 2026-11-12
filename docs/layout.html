@@ -36,9 +36,10 @@
       <b>媒体查询与容器宽度的口径不同，这是一个高频错误。</b>
       以 Chromium、默认滚动条 15px、窗口宽 1920 为例：
     </div>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="容器">
       <table>
-        <thead><tr><th>取哪个宽度</th><th class="num">值</th><th>说明</th></tr></thead>
+<caption class="u-sr-only">容器</caption>
+        <thead><tr><th scope="col">取哪个宽度</th><th scope="col" class="num">值</th><th scope="col">说明</th></tr></thead>
         <tbody>
           <tr><td class="k">window.innerWidth</td><td class="num">1920</td><td><b>含</b>滚动条</td></tr>
           <tr><td class="k">documentElement.clientWidth</td><td class="num">1905</td><td><b>不含</b>滚动条，即真正能放内容的宽度</td></tr>
@@ -72,9 +73,10 @@
     <p class="sub">容器宽度不能照搬英文排版。<b>拉丁字母平均占宽约 0.5em，而中文是方块字、每字固定 1em</b>——
       同一字号下，中文一行能容纳的「信息单元」只有英文的一半。按英文校准的
       1100px 容器、1.5 行高，搬到中文站会显得极窄、行读串、列分不开。</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="为什么最小宽度是 1280">
       <table>
-        <thead><tr><th>项目</th><th>本规范</th><th>为什么是这个值</th></tr></thead>
+<caption class="u-sr-only">为什么最小宽度是 1280</caption>
+        <thead><tr><th scope="col">项目</th><th scope="col">本规范</th><th scope="col">为什么是这个值</th></tr></thead>
         <tbody>
           <tr><td>容器最大宽</td><td class="num">1600px（起 1280）</td><td>中文一行约 40 字，容器窄于 1280 就只能塞下两三栏</td></tr>
           <tr><td>正文窄容器</td><td class="num">720px</td><td>720px ≈ 中文 40 字/行，是舒适阅读上限</td></tr>
@@ -143,9 +145,10 @@
     <p class="sub">下表的数值由脚本按「当前浏览器的实际可用宽度」实时算出 ——
       同一套公式（<span class="mono">clamp(1280, 可用宽 − 320, 1600)</span>），
       在不同滚动条宽度下都对得上。改窗口宽度，整张表会跟着变。</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="当前视口实测">
       <table>
-        <thead><tr><th>视口</th><th class="num">可用宽</th><th class="num">容器宽</th><th class="num">两侧留白</th><th class="num">产品卡</th><th>说明</th></tr></thead>
+<caption class="u-sr-only">当前视口实测</caption>
+        <thead><tr><th scope="col">视口</th><th scope="col" class="num">可用宽</th><th scope="col" class="num">容器宽</th><th scope="col" class="num">两侧留白</th><th scope="col" class="num">产品卡</th><th scope="col">说明</th></tr></thead>
         <tbody id="vpTable"></tbody>
       </table>
     </div>
@@ -158,9 +161,10 @@
   <section>
     <h2>03 三档容器</h2>
     <p class="sub">区块背景可以全出血，但里面的内容永远在这三档里。</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="三档容器">
       <table>
-        <thead><tr><th>类名</th><th>宽度</th><th>用途</th></tr></thead>
+<caption class="u-sr-only">三档容器</caption>
+        <thead><tr><th scope="col">类名</th><th scope="col">宽度</th><th scope="col">用途</th></tr></thead>
         <tbody>
           <tr class="hl"><td>.container</td><td>clamp 1280→1600</td><td>产品网格、新闻列表、图文大卡、页脚</td></tr>
           <tr><td>.container--narrow</td><td>720px 固定</td><td>正文段落、公司简介、表单</td></tr>
@@ -176,9 +180,10 @@
       <b>切分方式</b>（固定 12 等分 / 任意等分或按内容）。先看总览，再按需跳到对应小节。</p>
 
     <h3>四类一览</h3>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="四类一览">
       <table>
-        <thead><tr><th>类别</th><th>容器类</th><th>子项类</th><th>典型场景</th><th>窄屏行为</th></tr></thead>
+<caption class="u-sr-only">四类一览</caption>
+        <thead><tr><th scope="col">类别</th><th scope="col">容器类</th><th scope="col">子项类</th><th scope="col">典型场景</th><th scope="col">窄屏行为</th></tr></thead>
         <tbody>
           <tr class="hl">
             <td><b>① 横向 12 栏</b></td>
@@ -241,9 +246,10 @@
     <h4>断点前缀：从窄到宽，逐档覆盖</h4>
     <p class="sub">基础类（不带前缀）在所有宽度生效；带前缀的类在<b>该档及以上</b>生效。
       多个前缀同时命中时后写的赢 —— 这正是 mobile-first 的规则，只往上加，不往回退。</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="① 横向 12 栏">
       <table>
-        <thead><tr><th>前缀</th><th class="num">起始宽度</th><th>常见设备</th><th class="mono">示例</th></tr></thead>
+<caption class="u-sr-only">① 横向 12 栏</caption>
+        <thead><tr><th scope="col">前缀</th><th scope="col" class="num">起始宽度</th><th scope="col">常见设备</th><th scope="col" class="mono">示例</th></tr></thead>
         <tbody>
           <tr><td>（无）</td><td class="num">0</td><td>手机竖屏</td><td class="mono">.g-12</td></tr>
           <tr class="hl"><td class="mono">sm</td><td class="num">640px</td><td>手机横屏、小平板</td><td class="mono">.g-sm-6</td></tr>
@@ -309,9 +315,10 @@
       </div>
     </div>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="② 横向任意等分 / 内容自适应">
       <table>
-        <thead><tr><th>你要的排布</th><th>写法</th><th>说明</th></tr></thead>
+<caption class="u-sr-only">② 横向任意等分 / 内容自适应</caption>
+        <thead><tr><th scope="col">你要的排布</th><th scope="col">写法</th><th scope="col">说明</th></tr></thead>
         <tbody>
           <tr class="hl"><td>5 / 7 / 9 等分</td><td class="mono">.row &gt; .col × N</td><td>写几个就是几等分</td></tr>
           <tr><td>比例凑不成 12 的整数份</td><td class="mono">.row &gt; .col.col-grow-N</td><td>见第 05 节「任意比例」</td></tr>
@@ -374,9 +381,10 @@
       · 已经在别的 grid 里 → 子项默认 stretch，直接可用
     </div>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="③ 纵向 12 行（BI 大屏）">
       <table>
-        <thead><tr><th>类</th><th>作用</th><th>对应横向的</th></tr></thead>
+<caption class="u-sr-only">③ 纵向 12 行（BI 大屏）</caption>
+        <thead><tr><th scope="col">类</th><th scope="col">作用</th><th scope="col">对应横向的</th></tr></thead>
         <tbody>
           <tr class="hl"><td class="mono">.grid-rows-12</td><td>12 等分容器（需确定高度）</td><td class="mono">.grid-12</td></tr>
           <tr><td class="mono">.r-1 … .r-12</td><td>跨行份数</td><td class="mono">.g-1 … .g-12</td></tr>
@@ -415,9 +423,10 @@
     <pre><span class="c">/* 父级已定高时，容器撑满即可 —— 这个类在各页面都要用，值得定义一次 */</span>
 <span class="k">.fill-parent</span> { height: 100%; }</pre>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="④ 纵向任意等分 / 内容自适应">
       <table>
-        <thead><tr><th>类</th><th>行为</th><th>对应横向的</th></tr></thead>
+<caption class="u-sr-only">④ 纵向任意等分 / 内容自适应</caption>
+        <thead><tr><th scope="col">类</th><th scope="col">行为</th><th scope="col">对应横向的</th></tr></thead>
         <tbody>
           <tr class="hl"><td class="mono">.stack</td><td>纵向容器，等分剩余高度</td><td class="mono">.row</td></tr>
           <tr><td class="mono">.stack__item</td><td>参与等分；<span class="mono">.stack-grow-2</span> 给比例</td><td class="mono">.col + .col-grow-*</td></tr>
@@ -443,9 +452,10 @@
     <p class="sub">四套原语的参照系不同，<b>同一个容器里只能出现一套</b>。
       要混，就在子项里再开一个容器 —— 嵌套是唯一合法的方式。</p>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="混用：只能嵌套，不能同层">
       <table>
-        <thead><tr><th>做法</th><th>结果</th><th>为什么</th></tr></thead>
+<caption class="u-sr-only">混用：只能嵌套，不能同层</caption>
+        <thead><tr><th scope="col">做法</th><th scope="col">结果</th><th scope="col">为什么</th></tr></thead>
         <tbody>
           <tr class="hl"><td><b>外层 .grid-12，某一格内再放 .row</b></td><td class="ok">合法</td><td>两套各管自己的容器，参照系互不干扰</td></tr>
           <tr class="hl"><td><b>外层 .row，某一列内再放 .grid-12</b></td><td class="ok">合法</td><td>同上</td></tr>
@@ -542,9 +552,10 @@
     </div>
 
     <h3>选型速查</h3>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="选型速查">
       <table>
-        <thead><tr><th>你要的排布</th><th>用哪一类</th><th>写法</th></tr></thead>
+<caption class="u-sr-only">选型速查</caption>
+        <thead><tr><th scope="col">你要的排布</th><th scope="col">用哪一类</th><th scope="col">写法</th></tr></thead>
         <tbody>
           <tr class="hl"><td>8 + 4、6 + 6、3 + 9</td><td>① 横向 12 栏</td><td class="mono">.grid-12 &gt; .g-8 .g-4</td></tr>
           <tr><td>5 / 7 / 9 等分</td><td>② 横向任意等分</td><td class="mono">.row &gt; .col × N</td></tr>
@@ -590,9 +601,10 @@
   &lt;aside class=<span class="k">"col col-grow-3"</span>&gt;侧栏&lt;/aside&gt;
   &lt;main class=<span class="k">"col col-grow-7"</span>&gt;主内容&lt;/main&gt;
 &lt;/div&gt;</pre>
-      <div class="tablewrap">
+      <div class="tablewrap" tabindex="0" role="region" aria-label="客户要 30 : 70">
         <table>
-          <thead><tr><th>写法</th><th class="num">实际比例</th><th>结论</th></tr></thead>
+<caption class="u-sr-only">客户要 30 : 70</caption>
+          <thead><tr><th scope="col">写法</th><th scope="col" class="num">实际比例</th><th scope="col">结论</th></tr></thead>
           <tbody>
             <tr class="hl"><td class="mono">.col-grow-3 + .col-grow-7</td><td class="num">30 : 70</td><td class="ok">精确命中</td></tr>
             <tr><td class="mono">.g-4 + .g-8</td><td class="num">33.3 : 66.7</td><td class="no">侧栏宽了 3.3 个点</td></tr>
@@ -603,9 +615,10 @@
     </div>
 
     <h3>和 12 栅格的差异</h3>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="和 12 栅格的差异">
       <table>
-        <thead><tr><th>维度</th><th>12 栅格 <span class="mono">.grid-12</span></th><th>系数 <span class="mono">.row</span> + <span class="mono">.col-grow-*</span></th></tr></thead>
+<caption class="u-sr-only">和 12 栅格的差异</caption>
+        <thead><tr><th scope="col">维度</th><th scope="col">12 栅格 <span class="mono">.grid-12</span></th><th scope="col">系数 <span class="mono">.row</span> + <span class="mono">.col-grow-*</span></th></tr></thead>
         <tbody>
           <tr class="hl"><td>有没有列</td><td>有，固定 12 条轨道</td><td><b>没有</b>，按系数直接切</td></tr>
           <tr class="hl"><td>粒度和可选比例</td><td>每格 8.33%，只能表达「各项和整除 12」的比例</td><td>任意比例，<b>粒度只受系数精度限制</b></td></tr>
@@ -625,9 +638,10 @@
 
     <h3>什么比例该用哪个</h3>
     <p class="sub">判断只需一步：把比例化成最简整数比，<b>各项之和能整除 12</b>（或放大整数倍后能）就用栅格，否则用系数。</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="什么比例该用哪个">
       <table>
-        <thead><tr><th>比例</th><th class="num">化简后之和</th><th>能否用 12 栅格</th><th>该用哪个</th></tr></thead>
+<caption class="u-sr-only">什么比例该用哪个</caption>
+        <thead><tr><th scope="col">比例</th><th scope="col" class="num">化简后之和</th><th scope="col">能否用 12 栅格</th><th scope="col">该用哪个</th></tr></thead>
         <tbody>
           <tr><td class="mono">6 : 6</td><td class="num">12</td><td class="ok">能 → .g-6 .g-6</td><td>栅格</td></tr>
           <tr><td class="mono">8 : 4</td><td class="num">12</td><td class="ok">能 → .g-8 .g-4</td><td>栅格</td></tr>
@@ -667,9 +681,10 @@
     </div>
 
     <h3>两个使用限制</h3>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="两个使用限制">
       <table>
-        <thead><tr><th>限制</th><th>原因</th><th>怎么办</th></tr></thead>
+<caption class="u-sr-only">两个使用限制</caption>
+        <thead><tr><th scope="col">限制</th><th scope="col">原因</th><th scope="col">怎么办</th></tr></thead>
         <tbody>
           <tr class="hl">
             <td>子项不能加左右内边距</td>
@@ -831,9 +846,10 @@
     <h2>07 断点表</h2>
     <p class="sub"><b>断点只用于「换结构」，不用于「调宽度」。</b>宽度交给 <code>clamp</code> 与
       <code>auto-fit</code>。下表是全部断点，跨列前缀与之对应（写法见第 08 节）。</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="断点表">
       <table>
-        <thead><tr><th class="mono">前缀</th><th class="num">起始宽度</th><th>设备</th><th class="mono">栅格 gap</th><th>预设排布的变化</th></tr></thead>
+<caption class="u-sr-only">断点表</caption>
+        <thead><tr><th scope="col" class="mono">前缀</th><th scope="col" class="num">起始宽度</th><th scope="col">设备</th><th scope="col" class="mono">栅格 gap</th><th scope="col">预设排布的变化</th></tr></thead>
         <tbody>
           <tr><td>（无）</td><td class="num">0</td><td>手机竖屏</td><td class="mono">16px</td><td>产品 2 列，新闻单列，图文上下堆叠</td></tr>
           <tr><td class="mono">sm</td><td class="num">640px</td><td>手机横屏</td><td class="mono">16px</td><td>不变</td></tr>
@@ -857,9 +873,10 @@
     <h2>08 怎么写响应式</h2>
     <p class="sub">先按场景查表。能不断点就不断点 —— 断点是最后手段，只在「结构真的变了」时用。</p>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="怎么写响应式">
       <table>
-        <thead><tr><th>你要的效果</th><th>写这个</th><th>说明</th></tr></thead>
+<caption class="u-sr-only">怎么写响应式</caption>
+        <thead><tr><th scope="col">你要的效果</th><th scope="col">写这个</th><th scope="col">说明</th></tr></thead>
         <tbody>
           <tr class="hl"><td class="k">一行几等分（项数固定）</td><td><code>.row &gt; .col</code></td><td>放几个 <code>.col</code> 就是几等分，不必算份数</td></tr>
           <tr class="hl"><td class="k">12 栅格里的固定比例</td><td><code>.grid-12 &gt; .g-6</code></td><td>永远是 6/12 = 50%，任何宽度都不变</td></tr>
@@ -927,9 +944,10 @@
     </div>
     <p class="sub">这三档由 <span class="mono">layout.css</span> 定义，跟着断点自动切换，写 <span class="mono">.section</span> 就有。
       区块<b>内部</b>的两处间距用值域描述会落不到 token 上，这里是它们的准确取值：</p>
-    <div class="tablewrap" style="margin-top:var(--space-3)">
+    <div class="tablewrap" style="margin-top:var(--space-3)" tabindex="0" role="region" aria-label="垂直节奏">
       <table>
-        <thead><tr><th>位置</th><th>Token</th><th class="num">值</th><th>谁在用</th></tr></thead>
+<caption class="u-sr-only">垂直节奏</caption>
+        <thead><tr><th scope="col">位置</th><th scope="col">Token</th><th scope="col" class="num">值</th><th scope="col">谁在用</th></tr></thead>
         <tbody>
           <tr><td>卡片内边距</td><td class="mono">--space-card</td><td class="num">24</td><td><code>.card--pad</code></td></tr>
           <tr><td>标题到正文、段落之间</td><td class="mono">--space-4</td><td class="num">16</td><td><code>.prose</code> 的 <code>* + *</code></td></tr>

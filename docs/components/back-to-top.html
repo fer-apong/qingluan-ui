@@ -51,7 +51,7 @@ import { UiBackToTop } from &quot;ui-standards&quot;;
 &lt;/template&gt;</pre>
 <p class="sub">放在任何位置都可以 —— 组件内部 Teleport 到 <code>body</code>，位置与祖先布局无关。</p>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>offset</code></td><td><code>number</code></td><td><code>400</code></td><td>滚动多少像素后出现；<b>传 <code>0</code> 表示始终显示</b></td></tr><tr><td><code>label</code></td><td><code>string</code></td><td>取语言包</td><td>可访问名称，同时作为 <code>title</code></td></tr><tr><td><code>to</code></td><td><code>string | HTMLElement</code></td><td><code>&quot;body&quot;</code></td><td>Teleport 目标。正常用法不用传；需要把按钮限定在某个容器里时用</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>offset</code></td><td><code>number</code></td><td><code>400</code></td><td>滚动多少像素后出现；<b>传 <code>0</code> 表示始终显示</b></td></tr><tr><td><code>label</code></td><td><code>string</code></td><td>取语言包</td><td>可访问名称，同时作为 <code>title</code></td></tr><tr><td><code>to</code></td><td><code>string | HTMLElement</code></td><td><code>&quot;body&quot;</code></td><td>Teleport 目标。正常用法不用传；需要把按钮限定在某个容器里时用</td></tr></tbody></table></div>
 <p class="sub"><code>to</code> 存在的理由是「能被放进一个容器里」：容器带 <code>transform</code> 时， <code>fixed</code> 会相对容器定位。组件自己的演示就是这么做的 —— 演示要挂真实组件，不能手画一个 replica。</p>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub">无事件、无插槽。显示与隐藏完全由滚动位置决定。</p>

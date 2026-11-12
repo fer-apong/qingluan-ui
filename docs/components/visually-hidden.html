@@ -75,14 +75,14 @@ import { UiVisuallyHidden } from &quot;ui-standards&quot;;
 &lt;/template&gt;</pre>
 <p class="sub">图标按钮这一类，更省事的是直接用 <code>UiIconButton</code> —— 它的 <code>label</code> 属性会把名称正确接好。自己拼 <code>&lt;button&gt;</code> + 图标时才需要本组件。</p>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>as</code></td><td><code>string</code></td><td><code>&quot;span&quot;</code></td><td>渲染的标签。需要块级语义时传 <code>&quot;div&quot;</code></td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>as</code></td><td><code>string</code></td><td><code>&quot;span&quot;</code></td><td>渲染的标签。需要块级语义时传 <code>&quot;div&quot;</code></td></tr></tbody></table></div>
 <p class="sub">其余属性（<code>id</code>、<code>class</code>、<code>data-*</code>）透传到根元素。<code>class</code> 是<b>合并</b>到 <code>.u-sr-only</code> 上，不会覆盖它。</p>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub">默认插槽：要提供给读屏的文本。无事件。</p>
 <p class="sub"><b>内容只能是文本或行内元素。</b> 放块级内容（如 <code>&lt;div&gt;</code>、<code>&lt;p&gt;</code>）时用 <code>as=&quot;div&quot;</code>，否则 <code>&lt;span&gt;</code> 里套 <code>&lt;div&gt;</code> 会被浏览器拆开，句子断成两截。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>会撑宽页面。</b> <code>position: absolute</code> 的元素如果祖先链上没有定位元素，它相对页面根定位 —— 放在 <code>overflow</code> 滚动容器里时，它会跑到裁剪范围之外并把 <code>documentElement.scrollWidth</code> 撑宽。<b>实测把整页撑宽 129px，而视觉上完全看不出异常。</b> 在滚动容器里用本组件，必须给滚动项加<code>position: relative</code>，容器自身再加 <code>max-width: 100%</code>。</li><li><b>不是 <code>display: none</code>。</b> 那会把内容从无障碍树里一起删掉，读屏也读不到。</li><li><b>不要用它藏可见内容。</b> 它的语义是「这段文字只给读屏」。要隐藏视觉内容用 <code>hidden</code> 属性或 CSS。</li><li><b>不处理内部焦点。</b> 里面的可聚焦元素仍会进入 Tab 顺序，但聚焦到的是一个1px 的不可见位置 —— 只放纯文本，不要放按钮或链接。</li><li><b>不替代 <code>aria-label</code> 与 <code>aria-describedby</code>。</b> 三者用途不同：</li></ul>
-<div class="tablewrap"><table><thead><tr><th>做法</th><th>效果</th></tr></thead><tbody><tr><td>sr-only 追加文字</td><td>名称 = 可见文字 + 这段（<b>追加</b>）</td></tr><tr><td><code>aria-label</code></td><td>名称 = 这个值（<b>覆盖</b>可见文字）</td></tr><tr><td><code>aria-describedby</code></td><td>名称不变，描述里多一句（读屏念「名称，描述」）</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="⑤ 边界"><table><caption class="u-sr-only">⑤ 边界</caption><thead><tr><th scope="col">做法</th><th scope="col">效果</th></tr></thead><tbody><tr><td>sr-only 追加文字</td><td>名称 = 可见文字 + 这段（<b>追加</b>）</td></tr><tr><td><code>aria-label</code></td><td>名称 = 这个值（<b>覆盖</b>可见文字）</td></tr><tr><td><code>aria-describedby</code></td><td>名称不变，描述里多一句（读屏念「名称，描述」）</td></tr></tbody></table></div>
 <p class="sub">要区分重复链接用 sr-only；要完全换掉名称用 <code>aria-label</code>；要补一段补充说明（不打断名称）用 <code>aria-describedby</code>。</p>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li><b>组件本身不可聚焦</b>，也不接收键盘事件（它没有 <code>tabindex</code>）。</li><li>内容在无障碍树里，读屏按正常顺序朗读。视觉上是 1×1px、被裁到不可见。</li><li>视觉隐藏用 <code>clip-path: inset(50%)</code> 而不是旧的 <code>clip: rect(0 0 0 0)</code> —— 后者已废弃。</li><li><b>鼠标点不到这段文字。</b> 元素被 <code>clip-path</code> 裁掉后不参与命中测试，点击落点会穿透到它所在的控件上 —— 这也是它不会挡住相邻元素的原因。</li></ul>

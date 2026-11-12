@@ -286,7 +286,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 <!-- gen:inventory:start -->
 <!-- 由 npm run gen:inventory 生成，勿手改。新增组件后重跑。 -->
 
-42 个组件，42 个六段齐全，42 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
+43 个组件，43 个六段齐全，43 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
 
 **表单字段**
 
@@ -359,6 +359,12 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 | `UiIcon` | `icon.md` | ✓ | ✓ |
 | `UiIconButton` | `icon-button.md` | ✓ | ✓ |
 | `UiVisuallyHidden` | `visually-hidden.md` | ✓ | ✓ |
+
+**其他**
+
+| 组件 | 文档页 | 六段 | 演示岛 |
+|---|---|---|---|
+| `UiTable` | `table.md` | ✓ | ✓ |
 
 <!-- gen:inventory:end -->
 

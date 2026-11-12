@@ -526,7 +526,7 @@
 .btn--pill { border-radius: var(--radius-pill); }
 
 /* 加载态。
-   ⚠️ 只把 **文字** 设成透明，不能给整个按钮设 color: transparent ——
+   ⚠️ 只把 「文字」 设成透明，不能给整个按钮设 color: transparent ——
       那样 ::after 的转圈（border 用 currentColor）会跟着变透明。
       旧写法对整个按钮设了 color: transparent !important，再给转圈单独
       指定白色，结果 btn--text（透明底 + 品牌色字）上的转圈是白字白底，
@@ -907,7 +907,7 @@
    直接用 --color-primary-100 会在深色下得到浅底浅字（1.24:1）。 */
 .tag--brand { background: var(--surface-tint-2); color: var(--text-on-tint); }
 /* 语义标签的四档与「颜色」页第 05 节的四种语义色一一对应。
-   ⚠️ 底用 bg 档、字用 text 档，**不要用 main 档做底压白字** ——
+   ⚠️ 底用 bg 档、字用 text 档，「不要用 main 档做底压白字」 ——
       警告 main 配白字只有 3.70:1，正文不够 AA（见颜色页的限制说明）。
    ⚠️ info 这一档补得较晚：语义色系统与 Toast 一直是四档，
       只有标签缺了「信息」，写「已同步」「处理中」这类中性提示时
@@ -1746,15 +1746,37 @@ th {
   color: var(--text-heading);
   font-size: var(--fs-sm);
   background: var(--surface-subtle);
-  white-space: nowrap;
+  /* ⚠️ 这里不设 nowrap。原来写死 nowrap，长表头（尤其德文复合词与
+     「说明与写法」这类中文短语）不能折行，直接把表格撑宽到出滚动条 ——
+     读者为了看一个表头要横向滚。要单行不折的列用 .nowrap 显式声明。 */
 }
 
 td { color: var(--text-body); }
 
-/* 第一列通常是标签/键名，弱化处理 */
+/* 第一列通常是标签/键名，弱化处理。
+   ⚠️ 同样不设 nowrap：首列常常是最长的名称，nowrap 会把它所在的整张表
+      撑宽。要单行不折的列用 .nowrap。 */
 td:first-child {
   color: var(--text-secondary);
-  white-space: nowrap;
+}
+
+/* 显式不折行。给需要保住的窄列用（短标签、日期这类），
+   不是默认行为 —— 默认允许折行，否则宽表只能靠横滚。 */
+.nowrap { white-space: nowrap; }
+
+/* 表头吸顶。
+   ⚠️ 只在「表很长、要边滚边对照列名」时开。短表开着没有收益，
+      反而因为 sticky 需要背景不透明，在斑马纹表上会露出色差。
+   ⚠️ 表头原本就有 background: var(--surface-subtle)，sticky 时刚好够
+      遮住下面的行；换成透明背景会把内容透出来。
+   ⚠️ 这里用 z-index: 1 而不是 --z-sticky（100）。四档 token 是「页面级」
+      叠层：吸顶导航要能被浮层盖住。表头只需要压住自己下面的行，
+      用 100 会跑到站点导航之上，滚到页头时表头压在导航上面。
+      1 只在 .tablewrap 这个滚动容器内部生效（overflow 建立了包含块）。 */
+.table--sticky th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
 
 /* 数字列右对齐 + 等宽字形，便于竖向比较。
@@ -1790,12 +1812,134 @@ tr.hl td:first-child { color: var(--text-on-tint); font-weight: var(--fw-semibol
 td.ok, td .ok, span.ok { color: var(--color-success-text); font-weight: var(--fw-semibold); }
 td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-semibold); }
 
-/* 窄屏：由外层容器横向滚动，表格保持最小宽度不挤压 */
+/* ============================================================
+   滚动容器 + 卡片模式
+   ---------------------------------------------------------
+   .tablewrap 负责两件事：
+     ① 窄屏横向滚动 —— 表格本身不处理
+     ② 作为「容器查询的容器」，让卡片模式按「这张表有多宽」判断，
+        而不是按「视口有多宽」。同一张表放进正文和放进侧栏，可用宽度
+        完全不同，用媒体查询会在侧栏里判断错。
+
+   ⚠️ 滚动容器必须可聚焦。可滚动区域键盘够不着是 WCAG 2.1.1（Level A）
+      缺陷 —— 键盘用户体不到、也滚不了被裁掉的列。修法是给容器
+      tabindex="0"（axe 规则 scrollable-region-focusable 的要求）。
+      这条由 UiTable 组件自动加；手写 HTML 要自己写，check-tables 会查。
+
+   ⚠️ 不再设 table 的 min-width。旧值是写死的 600px：2 列表格在 320px 上
+      被迫滚 280px，滚到的还是一片空白。宽度交给内容与容器，
+      真要保底就自己加（或者开卡片模式）。
+
+   ⚠️ .table--cards 必须包在 .tablewrap 里，否则容器查询没有容器可查，
+      卡片模式不生效 —— 而且不会有任何报错。
+   ============================================================ */
 .tablewrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  container-type: inline-size;
+  max-width: 100%;
 }
-.tablewrap table { min-width: 600px; }
+.tablewrap:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-xs);
+}
+
+/* 卡片模式：窄到放不下时把每一行转成一张卡片，标签由单元格自己的
+   data-label 提供（组件不知道列名，::before 也不知道）。
+   --table-card-min 是卡片最小宽度：低于它就不再横排，改为减少每行张数。
+   240 是按「属性：preset」这类中英混排的典型长度量的。 */
+@container (max-width: 640px) {
+  .table--cards {
+    /* 表格自身不参与网格：由 tbody 变网格，table 保持 display: table，
+       这样表格语义不会被 display 改写（实测 table/row/cell/columnheader
+       四类角色在两种模式下完全一致）。 */
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  /* 表头视觉隐藏、保留给读屏。用 position: absolute 而不是 display: none ——
+     后者会把 columnheader 角色一起拿掉，卡片里的「属性：」就没有列名可对应。 */
+  .table--cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* 行变卡片，横排、排不下换行。
+     ⚠️ 等宽靠 1fr；行内等高靠 grid 的默认 align-items: stretch ——
+        「不要」给 tr 加 margin 做间距，那会让最后一行底部多出一条空隙。
+        间距一律用 gap。 */
+  .table--cards tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--table-card-min, 240px), 1fr));
+    gap: var(--space-3);
+  }
+
+  .table--cards tr {
+    display: block;
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface-card);
+    border: var(--border-width) solid var(--border-subtle);
+    border-radius: var(--radius-card);
+  }
+
+  /* 字段是「标签：值」的 flex 行。
+     ⚠️ 顶部对齐（flex-start）是默认值，不要改成 space-between：
+        表格转卡片后读者要横向比较同一字段，末行一旦贴底就比不了了。 */
+  .table--cards th,
+  .table--cards td {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: 2px 0;
+    border: 0;
+    text-align: left;
+    /* 卡片里必须允许折行 —— 基座的 nowrap 规则在这里会把卡片撑破 */
+    white-space: normal;
+    /* ⚠️ 行标题（th）在卡片里只是普通字段，必须清掉表头背景。
+       基座给 th 设了 background: --surface-subtle（表格里那是列头底色），
+       卡片模式下会变成每张卡第一行一条灰带，看起来像标题栏 —— 但它
+       只是个参数名。 */
+    background: transparent;
+    font-size: inherit;
+    font-weight: inherit;
+    color: var(--text-body);
+  }
+
+  .table--cards [data-label]::before {
+    content: attr(data-label) "：";
+    flex: none;
+    color: var(--text-secondary);
+  }
+
+  /* 首列在基座里被弱化成次要文字色（当作键名列）。卡片模式下每个字段
+     都有标签了，值应该统一用正文色 —— 否则第一张卡的「属性：」值比
+     其余字段淡一档，像是不可用。 */
+  .table--cards td:first-child {
+    color: var(--text-body);
+  }
+
+  /* 数字列在卡片里不右对齐 —— 每一行只有一个数字，右对齐会把它推到
+     卡片最右侧、与上面的标签脱开八丈远。 */
+  .table--cards .num {
+    text-align: left;
+  }
+
+  /* 高亮行在卡片模式：整张卡片加边，而不是只染单元格背景 ——
+     卡片有自己的底色，只染单元格会露出卡片底色。 */
+  .table--cards tr.hl {
+    background: var(--surface-tint-2);
+    border-color: var(--border-brand);
+  }
+  .table--cards tr.hl td,
+  .table--cards tr.hl th {
+    background: transparent;
+  }
+}
 
 /* 表格内部的色块（色值列常用）。
    ⚠️ 叫 .swatch 不叫 .sw —— .sw 太短，页面里做一个「开关按钮」类
@@ -1814,7 +1958,7 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 /* ============================================================
    Hero —— 首屏大图区（布局原语，不是组件）
    ---------------------------------------------------------
-   只管一件事：**占多高**。图片、遮罩、标题、按钮都由别的资产承担：
+   只管一件事：「占多高」。图片、遮罩、标题、按钮都由别的资产承担：
 
      .hero              高度与分层（本块）
      .img-frame         图片填满与裁切（同在本文件）
@@ -1889,7 +2033,7 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 /* ============================================================
    18. 图片
    ─────────────────────────────────────────────────────────
-   核心思路：**比例由容器定，图片填满**。
+   核心思路：「比例由容器定，图片填满」。
    容器用 aspect-ratio 锁死比例，图片 object-fit: cover 填充。
    这样无论源图是什么比例，版面都不会被撑变形或撑出空洞。
 

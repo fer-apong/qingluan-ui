@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><body>
+<div class="wrap">
+<table class="cards">
+<caption>属性表</caption>
+<thead><tr><th scope="col">属性</th><th scope="col">说明</th><th scope="col">默认</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-label="属性">preset</th><td data-label="说明">预设形状</td><td data-label="默认">—</td></tr>
+<tr><th scope="row" data-label="属性">rows</th><td data-label="说明">list / table / paragraph 重复几行，只对预设形态有效，单块时忽略</td><td data-label="默认">3</td></tr>
+<tr><th scope="row" data-label="属性">columns</th><td data-label="说明">table 每行几列</td><td data-label="默认">4</td></tr>
+<tr><th scope="row" data-label="属性">width</th><td data-label="说明">单块宽度，任意 CSS 长度；预设形态下忽略</td><td data-label="默认">100%</td></tr>
+<tr><th scope="row" data-label="属性">radius</th><td data-label="说明">圆角档位</td><td data-label="默认">sm</td></tr>
+</tbody></table>
+</div>
+<style>
+.wrap{container-type:inline-size;width:100%}
+.cards{width:100%;border-collapse:collapse}
+.cards th,.cards td{border:1px solid #ccc;padding:6px;text-align:left}
+@container (max-width:640px){
+  .cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .cards tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .cards tr{display:block;border:1px solid #999;border-radius:8px;padding:10px;background:#fafafa}
+  .cards th,.cards td{display:flex;gap:8px;border:0;padding:2px 0}
+  .cards [data-label]::before{content:attr(data-label) "：";color:#666;flex:none}
+}
+</style></body></html>

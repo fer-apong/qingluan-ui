@@ -102,6 +102,27 @@ function cell(text) {
   return inline(text.trim().replace(/\\\|/g, "|"));
 }
 
+/** 把一段已渲染成 HTML 的文字退成纯文本，用于 caption / aria-label。
+    `<code>preset</code>` 要变成 `preset` —— 否则读屏会把标签名念出来。 */
+function cellText(html) {
+  return html
+    .replace(/<[^>]*>/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** 属性值转义。caption 里可能有中文引号与 &，直接塞进 aria-label 会破坏属性。 */
+function escapeAttr(text) {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 /**
  * 按未转义的 | 切一行表格。
  *
@@ -155,6 +176,8 @@ function renderMarkdown(markdown) {
   let h2 = 0;
   let h3 = 0;
   let title = "";
+  /* 最近的 h2/h3，给表格的 caption 用（见表格分支里的说明） */
+  let lastHeading = "";
   /* 下一个演示的排版方式。由 `<!-- demo-layout: stack -->` 指定，
      写在演示标记上一行 —— 放在两行中间会破坏「演示后紧跟代码块」的检查。 */
   let pendingLayout = "";
@@ -217,6 +240,8 @@ function renderMarkdown(markdown) {
     if (heading) {
       const level = heading[1].length;
       const text = heading[2].trim();
+      /* 记下最近的 h2/h3 —— 表格的 caption 取它（见表格分支） */
+      if (level === 2 || level === 3) lastHeading = text;
       if (level === 1) {
         title = text;
         html.push(`<h1>${inline(text)}</h1>`);
@@ -270,11 +295,25 @@ function renderMarkdown(markdown) {
             `${rows[ragged].length} 列（内容里的竖线要写成反斜杠加竖线）`,
         );
       }
-      const thead = `<thead><tr>${header.map((c) => `<th>${c}</th>`).join("")}</tr></thead>`;
+      /* 表格的四类无障碍属性由生成器一次做对，而不是留给事后再补：
+           · caption  取最近的 h2/h3 —— 组件页的表都以所在小节为主题
+                      （「属性」「事件与插槽」），比编造「表格 3」有用
+           · scope    表头补 col。首列保持 <td>，不谎称行标题
+           · tabindex 滚动容器可聚焦（WCAG 2.1.1），缺了键盘够不到被裁的列
+           · role/aria-label  聚焦时念得出这是哪张表
+         check-tables.mjs 守这四条。 */
+      const captionText = cellText(lastHeading || "表格");
+      const thead = `<thead><tr>${header
+        .map((c) => `<th scope="col">${c}</th>`)
+        .join("")}</tr></thead>`;
       const tbody = rows
         .map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`)
         .join("");
-      html.push(`<div class="tablewrap"><table>${thead}<tbody>${tbody}</tbody></table></div>`);
+      html.push(
+        `<div class="tablewrap" tabindex="0" role="region" aria-label="${escapeAttr(captionText)}">` +
+          `<table><caption class="u-sr-only">${captionText}</caption>` +
+          `${thead}<tbody>${tbody}</tbody></table></div>`,
+      );
       continue;
     }
 

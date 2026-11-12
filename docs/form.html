@@ -114,9 +114,10 @@
 &lt;/div&gt;</pre>
 
     <h3>状态一览</h3>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="状态一览">
       <table>
-        <thead><tr><th>状态</th><th>边框</th><th>阴影</th><th>说明</th></tr></thead>
+<caption class="u-sr-only">状态一览</caption>
+        <thead><tr><th scope="col">状态</th><th scope="col">边框</th><th scope="col">阴影</th><th scope="col">说明</th></tr></thead>
         <tbody>
           <tr class="hl"><td>默认</td><td class="mono">--border-default</td><td>无</td><td>比 subtle 深一档；仍不足 3:1，可见性靠边框 + 内部空白共同表达</td></tr>
           <tr><td>hover</td><td class="mono">--border-strong</td><td>无</td><td>加深一档，不改背景</td></tr>
@@ -1153,9 +1154,10 @@ range2.style.setProperty(<span class="k">'--range-to'</span>, (1 - high / max) *
 
   <section>
     <h2>17 移动端与无障碍</h2>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="移动端与无障碍">
       <table>
-        <thead><tr><th>要点</th><th>做法</th><th>为什么</th></tr></thead>
+<caption class="u-sr-only">移动端与无障碍</caption>
+        <thead><tr><th scope="col">要点</th><th scope="col">做法</th><th scope="col">为什么</th></tr></thead>
         <tbody>
           <tr><td>行内小按钮的折中</td><td>标签里的删除按钮视觉 14px，点击区撑到 <b>24×24</b>（WCAG 2.2 底线）</td><td>做到 44px 会盖住相邻标签，反而更容易误触。这类行内删除按钮用 24px，表单主体控件仍按 40/44px</td></tr>
           <tr class="hl"><td>触摸目标 ≥44px</td><td><code>@media (max-width:767px), (pointer:coarse)</code></td><td>苹果人机界面指南的底线。用<b>双条件</b>而不仅是宽度——iPad 有 768/1024px 宽，但一样是用手指点，只按宽度判断会漏掉它。输入框、按钮、步进器、开关、图标按钮都会提到 44px，大号 48px 控件保持不变</td></tr>
@@ -1201,9 +1203,10 @@ range2.style.setProperty(<span class="k">'--range-to'</span>, (1 - high / max) *
 
     <h3>已由 Vue 组件实现</h3>
     <p class="sub">这些控件的视觉与行为在组件库中，不需要在本页重画一遍。</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="已由 Vue 组件实现">
       <table>
-        <thead><tr><th>控件</th><th>组件</th><th>说明</th></tr></thead>
+<caption class="u-sr-only">已由 Vue 组件实现</caption>
+        <thead><tr><th scope="col">控件</th><th scope="col">组件</th><th scope="col">说明</th></tr></thead>
         <tbody>
           <tr class="hl"><td>对话框</td><td class="mono">UiModal</td><td>原生 <code>&lt;dialog&gt;</code> + 焦点陷阱 + 滚动锁 + 焦点还原</td></tr>
           <tr><td>抽屉</td><td class="mono">UiDrawer</td><td>左右可配置，内容区独立滚动</td></tr>

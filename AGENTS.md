@@ -79,12 +79,11 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：干净。最新发出去的号是 `v2.6.3`（含 `git describe` 报的那个），
-  此后有一批**不出号**的改动已推送 —— 版本号规则本身改了，按新规则
-  纯文档与纯检查脚本不出号，所以 `package.json` 仍停在 2.6.3
-- 基线：`v2.6.3` 的实现 + 之后不出号的规则修订。两件近期的事：
-  纯图标按钮里图标偏左（空 span 仍吃 flex 间距）已修；组件页不再用
-  emoji 指代图标。历史版本交给 `git log` 与 `CHANGELOG.md`
+- 工作区：干净。`v2.7.0` 已发布并推送 —— 注解式 tag 在远端，`git describe`
+  报的就是它，没有待提交改动
+- 基线：`v2.7.0` 是当前基线 —— 新增 `UiTable`（插槽版，卡片模式按容器宽度
+  切换），并修掉全站 351 张表的无障碍缺陷（caption / scope / 可聚焦容器）。
+  历史版本交给 `git log` 与 `CHANGELOG.md`
 - 进行中：组件页按「一页页过」整理。已过 25 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer /
   prose / side-nav / breadcrumb / list / steps / step-tabs / back-to-top /
@@ -116,7 +115,21 @@
   icon-button 的 `filled` 默认值写成 `false`，压掉了自动填充判断
   （9 个 `-filled` + 71 个品牌 logo 全被多描一圈边）、没有 `title`、
   按下态没有样式；visually-hidden 的 ①⑤ 两段关于焦点自相矛盾
-- 版本：`2.6.3`。**零宽元素照样吃 `gap`**：`flex` 的 `gap` 按**元素个数**
+- 版本：`2.7.0`。**`UiTable` 是插槽版，不做数据表格**：没有 `columns` /
+  `rows`，表头与单元格都由插槽写。做数据模型会封死 `colspan` 与条件渲染行。
+  需要排序筛选时接 TanStack Table，本组件只当壳。
+  **卡片模式是纯 CSS，不是两套 DOM**：只改 `display` 与 `::before`，
+  实测 `table` / `row` / `cell` / `columnheader` / `rowheader` 五类角色在
+  两种模式下数量完全相同 —— **不要额外补 `role`**，多余 role 会与原生语义冲突。
+  **卡片模式判据是容器宽度**（`.tablewrap` 上的 `container-type`），
+  不是视口宽度：同一张表放进侧栏和正文，可用宽度不同，媒体查询会判错。
+  **卡片等宽 + 行内等高靠 Grid 默认**，间距一律用 `gap` —— 给卡片加
+  `margin` 会让最后一行底部多出空隙。卡片内顶部对齐，不许 `space-between`。
+  **无障碍属性不许靠人记**：`caption` 必填、滚动容器 `tabindex="0"` +
+  `role="region"` + `aria-label`、每个 `th` 有 `scope`。这四条在宽屏
+  浏览器里**完全看不出来**，只有键盘与读屏用户会撞上。
+  `scripts/check-tables.mjs` 守着，`fix-tables.mjs` 批量补。
+  上一版 2.6.3：**零宽元素照样吃 `gap`**：`flex` 的 `gap` 按**元素个数**
   分配，空 `<span>` 宽度为 0 但仍是元素 —— 纯图标按钮的内容宽会变成
   「图标 + gap」，居中后图标偏「gap 的一半」。条件渲染的包装元素要用
   `v-if` 整个不渲染，光让它宽度为 0 不够。**组件页不许用 emoji 指代

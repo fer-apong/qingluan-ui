@@ -109,9 +109,10 @@
       （两个字体文件的 wght 轴都是 <b>100–900</b>；本规范把思源的声明范围收窄到
       400–700，原因见第 06 节。实测 400/500/600 的墨量依次递增）。
       <b>原因是汉字把 6–20 笔塞进同一个字面框</b>，拉丁字母通常只有 1–4 笔，所以同一字号下每笔必然更细。</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="为什么中文看起来比英文「虚」">
       <table>
-        <thead><tr><th>字重</th><th class="num">中文竖笔 / em</th><th class="num">Geist 竖笔 / em</th><th>差距</th></tr></thead>
+<caption class="u-sr-only">为什么中文看起来比英文「虚」</caption>
+        <thead><tr><th scope="col">字重</th><th scope="col" class="num">中文竖笔 / em</th><th scope="col" class="num">Geist 竖笔 / em</th><th scope="col">差距</th></tr></thead>
         <tbody>
           <tr><td class="k">400</td><td class="num">0.075</td><td class="num">0.085</td><td class="no">细 12% —— 并排看得出</td></tr>
           <tr class="hl"><td class="k">425</td><td class="num">0.085</td><td class="num">0.090</td><td class="ok">基本等粗（中文补偿 25 单位）</td></tr>
@@ -151,9 +152,10 @@
       局部排版中才有意义，那时直接在样式里写 <code>font-weight: 425</code> 即可，
       不必引入任何类。
     </div>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="为什么中文看起来比英文「虚」">
       <table>
-        <thead><tr><th>场景</th><th>中文</th><th>拉丁</th><th>依据</th></tr></thead>
+<caption class="u-sr-only">为什么中文看起来比英文「虚」</caption>
+        <thead><tr><th scope="col">场景</th><th scope="col">中文</th><th scope="col">拉丁</th><th scope="col">依据</th></tr></thead>
         <tbody>
           <tr class="hl"><td class="k">正文（16px 以上）</td><td>400</td><td>400</td><td>字号够大，12% 的差距可以接受，也符合正文的轻盈感</td></tr>
           <tr><td class="k">界面小字（14px）</td><td class="ok">500</td><td>400</td><td>小字号下灰边占比从 72.7% 降到 66.4%，明显更实</td></tr>
@@ -181,9 +183,10 @@
 
   <section>
     <h2>03 中文字体：为什么是思源黑体</h2>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="中文字体：为什么是思源黑体">
       <table>
-        <thead><tr><th>方案</th><th class="num">首次下载</th><th>字重</th><th>授权</th><th>结论</th></tr></thead>
+<caption class="u-sr-only">中文字体：为什么是思源黑体</caption>
+        <thead><tr><th scope="col">方案</th><th scope="col" class="num">首次下载</th><th scope="col">字重</th><th scope="col">授权</th><th scope="col">结论</th></tr></thead>
         <tbody>
           <tr><td>系统字体栈（雅黑 / 苹方）</td><td class="num ok">0 KB</td><td class="no">Windows 仅 400/700</td><td>随系统</td><td>零成本，但字重受限、跨设备不一致</td></tr>
           <tr><td>思源黑体整包自托管</td><td class="num no">16.9 MB</td><td class="ok">400–700 可变</td><td class="ok">SIL OFL</td><td>太重，首屏不可接受</td></tr>
@@ -217,9 +220,10 @@
   <section>
     <h2>04 苹方：能写进栈，不能自托管</h2>
     <p class="sub">这件事要分成两件不同的事来看——很多团队在这里卡住，是因为把「引用系统字体」和「嵌入字体文件」混为一件。</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="苹方：能写进栈，不能自托管">
       <table>
-        <thead><tr><th>做法</th><th>能不能</th><th>原因</th></tr></thead>
+<caption class="u-sr-only">苹方：能写进栈，不能自托管</caption>
+        <thead><tr><th scope="col">做法</th><th scope="col">能不能</th><th scope="col">原因</th></tr></thead>
         <tbody>
           <tr class="hl"><td>把苹方写进字体栈</td><td class="ok">可以</td><td>只是引用系统已装字体，不涉及复制文件</td></tr>
           <tr class="no"><td>把苹方文件放进服务器自托管</td><td class="no">不可以</td><td><b>苹方是苹果授权字体，未授权网页嵌入</b></td></tr>
@@ -258,9 +262,10 @@
     <h3>选型是怎么做的：度量对比</h3>
     <p class="sub">拿候选字体与目标商业字体做度量对比，两项差最小的胜出。这个方法可以直接复用——
       <b>cap 高度</b>决定大写字母和汉字的视觉大小是否一致，<b>笔画覆盖率</b>决定混排时英文会不会发虚。</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="选型是怎么做的：度量对比">
       <table>
-        <thead><tr><th>字体</th><th class="num">cap</th><th class="num">x-height</th><th class="num">cap 差</th><th class="num">笔画</th><th>授权</th><th>与基准的关系</th></tr></thead>
+<caption class="u-sr-only">选型是怎么做的：度量对比</caption>
+        <thead><tr><th scope="col">字体</th><th scope="col" class="num">cap</th><th scope="col" class="num">x-height</th><th scope="col" class="num">cap 差</th><th scope="col" class="num">笔画</th><th scope="col">授权</th><th scope="col">与基准的关系</th></tr></thead>
         <tbody>
           <tr class="hl"><td>Suisse Int'l ★基准</td><td class="num">0.725</td><td class="num">0.538</td><td class="num">—</td><td class="num">27.7%</td><td class="no">商业</td><td>该网站在用</td></tr>
           <tr class="hl"><td><b>Geist</b></td><td class="num">0.710</td><td class="num">0.530</td><td class="num ok">-0.015</td><td class="num ok">27.3%</td><td class="ok">SIL OFL</td><td class="ok"><b>整体最接近 · 已采纳</b></td></tr>
@@ -394,9 +399,10 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
     <p class="sub">上表最后一列已经给出每档的通常写法。这里有三种途径，
       分别对应「有现成标签」「有现成组件类」「两者都没有」。</p>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="三种写法，按场景选">
       <table>
-        <thead><tr><th>场景</th><th>写法</th><th>例子</th></tr></thead>
+<caption class="u-sr-only">三种写法，按场景选</caption>
+        <thead><tr><th scope="col">场景</th><th scope="col">写法</th><th scope="col">例子</th></tr></thead>
         <tbody>
           <tr class="hl">
             <td>块级标题，有语义</td>
@@ -488,9 +494,10 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
 &lt;p&gt;月度目标是 &lt;span class=<span class="k">"text-larger"</span>&gt;50,000&lt;/span&gt; 单。&lt;/p&gt;
 
 &lt;p&gt;订单号 &lt;span class=<span class="k">"text-mono"</span>&gt;SO-2026-1042&lt;/span&gt; 已发货。&lt;/p&gt;</pre>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="一行里强调几个字">
       <table>
-        <thead><tr><th>类</th><th>效果</th><th>用在哪</th></tr></thead>
+<caption class="u-sr-only">一行里强调几个字</caption>
+        <thead><tr><th scope="col">类</th><th scope="col">效果</th><th scope="col">用在哪</th></tr></thead>
         <tbody>
           <tr class="hl"><td class="mono">.text-strong</td><td>字重 600</td><td>数字、关键词加重</td></tr>
           <tr><td class="mono">.text-em</td><td>品牌色 + 500</td><td>已有字重、不能再加粗时上色</td></tr>
@@ -524,9 +531,10 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
   &lt;small&gt;价格含税，运费另计&lt;/small&gt;。&lt;/p&gt;
 
 &lt;p&gt;发货截止 &lt;mark&gt;10 月 24 日 18:00&lt;/mark&gt;，逾期顺延至下个工作日。&lt;/p&gt;</pre>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="语义标签已接管默认样式">
       <table>
-        <thead><tr><th>标签</th><th>浏览器默认</th><th>本规范</th></tr></thead>
+<caption class="u-sr-only">语义标签已接管默认样式</caption>
+        <thead><tr><th scope="col">标签</th><th scope="col">浏览器默认</th><th scope="col">本规范</th></tr></thead>
         <tbody>
           <tr class="hl"><td class="mono">&lt;strong&gt; / &lt;b&gt;</td><td>700</td><td>600（<code>--fw-semibold</code>），把 700 留给大数字</td></tr>
           <tr><td class="mono">&lt;em&gt;</td><td>斜体（中文为合成倾斜）</td><td>西文真斜体 + 500；中日韩直立 + 500（关掉合成倾斜）</td></tr>
@@ -603,9 +611,10 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
 
 <span class="c">/* 后两项不要用 —— 声明范围 400–700 之外的值会被浏览器静默夹到边界，
    看到的效果与写的数字不符。 */</span></pre>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="为什么不把中文声明为 100–900">
       <table>
-        <thead><tr><th>写法</th><th class="num">实测墨量</th><th>实际生效</th></tr></thead>
+<caption class="u-sr-only">为什么不把中文声明为 100–900</caption>
+        <thead><tr><th scope="col">写法</th><th scope="col" class="num">实测墨量</th><th scope="col">实际生效</th></tr></thead>
         <tbody>
           <tr><td class="mono">font-weight: 200</td><td class="num">5714</td><td class="no">被夹到 400</td></tr>
           <tr><td class="mono">font-weight: 425</td><td class="num">6091</td><td class="ok">落在区间内，正常生效</td></tr>
@@ -681,7 +690,8 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
           <p class="wmap__p">正文段落</p>
           <input class="input wmap__input" placeholder="输入框">
           <table class="wmap__mini">
-            <tr><th>表头 600</th><td>单元格 400</td></tr>
+<caption class="u-sr-only">四档字重分别落在哪些控件上</caption>
+            <tr><th scope="col">表头 600</th><td>单元格 400</td></tr>
           </table>
         </div>
       </div>
@@ -735,9 +745,10 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
       当前等价，但将来调整字重阶梯时，token 会跟着变，裸数字不会。
     </div>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="四档字重分别落在哪些控件上">
       <table>
-        <thead><tr><th>字重</th><th>token</th><th>承担它的元素与类</th><th>什么时候直接写</th></tr></thead>
+<caption class="u-sr-only">四档字重分别落在哪些控件上</caption>
+        <thead><tr><th scope="col">字重</th><th scope="col">token</th><th scope="col">承担它的元素与类</th><th scope="col">什么时候直接写</th></tr></thead>
         <tbody>
           <tr class="hl">
             <td class="k">400</td>
@@ -780,9 +791,10 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
 <span class="c">&lt;!-- 中文字体：同样不 preload，由 index.css 里的 @font-face</span>
 <span class="c">     按 unicode-range 自动按需下载 --&gt;</span>
 &lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"/src/styles/index.css"</span>&gt;</pre>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="四档字重分别落在哪些控件上">
       <table>
-        <thead><tr><th>规则</th><th>做法</th><th>原因</th></tr></thead>
+<caption class="u-sr-only">加载策略</caption>
+        <thead><tr><th scope="col">规则</th><th scope="col">做法</th><th scope="col">原因</th></tr></thead>
         <tbody>
           <tr class="hl"><td>Geist 预加载</td><td>preload + <code>crossorigin</code></td><td><b>crossorigin 必须写</b>——字体请求按 CORS 处理，漏掉会导致预加载被丢弃、字体下两次</td></tr>
           <tr><td>Geist 斜体</td><td>不 preload</td><td>独立文件，只在页面出现斜体字符时下载；预加载会让所有页面都付这 73 KB</td></tr>
@@ -804,9 +816,10 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
       <div class="s"><div class="k">中文分包</div><div class="v">19 个</div><div class="d">本页实测</div></div>
       <div class="s"><div class="k">字体总下载</div><div class="v">约 1.2 MB</div><div class="d">首访，含斜体</div></div>
     </div>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="加载策略">
       <table>
-        <thead><tr><th>检查项</th><th>期望</th><th>实测</th><th>结果</th></tr></thead>
+<caption class="u-sr-only">生产环境验证</caption>
+        <thead><tr><th scope="col">检查项</th><th scope="col">期望</th><th scope="col">实测</th><th scope="col">结果</th></tr></thead>
         <tbody>
           <tr><td>Geist 已加载</td><td>是</td><td>是</td><td class="ok">通过</td></tr>
           <tr><td>思源黑体已加载</td><td>是</td><td>是</td><td class="ok">通过</td></tr>

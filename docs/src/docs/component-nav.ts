@@ -220,5 +220,15 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
         "title": "仅读屏可见"
       }
     ]
+  },
+  {
+    "id": "other",
+    "title": "其他",
+    "items": [
+      {
+        "slug": "table",
+        "title": "表格"
+      }
+    ]
   }
 ];

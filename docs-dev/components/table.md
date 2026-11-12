@@ -1,0 +1,218 @@
+# UiTable 表格
+
+普通表格。**不是数据表格** —— 没有 `columns` / `rows` 数据模型，不认识任何字段名，
+表头与单元格都由插槽写。
+
+它只负责三件「漏了不报错、但只有键盘与读屏用户会撞上」的事：`caption` 必填、
+滚动区域可聚焦、语义角色正确。
+
+## ① 外观
+
+表格样式来自 `.table` 这套类，组件与手写 HTML 结果完全一致。
+
+<!-- demo: table-basic -->
+
+```vue
+<UiTable caption="构建产物体积">
+  <template #head>
+    <tr>
+      <th scope="col">文件</th>
+      <th scope="col" class="num">体积</th>
+      <th scope="col">说明</th>
+    </tr>
+  </template>
+  <tr v-for="f in assets" :key="f.name">
+    <th scope="row" data-label="文件" class="mono">{{ f.name }}</th>
+    <td data-label="体积" class="num">{{ f.size }}</td>
+    <td data-label="说明">{{ f.note }}</td>
+  </tr>
+</UiTable>
+```
+
+三列：名称（行标题，`<th scope="row">`）、数字（`class="num"` 右对齐 + 等宽字形）、
+说明文字。
+
+### 标题默认只给读屏
+
+`caption` 是**必填**的，但默认**视觉隐藏**（`.u-sr-only`）。
+
+理由：它是读屏用户在表格导航里区分「哪张表」的唯一依据，但视觉上每张表上方
+多一行字会明显改变页面观感。需要显示时传 `caption-visible`：
+
+<!-- demo: table-caption-visible -->
+
+```vue
+<UiTable caption="构建产物体积" caption-visible>
+  <template #head>
+    <tr><th scope="col">文件</th><th scope="col" class="num">体积</th></tr>
+  </template>
+  <tr v-for="f in assets" :key="f.name">
+    <th scope="row" data-label="文件" class="mono">{{ f.name }}</th>
+    <td data-label="体积" class="num">{{ f.size }}</td>
+  </tr>
+</UiTable>
+```
+
+### 卡片模式
+
+容器窄到放不下时，**每一行转成一张卡片**，横排、排不下换行：
+
+<!-- demo: table-cards -->
+
+```vue
+<!-- 外面这层窄舞台只为演示 —— 真实页面不要加 -->
+<div style="max-width: 420px">
+  <UiTable caption="属性表" responsive="cards">
+    <template #head>
+      <tr>
+        <th scope="col">属性</th>
+        <th scope="col">类型</th>
+        <th scope="col">默认</th>
+      </tr>
+    </template>
+    <tr v-for="p in props4" :key="p.name">
+      <th scope="row" data-label="属性" class="mono">{{ p.name }}</th>
+      <td data-label="类型" class="mono">{{ p.type }}</td>
+      <td data-label="默认" class="mono">{{ p.default }}</td>
+    </tr>
+  </UiTable>
+</div>
+```
+
+卡片里的每个字段是「标签：值」两段，**标签来自单元格自己的 `data-label`**。
+组件不知道列名，`::before` 也不知道——这是「不要列模型」的必然代价。
+
+### 合计行
+
+`#foot` 渲染 `<tfoot>`，自带一条加重上边框：
+
+<!-- demo: table-foot -->
+
+```vue
+<UiTable caption="第三季度收入" caption-visible>
+  <template #head>
+    <tr>
+      <th scope="col">月份</th>
+      <th scope="col" class="num">收入</th>
+      <th scope="col" class="num">成本</th>
+    </tr>
+  </template>
+  <tr v-for="m in months" :key="m.month">
+    <th scope="row" data-label="月份">{{ m.month }}</th>
+    <td data-label="收入" class="num">{{ m.revenue }}</td>
+    <td data-label="成本" class="num">{{ m.cost }}</td>
+  </tr>
+  <template #foot>
+    <tr>
+      <th scope="row">合计</th>
+      <td class="num">¥ 4,146,000</td>
+      <td class="num">¥ 2,392,000</td>
+    </tr>
+  </template>
+</UiTable>
+```
+
+## ② 基础用法
+
+```vue
+<script setup lang="ts">
+import { UiTable } from "ui-standards";
+
+const rows = ref([]);
+onMounted(async () => {
+  rows.value = await fetch("/api/orders").then((r) => r.json());
+});
+</script>
+
+<template>
+  <UiTable caption="订单列表">
+    <template #head>
+      <tr>
+        <th scope="col">订单号</th>
+        <th scope="col" class="num">金额</th>
+      </tr>
+    </template>
+    <tr v-for="o in rows" :key="o.id">
+      <th scope="row" data-label="订单号" class="mono">{{ o.id }}</th>
+      <td data-label="金额" class="num">{{ o.amount }}</td>
+    </tr>
+  </UiTable>
+</template>
+```
+
+**`v-for` 与 `data-label` 互不影响。** 循环的是值与 `key`，`data-label="金额"`
+是模板里的静态字符串，每次循环原样复制。接口数据、静态数据、计算属性都一样。
+
+只有**列也是动态的**（接口返回列定义）时，`data-label` 才要从列定义取：
+
+```vue
+<td v-for="col in cols" :key="col.key" :data-label="col.label">
+  {{ row[col.key] }}
+</td>
+```
+
+这种情况你已经持有列定义 —— 列模型该在使用方，组件只消费。
+
+## ③ 属性
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `caption` | `string` | — | **必需**。表格标题，同时是滚动区域的 `aria-label` |
+| `caption-visible` | `boolean` | `false` | 标题是否可见。默认只给读屏 |
+| `responsive` | `"scroll" \| "cards"` | `"scroll"` | 窄屏行为。`cards` 需要每个单元格有 `data-label` |
+| `sticky-head` | `boolean` | `false` | 表头吸顶，长表才需要 |
+
+其余属性（`aria-*`、`data-*`、`class`）不透传 —— 组件渲染固定结构，
+需要自定义时直接用 `.tablewrap` + `.table` 类手写。
+
+## ④ 事件与插槽
+
+| 插槽 | 内容 |
+|---|---|
+| `#head` | `<thead>` 的内容。通常是一行 `<tr>`，每格 `<th scope="col">` |
+| 默认 | `<tbody>` 的内容。每个 `<tr>` 一行 |
+| `#foot` | `<tfoot>` 的内容，可选。用于合计行 |
+
+**没有事件。** 排序、筛选、翻页都不做——那是数据表格。
+
+**组件不写 `<tr>`。** 行由你循环，所以 `colspan` / `rowspan` / 条件渲染
+全都在你手里。
+
+## ⑤ 边界
+
+- **不做数据表格。** 排序、筛选、分页、虚拟滚动、列宽拖拽、列显隐、
+  行选择、行展开一律不提供。需要时接 TanStack Table（headless，只算状态
+  不渲染），本组件只当壳。**看到「表格」就想加排序是这条边界最常见的越界。**
+- **卡片模式要求每个单元格有 `data-label`。** 漏写的那一格在卡片里没有标签，
+  只剩一个孤零零的值。组件不补、也不报错（静态 HTML 用户没有控制台）。
+  写了 `data-label` 的列在宽屏表格里不受影响。
+- **卡片模式不能逐行不同。** 判据是**容器宽度**（容器查询，640px），
+  不是视口宽度，也不是行数。同一张表放进侧栏和放进正文会得到不同的判断——
+  这是刻意的：真正决定要不要卡片的是「这张表有多少可用宽度」。
+- **卡片模式下宽度是等宽的，行内等高。** 同一行卡片由 Grid 拉到等高，
+  不同行各自独立。**别给 `tr` 加 `margin`**——那会让最后一行底部多出空隙，
+  间距一律由组件用 `gap` 控制。
+- **数字列在卡片里不右对齐。** 卡片每行只有一个数字，右对齐会把它推到卡片
+  最右侧、和标签脱开。这一条由 CSS 处理，不需要你写两套类。
+- **卡片模式没有「尾部补齐」。** 最后一行不满时右侧留白，不做
+  `span` 撑满——那会破坏等宽，读者又要逐张找「值在哪」。
+- **表头吸顶只在页面滚动时生效。** 横向滚动不会让表头粘住左边。
+- **不做移动端的「减少列 / 拆表」建议。** 那是内容决策，库管不了。
+  一屏放不下的表，卡片化不是唯一答案——真需要并排比较时，
+  横滚 + 卡片反而都不如减列。
+
+## ⑥ 交互与键盘
+
+- **滚动区域可聚焦。** `.tablewrap` 有 `tabindex="0"`，键盘用户按 Tab 能进入
+  容器、用方向键横向滚动。这是 WCAG 2.1.1（Level A）的要求，漏了读屏与键盘
+  用户够不到被裁掉的列。
+- **聚焦有可见焦点环**（`--focus-ring`，与全站控件同一份）。
+- **滚动区域有名称。** 外层有 `role="region"` 与 `aria-label="<caption>"`，
+  读屏聚焦时会念「构建产物体积，区域」而不是「区域」。
+- **表头读法。** `<th scope="col">` 让读屏知道这是列标题，
+  `<th scope="row">` 让读屏在每格前念出行标题。**用 `<td>` 当首列会让
+  读屏丢掉行名**——这也是首列要用 `<th scope="row">` 的原因。
+- **卡片与表格的无障碍树完全一致。** 卡片模式只是改 `display`，
+  `table` / `row` / `cell` / `columnheader` / `rowheader` 五类角色在两种模式下
+  数量相同（实测 1 / 5 / 8 / 3 / 2）。读屏用户拿到的语义不因屏幕宽窄而变。
+- **`<caption>` 在两个模式下都保留在无障碍树里**，即使视觉隐藏。

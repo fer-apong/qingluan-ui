@@ -129,9 +129,10 @@ node src/theme/build-theme.mjs</pre>
     <h2>02 主色阶</h2>
     <p class="sub">500 是品牌基准色。50–200 用于浅底、徽章、高亮区块；600–900 用于 hover、按压、深色文字。</p>
     <div class="scale" id="scalePrimary"></div>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="主色阶">
       <table>
-        <thead><tr><th>档位</th><th class="mono">色值</th><th class="mono">白字对比</th><th>用在哪</th></tr></thead>
+<caption class="u-sr-only">主色阶</caption>
+        <thead><tr><th scope="col">档位</th><th scope="col" class="mono">色值</th><th scope="col" class="mono">白字对比</th><th scope="col">用在哪</th></tr></thead>
         <tbody id="scaleTable"></tbody>
       </table>
     </div>
@@ -349,9 +350,10 @@ node src/theme/build-theme.mjs</pre>
       警告类元素用 <code>bg + text</code> 这一对，或把字号提到 18px 以上。
     </div>
 
-    <div class="tablewrap" style="margin-top:var(--space-4)">
+    <div class="tablewrap" style="margin-top:var(--space-4)" tabindex="0" role="region" aria-label="语义色对应的用途">
       <table>
-        <thead><tr><th>Token</th><th>用途</th></tr></thead>
+<caption class="u-sr-only">语义色对应的用途</caption>
+        <thead><tr><th scope="col">Token</th><th scope="col">用途</th></tr></thead>
         <tbody>
           <tr class="ours"><td>--color-success-bg / main / text</td><td>提交成功、库存充足、操作完成</td></tr>
           <tr><td>--color-warning-bg / main / text</td><td>库存不足、即将截止、需注意</td></tr>
@@ -437,9 +439,10 @@ node src/theme/build-theme.mjs</pre>
     <p class="sub">做界面时直接查这张表。<b>不要临时挑颜色</b>——每个角色都已定好，挑了就会出现同一种用途三个色值的情况。</p>
 
     <h3>表面</h3>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="文字">
       <table>
-        <thead><tr><th>用途</th><th>Token</th><th>值</th><th>为什么</th></tr></thead>
+<caption class="u-sr-only">表面</caption>
+        <thead><tr><th scope="col">用途</th><th scope="col">Token</th><th scope="col">值</th><th scope="col">为什么</th></tr></thead>
         <tbody>
           <tr class="ours"><td>页面底色</td><td class="mono">--surface-page</td><td class="mono"><span class="swatch" style="background:#f9f9f9"></span>#f9f9f9</td><td>不用纯白，卡片才能浮起来</td></tr>
           <tr><td>卡片 / 浮层</td><td class="mono">--surface-card</td><td class="mono"><span class="swatch" style="background:#fff"></span>#ffffff</td><td>纯白只留给需要抬起的表面</td></tr>
@@ -451,9 +454,10 @@ node src/theme/build-theme.mjs</pre>
     </div>
 
     <h3>文字</h3>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="交互与边界">
       <table>
-        <thead><tr><th>用途</th><th>Token</th><th>值</th><th>对比度</th></tr></thead>
+<caption class="u-sr-only">文字</caption>
+        <thead><tr><th scope="col">用途</th><th scope="col">Token</th><th scope="col">值</th><th scope="col">对比度</th></tr></thead>
         <tbody>
           <tr class="ours"><td>标题</td><td class="mono">--text-heading</td><td class="mono"><span class="swatch" style="background:#0a0a0a"></span>#0a0a0a</td><td class="mono ok">18.8:1</td></tr>
           <tr class="ours"><td>正文（默认）</td><td class="mono">--text-body</td><td class="mono"><span class="swatch" style="background:#262626"></span>#262626</td><td class="mono ok">14.4:1</td></tr>
@@ -467,9 +471,10 @@ node src/theme/build-theme.mjs</pre>
     </div>
 
     <h3>交互与边界</h3>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="状态">
       <table>
-        <thead><tr><th>用途</th><th>Token</th><th>值</th><th>注意</th></tr></thead>
+<caption class="u-sr-only">交互与边界</caption>
+        <thead><tr><th scope="col">用途</th><th scope="col">Token</th><th scope="col">值</th><th scope="col">注意</th></tr></thead>
         <tbody>
           <tr class="ours"><td>主按钮底</td><td class="mono">--action-primary</td><td class="mono"><span class="swatch" style="background:var(--action-primary)"></span><span data-fill="var:--action-primary">—</span></td><td><span data-fill="var:--text-on-primary">—</span>字 <b data-fill="contrast:--action-primary|--text-on-primary">—</b>，判定见第 01 节</td></tr>
           <tr><td>主按钮 hover</td><td class="mono">--action-primary-hover</td><td class="mono"><span class="swatch" style="background:var(--action-primary-hover)"></span><span data-fill="var:--action-primary-hover">—</span></td><td>悬停档，同组对比见第 01 节</td></tr>
@@ -484,9 +489,10 @@ node src/theme/build-theme.mjs</pre>
     </div>
 
     <h3>状态</h3>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="表格">
       <table>
-        <thead><tr><th>用途</th><th>底 / 字</th><th>对比度</th><th>限制</th></tr></thead>
+<caption class="u-sr-only">状态</caption>
+        <thead><tr><th scope="col">用途</th><th scope="col">底 / 字</th><th scope="col">对比度</th><th scope="col">限制</th></tr></thead>
         <tbody>
           <tr><td>成功</td><td class="mono">#e0fae4 / #0b5d2a</td><td class="mono ok">7.26:1</td><td>—</td></tr>
           <tr><td>警告</td><td class="mono">#fff0d7 / #775300</td><td class="mono ok">6.19:1</td><td><b>不要用 main 配白字写正文</b>（3.70:1）</td></tr>

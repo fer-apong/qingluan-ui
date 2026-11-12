@@ -45,6 +45,7 @@ export { highlightCode, highlightProse, isSupportedLang } from "./prose/highligh
 export type { ProseLang } from "./prose/highlight";
 export { default as UiEmpty } from "./components/UiEmpty.vue";
 export { default as UiSkeleton } from "./components/UiSkeleton.vue";
+export { default as UiTable } from "./components/UiTable.vue";
 export { default as UiBreadcrumb } from "./components/UiBreadcrumb.vue";
 export type { BreadcrumbItem } from "./components/UiBreadcrumb.vue";
 export { default as UiList } from "./components/UiList.vue";

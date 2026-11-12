@@ -93,9 +93,10 @@
   box-shadow: 0 0 0 1px <span class="k">var(--border-brand)</span>;
 }</pre>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="边框">
       <table>
-        <thead><tr><th>Token</th><th>值</th><th>用在哪</th></tr></thead>
+<caption class="u-sr-only">边框</caption>
+        <thead><tr><th scope="col">Token</th><th scope="col">值</th><th scope="col">用在哪</th></tr></thead>
         <tbody>
           <tr><td class="k">--border-width</td><td>1px</td><td>所有边框的默认宽度</td></tr>
           <tr><td class="k">--border-width-emphasis</td><td>2px</td><td>强调态、选中态</td></tr>
@@ -314,9 +315,10 @@
     </div>
 
     <h3>落到元素上 —— 用哪个类，得到多少</h3>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="落到元素上 —— 用哪个类，得到多少">
       <table>
-        <thead><tr><th>元素 / 组件</th><th>类</th><th class="num">间距</th><th>是哪儿</th></tr></thead>
+<caption class="u-sr-only">落到元素上 —— 用哪个类，得到多少</caption>
+        <thead><tr><th scope="col">元素 / 组件</th><th scope="col">类</th><th scope="col" class="num">间距</th><th scope="col">是哪儿</th></tr></thead>
         <tbody>
           <tr class="hl"><td>卡片</td><td class="mono">.card--pad</td><td class="num">24</td><td>四边内边距（<code>--space-card</code>）</td></tr>
           <tr><td>卡片标题→正文</td><td class="mono">.card__text</td><td class="num">8</td><td>上外边距</td></tr>
@@ -538,9 +540,10 @@
     <p class="sub">Bootstrap 那一套是「零件 + 自己拼」：<code>.rounded-3</code>、<code>.shadow-lg</code>、
       <code>.border</code> 自由组合。本规范<b>不提供</b>这类类，边框、圆角、阴影已经写死在了元素和组件里。</p>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="为什么没有视觉工具类">
       <table>
-        <thead><tr><th>你要的效果</th><th>Bootstrap 式写法</th><th>本规范的写法</th></tr></thead>
+<caption class="u-sr-only">为什么没有视觉工具类</caption>
+        <thead><tr><th scope="col">你要的效果</th><th scope="col">Bootstrap 式写法</th><th scope="col">本规范的写法</th></tr></thead>
         <tbody>
           <tr class="hl"><td>带边框的卡片</td><td><code>border rounded-3 p-4</code></td><td><code>.card .card--pad</code>（边框与圆角已内置）</td></tr>
           <tr class="hl"><td>主按钮</td><td><code>bg-primary rounded px-3 py-2</code></td><td><code>.btn .btn--primary</code></td></tr>
@@ -568,9 +571,10 @@
     </div>
 
     <h3>那什么可以组合</h3>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="那什么可以组合">
       <table>
-        <thead><tr><th>层</th><th>能不能组合</th><th>例子</th></tr></thead>
+<caption class="u-sr-only">那什么可以组合</caption>
+        <thead><tr><th scope="col">层</th><th scope="col">能不能组合</th><th scope="col">例子</th></tr></thead>
         <tbody>
           <tr><td><b>布局</b></td><td class="ok">可以，而且必须</td><td><code>.grid-12 + .g-4</code> · <code>.row + .col</code> · <code>.stack + .stack__item</code></td></tr>
           <tr><td><b>语气 / 行内强调</b></td><td class="ok">可以</td><td><code>.text-strong</code> · <code>.text-mark</code> · <code>.tag--brand</code></td></tr>

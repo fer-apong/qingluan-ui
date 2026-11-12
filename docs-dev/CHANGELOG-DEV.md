@@ -3365,3 +3365,47 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 只改版本号规则，bug 数量不会减少。4px 那次的真教训不是「不该升号」，
 而是**有截图却没量** —— 截图能证明「有东西」，证明不了「对」。居中差
 4px 在缩略图里看不出来，在页面上是明显的偏。
+
+## 2026-11-12 · 表格组件与无障碍修复（v2.7.0）
+
+**依据存档**：[`archive/2026-11-12-表格组件与无障碍修复.md`](archive/2026-11-12-表格组件与无障碍修复.md)
+
+### 新增
+
+| 位置 | 作用 |
+|---|---|
+| `src/vue/components/UiTable.vue` | 插槽版表格。`caption` 必填、滚动容器可聚焦、`responsive="cards"`、`sticky-head` |
+| `docs-dev/components/table.md` | 六段组件页，⑤ 边界写明「不做数据表格」「卡片模式依赖 data-label」 |
+| `docs/src/docs/demos/DemoTable.vue` | 四个演示：caption 隐藏 / 可见 / 卡片模式 / 合计行 |
+| `scripts/check-tables.mjs` | 守 caption、scope、tabindex+role+aria-label、卡片表 data-label |
+| `scripts/fix-tables.mjs` | 批量补四类属性。`--dry` 预演 |
+| `src/vue/__tests__/table.spec.ts` | 12 项：caption 必渲染、容器可聚焦、三个插槽位置、模式类 |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `src/styles/components.css` `.tablewrap` | 加 `container-type: inline-size`（卡片模式的容器查询基准）、`max-width: 100%`、`:focus-visible` 焦点环；**删掉 `table { min-width: 600px }`** |
+| `src/styles/components.css` `th` / `td:first-child` | **删掉 `white-space: nowrap`**，改默认允许折行 + `.nowrap` 显式声明 |
+| `src/styles/components.css` 新增 `.table--cards` / `.table--sticky` | 卡片模式（容器 640px）+ 表头吸顶 |
+| `docs/build-component-pages.mjs` | 生成的表格补 caption / scope / tabindex / role / aria-label；表格 caption 取最近的 h2/h3 |
+| 全部 `docs/*.html` | 176 个滚动容器、177 张表、613 个 th 批量补齐属性 |
+| `package.json` | `check` 接入 `check-tables.mjs`；新增 `fix:tables` |
+
+### 修复
+
+- **182 个滚动容器零 `tabindex`** —— 键盘够不到被裁掉的列，**WCAG 2.1.1
+  Level A** 缺陷（axe 规则 `scrollable-region-focusable`）。
+- **613 个 `<th>` 零 `scope`** —— 读屏分不出行标与列标。
+- **177 张表零 `<caption>`** —— 表格导航里全是「表格」。
+- **`th` / `td:first-child` 的 `nowrap`** 让长表头与长首列撑宽整张表。
+- **`min-width: 600px`** 让 2 列表格在 320px 上被迫滚一片空白。
+
+### 检查
+
+- 卡片模式实测：三档视口（1440 / 640 / 420）无障碍角色**完全一致**
+  （table 1 / row 5 / cell 8 / columnheader 3 / rowheader 4）。
+- 卡片等宽与行内等高实测：同一行内宽度与高度各自唯一，跨行独立。
+- `th` 在卡片里的表头灰底已清掉（实测背景 `rgba(0,0,0,0)`）。
+- 表格无障碍检查：**60 个文件 / 351 张表 / 1244 个 th / 350 个滚动容器全部合规**。
+- 414 项测试通过（原 402），typecheck 通过。

@@ -57,7 +57,7 @@ import { UiProse } from &quot;ui-standards&quot;;
 <p class="sub">只用样式的项目不需要这个组件，直接写类名：</p>
 <pre class="lang-html">&lt;div class=&quot;prose&quot;&gt;…&lt;/div&gt;</pre>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>narrow</code></td><td><code>boolean</code></td><td><code>true</code></td><td>最宽 720px；<code>false</code> 时不限宽</td></tr><tr><td><code>highlight</code></td><td><code>boolean</code></td><td><code>true</code></td><td>给 <code>pre &gt; code.language-xxx</code> 上色。已自行高亮的代码块会被跳过</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>narrow</code></td><td><code>boolean</code></td><td><code>true</code></td><td>最宽 720px；<code>false</code> 时不限宽</td></tr><tr><td><code>highlight</code></td><td><code>boolean</code></td><td><code>true</code></td><td>给 <code>pre &gt; code.language-xxx</code> 上色。已自行高亮的代码块会被跳过</td></tr></tbody></table></div>
 <p class="sub"><b>只有这两个开关。</b> 字号、间距、元素样式都由 <code>prose.css</code> 按元素名定义，不通过 props 暴露 —— 那些是排版规则，不是实例配置。</p>
 <h3 id="h3-代码高亮-语言写在类名上">代码高亮：语言写在类名上</h3>
 <p class="sub"><code>highlight</code> 只决定<b>要不要</b>内置上色；<b>按哪种语言上色由每块代码自己的 <code>language-xxx</code> 决定</b>，不是组件属性。一篇文章里通常同时有 shell、json、 ts 几块代码，容器级属性只能表达其中一种。</p>
@@ -85,7 +85,7 @@ toast.success(&quot;已保存&quot;, { duration: 3000 });&lt;/code&gt;&lt;/pre&g
 &lt;/UiProse&gt;</pre></div></div>
 <h3 id="h3-配套函数">配套函数</h3>
 <p class="sub">组件之外还导出三个函数，用于自己控制时机或非组件场景：</p>
-<div class="tablewrap"><table><thead><tr><th>函数</th><th>签名</th><th>用途</th></tr></thead><tbody><tr><td><code>highlightProse</code></td><td><code>(root: ParentNode) =&gt; void</code></td><td>扫描 <code>root</code> 里所有 <code>pre &gt; code.language-xxx</code> 并上色。幂等，有子元素的跳过</td></tr><tr><td><code>highlightCode</code></td><td><code>(code: string, lang: string) =&gt; string</code></td><td>把一段代码转成带 <code>tok-*</code> 类名的 HTML 字符串，内部已做转义</td></tr><tr><td><code>isSupportedLang</code></td><td><code>(lang: string) =&gt; boolean</code></td><td>语言名是否受支持；用来决定要不要写 <code>language-xxx</code></td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="配套函数"><table><caption class="u-sr-only">配套函数</caption><thead><tr><th scope="col">函数</th><th scope="col">签名</th><th scope="col">用途</th></tr></thead><tbody><tr><td><code>highlightProse</code></td><td><code>(root: ParentNode) =&gt; void</code></td><td>扫描 <code>root</code> 里所有 <code>pre &gt; code.language-xxx</code> 并上色。幂等，有子元素的跳过</td></tr><tr><td><code>highlightCode</code></td><td><code>(code: string, lang: string) =&gt; string</code></td><td>把一段代码转成带 <code>tok-*</code> 类名的 HTML 字符串，内部已做转义</td></tr><tr><td><code>isSupportedLang</code></td><td><code>(lang: string) =&gt; boolean</code></td><td>语言名是否受支持；用来决定要不要写 <code>language-xxx</code></td></tr></tbody></table></div>
 <pre class="lang-ts">import { highlightProse, highlightCode, isSupportedLang } from &quot;ui-standards&quot;;
 
 // 页面内容由接口返回、自己插入 DOM 时，插入后手动扫一次

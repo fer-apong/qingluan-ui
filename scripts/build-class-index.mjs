@@ -401,11 +401,15 @@ function renderRows(list) {
 }
 
 const blocks = groups.map((g) => {
+  /* 表格的无障碍属性一次做对：caption 取分组标题、表头补 scope、
+     滚动容器可聚焦。check-tables.mjs 守着这四条 ——
+     这页有 50 张表，靠人事后补必然漏。 */
   return `    <h3 class="cs-group" id="g-${g.classes[0].name}">${esc(g.title)} <span>${g.classes.length} 个 · ${g.kind}</span></h3>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="${esc(g.title)} 类名">
       <table class="cs-table">
+        <caption class="u-sr-only">${esc(g.title)} 类名</caption>
         <thead>
-          <tr><th>类名</th><th>说明与写法</th><th>演示页</th><th>来源</th></tr>
+          <tr><th scope="col">类名</th><th scope="col">说明与写法</th><th scope="col">演示页</th><th scope="col">来源</th></tr>
         </thead>
         <tbody>
 ${renderRows(g.classes)}

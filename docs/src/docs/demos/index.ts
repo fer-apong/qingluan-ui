@@ -1,5 +1,6 @@
 import { defineComponent, h } from "vue";
 import DemoButton from "./DemoButton.vue";
+import DemoTable from "./DemoTable.vue";
 import DemoPageShapes from "./DemoPageShapes.vue";
 import DemoSelect from "./DemoSelect.vue";
 import DemoSwitch from "./DemoSwitch.vue";
@@ -496,6 +497,13 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "button-state": defineComponent({ setup: () => () => h(DemoButton, { variant: "state" }) }),
   "button-layout": defineComponent({ setup: () => () => h(DemoButton, { variant: "layout" }) }),
   "button-event": defineComponent({ setup: () => () => h(DemoButton, { variant: "event" }) }),
+  /* 表格：caption 隐藏 / 可见 / 卡片模式 / 合计行 */
+  "table-basic": defineComponent({ setup: () => () => h(DemoTable, { variant: "basic" }) }),
+  "table-caption-visible": defineComponent({
+    setup: () => () => h(DemoTable, { variant: "caption-visible" }),
+  }),
+  "table-cards": defineComponent({ setup: () => () => h(DemoTable, { variant: "cards" }) }),
+  "table-foot": defineComponent({ setup: () => () => h(DemoTable, { variant: "foot" }) }),
   /* 页面形态：四个「排列方式」，不是新组件。
      每个形态对应 pages.html 里一段可复制骨架。 */
   "shape-list": defineComponent({

@@ -44,9 +44,10 @@
       </div>
     </div>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="四个比例，hero 除外">
       <table>
-        <thead><tr><th>比例</th><th>类名</th><th>用在哪</th><th>为什么</th></tr></thead>
+<caption class="u-sr-only">四个比例，hero 除外</caption>
+        <thead><tr><th scope="col">比例</th><th scope="col">类名</th><th scope="col">用在哪</th><th scope="col">为什么</th></tr></thead>
         <tbody>
           <tr class="hl"><td class="mono">1:1</td><td class="mono">.img-frame--1x1</td><td>产品品类、产品头像、上传缩略图</td><td><b>方形对各类商品主体都友好</b>，不用纠结横竖构图</td></tr>
           <tr class="hl"><td class="mono">3:2</td><td class="mono">.img-frame--3x2</td><td>新闻卡、企业动态、团队合照</td><td>接近单反原始比例，横幅场景自然，比 16:9 更有分量</td></tr>
@@ -92,9 +93,10 @@
     <h3>为什么不能只用固定比例</h3>
     <p class="sub">16:9 的图片按容器宽铺满时高 = 宽 ÷ 1.78；「可用高」是视口高减去浏览器地址栏与工具栏
       （各设备不同，取值见下表末列），也就是说用户真正能看到的区域。</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="为什么不能只用固定比例">
       <table>
-        <thead><tr><th>设备</th><th class="num">可用高</th><th class="num">16:9 图片高</th><th class="num">占可用高</th><th>结果</th><th class="num">扣掉 chrome</th></tr></thead>
+<caption class="u-sr-only">为什么不能只用固定比例</caption>
+        <thead><tr><th scope="col">设备</th><th scope="col" class="num">可用高</th><th scope="col" class="num">16:9 图片高</th><th scope="col" class="num">占可用高</th><th scope="col">结果</th><th scope="col" class="num">扣掉 chrome</th></tr></thead>
         <tbody>
           <tr><td>手机竖 390×844</td><td class="num">724</td><td class="num">219</td><td class="num no">30%</td><td class="no">太矮，撑不起首屏</td><td class="num">120</td></tr>
           <tr><td>手机横 844×390</td><td class="num">300</td><td class="num no">475</td><td class="num no">158%</td><td class="no">超高，标题被挤出屏幕</td><td class="num">90</td></tr>
@@ -209,9 +211,10 @@
     </div>
 
     <h3>其他图片的多端规则</h3>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="其他图片的多端规则">
       <table>
-        <thead><tr><th>位置</th><th>桌面</th><th>平板</th><th>手机</th><th>源图是否要换</th></tr></thead>
+<caption class="u-sr-only">其他图片的多端规则</caption>
+        <thead><tr><th scope="col">位置</th><th scope="col">桌面</th><th scope="col">平板</th><th scope="col">手机</th><th scope="col">源图是否要换</th></tr></thead>
         <tbody>
           <tr class="hl"><td>hero</td><td>70svh</td><td>同</td><td>同（min 420px）</td><td class="no">要同一张，构图居中</td></tr>
           <tr><td>产品品类卡</td><td>4 列 290px</td><td>3 列</td><td>2 列 155px</td><td class="ok">不用，1:1 等比缩放</td></tr>
@@ -245,9 +248,10 @@
     <p class="sub">hero 源图 3840×2160，共 8.29 MP。按该尺寸向手机下发，浪费约 <b>10 倍</b>：
       下载体积与像素面积成正比，不是与宽度成正比。</p>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="响应式出图">
       <table>
-        <thead><tr><th>设备</th><th class="num">需要的源图</th><th class="num">像素量</th><th class="num">按 3840 下发的浪费</th></tr></thead>
+<caption class="u-sr-only">响应式出图</caption>
+        <thead><tr><th scope="col">设备</th><th scope="col" class="num">需要的源图</th><th scope="col" class="num">像素量</th><th scope="col" class="num">按 3840 下发的浪费</th></tr></thead>
         <tbody>
           <tr class="hl"><td>手机竖 390</td><td class="num">800×1000</td><td class="num">0.80 MP</td><td class="num no">10.4×</td></tr>
           <tr><td>平板竖 768</td><td class="num">1600×1200</td><td class="num">1.92 MP</td><td class="num no">4.3×</td></tr>
@@ -261,9 +265,10 @@
       <b>两种实现方式，成本不同。先用第一种。</b>
     </div>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="响应式出图">
       <table>
-        <thead><tr><th>方式</th><th>需要准备</th><th>效果</th><th>建议</th></tr></thead>
+<caption class="u-sr-only">响应式出图</caption>
+        <thead><tr><th scope="col">方式</th><th scope="col">需要准备</th><th scope="col">效果</th><th scope="col">建议</th></tr></thead>
         <tbody>
           <tr class="hl"><td class="mono">srcset</td><td>同一张图导出 3 个分辨率</td><td>浏览器按视口宽度自选</td><td class="ok">优先采用，成本低</td></tr>
           <tr><td class="mono">&lt;picture&gt;</td><td>按断点分别裁切，各一套构图</td><td>手机端构图更合适</td><td>有更高要求时再做</td></tr>
@@ -295,9 +300,10 @@
     <p class="sub">这是设计策略问题，不是尺寸问题。<b>首页需要视觉冲击，内页需要信息效率</b>：
       进入到内页的用户目标是查找内容，不需要再次承受首页级别的视觉强度。</p>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="页面层级：首页 hero 与内页 hero">
       <table>
-        <thead><tr><th>层级</th><th>用在哪</th><th class="num">高度</th><th>图片的角色</th><th>放什么内容</th></tr></thead>
+<caption class="u-sr-only">页面层级：首页 hero 与内页 hero</caption>
+        <thead><tr><th scope="col">层级</th><th scope="col">用在哪</th><th scope="col" class="num">高度</th><th scope="col">图片的角色</th><th scope="col">放什么内容</th></tr></thead>
         <tbody>
           <tr class="hl"><td><b>L1 首页 hero</b></td><td>首页</td><td class="num">70svh<br><span class="mono" style="font-size:var(--fs-sm)">420–760px</span></td><td>主视觉，占满首屏，承载品牌冲击力</td><td>大标题 + 三条要点 + 主行动按钮</td></tr>
           <tr class="hl"><td><b>L2 栏目头</b></td><td>产品列表、新闻列表、关于我们、联系我们</td><td class="num">280px<br><span class="mono" style="font-size:var(--fs-sm)">220–320px</span></td><td>背景氛围，<b>压暗后作底</b>，不抢内容</td><td>栏目名 + 一句话说明 + 面包屑</td></tr>
@@ -315,9 +321,10 @@
       在 900px 高的首屏内仍可露出 450px 以上的内容。
     </div>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="页面层级：首页 hero 与内页 hero">
       <table>
-        <thead><tr><th>项</th><th>L1 首页 hero</th><th>L2 栏目头</th></tr></thead>
+<caption class="u-sr-only">页面层级：首页 hero 与内页 hero</caption>
+        <thead><tr><th scope="col">项</th><th scope="col">L1 首页 hero</th><th scope="col">L2 栏目头</th></tr></thead>
         <tbody>
           <tr><td>高度</td><td class="mono">70svh</td><td class="mono">280 / 220 / 180px</td></tr>
           <tr><td>图片</td><td>主体清晰，构图居中</td><td>整体压暗，作背景</td></tr>
@@ -373,9 +380,10 @@
     <h2>03 源图尺寸</h2>
     <p class="sub">按 <b>容器宽度 × 2</b> 准备，这是视网膜屏不发虚的底线。低于这个值在高分屏上会明显模糊。</p>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="源图尺寸">
       <table>
-        <thead><tr><th>用在哪</th><th class="num">显示宽</th><th class="num">@1x</th><th class="num">@2x（源图最小）</th><th class="num">建议源图</th></tr></thead>
+<caption class="u-sr-only">源图尺寸</caption>
+        <thead><tr><th scope="col">用在哪</th><th scope="col" class="num">显示宽</th><th scope="col" class="num">@1x</th><th scope="col" class="num">@2x（源图最小）</th><th scope="col" class="num">建议源图</th></tr></thead>
         <tbody>
           <tr class="hl"><td>hero 全屏大图</td><td class="num">1920</td><td class="num">1920×1080</td><td class="num">3840×2160</td><td class="num">3840×2160</td></tr>
           <tr><td>图文大卡 / 详情主图</td><td class="num">720</td><td class="num">720×540</td><td class="num">1440×1080</td><td class="num">1600×1200</td></tr>
@@ -464,9 +472,10 @@
   <section>
     <h2>05 格式与体积</h2>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="格式与体积">
       <table>
-        <thead><tr><th>格式</th><th>用在哪</th><th>体积目标</th><th>说明</th></tr></thead>
+<caption class="u-sr-only">格式与体积</caption>
+        <thead><tr><th scope="col">格式</th><th scope="col">用在哪</th><th scope="col">体积目标</th><th scope="col">说明</th></tr></thead>
         <tbody>
           <tr class="hl"><td class="mono">WebP</td><td>所有照片</td><td class="ok">首选</td><td>兼容性 97%+，同画质比 JPEG 小 25–35%</td></tr>
           <tr><td class="mono">AVIF</td><td>hero、大图（可选）</td><td class="ok">更小</td><td>比 WebP 再小 20–30%，但编码慢、老设备支持差。<b>作为增强而非唯一格式</b></td></tr>
@@ -477,9 +486,10 @@
       </table>
     </div>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="格式与体积">
       <table>
-        <thead><tr><th>位置</th><th class="num">尺寸</th><th class="num">WebP 体积上限</th><th>说明</th></tr></thead>
+<caption class="u-sr-only">格式与体积</caption>
+        <thead><tr><th scope="col">位置</th><th scope="col" class="num">尺寸</th><th scope="col" class="num">WebP 体积上限</th><th scope="col">说明</th></tr></thead>
         <tbody>
           <tr class="hl"><td>hero</td><td class="num">3840×2160</td><td class="num">600 KB</td><td>唯一值得放宽的位置，其余都要卡紧</td></tr>
           <tr><td>图文大卡 / 详情</td><td class="num">1600×1200</td><td class="num">200 KB</td><td>—</td></tr>
@@ -517,9 +527,10 @@
   <section>
     <h2>06 加载策略</h2>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="加载策略">
       <table>
-        <thead><tr><th>位置</th><th>loading</th><th>decoding</th><th>fetchpriority</th><th>原因</th></tr></thead>
+<caption class="u-sr-only">加载策略</caption>
+        <thead><tr><th scope="col">位置</th><th scope="col">loading</th><th scope="col">decoding</th><th scope="col">fetchpriority</th><th scope="col">原因</th></tr></thead>
         <tbody>
           <tr class="hl"><td>hero 大图</td><td class="no">eager</td><td class="mono">async</td><td class="mono">high</td><td>首屏第一眼，必须最快</td></tr>
           <tr><td>首屏品类卡（前 4 张）</td><td class="no">eager</td><td class="mono">async</td><td>—</td><td>首屏可见，懒加载反而会闪</td></tr>
@@ -606,9 +617,10 @@ img.<span class="k">addEventListener</span>(<span class="k">'load'</span>, () =&
     <h2>08 Alt 文本</h2>
     <p class="sub">这不仅是无障碍要求：图片加载失败时它就是替代内容，搜索引擎也依赖它理解图片。</p>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Alt 文本">
       <table>
-        <thead><tr><th>场景</th><th>怎么写</th><th>示例</th></tr></thead>
+<caption class="u-sr-only">Alt 文本</caption>
+        <thead><tr><th scope="col">场景</th><th scope="col">怎么写</th><th scope="col">示例</th></tr></thead>
         <tbody>
           <tr class="hl"><td>产品图（有上下文）</td><td>产品名 + 特征</td><td class="mono">笔记本电脑 型号 A1 实际表现</td></tr>
           <tr><td>品类图（文字已写明品类）</td><td>空 alt</td><td class="mono">alt=""</td></tr>
@@ -635,9 +647,10 @@ img.<span class="k">addEventListener</span>(<span class="k">'load'</span>, () =&
     <p class="sub">缺少摄影素材时，首页大图与产品图需外采或生成。<b>每个素材必须记录来源</b>，
       否则交付时无法说明版权。</p>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="素材来源与溯源">
       <table>
-        <thead><tr><th>来源</th><th>可用性</th><th>要求</th></tr></thead>
+<caption class="u-sr-only">素材来源与溯源</caption>
+        <thead><tr><th scope="col">来源</th><th scope="col">可用性</th><th scope="col">要求</th></tr></thead>
         <tbody>
           <tr class="hl"><td>自有实拍</td><td class="ok">最优</td><td>客户提供或后续补拍，需确认肖像权（有人物时）</td></tr>
           <tr><td>免版权图库<br><span class="mono">Unsplash / Pexels</span></td><td class="ok">可商用</td><td><b>必须记录原始链接和作者</b>，交付时附清单</td></tr>
@@ -711,9 +724,10 @@ img.<span class="k">addEventListener</span>(<span class="k">'load'</span>, () =&
       右格依赖 CSS 叠层，换一张更亮的图需重调透明度，换一张主体上移的图会被遮罩盖住。
     </div>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="压暗：烘焙进图片">
       <table>
-        <thead><tr><th>做法</th><th>结果</th></tr></thead>
+<caption class="u-sr-only">压暗：烘焙进图片</caption>
+        <thead><tr><th scope="col">做法</th><th scope="col">结果</th></tr></thead>
         <tbody>
           <tr class="hl"><td class="k">✓ 导出时叠加渐变，再压缩为 WebP</td><td>所有图片走同一流程，样式无特例，换图不失效</td></tr>
           <tr class="no"><td class="k">✗ 在 CSS 中为某张图添加专用渐变</td><td>换图即失效，代码中逐渐积累仅服务单张图的特判</td></tr>
@@ -760,9 +774,10 @@ img.<span class="k">addEventListener</span>(<span class="k">'load'</span>, () =&
       </div>
     </div>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="怎么写：完整结构（三层，缺一不可）">
       <table>
-        <thead><tr><th>层</th><th>类</th><th>负责什么</th></tr></thead>
+<caption class="u-sr-only">怎么写：完整结构（三层，缺一不可）</caption>
+        <thead><tr><th scope="col">层</th><th scope="col">类</th><th scope="col">负责什么</th></tr></thead>
         <tbody>
           <tr class="hl"><td>① 容器</td><td><code>.img-frame</code> + 比例类</td><td><code>position: relative</code>（文字的定位基准）、裁切、锁定比例</td></tr>
           <tr><td>② 遮罩</td><td><code>.img-frame--scrim</code> <span class="mono">/ -top / -full</span></td><td>深色渐变，垫在文字与其背后的图之间</td></tr>
@@ -881,9 +896,10 @@ magick input.jpg -alpha set \
       以及「按最差文字反推」的具体步骤。此处不重复，避免两处内容分叉。
     </div>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="压字玻璃：不透明度需计算">
       <table>
-        <thead><tr><th>要点</th><th>做法</th></tr></thead>
+<caption class="u-sr-only">压字玻璃：不透明度需计算</caption>
+        <thead><tr><th scope="col">要点</th><th scope="col">做法</th></tr></thead>
         <tbody>
           <tr><td class="k">取最差的一条</td><td>逐条文字计算对比度取最小值，不取平均值。小字最易不达标</td></tr>
           <tr class="hl"><td class="k">取最低达标值</td><td>取「所有文字均通过」的最低不透明度，不要在此基础上继续加大</td></tr>
@@ -899,9 +915,10 @@ magick input.jpg -alpha set \
     <p class="sub">产品与新闻链接会在微信、朋友圈、行业群中分享。
       <b>分享后的显示效果取决于 <code>og:image</code></b>，它属于品牌露出的一部分，不是可选项。</p>
 
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="社交分享图">
       <table>
-        <thead><tr><th>项</th><th>值</th><th>说明</th></tr></thead>
+<caption class="u-sr-only">社交分享图</caption>
+        <thead><tr><th scope="col">项</th><th scope="col">值</th><th scope="col">说明</th></tr></thead>
         <tbody>
           <tr class="hl"><td>尺寸</td><td class="mono">1200×630</td><td>约 1.91:1。<b>微信、QQ、微博、Facebook 通用</b></td></tr>
           <tr><td>格式</td><td class="mono">JPEG 或 PNG</td><td>不用 WebP：部分平台的抓取程序不支持</td></tr>
@@ -931,9 +948,10 @@ magick input.jpg -alpha set \
   <section>
     <h2>13 检查清单</h2>
     <p class="sub">交付图片前逐项核对。</p>
-    <div class="tablewrap">
+    <div class="tablewrap" tabindex="0" role="region" aria-label="检查清单">
       <table>
-        <thead><tr><th>检查项</th><th>要求</th></tr></thead>
+<caption class="u-sr-only">检查清单</caption>
+        <thead><tr><th scope="col">检查项</th><th scope="col">要求</th></tr></thead>
         <tbody>
           <tr class="hl"><td>尺寸足够</td><td>宽度 ≥ 显示宽 × 2。hero ≥ 3840，品类 ≥ 800，新闻 ≥ 800</td></tr>
           <tr class="hl"><td>比例正确</td><td>从下列比例类中选择（hero 按视口定高，不在此列），且与容器一致</td></tr>
