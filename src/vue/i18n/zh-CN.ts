@@ -48,6 +48,12 @@ export const zhCN: UiMessages = {
   "date.nextYear": "下一年",
   "date.months": "1 月,2 月,3 月,4 月,5 月,6 月,7 月,8 月,9 月,10 月,11 月,12 月",
 
+  "calendar.prevWeek": "上一周",
+  "calendar.nextWeek": "下一周",
+  "calendar.lunar": "农历",
+  "calendar.monthTitle": "{year} 年 {month}",
+  "calendar.dayShort": "{month}{day} 日",
+
   "multiselect.placeholder": "请选择",
   "multiselect.search": "搜索…",
   "multiselect.remove": "移除",

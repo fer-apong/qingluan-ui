@@ -47,6 +47,18 @@ export { default as UiEmpty } from "./components/UiEmpty.vue";
 export { default as UiSkeleton } from "./components/UiSkeleton.vue";
 export { default as UiTable } from "./components/UiTable.vue";
 export { default as UiAvatar } from "./components/UiAvatar.vue";
+export { default as UiCalendar } from "./components/UiCalendar.vue";
+export type { CalendarCell, CalendarPickInfo } from "./components/UiCalendar.vue";
+/* 农历不依赖任何组件，单独导出 —— 表单项里要显示「九月十七」时不值得
+   为此渲染一个日历。范围外的日期返回 null，调用方降级为只显示公历。 */
+export {
+  solarToLunar,
+  solarTermOf,
+  festivalOf,
+  lunarInfoOf,
+  LUNAR_RANGE,
+} from "./lunar";
+export type { LunarDate } from "./lunar";
 export { default as UiCollapse } from "./components/UiCollapse.vue";
 export { default as UiCollapseItem } from "./components/UiCollapseItem.vue";
 export type { CollapseName } from "./components/collapse-context";

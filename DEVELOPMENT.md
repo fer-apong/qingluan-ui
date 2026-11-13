@@ -322,7 +322,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 <!-- gen:inventory:start -->
 <!-- 由 npm run gen:inventory 生成，勿手改。新增组件后重跑。 -->
 
-46 个组件，46 个六段齐全，46 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
+47 个组件，47 个六段齐全，47 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
 
 **表单字段**
 
@@ -344,6 +344,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 | `UiCardSelect` | `card-select.md` | ✓ | ✓ |
 | `UiMultiSelect` | `multi-select.md` | ✓ | ✓ |
 | `UiDatePicker` | `date-picker.md` | ✓ | ✓ |
+| `UiCalendar` | `calendar.md` | ✓ | ✓ |
 
 **浮层与反馈**
 

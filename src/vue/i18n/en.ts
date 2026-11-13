@@ -48,6 +48,12 @@ export const en: UiMessages = {
   "date.nextYear": "Next year",
   "date.months": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
 
+  "calendar.prevWeek": "Previous week",
+  "calendar.nextWeek": "Next week",
+  "calendar.lunar": "Lunar",
+  "calendar.monthTitle": "{month} {year}",
+  "calendar.dayShort": "{month} {day}",
+
   "multiselect.placeholder": "Select",
   "multiselect.search": "Search…",
   "multiselect.remove": "Remove",

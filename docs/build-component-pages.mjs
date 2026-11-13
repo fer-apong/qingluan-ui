@@ -42,7 +42,7 @@ const CATEGORIES = [
       "button",
       "field", "input", "textarea", "select", "switch", "checkbox-group",
       "radio-group", "segmented", "filter-chips", "stepper", "upload",
-      "slider", "card-select", "multi-select", "date-picker",
+      "slider", "card-select", "multi-select", "date-picker", "calendar",
     ],
   },
   {

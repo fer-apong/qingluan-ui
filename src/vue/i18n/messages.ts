@@ -57,6 +57,14 @@ export interface UiMessages {
   "date.nextYear": string;
   "date.months": string; // 逗号分隔，一到十二月
 
+  "calendar.prevWeek": string;
+  "calendar.nextWeek": string;
+  "calendar.lunar": string; // 选中日期下方信息条的前缀，如「农历」
+  /** 月历标题，"{year}" 与 "{month}" 会被替换 */
+  "calendar.monthTitle": string;
+  /** 周历标题里的单日，"{month}" 与 "{day}" 会被替换 */
+  "calendar.dayShort": string;
+
   /** 多选下拉 */
   "multiselect.placeholder": string;
   "multiselect.search": string;

@@ -3066,3 +3066,294 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 .skeleton-set--card .skeleton-set__body { padding: var(--space-card); }
 
 .skeleton-set--table .skeleton-set__row > .skeleton { flex: 1; min-width: 0; }
+
+/* ============================================================
+   22. 日历
+   ---------------------------------------------------------
+   <div class="calendar">
+     <div class="calendar__head"> … </div>
+     <div class="calendar__dow"> … </div>
+     <div class="calendar__grid" role="grid"> … </div>
+     <div class="calendar__detail"> … </div>
+   </div>
+
+   和日期面板（.dp）不是同一件东西，故意不复用类名：
+   .dp 是 296px 的浮层，一格 28px；日历是页面级表面，铺满父容器，
+   格子里还要放农历、日程标记、热力底色。
+
+   ⚠️ 宽度铺满父容器，不设 max-width。日历该多宽由它所在的卡片 /
+      主内容列决定 —— 写死 640 会在侧栏里溢出，写死 100% 也没有
+      第二个合理值。最佳观感区间写进组件页 ⑤ 段。
+
+   ⚠️ 行是各自独立的 grid，不是父级 grid 的 display: contents。
+      display: contents 会让 role="row" 的盒子消失，部分浏览器与
+      读屏组合下整行从无障碍树里掉出去 —— 表头说七列、读屏只念
+      六个格子，是最难查的一类缺陷。
+
+   ⚠️ 格子的最小高度是「底线」不是「定高」。#day 插槽里塞日程标记
+      时格子要能长高，所以只给 min-height。
+
+   ⚠️ 不用 aspect-ratio: 1。1120 宽的容器里一格 158px，正方形就是
+      158 高，一个月 6 行超过 1000px —— 一屏看不完，日历失去意义。
+   ============================================================ */
+
+.calendar {
+  --calendar-cell-h: 68px;
+  --calendar-gap: 2px;
+
+  /* 按自身宽度判窄屏，不按视口 —— 日历放进 320 宽的抽屉里时，
+     1280 的视口仍然是「窄」，媒体查询判不出来。 */
+  container-type: inline-size;
+  width: 100%;
+  max-width: 100%;
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+}
+
+/* ---------- 标题行 ---------- */
+
+.calendar__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.calendar__title {
+  min-width: 0;
+  text-align: center;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+  /* 长月份名（英文 September 2026）在窄容器里截断，不撑破标题行 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 星期行 ---------- */
+
+/* 列宽必须与 .calendar__row 完全一致，否则表头和格子错位一格。
+   两处都是 repeat(7, 1fr) + 同一个 gap。 */
+.calendar__dow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--calendar-gap);
+  margin-bottom: var(--calendar-gap);
+}
+
+.calendar__dow-cell {
+  padding: 4px 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+}
+
+/* ---------- 网格 ---------- */
+
+.calendar__grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--calendar-gap);
+}
+
+.calendar__row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--calendar-gap);
+}
+
+.calendar__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* ⚠️ 必须写 justify-content: center。只写 align-items 时列方向默认
+      flex-start，内容全部顶在格子上沿 —— 68px 的格子里 32px 内容，
+      下面空 30px，看起来像「格子高了」而不是「内容没居中」。
+      #day 插槽塞高内容时格子会长高，同样靠这行居中。 */
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: var(--calendar-cell-h);
+  padding: 6px 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-body);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+
+.calendar__cell:hover {
+  background: var(--surface-subtle);
+}
+
+/* 焦点环。用 box-shadow 而不是 outline：格子紧贴相邻格，
+   outline 会盖住邻居。 */
+.calendar__cell:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+/* 公历日。tabular-nums 让 1 和 28 占同样宽度，翻月时不抖。
+   ⚠️ 颜色是 --text-heading 不是 --text-body。这一档落差是给
+      「本月 / 非本月」用的：本月 heading、非本月 secondary。
+      用 body 对 secondary 时深色只有 217→194（差 23 级），月份边界
+      在深色下基本看不出来。heading 对 secondary 是 244→194（差 50），
+      浅色 23→107（差 84），两种模式下都读得出。 */
+.calendar__day {
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  color: var(--text-heading);
+}
+
+/* 农历第二行：节日 / 节气 / 农历日，只显示其中一个。
+   三者同时存在时优先级由组件定（节日 > 节气 > 农历日）——
+   一格 40px 宽，塞两行农历就什么都读不出了。 */
+.calendar__lunar {
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* 前后补的日子：整格降级，但仍然可点（点它会选中并跳到那个月）。
+   ⚠️ 用 --text-secondary 不是 --text-muted。muted 在浅色只有 2.88:1、
+      深色 4.2:1 —— 那是禁用内容的标准，而这些格子是**可点**的，
+      必须 4.5:1。降级靠的是「heading → secondary」这一档落差。 */
+.calendar__cell--muted .calendar__day {
+  color: var(--text-secondary);
+}
+
+/* 今天：细内环，不用主色实心 —— 实心会和「已选中」混淆。
+   与日期面板的 .dp__d--today 同一套写法。 */
+.calendar__cell--today {
+  box-shadow: inset 0 0 0 1px var(--border-brand);
+}
+
+/* 已选中：实心品牌块。底与字是成对的令牌，
+   固定白字会在浅主色（碧青、春夜绿）上掉到 2.4:1。 */
+.calendar__cell--selected,
+.calendar__cell--selected:hover {
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+}
+
+/* 选中块里的农历行不能再用 --text-secondary（深灰压品牌色看不清），
+   继承 on-primary 后用透明度退一档。 */
+.calendar__cell--selected .calendar__day,
+.calendar__cell--selected .calendar__lunar {
+  color: inherit;
+}
+
+.calendar__cell--selected .calendar__lunar {
+  opacity: 0.78;
+}
+
+/* 选中格同时是今天时，今天的内环换成实心块的外环 ——
+   两者叠加会让内环被品牌色吃掉一半，看起来像没画完。 */
+.calendar__cell--selected.calendar__cell--today {
+  box-shadow: none;
+}
+
+/* 禁用：颜色与光标一起降级。只降颜色会让人反复点。
+   删除线只加在公历日上 —— 农历两个字加线会糊成一团。 */
+.calendar__cell--disabled {
+  cursor: not-allowed;
+}
+
+.calendar__cell--disabled .calendar__day {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.calendar__cell--disabled .calendar__lunar {
+  color: var(--text-muted);
+}
+
+.calendar__cell--disabled:hover {
+  background: transparent;
+}
+
+/* 禁用 + 已选中：底色保留（值仍然是这一天），但文字降级 ——
+   否则「值被禁用后看起来像没选」比禁用本身更让人困惑。 */
+.calendar__cell--disabled.calendar__cell--selected {
+  background: var(--surface-subtle);
+}
+
+.calendar__cell--disabled.calendar__cell--selected .calendar__day,
+.calendar__cell--disabled.calendar__cell--selected .calendar__lunar {
+  color: var(--text-muted);
+}
+
+/* ---------- 周视图 ---------- */
+
+/* 单周切片：一行七格，格子高一档 —— 周视图的价值就是每格能放东西。 */
+.calendar__grid--week {
+  --calendar-cell-h: 108px;
+}
+
+/* ---------- 选中日期的完整农历信息 ---------- */
+
+/* 格子里只留农历日（或节日名），完整信息落在这条。
+   ⚠️ 不能靠媒体查询在宽屏隐藏它。日历是按容器判宽窄的，而这条
+      信息本身有用（闰月、节气 + 节日同时出现时格子里只能显示一个）。 */
+.calendar__detail {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--border-subtle);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.calendar__detail-label {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.calendar__detail-text {
+  min-width: 0;
+  color: var(--text-body);
+}
+
+/* ---------- 窄容器 ---------- */
+
+/* 7 列在 320px 容器里每格约 42px。格子收到 48px 高、
+   内边距压到 4px，农历行 10px —— 再小就认不出字了。
+   ⚠️ 阈值按容器算：一格 42px 时农历两字正好 20px，留出内边距的余量。 */
+/* ⚠️ 这里必须写 .calendar__cell，不能写 .calendar 。容器查询规则
+   作用不到查询容器自身 —— 在 @container 里改 .calendar 的自定义属性
+   是一行永远不生效的样式（容器是它自己的祖先，不是）。 */
+@container (max-width: 420px) {
+  .calendar__cell {
+    min-height: 48px;
+    padding: 4px 2px;
+    gap: 1px;
+  }
+
+  .calendar__dow-cell {
+    font-size: var(--fs-xs);
+    padding: 2px 0;
+  }
+
+  /* 周视图在窄容器里仍然高一档，但不再 108 —— 一行七格挤在一起时
+     高度过剩只会让卡片变长。 */
+  .calendar__grid--week .calendar__cell {
+    min-height: 76px;
+  }
+}
+
+/* 减少动效：状态切换瞬变 */
+@media (prefers-reduced-motion: reduce) {
+  .calendar__cell {
+    transition: none;
+  }
+}

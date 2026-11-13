@@ -1,6 +1,7 @@
 import { defineComponent, h } from "vue";
 import DemoButton from "./DemoButton.vue";
 import DemoAvatar from "./DemoAvatar.vue";
+import DemoCalendar from "./DemoCalendar.vue";
 import DemoCollapse from "./DemoCollapse.vue";
 import DemoTable from "./DemoTable.vue";
 import DemoTableCss from "./DemoTableCss.vue";
@@ -506,6 +507,28 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "avatar-fallback": defineComponent({ setup: () => () => h(DemoAvatar, { variant: "fallback" }) }),
   "avatar-menu": defineComponent({ setup: () => () => h(DemoAvatar, { variant: "menu" }) }),
   "avatar-table": defineComponent({ setup: () => () => h(DemoAvatar, { variant: "table" }) }),
+  /* 日历：基础 / 周历 / 农历开关 / 禁用 / 起始日 / 三个菜谱 / 键盘 */
+  "calendar-basic": defineComponent({ setup: () => () => h(DemoCalendar, { variant: "basic" }) }),
+  "calendar-week": defineComponent({ setup: () => () => h(DemoCalendar, { variant: "week" }) }),
+  "calendar-lunar-off": defineComponent({
+    setup: () => () => h(DemoCalendar, { variant: "lunar-off" }),
+  }),
+  "calendar-disabled": defineComponent({
+    setup: () => () => h(DemoCalendar, { variant: "disabled" }),
+  }),
+  "calendar-week-start": defineComponent({
+    setup: () => () => h(DemoCalendar, { variant: "week-start" }),
+  }),
+  "calendar-recipe-schedule": defineComponent({
+    setup: () => () => h(DemoCalendar, { variant: "recipe-schedule" }),
+  }),
+  "calendar-recipe-booking": defineComponent({
+    setup: () => () => h(DemoCalendar, { variant: "recipe-booking" }),
+  }),
+  "calendar-recipe-heatmap": defineComponent({
+    setup: () => () => h(DemoCalendar, { variant: "recipe-heatmap" }),
+  }),
+  "calendar-keys": defineComponent({ setup: () => () => h(DemoCalendar, { variant: "keys" }) }),
   /* 折叠面板：基础 / 摘要 / 手风琴 / 标题层级 / 禁用 / 受控 */
   "collapse-basic": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "basic" }) }),
   "collapse-extra": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "extra" }) }),
