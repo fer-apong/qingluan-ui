@@ -611,7 +611,10 @@ const DARK_SEMANTIC = {
       亮度一条通道，那样会凭空多出一条朝彩色方向走的第二通道，
       读作「更艳」而不是「更高」。
    ============================================================ */
-const DARK_SURFACE_L = { page: 0.18, card: 0.30, subtle: 0.42 };
+/* 深色表面的明度阶梯。inset 插在 card 与 subtle 之间 ——
+   它要「比卡片亮、比 subtle 暗」，这样头像灰盘这类小块在深色下
+   与卡片有台阶、又不至于亮得像表头。 */
+const DARK_SURFACE_L = { page: 0.18, card: 0.30, inset: 0.36, subtle: 0.42 };
 const DARK_SURFACE_CHROMA = 0.004;
 
 function buildDarkSurfaces(hue) {
@@ -726,6 +729,7 @@ export function buildDarkVars(primaryHex, options = {}) {
        surface-dark（Toast / Tooltip / .dark-panel）上。 */
     "--surface-page": surf.page,
     "--surface-card": surf.card,
+    "--surface-inset": surf.inset,
     "--surface-subtle": surf.subtle,
     "--surface-tint": surf.subtle,
     "--surface-tint-2": oklchToHex(0.38, rowTintChroma * 1.2, r.oklch.H),

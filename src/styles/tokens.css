@@ -71,6 +71,14 @@
   --surface-page:    var(--color-neutral-50);
   --surface-card:    var(--color-neutral-0);
   --surface-subtle:  var(--color-neutral-100);
+  /* 凹陷面：卡片里需要「比卡片暗一点」的一小块（头像灰盘、进度槽、
+     骨架块）。与 --surface-subtle 的区别是它必须相对卡片明确可辨：
+     subtle 在白卡片上只差 11 级，眼睛读不出来。
+     ⚠️ 不能写成 color-mix(--surface-page, --border-default)：
+        间隔透出的是**卡片**底色，不是页面底色，两个输入都取错了。
+     ⚠️ 深色下这一档要比卡片**亮**（#4b4e4e 对 #2c2e2f），
+        方向与浅色相反 —— 所以必须有独立的令牌，不能在组件里算。 */
+  --surface-inset:   var(--color-neutral-200);
   /* 两档高亮底，职责不同：
        tint    大面积提示块（.note、引用）—— 浅、低饱和，铺开不刺眼
        tint-2  小面积高亮行（tr.hl、基准档）—— 深一档，与表头分开 */
