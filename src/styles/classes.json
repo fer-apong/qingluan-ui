@@ -3463,7 +3463,7 @@
           "name": "calendar__cell--muted",
           "selector": ".calendar__cell--muted .calendar__day",
           "kind": "组件",
-          "note": "前后补的日子：整格降级，但仍然可点（点它会选中并跳到那个月）。⚠️ 三层落差，只靠颜色一档不够：1. 公历日 heading → secondary（色）2. 农历行再淡一档（透明度）3. 格子在宽屏下缩一号（宽度够时才用，见下面的容器查询）实测：只改颜色时，深色下本月与非本月仍像同一层级 —— 194 与 244 的差在深色大面积里不明显，加透明度之后边界才立住。⚠️ 用 --text-secondary 不是 --text-muted。muted 在浅色只有 2.88:1，而**可点**的内容必须 4.5:1。",
+          "note": "前后补的日子：整格退到背景里，但仍然可点（点它会选中并跳到那个月）。落差是三层，一层都不够：1. 公历日 heading → --text-faint（≈4.6:1，可点的最后可读档）2. 农历行再淡一档（透明度）—— 它是最次要的辅助信息，完整农历在下方详情条里始终可查3. 假日红跟着一起弱化（非本月的国庆也标，但退到 55%）⚠️ 用 --text-faint 不是 --text-muted。muted 是禁用档（浅色 3.03:1），拿它画可点的日子等于把「可选」画成「不可选」。⚠️ faint 已经是 4.5:1 边界，农历行再叠透明度会低于这条线 —— 有意为之：10px 的辅助字 + 主格子里有完整信息兜底。公历日那层保持达标。",
           "file": "components.css"
         },
         {
@@ -3477,7 +3477,7 @@
           "name": "calendar__cell--selected",
           "selector": ".calendar__cell--holiday.calendar__cell--selected .calendar__day, .calendar__cel",
           "kind": "组件",
-          "note": "非本月的假日仍然标明是假日，但跟着整格弱化",
+          "note": "非本月的假日仍然标明是假日，但跟着整格再退两档 —— 它是「下个月初的国庆」，与本月那几天不在一个层级。",
           "file": "components.css"
         },
         {

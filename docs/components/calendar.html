@@ -52,7 +52,8 @@ function onPick(info: CalendarPickInfo) {
 <ol class="md-list"><li><b>节日</b> —— 这天的身份，最该被看到</li><li><b>节气</b> —— 同样是身份，但优先级低于节日（清明偶尔两者都有）</li><li><b>农历月份</b> —— <b>只在初一出现</b>。不写月份时，一串「初一、初二、初三」的月份边界无从判断：读者只看到「初一」，不知道是几月的初一。</li><li><b>农历日</b> —— 其余日子的默认内容</li></ol>
 <p class="sub">初一的月份用更重的字色与字重（<code>.calendar__lunar--month</code>），它是月份的边界标记；与农历日同色时，一串「初一」里那个「十月」会被略过。</p>
 <p class="sub">农历日按<b>干支</b>纪年，不是公历数字：2026 年是<b>丙午年（马）</b>，不写「2026 年」。两套纪年混着写，中文读者一眼就知道不对。</p>
-<p class="sub">前后补的日子（上月末、下月初）整格降级，但仍然可点 —— 点它会选中并跳到那个月。弱化分三层：公历日降一档色、农历行再降一档透明度、整格看起来退到背景里。</p>
+<p class="sub">前后补的日子（上月末、下月初）整格退到背景里，但仍然可点 —— 点它会选中并跳到那个月。弱化分三层：公历日降到最淡的可读档、农历行再叠一层透明度、非本月的假日红也一起退。</p>
+<p class="sub"><b>为什么不用禁用色。</b> 那些格子是<b>可点</b>的 —— 用禁用档（更淡、更灰）等于把「可选」画成「不可选」。所以最淡只到 <code>--text-faint</code>，它压在白卡片上仍有 4.54:1。</p>
 <h3 id="h3-节假日">节假日</h3>
 <p class="sub">法定节假日用红色标出：公历日与农历行都是红的。</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="calendar-holiday"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCalendar v-model=&quot;picked&quot; /&gt;</pre></div></div>

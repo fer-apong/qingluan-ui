@@ -752,6 +752,10 @@ export function buildDarkVars(primaryHex, options = {}) {
     "--text-body": NEUTRAL_SCALE[300],
     "--text-secondary": NEUTRAL_SCALE[400],
     "--text-muted": NEUTRAL_SCALE[500],
+    /* 可点但次要的最后可读档：压深色卡片 4.73:1。
+       浅色对应 #727272（4.54:1），两档各自卡在 4.5 边界上方，
+       不是同一个灰阶值 —— 深色下 #727272 只有 2.4:1。 */
+    "--text-faint": "#989898",
     "--text-inverse": ON_DARK,                    // 「反白」在深色模式下就是深字
     "--text-inverse-muted": "rgba(10, 10, 10, 0.68)",
 

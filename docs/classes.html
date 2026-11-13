@@ -3312,59 +3312,59 @@
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
           <td data-label="来源" class="mono cs-src">components.css:3353</td>
         </tr>
-        <tr data-name="calendar__cell--muted" data-note="前后补的日子：整格降级，但仍然可点（点它会选中并跳到那个月）。⚠️ 三层落差，只靠颜色一档不够：1. 公历日 heading → secondary（色）2. 农历行再淡一档（透明度）3. 格子在宽屏下缩一号（宽度够时才用，见下面的容器查询）实测：只改颜色时，深色下本月与非本月仍像同一层级 —— 194 与 244 的差在深色大面积里不明显，加透明度之后边界才立住。⚠️ 用 --text-secondary 不是 --text-muted。muted 在浅色只有 2.88:1，而**可点**的内容必须 4.5:1。" data-undemo="1">
+        <tr data-name="calendar__cell--muted" data-note="前后补的日子：整格退到背景里，但仍然可点（点它会选中并跳到那个月）。落差是三层，一层都不够：1. 公历日 heading → --text-faint（≈4.6:1，可点的最后可读档）2. 农历行再淡一档（透明度）—— 它是最次要的辅助信息，完整农历在下方详情条里始终可查3. 假日红跟着一起弱化（非本月的国庆也标，但退到 55%）⚠️ 用 --text-faint 不是 --text-muted。muted 是禁用档（浅色 3.03:1），拿它画可点的日子等于把「可选」画成「不可选」。⚠️ faint 已经是 4.5:1 边界，农历行再叠透明度会低于这条线 —— 有意为之：10px 的辅助字 + 主格子里有完整信息兜底。公历日那层保持达标。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.calendar__cell--muted</td>
-          <td data-label="说明与写法" class="cs-note">前后补的日子：整格降级，但仍然可点（点它会选中并跳到那个月）。⚠️ 三层落差，只靠颜色一档不够：1. 公历日 heading → secondary（色）2. 农历行再淡一档（透明度）3. 格子在宽屏下缩一号（宽度够时才用，见下面的容器查询）实测：只改颜色时，深色下本月与非本月仍像同一层级 —— 194 与 244 的差在深色大面积里不明显，加透明度之后边界才立住。⚠️ 用 --text-secondary 不是 --text-muted。muted 在浅色只有 2.88:1，而<b>可点</b>的内容必须 4.5:1。</td>
+          <td data-label="说明与写法" class="cs-note">前后补的日子：整格退到背景里，但仍然可点（点它会选中并跳到那个月）。落差是三层，一层都不够：1. 公历日 heading → --text-faint（≈4.6:1，可点的最后可读档）2. 农历行再淡一档（透明度）—— 它是最次要的辅助信息，完整农历在下方详情条里始终可查3. 假日红跟着一起弱化（非本月的国庆也标，但退到 55%）⚠️ 用 --text-faint 不是 --text-muted。muted 是禁用档（浅色 3.03:1），拿它画可点的日子等于把「可选」画成「不可选」。⚠️ faint 已经是 4.5:1 边界，农历行再叠透明度会低于这条线 —— 有意为之：10px 的辅助字 + 主格子里有完整信息兜底。公历日那层保持达标。</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:3367</td>
+          <td data-label="来源" class="mono cs-src">components.css:3368</td>
         </tr>
         <tr data-name="calendar__cell--holiday" data-note="节假日的日子：公历日与农历行都用假日红。⚠️ 红色在日历里表示「放假」，不是「出错」—— 不复用 --color-error-*。⚠️ 只标固定日期当天，不含调休（见 lunar/index.ts 的说明）。⚠️ 已选中的格子不套假日红：品牌实心底上再压红字会糊成一片，选中那一格有其他信号（实心底）。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.calendar__cell--holiday</td>
           <td data-label="说明与写法" class="cs-note">节假日的日子：公历日与农历行都用假日红。⚠️ 红色在日历里表示「放假」，不是「出错」—— 不复用 --color-error-*。⚠️ 只标固定日期当天，不含调休（见 lunar/index.ts 的说明）。⚠️ 已选中的格子不套假日红：品牌实心底上再压红字会糊成一片，选中那一格有其他信号（实心底）。</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:3381</td>
+          <td data-label="来源" class="mono cs-src">components.css:3382</td>
         </tr>
-        <tr data-name="calendar__cell--selected" data-note="非本月的假日仍然标明是假日，但跟着整格弱化" data-undemo="1">
+        <tr data-name="calendar__cell--selected" data-note="非本月的假日仍然标明是假日，但跟着整格再退两档 —— 它是「下个月初的国庆」，与本月那几天不在一个层级。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.calendar__cell--selected</td>
-          <td data-label="说明与写法" class="cs-note">非本月的假日仍然标明是假日，但跟着整格弱化</td>
+          <td data-label="说明与写法" class="cs-note">非本月的假日仍然标明是假日，但跟着整格再退两档 —— 它是「下个月初的国庆」，与本月那几天不在一个层级。</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:3396</td>
+          <td data-label="来源" class="mono cs-src">components.css:3398</td>
         </tr>
         <tr data-name="calendar__cell--today" data-note="今天：细内环，不用主色实心 —— 实心会和「已选中」混淆。与日期面板的 .dp__d--today 同一套写法。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.calendar__cell--today</td>
           <td data-label="说明与写法" class="cs-note">今天：细内环，不用主色实心 —— 实心会和「已选中」混淆。与日期面板的 .dp__d--today 同一套写法。</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:3403</td>
+          <td data-label="来源" class="mono cs-src">components.css:3405</td>
         </tr>
         <tr data-name="calendar__cell--disabled" data-note="禁用：颜色与光标一起降级。只降颜色会让人反复点。删除线只加在公历日上 —— 农历两个字加线会糊成一团。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.calendar__cell--disabled</td>
           <td data-label="说明与写法" class="cs-note">禁用：颜色与光标一起降级。只降颜色会让人反复点。删除线只加在公历日上 —— 农历两个字加线会糊成一团。</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">components.css:3434</td>
+          <td data-label="来源" class="mono cs-src">components.css:3436</td>
         </tr>
         <tr data-name="calendar__grid--week" data-note="单周切片：一行七格，格子高一档 —— 周视图的价值就是每格能放东西。">
           <td data-label="类名" class="mono cs-name">.calendar__grid--week</td>
           <td data-label="说明与写法" class="cs-note">单周切片：一行七格，格子高一档 —— 周视图的价值就是每格能放东西。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:3465</td>
+          <td data-label="来源" class="mono cs-src">components.css:3467</td>
         </tr>
         <tr data-name="calendar__detail" data-note="格子里只留农历日（或节日名），完整信息落在这条。⚠️ 不能靠媒体查询在宽屏隐藏它。日历是按容器判宽窄的，而这条信息本身有用（闰月、节气 + 节日同时出现时格子里只能显示一个）。">
           <td data-label="类名" class="mono cs-name">.calendar__detail</td>
           <td data-label="说明与写法" class="cs-note">格子里只留农历日（或节日名），完整信息落在这条。⚠️ 不能靠媒体查询在宽屏隐藏它。日历是按容器判宽窄的，而这条信息本身有用（闰月、节气 + 节日同时出现时格子里只能显示一个）。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:3474</td>
+          <td data-label="来源" class="mono cs-src">components.css:3476</td>
         </tr>
         <tr data-name="calendar__detail-label" data-note="格子里只留农历日（或节日名），完整信息落在这条。⚠️ 不能靠媒体查询在宽屏隐藏它。日历是按容器判宽窄的，而这条信息本身有用（闰月、节气 + 节日同时出现时格子里只能显示一个）。">
           <td data-label="类名" class="mono cs-name">.calendar__detail-label</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:3485</td>
+          <td data-label="来源" class="mono cs-src">components.css:3487</td>
         </tr>
         <tr data-name="calendar__detail-text" data-note="格子里只留农历日（或节日名），完整信息落在这条。⚠️ 不能靠媒体查询在宽屏隐藏它。日历是按容器判宽窄的，而这条信息本身有用（闰月、节气 + 节日同时出现时格子里只能显示一个）。">
           <td data-label="类名" class="mono cs-name">.calendar__detail-text</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:3490</td>
+          <td data-label="来源" class="mono cs-src">components.css:3492</td>
         </tr>
         </tbody>
       </table>
