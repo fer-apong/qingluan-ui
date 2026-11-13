@@ -56,6 +56,9 @@ export const zhCN: UiMessages = {
   "calendar.pickMonth": "选择年月",
   "calendar.holiday": "法定假日",
 
+  "countdown.day": "{n} 天",
+  "countdown.finished": "倒计时结束",
+
   "multiselect.placeholder": "请选择",
   "multiselect.search": "搜索…",
   "multiselect.remove": "移除",

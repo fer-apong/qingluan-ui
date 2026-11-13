@@ -4334,3 +4334,54 @@ v2.10.5  tag=c65642e  commits after tag: 1
 **版本号对账只看文件内容，不看 git 引用。** 那六个版本里 `npm run check`
 一次都没报错 —— 因为所有文件都自洽，错的只是「tag 指向哪」。这类缺陷
 只有把 git 也纳入对账才看得见。
+
+## 2026-11-13 · 倒计时与数值动画（v2.11.0）
+
+**依据存档**：[archive/2026-11-13-倒计时与数值动画.md](archive/2026-11-13-倒计时与数值动画.md)
+
+### 新增
+
+- **`UiCountdown`**：只收 `target`（时间戳或 `Date`）的倒计时，默认
+  `HH:MM:SS`、超过一天带「N 天」。`format` / `now` / `announce` / `label`
+  四个属性，`finish` 事件 + 默认插槽（`days` / `hours` / `minutes` /
+  `seconds` / `total` / `finished`）。
+- **`UiNumberAnimation`**：数值插值。`from` / `to` / `duration` /
+  `precision` / `separator` / `locale` / `formatter` / `label`，`finish`
+  事件与 `play()` 方法。
+- `docs-dev/components/countdown.md`、`number-animation.md`：两篇六段齐全的
+  组件页，共九个演示。
+- `docs/src/docs/demos/DemoCountdown.vue`、`DemoNumberAnimation.vue`：
+  四个倒计时场景（订单支付 / 验证码重发 / 活动开始 / 插槽排版）与五个
+  数值动画形态（KPI / 百分比 / 金额格式 / 静态 / 目标值变化）。
+- `src/vue/__tests__/countdown-number.spec.ts`：28 条断言，覆盖 finish
+  只触发一次、`from === to` 也 finish、`duration: 0`、目标值中途变化、
+  减少动效、`label` 追加语义、卸载后不再触发。
+- 组件分类新增「数据展示」（`countdown` / `number-animation`）。
+- i18n 新增两个键：`countdown.day`、`countdown.finished`。
+
+### 修改
+
+- `src/styles/components.css` 新增第 23 节：`.number-anim` / `.countdown`
+  共用 `font-variant-numeric: tabular-nums`；倒计时 `white-space: nowrap`，
+  走完后降到次要色。
+- `src/vue/index.ts` 导出两个组件与 `CountdownParts` 类型。
+- `docs/build-component-pages.mjs` 的 `CATEGORIES` 增加 `data` 分组。
+
+### 删除
+
+- 无。
+
+### 修出来的缺陷
+
+1. **rAF 首帧时间戳可能是 0。** 原来的哨兵是 `startAt = 0`，
+   时间戳为 0 时每一帧都会「重新记起点」，进度永远停在 0 ——
+   测试里直接抓到。改成 `-1`。
+2. **验证码演示里按钮文字被 flex 拆成三个子项。** `gap` 在中文括号
+   与倒计时之间插了空格，渲染成「重新发送（ 00:00:58 ）」。改成单个
+   `<span>` 包住。
+3. **插槽演示的冒号渲染成两个方块。** Geist 的冒号字形本身是方点，
+   44px 粗体下与汉字标点混淆。改用 `--font-mono` 的冒号（圆点），
+   并把单位压在数字下方。
+4. **两个演示的卡片样式与发布类重复。** 演示里手写了
+   `padding` + `border` + `background` + `border-radius`，改用
+   `.card` / `.card--pad`，示例代码各短 6–8 行。

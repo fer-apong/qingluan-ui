@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 676
+    "total": 679
   },
   "groups": [
     {
@@ -3520,6 +3520,34 @@
           "selector": ".calendar__detail-text",
           "kind": "组件",
           "note": "格子里只留农历日（或节日名），完整信息落在这条。⚠️ 不能靠媒体查询在宽屏隐藏它。日历是按容器判宽窄的，而这条信息本身有用（闰月、节气 + 节日同时出现时格子里只能显示一个）。",
+          "file": "components.css"
+        }
+      ]
+    },
+    {
+      "title": "23. 数值动画 / 倒计时",
+      "kind": "组件",
+      "file": "components.css",
+      "classes": [
+        {
+          "name": "number-anim",
+          "selector": ".number-anim, .countdown",
+          "kind": "组件",
+          "note": "",
+          "file": "components.css"
+        },
+        {
+          "name": "countdown",
+          "selector": ".number-anim, .countdown",
+          "kind": "组件",
+          "note": "",
+          "file": "components.css"
+        },
+        {
+          "name": "countdown--finished",
+          "selector": ".countdown--finished",
+          "kind": "组件",
+          "note": "走完之后的默认观感：剩余时间不再是活信息，降到次要色。⚠️ 这不是「错误色」—— 到点不等于出错。要更醒目（或要红色）由使用方在外层覆盖；组件不提供 tone。",
           "file": "components.css"
         }
       ]

@@ -64,6 +64,14 @@ const CATEGORIES = [
     slugs: ["empty", "skeleton"],
   },
   {
+    /* 「数据展示」不是「其他」的垃圾桶入口：这两个组件回答的是
+       「还剩多久」与「一个数从 A 变到 B」，读者找 KPI 卡与订单超时
+       会来这里，不会去表单或浮层里翻。 */
+    id: "data",
+    title: "数据展示",
+    slugs: ["countdown", "number-animation"],
+  },
+  {
     id: "theme",
     title: "主题与语言",
     slugs: ["brand-picker", "dark-mode-toggle", "locale-provider"],

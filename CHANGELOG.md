@@ -3,6 +3,63 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.11.0] - 2026-11-13
+
+### 新增
+
+- **`UiCountdown` 倒计时。** 输入是一个**绝对时间点**，不是时长：
+
+  ```vue
+  <UiCountdown :target="order.expireAt" @finish="onExpire" />
+  ```
+
+  这样刷新页面、切到别的标签页再回来，倒计时仍然对得上真实截止时间 ——
+  目标值可以存进 store / URL / 接口响应。
+
+  默认 `HH:MM:SS`，超过一天自动带「N 天」。`format="dhms"` 让「0 天」也
+  显示。默认插槽拿到拆好的 `days` / `hours` / `minutes` / `seconds` /
+  `total` / `finished`，要方块、要单位、要分隔符都由自己排。
+
+  计时用 `Date.now()` 每次重算（不是累减，也不依赖 `performance.now()`），
+  后台标签被节流后切回来会立刻校正。`now` 属性可以接管当前时间，用来对齐
+  服务器时钟。
+
+- **`UiNumberAnimation` 数值动画。** 一个数从 A 滚到 B，KPI 卡、销售额、
+  完成率都用它：
+
+  ```vue
+  <UiNumberAnimation :from="0" :to="1248000" label="本月销售额" />
+  ```
+
+  **不传 `from` 就不播**，直接渲染终值 —— 仪表盘上大多数数字应该是这一种。
+  要重播改 `key` 或调 `play()`。
+
+  `precision` / `separator` / `locale` 覆盖常见格式；币种、百分比这类
+  业务格式用 `formatter` 回调，组件不提供 `format="currency"` 之类的 DSL。
+
+- 组件文档新增「数据展示」分类。
+
+### 无障碍
+
+- 倒计时根元素是 `role="timer"`，`aria-live` 显式设为 `off`：读屏不会
+  逐秒播报，只在走到 0 时播报一次「倒计时结束」（`announce` 可关）。
+  页面打开时已经过期的情况不播报。
+- 两个组件的 `label` 都是**追加**一段仅读屏可见的前缀，不是 `aria-label`
+  —— 后者会把数字本身盖掉。
+- 数值动画默认不加 `aria-live`：每帧变化的数字逐帧播报是灾难。异步结果
+  需要播报时，在外层容器上自己加 `role="status"`。
+- 系统开了「减少动态效果」时，数值动画直接落终值，`finish` 照常触发。
+
+### 细节
+
+- 两个组件都没有尺寸档、语义色、涨跌色：字号与颜色继承外层，涨跌的好坏
+  取决于业务，组件判断不了。
+- 数字统一 `font-variant-numeric: tabular-nums`，倒计时每秒不抖、数值
+  动画每帧左右边缘不爬。
+- 倒计时只到秒；毫秒级是秒表的活。也没有暂停 —— 截止时间不会因为点了
+  暂停就延长。
+- 数值动画默认 800ms。0 数到 124.8 万用 300ms 只会糊成一片。
+
 ## [2.10.5] - 2026-11-13
 
 ### 变更

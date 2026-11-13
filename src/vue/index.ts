@@ -61,6 +61,14 @@ export {
   LUNAR_RANGE,
 } from "./lunar";
 export type { LunarDate } from "./lunar";
+/* ---------- 数据展示（v2.11 新增） ----------
+   两个都是「浏览器里自己跑」的组件，没有请求、没有数据源：
+   UiCountdown 只回答「离某个时刻还剩多久」，UiNumberAnimation 只回答
+   「一个数从 A 变到 B」。语义色、尺寸、阈值一律不内置。 */
+export { default as UiCountdown } from "./components/UiCountdown.vue";
+export type { CountdownParts } from "./components/UiCountdown.vue";
+export { default as UiNumberAnimation } from "./components/UiNumberAnimation.vue";
+/* ---------- 折叠与导航 ---------- */
 export { default as UiCollapse } from "./components/UiCollapse.vue";
 export { default as UiCollapseItem } from "./components/UiCollapseItem.vue";
 export type { CollapseName } from "./components/collapse-context";

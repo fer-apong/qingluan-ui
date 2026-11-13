@@ -69,6 +69,10 @@ export interface UiMessages {
   /** 节假日的读屏后缀 */
   "calendar.holiday": string;
 
+  /** 倒计时 */
+  "countdown.day": string; // "{n}" 会被替换成天数
+  "countdown.finished": string; // 走到 0 时的读屏播报
+
   /** 多选下拉 */
   "multiselect.placeholder": string;
   "multiselect.search": string;

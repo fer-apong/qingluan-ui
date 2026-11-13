@@ -33,6 +33,8 @@ import DemoTypesetting from "./DemoTypesetting.vue";
 import DemoPagination from "./DemoPagination.vue";
 import DemoLanding from "./DemoLanding.vue";
 import DemoInstallSteps from "./DemoInstallSteps.vue";
+import DemoCountdown from "./DemoCountdown.vue";
+import DemoNumberAnimation from "./DemoNumberAnimation.vue";
 import {
   DemoBreadcrumb, DemoCard, DemoEmpty, DemoIcon, DemoList,
   DemoPageHead, DemoProse, DemoProseCode, DemoSkeleton, DemoSteps,
@@ -570,5 +572,35 @@ export const FORM_DEMOS: Record<string, unknown> = {
   }),
   "shape-setting": defineComponent({
     setup: () => () => h(DemoPageShapes, { variant: "setting" }),
+  }),
+  /* 倒计时：四个场景 + 一个插槽排版。每个都带开始 / 结束状态与重播入口 ——
+     读者打开页面看到的不是 00:00:00。 */
+  "countdown-payment": defineComponent({
+    setup: () => () => h(DemoCountdown, { variant: "payment" }),
+  }),
+  "countdown-resend": defineComponent({
+    setup: () => () => h(DemoCountdown, { variant: "resend" }),
+  }),
+  "countdown-event": defineComponent({
+    setup: () => () => h(DemoCountdown, { variant: "event" }),
+  }),
+  "countdown-slot": defineComponent({
+    setup: () => () => h(DemoCountdown, { variant: "slot" }),
+  }),
+  /* 数值动画：KPI / 百分比 / 金额格式 / 静态 / 目标值变化 */
+  "number-animation-kpi": defineComponent({
+    setup: () => () => h(DemoNumberAnimation, { variant: "kpi" }),
+  }),
+  "number-animation-percent": defineComponent({
+    setup: () => () => h(DemoNumberAnimation, { variant: "percent" }),
+  }),
+  "number-animation-currency": defineComponent({
+    setup: () => () => h(DemoNumberAnimation, { variant: "currency" }),
+  }),
+  "number-animation-static": defineComponent({
+    setup: () => () => h(DemoNumberAnimation, { variant: "static" }),
+  }),
+  "number-animation-change": defineComponent({
+    setup: () => () => h(DemoNumberAnimation, { variant: "change" }),
   }),
 };

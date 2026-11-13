@@ -186,6 +186,20 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
     ]
   },
   {
+    "id": "data",
+    "title": "数据展示",
+    "items": [
+      {
+        "slug": "countdown",
+        "title": "倒计时"
+      },
+      {
+        "slug": "number-animation",
+        "title": "数值动画"
+      }
+    ]
+  },
+  {
     "id": "theme",
     "title": "主题与语言",
     "items": [

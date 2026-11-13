@@ -56,6 +56,9 @@ export const en: UiMessages = {
   "calendar.pickMonth": "Choose month",
   "calendar.holiday": "Public holiday",
 
+  "countdown.day": "{n}d",
+  "countdown.finished": "Countdown finished",
+
   "multiselect.placeholder": "Select",
   "multiselect.search": "Search…",
   "multiselect.remove": "Remove",
