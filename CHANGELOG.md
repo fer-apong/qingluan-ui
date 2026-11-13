@@ -3,6 +3,16 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.9.1] - 2026-11-13
+
+### 修复
+
+- **头像的边框与底色之间没有间隔。** 上一版用的 `background-clip: padding-box`
+  只会把底色铺到边框内缘 —— padding box 就是边框以内的全部区域，零间隔。
+  现在改成 `padding` + `background-clip: content-box`：底色只画内容区，
+  中间那圈透出页面底色，形成「边框 → 间隔 → 底色」的画框结构。
+  间隔宽度随尺寸变（`xs` / `sm` 1px，`md` / `lg` 2px）。
+
 ## [2.9.0] - 2026-11-12
 
 ### 新增
