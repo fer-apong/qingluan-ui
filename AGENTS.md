@@ -122,6 +122,11 @@
   组件变成 fragment，页面上正常但单测里 `wrapper.classes()` 全空。
   **`interactive` 不含焦点环**：焦点落在 `UiPopover` 的触发容器上，
   环要写在外层且必须用 `:deep([role="button"])`。
+  **`background-clip: padding-box` 不造间隔** —— padding box 就是边框以内
+  的全部区域，底色会铺到边框内缘。要间隔必须 `padding` + `content-box`
+  两条一起写。**验证时量几何，别量属性值**：上一版只检查
+  `getComputedStyle().backgroundClip` 返回 `"padding-box"`（与写的值一致）
+  就判定通过，而间隔根本不存在。要量「(外框 − 内容宽) / 2 − 边框」是否为 0。
   上一版 2.8.0：**折叠面板的标题必须是原生 `<button>`，不许用 `<div>`**：
   实测 Naive UI 用 `<div>` 做标题 —— 无 `aria-expanded`、无 `role`、
   `tabIndex` 为 `-1`、面板内零个可聚焦元素，整个组件没有 Tab 停靠点。

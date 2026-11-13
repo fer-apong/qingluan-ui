@@ -2226,8 +2226,14 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   height: var(--avatar-size);
   border: var(--border-width) solid var(--border-default);
   border-radius: var(--avatar-radius);
+  /* ⚠️ 间隔必须靠 padding + background-clip: content-box 让出来。
+      用 padding-box 时底色紧贴边框内缘 —— 根本没有间隔（本轮踩过：
+      写成 padding-box 且不带 padding，页面上一条缝都看不到）。
+      content-box 让底色只画在内容区，中间那圈 padding 透明，
+      透出的是页面底色。 */
+  padding: var(--avatar-gap);
   background-color: var(--surface-subtle);
-  background-clip: padding-box;
+  background-clip: content-box;
   color: var(--text-secondary);
   font-weight: var(--fw-semibold);
   line-height: 1;
