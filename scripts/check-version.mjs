@@ -273,6 +273,47 @@ if (agents) {
   }
 }
 
+/* ---------- 5. 版本 tag 必须就在 HEAD 上 ----------
+   `git describe --tags` 是「我现在是哪个版本」的唯一可靠答案。它报出
+   `vX.Y.Z-1-gabcdef` 时，说明 tag 之后还有提交 —— 使用者 clone 下来
+   看到的 HEAD 不是任何一个发布点。
+
+   ⚠️ 这个坑已经踩了五个版本：每次发版都是「提交代码 → 打 tag → 再提交
+      一次 AGENTS.md 快照」，于是 tag 永远落后 HEAD 一个提交，所有
+      `git describe` 输出都带着 `-1-g`。check 完全没有察觉，因为版本号
+      对账只看文件内容、不看 git 引用。
+   ⚠️ 这是警告不是错误：tag 已经推出去的不改写（DEVELOPMENT.md §7），
+      只能靠下一个版本收口。所以这里不阻断，只把事实说出来。 */
+try {
+  const described = execFileSync("git", ["describe", "--tags"], {
+    cwd: ROOT,
+    encoding: "utf8",
+  }).trim();
+  if (described !== `v${current}`) {
+    const after =
+      (() => {
+        try {
+          return Number(
+            execFileSync("git", ["rev-list", "--count", `v${current}..HEAD`], {
+              cwd: ROOT,
+              encoding: "utf8",
+            }).trim(),
+          );
+        } catch {
+          return null;
+        }
+      })();
+    if (after !== null && after > 0) {
+      warnings.push(
+        `v${current} 的 tag 之后还有 ${after} 个提交，\`git describe\` 报的是 ${described} —— ` +
+          "发版快照要并入发版提交再打 tag，否则永远差一截（DEVELOPMENT.md §7）",
+      );
+    }
+  }
+} catch {
+  /* 不在仓库里、或 HEAD 没有任何 tag —— 未发布状态，不判 */
+}
+
 /* ---------- 输出 ---------- */
 
 for (const w of warnings) console.warn(`⚠ ${w}`);

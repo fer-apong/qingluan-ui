@@ -285,6 +285,29 @@ dev 下可能还正常」：
 - 出号时同一批改动合并成一次提交与一个版本，打 tag 后推送；上述几处一起改。
 - `CHANGELOG.md` 面向使用者，按版本组织；内部变更日志见 §9。
 
+### 发版顺序：快照并进发版提交，tag 打在最后一个提交上
+
+**tag 之后不许再有提交。** `git describe --tags` 是使用者判断「我拿到的是
+哪个版本」的唯一可靠答案；它一旦报出 `vX.Y.Z-1-gabcdef`，说明 tag 落后
+HEAD 一个提交，clone 下来看到的 HEAD 不是任何一个发布点。
+
+所以发版是**一次**提交，不是两次：
+
+```bash
+npm run check:all          # 检查跑完再动 tag
+# 代码 + 版本号 + 两处日志 + AGENTS.md §5 快照，全放进同一个提交
+git add -A && git commit -m "..."
+git tag -a vX.Y.Z -m "vX.Y.Z · 摘要"
+git push origin main --follow-tags
+```
+
+**AGENTS.md §5 的快照必须写在发版提交里**，不能等打完 tag 再「补一次
+快照提交」—— 那正是 `v2.10.0`–`v2.10.5` 六个版本全部差一个提交的原因：
+每次都「提交 → 打 tag → 再提交快照」。快照里的「工作区：干净」在打 tag
+那一刻还写不出来，就写「本轮改动已提交，tag 已打」，下一轮再改。
+
+`check-version.mjs` 现在会检查这条：tag 之后还有提交就报警告。
+
 ### Tag 一律用注解式
 
 发版用 `git tag -a vX.Y.Z -m "vX.Y.Z · 一句话摘要"`，不要用轻量 tag
