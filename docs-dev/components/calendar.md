@@ -318,23 +318,52 @@ if (lunar) {
 国庆和五一看起来像普通工作日。
 闰月不过农历节日 —— 闰五月初五不是端午。
 
-### 菜谱一：日程
+### 场景一：日程
 
-格子里加一个点表示「这天有安排」，数量不进格子（格子放不下）。
+点某天弹出抽屉，列出当天的全部日程。格子里写**条目数**，不画圆点 ——
+一个点看不出是 1 条还是 5 条，而「这天多忙」正是读者看日历要判断的事。
 
 <!-- demo-layout: stack -->
-<!-- demo: calendar-recipe-schedule -->
+<!-- demo: calendar-scene-schedule -->
 
 ```vue
 <script setup lang="ts">
-const schedule = new Map<string, number>([
-  ["2026-11-04", 2],
-  ["2026-11-11", 5],
-  ["2026-11-13", 3],
-]);
+import { ref } from "vue";
+import { UiCalendar, UiDrawer } from "ui-standards";
+import type { CalendarPickInfo } from "ui-standards";
 
-function eventsOf(iso: string) {
-  return schedule.get(iso) ?? 0;
+interface ScheduleEvent {
+  id: string;
+  iso: string;
+  from: string;
+  to: string;
+  title: string;
+  place: string;
+  owner: string;
+}
+
+const events: ScheduleEvent[] = [
+  { id: "e1", iso: "2026-11-13", from: "09:30", to: "10:00", title: "站会", place: "工位", owner: "张三" },
+  { id: "e2", iso: "2026-11-13", from: "11:00", to: "12:00", title: "季度 OKR 对齐", place: "二号会议室", owner: "赵六" },
+  { id: "e3", iso: "2026-11-13", from: "16:00", to: "17:00", title: "面试 · 前端", place: "线上", owner: "王五" },
+];
+
+/* 生产环境换成接口：GET /events?date=… */
+function eventsOn(iso: string) {
+  return events.filter((e) => e.iso === iso);
+}
+
+const picked = ref("");
+const open = ref(false);
+const title = ref("");
+const desc = ref("");
+const dayEvents = ref<ScheduleEvent[]>([]);
+
+function onPick(info: CalendarPickInfo) {
+  dayEvents.value = eventsOn(info.iso);
+  title.value = `${info.month} 月 ${info.monthDay} 日`;
+  desc.value = `${dayEvents.value.length} 场日程`;
+  open.value = true;
 }
 </script>
 
@@ -345,90 +374,245 @@ function eventsOf(iso: string) {
       <span v-if="cell.lunar" class="calendar__lunar">
         {{ cell.festival || cell.term || (cell.lunar.day === 1 ? cell.lunar.monthName : cell.lunar.dayName) }}
       </span>
-      <span v-if="eventsOf(cell.iso)" class="dot" />
+      <span v-if="eventsOn(cell.iso).length" class="count">
+        {{ eventsOn(cell.iso).length }}
+      </span>
     </template>
   </UiCalendar>
+
+  <UiDrawer v-model:open="open" :title="title" :description="desc" size="sm">
+    <ul class="agenda">
+      <li v-for="ev in dayEvents" :key="ev.id" class="agenda__item">
+        <span class="agenda__time">{{ ev.from }}–{{ ev.to }}</span>
+        <span class="agenda__body">
+          <span class="agenda__title">{{ ev.title }}</span>
+          <span class="agenda__meta">{{ ev.place }} · {{ ev.owner }}</span>
+        </span>
+      </li>
+    </ul>
+    <template #footer>
+      <button type="button" class="btn btn--outline" @click="open = false">关闭</button>
+      <button type="button" class="btn btn--primary">新建日程</button>
+    </template>
+  </UiDrawer>
 </template>
 ```
 
-写插槽时第二行要照抄组件的四段权重（节日 > 节气 > 初一月份 > 农历日）。
-少了「初一写月份」那一段，格子里的月份边界就消失了。
-
 ```css
-.dot {
-  width: 4px;
-  height: 4px;
-  border-radius: var(--radius-full);
-  background: var(--action-primary);
+/* 条目数。选中格里要跟着反色，否则灰底灰字压在品牌实心上糊成一片。 */
+.count {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-tint-2);
+  color: var(--text-on-tint);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 15px;
+  text-align: center;
 }
+.calendar__cell--selected .count {
+  background: rgba(255, 255, 255, 0.24);
+  color: var(--text-on-primary);
+}
+
+/* 抽屉里的当日清单 */
+.agenda { margin: 0; padding: 0; list-style: none; }
+.agenda__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+.agenda__item:first-child { padding-top: 0; }
+.agenda__item:last-child { border-bottom: 0; padding-bottom: 0; }
+.agenda__time {
+  flex: none;
+  width: 72px;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.agenda__body { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.agenda__title { font-weight: var(--fw-medium); color: var(--text-heading); }
+.agenda__meta { font-size: var(--fs-sm); color: var(--text-secondary); }
 ```
 
-三个类名可直接复用：`.calendar__day`、`.calendar__lunar`、
-`.calendar__detail` —— 它们是发布类，写进插槽就与默认外观一致。
+三件事：
 
-### 菜谱二：预订 / 库存
+- **`pick` 一次就够。** 它带着 `iso` 与农历，`eventsOn(info.iso)` 直接过滤，
+  不用再算日期。
+- **抽屉而不是模态框。** 看日程是「顺便看一眼」，不该阻断主流程 —— 读者
+  关掉就回到日历继续翻。要真的改日程才开模态框。
+- **插槽里第二行照抄四段权重**（节日 > 节气 > 初一月份 > 农历日）。
+  少一段，格子里的月份边界就消失了。
 
-没房的日子禁用，格子里标价格。禁用与插槽是同一件事的两面：
-`isDisabled` 管「能不能点」，插槽管「看起来是什么」。
+`.calendar__day` / `.calendar__lunar` / `.calendar__detail` 是发布类，
+写进插槽就与默认外观完全一致。
+
+### 场景二：预订 / 库存
+
+点某天弹出抽屉列出房型与余量；全部售罄的日子禁用。
+
+`isDisabled` 管「能不能点」，插槽管「看起来是什么」—— 两者是同一件事的两面。
 
 <!-- demo-layout: stack -->
-<!-- demo: calendar-recipe-booking -->
+<!-- demo: calendar-scene-booking -->
 
 ```vue
 <script setup lang="ts">
-const stock = new Map<string, number>([["2026-11-13", 0], ["2026-11-20", 2]]);
+import { ref } from "vue";
+import { UiCalendar, UiDrawer } from "ui-standards";
+import type { CalendarPickInfo } from "ui-standards";
 
-function remaining(iso: string) {
-  return stock.has(iso) ? (stock.get(iso) ?? 0) : 9;
+interface RoomType { id: string; name: string; bed: string; price: number; left: number }
+
+const SOLD_OUT_DAYS = new Set(["2026-11-13", "2026-11-14", "2026-11-21"]);
+
+/* 生产环境换成接口：GET /rooms?date=… */
+function roomsOn(iso: string): RoomType[] {
+  const d = new Date(`${iso}T00:00:00`);
+  const weekend = d.getDay() === 0 || d.getDay() === 6;
+  const sold = SOLD_OUT_DAYS.has(iso);
+  const seed = d.getDate();
+  return [
+    { id: "std", name: "标准大床房", bed: "1.8m 大床", price: weekend ? 680 : 480, left: sold ? 0 : 6 - (seed % 4) },
+    { id: "twin", name: "双床房", bed: "两张 1.2m", price: weekend ? 720 : 520, left: sold ? 0 : 4 - (seed % 3) },
+    { id: "suite", name: "行政套房", bed: "1.8m 大床 + 客厅", price: weekend ? 1280 : 980, left: sold ? 0 : 2 - (seed % 2) },
+  ];
 }
-function priceOf(iso: string) {
-  const dow = new Date(`${iso}T00:00:00`).getDay();
-  return dow === 0 || dow === 6 ? 680 : 480;
+
+function soldOut(iso: string) {
+  return roomsOn(iso).every((r) => r.left === 0);
+}
+function lowestPrice(iso: string) {
+  const avail = roomsOn(iso).filter((r) => r.left > 0);
+  return Math.min(...(avail.length ? avail : roomsOn(iso)).map((r) => r.price));
+}
+
+const picked = ref("");
+const open = ref(false);
+const title = ref("");
+const desc = ref("");
+const dayRooms = ref<RoomType[]>([]);
+
+function onPick(info: CalendarPickInfo) {
+  dayRooms.value = roomsOn(info.iso);
+  const avail = dayRooms.value.filter((r) => r.left > 0);
+  title.value = `${info.month} 月 ${info.monthDay} 日`;
+  desc.value = avail.length ? `${avail.length} 种房型可订` : "当日已满，换一天试试";
+  open.value = true;
 }
 </script>
 
 <template>
   <UiCalendar
     v-model="picked"
-    :is-disabled="(iso: string) => remaining(iso) === 0"
+    :is-disabled="(iso: string) => soldOut(iso)"
+    @pick="onPick"
   >
     <template #day="{ cell }">
       <span class="calendar__day">{{ cell.day }}</span>
-      <span v-if="remaining(cell.iso) > 0" class="price">¥{{ priceOf(cell.iso) }}</span>
-      <span v-else class="soldout">满</span>
+      <span v-if="soldOut(cell.iso)" class="soldout">满</span>
+      <span v-else class="price">¥{{ lowestPrice(cell.iso) }}</span>
     </template>
   </UiCalendar>
+
+  <UiDrawer v-model:open="open" :title="title" :description="desc" size="sm">
+    <ul class="agenda">
+      <li v-for="room in dayRooms" :key="room.id" class="agenda__item">
+        <span class="agenda__body">
+          <span class="agenda__title">{{ room.name }}</span>
+          <span class="agenda__meta">{{ room.bed }} · 剩 {{ room.left }} 间</span>
+        </span>
+        <span class="agenda__price">¥{{ room.price }}</span>
+      </li>
+    </ul>
+    <template #footer>
+      <button type="button" class="btn btn--outline" @click="open = false">关闭</button>
+      <button type="button" class="btn btn--primary">去下单</button>
+    </template>
+  </UiDrawer>
 </template>
 ```
 
 ```css
-.price { font-size: var(--fs-xs); color: var(--text-secondary); }
+.price { font-size: var(--fs-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+/* 售罄用禁用色是对的 —— 这一天真的选不了 */
 .soldout { font-size: var(--fs-xs); color: var(--text-muted); }
+.agenda__price { flex: none; font-variant-numeric: tabular-nums; font-weight: var(--fw-semibold); }
 ```
 
-### 菜谱三：热力图
+两个细节：
 
-用底色深浅表达强度。整格铺色时**关掉农历** —— 深色块上的两行小字读不出来。
+- **格子里的价格取「最低可订价」，不是固定价** —— 三种房型价格不同，
+  写死一个会让读者以为只有一种。
+- **售罄的日子真的不可点**（`is-disabled` 已生效，不是只画成灰的）。
+  只改颜色不改行为时，键盘用户还能选中它，提交时才报错。
+
+### 场景三：热力图
+
+用底色深浅表达强度，点某天看当天明细。整格铺色时**关掉农历** ——
+深色块上的两行小字读不出来。
 
 <!-- demo-layout: stack -->
-<!-- demo: calendar-recipe-heatmap -->
+<!-- demo: calendar-scene-heatmap -->
 
 ```vue
 <script setup lang="ts">
+import { ref } from "vue";
+import { UiCalendar, UiDrawer } from "ui-standards";
+import type { CalendarPickInfo } from "ui-standards";
+
+interface Commit { id: string; time: string; title: string; repo: string; author: string }
+
+/* 0–9，来自你自己的统计口径 */
 function heatOf(iso: string) {
-  // 0–9，来自你自己的数据
-  return 5;
+  let h = 0;
+  for (let i = 0; i < iso.length; i += 1) h = (h * 31 + iso.charCodeAt(i)) % 10;
+  return h;
+}
+
+/* 生产环境换成接口：GET /commits?date=… */
+function commitsOn(iso: string): Commit[] {
+  return [];
+}
+
+const picked = ref("");
+const open = ref(false);
+const title = ref("");
+const desc = ref("");
+const dayCommits = ref<Commit[]>([]);
+
+function onPick(info: CalendarPickInfo) {
+  dayCommits.value = commitsOn(info.iso);
+  title.value = `${info.month} 月 ${info.monthDay} 日`;
+  desc.value = `${dayCommits.value.length} 个提交`;
+  open.value = true;
 }
 </script>
 
 <template>
-  <UiCalendar :lunar="false" :model-value="fixed">
+  <UiCalendar v-model="picked" :lunar="false" @pick="onPick">
     <template #day="{ cell }">
-      <span class="heat" :style="{ '--heat': heatOf(cell.iso) }">
+      <span class="heat" :style="{ '--heat': cell.inMonth ? heatOf(cell.iso) : 0 }">
         <span class="calendar__day">{{ cell.day }}</span>
       </span>
     </template>
   </UiCalendar>
+
+  <UiDrawer v-model:open="open" :title="title" :description="desc" size="sm">
+    <ul class="agenda">
+      <li v-for="c in dayCommits" :key="c.id" class="agenda__item">
+        <span class="agenda__time">{{ c.time }}</span>
+        <span class="agenda__body">
+          <span class="agenda__title">{{ c.title }}</span>
+          <span class="agenda__meta">{{ c.repo }} · {{ c.author }}</span>
+        </span>
+      </li>
+    </ul>
+  </UiDrawer>
 </template>
 ```
 
@@ -440,30 +624,30 @@ function heatOf(iso: string) {
   justify-content: center;
   width: 100%;
   border-radius: var(--radius-xs);
+  /* 用 color-mix 而不是整块的 opacity —— opacity 会把公历日一起调淡 */
   background: color-mix(
     in srgb,
     var(--action-primary) calc(12% + var(--heat) * 8.8%),
     transparent
   );
 }
-```
 
-用 `color-mix` 而不是整块的 `opacity`：`opacity` 会把公历日一起调淡，
-数字在浅色格子里靠猜。
-
-**铺满整格的代价是盖住选中底色。** 选中态画在格子上、插槽内容在它上面，
-所以铺满时要自己把选中画出来 —— 演示用的是内描边：
-
-```css
+/* 铺满整格会盖住选中底色，所以要自己把选中画出来 */
 .calendar__cell--selected .heat {
   box-shadow: inset 0 0 0 2px var(--text-on-primary);
 }
 ```
 
+**铺满整格的代价是盖住选中底色。** 选中态画在格子上、插槽内容在它上面，
+所以铺满时得自己把选中画出来 —— 上面用的是内描边。
+
+非本月的格子不给色（`cell.inMonth ? heatOf(...) : 0`）：前后补的日子
+本来就没有那天的数据，上色等于编造不存在的记录。
+
 ### 不写 `#day` 时
 
 不写插槽，组件用默认内容。想改一点又不想丢掉农历逻辑时，在插槽里复用
-`.calendar__day` / `.calendar__lunar` 两个类，如上面三个菜谱。
+`.calendar__day` / `.calendar__lunar` 两个类，如上面三个场景。
 
 ## ⑤ 边界
 

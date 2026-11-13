@@ -525,14 +525,14 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "calendar-week-start": defineComponent({
     setup: () => () => h(DemoCalendar, { variant: "week-start" }),
   }),
-  "calendar-recipe-schedule": defineComponent({
-    setup: () => () => h(DemoCalendar, { variant: "recipe-schedule" }),
+  "calendar-scene-schedule": defineComponent({
+    setup: () => () => h(DemoCalendar, { variant: "scene-schedule" }),
   }),
-  "calendar-recipe-booking": defineComponent({
-    setup: () => () => h(DemoCalendar, { variant: "recipe-booking" }),
+  "calendar-scene-booking": defineComponent({
+    setup: () => () => h(DemoCalendar, { variant: "scene-booking" }),
   }),
-  "calendar-recipe-heatmap": defineComponent({
-    setup: () => () => h(DemoCalendar, { variant: "recipe-heatmap" }),
+  "calendar-scene-heatmap": defineComponent({
+    setup: () => () => h(DemoCalendar, { variant: "scene-heatmap" }),
   }),
   "calendar-keys": defineComponent({ setup: () => () => h(DemoCalendar, { variant: "keys" }) }),
   /* 折叠面板：基础 / 摘要 / 手风琴 / 标题层级 / 禁用 / 受控 */
