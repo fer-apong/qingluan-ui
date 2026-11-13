@@ -66,6 +66,8 @@ export interface UiMessages {
   "calendar.dayShort": string;
   /** 月历标题按钮的可访问名称 */
   "calendar.pickMonth": string;
+  /** 节假日的读屏后缀 */
+  "calendar.holiday": string;
 
   /** 多选下拉 */
   "multiselect.placeholder": string;

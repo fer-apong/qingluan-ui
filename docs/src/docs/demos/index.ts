@@ -510,6 +510,9 @@ export const FORM_DEMOS: Record<string, unknown> = {
   /* 日历：基础 / 周历 / 农历开关 / 禁用 / 起始日 / 三个菜谱 / 键盘 */
   "calendar-basic": defineComponent({ setup: () => () => h(DemoCalendar, { variant: "basic" }) }),
   "calendar-week": defineComponent({ setup: () => () => h(DemoCalendar, { variant: "week" }) }),
+  "calendar-holiday": defineComponent({
+    setup: () => () => h(DemoCalendar, { variant: "holiday" }),
+  }),
   "calendar-picker": defineComponent({
     setup: () => () => h(DemoCalendar, { variant: "picker" }),
   }),

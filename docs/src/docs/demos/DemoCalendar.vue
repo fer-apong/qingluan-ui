@@ -6,6 +6,12 @@
     <p v-if="pickInfo" class="sub">pick 事件带的农历：{{ pickInfo }}</p>
   </div>
 
+  <!-- 节假日：法定假日标红（不含调休） -->
+  <div v-else-if="variant === 'holiday'" class="cademo">
+    <UiCalendar v-model="picked" @pick="onPick" />
+    <p class="sub">红色是法定节假日（只标固定日期当天，不含调休）</p>
+  </div>
+
   <!-- 年月跳转：点标题打开「年 + 十二月」面板 -->
   <div v-else-if="variant === 'picker'" class="cademo">
     <UiCalendar v-model="picked" @pick="onPick" />
@@ -48,7 +54,7 @@
     <UiCalendar v-model="picked" @pick="onPick">
       <template #day="{ cell }">
         <span class="calendar__day">{{ cell.day }}</span>
-        <span v-if="cell.lunar" class="calendar__lunar">{{ cell.festival || cell.term || cell.lunar.dayName }}</span>
+        <span v-if="cell.lunar" class="calendar__lunar">{{ lunarLine(cell) }}</span>
         <span v-if="eventsOf(cell.iso)" class="cademo__dot" :title="`${eventsOf(cell.iso)} 条日程`" />
       </template>
     </UiCalendar>
@@ -140,6 +146,15 @@ const schedule = new Map<string, number>([
 
 function eventsOf(iso: string): number {
   return schedule.get(iso) ?? 0;
+}
+
+/* 插槽里第二行的权重必须与组件一致：节日 > 节气 > 初一月份 > 农历日。
+   少写「初一月份」那一段，格子里的月份边界就消失了。 */
+function lunarLine(cell: { festival: string | null; term: string | null; lunar: { day: number; monthName: string; dayName: string } | null }): string {
+  if (cell.festival) return cell.festival;
+  if (cell.term) return cell.term;
+  if (!cell.lunar) return "";
+  return cell.lunar.day === 1 ? cell.lunar.monthName : cell.lunar.dayName;
 }
 
 /* ---------- 菜谱二：预订 ---------- */

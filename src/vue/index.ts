@@ -55,6 +55,7 @@ export {
   solarToLunar,
   solarTermOf,
   festivalOf,
+  isHolidayOf,
   lunarInfoOf,
   ganzhiOf,
   LUNAR_RANGE,

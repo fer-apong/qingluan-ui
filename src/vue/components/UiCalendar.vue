@@ -108,8 +108,12 @@
           <!-- 内容交给 #day 插槽。组件只给日期，不认业务 -->
           <slot name="day" :cell="cell">
             <span class="calendar__day">{{ cell.day }}</span>
-            <span v-if="lunarEnabled && cell.lunar" class="calendar__lunar">
-              {{ cell.festival || cell.term || cell.lunar.dayName }}
+            <span
+              v-if="lunarEnabled && lunarLineOf(cell)"
+              class="calendar__lunar"
+              :class="{ 'calendar__lunar--month': isMonthLine(cell) }"
+            >
+              {{ lunarLineOf(cell) }}
             </span>
           </slot>
         </div>
@@ -205,6 +209,11 @@ export interface CalendarCell {
   lunar: LunarDate | null;
   term: string | null;
   festival: string | null;
+  /**
+   * 是否法定节假日（固定日期口径，不含调休）。
+   * 用于格子的假日色 —— 红色在中文日历里表示「放假」，不是「出错」。
+   */
+  holiday: boolean;
 }
 
 export interface CalendarPickInfo extends CalendarCell {
@@ -338,9 +347,10 @@ const allCells = computed(() => weeks.value.flat());
 
 function toCell(d: Date): CalendarCell {
   const iso = isoOf(d);
-  const info = lunarEnabled.value
-    ? lunarInfoOf(d.getFullYear(), d.getMonth() + 1, d.getDate())
-    : { lunar: null, term: null, festival: null };
+  /* 假日标记不受 lunar 开关影响：国庆、元旦是公历事实，关掉农历也仍是
+     法定假日。lunar / term / festival 才是「农历那行」的内容，跟开关走。 */
+  const info = lunarInfoOf(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  const lunar = lunarEnabled.value ? info.lunar : null;
   return {
     iso,
     day: d.getDate(),
@@ -348,9 +358,10 @@ function toCell(d: Date): CalendarCell {
     isToday: iso === todayIso,
     selected: iso === props.modelValue,
     disabled: Boolean(props.isDisabled?.(iso)),
-    lunar: info.lunar,
-    term: info.term,
-    festival: info.festival,
+    lunar,
+    term: lunarEnabled.value ? info.term : null,
+    festival: lunarEnabled.value ? info.festival : null,
+    holiday: info.holiday,
   };
 }
 
@@ -379,10 +390,34 @@ function cellClasses(cell: CalendarCell): Record<string, boolean> {
     "calendar__cell--today": cell.isToday,
     "calendar__cell--selected": cell.selected,
     "calendar__cell--disabled": cell.disabled,
+    "calendar__cell--holiday": cell.holiday,
   };
 }
 
-/** 格子的可访问名称：日期 + 农历 + 今天/已选 状态 */
+/**
+ * 格子里第二行显示什么。
+ *
+ * 权重：**节日 / 节气 > 农历月份（仅初一）> 农历日**。
+ * 这是中文日历的通行写法 ——
+ *   · 节日和节气是这天的「身份」，最该被看到；
+ *   · 初一必须写月份，否则一串「初一、初二、初三」的月份边界无从判断
+ *     （读者只看到「初一」，不知道是几月的初一，得点进去才知道）；
+ *   · 其余日子写农历日，够用且省地方。
+ */
+function lunarLineOf(cell: CalendarCell): string {
+  if (cell.festival) return cell.festival;
+  if (cell.term) return cell.term;
+  if (!cell.lunar) return "";
+  if (cell.lunar.day === 1) return cell.lunar.monthName;
+  return cell.lunar.dayName;
+}
+
+/** 第二行显示的是不是「月份」（初一、且没有节日节气压在它上面） */
+function isMonthLine(cell: CalendarCell): boolean {
+  return !cell.festival && !cell.term && cell.lunar?.day === 1;
+}
+
+/** 格子的可访问名称：日期 + 农历 + 今天/假日 状态 */
 function cellLabel(cell: CalendarCell): string {
   const parts = [cell.iso];
   if (cell.lunar) {
@@ -390,6 +425,7 @@ function cellLabel(cell: CalendarCell): string {
   }
   if (cell.term) parts.push(cell.term);
   if (cell.festival) parts.push(cell.festival);
+  if (cell.holiday) parts.push(t("calendar.holiday"));
   if (cell.isToday) parts.push(t("date.today"));
   return parts.join("，");
 }

@@ -297,46 +297,112 @@ export function solarTermOf(year: number, month: number, day: number): string | 
   return termsOfYear(year).get(`${month}-${day}`) ?? null;
 }
 
-/* ---------- 传统节日 ---------- */
+/* ---------- 节日 ----------
+   两套日期体系，分开存：
 
-/** 按农历固定日期的节日（公历节日由调用方自己判断，不属于农历职责） */
-const LUNAR_FESTIVALS: Record<string, string> = {
-  "1-1": "春节",
-  "1-15": "元宵",
-  "2-2": "龙抬头",
-  "5-5": "端午",
-  "7-7": "七夕",
-  "7-15": "中元",
-  "8-15": "中秋",
-  "9-9": "重阳",
-  "12-8": "腊八",
-  "12-23": "小年",
+     农历节日  按农历月日定（春节、中秋…），要换算才知道落在公历哪天
+     公历节日  按公历月日定（元旦、国庆…），与农历无关
+
+   两者合起来才是读者期待看到的「节日」。上一版只做农历那半，
+   结果是中秋标出来了、国庆和五一没标 —— 一半的日历。
+   ============================================================ */
+
+interface FestivalEntry {
+  name: string;
+  /** 是否法定节假日。日历用它决定要不要上「假日色」 */
+  holiday: boolean;
+}
+
+/** 按农历固定日期的节日。`holiday` 标的是**固定日期**是否属法定假日 */
+const LUNAR_FESTIVALS: Record<string, FestivalEntry> = {
+  "1-1":   { name: "春节", holiday: true },
+  "1-15":  { name: "元宵", holiday: false },
+  "2-2":   { name: "龙抬头", holiday: false },
+  "5-5":   { name: "端午", holiday: true },
+  "7-7":   { name: "七夕", holiday: false },
+  "7-15":  { name: "中元", holiday: false },
+  "8-15":  { name: "中秋", holiday: true },
+  "9-9":   { name: "重阳", holiday: false },
+  "12-8":  { name: "腊八", holiday: false },
+  "12-23": { name: "小年", holiday: false },
 };
 
 /**
- * 某天的传统节日名（农历）。没有节日返回 null。
- * ⚠️ 只认按农历定日子的节日。元旦、国庆、圣诞这类公历节日不在这里 ——
- *    它们与农历无关，调用方自己用月日判断即可。
+ * 按公历固定日期的节日。
+ * ⚠️ 这些节日与农历无关，但读者在日历上同样要看到它们 ——
+ *    只标农历节日会让国庆、五一这样的重日子看起来像普通工作日。
+ */
+const SOLAR_FESTIVALS: Record<string, FestivalEntry> = {
+  "1-1":   { name: "元旦", holiday: true },
+  "2-14":  { name: "情人节", holiday: false },
+  "3-8":   { name: "妇女节", holiday: false },
+  "3-12":  { name: "植树节", holiday: false },
+  "4-1":   { name: "愚人节", holiday: false },
+  "5-1":   { name: "劳动节", holiday: true },
+  "5-4":   { name: "青年节", holiday: false },
+  "6-1":   { name: "儿童节", holiday: false },
+  "7-1":   { name: "建党节", holiday: false },
+  "8-1":   { name: "建军节", holiday: false },
+  "9-10":  { name: "教师节", holiday: false },
+  "10-1":  { name: "国庆节", holiday: true },
+  "12-25": { name: "圣诞节", holiday: false },
+};
+
+/**
+ * ⚠️ 不做调休。清明、国庆这类假日的实际放假区间由国务院每年公布，
+ *    每年都不同（调休补班、连休天数都要另查）。内置一张「某年放几天」
+ *    的表等于每年都要改代码，而且改错时没有任何东西会报错。
+ *    这里只标**固定日期当天**是不是节假日，调休由使用方在 `#day` 里处理。
+ */
+
+/** 某天的节日（农历优先，因为中秋与国庆撞车时读者更关心中秋） */
+function festivalEntryOf(
+  year: number,
+  month: number,
+  day: number,
+): FestivalEntry | null {
+  const lunar = solarToLunar(year, month, day);
+  if (lunar && !lunar.isLeap) {
+    const hit = LUNAR_FESTIVALS[`${lunar.month}-${lunar.day}`];
+    if (hit) return hit;
+  }
+  return SOLAR_FESTIVALS[`${month}-${day}`] ?? null;
+}
+
+/**
+ * 某天的节日名（含农历与公历两套）。没有节日返回 null。
+ * 闰月不过节 —— 闰五月初五不是端午。
  */
 export function festivalOf(year: number, month: number, day: number): string | null {
-  const lunar = solarToLunar(year, month, day);
-  if (!lunar || lunar.isLeap) return null;
-  return LUNAR_FESTIVALS[`${lunar.month}-${lunar.day}`] ?? null;
+  return festivalEntryOf(year, month, day)?.name ?? null;
+}
+
+/**
+ * 某天是不是法定节假日（固定日期口径，不含调休）。
+ * 清明同时是节气与假日，两个体系里都算 —— 这里单独兜住。
+ */
+export function isHolidayOf(year: number, month: number, day: number): boolean {
+  if (festivalEntryOf(year, month, day)?.holiday) return true;
+  /* 清明：既是二十四节气之一，也是法定假日。它在公历上的日期每年浮动
+     （4 月 4–6 日），只能靠节气算，不能写死月日。 */
+  return solarTermOf(year, month, day) === "清明";
 }
 
 /**
  * 一次性拿齐某天的农历信息（日历格子最常用的入口）。
  * 超出农历范围时 `lunar`、`term`、`festival` 全为 null，
- * 但 `iso` 仍然有效 —— 调用方据此降级为只显示公历。
+ * 但 `iso` 与 `holiday` 仍然有效 —— 公历节日不需要农历表。
  */
 export function lunarInfoOf(year: number, month: number, day: number): {
   lunar: LunarDate | null;
   term: string | null;
   festival: string | null;
+  holiday: boolean;
 } {
   return {
     lunar: solarToLunar(year, month, day),
     term: solarTermOf(year, month, day),
     festival: festivalOf(year, month, day),
+    holiday: isHolidayOf(year, month, day),
   };
 }

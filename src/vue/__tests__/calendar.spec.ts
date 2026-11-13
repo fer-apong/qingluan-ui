@@ -6,6 +6,7 @@ import {
   LUNAR_RANGE,
   festivalOf,
   ganzhiOf,
+  isHolidayOf,
   lunarInfoOf,
   solarTermOf,
   solarToLunar,
@@ -216,11 +217,36 @@ describe("传统节日", () => {
     expect(festivalOf(2026, 9, 25)).toBe("中秋");
   });
 
-  it("闰月不过节（闰五月初五不是端午）", () => {
-    /* 2025 闰六月；找一个闰月的初五，必须返回 null */
+  it("闰月不过农历节日（闰六月初七不是七夕）", () => {
+    /* 2025 有闰六月。找闰月初七，农历节日那一路必须落空 ——
+       公历节日那一路照常生效（8 月 1 日是建军节），所以不能断言整体为 null。 */
     const leap = solarToLunar(2025, 8, 1);
     expect(leap?.isLeap).toBe(true);
-    expect(festivalOf(2025, 8, 1)).toBeNull();
+    expect(leap?.month).toBe(6);
+    /* 闰六月初七不是七夕（七夕是七月初七） */
+    expect(festivalOf(2025, 8, 1)).toBe("建军节");
+    /* 换一天既不是闰月节日也不是公历节日 */
+    expect(festivalOf(2025, 8, 3)).toBeNull();
+  });
+
+  it("公历节日照常识别，与农历无关", () => {
+    expect(festivalOf(2026, 10, 1)).toBe("国庆节");
+    expect(festivalOf(2026, 5, 1)).toBe("劳动节");
+    expect(festivalOf(2026, 1, 1)).toBe("元旦");
+    expect(festivalOf(2026, 12, 25)).toBe("圣诞节");
+  });
+
+  it("法定节假日：固定日期 + 清明（节气日）", () => {
+    expect(isHolidayOf(2026, 10, 1)).toBe(true); // 国庆
+    expect(isHolidayOf(2026, 5, 1)).toBe(true); // 五一
+    expect(isHolidayOf(2026, 2, 17)).toBe(true); // 春节
+    expect(isHolidayOf(2026, 9, 25)).toBe(true); // 中秋
+    /* 清明是节气，日期每年浮动，不是固定 4 月 5 日 */
+    const qingming = solarTermOf(2026, 4, 5) === "清明" ? 5 : 4;
+    expect(isHolidayOf(2026, 4, qingming)).toBe(true);
+    /* 普通节日不是法定假日 */
+    expect(isHolidayOf(2026, 2, 14)).toBe(false); // 情人节
+    expect(isHolidayOf(2026, 11, 13)).toBe(false);
   });
 
   it("普通日子没有节日", () => {
@@ -235,11 +261,13 @@ describe("lunarInfoOf 一次拿齐", () => {
     expect(info.festival).toBe("中秋");
   });
 
-  it("范围外三项全 null，但调用方仍能拿到日期", () => {
+  it("范围外农历三项全 null，但公历节日仍然有效", () => {
     const info = lunarInfoOf(2150, 1, 1);
     expect(info.lunar).toBeNull();
     expect(info.term).toBeNull();
-    expect(info.festival).toBeNull();
+    /* 元旦是公历节日，不需要农历表 —— 超出范围也该标出来 */
+    expect(info.festival).toBe("元旦");
+    expect(info.holiday).toBe(true);
   });
 });
 
@@ -306,6 +334,65 @@ describe("UiCalendar 网格", () => {
     const w = mountCal({ lunar: false });
     expect(w.findAll(".calendar__lunar")).toHaveLength(0);
     expect(w.findAll(".calendar__day")).toHaveLength(42);
+  });
+});
+
+/* ---------- 组件：第二行的权重 ---------- */
+
+describe("UiCalendar 第二行权重", () => {
+  /* 2026 年 11 月：9 号是农历十月初一（该显示「十月」），
+     7 号是立冬（节气），22 号是小雪。 */
+  it("初一的第二行显示农历月份，不是「初一」", () => {
+    const w = mountCal();
+    const cell = w.get('[data-iso="2026-11-09"]');
+    expect(cell.get(".calendar__lunar").text()).toBe("十月");
+    expect(cell.get(".calendar__lunar").classes()).toContain("calendar__lunar--month");
+  });
+
+  it("普通日子的第二行显示农历日", () => {
+    const w = mountCal();
+    const cell = w.get('[data-iso="2026-11-13"]');
+    expect(cell.get(".calendar__lunar").text()).toBe("初五");
+    expect(cell.get(".calendar__lunar").classes()).not.toContain("calendar__lunar--month");
+  });
+
+  it("节气压过农历日", () => {
+    const w = mountCal();
+    expect(w.get('[data-iso="2026-11-07"]').get(".calendar__lunar").text()).toBe("立冬");
+  });
+
+  it("节日压过节气与月份", () => {
+    /* 2026-10-01 既是国庆（公历节日），也是农历八月廿一；
+       节日优先，不能显示成「廿一」。 */
+    const w = mountCal({ modelValue: "2026-10-01" });
+    expect(w.get('[data-iso="2026-10-01"]').get(".calendar__lunar").text()).toBe("国庆节");
+  });
+
+  it("法定节假日带假日色类，普通节日不带", () => {
+    const w = mountCal({ modelValue: "2026-10-01" });
+    expect(w.get('[data-iso="2026-10-01"]').classes()).toContain("calendar__cell--holiday");
+    /* 10-31 是万圣夜（不在内置清单里），既没节日也不是假日 */
+    expect(w.get('[data-iso="2026-10-31"]').classes()).not.toContain("calendar__cell--holiday");
+  });
+
+  it("关掉农历仍然标假日 —— 国庆是公历事实", () => {
+    const w = mountCal({ modelValue: "2026-10-01", lunar: false });
+    const cell = w.get('[data-iso="2026-10-01"]');
+    expect(cell.classes()).toContain("calendar__cell--holiday");
+    /* 但农历那行随开关消失 */
+    expect(cell.find(".calendar__lunar").exists()).toBe(false);
+  });
+
+  it("非本月的格子带 muted 类", () => {
+    const w = mountCal();
+    /* 2026-11 的月视图从 10-26 开始 */
+    expect(w.get('[data-iso="2026-10-26"]').classes()).toContain("calendar__cell--muted");
+    expect(w.get('[data-iso="2026-11-13"]').classes()).not.toContain("calendar__cell--muted");
+  });
+
+  it("周视图的 7 格都算「本月」—— 一周跨月是常态，不该整行灰掉", () => {
+    const w = mountCal({ view: "week" });
+    expect(w.findAll(".calendar__cell--muted")).toHaveLength(0);
   });
 });
 

@@ -598,6 +598,9 @@ const DARK_SEMANTIC = {
   warning: { bg: "#271e0e", main: "#f3b94c" },
   error:   { bg: "#2c1a17", main: "#feaca4" },
   info:    { bg: "#15202d", main: "#92c2ff" },
+  /* 节假日：深色下提亮到 #f08a7c 压卡片 5.4:1，
+     底用深一档的酒红，不跟着 error 走（语义不同）。 */
+  holiday: { bg: "#2f1a17", main: "#f08a7c" },
 };
 
 /* ============================================================
@@ -817,6 +820,8 @@ function buildDarkVars(primaryHex, options = {}) {
     "--color-info-bg": DARK_SEMANTIC.info.bg,
     "--color-info-main": DARK_SEMANTIC.info.main,
     "--color-info-text": DARK_SEMANTIC.info.main,
+    "--color-holiday": DARK_SEMANTIC.holiday.main,
+    "--color-holiday-bg": DARK_SEMANTIC.holiday.bg,
 
     /* 压在语义 main 上的文字色。深色模式里四个 main 都已提亮
        （#79d390 / #f3b94c / #feaca4 / #92c2ff），白字压上去只有 1.8:1，
