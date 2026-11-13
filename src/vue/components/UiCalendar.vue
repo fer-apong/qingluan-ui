@@ -9,9 +9,25 @@
         @click="shift(-1)"
       />
 
-      <!-- 不用 <h2>：日历不知道自己被放在第几层，标题级别只能由使用方定。
-           这里给 aria-live，翻页后读屏能听到换了哪个月。 -->
-      <div class="calendar__title" aria-live="polite">{{ isWeek ? weekLabel : monthLabel }}</div>
+      <!-- 月视图：标题是个按钮，点开「年 + 十二月」快速跳转。
+           ⚠️ 只有前后翻页时，从 2026 跳到 2023 要按 36 次 —— 后台系统
+              查历史数据、看几个月后的排期都会撞上这件事。
+           ⚠️ 周视图不给这个按钮：选「某年某月」对一个七天的切片没有意义，
+              选了落到哪一周也不明确。
+           不用 <h2>：日历不知道自己被放在第几层，标题级别只能由使用方定。
+           aria-live 让翻页后读屏能听到换了哪个月。 -->
+      <button
+        v-if="!isWeek"
+        type="button"
+        class="calendar__title calendar__title--button"
+        :aria-label="t('calendar.pickMonth')"
+        :aria-expanded="pickerOpen"
+        aria-live="polite"
+        @click="pickerOpen = !pickerOpen"
+      >
+        {{ monthLabel }}<span class="calendar__caret" aria-hidden="true" />
+      </button>
+      <div v-else class="calendar__title" aria-live="polite">{{ weekLabel }}</div>
 
       <UiIconButton
         icon="chevron-right"
@@ -19,6 +35,38 @@
         size="sm"
         @click="shift(1)"
       />
+    </div>
+
+    <!-- 年月快速跳转。锚点年份单独一个 ref：翻年不该顺手把面板也翻过去，
+         要等点了具体月份才跳 —— 与 UiDatePicker 的月份选择同一个套路。 -->
+    <div v-if="pickerOpen && !isWeek" class="calendar__picker">
+      <div class="calendar__picker-head">
+        <UiIconButton
+          icon="chevron-left"
+          :label="t('date.prevYear')"
+          size="sm"
+          @click="pickerYear -= 1"
+        />
+        <span class="calendar__picker-year">{{ pickerYear }}</span>
+        <UiIconButton
+          icon="chevron-right"
+          :label="t('date.nextYear')"
+          size="sm"
+          @click="pickerYear += 1"
+        />
+      </div>
+      <div class="calendar__picker-grid">
+        <button
+          v-for="(name, index) in monthNames"
+          :key="name"
+          type="button"
+          class="calendar__picker-month"
+          :class="{ 'calendar__picker-month--current': pickerYear === year && index === month }"
+          @click="jumpTo(pickerYear, index)"
+        >
+          {{ name }}
+        </button>
+      </div>
     </div>
 
     <!-- 星期行 -->
@@ -69,11 +117,14 @@
     </div>
 
     <!-- 选中日期的完整信息。窄屏下格子里只留公历 + 农历日，
-         完整信息挪到这里 —— 否则三行字塞进 40px 的格子会挤成一团。 -->
+         完整信息挪到这里 —— 否则三行字塞进 40px 的格子会挤成一团。
+         ⚠️ 农历年用干支不写数字：2026 年是丙午年，不是「2026 年」。
+            两套纪年混着写，中文读者一眼就知道不对。 -->
     <div v-if="selectedInfo" class="calendar__detail">
       <span class="calendar__detail-label">{{ t('calendar.lunar') }}</span>
       <span class="calendar__detail-text">
-        {{ selectedInfo.lunar.year }} 年{{ selectedInfo.lunar.monthName
+        {{ selectedInfo.lunar.ganzhi }}年（{{ selectedInfo.lunar.zodiac }}）{{
+          selectedInfo.lunar.monthName
         }}{{ selectedInfo.lunar.dayName }}
         <template v-if="selectedInfo.term"> · {{ selectedInfo.term }}</template>
         <template v-if="selectedInfo.festival"> · {{ selectedInfo.festival }}</template>
@@ -190,6 +241,21 @@ const year = computed(() => anchor.value.getFullYear());
 const month = computed(() => anchor.value.getMonth());
 const isWeek = computed(() => props.view === "week");
 const lunarEnabled = computed(() => props.lunar);
+
+/* ---------- 年月快速跳转 ----------
+   只有前后翻页时，从 2026 跳到 2023 要按 36 次。后台查历史、看几个月后
+   的排期都会撞上这件事，所以标题做成按钮，点开是「年 + 十二月」面板。
+
+   ⚠️ 年份是独立状态：在面板里翻年不该顺手把背后的日历也翻过去 ——
+      要等点了具体月份才跳。与 UiDatePicker 的月份选择同一个套路。
+   ⚠️ 打开面板时把年份同步成当前面板的年份，否则上次看过 2023 再打开
+      会从 2023 开始，读者以为日历跳错了。 */
+const pickerOpen = ref(false);
+const pickerYear = ref(year.value);
+
+watch(pickerOpen, (open) => {
+  if (open) pickerYear.value = year.value;
+});
 
 const monthNames = computed(() => t("date.months").split(","));
 
@@ -330,6 +396,9 @@ function cellLabel(cell: CalendarCell): string {
 
 function onCellClick(cell: CalendarCell): void {
   if (cell.disabled) return;
+  /* 点日期就把年月面板收起来 —— 选好了还开着，读者会以为没生效，
+     而且面板挤在网格上方，下一步操作看不全。 */
+  pickerOpen.value = false;
   focusIso.value = cell.iso;
   const d = parseIso(cell.iso);
   if (!d) return;
@@ -368,6 +437,22 @@ function shift(dir: -1 | 1): void {
     focusIso.value = isoOf(anchor.value);
   }
   emit("panel-change", { year: anchor.value.getFullYear(), month: anchor.value.getMonth() + 1 });
+}
+
+/**
+ * 跳到某年某月（年月面板用）。
+ * 保留当前焦点日的「几号」，月末收口 —— 与 shift 同一套规则，
+ * 否则从 1 月 31 日跳到 2 月会溢出到 3 月 3 日。
+ */
+function jumpTo(targetYear: number, targetMonth: number): void {
+  const prev = parseIso(focusIso.value);
+  const lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+  const day = prev ? Math.min(prev.getDate(), lastDay) : 1;
+  anchor.value = new Date(targetYear, targetMonth, day);
+  focusIso.value = isoOf(anchor.value);
+  pickerOpen.value = false;
+  emit("panel-change", { year: targetYear, month: targetMonth + 1 });
+  void moveFocusLater();
 }
 
 /**

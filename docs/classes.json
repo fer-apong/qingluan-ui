@@ -1,7 +1,7 @@
 {
   "stats": {
-    "total": 666,
-    "withDemo": 405,
+    "total": 674,
+    "withDemo": 413,
     "withoutDemo": 261
   },
   "groups": [
@@ -5753,11 +5753,115 @@
           "snippet": ""
         },
         {
+          "name": "calendar__title--button",
+          "note": "标题按钮：点开年月面板。外观与普通标题一致 —— 它首先是个标题，其次才是按钮。悬停给一点底色，让人知道它能点；caret 是边框画的小三角，不额外引图标。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 3139,
+          "selector": ".calendar__title--button",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "calendar__caret",
+          "note": "下三角。边框画的，不用图标 —— 8px 的箭头在 16px 图标档里没有合适尺寸",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 3169,
+          "selector": ".calendar__caret",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "calendar__picker",
+          "note": "年月快速跳转",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 3181,
+          "selector": ".calendar__picker",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "calendar__picker-head",
+          "note": "年月快速跳转",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 3189,
+          "selector": ".calendar__picker-head",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "calendar__picker-year",
+          "note": "年月快速跳转",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 3196,
+          "selector": ".calendar__picker-year",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "calendar__picker-grid",
+          "note": "四列十二月（窄容器）/ 六列 / 十二列一行（宽容器）。⚠️ 固定四列时，814px 的日历里一格 200px —— 「1月」两个字撑满一个200px 的方块，面板比日历本身还占地方。列数跟着容器走：窄（<520） 4 列 × 3 行中 6 列 × 2 行宽（≥720） 12 列 × 1 行12 个月一行排开，是「年月」这件事最紧凑的表达。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 3210,
+          "selector": ".calendar__picker-grid",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "calendar__picker-month",
+          "note": "四列十二月（窄容器）/ 六列 / 十二列一行（宽容器）。⚠️ 固定四列时，814px 的日历里一格 200px —— 「1月」两个字撑满一个200px 的方块，面板比日历本身还占地方。列数跟着容器走：窄（<520） 4 列 × 3 行中 6 列 × 2 行宽（≥720） 12 列 × 1 行12 个月一行排开，是「年月」这件事最紧凑的表达。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 3228,
+          "selector": ".calendar__picker-month",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "calendar__picker-month--current",
+          "note": "当前面板所在的月份：实心品牌块。它与「已选中日期」不是同一件事 —— 那个在格子上，这个只在面板里。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 3251,
+          "selector": ".calendar__picker-month--current",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
           "name": "calendar__dow",
           "note": "列宽必须与 .calendar__row 完全一致，否则表头和格子错位一格。两处都是 repeat(7, 1fr) + 同一个 gap。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3140,
+          "line": 3266,
           "selector": ".calendar__dow",
           "media": "",
           "demos": [
@@ -5770,7 +5874,7 @@
           "note": "列宽必须与 .calendar__row 完全一致，否则表头和格子错位一格。两处都是 repeat(7, 1fr) + 同一个 gap。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3147,
+          "line": 3273,
           "selector": ".calendar__dow-cell",
           "media": "",
           "demos": [
@@ -5783,7 +5887,7 @@
           "note": "网格",
           "kind": "组件",
           "file": "components.css",
-          "line": 3157,
+          "line": 3283,
           "selector": ".calendar__grid",
           "media": "",
           "demos": [
@@ -5796,7 +5900,7 @@
           "note": "网格",
           "kind": "组件",
           "file": "components.css",
-          "line": 3163,
+          "line": 3289,
           "selector": ".calendar__row",
           "media": "",
           "demos": [
@@ -5809,7 +5913,7 @@
           "note": "网格",
           "kind": "组件",
           "file": "components.css",
-          "line": 3169,
+          "line": 3295,
           "selector": ".calendar__cell",
           "media": "",
           "demos": [
@@ -5822,7 +5926,7 @@
           "note": "公历日。tabular-nums 让 1 和 28 占同样宽度，翻月时不抖。⚠️ 颜色是 --text-heading 不是 --text-body。这一档落差是给「本月 / 非本月」用的：本月 heading、非本月 secondary。用 body 对 secondary 时深色只有 217→194（差 23 级），月份边界在深色下基本看不出来。heading 对 secondary 是 244→194（差 50），浅色 23→107（差 84），两种模式下都读得出。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3208,
+          "line": 3334,
           "selector": ".calendar__day",
           "media": "",
           "demos": [
@@ -5835,7 +5939,7 @@
           "note": "农历第二行：节日 / 节气 / 农历日，只显示其中一个。三者同时存在时优先级由组件定（节日 > 节气 > 农历日）—— 一格 40px 宽，塞两行农历就什么都读不出了。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3218,
+          "line": 3344,
           "selector": ".calendar__lunar",
           "media": "",
           "demos": [
@@ -5848,7 +5952,7 @@
           "note": "前后补的日子：整格降级，但仍然可点（点它会选中并跳到那个月）。⚠️ 用 --text-secondary 不是 --text-muted。muted 在浅色只有 2.88:1、深色 4.2:1 —— 那是禁用内容的标准，而这些格子是**可点**的，必须 4.5:1。降级靠的是「heading → secondary」这一档落差。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3229,
+          "line": 3355,
           "selector": ".calendar__cell--muted .calendar__day",
           "media": "",
           "demos": [],
@@ -5859,7 +5963,7 @@
           "note": "今天：细内环，不用主色实心 —— 实心会和「已选中」混淆。与日期面板的 .dp__d--today 同一套写法。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3235,
+          "line": 3361,
           "selector": ".calendar__cell--today",
           "media": "",
           "demos": [],
@@ -5870,7 +5974,7 @@
           "note": "已选中：实心品牌块。底与字是成对的令牌，固定白字会在浅主色（碧青、春夜绿）上掉到 2.4:1。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3241,
+          "line": 3367,
           "selector": ".calendar__cell--selected, .calendar__cell--selected:hover",
           "media": "",
           "demos": [],
@@ -5881,7 +5985,7 @@
           "note": "禁用：颜色与光标一起降级。只降颜色会让人反复点。删除线只加在公历日上 —— 农历两个字加线会糊成一团。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3266,
+          "line": 3392,
           "selector": ".calendar__cell--disabled",
           "media": "",
           "demos": [],
@@ -5892,7 +5996,7 @@
           "note": "单周切片：一行七格，格子高一档 —— 周视图的价值就是每格能放东西。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3297,
+          "line": 3423,
           "selector": ".calendar__grid--week",
           "media": "",
           "demos": [
@@ -5905,7 +6009,7 @@
           "note": "格子里只留农历日（或节日名），完整信息落在这条。⚠️ 不能靠媒体查询在宽屏隐藏它。日历是按容器判宽窄的，而这条信息本身有用（闰月、节气 + 节日同时出现时格子里只能显示一个）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3306,
+          "line": 3432,
           "selector": ".calendar__detail",
           "media": "",
           "demos": [
@@ -5918,7 +6022,7 @@
           "note": "格子里只留农历日（或节日名），完整信息落在这条。⚠️ 不能靠媒体查询在宽屏隐藏它。日历是按容器判宽窄的，而这条信息本身有用（闰月、节气 + 节日同时出现时格子里只能显示一个）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3317,
+          "line": 3443,
           "selector": ".calendar__detail-label",
           "media": "",
           "demos": [
@@ -5931,7 +6035,7 @@
           "note": "格子里只留农历日（或节日名），完整信息落在这条。⚠️ 不能靠媒体查询在宽屏隐藏它。日历是按容器判宽窄的，而这条信息本身有用（闰月、节气 + 节日同时出现时格子里只能显示一个）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3322,
+          "line": 3448,
           "selector": ".calendar__detail-text",
           "media": "",
           "demos": [

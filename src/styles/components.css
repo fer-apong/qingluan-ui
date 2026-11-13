@@ -3133,6 +3133,132 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   white-space: nowrap;
 }
 
+/* 标题按钮：点开年月面板。
+   外观与普通标题一致 —— 它首先是个标题，其次才是按钮。悬停给一点底色，
+   让人知道它能点；caret 是边框画的小三角，不额外引图标。 */
+.calendar__title--button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0 auto;
+  max-width: 100%;
+  padding: 4px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--motion-color);
+}
+
+.calendar__title--button:hover {
+  background: var(--surface-subtle);
+}
+
+.calendar__title--button:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+/* 展开时给个持续底色，读者知道面板归它管 */
+.calendar__title--button[aria-expanded="true"] {
+  background: var(--surface-subtle);
+}
+
+/* 下三角。边框画的，不用图标 —— 8px 的箭头在 16px 图标档里没有合适尺寸 */
+.calendar__caret {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+  opacity: 0.7;
+}
+
+/* ---------- 年月快速跳转 ---------- */
+
+.calendar__picker {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+.calendar__picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.calendar__picker-year {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 四列十二月（窄容器）/ 六列 / 十二列一行（宽容器）。
+   ⚠️ 固定四列时，814px 的日历里一格 200px —— 「1月」两个字撑满一个
+      200px 的方块，面板比日历本身还占地方。列数跟着容器走：
+        窄（<520）  4 列 × 3 行
+        中          6 列 × 2 行
+        宽（≥720） 12 列 × 1 行
+      12 个月一行排开，是「年月」这件事最紧凑的表达。 */
+.calendar__picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1);
+}
+
+@container (min-width: 520px) {
+  .calendar__picker-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@container (min-width: 720px) {
+  .calendar__picker-grid {
+    grid-template-columns: repeat(12, 1fr);
+  }
+}
+
+.calendar__picker-month {
+  padding: 6px 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-body);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+
+.calendar__picker-month:hover {
+  background: var(--surface-card);
+  color: var(--text-heading);
+}
+
+.calendar__picker-month:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+/* 当前面板所在的月份：实心品牌块。
+   它与「已选中日期」不是同一件事 —— 那个在格子上，这个只在面板里。 */
+.calendar__picker-month--current {
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+  font-weight: var(--fw-semibold);
+}
+
+.calendar__picker-month--current:hover {
+  background: var(--action-primary-hover);
+  color: var(--text-on-primary);
+}
+
 /* ---------- 星期行 ---------- */
 
 /* 列宽必须与 .calendar__row 完全一致，否则表头和格子错位一格。

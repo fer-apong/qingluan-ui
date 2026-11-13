@@ -5,6 +5,7 @@ import UiCalendar from "../components/UiCalendar.vue";
 import {
   LUNAR_RANGE,
   festivalOf,
+  ganzhiOf,
   lunarInfoOf,
   solarTermOf,
   solarToLunar,
@@ -36,6 +37,43 @@ afterEach(() => {
 });
 
 /* ---------- 农历：已知日期 ---------- */
+
+describe("农历：干支与生肖", () => {
+  const cases: Array<[number, number, number, string, string]> = [
+    // 2024 春节 → 甲辰年（龙）
+    [2024, 2, 10, "甲辰", "龙"],
+    // 2026 春节 → 丙午年（马）
+    [2026, 2, 17, "丙午", "马"],
+    // 1900 春节 → 庚子年（鼠）
+    [1900, 1, 31, "庚子", "鼠"],
+    // 2000 春节 → 庚辰年（龙）
+    [2000, 2, 5, "庚辰", "龙"],
+  ];
+
+  for (const [y, m, d, ganzhi, zodiac] of cases) {
+    it(`${y}-${m}-${d} 属 ${ganzhi}年（${zodiac}）`, () => {
+      const lunar = solarToLunar(y, m, d);
+      expect(lunar?.ganzhi).toBe(ganzhi);
+      expect(lunar?.zodiac).toBe(zodiac);
+    });
+  }
+
+  it("干支按农历年算，不按公历年 —— 春节前仍是上一年", () => {
+    /* 2026-02-16 是农历二〇二五年腊月廿九，还没到丙午年 */
+    const before = solarToLunar(2026, 2, 16);
+    expect(before?.year).toBe(2025);
+    expect(before?.ganzhi).toBe("乙巳");
+    expect(before?.zodiac).toBe("蛇");
+    /* 第二天春节换成丙午 */
+    expect(solarToLunar(2026, 2, 17)?.ganzhi).toBe("丙午");
+  });
+
+  it("ganzhiOf 直接给年份也能算（六十甲子循环）", () => {
+    expect(ganzhiOf(2024).ganzhi).toBe("甲辰");
+    expect(ganzhiOf(2084).ganzhi).toBe("甲辰"); // 60 年后回到甲辰
+    expect(ganzhiOf(4).ganzhi).toBe("甲子"); // 公元 4 年是甲子年
+  });
+});
 
 describe("农历：已知日期", () => {
   const cases: Array<[number, number, number, string, string]> = [
@@ -302,7 +340,8 @@ describe("UiCalendar 交互", () => {
 
   it("翻页发 panel-change，并把焦点带到新面板的同一天", async () => {
     const w = mountCal();
-    await w.findAll(".calendar__head button")[1]?.trigger("click");
+    /* 按 aria-label 取「下一页」—— 标题现在也是 button，按下标取会取错。 */
+    await w.get('[aria-label="下个月"], [aria-label="下一周"]').trigger("click");
     expect(w.emitted("panel-change")?.[0]?.[0]).toEqual({ year: 2026, month: 12 });
     const zero = w.findAll('.calendar__cell[tabindex="0"]');
     expect(zero).toHaveLength(1);
@@ -311,7 +350,8 @@ describe("UiCalendar 交互", () => {
 
   it("31 号翻到 2 月收口到月末", async () => {
     const w = mountCal({ modelValue: "2026-01-31" });
-    await w.findAll(".calendar__head button")[1]?.trigger("click");
+    /* 按 aria-label 取「下一页」—— 标题现在也是 button，按下标取会取错。 */
+    await w.get('[aria-label="下个月"], [aria-label="下一周"]').trigger("click");
     expect(w.emitted("panel-change")?.[0]?.[0]).toEqual({ year: 2026, month: 2 });
     const zero = w.findAll('.calendar__cell[tabindex="0"]');
     expect(zero[0]?.attributes("data-iso")).toBe("2026-02-28");
@@ -319,10 +359,77 @@ describe("UiCalendar 交互", () => {
 
   it("周视图翻页走 7 天", async () => {
     const w = mountCal({ view: "week" });
-    await w.findAll(".calendar__head button")[1]?.trigger("click");
+    /* 按 aria-label 取「下一页」—— 标题现在也是 button，按下标取会取错。 */
+    await w.get('[aria-label="下个月"], [aria-label="下一周"]').trigger("click");
     expect(w.emitted("panel-change")?.[0]?.[0]).toEqual({ year: 2026, month: 11 });
     const zero = w.findAll('.calendar__cell[tabindex="0"]');
     expect(zero[0]?.attributes("data-iso")).toBe("2026-11-20");
+  });
+});
+
+/* ---------- 组件：年月快速跳转 ---------- */
+
+describe("UiCalendar 年月跳转", () => {
+  it("月视图标题是按钮，点开出现十二月格", async () => {
+    const w = mountCal();
+    const title = w.get(".calendar__title--button");
+    expect(title.attributes("aria-expanded")).toBe("false");
+    expect(w.find(".calendar__picker").exists()).toBe(false);
+
+    await title.trigger("click");
+    expect(title.attributes("aria-expanded")).toBe("true");
+    expect(w.findAll(".calendar__picker-month")).toHaveLength(12);
+  });
+
+  it("周视图没有年月按钮 —— 选「某年某月」对七天切片没有意义", () => {
+    const w = mountCal({ view: "week" });
+    expect(w.find(".calendar__title--button").exists()).toBe(false);
+    expect(w.find(".calendar__picker").exists()).toBe(false);
+  });
+
+  it("点某个月跳过去、关面板、发 panel-change", async () => {
+    const w = mountCal();
+    await w.get(".calendar__title--button").trigger("click");
+    /* 十二月是最后一格 */
+    await w.findAll(".calendar__picker-month")[11]?.trigger("click");
+
+    expect(w.emitted("panel-change")?.[0]?.[0]).toEqual({ year: 2026, month: 12 });
+    expect(w.find(".calendar__picker").exists()).toBe(false);
+    expect(w.findAll('.calendar__cell[tabindex="0"]')[0]?.attributes("data-iso")).toBe("2026-12-13");
+  });
+
+  it("面板里翻年不改日历，点月份才跳", async () => {
+    const w = mountCal();
+    await w.get(".calendar__title--button").trigger("click");
+    await w.get('[aria-label="上一年"]').trigger("click");
+
+    /* 只是面板的年份变了，日历还停在 2026-11 */
+    expect(w.find(".calendar__picker-year").text()).toBe("2025");
+    expect(w.emitted("panel-change")).toBeUndefined();
+    expect(w.findAll('.calendar__cell[tabindex="0"]')[0]?.attributes("data-iso")).toBe("2026-11-13");
+
+    /* 点 2025 年 3 月 */
+    await w.findAll(".calendar__picker-month")[2]?.trigger("click");
+    expect(w.emitted("panel-change")?.[0]?.[0]).toEqual({ year: 2025, month: 3 });
+  });
+
+  it("每次打开面板都同步成当前面板的年份", async () => {
+    const w = mountCal();
+    await w.get(".calendar__title--button").trigger("click");
+    await w.get('[aria-label="上一年"]').trigger("click");
+    expect(w.find(".calendar__picker-year").text()).toBe("2025");
+
+    /* 关掉再打开 —— 不该还停在 2025 */
+    await w.get(".calendar__title--button").trigger("click");
+    await w.get(".calendar__title--button").trigger("click");
+    expect(w.find(".calendar__picker-year").text()).toBe("2026");
+  });
+
+  it("跳到没有 31 号的月份时收口到月末", async () => {
+    const w = mountCal({ modelValue: "2026-01-31" });
+    await w.get(".calendar__title--button").trigger("click");
+    await w.findAll(".calendar__picker-month")[1]?.trigger("click");
+    expect(w.findAll('.calendar__cell[tabindex="0"]')[0]?.attributes("data-iso")).toBe("2026-02-28");
   });
 });
 

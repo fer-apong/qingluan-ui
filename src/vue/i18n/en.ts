@@ -53,6 +53,7 @@ export const en: UiMessages = {
   "calendar.lunar": "Lunar",
   "calendar.monthTitle": "{month} {year}",
   "calendar.dayShort": "{month} {day}",
+  "calendar.pickMonth": "Choose month",
 
   "multiselect.placeholder": "Select",
   "multiselect.search": "Search…",

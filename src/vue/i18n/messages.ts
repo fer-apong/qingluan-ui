@@ -64,6 +64,8 @@ export interface UiMessages {
   "calendar.monthTitle": string;
   /** 周历标题里的单日，"{month}" 与 "{day}" 会被替换 */
   "calendar.dayShort": string;
+  /** 月历标题按钮的可访问名称 */
+  "calendar.pickMonth": string;
 
   /** 多选下拉 */
   "multiselect.placeholder": string;

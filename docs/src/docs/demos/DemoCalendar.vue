@@ -6,6 +6,12 @@
     <p v-if="pickInfo" class="sub">pick 事件带的农历：{{ pickInfo }}</p>
   </div>
 
+  <!-- 年月跳转：点标题打开「年 + 十二月」面板 -->
+  <div v-else-if="variant === 'picker'" class="cademo">
+    <UiCalendar v-model="picked" @pick="onPick" />
+    <p class="sub">点标题里的月份可以选择年月</p>
+  </div>
+
   <!-- 周历：单周切片 -->
   <div v-else-if="variant === 'week'" class="cademo">
     <UiCalendar v-model="picked" view="week" @pick="onPick" />
@@ -105,7 +111,10 @@ const pickInfo = ref("");
 
 function onPick(info: CalendarPickInfo): void {
   const parts = [`${info.year} 年 ${info.month} 月 ${info.monthDay} 日`];
-  if (info.lunar) parts.push(`农历${info.lunar.monthName}${info.lunar.dayName}`);
+  /* 农历年写干支 —— 和组件详情条保持同一个口径 */
+  if (info.lunar) {
+    parts.push(`农历${info.lunar.ganzhi}年（${info.lunar.zodiac}）${info.lunar.monthName}${info.lunar.dayName}`);
+  }
   if (info.term) parts.push(info.term);
   if (info.festival) parts.push(info.festival);
   pickInfo.value = parts.join(" · ");
@@ -165,7 +174,6 @@ function heatOf(iso: string): number {
 <style scoped>
 .cademo {
   width: 100%;
-  max-width: 560px;
 }
 
 /* 两版对比时并排；容器窄了自动换成上下 */

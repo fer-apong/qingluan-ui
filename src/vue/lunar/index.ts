@@ -56,9 +56,33 @@ const DAY_NAMES = [
   "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十",
 ];
 
+/* ---------- 干支与生肖 ----------
+   农历年不按公历数字称呼。2026 年是丙午年、属马 —— 写「2026 年九月
+   初一」是把两套纪年混在一起，中文读者一眼就知道不对。
+
+   换算：公元 4 年是甲子年（干支纪年的起点）。
+     天干 = (年 − 4) mod 10，地支 = (年 − 4) mod 12。
+   验证：2024 → 甲辰（龙）、2026 → 丙午（马）、1900 → 庚子（鼠）。 */
+const STEMS = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+const BRANCHES = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+const ZODIAC = ["鼠", "牛", "虎", "兔", "龙", "蛇", "马", "羊", "猴", "鸡", "狗", "猪"];
+
+/** 农历年的干支与生肖。超出表范围时按同样的公式算 —— 干支没有边界。 */
+export function ganzhiOf(lunarYear: number): { ganzhi: string; zodiac: string } {
+  const n = lunarYear - 4;
+  /* 负数取模在 JS 里会得到负值，先归正再索引 */
+  const stem = STEMS[((n % 10) + 10) % 10] ?? "";
+  const branchIndex = ((n % 12) + 12) % 12;
+  return { ganzhi: `${stem}${BRANCHES[branchIndex] ?? ""}`, zodiac: ZODIAC[branchIndex] ?? "" };
+}
+
 export interface LunarDate {
-  /** 农历年（与公历年可能差一年） */
+  /** 农历年（与公历年可能差一年）。是数字，用于计算与排序 */
   year: number;
+  /** 干支，如「丙午」。**显示给读者的是这个，不是 year** */
+  ganzhi: string;
+  /** 生肖，如「马」 */
+  zodiac: string;
   /** 农历月，1–12 */
   month: number;
   /** 农历日，1–30 */
@@ -143,8 +167,11 @@ export function solarToLunar(
   }
 
   const lunarDay = offset + 1;
+  const { ganzhi, zodiac } = ganzhiOf(lunarYear);
   return {
     year: lunarYear,
+    ganzhi,
+    zodiac,
     month: lunarMonth,
     day: lunarDay,
     isLeap,

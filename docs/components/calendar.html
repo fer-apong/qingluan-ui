@@ -47,8 +47,15 @@ function onPick(info: CalendarPickInfo) {
   &lt;UiCalendar v-model=&quot;picked&quot; @pick=&quot;onPick&quot; /&gt;
 &lt;/template&gt;</pre></div></div>
 <p class="sub">每格两行：公历日在上，农历信息在下。农历那行只显示<b>一个</b> （节日 &gt; 节气 &gt; 农历日）—— 一格四十来像素宽，塞两行就什么都读不出。</p>
-<div class="tablewrap" tabindex="0" role="region" aria-label="① 外观"><table class="table table--cards"><caption class="u-sr-only">① 外观</caption><thead><tr><th scope="col">位置</th><th scope="col">显示</th></tr></thead><tbody><tr><td data-label="位置">上</td><td data-label="显示">公历日</td></tr><tr><td data-label="位置">下</td><td data-label="显示">传统节日（中秋）/ 节气（立冬）/ 农历日（廿三），三选一</td></tr><tr><td data-label="位置">网格下方</td><td data-label="显示">选中日期的完整农历：年、月、日、节气、节日</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="① 外观"><table class="table table--cards"><caption class="u-sr-only">① 外观</caption><thead><tr><th scope="col">位置</th><th scope="col">显示</th></tr></thead><tbody><tr><td data-label="位置">上</td><td data-label="显示">公历日</td></tr><tr><td data-label="位置">下</td><td data-label="显示">传统节日（中秋）/ 节气（立冬）/ 农历日（廿三），三选一</td></tr><tr><td data-label="位置">网格下方</td><td data-label="显示">选中日期的完整农历：<b>干支年（生肖）</b>、月、日、节气、节日</td></tr></tbody></table></div>
+<p class="sub">农历日按<b>干支</b>纪年，不是公历数字：2026 年是<b>丙午年（马）</b>，不写「2026 年」。两套纪年混着写，中文读者一眼就知道不对。</p>
 <p class="sub">前后补的日子（上月末、下月初）整格降级成灰字，但仍然可点。</p>
+<h3 id="h3-跳到任意年月">跳到任意年月</h3>
+<p class="sub">月视图的标题是个按钮，点开出现「年 + 十二月」面板，可以直接跳过去。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="calendar-picker"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCalendar v-model=&quot;picked&quot; /&gt;</pre></div></div>
+<p class="sub">点开标题、翻到某一年、点某个月 —— 不需要额外属性，这是月视图的默认行为。</p>
+<ul class="md-list"><li>面板里翻年<b>不会</b>改动背后的日历，点了具体月份才跳。</li><li>每次打开面板都同步成当前面板的年份，不会停在上一回看过的那一年。</li><li>当前面板所在的月份在面板里是实心主色块，那是「日历正停在哪个月」，与「选中了哪一天」是两件事。</li><li>点任意日期会把面板收起来。</li></ul>
+<p class="sub"><b>周视图没有这个按钮。</b> 「选某年某月」对一个七天的切片没有意义 —— 选了落到哪一周也不明确。周视图要跳远，先切回月视图选日期（<code>v-model</code> 会让周视图跟过去）。</p>
 <h3 id="h3-周历">周历</h3>
 <p class="sub">周历是<b>单周切片</b>，不是「一周七列、可滚动」。翻页一次走七天。</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="calendar-week"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCalendar v-model=&quot;picked&quot; view=&quot;week&quot; @pick=&quot;onPick&quot; /&gt;</pre></div></div>
@@ -111,10 +118,39 @@ function isWeekend(iso: string) {
 <div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">事件</th><th scope="col">载荷</th><th scope="col">何时触发</th></tr></thead><tbody><tr><td data-label="事件"><code>update:modelValue</code></td><td data-label="载荷"><code>iso: string</code></td><td data-label="何时触发">选中某天</td></tr><tr><td data-label="事件"><code>pick</code></td><td data-label="载荷"><code>CalendarPickInfo</code></td><td data-label="何时触发">选中某天，带完整信息（含农历）</td></tr><tr><td data-label="事件"><code>panel-change</code></td><td data-label="载荷"><code>{ year: number; month: number }</code></td><td data-label="何时触发">翻页（月视图翻月 / 周视图翻周）</td></tr></tbody></table></div>
 <p class="sub sub--caption"><code>CalendarPickInfo</code> 的字段：</p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>iso</code></td><td><code>string</code></td><td><code>&quot;2026-11-13&quot;</code></td></tr><tr><td><code>year</code> / <code>month</code> / <code>monthDay</code></td><td><code>number</code></td><td>公历年、月（1 起）、日</td></tr><tr><td><code>day</code></td><td><code>number</code></td><td>同上，<code>monthDay</code> 的别名</td></tr><tr><td><code>inMonth</code></td><td><code>boolean</code></td><td>是否属于当前月（周历恒为 <code>true</code>）</td></tr><tr><td><code>isToday</code></td><td><code>boolean</code></td><td>是否今天</td></tr><tr><td><code>selected</code></td><td><code>boolean</code></td><td>恒为 <code>true</code>（<code>pick</code> 只在选中时触发）</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td>恒为 <code>false</code></td></tr><tr><td><code>lunar</code></td><td><code>LunarDate | null</code></td><td>农历。超出 1900–2100 为 <code>null</code></td></tr><tr><td><code>term</code></td><td><code>string | null</code></td><td>节气名，不是节气日为 <code>null</code></td></tr><tr><td><code>festival</code></td><td><code>string | null</code></td><td>传统节日名，不是节日为 <code>null</code></td></tr></tbody></table></div>
-<p class="sub"><code>LunarDate</code>：<code>{ year, month, day, isLeap, monthName, dayName }</code>。</p>
+<p class="sub"><code>LunarDate</code>：<code>{ year, ganzhi, zodiac, month, day, isLeap, monthName, dayName }</code>。</p>
+<p class="sub">其中 <code>year</code> 是农历<b>数字</b>年份（用于计算与排序），显示给读者的是 <code>ganzhi</code>（如「丙午」）与 <code>zodiac</code>（如「马」）。</p>
 <h3 id="h3-day-插槽"><code>#day</code> 插槽</h3>
 <p class="sub">格子里的一切都由它决定。作用域参数是 <code>cell</code>（类型 <code>CalendarCell</code>，字段同上表去掉 <code>year</code> / <code>month</code> / <code>monthDay</code>）。</p>
 <p class="sub">不写插槽时组件给默认内容：公历日 + 农历那行。</p>
+<h3 id="h3-农历函数">农历函数</h3>
+<p class="sub">农历不绑在日历上，单独导出 —— 表单项里要显示「九月十七」、表头要显示「丙午年」时，不该为了两个函数渲染一整个日历。</p>
+<pre class="lang-ts">import {
+  solarToLunar,   // 公历 → 农历（含干支、生肖）
+  solarTermOf,    // 某天的节气名，不是节气日返回 null
+  festivalOf,     // 某天的传统节日名
+  lunarInfoOf,    // 一次拿齐上面三个
+  ganzhiOf,       // 农历年 → { ganzhi, zodiac }
+  LUNAR_RANGE,    // { from: 1900, to: 2100 }
+} from &quot;ui-standards&quot;;
+
+const lunar = solarToLunar(2026, 11, 13);
+// { year: 2026, ganzhi: &quot;丙午&quot;, zodiac: &quot;马&quot;,
+//   month: 10, day: 5, isLeap: false,
+//   monthName: &quot;十月&quot;, dayName: &quot;初五&quot; }
+
+solarTermOf(2026, 11, 7);   // &quot;立冬&quot;
+festivalOf(2026, 9, 25);    // &quot;中秋&quot;
+lunarInfoOf(2026, 9, 25);   // { lunar, term, festival }
+ganzhiOf(2026);             // { ganzhi: &quot;丙午&quot;, zodiac: &quot;马&quot; }</pre>
+<p class="sub"><b>超出 1900–2100 一律返回 <code>null</code></b> —— 不猜。调用方必须降级为只显示公历：</p>
+<pre class="lang-ts">const lunar = solarToLunar(2150, 1, 1);
+if (lunar) {
+  label.textContent = `${lunar.ganzhi}年${lunar.monthName}${lunar.dayName}`;
+} else {
+  label.textContent = &quot;农历数据超出范围&quot;;
+}</pre>
+<p class="sub"><code>festivalOf</code> 只认按<b>农历</b>定日子的节日（春节、中秋、端午…）。元旦、国庆、圣诞这类公历节日与农历无关，自己用月日判断即可。闰月不过节 —— 闰五月初五不是端午。</p>
 <h3 id="h3-菜谱一-日程">菜谱一：日程</h3>
 <p class="sub">格子里加一个点表示「这天有安排」，数量不进格子（格子放不下）。</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="calendar-recipe-schedule"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
@@ -214,7 +250,7 @@ function heatOf(iso: string) {
 <h3 id="h3-不写-day-时">不写 <code>#day</code> 时</h3>
 <p class="sub">不写插槽，组件用默认内容。想改一点又不想丢掉农历逻辑时，在插槽里复用 <code>.calendar__day</code> / <code>.calendar__lunar</code> 两个类，如上面三个菜谱。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>不做事件模型。</b> 没有 <code>events</code> 属性、没有 <code>range</code> 属性。每个产品的日程字段都不一样（标题、颜色、参与人、冲突检测、拖拽），给了模型就要跟它打架。格子里要什么就传 <code>#day</code> 插槽，点击用 <code>pick</code>。</li><li><b>不做拖拽改期。</b> 拖拽要处理跨月滚动、碰撞、乐观更新与失败回滚，是排程产品的核心工作量，不是日历组件的。</li><li><b>不做「年月选择器」下拉。</b> 翻页只有前后两个按钮。要跳很远时，在外层加两个 <code>UiSelect</code> 让使用方自己控制 <code>modelValue</code> 即可 —— 日历的 <code>watch</code> 会跟着移动到那一页。</li><li><b>不做时区处理。</b> 所有日期都是<b>本地日期</b>（<code>new Date(y, m, d)</code>），不碰 UTC。跨时区的排程（同一个会议在东京和纽约显示不同日期）需要<code>Intl.DateTimeFormat</code> + 明确的 IANA 时区，不在这层的职责里。</li><li><b>农历范围 1900–2100。</b> 超出范围时 <code>cell.lunar</code> 为 <code>null</code>，格子退化成只有公历 —— <b>不会显示错误日期</b>。要更早或更晚的农历，得换一张表并重新验证 73365 天的连续性。</li><li><b>节气按北京时间。</b> 节气是「太阳黄经到 15° 整数倍的那一刻」，那一刻落在哪一天取决于时区。这里固定北京时间，与中国的法定节气日期一致。西方用户的春分可能显示为前一天。</li><li><b>节气与节日不做二次校正。</b> 香港、台湾、韩国的农历节日与大陆有差异（例如韩国的除夕、中秋日期算法不同）。这张表是大陆口径。</li><li><b>不是日期选择器。</b> 需要「选一个日期填进表单」用 <code>UiDatePicker</code> （浮层、输入框、区间、清除）。日历是<b>页面级的表面</b>，铺在页面里长期显示、常与右侧详情联动。</li><li><b><code>isDisabled</code> 返回 <code>true</code> 的日子仍然显示。</b> 禁用的日子要看得见 —— 「这个周末不能约」本身就是信息。要隐藏就自己过滤 <code>#day</code>（不推荐：格子空着比灰着更让人困惑）。</li><li><b>格子高度是下限不是定值。</b> 默认 68px（周历 108px，窄容器 48px），插槽内容多了格子会长高，翻月时高度可能变 —— 所以月视图固定 6 行，只在同一页内变化，不会「翻页时整页跳动」。</li><li><b>宽度铺满父容器，没有 <code>max-width</code>。</b> 最好的观感在 420–760px。超过 900px 时一格超过 120px，农历那行会显得小得可怜 —— 这时把日历放进卡片或两列布局里，而不是拉满整页。</li></ul>
+<ul class="md-list"><li><b>不做事件模型。</b> 没有 <code>events</code> 属性、没有 <code>range</code> 属性。每个产品的日程字段都不一样（标题、颜色、参与人、冲突检测、拖拽），给了模型就要跟它打架。格子里要什么就传 <code>#day</code> 插槽，点击用 <code>pick</code>。</li><li><b>不做拖拽改期。</b> 拖拽要处理跨月滚动、碰撞、乐观更新与失败回滚，是排程产品的核心工作量，不是日历组件的。</li><li><b>周视图没有年月跳转。</b> 月视图点标题能跳到任意年月；周视图没有这个按钮 —— 「选某年某月」对一个七天的切片没有意义，选了落到哪一周也不明确。周视图要跳远只能一周周翻，真要跳得远就切回月视图选日期（<code>v-model</code> 会让周视图跟过去）。</li><li><b>不做时区处理。</b> 所有日期都是<b>本地日期</b>（<code>new Date(y, m, d)</code>），不碰 UTC。跨时区的排程（同一个会议在东京和纽约显示不同日期）需要<code>Intl.DateTimeFormat</code> + 明确的 IANA 时区，不在这层的职责里。</li><li><b>农历范围 1900–2100。</b> 超出范围时 <code>cell.lunar</code> 为 <code>null</code>，格子退化成只有公历 —— <b>不会显示错误日期</b>。要更早或更晚的农历，得换一张表并重新验证 73365 天的连续性。</li><li><b>节气按北京时间。</b> 节气是「太阳黄经到 15° 整数倍的那一刻」，那一刻落在哪一天取决于时区。这里固定北京时间，与中国的法定节气日期一致。西方用户的春分可能显示为前一天。</li><li><b>节气与节日不做二次校正。</b> 香港、台湾、韩国的农历节日与大陆有差异（例如韩国的除夕、中秋日期算法不同）。这张表是大陆口径。</li><li><b>不是日期选择器。</b> 需要「选一个日期填进表单」用 <code>UiDatePicker</code> （浮层、输入框、区间、清除）。日历是<b>页面级的表面</b>，铺在页面里长期显示、常与右侧详情联动。</li><li><b><code>isDisabled</code> 返回 <code>true</code> 的日子仍然显示。</b> 禁用的日子要看得见 —— 「这个周末不能约」本身就是信息。要隐藏就自己过滤 <code>#day</code>（不推荐：格子空着比灰着更让人困惑）。</li><li><b>格子高度是下限不是定值。</b> 默认 68px（周历 108px，窄容器 48px），插槽内容多了格子会长高，翻月时高度可能变 —— 所以月视图固定 6 行，只在同一页内变化，不会「翻页时整页跳动」。</li><li><b>宽度铺满父容器，没有 <code>max-width</code>。</b> 最好的观感在 420–760px。超过 900px 时一格超过 120px，农历那行会显得小得可怜 —— 这时把日历放进卡片或两列布局里，而不是拉满整页。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li><b>点格子选中。</b> 点击任意非禁用格 → 更新 <code>v-model</code>、发 <code>pick</code>。</li><li><b>翻页</b>：标题行左右两个按钮。月视图 ±1 月，周视图 ±7 天。翻页发<code>panel-change</code>，需要按页取数据时监听它。</li><li><b>网格是 roving tabindex</b>：整张网格只有<b>一个</b> Tab 停靠点（当前焦点格），方向键在格间移动，Tab 再按一次就离开网格。一个月 42 格如果每格都能 Tab，用户要按 42 次才能穿过去。</li></ul>
 <div class="tablewrap" tabindex="0" role="region" aria-label="⑥ 交互与键盘"><table class="table table--cards"><caption class="u-sr-only">⑥ 交互与键盘</caption><thead><tr><th scope="col">键</th><th scope="col">作用</th></tr></thead><tbody><tr><td data-label="键"><code>←</code> <code>→</code></td><td data-label="作用">前后一天</td></tr><tr><td data-label="键"><code>↑</code> <code>↓</code></td><td data-label="作用">前后一周</td></tr><tr><td data-label="键"><code>Home</code> <code>End</code></td><td data-label="作用">行首 / 行尾</td></tr><tr><td data-label="键"><code>PageUp</code> <code>PageDown</code></td><td data-label="作用">上一页 / 下一页</td></tr><tr><td data-label="键"><code>Enter</code> <code>Space</code></td><td data-label="作用">选中当前格</td></tr></tbody></table></div>

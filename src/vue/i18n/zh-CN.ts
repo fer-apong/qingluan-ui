@@ -53,6 +53,7 @@ export const zhCN: UiMessages = {
   "calendar.lunar": "农历",
   "calendar.monthTitle": "{year} 年 {month}",
   "calendar.dayShort": "{month}{day} 日",
+  "calendar.pickMonth": "选择年月",
 
   "multiselect.placeholder": "请选择",
   "multiselect.search": "搜索…",

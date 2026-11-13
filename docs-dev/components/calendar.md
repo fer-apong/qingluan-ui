@@ -37,9 +37,35 @@ function onPick(info: CalendarPickInfo) {
 |---|---|
 | 上 | 公历日 |
 | 下 | 传统节日（中秋）/ 节气（立冬）/ 农历日（廿三），三选一 |
-| 网格下方 | 选中日期的完整农历：年、月、日、节气、节日 |
+| 网格下方 | 选中日期的完整农历：**干支年（生肖）**、月、日、节气、节日 |
+
+农历日按**干支**纪年，不是公历数字：2026 年是**丙午年（马）**，不写
+「2026 年」。两套纪年混着写，中文读者一眼就知道不对。
 
 前后补的日子（上月末、下月初）整格降级成灰字，但仍然可点。
+
+### 跳到任意年月
+
+月视图的标题是个按钮，点开出现「年 + 十二月」面板，可以直接跳过去。
+
+<!-- demo-layout: stack -->
+<!-- demo: calendar-picker -->
+
+```vue
+<UiCalendar v-model="picked" />
+```
+
+点开标题、翻到某一年、点某个月 —— 不需要额外属性，这是月视图的默认行为。
+
+- 面板里翻年**不会**改动背后的日历，点了具体月份才跳。
+- 每次打开面板都同步成当前面板的年份，不会停在上一回看过的那一年。
+- 当前面板所在的月份在面板里是实心主色块，那是「日历正停在哪个月」，
+  与「选中了哪一天」是两件事。
+- 点任意日期会把面板收起来。
+
+**周视图没有这个按钮。** 「选某年某月」对一个七天的切片没有意义 ——
+选了落到哪一周也不明确。周视图要跳远，先切回月视图选日期（`v-model`
+会让周视图跟过去）。
 
 ### 周历
 
@@ -179,7 +205,10 @@ function isWeekend(iso: string) {
 | `term` | `string \| null` | 节气名，不是节气日为 `null` |
 | `festival` | `string \| null` | 传统节日名，不是节日为 `null` |
 
-`LunarDate`：`{ year, month, day, isLeap, monthName, dayName }`。
+`LunarDate`：`{ year, ganzhi, zodiac, month, day, isLeap, monthName, dayName }`。
+
+其中 `year` 是农历**数字**年份（用于计算与排序），显示给读者的是
+`ganzhi`（如「丙午」）与 `zodiac`（如「马」）。
 
 ### `#day` 插槽
 
@@ -187,6 +216,47 @@ function isWeekend(iso: string) {
 字段同上表去掉 `year` / `month` / `monthDay`）。
 
 不写插槽时组件给默认内容：公历日 + 农历那行。
+
+### 农历函数
+
+农历不绑在日历上，单独导出 —— 表单项里要显示「九月十七」、表头要显示
+「丙午年」时，不该为了两个函数渲染一整个日历。
+
+```ts
+import {
+  solarToLunar,   // 公历 → 农历（含干支、生肖）
+  solarTermOf,    // 某天的节气名，不是节气日返回 null
+  festivalOf,     // 某天的传统节日名
+  lunarInfoOf,    // 一次拿齐上面三个
+  ganzhiOf,       // 农历年 → { ganzhi, zodiac }
+  LUNAR_RANGE,    // { from: 1900, to: 2100 }
+} from "ui-standards";
+
+const lunar = solarToLunar(2026, 11, 13);
+// { year: 2026, ganzhi: "丙午", zodiac: "马",
+//   month: 10, day: 5, isLeap: false,
+//   monthName: "十月", dayName: "初五" }
+
+solarTermOf(2026, 11, 7);   // "立冬"
+festivalOf(2026, 9, 25);    // "中秋"
+lunarInfoOf(2026, 9, 25);   // { lunar, term, festival }
+ganzhiOf(2026);             // { ganzhi: "丙午", zodiac: "马" }
+```
+
+**超出 1900–2100 一律返回 `null`** —— 不猜。调用方必须降级为只显示公历：
+
+```ts
+const lunar = solarToLunar(2150, 1, 1);
+if (lunar) {
+  label.textContent = `${lunar.ganzhi}年${lunar.monthName}${lunar.dayName}`;
+} else {
+  label.textContent = "农历数据超出范围";
+}
+```
+
+`festivalOf` 只认按**农历**定日子的节日（春节、中秋、端午…）。元旦、国庆、
+圣诞这类公历节日与农历无关，自己用月日判断即可。闰月不过节 ——
+闰五月初五不是端午。
 
 ### 菜谱一：日程
 
@@ -339,9 +409,10 @@ function heatOf(iso: string) {
   格子里要什么就传 `#day` 插槽，点击用 `pick`。
 - **不做拖拽改期。** 拖拽要处理跨月滚动、碰撞、乐观更新与失败回滚，
   是排程产品的核心工作量，不是日历组件的。
-- **不做「年月选择器」下拉。** 翻页只有前后两个按钮。要跳很远时，
-  在外层加两个 `UiSelect` 让使用方自己控制 `modelValue` 即可 ——
-  日历的 `watch` 会跟着移动到那一页。
+- **周视图没有年月跳转。** 月视图点标题能跳到任意年月；周视图没有这个
+  按钮 —— 「选某年某月」对一个七天的切片没有意义，选了落到哪一周也不明确。
+  周视图要跳远只能一周周翻，真要跳得远就切回月视图选日期（`v-model` 会让
+  周视图跟过去）。
 - **不做时区处理。** 所有日期都是**本地日期**（`new Date(y, m, d)`），
   不碰 UTC。跨时区的排程（同一个会议在东京和纽约显示不同日期）需要
   `Intl.DateTimeFormat` + 明确的 IANA 时区，不在这层的职责里。

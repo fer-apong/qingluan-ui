@@ -56,6 +56,7 @@ export {
   solarTermOf,
   festivalOf,
   lunarInfoOf,
+  ganzhiOf,
   LUNAR_RANGE,
 } from "./lunar";
 export type { LunarDate } from "./lunar";
