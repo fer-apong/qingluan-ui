@@ -42,7 +42,7 @@ const CATEGORIES = [
       "button",
       "field", "input", "textarea", "select", "switch", "checkbox-group",
       "radio-group", "segmented", "filter-chips", "stepper", "upload",
-      "slider", "card-select", "multi-select", "date-picker", "calendar",
+      "slider", "card-select", "multi-select", "date-picker",
     ],
   },
   {
@@ -82,7 +82,7 @@ const CATEGORIES = [
           的 MERGED_INTO），所以这里只有 collapse，没有 collapse-item。 */
     id: "other",
     title: "其他",
-    slugs: ["table", "collapse", "avatar"],
+    slugs: ["table", "collapse", "avatar", "calendar"],
   },
 ];
 
@@ -613,13 +613,19 @@ for (const category of CATEGORIES) {
   if (items.length > 0) navGroups.push({ id: category.id, title: category.title, items });
 }
 
+/* 未被任何分类收进去的页面并进已有的「其他」，不另起一组 ——
+   另起会得到两个 id 都是 other 的分组，而侧栏用 `cat-${id}` 做子项 id，
+   两个分组的展开状态会互相串。 */
 const leftovers = pages.filter((p) => !used.has(p.slug));
 if (leftovers.length > 0) {
-  navGroups.push({
-    id: "other",
-    title: "其他",
-    items: leftovers.map((p) => ({ slug: p.slug, title: p.navTitle })),
-  });
+  const other = navGroups.find((g) => g.id === "other");
+  const items = leftovers.map((p) => ({ slug: p.slug, title: p.navTitle }));
+  if (other) other.items.push(...items);
+  else navGroups.push({ id: "other", title: "其他", items });
+  console.warn(
+    `⚠ ${leftovers.length} 个组件页没有分类，已并入「其他」：` +
+      leftovers.map((p) => p.slug).join("、"),
+  );
 }
 
 const navSource = `/* ============================================================

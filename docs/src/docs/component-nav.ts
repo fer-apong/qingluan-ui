@@ -84,10 +84,6 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
       {
         "slug": "date-picker",
         "title": "日期选择"
-      },
-      {
-        "slug": "calendar",
-        "title": "日历"
       }
     ]
   },
@@ -240,6 +236,10 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
       {
         "slug": "avatar",
         "title": "头像"
+      },
+      {
+        "slug": "calendar",
+        "title": "日历"
       }
     ]
   }

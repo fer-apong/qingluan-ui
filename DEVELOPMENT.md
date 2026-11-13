@@ -344,7 +344,6 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 | `UiCardSelect` | `card-select.md` | ✓ | ✓ |
 | `UiMultiSelect` | `multi-select.md` | ✓ | ✓ |
 | `UiDatePicker` | `date-picker.md` | ✓ | ✓ |
-| `UiCalendar` | `calendar.md` | ✓ | ✓ |
 
 **浮层与反馈**
 
@@ -404,6 +403,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 | `UiTable` | `table.md` | ✓ | ✓ |
 | `UiCollapse` | `collapse.md` | ✓ | ✓ |
 | `UiAvatar` | `avatar.md` | ✓ | ✓ |
+| `UiCalendar` | `calendar.md` | ✓ | ✓ |
 
 **其他**
 

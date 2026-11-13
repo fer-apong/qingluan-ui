@@ -47,11 +47,19 @@ if (!pagesBlock) {
 const built = new Set(
   [...(pagesBlock?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1] + ".html"),
 );
-/* 组件页由 componentPages 展开，slug 来自构建脚本生成的 component-nav.ts */
+/* 组件页由 componentPages 展开，slug 来自构建脚本生成的 component-nav.ts。
+   ⚠️ 生成文件里是带引号的键（`"slug": "calendar"`）。正则不认引号时
+      一个 slug 都匹配不到，于是 46 个组件页从来没被这项检查对账过 ——
+      「日历被归进表单」就是在这段时间里漏过去的（分类错了，但不缺项）。 */
 const navTs = read("docs/src/docs/component-nav.ts");
-for (const m of navTs.matchAll(/slug:\s*"([^"]+)"/g)) {
-  built.add("components/" + m[1] + ".html");
+const navSlugs = [...navTs.matchAll(/"slug":\s*"([^"]+)"/g)].map((m) => m[1]);
+if (navSlugs.length === 0) {
+  problems.push(
+    "component-nav.ts 里一个 slug 都没解析出来 —— 正则与该文件格式不匹配，" +
+      "组件页的对账会全部空转",
+  );
 }
+for (const slug of navSlugs) built.add("components/" + slug + ".html");
 
 /* ---------- ② 导航清单：site.ts 的 NAV_LINKS ---------- */
 const siteTs = read("docs/src/docs/site.ts");
@@ -134,6 +142,41 @@ for (const { group, file } of grouped) {
   }
 }
 
+/* ---------- ③b 每个组件页必须归进一个分类 ----------
+   CATEGORIES（docs/build-component-pages.mjs）是侧栏分组的唯一来源。
+   落不进任何分类的页面会被并进「其他」—— 能看，但分类等于没定；
+   而分类里写错一个 slug 也只是悄悄多出一项空分类。两种都查。 */
+const genSrc = read("docs/build-component-pages.mjs");
+const catSlugs = new Set();
+for (const block of genSrc.matchAll(/slugs:\s*\[([\s\S]*?)\]/g)) {
+  for (const m of block[1].matchAll(/"([a-z0-9-]+)"/g)) {
+    if (catSlugs.has(m[1])) {
+      problems.push("组件页 " + m[1] + " 同时出现在两个分类里 —— 侧栏会重复一项");
+    }
+    catSlugs.add(m[1]);
+  }
+}
+const mdSlugs = fs
+  .readdirSync(path.join(ROOT, "docs-dev", "components"))
+  .filter((f) => f.endsWith(".md") && f !== "README.md")
+  .map((f) => f.replace(/\.md$/, ""));
+for (const slug of mdSlugs) {
+  if (!catSlugs.has(slug)) {
+    problems.push(
+      "components/" + slug + ".html：有组件页，但 build-component-pages.mjs 的 " +
+        "CATEGORIES 里没有它 —— 会被并进「其他」，分类等于没定",
+    );
+  }
+}
+for (const slug of catSlugs) {
+  if (!mdSlugs.includes(slug)) {
+    problems.push(
+      "CATEGORIES 里的 " + slug + " 没有对应的组件页" +
+        "（docs-dev/components/" + slug + ".md 不存在）—— 多半是 slug 拼错了",
+    );
+  }
+}
+
 /* ---------- ④ 图标必须真实存在 ----------
    UiIcon 拿到不存在的名字时静默不画，侧栏那一项就会缺图标而没有报错。 */
 const iconSrc = read("src/icons/data.generated.ts");
@@ -178,7 +221,9 @@ if (problems.length) {
   console.error(
     "\n  新增页面要同时改三处：docs/vite.config.ts 的 PAGES、\n" +
       "  docs/src/docs/site.ts 的 NAV_LINKS、DocsSidebar.vue 的 GROUPS。\n" +
-      "  GROUPS 是白名单，漏了它页面会存在但侧栏里看不到。\n",
+      "  GROUPS 是白名单，漏了它页面会存在但侧栏里看不到。\n" +
+      "  新增组件页改两处：docs-dev/components/<slug>.md，以及\n" +
+      "  docs/build-component-pages.mjs 的 CATEGORIES（决定落在哪个分类）。\n",
   );
   process.exit(1);
 }
