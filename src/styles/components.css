@@ -2232,14 +2232,16 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
       content-box 让底色只画在内容区，中间那圈 padding 透明，
       透出的是页面底色。 */
   padding: var(--avatar-gap);
-  /* 灰盘用 --surface-inset，不用 --surface-subtle。
-     浅色下 subtle（#f4f4f4）对白卡片只差 11 级，间隔读不出来
-     （实测间隔 255 / 灰盘 244 = 1.10:1）；inset 是 #ededed，
-     三层等距：边框 217 → 灰盘 237 → 间隔 255。
-     ⚠️ 深色下这一档要「比卡片亮」，方向与浅色相反 ——
-        所以它必须是独立令牌，不能在组件里用 color-mix 现算
-        （实测混出来的深色值 47 与间隔 44 几乎同色，1.04:1）。 */
-  background-color: var(--surface-inset);
+  /* 灰盘用 --surface-subtle。
+     ⚠️ 间隔的可见性取决于「灰盘离卡片底色多远」，不是「三层等距」。
+        三层顺序是 边框 → 间隔 → 灰盘，而间隔透出的就是卡片底色 ——
+        所以灰盘越接近卡片色，这条缝隙越浅。
+        深色实测：subtle(75) 离卡片(44) 有 31 级；换成更接近边框的
+        中间档(59) 只剩 15 级，缝隙被填浅一半。
+     ⚠️ 浅色下 subtle(245) 与间隔(251) 只差 6 级 —— 两者在视觉上融成
+        一整块亮边，看起来「间隔更宽」。这不是 bug，是效果：把灰盘调暗
+        会把亮区缩成 1px 细线，反而更像缺陷而不是留白。 */
+  background-color: var(--surface-subtle);
   background-clip: content-box;
   color: var(--text-secondary);
   font-weight: var(--fw-semibold);
