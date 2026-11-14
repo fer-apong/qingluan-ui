@@ -59,11 +59,20 @@
         <template #default="{ hours, minutes, seconds, finished }">
           <span v-if="finished" class="seckill-over">已结束</span>
           <span v-else class="seckill-clock">
-            <span class="seckill-clock__unit">{{ pad(hours) }}<small>时</small></span>
+            <span class="seckill-clock__dial">
+              <span class="seckill-clock__num">{{ pad(hours) }}</span>
+              <small>时</small>
+            </span>
             <span class="seckill-clock__sep" aria-hidden="true">:</span>
-            <span class="seckill-clock__unit">{{ pad(minutes) }}<small>分</small></span>
+            <span class="seckill-clock__dial">
+              <span class="seckill-clock__num">{{ pad(minutes) }}</span>
+              <small>分</small>
+            </span>
             <span class="seckill-clock__sep" aria-hidden="true">:</span>
-            <span class="seckill-clock__unit">{{ pad(seconds) }}<small>秒</small></span>
+            <span class="seckill-clock__dial">
+              <span class="seckill-clock__num">{{ pad(seconds) }}</span>
+              <small>秒</small>
+            </span>
           </span>
         </template>
       </UiCountdown>
@@ -176,33 +185,47 @@ const pad = (n: number) => String(n).padStart(2, "0");
   font-size: var(--fs-ui);
   color: var(--text-body);
 }
+/* 时钟：数字一行、单位一行，冒号只参与数字那一行。
+   ⚠️ 冒号必须与**数字**对齐，不能与「数字 + 单位」整块对齐 ——
+      整块里单位又小又靠下，对齐整块会让冒号整体下坠十几像素（实测
+      冒号底比数字底低 16px，看起来像掉在缝里）。
+      做法：三组都是两行结构（数字 / 单位），冒号单独一格、
+      line-height 与数字行等高、方向继承。 */
 .seckill-clock {
   display: inline-flex;
-  align-items: flex-start;
-  gap: var(--space-2);
+  align-items: stretch;
+  gap: var(--space-3);
   font-size: var(--fs-h1);
   font-weight: var(--fw-bold);
   color: var(--text-heading);
   font-variant-numeric: tabular-nums;
 }
-/* 单位压在数字下方，三组之间用间隔符分开。
-   ⚠️ 间隔符必须走等宽字体：Geist 的冒号是**方点**，44px 粗体下就是
-      两个方块。等宽字体的冒号是圆点，与数字的字重也拉开了落差。 */
-.seckill-clock__unit {
-  display: inline-flex;
+/* 一组：数字在上、单位在下。单位是**单独一行**的时间说明，不参与对齐。 */
+.seckill-clock__dial {
+  display: flex;
   flex-direction: column;
   align-items: center;
-  line-height: 1.05;
+  gap: 2px;
 }
-.seckill-clock__unit small {
-  margin-top: 2px;
+.seckill-clock__num {
+  display: block;
+  line-height: 1;
+}
+.seckill-clock__dial small {
   font-size: var(--fs-sm);
   font-weight: var(--fw-regular);
+  line-height: 1;
   color: var(--text-secondary);
 }
+/* 冒号：只与数字行等高（line-height: 1 与 .seckill-clock__num 一致），
+   自身不撑高容器。等宽字体的冒号是圆点 —— 正文字体的冒号是方点，
+   放大到 44px 就是两个方块。 */
+/* 两侧用负外边距抵消 gap，冒号紧贴数字 */
 .seckill-clock__sep {
+  display: block;
   align-self: flex-start;
-  margin-top: 6px;
+  margin-inline: calc(var(--space-3) * -1 + 4px);
+  line-height: 1;
   font-family: var(--font-mono);
   font-weight: var(--fw-regular);
   color: var(--text-secondary);

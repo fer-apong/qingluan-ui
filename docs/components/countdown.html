@@ -227,11 +227,20 @@ function restart(): void {
           &lt;template #default=&quot;{ hours, minutes, seconds, finished }&quot;&gt;
             &lt;span v-if=&quot;finished&quot; class=&quot;seckill-over&quot;&gt;已结束&lt;/span&gt;
             &lt;span v-else class=&quot;seckill-clock&quot;&gt;
-              &lt;span class=&quot;seckill-clock__unit&quot;&gt;{{ pad(hours) }}&lt;small&gt;时&lt;/small&gt;&lt;/span&gt;
+              &lt;span class=&quot;seckill-clock__dial&quot;&gt;
+                &lt;span class=&quot;seckill-clock__num&quot;&gt;{{ pad(hours) }}&lt;/span&gt;
+                &lt;small&gt;时&lt;/small&gt;
+              &lt;/span&gt;
               &lt;span class=&quot;seckill-clock__sep&quot; aria-hidden=&quot;true&quot;&gt;:&lt;/span&gt;
-              &lt;span class=&quot;seckill-clock__unit&quot;&gt;{{ pad(minutes) }}&lt;small&gt;分&lt;/small&gt;&lt;/span&gt;
+              &lt;span class=&quot;seckill-clock__dial&quot;&gt;
+                &lt;span class=&quot;seckill-clock__num&quot;&gt;{{ pad(minutes) }}&lt;/span&gt;
+                &lt;small&gt;分&lt;/small&gt;
+              &lt;/span&gt;
               &lt;span class=&quot;seckill-clock__sep&quot; aria-hidden=&quot;true&quot;&gt;:&lt;/span&gt;
-              &lt;span class=&quot;seckill-clock__unit&quot;&gt;{{ pad(seconds) }}&lt;small&gt;秒&lt;/small&gt;&lt;/span&gt;
+              &lt;span class=&quot;seckill-clock__dial&quot;&gt;
+                &lt;span class=&quot;seckill-clock__num&quot;&gt;{{ pad(seconds) }}&lt;/span&gt;
+                &lt;small&gt;秒&lt;/small&gt;
+              &lt;/span&gt;
             &lt;/span&gt;
           &lt;/template&gt;
         &lt;/UiCountdown&gt;
@@ -252,33 +261,44 @@ function restart(): void {
 }
 .exam-card__title { margin: 0; font-size: var(--fs-ui); color: var(--text-secondary); }
 .exam-card__hint { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+/* 时钟：数字一行、单位一行，冒号只参与数字那一行。
+   ⚠️ 冒号必须与**数字**对齐，不能与「数字 + 单位」整块对齐 ——
+      整块里单位又小又靠下，对齐整块会让冒号整体下坠十几像素
+      （实测冒号底比数字底低 16px，看起来像掉在缝里）。 */
 .seckill-clock {
   display: inline-flex;
-  align-items: flex-start;
-  gap: var(--space-2);
+  align-items: stretch;
+  gap: var(--space-3);
   font-size: var(--fs-h1);
   font-weight: var(--fw-bold);
   color: var(--text-heading);
   font-variant-numeric: tabular-nums;
 }
-/* 单位压在数字下方：与间隔符并排时「01 时 : 23 分」的语序读起来别扭。 */
-.seckill-clock__unit {
-  display: inline-flex;
+/* 一组：数字在上、单位在下。单位是单独一行的时间说明，不参与对齐。 */
+.seckill-clock__dial {
+  display: flex;
   flex-direction: column;
   align-items: center;
-  line-height: 1.05;
+  gap: 2px;
 }
-.seckill-clock__unit small {
-  margin-top: 2px;
+.seckill-clock__num {
+  display: block;
+  line-height: 1;
+}
+.seckill-clock__dial small {
   font-size: var(--fs-sm);
   font-weight: var(--fw-regular);
+  line-height: 1;
   color: var(--text-secondary);
 }
-/* 间隔符走等宽字体：正文字体的冒号是**方点**，放大加粗后就是两个方块；
-   等宽字体的冒号是圆点，与数字的字重也拉开了落差。 */
+/* 冒号只与数字行等高，自身不撑高容器。
+   走等宽字体：正文字体的冒号是**方点**，放大到 44px 就是两个方块；
+   等宽字体的冒号是圆点。 */
 .seckill-clock__sep {
+  display: block;
   align-self: flex-start;
-  margin-top: 6px;
+  margin-inline: calc(var(--space-3) * -1 + 4px);
+  line-height: 1;
   font-family: var(--font-mono);
   font-weight: var(--fw-regular);
   color: var(--text-secondary);
@@ -292,6 +312,8 @@ function restart(): void {
 <p class="sub sub--caption">插槽参数：</p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="默认插槽"><table class="table table--cards"><caption class="u-sr-only">默认插槽</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>days</code></td><td data-label="类型"><code>number</code></td><td data-label="说明">天数</td></tr><tr><td data-label="字段"><code>hours</code></td><td data-label="类型"><code>number</code></td><td data-label="说明">小时，<code>0–23</code>（<b>不是总小时数</b>）</td></tr><tr><td data-label="字段"><code>minutes</code></td><td data-label="类型"><code>number</code></td><td data-label="说明">分钟，<code>0–59</code></td></tr><tr><td data-label="字段"><code>seconds</code></td><td data-label="类型"><code>number</code></td><td data-label="说明">秒，<code>0–59</code></td></tr><tr><td data-label="字段"><code>total</code></td><td data-label="类型"><code>number</code></td><td data-label="说明">剩余毫秒</td></tr><tr><td data-label="字段"><code>finished</code></td><td data-label="类型"><code>boolean</code></td><td data-label="说明">是否已经走到 0</td></tr></tbody></table></div>
 <p class="sub"><b>传了插槽就用插槽，默认文本不再输出。</b> 插槽里一样要自己保证等宽数字（<code>font-variant-numeric: tabular-nums</code>），否则每秒抖动一次。</p>
+<p class="sub"><b>冒号要和数字对齐，不要和「数字 + 单位」整块对齐。</b> 这个例子把每组做成两行：数字在上、单位在下。冒号只与数字那一行等高（两边都是 <code>line-height: 1</code>），不参与单位行。做成整块对齐时，单位那一行又小又靠下，冒号会整体下坠十几像素，看起来像掉在两组数字之间的缝里。</p>
+<p class="sub">单位是<b>单独的说明行</b>，不是数字的一部分：字号小一档、字重常规、颜色用次要档。它和第 ④ 段的说明性文字一样属于「读得出来但不要抢数字」的层级。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>不收 <code>duration</code>。</b> 只有 <code>target</code>。想写「60 秒后」就给<code>Date.now() + 60_000</code> —— 这样刷新页面、切到别的标签页再回来，倒计时仍然对得上真实截止时间。</li><li><b>没有暂停 / 继续。</b> 能暂停的倒计时会让人以为截止时间也能暂停，而支付超时不会因为点了暂停就延长。需要「可暂停的计时器」时用秒表逻辑自己写，那个语义与倒计时不同。</li><li><b>只到秒，不显示毫秒。</b> 毫秒级刷新要 30fps，对倒计时的用途没有价值。</li><li><b>不判断「是否真的到期」。</b> 客户端时钟可以被修改，到期必须由服务端确认；<code>finish</code> 只说明「本机的表走到 0 了」。</li><li><b>不做定时任务。</b> 不跳转、不发请求、不弹窗、不自动隐藏，只发 <code>finish</code>。到点之后页面长什么样由使用方决定。</li><li><b>不解析日期字符串，也不做时区换算。</b> <code>target</code> 是时间戳，天然没有时区问题；「2026-12-12 00:00」这类字符串由使用方自己解析成时间戳。</li><li><b>没有「天 / 周 / 月 / 年」混合进位。</b> 天数不封顶，但不会进位成「月」—— 月长不固定，倒计时里没有「月」这个概念。</li><li><b>SSR 下首帧是占位符</b>（<code>--:--:--</code>），挂载后才开始走。服务端不知道「现在」是什么时候，直接输出数字必然与客户端不一致。</li><li><b>不共享全局时钟。</b> 每个实例自己开一个 <code>setTimeout</code>；一屏十几个倒计时完全够用，共享 ticker 只会引入一个没人负责的生命周期。</li><li><b>没有尺寸档与语义色。</b> 字号、字重、颜色继承外层；到点之后的「次要色」只是默认观感，要红色或更醒目由外层覆盖。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>

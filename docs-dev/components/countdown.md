@@ -265,11 +265,20 @@ function restart(): void {
           <template #default="{ hours, minutes, seconds, finished }">
             <span v-if="finished" class="seckill-over">已结束</span>
             <span v-else class="seckill-clock">
-              <span class="seckill-clock__unit">{{ pad(hours) }}<small>时</small></span>
+              <span class="seckill-clock__dial">
+                <span class="seckill-clock__num">{{ pad(hours) }}</span>
+                <small>时</small>
+              </span>
               <span class="seckill-clock__sep" aria-hidden="true">:</span>
-              <span class="seckill-clock__unit">{{ pad(minutes) }}<small>分</small></span>
+              <span class="seckill-clock__dial">
+                <span class="seckill-clock__num">{{ pad(minutes) }}</span>
+                <small>分</small>
+              </span>
               <span class="seckill-clock__sep" aria-hidden="true">:</span>
-              <span class="seckill-clock__unit">{{ pad(seconds) }}<small>秒</small></span>
+              <span class="seckill-clock__dial">
+                <span class="seckill-clock__num">{{ pad(seconds) }}</span>
+                <small>秒</small>
+              </span>
             </span>
           </template>
         </UiCountdown>
@@ -290,33 +299,44 @@ function restart(): void {
 }
 .exam-card__title { margin: 0; font-size: var(--fs-ui); color: var(--text-secondary); }
 .exam-card__hint { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+/* 时钟：数字一行、单位一行，冒号只参与数字那一行。
+   ⚠️ 冒号必须与**数字**对齐，不能与「数字 + 单位」整块对齐 ——
+      整块里单位又小又靠下，对齐整块会让冒号整体下坠十几像素
+      （实测冒号底比数字底低 16px，看起来像掉在缝里）。 */
 .seckill-clock {
   display: inline-flex;
-  align-items: flex-start;
-  gap: var(--space-2);
+  align-items: stretch;
+  gap: var(--space-3);
   font-size: var(--fs-h1);
   font-weight: var(--fw-bold);
   color: var(--text-heading);
   font-variant-numeric: tabular-nums;
 }
-/* 单位压在数字下方：与间隔符并排时「01 时 : 23 分」的语序读起来别扭。 */
-.seckill-clock__unit {
-  display: inline-flex;
+/* 一组：数字在上、单位在下。单位是单独一行的时间说明，不参与对齐。 */
+.seckill-clock__dial {
+  display: flex;
   flex-direction: column;
   align-items: center;
-  line-height: 1.05;
+  gap: 2px;
 }
-.seckill-clock__unit small {
-  margin-top: 2px;
+.seckill-clock__num {
+  display: block;
+  line-height: 1;
+}
+.seckill-clock__dial small {
   font-size: var(--fs-sm);
   font-weight: var(--fw-regular);
+  line-height: 1;
   color: var(--text-secondary);
 }
-/* 间隔符走等宽字体：正文字体的冒号是**方点**，放大加粗后就是两个方块；
-   等宽字体的冒号是圆点，与数字的字重也拉开了落差。 */
+/* 冒号只与数字行等高，自身不撑高容器。
+   走等宽字体：正文字体的冒号是**方点**，放大到 44px 就是两个方块；
+   等宽字体的冒号是圆点。 */
 .seckill-clock__sep {
+  display: block;
   align-self: flex-start;
-  margin-top: 6px;
+  margin-inline: calc(var(--space-3) * -1 + 4px);
+  line-height: 1;
   font-family: var(--font-mono);
   font-weight: var(--fw-regular);
   color: var(--text-secondary);
@@ -342,6 +362,14 @@ function restart(): void {
 
 **传了插槽就用插槽，默认文本不再输出。** 插槽里一样要自己保证等宽数字
 （`font-variant-numeric: tabular-nums`），否则每秒抖动一次。
+
+**冒号要和数字对齐，不要和「数字 + 单位」整块对齐。** 这个例子把每组做成
+两行：数字在上、单位在下。冒号只与数字那一行等高（两边都是
+`line-height: 1`），不参与单位行。做成整块对齐时，单位那一行又小又靠下，
+冒号会整体下坠十几像素，看起来像掉在两组数字之间的缝里。
+
+单位是**单独的说明行**，不是数字的一部分：字号小一档、字重常规、颜色用次要
+档。它和第 ④ 段的说明性文字一样属于「读得出来但不要抢数字」的层级。
 
 ## ⑤ 边界
 

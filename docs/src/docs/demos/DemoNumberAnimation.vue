@@ -145,6 +145,8 @@ function bump(delta: number): void {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  /* 不写死宽度：宽度由卡片所在栅格决定，位数由内容决定 */
+  min-width: 0;
 }
 .kpi-card__label {
   margin: 0;
@@ -158,6 +160,8 @@ function bump(delta: number): void {
   align-items: baseline;
   gap: 2px;
   margin: 0;
+  /* 允许在极窄卡片里收缩，而不是把卡片撑破 */
+  min-width: 0;
   font-size: var(--fs-h1);
   font-weight: var(--fw-bold);
   line-height: 1.1;
@@ -192,10 +196,14 @@ function bump(delta: number): void {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+/* ⚠️ 列宽下限不能用 160px：卡里是**可变的数字**，位数一变就撑破。
+   实测「84,213」在 44px 字号下数字宽 150px，而 160px 列减掉内边距只剩
+   148px —— 已经顶满；再多一位（1,248,000）直接溢出到相邻卡片。
+   下限收到 200px，并给数值行 min-width: 0，极窄时才能收缩。 */
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: var(--space-3);
-  max-width: 560px;
+  max-width: 720px;
 }
 </style>

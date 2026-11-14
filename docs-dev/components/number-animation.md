@@ -42,11 +42,11 @@ const round = ref(0);
    不要在 .card 上改 display —— 那是发布类，改它就是在改组件本身。 */
 .kpi { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 .kpi-shell { width: min(320px, 100%); }
-.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); }
+.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .kpi-card__label { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 .kpi-card__value {
   display: flex; align-items: baseline; gap: 2px;
-  margin: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
+  margin: 0; min-width: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
   line-height: 1.1; color: var(--text-heading);
 }
 .kpi-card__unit { font-size: var(--fs-h4); font-weight: var(--fw-medium); color: var(--text-secondary); }
@@ -92,11 +92,11 @@ const round = ref(0);
 <style scoped>
 .kpi { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 .kpi-shell { width: min(320px, 100%); }
-.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); }
+.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .kpi-card__label { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 .kpi-card__value {
   display: flex; align-items: baseline; gap: 2px;
-  margin: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
+  margin: 0; min-width: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
   line-height: 1.1; color: var(--text-heading);
 }
 .kpi-card__unit { font-size: var(--fs-h4); font-weight: var(--fw-medium); color: var(--text-secondary); }
@@ -128,8 +128,10 @@ import { UiNumberAnimation } from "ui-standards";
 </template>
 ```
 
-**不传 `from` 就不播**，直接渲染终值。仪表盘上大多数数字应该是这一种：
+**不传 `from` 就不播**，直接渲染终值。仪表盘上大多数数字应该是这一种。
+三个数字并排才有「同一行指标」的观感，所以这一段占整行宽度：
 
+<!-- demo-layout: stack -->
 <!-- demo: number-animation-static -->
 
 ```vue
@@ -163,23 +165,32 @@ import { UiNumberAnimation } from "ui-standards";
 </template>
 
 <style scoped>
+/* ⚠️ 列宽下限不能用 160px：卡里是**可变的数字**，位数一变就撑破。
+   实测「84,213」在 44px 字号下宽 150px，而 160px 列减掉内边距只剩
+   148px —— 已经顶满；再多一位就直接溢出到相邻卡片。
+   下限收到 200px，并给数值行 min-width: 0，极窄时才能收缩。 */
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: var(--space-3);
-  max-width: 560px;
+  max-width: 720px;
 }
-.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); }
+.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .kpi-card__label { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 .kpi-card__value {
   display: flex; align-items: baseline; gap: 2px;
-  margin: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold); color: var(--text-heading);
+  margin: 0; min-width: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold); color: var(--text-heading);
 }
 .kpi-card__unit { font-size: var(--fs-h4); color: var(--text-secondary); }
 </style>
 ```
 
 三个数字都不动，但都带千分位。要「首屏揭示」的只有你传了 `from` 的那几个。
+
+**卡片宽度由数字位数决定，不能写死。** 上面那条 `minmax()` 的下限是
+200px，不是随手取的：`84,213` 在 44px 字号下宽约 150px，加上卡片内边距
+约 34px 就到 184px；下限给 160px 时这一档已经顶满，再多一位（`1,248,000`）
+就直接溢到相邻卡片上。位数会变的数字，容器必须能跟着长。
 
 ### 金额与自定义格式
 
@@ -226,11 +237,11 @@ const formatCny = (value: number) => cny.format(value);
 <style scoped>
 .kpi { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 .kpi-shell { width: min(320px, 100%); }
-.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); }
+.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .kpi-card__label { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 .kpi-card__value {
   display: flex; align-items: baseline; gap: 2px;
-  margin: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
+  margin: 0; min-width: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
   line-height: 1.1; color: var(--text-heading);
 }
 .kpi-card__meta { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
@@ -280,11 +291,11 @@ function bump(delta: number): void {
 <style scoped>
 .kpi { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 .kpi-shell { width: min(320px, 100%); }
-.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); }
+.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .kpi-card__label { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 .kpi-card__value {
   display: flex; align-items: baseline; gap: 2px;
-  margin: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
+  margin: 0; min-width: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
   line-height: 1.1; color: var(--text-heading);
 }
 .kpi-card__meta { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }

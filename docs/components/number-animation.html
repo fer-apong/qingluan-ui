@@ -63,11 +63,11 @@ const round = ref(0);
    不要在 .card 上改 display —— 那是发布类，改它就是在改组件本身。 */
 .kpi { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 .kpi-shell { width: min(320px, 100%); }
-.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); }
+.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .kpi-card__label { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 .kpi-card__value {
   display: flex; align-items: baseline; gap: 2px;
-  margin: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
+  margin: 0; min-width: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
   line-height: 1.1; color: var(--text-heading);
 }
 .kpi-card__unit { font-size: var(--fs-h4); font-weight: var(--fw-medium); color: var(--text-secondary); }
@@ -105,11 +105,11 @@ const round = ref(0);
 &lt;style scoped&gt;
 .kpi { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 .kpi-shell { width: min(320px, 100%); }
-.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); }
+.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .kpi-card__label { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 .kpi-card__value {
   display: flex; align-items: baseline; gap: 2px;
-  margin: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
+  margin: 0; min-width: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
   line-height: 1.1; color: var(--text-heading);
 }
 .kpi-card__unit { font-size: var(--fs-h4); font-weight: var(--fw-medium); color: var(--text-secondary); }
@@ -133,8 +133,8 @@ import { UiNumberAnimation } from &quot;ui-standards&quot;;
 &lt;template&gt;
   &lt;UiNumberAnimation :from=&quot;0&quot; :to=&quot;12480&quot; /&gt;
 &lt;/template&gt;</pre>
-<p class="sub"><b>不传 <code>from</code> 就不播</b>，直接渲染终值。仪表盘上大多数数字应该是这一种：</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-static"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+<p class="sub"><b>不传 <code>from</code> 就不播</b>，直接渲染终值。仪表盘上大多数数字应该是这一种。三个数字并排才有「同一行指标」的观感，所以这一段占整行宽度：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-static"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiNumberAnimation } from &quot;ui-standards&quot;;
 &lt;/script&gt;
 
@@ -164,21 +164,26 @@ import { UiNumberAnimation } from &quot;ui-standards&quot;;
 &lt;/template&gt;
 
 &lt;style scoped&gt;
+/* ⚠️ 列宽下限不能用 160px：卡里是**可变的数字**，位数一变就撑破。
+   实测「84,213」在 44px 字号下宽 150px，而 160px 列减掉内边距只剩
+   148px —— 已经顶满；再多一位就直接溢出到相邻卡片。
+   下限收到 200px，并给数值行 min-width: 0，极窄时才能收缩。 */
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: var(--space-3);
-  max-width: 560px;
+  max-width: 720px;
 }
-.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); }
+.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .kpi-card__label { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 .kpi-card__value {
   display: flex; align-items: baseline; gap: 2px;
-  margin: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold); color: var(--text-heading);
+  margin: 0; min-width: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold); color: var(--text-heading);
 }
 .kpi-card__unit { font-size: var(--fs-h4); color: var(--text-secondary); }
 &lt;/style&gt;</pre></div></div>
 <p class="sub">三个数字都不动，但都带千分位。要「首屏揭示」的只有你传了 <code>from</code> 的那几个。</p>
+<p class="sub"><b>卡片宽度由数字位数决定，不能写死。</b> 上面那条 <code>minmax()</code> 的下限是 200px，不是随手取的：<code>84,213</code> 在 44px 字号下宽约 150px，加上卡片内边距约 34px 就到 184px；下限给 160px 时这一档已经顶满，再多一位（<code>1,248,000</code>）就直接溢到相邻卡片上。位数会变的数字，容器必须能跟着长。</p>
 <h3 id="h3-金额与自定义格式">金额与自定义格式</h3>
 <p class="sub">币种、小数位、单位都是业务事实，不是组件属性。用 <code>formatter</code> 接管：</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-currency"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
@@ -219,11 +224,11 @@ const formatCny = (value: number) =&gt; cny.format(value);
 &lt;style scoped&gt;
 .kpi { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 .kpi-shell { width: min(320px, 100%); }
-.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); }
+.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .kpi-card__label { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 .kpi-card__value {
   display: flex; align-items: baseline; gap: 2px;
-  margin: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
+  margin: 0; min-width: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
   line-height: 1.1; color: var(--text-heading);
 }
 .kpi-card__meta { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
@@ -265,11 +270,11 @@ function bump(delta: number): void {
 &lt;style scoped&gt;
 .kpi { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 .kpi-shell { width: min(320px, 100%); }
-.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); }
+.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .kpi-card__label { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
 .kpi-card__value {
   display: flex; align-items: baseline; gap: 2px;
-  margin: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
+  margin: 0; min-width: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
   line-height: 1.1; color: var(--text-heading);
 }
 .kpi-card__meta { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
