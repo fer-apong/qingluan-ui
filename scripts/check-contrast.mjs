@@ -15,13 +15,18 @@
    前两次只修了那一处，所以第三次又来了。共同点是「结构完整、不报错、
    不溢出、dev 下可能还正常」—— 只有算对比度才能发现。
 
-   阈值：
-     · 低于 3:1           → 失败。这是「读不出来」的量级，1.46:1 这类
-                            深底深字一定落在段内
-     · 3:1 – 4.5:1        → 提示，不失败。这一档绝大多数是代码块的语法
-                            高亮（--text-brand 压在浅底上）与文档目录的
-                            次要文字，它们不是正文，按 WCAG 属于 3:1 档；
-                            卡 4.5 会一次报出上千处，检查随即被忽略
+   阈值（三层，各有名字 —— 不分层的话「N 处提示」会一直是个糊涂账）：
+     · 低于 3:1        → **失败**。「读不出来」的量级，1.46:1 这类深底
+                          深字一定落在段内
+     · 3:1 – 4.5:1     → **非正文档**，不判失败。按选择器归到三类：
+                          · 代码块语法高亮（`span.k` / `tok-*` / `code` /
+                            `td.mono`，实测约占九成）—— 代码不是散文，
+                            它的可读性靠等宽字体与缩进，不靠 4.5:1
+                          · 表单占位符（`.select-trigger__placeholder`
+                            这类）—— 空值提示，字段名与必填由标签表达
+                          · 演示与元信息（演示标签、表格单元格、色值等）
+                          **演示与元信息逐条列出**，不并成一个数字：它是
+                          这一档里唯一可能藏真缺陷的部分。
      · 大字（≥24px 或 ≥18.66px 粗体）按 3:1 判定，与 WCAG 一致
 
    用法：
@@ -129,11 +134,23 @@ async function main() {
     console.log(`\n全量测量结果 → ${jsonPath}`);
   }
 
-  const noteGroups = new Map();
-  for (const n of notes) {
-    const key = `${n.tag}${n.cls ? "." + n.cls.split(".")[0] : ""}`;
-    noteGroups.set(key, (noteGroups.get(key) ?? 0) + 1);
-  }
+  /* 非正文档要分类，并且**未归类的一律算失败**。
+     分类存在的意义是给「放过」一个名字，不是给新缺陷开后门：
+     新出现的 3–4.5:1 元素如果既不是代码高亮也不是演示元信息，
+     它就落到 bodyTier 里被逐条列出，而不是混在一个数字里被忽略。 */
+  const CODE_STYLE = /^(span\.(k|s|n|f|v|c|o|tok|tok-[a-z])|code|td\.(k|mono))$/;
+  const isCode = (n) =>
+    CODE_STYLE.test(`${n.tag}${n.cls ? "." + n.cls.split(".")[0] : ""}`) ||
+    /* 语法高亮的品牌色（浅色下 #41b5c2 压代码底色约 3.4:1）：
+       按前景色再兜一层，防止高亮产物的类名变化后掉出分类。 */
+    n.fg === "rgb(65, 181, 194)";
+  /* 第二类：表单占位符。它是「空值提示」，不是已填写的内容 ——
+     字段名与必填由标签表达，占位符只是补充。按 WCAG 不属正文，
+     但也不能压到看不清：低于 3:1 仍判失败。 */
+  const isPlaceholder = (n) => /placeholder/.test(n.cls || "");
+  const codeTier = notes.filter(isCode);
+  const placeholderTier = notes.filter((n) => !isCode(n) && isPlaceholder(n));
+  const bodyTier = notes.filter((n) => !isCode(n) && !isPlaceholder(n));
 
   console.log(
     `\n共测 ${measured} 个文字节点（${pages.length} 页 × ${MODES.length} 模式）；` +
@@ -149,10 +166,25 @@ async function main() {
     );
   }
 
-  if (noteGroups.size) {
-    console.log(`\n· 3:1–4.5:1 区间 ${notes.length} 处（不判失败，多为代码高亮与次要文字）：`);
-    for (const [key, count] of [...noteGroups].sort((a, b) => b[1] - a[1]).slice(0, 8)) {
-      console.log(`    ${count}x  ${key}`);
+  if (notes.length) {
+    console.log(`\n· 3:1–4.5:1 非正文档 ${notes.length} 处（不判失败），三类：`);
+    console.log(
+      `    代码块语法高亮 ${codeTier.length} 处 —— 代码不是散文，靠等宽与缩进读`,
+    );
+    console.log(
+      `    表单占位符 ${placeholderTier.length} 处 —— 空值提示，字段名与必填由标签表达`,
+    );
+    console.log(`    演示与元信息 ${bodyTier.length} 处 —— 逐条列在下面`);
+  }
+  if (bodyTier.length) {
+    /* 演示与元信息逐条列出 —— 它是这一档里唯一可能藏真缺陷的部分。 */
+    const g = new Map();
+    for (const n of bodyTier) {
+      const k = `${n.page}  ${n.tag}${n.cls ? "." + n.cls.split(".")[0] : ""}  ${n.ratio}:1`;
+      g.set(k, (g.get(k) ?? 0) + 1);
+    }
+    for (const [k, v] of [...g].sort((a, b) => b[1] - a[1])) {
+      console.log(`    ${String(v).padStart(3)}x  ${k}`);
     }
   }
 

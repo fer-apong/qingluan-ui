@@ -53,7 +53,20 @@ td:first-child{color:var(--text-secondary);white-space:nowrap}
    就等于在教一个页面上不存在的效果；而这条演示用的是自己的 .scrim
    div（不是发布类），改了组件它不会跟着变。
    check-image-contrast 逐像素守着：改小一个数它就会报。 */
-.viewport-sim .scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,10,.78) 0%,rgba(10,10,10,.62) 38%,rgba(10,10,10,0) 88%)}
+/* ⚠️ 模拟器只有 88–130px 高，百分比渐变会被压扁：38% 处只剩三四十像素，
+   遮罩几乎立刻衰减到 0，白字直接压在亮桌面上（实测 390 视口下
+   p50 只有 3.11）。真实页面里 .img-frame--scrim 的高度是数百像素，
+   同一组百分比完全够用 —— 所以这里改成**固定像素**的渐变停靠点，
+   与发布类的视觉强度对齐，同时不被舞台高度扭曲。 */
+.viewport-sim .scrim{position:absolute;inset:0;
+  /* 实测（stage 内边距 12px）：文字块顶部距底 51px、说明行落在 12–30px。
+     所以 0–56px 必须保持深，衰减到 76px 才结束 —— 停靠点按**实测几何**
+     定，不按「大概 40px」。五格高度 88–130px，最大占用 76/88 = 86%。
+     ⚠️ 模拟器只有百来像素高，百分比停靠点会被压扁，必须用像素。 */
+  background:linear-gradient(to top,
+    rgba(10,10,10,.86) 0,
+    rgba(10,10,10,.80) 56px,
+    rgba(10,10,10,0) 76px)}
 .viewport-sim .txt{position:relative;z-index:1;color:#fff}
 .viewport-sim .txt .t{font-size:var(--fs-ui);font-weight:600;line-height:1.35}
 .viewport-sim .txt .d{font-size:var(--fs-xs);color:rgba(255,255,255,.8);margin-top:3px}
@@ -71,7 +84,10 @@ td:first-child{color:var(--text-secondary);white-space:nowrap}
   line-height:1.35;
 }
 .baked-txt b{display:block;font-size:var(--fs-body);font-weight:600}
-.baked-txt span{display:block;font-size:var(--fs-sm);color:rgba(255,255,255,.82);margin-top:2px}
+/* 说明行用实白，不用 82% 透明：烘焙图的压暗是死的，压不到更深处，
+   而半透明白字在小字号下会掉到 3.1:1（实测 .baked-good 那格）。
+   层次靠字号（--fs-sm）与不加粗表达，不靠再降一档透明度。 */
+.baked-txt span{display:block;font-size:var(--fs-sm);color:#fff;margin-top:2px}
 
 /* 第一格用的是真·烘焙图（scripts/bake-image.mjs 生成，压暗已在像素里），
    不需要再叠 CSS 滤镜 —— 那会重复压一次，看不出「烘焙 vs 未烘焙」的差别。 */

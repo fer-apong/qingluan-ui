@@ -42,9 +42,11 @@ const P10_BELOW = 2.5;
    90 是实测值 —— 抗锯齿边缘一般差 20–60，笔画实心处 120 以上。 */
 const GLYPH_DIFF = 90;
 
-/* 只查这些页。图上压字不是全站现象，逐页跑会让检查慢一个数量级，
-   而「哪些页有图」是稳定事实 —— 新增图上压字的页面时加进这里。 */
-const PAGES = ["images", "patterns", "components/page-head"];
+/* 采样视口。图片的裁切点与文字落点都随宽度变，同一处文字在 390 下
+   可能正压在亮部、在 1280 下压在暗部 —— 只测一档等于只测了一种构图。
+   三档覆盖桌面 / 平板 / 手机，与 .g-* 栅格断点同一组数字。 */
+const WIDTHS = [1280, 768, 390];
+const HEIGHT = 900;
 
 /* ---------- 极简 PNG 解码 ----------
    Playwright 的截图是 8 位 RGB/RGBA PNG。引 pngjs 只为一个解码不值得
@@ -176,12 +178,6 @@ async function main() {
   }
 
   const all = readPages();
-  const unknown = PAGES.filter((p) => !all.includes(p));
-  if (unknown.length) {
-    /* 页名写错时不能静默跳过 —— 那等于这条检查在空集上通过。 */
-    console.error(`✗ PAGES 里有不存在的页面：${unknown.join(", ")}`);
-    process.exit(1);
-  }
 
   let server = null;
   let base = externalBase;
@@ -199,13 +195,26 @@ async function main() {
      静默跳过是这类检查最常见的烂法（数字好看，但没人知道它放过了什么）。 */
   const exempted = [];
   let totalGlyphs = 0;
+  /* 覆盖面要报出来：扫了多少页、哪些页真的有图上压字。
+     只报「测了 N 处」的话，一旦探针判定失效，N 变小也没人会发现。 */
+  const scanned = new Set();
+  const pagesWithImage = new Set();
+
+  /* 页面清单来自 docs/vite.config.ts 的 PAGES（readPages），不手写。
+     ⚠️ 不写死清单：漏一页不会报错，只会让那一页从此不被检查 ——
+        检查数字越好看，越没人会去核对它到底查了什么。
+     ⚠️ 不从页面上的侧栏抓链接：侧栏是 Vue 运行时渲染的，页面 load 完
+        那一刻还是占位骨架，抓到的链接数是 0（实测只扫到 2 页）。 */
+  const pageList = readPages();
 
   try {
-    for (const name of PAGES) {
+    for (const name of pageList) {
+      for (const width of WIDTHS) {
+        let imageBgCount = 0;
       /* 同一页两种模式各测一次：深色模式下遮罩与文字色都可能不同。 */
       for (const mode of ["light", "dark"]) {
         const page = await browser.newPage({
-          viewport: { width: 1280, height: 900 },
+          viewport: { width, height: HEIGHT },
           deviceScaleFactor: Number(process.env.PIXEL_DSF || 2),
         });
         try {
@@ -218,12 +227,13 @@ async function main() {
              判定，两个数字才能互相对账。 */
           const measured = await page.evaluate(MEASURE);
           const imageBg = measured.filter((m) => m.skipped === "image-bg");
+          imageBgCount = imageBg.length;
 
           for (const item of imageBg) {
             const sel = `[data-contrast-probe="${item.probe}"]`;
             const el = await page.$(sel);
             if (!el) {
-              failures.push({ page: name, mode, ...item, reason: "元素已消失（探针 id 对不上）" });
+              failures.push({ page: name, width, mode, ...item, reason: "元素已消失（探针 id 对不上）" });
               continue;
             }
             /* 先滚到元素处 —— elementFromPoint 只对**视口内**的元素有效。
@@ -277,9 +287,9 @@ async function main() {
               width: Math.round(rangeBox.width),
               height: Math.round(rangeBox.height),
             };
-            if (clip.x < 0 || clip.y < 0 || clip.x + clip.width > 1280 || clip.y + clip.height > 900) {
+            if (clip.x < 0 || clip.y < 0 || clip.x + clip.width > width || clip.y + clip.height > HEIGHT) {
               /* 滚动之后仍有一部分在视口外：跳过并记一笔，不能静默当成通过。 */
-              failures.push({ page: name, mode, ...item, reason: "取样区域超出视口" });
+              failures.push({ page: name, width, mode, ...item, reason: "取样区域超出视口" });
               continue;
             }
             const shot1 = decodePng(await page.screenshot({ clip }));
@@ -298,6 +308,7 @@ async function main() {
             totalGlyphs += stats.n;
             const rec = {
               page: name,
+              width,
               mode,
               probe: item.probe,
               text: (item.text || "").slice(0, 26),
@@ -323,6 +334,9 @@ async function main() {
           await page.close();
         }
       }
+        scanned.add(name);
+        if (imageBgCount > 0) pagesWithImage.add(name);
+      }
       process.stdout.write(`  ${name} ✓\n`);
     }
   } finally {
@@ -344,7 +358,7 @@ async function main() {
     byPage.set(k, (byPage.get(k) ?? 0) + 1);
   }
   console.log(
-    `\n共测 ${checked.length} 处图上文字（${PAGES.length} 页 × 2 模式），` +
+    `\n共测 ${checked.length} 处图上文字（${scanned.size} 页 × ${WIDTHS.length} 档 × 2 模式），` +
       `笔画像素 ${totalGlyphs} 个；判据 p50 ≥ ${P50_BELOW}、p10 ≥ ${P10_BELOW}`,
   );
 
@@ -354,7 +368,7 @@ async function main() {
   if (checked.length === 0) {
     console.error(
       "\n✗ 一处都没查到 —— 这不是通过。\n" +
-        "  检查 PAGES、探针的 image-bg 判定、以及「被遮挡就跳过」那个条件。\n",
+        "  检查页面清单、探针的 image-bg 判定、以及「被遮挡就跳过」那个条件。\n",
     );
     process.exit(1);
   }
@@ -364,7 +378,7 @@ async function main() {
 · 声明为反例的 ${exempted.length} 处（不判失败，不计入上面的数字）：`);
     for (const e of exempted) {
       console.log(
-        `    ${e.page} [${e.mode}] p10=${e.p10.toFixed(2)} p50=${e.p50.toFixed(2)}  "${e.text}"  — ${e.note}`,
+        `    ${e.page}@${e.width} [${e.mode}] p10=${e.p10.toFixed(2)} p50=${e.p50.toFixed(2)}  "${e.text}"  — ${e.note}`,
       );
     }
   }

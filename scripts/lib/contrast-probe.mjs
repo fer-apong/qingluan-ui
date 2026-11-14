@@ -125,6 +125,11 @@ export const MEASURE = () => {
   for (const el of document.querySelectorAll("body *")) {
     const ownText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (!ownText) continue;
+    /* 纯装饰元素不算文字节点：只有图标（<svg>）或只有图片、没有可见字符的
+       容器，它的「颜色」是图标描边色，不是文字色。把它算进文字对比度会
+       逼着图标也用正文档 —— 图标按 WCAG 1.4.11 是 3:1 的图形，
+       两套判据混在一起只会让两边都不对。 */
+    if (!(el.textContent || "").trim()) continue;
     const probe = probeSeq++;
     el.setAttribute("data-contrast-probe", String(probe));
 

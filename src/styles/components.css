@@ -1224,7 +1224,9 @@
   border: 0;
   background: transparent;
   border-radius: var(--radius-sm);
-  color: var(--text-muted);
+  /* × 是可读字符（虽有 aria-label，视觉上仍是一个符号）——
+     禁用档压白底只有 3.03:1，看起来像「点了没反应」。 */
+  color: var(--text-secondary);
   cursor: pointer;
   font-size: var(--fs-ui);
   line-height: 1;
