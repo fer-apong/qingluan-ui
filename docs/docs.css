@@ -251,7 +251,10 @@ pre {
 
 /* 代码块里的语法着色类。手写标记用，与 .prose 的内置高亮
    （tok-k / tok-s …）配色同源，读起来是一套语言。 */
-pre .c { color: var(--text-muted); font-style: italic; }
+/* 代码注释是正文级可读文字，不是占位符 —— 不能用 --text-muted
+   （浅色压代码底色只有 2.76:1）。斜体与正文字重已经拉开层次，
+   颜色只需到次要档。check:contrast 守着这一条。 */
+pre .c { color: var(--text-secondary); font-style: italic; }
 pre .k { color: var(--text-brand); font-weight: 600; }
 pre .s { color: var(--color-success-text); }
 pre .n { color: var(--color-info-text); }

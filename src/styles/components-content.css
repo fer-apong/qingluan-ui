@@ -177,7 +177,8 @@
 .list__meta {
   flex: none;
   font-size: var(--fs-sm);
-  color: var(--text-muted);
+  /* 元信息（时间、数量）是可读文字 —— 禁用档压卡片只有 3.03:1。 */
+  color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -274,7 +275,9 @@
   border-radius: 50%;
   border: var(--border-width) solid var(--border-default);
   background: var(--surface-card);
-  color: var(--text-muted);
+  /* 序号是读得出来的正文（12px 半粗），不是占位符 —— --text-muted 压卡片
+     只有 3.03:1，check:contrast 会判失败。层次靠圆环与字重表达。 */
+  color: var(--text-secondary);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
@@ -411,7 +414,8 @@
   border-radius: 50%;
   border: var(--border-width) solid var(--border-default);
   background: var(--surface-card);
-  color: var(--text-muted);
+  /* 与 .steps__marker 同一条：序号是正文级文字，用次要档。 */
+  color: var(--text-secondary);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;

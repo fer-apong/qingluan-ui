@@ -1,6 +1,14 @@
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref, type PropType } from "vue";
 import { registerIcons } from "@/vue";
 import IconWall from "./IconWall.vue";
+/* ⚠️ 演示图片必须 import，不能写成运行时字符串。
+   `src: "../demo/hero-workspace.webp"` 这类写法 Vite 看不见 —— 它只处理
+   import 与模板里的静态 src。结果是 dev 下 docs/ 直接提供服务而正常，
+   preview / 部署后那个路径 404，hero 只剩渐变层，白字压白底。
+   实测这条 404 让 page-head 页的三行 hero 文案全部「不可读」，
+   而 check:contrast 只看到 CSS 背景、判不出对错。 */
+import heroWorkspace from "../../../demo/hero-workspace.webp";
+import heroWorkspace960 from "../../../demo/hero-workspace-960.webp";
 import {
   UiEmpty,
   UiField,
@@ -1165,9 +1173,8 @@ export const DemoPageHead = defineComponent({
         return h("section", { class: "hero" }, [
           h("div", { class: "img-frame img-frame--none img-frame--scrim phdemo__hero-media" }, [
             h("img", {
-              src: "../demo/hero-workspace.webp",
-              srcset:
-                "../demo/hero-workspace-960.webp 960w, ../demo/hero-workspace.webp 1280w",
+              src: heroWorkspace,
+              srcset: `${heroWorkspace960} 960w, ${heroWorkspace} 1280w`,
               sizes: "100vw",
               alt: "",
               width: "1280",

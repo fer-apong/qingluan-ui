@@ -3141,14 +3141,14 @@
           "name": "dp__d",
           "selector": ".dp__d",
           "kind": "组件",
-          "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
+          "note": "星期行是选日期时的必要参照，12px 半粗 —— 禁用档不够。",
           "file": "components.css"
         },
         {
           "name": "dp__d--muted",
           "selector": ".dp__d--muted",
           "kind": "组件",
-          "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
+          "note": "前后补的日子仍然可点 —— 用 --text-faint 而不是禁用档。与日历的「非本月弱化」是同一条规则：那些格子不是不可选。",
           "file": "components.css"
         },
         {
@@ -3519,7 +3519,7 @@
           "name": "calendar__detail-text",
           "selector": ".calendar__detail-text",
           "kind": "组件",
-          "note": "格子里只留农历日（或节日名），完整信息落在这条。⚠️ 不能靠媒体查询在宽屏隐藏它。日历是按容器判宽窄的，而这条信息本身有用（闰月、节气 + 节日同时出现时格子里只能显示一个）。",
+          "note": "「农历」「节气」这些标签本身是文字，不是装饰。",
           "file": "components.css"
         }
       ]
@@ -4023,14 +4023,14 @@
           "name": "side-nav__list",
           "selector": ".side-nav__list, .side-nav__sublist",
           "kind": "组件",
-          "note": "滚动区",
+          "note": "分组标题是导航的一部分，要读得出来 —— 层级靠字号与字重，不靠把颜色压到 3:1 以下。",
           "file": "components-structure.css"
         },
         {
           "name": "side-nav__sublist",
           "selector": ".side-nav__list, .side-nav__sublist",
           "kind": "组件",
-          "note": "滚动区",
+          "note": "分组标题是导航的一部分，要读得出来 —— 层级靠字号与字重，不靠把颜色压到 3:1 以下。",
           "file": "components-structure.css"
         },
         {
@@ -4786,7 +4786,7 @@
           "name": "steps__label",
           "selector": ".steps__label",
           "kind": "组件",
-          "note": "⚠️ 必须定位：里面那段仅读屏可见的状态文字是 position: absolute 的，祖先链上没有定位元素时它会相对页面根定位 —— 于是跑到 overflow-x 的裁剪范围之外，直接把 documentElement.scrollWidth 撑宽（实测 880 视口下溢出 129px，而视觉上一切正常）。",
+          "note": "序号是读得出来的正文（12px 半粗），不是占位符 —— --text-muted 压卡片只有 3.03:1，check:contrast 会判失败。层次靠圆环与字重表达。",
           "file": "components-content.css"
         },
         {
@@ -4849,7 +4849,7 @@
           "name": "step-tabs__label",
           "selector": ".step-tabs__label",
           "kind": "组件",
-          "note": "连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。",
+          "note": "与 .steps__marker 同一条：序号是正文级文字，用次要档。",
           "file": "components-content.css"
         },
         {
@@ -5038,42 +5038,42 @@
           "name": "tok-c",
           "selector": ".prose .tok-c",
           "kind": "长文",
-          "note": "",
+          "note": "注释与 docs.css 的 pre .c 同一条规则：可读文字用次要档。",
           "file": "prose.css"
         },
         {
           "name": "tok-n",
           "selector": ".prose .tok-n",
           "kind": "长文",
-          "note": "",
+          "note": "注释与 docs.css 的 pre .c 同一条规则：可读文字用次要档。",
           "file": "prose.css"
         },
         {
           "name": "tok-f",
           "selector": ".prose .tok-f",
           "kind": "长文",
-          "note": "",
+          "note": "注释与 docs.css 的 pre .c 同一条规则：可读文字用次要档。",
           "file": "prose.css"
         },
         {
           "name": "tok-v",
           "selector": ".prose .tok-v",
           "kind": "长文",
-          "note": "",
+          "note": "注释与 docs.css 的 pre .c 同一条规则：可读文字用次要档。",
           "file": "prose.css"
         },
         {
           "name": "tok-t",
           "selector": ".prose .tok-t",
           "kind": "长文",
-          "note": "",
+          "note": "注释与 docs.css 的 pre .c 同一条规则：可读文字用次要档。",
           "file": "prose.css"
         },
         {
           "name": "tok-o",
           "selector": ".prose .tok-o",
           "kind": "长文",
-          "note": "",
+          "note": "注释与 docs.css 的 pre .c 同一条规则：可读文字用次要档。",
           "file": "prose.css"
         }
       ]

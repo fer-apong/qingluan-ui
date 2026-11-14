@@ -64,6 +64,7 @@
 import { ref } from "vue";
 import { UiAvatar, UiPopover } from "@/vue";
 import type { PopoverEntry } from "@/vue";
+import heroWorkspace960 from "../../../demo/hero-workspace-960.webp";
 
 /* ============================================================
    UiAvatar 演示岛
@@ -87,8 +88,10 @@ withDefaults(
   { variant: "size" },
 );
 
-/* 演示图用仓库已有的电脑桌面照 —— 不引外部图片，避免断链 */
-const photo = "../demo/hero-workspace-960.webp";
+/* 演示图用仓库已有的电脑桌面照 —— 不引外部图片，避免断链。
+   ⚠️ 必须 import：写成运行时字符串 Vite 看不见，构建后那个路径 404，
+   头像会全部退回首字，看起来像「图片加载失败」的缺陷。 */
+const photo = heroWorkspace960;
 /* 故意给一个不存在的地址，演示加载失败后的首字回退 */
 const broken = "../demo/does-not-exist.webp";
 

@@ -1039,7 +1039,7 @@
 .pagination__item:hover:not(:disabled) { background: var(--surface-subtle); }
 .pagination__item[aria-current="page"] { background: var(--action-primary); color: var(--text-on-primary); }
 .pagination__item:disabled { color: var(--text-muted); cursor: not-allowed; }
-.pagination__ellipsis { color: var(--text-muted); padding: 0 var(--space-1); }
+.pagination__ellipsis { color: var(--text-secondary); padding: 0 var(--space-1); }
 
 /* ============================================================
    12. 复选/单选：紧凑行内
@@ -2486,7 +2486,7 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 .img-frame--fallback::after {
   content: "图片暂不可用";
   font-size: var(--fs-sm);
-  color: var(--text-muted);
+  color: var(--text-secondary);
   text-align: center;
   padding: 0 var(--space-3);
 }
@@ -2537,29 +2537,31 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 
 /* 底部压暗（默认方向，与既有用法兼容） */
 .img-frame--scrim {
-  --scrim-from: .68;
-  --scrim-mid: .32;
+  --scrim-from: .78;
+  --scrim-mid: .62;
+  --scrim-until: 88%;
 }
 .img-frame--scrim::after {
   background: linear-gradient(
     to top,
     rgba(10, 10, 10, var(--scrim-from)) 0%,
     rgba(10, 10, 10, var(--scrim-mid)) 38%,
-    rgba(10, 10, 10, 0) 68%
+    rgba(10, 10, 10, 0) var(--scrim-until)
   );
 }
 
 /* 顶部压暗：镜像的同一组数值 */
 .img-frame--scrim-top {
-  --scrim-from: .68;
-  --scrim-mid: .32;
+  --scrim-from: .78;
+  --scrim-mid: .62;
+  --scrim-until: 88%;
 }
 .img-frame--scrim-top::after {
   background: linear-gradient(
     to bottom,
     rgba(10, 10, 10, var(--scrim-from)) 0%,
     rgba(10, 10, 10, var(--scrim-mid)) 38%,
-    rgba(10, 10, 10, 0) 68%
+    rgba(10, 10, 10, 0) var(--scrim-until)
   );
 }
 
@@ -2643,7 +2645,8 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   margin-top: var(--space-2);
   font-size: var(--fs-sm);
   font-family: var(--font-mono);
-  color: var(--text-muted);
+  /* 图片来源是正文级信息（署名 / 授权要求），不是占位符。 */
+  color: var(--text-secondary);
   line-height: 1.5;
 }
 .img-credit::before {
@@ -2841,7 +2844,8 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 .dp__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .dp__dow {
   font-size: var(--fs-sm);
-  color: var(--text-muted);
+  /* 星期行是选日期时的必要参照，12px 半粗 —— 禁用档不够。 */
+  color: var(--text-secondary);
   text-align: center;
   padding: 4px 0;
   font-weight: var(--fw-semibold);
@@ -2860,7 +2864,9 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   justify-content: center;
 }
 .dp__d:hover { background: var(--surface-subtle); }
-.dp__d--muted { color: var(--text-muted); }
+/* 前后补的日子仍然可点 —— 用 --text-faint 而不是禁用档。
+   与日历的「非本月弱化」是同一条规则：那些格子不是不可选。 */
+.dp__d--muted { color: var(--text-faint); }
 .dp__d:disabled { color: var(--text-muted); text-decoration: line-through; cursor: not-allowed; }
 .dp__d:disabled:hover { background: transparent; }
 /* 今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆 */
@@ -3275,7 +3281,8 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   text-align: center;
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
-  color: var(--text-muted);
+  /* 与日期面板的星期行同一条：这一行是读日历的参照。 */
+  color: var(--text-secondary);
 }
 
 /* ---------- 网格 ---------- */
@@ -3486,7 +3493,8 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 
 .calendar__detail-label {
   flex: none;
-  color: var(--text-muted);
+  /* 「农历」「节气」这些标签本身是文字，不是装饰。 */
+  color: var(--text-secondary);
 }
 
 .calendar__detail-text {

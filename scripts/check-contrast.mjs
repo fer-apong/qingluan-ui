@@ -78,11 +78,45 @@ const MEASURE = () => {
     a: 1,
   });
 
+  /* 「这块文字压在图上面吗」。
+     两种图都要认：
+       · CSS 背景图（background-image）
+       · 同层或祖先里的 <img> / <video> / <canvas> —— 图上压字最常见的
+         写法就是 <img> 铺满容器、文字绝对定位盖上去，
+         此时背景色是透明的，算出来的对比度是「白字压白底」的 1:1，
+         完全反映不出真实观感。
+
+     ⚠️ 只认「祖先里有图」还不够：页头插画、卡片缩略图都会让整块区域
+        被误判成图片背景，于是真正上错色的文字被跳过。这里要求图片
+        与文字在几何上真的重叠。 */
+  const overlaps = (a, b) =>
+    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
   const hasImageBehind = (el) => {
+    const rect = el.getBoundingClientRect();
     let node = el;
     while (node && node !== document.documentElement) {
       const cs = getComputedStyle(node);
       if (cs.backgroundImage && cs.backgroundImage !== "none") return true;
+      /* 同一父级里的图片，以及**兄弟容器里的图片**：
+         hero 的典型结构是 <section><div class="img-frame"><img></div>
+         <div class="container">文字</div></section> —— 图片不在文字的
+         祖先链上，也不在同一个父级里，而是上一层的兄弟。
+         所以每往上一层都要扫一遍。
+
+         ⚠️ 两个限定缺一不可，否则会把整页图片都当成「背景」：
+            · 图片必须在文字**之前**（DOM 顺序）—— 之后绘制的图不会垫在
+              文字下面，那属于遮挡，不是背景
+            · 必须与文字矩形重叠 */
+      const scope = node.parentElement;
+      if (scope) {
+        for (const img of scope.querySelectorAll("img, video, canvas, picture")) {
+          if (node.contains(img)) continue;
+          /* el 在 img 之后 ⇒ 图片先绘制 */
+          if (!(img.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+          if (overlaps(rect, img.getBoundingClientRect())) return true;
+        }
+      }
       node = node.parentElement;
     }
     return false;
@@ -195,6 +229,11 @@ async function main() {
   const argv = process.argv.slice(2);
   const baseArg = argv.indexOf("--base");
   const externalBase = baseArg >= 0 ? argv[baseArg + 1] : null;
+  /* `--json <path>`：把全量测量结果写成 JSON。
+     700 多条逐行读没法按根因聚类 —— 先量完落盘，再按「页面 / 选择器 /
+     色值」分组，才分得清哪些是同一两条 CSS 规则造成的。 */
+  const jsonArg = argv.indexOf("--json");
+  const jsonPath = jsonArg >= 0 ? argv[jsonArg + 1] : null;
 
   if (!externalBase && !fs.existsSync(path.join(DIST, "docs", "index.html"))) {
     console.error("✗ 没有 dist-docs。先跑 npm run build:docs（或加 --base 指向已启动的服务）。");
@@ -266,6 +305,14 @@ async function main() {
   }
 
   /* ---------- 报告 ---------- */
+
+  if (jsonPath) {
+    fs.writeFileSync(
+      jsonPath,
+      JSON.stringify({ measured, failures, notes, skipped, declaredSolids }, null, 2),
+    );
+    console.log(`\n全量测量结果 → ${jsonPath}`);
+  }
 
   const noteGroups = new Map();
   for (const n of notes) {

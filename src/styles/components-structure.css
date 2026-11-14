@@ -115,7 +115,8 @@
   gap: var(--space-4);
   height: 32px;
   font-size: var(--fs-sm);
-  color: var(--text-muted);
+  /* 辅助行里的电话、邮箱是正文级文字，不是占位符。 */
+  color: var(--text-secondary);
   background: var(--surface-subtle);
   border-bottom: var(--border-width) solid var(--border-subtle);
 }
@@ -686,7 +687,9 @@
   display: block;
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
-  color: var(--text-muted);
+  /* 分组标题是导航的一部分，要读得出来 —— 层级靠字号与字重，
+     不靠把颜色压到 3:1 以下。 */
+  color: var(--text-secondary);
   letter-spacing: .04em;
   padding: 0 var(--side-nav-item-px);
   margin-bottom: var(--space-2);

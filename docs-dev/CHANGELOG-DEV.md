@@ -4385,3 +4385,51 @@ v2.10.5  tag=c65642e  commits after tag: 1
 4. **两个演示的卡片样式与发布类重复。** 演示里手写了
    `padding` + `border` + `background` + `border-radius`，改用
    `.card` / `.card--pad`，示例代码各短 6–8 行。
+
+## 2026-11-14 · 对比度失败档清零（v2.11.1）
+
+**依据存档**：[archive/2026-11-14-对比度失败档清零.md](archive/2026-11-14-对比度失败档清零.md)
+
+### 结果
+
+`check:contrast` 的 3:1 失败档 **738 → 0**；3:1–4.5:1 提示档 1741 → 1359
+（失败项没有挪进提示档，总数是下降的）。
+
+### 新增
+
+- `check-contrast.mjs` 的 `--json <path>`：把全量测量结果落盘。
+  738 处只有 18 个聚类，逐行读分不清哪些是同一根因。
+- `hasImageBehind` 现在认 `<img>` / `video` / `canvas` / `picture`，
+  条件是 **DOM 顺序在文字之前** 且 **与文字矩形重叠**。
+
+### 修改
+
+- **24 处可读文字从 `--text-muted` 改为次要档**：`pre .c`、`.prose .tok-c`、
+  `.cs-index__note`、`.drawer-label`、`.card-foot-note`、`.stdemo__*`、
+  `.lpdemo__note`、`.tpdemo__lab`、`.txtrow .lv`、`.lab`、`.pop__empty`、
+  `.focusdemo`、`.steps__marker`、`.step-tabs__marker`、`.list__meta`、
+  `.site-header__utility`、`.side-nav__group-title`、`.pagination__ellipsis`、
+  `.img-credit`、`.dp__dow`、`.calendar__dow-cell`、`.calendar__detail-label`、
+  `.img-frame--fallback::after`。
+- `.dp__d--muted`（前后补的日子）改用 `--text-faint` —— 那些格子可以点，
+  与日历的「非本月弱化」同一条规则。
+- `.img-frame--scrim*` 的遮罩强度 `.68/.52/82%` → `.78/.62/88%`。
+  原值下 hero 导语的 p10 只有 3.15:1、底部 caption 的 p50 只有 4.16:1。
+- `DEVELOPMENT.md` §6 补三条规则：`--text-muted` 的适用范围、图上压字要
+  量像素、遮罩强度按实测定。
+- `AGENTS.md` ⑦ 改写为「失败档已清零，提示档仍需定夺」。
+
+### 删除
+
+- 无。
+
+### 顺带修掉的两个真缺陷
+
+1. **hero 图在生产构建里 404。** `DemoExtras.ts` 与 `DemoAvatar.vue` 用运行时
+   字符串写图片路径，Vite 不处理、不哈希。dev 下正常，preview / 部署后
+   hero 只剩渐变层 —— 白字压白底。两处都改为 `import`。
+   实测 `dist-docs/docs/demo/hero-workspace.webp` 返回 404。
+2. **放宽检查器时差点放过所有图片背景。** 第一版把检测范围放到「该层全部
+   后代图片」，失败数从 4 直接变成 0 —— 那是把整页图片都当成背景。
+   补上 DOM 顺序限定后才回到 64 处跳过。反向验证：注入 `#b0b0b0` 的正文
+   （2.17:1），检查器仍报 8 处。
