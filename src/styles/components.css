@@ -2618,8 +2618,13 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
     0 1px 2px rgba(0, 0, 0, .75),
     0 2px 8px rgba(0, 0, 0, .45);
 }
+/* 说明文字也必须有阴影 —— 只有标题有的话，说明压在图片亮部时会散掉。
+   实测：标题 p10 6.2，说明 p10 只有 1.2。两层阴影（近处实、远处散），
+   与标题同一套语言，只是弱一档。 */
 .img-caption--center .img-caption__desc {
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .75);
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, .75),
+    0 2px 8px rgba(0, 0, 0, .45);
 }
 
 .img-caption__title {

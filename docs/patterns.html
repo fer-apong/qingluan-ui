@@ -396,22 +396,22 @@ document.documentElement.classList.<span class="k">remove</span>(<span class="k"
 
     <div class="glasswrap">
       <div>
-        <div class="glass glass--low"><div class="glass__txt"><b>0.30</b>下方是原图，文字已经开始发灰</div></div>
-        <div class="glasscap">✗ 最差处不足 4.5:1</div>
+        <div class="glass glass--low" data-contrast-exempt="反例：这一格就是要演示读不出来"><div class="glass__txt"><b>0.30</b>同一段文字，只改不透明度</div></div>
+        <div class="glasscap">✗ 最差处不足 3:1</div>
       </div>
       <div>
-        <div class="glass glass--ok"><div class="glass__txt"><b>0.40</b>每一行文字都达标</div></div>
-        <div class="glasscap">✓ 采纳值</div>
+        <div class="glass glass--ok"><div class="glass__txt"><b>0.54</b>同一段文字，只改不透明度</div></div>
+        <div class="glasscap">✓ 采纳值：p50 ≥ 4.5:1</div>
       </div>
       <div>
-        <div class="glass glass--high"><div class="glass__txt"><b>0.62</b>达标了，但玻璃的存在感过重</div></div>
-        <div class="glasscap">过度，损失图片质感</div>
+        <div class="glass glass--high"><div class="glass__txt"><b>0.62</b>同一段文字，只改不透明度</div></div>
+        <div class="glasscap">达标但偏重，损失图片质感</div>
       </div>
     </div>
 
     <pre><span class="c">/* 玻璃 = 半透明底 + 背景模糊。不透明度按最差的那条文字反推 */</span>
 <span class="k">.glass</span> {
-  background: rgba(20, 18, 16, 0.40);   <span class="c">/* 按最差的一条文字反推出来的最低达标值 */</span>
+  background: rgba(20, 18, 16, 0.54);   <span class="c">/* 按最差的一条文字反推：p50 ≥ 4.5:1 */</span>
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-radius: var(--radius-xl);

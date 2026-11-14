@@ -50,7 +50,11 @@ button.fitbtn .txt{font-size:var(--fs-ui);margin-top:8px;color:var(--text-headin
 /* 遮罩同步演示 */
 .maskdemo{position:relative;height:150px;border-radius:12px;overflow:hidden;background:var(--color-ink-800)}
 .maskdemo__old,.maskdemo__new{position:absolute;inset:0;display:flex;align-items:flex-end;padding:16px;color:#fff}
-.maskdemo__old{background:linear-gradient(140deg,var(--color-primary-600),var(--color-primary-700));font-size:var(--fs-sm);font-family:var(--font-mono);opacity:.45}
+/* ⚠️ 这一层是「被替换掉的旧文案」，但它的文字仍然要被读到。
+   实测 .45 → p50 4.00、.55 → 4.47，都不到正文的 4.5；.62 才达标。
+   再淡就只是一块看不清的装饰，而读者需要知道「旧的一层没动」。
+   check-image-contrast 逐像素守着这个下限。 */
+.maskdemo__old{background:linear-gradient(140deg,var(--color-primary-600),var(--color-primary-700));font-size:var(--fs-sm);font-family:var(--font-mono);opacity:.62}
 .maskdemo__new{background:linear-gradient(140deg,var(--color-ink-600),var(--color-ink-800));font-size:var(--fs-ui);font-weight:600;clip-path:inset(100% 0 0);animation:wipe 3.4s cubic-bezier(.22,.61,.36,1) infinite}
 .maskdemo__new span{display:block;animation:rise 3.4s cubic-bezier(.22,.61,.36,1) infinite;transform:translateY(16px)}
 @keyframes wipe{0%{clip-path:inset(100% 0 0)}28%{clip-path:inset(0)}78%{clip-path:inset(0)}100%{clip-path:inset(100% 0 0)}}
@@ -72,7 +76,7 @@ button.fitbtn .txt{font-size:var(--fs-ui);margin-top:8px;color:var(--text-headin
 .glass::after{content:"";position:absolute;inset:0;
   backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .glass--low::after{background:rgba(20,18,16,.30)}
-.glass--ok::after{background:rgba(20,18,16,.40)}
+.glass--ok::after{background:rgba(20,18,16,.54)}
 .glass--high::after{background:rgba(20,18,16,.62)}
 .glass__txt{position:relative;z-index:1;padding:14px;color:#fff;font-size:var(--fs-sm);line-height:1.6}
 .glass__txt b{display:block;font-size:var(--fs-ui);margin-bottom:2px}

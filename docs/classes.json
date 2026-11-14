@@ -5011,10 +5011,10 @@
         },
         {
           "name": "img-caption__desc",
-          "note": "文字垂直居中：整图作背景、文字只作一句 slogan 时。⚠️ 这一档不配遮罩，靠文字自己的阴影保证可读性。居中文字没有方向，任何「压哪一侧」的渐变都对不上；而整图均匀压暗会把图片蒙成灰纱 —— 用户看这张图，结果图没了。要压的其实只是文字周围那一小块面积，不是整张图。文字阴影的代价远小于压图：只影响笔画边缘几十像素，图的明暗、纹理、层次全部保留。深色图上白字加这层阴影后对比度稳定达标，浅色图上正好反过来压住笔画外缘的杂色。⚠️ 阴影要「近而深」，不要「远而淡」。0 2px 12px 这种大范围扩散会在文字周围糊出一圈灰晕，看起来像图片脏了；2px 的近距离 + 高不透明度才是「把字垫起来」而不是「打光」。",
+          "note": "说明文字也必须有阴影 —— 只有标题有的话，说明压在图片亮部时会散掉。实测：标题 p10 6.2，说明 p10 只有 1.2。两层阴影（近处实、远处散），与标题同一套语言，只是弱一档。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2621,
+          "line": 2624,
           "selector": ".img-caption--center .img-caption__desc",
           "media": "",
           "demos": [
@@ -5027,7 +5027,7 @@
           "note": "素材来源标注本项目大量使用外采/AI 素材，交付须标注来源。这个标记在正式站不出现，只在设计文档和交接阶段使用。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2641,
+          "line": 2646,
           "selector": ".img-credit",
           "media": "",
           "demos": [
@@ -5047,7 +5047,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 2682,
+          "line": 2687,
           "selector": ".icon",
           "media": "",
           "demos": [
@@ -5060,7 +5060,7 @@
           "note": "五个尺寸 —— 名称对应像素，不再有别的值",
           "kind": "组件",
           "file": "components.css",
-          "line": 2696,
+          "line": 2701,
           "selector": ".icon--16",
           "media": "",
           "demos": [],
@@ -5071,7 +5071,7 @@
           "note": "默认，正文内",
           "kind": "组件",
           "file": "components.css",
-          "line": 2697,
+          "line": 2702,
           "selector": ".icon--20",
           "media": "",
           "demos": [],
@@ -5082,7 +5082,7 @@
           "note": "按钮内、列表项",
           "kind": "组件",
           "file": "components.css",
-          "line": 2698,
+          "line": 2703,
           "selector": ".icon--24",
           "media": "",
           "demos": [],
@@ -5093,7 +5093,7 @@
           "note": "空状态",
           "kind": "组件",
           "file": "components.css",
-          "line": 2699,
+          "line": 2704,
           "selector": ".icon--32",
           "media": "",
           "demos": [],
@@ -5104,7 +5104,7 @@
           "note": "大号空状态、功能入口",
           "kind": "组件",
           "file": "components.css",
-          "line": 2700,
+          "line": 2705,
           "selector": ".icon--48",
           "media": "",
           "demos": [],
@@ -5115,7 +5115,7 @@
           "note": "实心图标（如状态圆点）取消描边设置",
           "kind": "组件",
           "file": "components.css",
-          "line": 2703,
+          "line": 2708,
           "selector": ".icon--filled",
           "media": "",
           "demos": [
@@ -5135,7 +5135,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 2711,
+          "line": 2716,
           "selector": ".dp",
           "media": "",
           "demos": [
@@ -5149,7 +5149,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 2720,
+          "line": 2725,
           "selector": ".dp__head",
           "media": "",
           "demos": [
@@ -5163,7 +5163,7 @@
           "note": "标题本身就是年月跳转的开关",
           "kind": "组件",
           "file": "components.css",
-          "line": 2727,
+          "line": 2732,
           "selector": ".dp__title",
           "media": "",
           "demos": [
@@ -5177,7 +5177,7 @@
           "note": "标题本身就是年月跳转的开关",
           "kind": "组件",
           "file": "components.css",
-          "line": 2744,
+          "line": 2749,
           "selector": ".dp__caret",
           "media": "",
           "demos": [
@@ -5190,7 +5190,7 @@
           "note": "年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2755,
+          "line": 2760,
           "selector": ".dp__picker",
           "media": "",
           "demos": [
@@ -5203,7 +5203,7 @@
           "note": "年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2756,
+          "line": 2761,
           "selector": ".dp__picker-head",
           "media": "",
           "demos": [
@@ -5216,7 +5216,7 @@
           "note": "年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2775,
+          "line": 2780,
           "selector": ".dp__picker-grid",
           "media": "",
           "demos": [
@@ -5229,7 +5229,7 @@
           "note": "年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2780,
+          "line": 2785,
           "selector": ".dp__picker-month",
           "media": "",
           "demos": [
@@ -5242,7 +5242,7 @@
           "note": "年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2791,
+          "line": 2796,
           "selector": ".dp__picker-month--current",
           "media": "",
           "demos": [
@@ -5255,7 +5255,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2800,
+          "line": 2805,
           "selector": ".dp__range-head",
           "media": "",
           "demos": [
@@ -5268,7 +5268,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2809,
+          "line": 2814,
           "selector": ".dp__range-start",
           "media": "",
           "demos": [
@@ -5281,7 +5281,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2822,
+          "line": 2827,
           "selector": ".dp__range-start--empty, .dp__range-start:disabled",
           "media": "",
           "demos": [
@@ -5294,7 +5294,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2829,
+          "line": 2834,
           "selector": ".dp__range-arrow",
           "media": "",
           "demos": [
@@ -5307,7 +5307,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2830,
+          "line": 2835,
           "selector": ".dp__range-end",
           "media": "",
           "demos": [
@@ -5320,7 +5320,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2831,
+          "line": 2836,
           "selector": ".dp__range-end--waiting",
           "media": "",
           "demos": [
@@ -5333,7 +5333,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2833,
+          "line": 2838,
           "selector": ".dp__nav",
           "media": "",
           "demos": [
@@ -5347,7 +5347,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2844,
+          "line": 2849,
           "selector": ".dp__grid",
           "media": "",
           "demos": [
@@ -5361,7 +5361,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2845,
+          "line": 2850,
           "selector": ".dp__dow",
           "media": "",
           "demos": [
@@ -5375,7 +5375,7 @@
           "note": "星期行是选日期时的必要参照，12px 半粗 —— 禁用档不够。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2853,
+          "line": 2858,
           "selector": ".dp__d",
           "media": "",
           "demos": [
@@ -5389,7 +5389,7 @@
           "note": "前后补的日子仍然可点 —— 用 --text-faint 而不是禁用档。与日历的「非本月弱化」是同一条规则：那些格子不是不可选。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2869,
+          "line": 2874,
           "selector": ".dp__d--muted",
           "media": "",
           "demos": [
@@ -5403,7 +5403,7 @@
           "note": "今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆",
           "kind": "组件",
           "file": "components.css",
-          "line": 2873,
+          "line": 2878,
           "selector": ".dp__d--today",
           "media": "",
           "demos": [
@@ -5417,7 +5417,7 @@
           "note": "区间内、但两端之外的日子：浅底 + 正常文字。不能用实心品牌块 —— 碧青实心底配白字只有 2.44:1，一整段都是这种字会糊。底用 --surface-tint-2，它本来就是「小面积高亮」的令牌。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2877,
+          "line": 2882,
           "selector": ".dp__d--in-range",
           "media": "",
           "demos": [
@@ -5431,7 +5431,7 @@
           "note": "两端是实心品牌块。区间中间那个格子两侧不留圆角，视觉上连成一条 —— 否则每格都是独立圆角，区间读成散点。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2885,
+          "line": 2890,
           "selector": ".dp__d--sel",
           "media": "",
           "demos": [
@@ -5445,7 +5445,7 @@
           "note": "起点右侧、终点左侧的格子把相邻的圆角抹平，让区间连成带",
           "kind": "组件",
           "file": "components.css",
-          "line": 2892,
+          "line": 2897,
           "selector": ".dp__d--sel.dp__d--range-start",
           "media": "",
           "demos": [
@@ -5459,7 +5459,7 @@
           "note": "起点右侧、终点左侧的格子把相邻的圆角抹平，让区间连成带",
           "kind": "组件",
           "file": "components.css",
-          "line": 2893,
+          "line": 2898,
           "selector": ".dp__d--sel.dp__d--range-end",
           "media": "",
           "demos": [
@@ -5473,7 +5473,7 @@
           "note": "起点就是终点（区间只有一天）时两侧都保留圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 2898,
+          "line": 2903,
           "selector": ".dp__foot",
           "media": "",
           "demos": [
@@ -5487,7 +5487,7 @@
           "note": "起点就是终点（区间只有一天）时两侧都保留圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 2909,
+          "line": 2914,
           "selector": ".dp__summary",
           "media": "",
           "demos": [
@@ -5500,7 +5500,7 @@
           "note": "起点就是终点（区间只有一天）时两侧都保留圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 2926,
+          "line": 2931,
           "selector": ".dp__link",
           "media": "",
           "demos": [
@@ -5513,7 +5513,7 @@
           "note": "与文字成对出现时的间距",
           "kind": "组件",
           "file": "components.css",
-          "line": 2936,
+          "line": 2941,
           "selector": ".icon-text",
           "media": "",
           "demos": [],
@@ -5524,7 +5524,7 @@
           "note": "图标按钮：点击区域与同档位控件等高，图标本身 20px",
           "kind": "组件",
           "file": "components.css",
-          "line": 2943,
+          "line": 2948,
           "selector": ".icon-btn",
           "media": "",
           "demos": [
@@ -5537,7 +5537,7 @@
           "note": "切换型图标按钮（收藏、置顶、静音）：靠 aria-pressed 表达「已开启」。⚠️ 底色用 --surface-tint-2 而不是 --color-primary-100：后者在深色下仍是浅底，配深色模式的浅字会看不清。这一对（底 + 字）是成对的。不带 [aria-pressed] 的普通按钮完全不受影响。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2974,
+          "line": 2979,
           "selector": ".icon-btn--sm",
           "media": "",
           "demos": [
@@ -5550,7 +5550,7 @@
           "note": "破坏性操作（删除、清空）。只换颜色，不动尺寸与点击区域 —— 红色图标按钮和中性图标按钮必须一样好点。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2982,
+          "line": 2987,
           "selector": ".icon-btn--danger",
           "media": "",
           "demos": [
@@ -5563,7 +5563,7 @@
           "note": "空状态/降级用的图形容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 2993,
+          "line": 2998,
           "selector": ".icon-plate",
           "media": "",
           "demos": [],
@@ -5574,7 +5574,7 @@
           "note": "空状态/降级用的图形容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 3003,
+          "line": 3008,
           "selector": ".icon-plate--error",
           "media": "",
           "demos": [],
@@ -5585,7 +5585,7 @@
           "note": "标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制",
           "kind": "组件",
           "file": "components.css",
-          "line": 3013,
+          "line": 3018,
           "selector": ".tabs__icon",
           "media": "",
           "demos": [
@@ -5598,7 +5598,7 @@
           "note": "标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制",
           "kind": "组件",
           "file": "components.css",
-          "line": 3015,
+          "line": 3020,
           "selector": ".tabs__count",
           "media": "",
           "demos": [
@@ -5611,7 +5611,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 3041,
+          "line": 3046,
           "selector": ".skeleton-set",
           "media": "",
           "demos": [
@@ -5624,7 +5624,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 3043,
+          "line": 3048,
           "selector": ".skeleton-set__body",
           "media": "",
           "demos": [
@@ -5637,7 +5637,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 3051,
+          "line": 3056,
           "selector": ".skeleton-set__row",
           "media": "",
           "demos": [
@@ -5650,7 +5650,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 3053,
+          "line": 3058,
           "selector": ".skeleton-set__row--head",
           "media": "",
           "demos": [
@@ -5663,7 +5663,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 3055,
+          "line": 3060,
           "selector": ".skeleton-set__avatar",
           "media": "",
           "demos": [
@@ -5676,7 +5676,7 @@
           "note": "卡片的媒体位：比例与顶部圆角跟 .card__media 一致，放进 .card 里时不会露出方角，也不会比真卡片矮一截。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3064,
+          "line": 3069,
           "selector": ".skeleton-set__media",
           "media": "",
           "demos": [
@@ -5689,7 +5689,7 @@
           "note": "卡片预设：媒体与正文之间的间距全部由正文区的 padding 给，所以关掉外层 gap —— 否则会变成 8 + 24 = 32，比真实卡片的 24 多一截。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3071,
+          "line": 3076,
           "selector": ".skeleton-set--card",
           "media": "",
           "demos": [],
@@ -5700,7 +5700,7 @@
           "note": "卡片预设：媒体与正文之间的间距全部由正文区的 padding 给，所以关掉外层 gap —— 否则会变成 8 + 24 = 32，比真实卡片的 24 多一截。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3074,
+          "line": 3079,
           "selector": ".skeleton-set--table .skeleton-set__row > .skeleton",
           "media": "",
           "demos": [],
@@ -5718,7 +5718,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 3106,
+          "line": 3111,
           "selector": ".calendar",
           "media": "",
           "demos": [
@@ -5731,7 +5731,7 @@
           "note": "标题行",
           "kind": "组件",
           "file": "components.css",
-          "line": 3121,
+          "line": 3126,
           "selector": ".calendar__head",
           "media": "",
           "demos": [
@@ -5744,7 +5744,7 @@
           "note": "标题行",
           "kind": "组件",
           "file": "components.css",
-          "line": 3129,
+          "line": 3134,
           "selector": ".calendar__title",
           "media": "",
           "demos": [
@@ -5757,7 +5757,7 @@
           "note": "标题按钮：点开年月面板。外观与普通标题一致 —— 它首先是个标题，其次才是按钮。悬停给一点底色，让人知道它能点；caret 是边框画的小三角，不额外引图标。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3145,
+          "line": 3150,
           "selector": ".calendar__title--button",
           "media": "",
           "demos": [
@@ -5770,7 +5770,7 @@
           "note": "下三角。边框画的，不用图标 —— 8px 的箭头在 16px 图标档里没有合适尺寸",
           "kind": "组件",
           "file": "components.css",
-          "line": 3175,
+          "line": 3180,
           "selector": ".calendar__caret",
           "media": "",
           "demos": [
@@ -5783,7 +5783,7 @@
           "note": "年月快速跳转",
           "kind": "组件",
           "file": "components.css",
-          "line": 3187,
+          "line": 3192,
           "selector": ".calendar__picker",
           "media": "",
           "demos": [
@@ -5796,7 +5796,7 @@
           "note": "年月快速跳转",
           "kind": "组件",
           "file": "components.css",
-          "line": 3195,
+          "line": 3200,
           "selector": ".calendar__picker-head",
           "media": "",
           "demos": [
@@ -5809,7 +5809,7 @@
           "note": "年月快速跳转",
           "kind": "组件",
           "file": "components.css",
-          "line": 3202,
+          "line": 3207,
           "selector": ".calendar__picker-year",
           "media": "",
           "demos": [
@@ -5822,7 +5822,7 @@
           "note": "四列十二月（窄容器）/ 六列 / 十二列一行（宽容器）。⚠️ 固定四列时，814px 的日历里一格 200px —— 「1月」两个字撑满一个200px 的方块，面板比日历本身还占地方。列数跟着容器走：窄（<520） 4 列 × 3 行中 6 列 × 2 行宽（≥720） 12 列 × 1 行12 个月一行排开，是「年月」这件事最紧凑的表达。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3216,
+          "line": 3221,
           "selector": ".calendar__picker-grid",
           "media": "",
           "demos": [
@@ -5835,7 +5835,7 @@
           "note": "四列十二月（窄容器）/ 六列 / 十二列一行（宽容器）。⚠️ 固定四列时，814px 的日历里一格 200px —— 「1月」两个字撑满一个200px 的方块，面板比日历本身还占地方。列数跟着容器走：窄（<520） 4 列 × 3 行中 6 列 × 2 行宽（≥720） 12 列 × 1 行12 个月一行排开，是「年月」这件事最紧凑的表达。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3234,
+          "line": 3239,
           "selector": ".calendar__picker-month",
           "media": "",
           "demos": [
@@ -5848,7 +5848,7 @@
           "note": "当前面板所在的月份：实心品牌块。它与「已选中日期」不是同一件事 —— 那个在格子上，这个只在面板里。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3257,
+          "line": 3262,
           "selector": ".calendar__picker-month--current",
           "media": "",
           "demos": [
@@ -5861,7 +5861,7 @@
           "note": "列宽必须与 .calendar__row 完全一致，否则表头和格子错位一格。两处都是 repeat(7, 1fr) + 同一个 gap。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3272,
+          "line": 3277,
           "selector": ".calendar__dow",
           "media": "",
           "demos": [
@@ -5874,7 +5874,7 @@
           "note": "列宽必须与 .calendar__row 完全一致，否则表头和格子错位一格。两处都是 repeat(7, 1fr) + 同一个 gap。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3279,
+          "line": 3284,
           "selector": ".calendar__dow-cell",
           "media": "",
           "demos": [
@@ -5887,7 +5887,7 @@
           "note": "网格",
           "kind": "组件",
           "file": "components.css",
-          "line": 3290,
+          "line": 3295,
           "selector": ".calendar__grid",
           "media": "",
           "demos": [
@@ -5900,7 +5900,7 @@
           "note": "网格",
           "kind": "组件",
           "file": "components.css",
-          "line": 3296,
+          "line": 3301,
           "selector": ".calendar__row",
           "media": "",
           "demos": [
@@ -5913,7 +5913,7 @@
           "note": "网格",
           "kind": "组件",
           "file": "components.css",
-          "line": 3302,
+          "line": 3307,
           "selector": ".calendar__cell",
           "media": "",
           "demos": [
@@ -5926,7 +5926,7 @@
           "note": "公历日。tabular-nums 让 1 和 28 占同样宽度，翻月时不抖。⚠️ 颜色是 --text-heading 不是 --text-body。这一档落差是给「本月 / 非本月」用的：本月 heading、非本月 secondary。用 body 对 secondary 时深色只有 217→194（差 23 级），月份边界在深色下基本看不出来。heading 对 secondary 是 244→194（差 50），浅色 23→107（差 84），两种模式下都读得出。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3341,
+          "line": 3346,
           "selector": ".calendar__day",
           "media": "",
           "demos": [
@@ -5939,7 +5939,7 @@
           "note": "农历第二行：节日 / 节气 / 农历月份（初一）/ 农历日，只显示其中一个。优先级见组件的 lunarLineOf —— 节日 > 节气 > 月份 > 日。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3350,
+          "line": 3355,
           "selector": ".calendar__lunar",
           "media": "",
           "demos": [
@@ -5952,7 +5952,7 @@
           "note": "初一的月份（「十月」「闰六月」）要比普通农历日重一档 —— 它是月份的边界标记，读者靠它判断这一段是农历几月。与农历日同色时，一串「初一」里那个「十月」会被当成普通日子略过。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3360,
+          "line": 3365,
           "selector": ".calendar__lunar--month",
           "media": "",
           "demos": [
@@ -5965,7 +5965,7 @@
           "note": "前后补的日子：整格退到背景里，但仍然可点（点它会选中并跳到那个月）。落差是三层，一层都不够：1. 公历日 heading → --text-faint（≈4.6:1，可点的最后可读档）2. 农历行再淡一档（透明度）—— 它是最次要的辅助信息，完整农历在下方详情条里始终可查3. 假日红跟着一起弱化（非本月的国庆也标，但退到 55%）⚠️ 用 --text-faint 不是 --text-muted。muted 是禁用档（浅色 3.03:1），拿它画可点的日子等于把「可选」画成「不可选」。⚠️ faint 已经是 4.5:1 边界，农历行再叠透明度会低于这条线 —— 有意为之：10px 的辅助字 + 主格子里有完整信息兜底。公历日那层保持达标。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3375,
+          "line": 3380,
           "selector": ".calendar__cell--muted .calendar__day",
           "media": "",
           "demos": [],
@@ -5976,7 +5976,7 @@
           "note": "节假日的日子：公历日与农历行都用假日红。⚠️ 红色在日历里表示「放假」，不是「出错」—— 不复用 --color-error-*。⚠️ 只标固定日期当天，不含调休（见 lunar/index.ts 的说明）。⚠️ 已选中的格子不套假日红：品牌实心底上再压红字会糊成一片，选中那一格有其他信号（实心底）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3389,
+          "line": 3394,
           "selector": ".calendar__cell--holiday .calendar__day",
           "media": "",
           "demos": [],
@@ -5987,7 +5987,7 @@
           "note": "非本月的假日仍然标明是假日，但跟着整格再退两档 —— 它是「下个月初的国庆」，与本月那几天不在一个层级。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3405,
+          "line": 3410,
           "selector": ".calendar__cell--holiday.calendar__cell--selected .calendar__day, .calendar__cel",
           "media": "",
           "demos": [],
@@ -5998,7 +5998,7 @@
           "note": "今天：细内环，不用主色实心 —— 实心会和「已选中」混淆。与日期面板的 .dp__d--today 同一套写法。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3412,
+          "line": 3417,
           "selector": ".calendar__cell--today",
           "media": "",
           "demos": [],
@@ -6009,7 +6009,7 @@
           "note": "禁用：颜色与光标一起降级。只降颜色会让人反复点。删除线只加在公历日上 —— 农历两个字加线会糊成一团。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3443,
+          "line": 3448,
           "selector": ".calendar__cell--disabled",
           "media": "",
           "demos": [],
@@ -6020,7 +6020,7 @@
           "note": "单周切片：一行七格，格子高一档 —— 周视图的价值就是每格能放东西。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3474,
+          "line": 3479,
           "selector": ".calendar__grid--week",
           "media": "",
           "demos": [
@@ -6033,7 +6033,7 @@
           "note": "格子里只留农历日（或节日名），完整信息落在这条。⚠️ 不能靠媒体查询在宽屏隐藏它。日历是按容器判宽窄的，而这条信息本身有用（闰月、节气 + 节日同时出现时格子里只能显示一个）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3483,
+          "line": 3488,
           "selector": ".calendar__detail",
           "media": "",
           "demos": [
@@ -6046,7 +6046,7 @@
           "note": "格子里只留农历日（或节日名），完整信息落在这条。⚠️ 不能靠媒体查询在宽屏隐藏它。日历是按容器判宽窄的，而这条信息本身有用（闰月、节气 + 节日同时出现时格子里只能显示一个）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3494,
+          "line": 3499,
           "selector": ".calendar__detail-label",
           "media": "",
           "demos": [
@@ -6059,7 +6059,7 @@
           "note": "「农历」「节气」这些标签本身是文字，不是装饰。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3500,
+          "line": 3505,
           "selector": ".calendar__detail-text",
           "media": "",
           "demos": [
@@ -6079,7 +6079,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 3550,
+          "line": 3555,
           "selector": ".number-anim, .countdown",
           "media": "",
           "demos": [
@@ -6092,7 +6092,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 3550,
+          "line": 3555,
           "selector": ".number-anim, .countdown",
           "media": "",
           "demos": [
@@ -6105,7 +6105,7 @@
           "note": "走完之后的默认观感：剩余时间不再是活信息，降到次要色。⚠️ 这不是「错误色」—— 到点不等于出错。要更醒目（或要红色）由使用方在外层覆盖；组件不提供 tone。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3563,
+          "line": 3568,
           "selector": ".countdown--finished",
           "media": "",
           "demos": [

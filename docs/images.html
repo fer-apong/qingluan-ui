@@ -701,7 +701,7 @@ img.<span class="k">addEventListener</span>(<span class="k">'load'</span>, () =&
         </div>
         <div class="demo__item">
           <span class="demo__lab">未压暗（白字读不清）</span>
-          <div class="img-frame img-frame--4x3 baked-bad">
+          <div class="img-frame img-frame--4x3 baked-bad" data-contrast-exempt="反例：这一格就是要演示白字压亮部读不清">
             <img src="demo/hero-workspace-960.webp" alt="">
             <div class="baked-txt"><b>专注产品研发</b><span>适合多场景使用</span></div>
           </div>
@@ -764,7 +764,10 @@ img.<span class="k">addEventListener</span>(<span class="k">'load'</span>, () =&
         <div class="demo__item">
           <span class="demo__lab">居中（整图作背景，不压图）</span>
           <div class="img-frame img-frame--4x3">
-            <img src="demo/hero-workspace-960.webp" alt="">
+            <!-- 居中档不压图、只靠文字阴影，所以必须挑一张**主体偏暗**的图：
+                 这张的中间是深色显示器，白字压得住。换成亮背景的图，
+                 文字会散掉 —— 文档正文写明了「这种情况应更换图片，不要加遮罩」。 -->
+            <img src="demo/hero-baked-demo.webp" alt="">
             <div class="img-caption img-caption--center">
               <div class="img-caption__title">把复杂留给系统</div>
               <div class="img-caption__desc">三步完成配置</div>

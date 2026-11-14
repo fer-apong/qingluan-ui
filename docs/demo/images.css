@@ -48,7 +48,12 @@ td:first-child{color:var(--text-secondary);white-space:nowrap}
 .viewport-sim .bar{height:22px;background:var(--surface-subtle);border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;padding:0 8px;gap:4px}
 .viewport-sim .bar i{width:6px;height:6px;border-radius:50%;background:var(--border-default)}
 .viewport-sim .stage{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;background-image:url("hero-workspace-960.webp");background-size:cover;background-position:50% 50%}
-.viewport-sim .scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,10,.72) 0%,rgba(10,10,10,.34) 42%,rgba(10,10,10,0) 72%)}
+/* ⚠️ 这三个数必须与发布类 .img-frame--scrim 一致（.78 / .62 / 88%）。
+   这几个模拟器的用途是「看 hero 在各设备上的实际样子」，渐变比发布类浅
+   就等于在教一个页面上不存在的效果；而这条演示用的是自己的 .scrim
+   div（不是发布类），改了组件它不会跟着变。
+   check-image-contrast 逐像素守着：改小一个数它就会报。 */
+.viewport-sim .scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,10,.78) 0%,rgba(10,10,10,.62) 38%,rgba(10,10,10,0) 88%)}
 .viewport-sim .txt{position:relative;z-index:1;color:#fff}
 .viewport-sim .txt .t{font-size:var(--fs-ui);font-weight:600;line-height:1.35}
 .viewport-sim .txt .d{font-size:var(--fs-xs);color:rgba(255,255,255,.8);margin-top:3px}
@@ -81,9 +86,11 @@ td:first-child{color:var(--text-secondary);white-space:nowrap}
    .baked-css 用同一张图，但渐变位置固定在上半 45%，
    一旦图片主体上移/更亮，这层遮罩就会盖住主体。 */
 .baked-css > img{filter:none}
+/* ⚠️ 这一格演示的是「不用烘焙、靠 CSS 叠层补」的做法，代价是**整图被压暗**：
+   遮罩只能均匀压，压少了底部的白字读不出来。这里就是那个代价的具体样子。
+   ⚠️ 0.55 不够：实测 p50 只有 4.25（正文要 4.5），白字仍然偏灰 ——
+      而「补得不够」这件事正是这一格要说明的风险，不能让数值悄悄达标。 */
 .baked-css::before{
   content:"";position:absolute;inset:0;z-index:1;
-  /* 注意：这里刻意压的是「上半部分」—— 为了让位于底部的白字能被压住，
-     实际项目里往往被迫压满整张图，图片就整体变暗了 */
-  background:linear-gradient(to bottom,rgba(0,0,0,.55) 0%,rgba(0,0,0,.55) 100%);
+  background:linear-gradient(to bottom,rgba(0,0,0,.72) 0%,rgba(0,0,0,.72) 100%);
 }
