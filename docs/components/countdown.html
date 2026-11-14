@@ -31,7 +31,7 @@
 <p class="sub">离某个时刻还剩多久。输入是一个<b>绝对时间点</b>，不是时长。</p>
 <h2 id="h2-外观">① 外观</h2>
 <p class="sub">默认显示 <code>HH:MM:SS</code>，剩余超过一天时自动在前面加上「N 天」。字号、字重、颜色全部继承外层 —— 组件不管大小，只管算得准。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="countdown-payment"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="countdown-payment"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
 import { UiCountdown } from &quot;ui-standards&quot;;
 
@@ -92,7 +92,7 @@ function restart(): void {
 .exam-card__done { display: flex; align-items: center; gap: var(--space-2); margin: 0; }
 &lt;/style&gt;</pre></div></div>
 <p class="sub">剩余超过 24 小时时自动带上天数 —— 不需要传任何属性：</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="countdown-event"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="countdown-event"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
 import { UiCountdown } from &quot;ui-standards&quot;;
 
@@ -147,7 +147,7 @@ const deadline = Date.now() + 30 * 60_000;
 <p class="sub"><code>target</code> 接受时间戳（毫秒）或 <code>Date</code> 对象。<b>改 <code>target</code> 就是重置</b> —— 组件没有 <code>reset()</code> 方法，也不需要。</p>
 <h3 id="h3-验证码重发">验证码重发</h3>
 <p class="sub">冷却时间从「点了发送」的那一刻开始算，所以每次点击都要重算一个新的目标。下面演示里是 30 秒，真实业务一般 60 秒 —— 只是数值不同，写法一样：</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="countdown-resend"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="countdown-resend"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
 import { UiCountdown } from &quot;ui-standards&quot;;
 
@@ -206,7 +206,7 @@ const target = computed(() =&gt; props.expireAt);
 <p class="sub"><code>finish</code> 每次「走到 0」只触发一次。改 <code>target</code> 到另一个未来时间会重新武装；改到一个已经过去的时间会立刻再触发一次。</p>
 <h3 id="h3-默认插槽">默认插槽</h3>
 <p class="sub">插槽拿到已经拆好的时分秒，数字怎么排、要不要单位、要不要方块，全由使用方决定：</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="countdown-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="countdown-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
 import { UiCountdown } from &quot;ui-standards&quot;;
 

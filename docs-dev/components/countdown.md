@@ -7,6 +7,7 @@
 默认显示 `HH:MM:SS`，剩余超过一天时自动在前面加上「N 天」。字号、字重、
 颜色全部继承外层 —— 组件不管大小，只管算得准。
 
+<!-- demo-layout: stack -->
 <!-- demo: countdown-payment -->
 
 ```vue
@@ -74,6 +75,7 @@ function restart(): void {
 
 剩余超过 24 小时时自动带上天数 —— 不需要传任何属性：
 
+<!-- demo-layout: stack -->
 <!-- demo: countdown-event -->
 
 ```vue
@@ -146,6 +148,7 @@ const deadline = Date.now() + 30 * 60_000;
 冷却时间从「点了发送」的那一刻开始算，所以每次点击都要重算一个新的目标。
 下面演示里是 30 秒，真实业务一般 60 秒 —— 只是数值不同，写法一样：
 
+<!-- demo-layout: stack -->
 <!-- demo: countdown-resend -->
 
 ```vue
@@ -241,6 +244,7 @@ const target = computed(() => props.expireAt);
 插槽拿到已经拆好的时分秒，数字怎么排、要不要单位、要不要方块，全由使用方
 决定：
 
+<!-- demo-layout: stack -->
 <!-- demo: countdown-slot -->
 
 ```vue

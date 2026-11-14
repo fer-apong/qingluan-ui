@@ -7,6 +7,7 @@
 最典型的用法是 KPI 卡：标签在上、大数字在中、补充说明在下。字号与字重
 由这张卡决定，组件只负责让数字滚动起来、并且宽度不抖。
 
+<!-- demo-layout: stack -->
 <!-- demo: number-animation-kpi -->
 
 ```vue
@@ -59,6 +60,7 @@ const round = ref(0);
 
 小数用 `precision` 控制，单位放在组件外面：
 
+<!-- demo-layout: stack -->
 <!-- demo: number-animation-percent -->
 
 ```vue
@@ -196,6 +198,7 @@ import { UiNumberAnimation } from "ui-standards";
 
 币种、小数位、单位都是业务事实，不是组件属性。用 `formatter` 接管：
 
+<!-- demo-layout: stack -->
 <!-- demo: number-animation-currency -->
 
 ```vue
@@ -254,6 +257,7 @@ const formatCny = (value: number) => cny.format(value);
 
 接口推送新数据时，数字从**当前显示值**接到新目标，不回到起点：
 
+<!-- demo-layout: stack -->
 <!-- demo: number-animation-change -->
 
 ```vue

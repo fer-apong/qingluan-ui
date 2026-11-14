@@ -31,7 +31,7 @@
 <p class="sub">一个数从 A 滚到 B。读者感知到「变了多少」，而不是「突然换了一个数」。</p>
 <h2 id="h2-外观">① 外观</h2>
 <p class="sub">最典型的用法是 KPI 卡：标签在上、大数字在中、补充说明在下。字号与字重由这张卡决定，组件只负责让数字滚动起来、并且宽度不抖。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-kpi"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-kpi"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
 import { UiNumberAnimation } from &quot;ui-standards&quot;;
 
@@ -75,7 +75,7 @@ const round = ref(0);
 &lt;/style&gt;</pre></div></div>
 <p class="sub">重新播放靠改 <code>key</code> 让组件重新挂载 —— 这比加一个 <code>autoplay</code> / <code>replay</code> 属性干净：挂载即播放，是同一个规则。</p>
 <p class="sub">小数用 <code>precision</code> 控制，单位放在组件外面：</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-percent"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-percent"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
 import { UiNumberAnimation } from &quot;ui-standards&quot;;
 
@@ -186,7 +186,7 @@ import { UiNumberAnimation } from &quot;ui-standards&quot;;
 <p class="sub"><b>卡片宽度由数字位数决定，不能写死。</b> 上面那条 <code>minmax()</code> 的下限是 200px，不是随手取的：<code>84,213</code> 在 44px 字号下宽约 150px，加上卡片内边距约 34px 就到 184px；下限给 160px 时这一档已经顶满，再多一位（<code>1,248,000</code>）就直接溢到相邻卡片上。位数会变的数字，容器必须能跟着长。</p>
 <h3 id="h3-金额与自定义格式">金额与自定义格式</h3>
 <p class="sub">币种、小数位、单位都是业务事实，不是组件属性。用 <code>formatter</code> 接管：</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-currency"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-currency"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
 import { UiNumberAnimation } from &quot;ui-standards&quot;;
 
@@ -236,7 +236,7 @@ const formatCny = (value: number) =&gt; cny.format(value);
 <p class="sub"><code>formatter</code> 一旦给了，<code>precision</code> / <code>separator</code> / <code>locale</code> 全部忽略。</p>
 <h3 id="h3-目标值在动画中变化">目标值在动画中变化</h3>
 <p class="sub">接口推送新数据时，数字从<b>当前显示值</b>接到新目标，不回到起点：</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-change"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-change"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
 import { UiNumberAnimation } from &quot;ui-standards&quot;;
 
