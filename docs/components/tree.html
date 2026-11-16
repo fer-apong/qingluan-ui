@@ -206,6 +206,22 @@ function move(id: TreeKey, delta: number): void {
 &lt;/template&gt;</pre></div></div>
 <p class="sub"><b>排序用按钮，不用拖拽。</b> 触摸设备没有 hover 与拖放，键盘用户更用不了；按钮方案三种输入方式都能用，而且「能不能改层级、根节点能不能移动」这类业务规则写在你自己的 handler 里，组件不替你猜。</p>
 <p class="sub"><code>#node</code> 的作用域给了 <code>index</code> 与 <code>parentId</code>，所以「第一项的上移该禁用」这类判断不用自己从树里反查。</p>
+<h3 id="h3-默认形态-只为节点配图标">默认形态 · 只为节点配图标</h3>
+<p class="sub">不写插槽也能有图标：给 <code>TreeItem.icon</code> 一个 Tabler 图标名即可。这是<b>不配置任何插槽时的默认形态</b>，完整演示见 ④ 段。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="tree-default"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTree :items=&quot;defaultTree&quot; label=&quot;系统设置&quot; v-model:selected=&quot;defaultSelected&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const defaultTree: TreeItem[] = [
+  {
+    id: &quot;account&quot;,
+    label: &quot;账号&quot;,
+    icon: &quot;user&quot;,
+    children: [
+      { id: &quot;account-profile&quot;, label: &quot;个人资料&quot;, icon: &quot;user&quot; },
+      { id: &quot;account-security&quot;, label: &quot;登录与安全&quot;, icon: &quot;shield&quot; },
+    ],
+  },
+  { id: &quot;billing&quot;, label: &quot;账单&quot;, icon: &quot;credit-card&quot; },
+];</pre>
+<p class="sub"><code>icon</code> 只决定节点内容那一段的图标；展开箭头由组件按「有没有子级」自己画，不需要你配。</p>
 <h3 id="h3-单选-只选不勾">单选 · 只选不勾</h3>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="tree-select"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTree
   v-model:selected=&quot;selectedDept&quot;
@@ -324,7 +340,48 @@ const stateSelected = ref&lt;TreeKey | null&gt;(null);
 <pre class="lang-ts">const byId = new Map(flatItems.map((i) =&gt; [i.id, i]));
 const leaves = checked.value.filter((id) =&gt; !byId.get(id)?.children?.length);</pre>
 <h3 id="h3-node-插槽"><code>#node</code> 插槽</h3>
-<p class="sub">默认节点内容是「图标 + 文字」。<code>#node</code> 会整块替换掉这一段 —— 展开箭头与勾选框仍由组件负责，不用你在插槽里重画。</p>
+<p class="sub">默认节点内容是「图标 + 文字」。<b>不写插槽时，图标来自 <code>TreeItem.icon</code></b> —— 不传 <code>icon</code> 就只有一个文字标签。这是默认形态：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="tree-default"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiTree } from &quot;ui-standards&quot;;
+import type { TreeItem, TreeKey } from &quot;ui-standards&quot;;
+
+const defaultTree: TreeItem[] = [
+  {
+    id: &quot;account&quot;,
+    label: &quot;账号&quot;,
+    icon: &quot;user&quot;,
+    children: [
+      { id: &quot;account-profile&quot;, label: &quot;个人资料&quot;, icon: &quot;user&quot; },
+      { id: &quot;account-security&quot;, label: &quot;登录与安全&quot;, icon: &quot;shield&quot; },
+    ],
+  },
+  {
+    id: &quot;notify&quot;,
+    label: &quot;通知&quot;,
+    icon: &quot;bell&quot;,
+    children: [
+      { id: &quot;notify-mail&quot;, label: &quot;邮件通知&quot;, icon: &quot;bell&quot; },
+      { id: &quot;notify-push&quot;, label: &quot;推送通知&quot;, icon: &quot;bell&quot; },
+    ],
+  },
+  { id: &quot;billing&quot;, label: &quot;账单&quot;, icon: &quot;credit-card&quot; },
+  { id: &quot;api&quot;, label: &quot;接口密钥&quot;, icon: &quot;key&quot; },
+];
+
+const defaultSelected = ref&lt;TreeKey | null&gt;(&quot;account&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiTree
+    :items=&quot;defaultTree&quot;
+    label=&quot;系统设置&quot;
+    :default-expanded=&quot;['account', 'notify']&quot;
+    v-model:selected=&quot;defaultSelected&quot;
+  /&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub">图标名与 <code>UiIcon</code> 同一套（Tabler）。<b>展开箭头不算在 <code>icon</code> 里</b> —— 它由组件按「有没有子级」自己画，<code>item.icon</code> 只影响节点内容那一段。</p>
+<p class="sub">要换成更复杂的内容（人数、徽章、行内按钮、自定义图标按层级变）时， <code>#node</code> 会<b>整块替换</b>掉「图标 + 文字」这一段；展开箭头与勾选框仍由组件负责，不用你在插槽里重画。</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="tree-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;template&gt;
   &lt;UiTree
     :items=&quot;stateTree&quot;

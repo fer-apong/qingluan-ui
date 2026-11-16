@@ -213,6 +213,35 @@ function move(id: TreeKey, delta: number): void {
 `#node` 的作用域给了 `index` 与 `parentId`，所以「第一项的上移该禁用」
 这类判断不用自己从树里反查。
 
+### 默认形态 · 只为节点配图标
+
+不写插槽也能有图标：给 `TreeItem.icon` 一个 Tabler 图标名即可。
+这是**不配置任何插槽时的默认形态**，完整演示见 ④ 段。
+
+<!-- demo: tree-default -->
+
+```vue
+<UiTree :items="defaultTree" label="系统设置" v-model:selected="defaultSelected" />
+```
+
+```ts
+const defaultTree: TreeItem[] = [
+  {
+    id: "account",
+    label: "账号",
+    icon: "user",
+    children: [
+      { id: "account-profile", label: "个人资料", icon: "user" },
+      { id: "account-security", label: "登录与安全", icon: "shield" },
+    ],
+  },
+  { id: "billing", label: "账单", icon: "credit-card" },
+];
+```
+
+`icon` 只决定节点内容那一段的图标；展开箭头由组件按「有没有子级」自己画，
+不需要你配。
+
 ### 单选 · 只选不勾
 
 <!-- demo: tree-select -->
@@ -425,8 +454,60 @@ const leaves = checked.value.filter((id) => !byId.get(id)?.children?.length);
 
 ### `#node` 插槽
 
-默认节点内容是「图标 + 文字」。`#node` 会整块替换掉这一段 ——
-展开箭头与勾选框仍由组件负责，不用你在插槽里重画。
+默认节点内容是「图标 + 文字」。**不写插槽时，图标来自 `TreeItem.icon`** ——
+不传 `icon` 就只有一个文字标签。这是默认形态：
+
+<!-- demo-layout: stack -->
+<!-- demo: tree-default -->
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiTree } from "ui-standards";
+import type { TreeItem, TreeKey } from "ui-standards";
+
+const defaultTree: TreeItem[] = [
+  {
+    id: "account",
+    label: "账号",
+    icon: "user",
+    children: [
+      { id: "account-profile", label: "个人资料", icon: "user" },
+      { id: "account-security", label: "登录与安全", icon: "shield" },
+    ],
+  },
+  {
+    id: "notify",
+    label: "通知",
+    icon: "bell",
+    children: [
+      { id: "notify-mail", label: "邮件通知", icon: "bell" },
+      { id: "notify-push", label: "推送通知", icon: "bell" },
+    ],
+  },
+  { id: "billing", label: "账单", icon: "credit-card" },
+  { id: "api", label: "接口密钥", icon: "key" },
+];
+
+const defaultSelected = ref<TreeKey | null>("account");
+</script>
+
+<template>
+  <UiTree
+    :items="defaultTree"
+    label="系统设置"
+    :default-expanded="['account', 'notify']"
+    v-model:selected="defaultSelected"
+  />
+</template>
+```
+
+图标名与 `UiIcon` 同一套（Tabler）。**展开箭头不算在 `icon` 里** ——
+它由组件按「有没有子级」自己画，`item.icon` 只影响节点内容那一段。
+
+要换成更复杂的内容（人数、徽章、行内按钮、自定义图标按层级变）时，
+`#node` 会**整块替换**掉「图标 + 文字」这一段；展开箭头与勾选框仍由组件
+负责，不用你在插槽里重画。
 
 <!-- demo-layout: stack -->
 <!-- demo: tree-slot -->

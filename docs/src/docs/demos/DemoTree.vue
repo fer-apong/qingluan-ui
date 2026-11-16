@@ -124,6 +124,22 @@
     />
   </div>
 
+  <!-- 默认渲染：只用 items 里的 icon + label，完全不写插槽。
+       这是「不配置任何插槽时它长什么样」的答案 —— 读者要知道默认值，
+       否则会以为必须先写一个 #node 才能有图标。 -->
+  <div v-else-if="variant === 'default'" class="treedemo">
+    <UiTree
+      :items="defaultTree"
+      label="系统设置"
+      :default-expanded="['account', 'notify']"
+      v-model:selected="defaultSelected"
+    />
+    <p class="sub">
+      选中：{{ defaultSelected ?? "（未选）" }}。没有写任何插槽 ——
+      图标来自 <code>item.icon</code>。
+    </p>
+  </div>
+
   <!-- 三个状态各自独立：一块面板同时显示三个 v-model 的当前值，
        点行 / 点方块 / 点箭头各看一次就知道它们互不牵连。 -->
   <div v-else-if="variant === 'state'" class="treedemo">
@@ -363,6 +379,33 @@ const deptTree: TreeItem[] = [
 ];
 
 const selectedDept = ref<TreeKey | null>("tech");
+
+/* ---------- 默认渲染：图标来自 item.icon ---------- */
+
+const defaultTree: TreeItem[] = [
+  {
+    id: "account",
+    label: "账号",
+    icon: "user",
+    children: [
+      { id: "account-profile", label: "个人资料", icon: "user" },
+      { id: "account-security", label: "登录与安全", icon: "shield" },
+    ],
+  },
+  {
+    id: "notify",
+    label: "通知",
+    icon: "bell",
+    children: [
+      { id: "notify-mail", label: "邮件通知", icon: "bell" },
+      { id: "notify-push", label: "推送通知", icon: "bell" },
+    ],
+  },
+  { id: "billing", label: "账单", icon: "credit-card" },
+  { id: "api", label: "接口密钥", icon: "key" },
+];
+
+const defaultSelected = ref<TreeKey | null>("account");
 
 /* ---------- 三个状态各自独立 ---------- */
 

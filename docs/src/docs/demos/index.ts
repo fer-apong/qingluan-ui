@@ -620,7 +620,10 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "tree-disabled": defineComponent({
     setup: () => () => h(DemoTree, { variant: "disabled" }),
   }),
-  /* ④ 段：三个状态独立 / 插槽作用域 / 对外方法 */
+  /* ④ 段：默认渲染 / 三个状态独立 / 插槽作用域 / 对外方法 */
+  "tree-default": defineComponent({
+    setup: () => () => h(DemoTree, { variant: "default" }),
+  }),
   "tree-state": defineComponent({
     setup: () => () => h(DemoTree, { variant: "state" }),
   }),
