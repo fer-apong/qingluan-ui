@@ -79,11 +79,14 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：本轮（树补默认节点形态演示）的改动已提交，
-  `v2.13.2` 的 tag 打在当前提交上
-- 基线：`v2.13.2` 是当前基线 —— 组件页补上「只为节点配图标、不写插槽」的
-  默认形态演示（此前所有演示的图标都来自 `#node`，`TreeItem.icon` 没被验证）。
-  `v2.13.1` 修了勾选框点不动与整树禁用时勾选框被隐藏。
+- 工作区：本轮（新增 `UiDescList` / `UiProgress` + 模板注释检查）的改动
+  已提交，`v2.14.0` 的 tag 打在当前提交上
+- 基线：`v2.14.0` 是当前基线 —— 两个「规范里推荐、库里没有」的组件补上了：
+  `UiDescList`（详情页字段表，`pages.html` 一直在推荐 `.desc-list` 却没有
+  组件）与 `UiProgress`（`form.html` 原本标注「纯 CSS 类」）。
+  新增 `scripts/check-vue-template-comments.mjs`。
+  `v2.13.2` 给树补了默认节点形态演示；`v2.13.1` 修了勾选框点不动与
+  整树禁用时勾选框被隐藏。
   `v2.13.0` 新增 `UiTree` 本身（展开 / 选中 / 级联勾选 + 半选 / 过滤 /
   `#node` 插槽 / 表单集成）。
   上一个基线 `v2.12.0` 让文档站可部署到子路径（`DOCS_BASE`）；
@@ -116,6 +119,17 @@
   文字」而所有演示都在用插槽时，那个默认值等于没验过。
   **`UiIcon` 的 class 合并在它自己的 `<svg>` 上**：`.tree__icon` 就是 svg，
   用 `.tree__icon svg` 选会得到 0 个，看着像图标没渲染。
+- 版本：`2.14.0`。**描述列表的历史遗留已收口**：`pages.html` 长期推荐
+  `.desc-list` 而库里没有组件 —— 规范与实现自相矛盾，比「缺组件」严重。
+  它做成组件的理由不是样式（CSS 早就有），是 `<dl>` 语义、空值占位、
+  容器宽度断点这三件手写会漏的事。
+  **左列宽度必须整张表统一**：每行各自 grid 时按自己那行的标签算
+  `max-content`，短标签的行与长标签的行左列不等宽，右列起点逐行漂移。
+  正解是外层定列 + 每行 `subgrid`（Baseline 2023）。实测数据见存档。
+  **进度条的确定 / 不确定由「传不传 value」表达，不是一个布尔属性** ——
+  与「可选布尔值不许兜底 false」正好相反：这里缺席本身就是有意义的值。
+  **`aria-valuenow` 是它存在的核心理由**，手写 `<div class="progress">`
+  几乎一定漏，漏了读屏只念「进度条」。
 - 进行中：组件页按「一页页过」整理。已过 25 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer /
   prose / side-nav / breadcrumb / list / steps / step-tabs / back-to-top /
@@ -621,6 +635,12 @@
   ㉔ 手写页的标题选择器必须带 `.container > section >` 这一层，且不能改成
      后代选择器（`bd5dd12` 与 v2.4.28 各踩过一头：前者漏了这层导致 15 页
      标题静默退化，后者一度想用 `:is()` 后代写法会重新漏进演示区）
+  ㉖ **「规范推荐了、库里没有」是最该优先补的一类缺口。** `desc-list`
+     与 `progress` 都是这种：`pages.html` 与 `form.html` 拿它们当标准
+     写法推荐，读者抄了才发现没有组件，而 `classes.html` 里那些类一直
+     标着「未演示」。这类缺口的判据不是「用得多不多」，是「文档在不在
+     推荐它」—— 排查办法：`grep` 一遍 `docs/*.html`，看哪些类名出现在
+     推荐段落里，再去 `src/vue/index.ts` 确认有没有对应组件。
   ㉕ **SSR 只能拿 `dist/` 的产物验，不能用 `vite-node`。** 在 `vite-node`
      里跑 `renderToString` 会让所有用 `UiField` 的组件崩
      （`Cannot read properties of null (reading 'ce')`），`UiInput` /

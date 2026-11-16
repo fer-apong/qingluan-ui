@@ -184,13 +184,49 @@
 
 /* ---------- 描述列表 ---------- */
 
+/* ⚠️ 两个容易写错的地方：
+
+   ① 左列宽度必须**整张表统一**。
+      结构是 dl > div.desc-list__row > (dt + dd)，如果让每一行各自
+      做一个 grid，那每行的 max-content 只按自己那个标签算 ——
+      「客户」28px、「收货地址」56px，于是右列起点逐行漂移，
+      看起来像没对齐。实测过：右列 x 在 333 / 347 / 361 三档之间跳。
+
+      正解是外层 dl 定列宽、每行用 subgrid 继承这两列。
+      subgrid 属于 Baseline 2023（Safari 16+），本仓库基线是 2024，
+      可以用。
+
+   ② 不写死左列像素。
+      给固定宽度会在长标签上截断，而截断的标签是最难查的一类内容
+      缺陷 —— 读者以为字段没了。
+
+   ⚠️ 也要兼容「直接 dt/dd、没有 row 包装」的手写标记（classes.html
+      里是公开写法）：那种结构在外层 dl 上本来就是两列 grid，
+      下面的 subgrid 规则不参与。 */
 .desc-list {
+  /* 按自身宽度判窄屏，不按视口 —— 同一个详情页放进 320 宽的侧栏里时，
+     1280 的视口仍然是「窄」，媒体查询判不出来。与日历同一条理由。 */
+  container-type: inline-size;
+
   display: grid;
-  grid-template-columns: max-content 1fr;
+  /* 左列按所有行的最长标签取宽（整张表统一），右列吃掉剩余空间 */
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: var(--space-3) var(--space-6);
   margin: 0;
   font-size: var(--fs-ui);
   line-height: 1.7;
+}
+
+/* 组件渲染的行：把自己接进外层的两列，而不是另起一套 grid。
+   ⚠️ 不要写成 display: grid + 自己的 grid-template-columns ——
+      那正是「每行各算列宽」的错法。 */
+.desc-list__row {
+  display: grid;
+  grid-template-columns: subgrid;
+  /* 这一行只占两列，横向与父级对齐；纵向自己一行 */
+  grid-column: 1 / -1;
+  /* 行内两组（dt/dd）之间的纵向间距由父级的 row-gap 给，
+     这里不能再加 —— 叠加会让行距变成三倍。 */
 }
 
 .desc-list__term {
@@ -201,22 +237,54 @@
 .desc-list__detail {
   margin: 0;
   color: var(--text-body);
+  /* 长 URL、长编号必须能折行 —— 否则整行被撑宽，
+     在窄容器里造成横向滚动。 */
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-/* 窄屏堆叠：两列在 400px 以下会挤成一列两个字 */
-@media (max-width: 640px) {
+/* 一个 dt 配多个 dd 时（插槽版），后续的 dd 都落在右列 */
+.desc-list__row > .desc-list__detail:not(:first-of-type) {
+  grid-column: 2;
+}
+
+/* 空值占位。用「—」而不是留白：留白会让读者以为这一项不存在，
+   而实际上是「有过这个字段、值为空」。两者在详情页里含义不同。 */
+.desc-list__empty {
+  color: var(--text-faint);
+}
+
+/* 窄容器堆叠：两列在 420px 以下会挤成一列两三个字。
+   两种结构（行包装 / 直接 dt-dd）都要覆盖。 */
+@container (max-width: 420px) {
   .desc-list {
     grid-template-columns: 1fr;
     gap: var(--space-1);
   }
 
+  /* subgrid 只剩一列，dt/dd 自然各占一行 —— 不需要额外规则 */
   .desc-list__term {
     font-size: var(--fs-sm);
-    margin-top: var(--space-2);
   }
 
-  .desc-list__term:first-child { margin-top: 0; }
+  /* 直接 dt/dd 结构下，标签与上一个值之间要留一点空 */
+  .desc-list > .desc-list__term:not(:first-child) {
+    margin-top: var(--space-2);
+  }
+}
+
+/* 强制堆叠（页面要求窄栏，但容器本身够宽） */
+.desc-list--stack {
+  grid-template-columns: 1fr;
+  gap: var(--space-1);
+}
+
+.desc-list--stack .desc-list__term {
+  font-size: var(--fs-sm);
+}
+
+.desc-list--stack > .desc-list__term:not(:first-child) {
+  margin-top: var(--space-2);
 }
 
 /* ============================================================
@@ -518,11 +586,37 @@
 
 /* ============================================================
    进度条补充：不确定态
+   ---------------------------------------------------------
+   `.progress--indeterminate` 由 UiProgress 在「不传 value」时自己加。
+   ⚠️ 外层要 position: relative —— 平移用的是 transform，
+      没有定位上下文时它会相对最近的定位祖先跑，跑到进度条外面。
+      而 .progress 有 overflow: hidden，正好把它裁掉，
+      看起来就是「条一直在原地不动」。
+   ⚠️ 减少动效时要有一个能读懂的静态观感：40% 宽度停在左侧，
+      而不是「一条都没有」（后者看起来像 bug）。
    ============================================================ */
 
+.progress--indeterminate {
+  position: relative;
+}
+
 .progress--indeterminate .progress__bar {
+  /* 不确定态没有真实进度，宽度写死 40% 作为扫描线 */
   width: 40%;
-  animation: progress-indeterminate 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .progress--indeterminate .progress__bar {
+    animation: progress-indeterminate 1.4s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 不动时停在靠左的位置，读者仍然看得出「这里在等」 */
+  .progress--indeterminate .progress__bar {
+    transform: translateX(0);
+    opacity: 0.6;
+  }
 }
 
 @keyframes progress-indeterminate {

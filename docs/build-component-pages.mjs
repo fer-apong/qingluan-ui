@@ -60,6 +60,10 @@ const CATEGORIES = [
     slugs: [
       "site-header", "site-footer", "page-head", "card", "prose",
       "side-nav", "breadcrumb", "list", "steps", "step-tabs", "back-to-top",
+      /* desc-list 排在这里而不是「表单字段」：它不出现在表单里，
+         是详情页的正文结构 —— 与 page-head / card 是同一类。
+         判据仍是「读者会在哪一类里找它」：查详情页骨架的人看「结构」。 */
+      "desc-list",
     ],
   },
   {
@@ -68,12 +72,12 @@ const CATEGORIES = [
     slugs: ["empty", "skeleton"],
   },
   {
-    /* 「数据展示」不是「其他」的垃圾桶入口：这两个组件回答的是
-       「还剩多久」与「一个数从 A 变到 B」，读者找 KPI 卡与订单超时
-       会来这里，不会去表单或浮层里翻。 */
+    /* 「数据展示」不是「其他」的垃圾桶入口：这几个组件回答的是
+       「还剩多久」「一个数从 A 变到 B」「这个任务走到哪了」，
+       读者找 KPI 卡、订单超时、上传进度会来这里，不会去表单里翻。 */
     id: "data",
     title: "数据展示",
-    slugs: ["countdown", "number-animation"],
+    slugs: ["countdown", "number-animation", "progress"],
   },
   {
     id: "theme",

@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 694
+    "total": 699
   },
   "groups": [
     {
@@ -2343,14 +2343,28 @@
           "name": "progress",
           "selector": ".progress",
           "kind": "组件",
-          "note": "进度条（文件上传、表单提交都能用）",
+          "note": "两档高度。sm 用于表格行内与文件列表（挤在文字旁边），md 用于大面积等待（整页加载、批量导入）。",
+          "file": "components.css"
+        },
+        {
+          "name": "progress--sm",
+          "selector": ".progress--sm",
+          "kind": "组件",
+          "note": "两档高度。sm 用于表格行内与文件列表（挤在文字旁边），md 用于大面积等待（整页加载、批量导入）。",
+          "file": "components.css"
+        },
+        {
+          "name": "progress--md",
+          "selector": ".progress--md",
+          "kind": "组件",
+          "note": "两档高度。sm 用于表格行内与文件列表（挤在文字旁边），md 用于大面积等待（整页加载、批量导入）。",
           "file": "components.css"
         },
         {
           "name": "progress__bar",
           "selector": ".progress__bar",
           "kind": "组件",
-          "note": "进度条（文件上传、表单提交都能用）",
+          "note": "两档高度。sm 用于表格行内与文件列表（挤在文字旁边），md 用于大面积等待（整页加载、批量导入）。",
           "file": "components.css"
         },
         {
@@ -4849,21 +4863,42 @@
           "name": "desc-list",
           "selector": ".desc-list",
           "kind": "组件",
-          "note": "描述列表",
+          "note": "⚠️ 两个容易写错的地方：① 左列宽度必须**整张表统一**。结构是 dl > div.desc-list__row > (dt + dd)，如果让每一行各自做一个 grid，那每行的 max-content 只按自己那个标签算 —— 「客户」28px、「收货地址」56px，于是右列起点逐行漂移，看起来像没对齐。实测过：右列 x 在 333 / 347 / 361 三档之间跳。正解是外层 dl 定列宽、每行用 subgrid 继承这两列。subgrid 属于 Baseline 2023（Safari 16+），本仓库基线是 2024，可以用。② 不写死左列像素。给固定宽度会在长标签上截断，而截断的标签是最难查的一类内容缺陷 —— 读者以为字段没了。⚠️ 也要兼容「直接 dt/dd、没有 row 包装」的手写标记（classes.html 里是公开写法）：那种结构在外层 dl 上本来就是两列 grid，下面的 subgrid 规则不参与。",
+          "file": "components-content.css"
+        },
+        {
+          "name": "desc-list__row",
+          "selector": ".desc-list__row",
+          "kind": "组件",
+          "note": "组件渲染的行：把自己接进外层的两列，而不是另起一套 grid。⚠️ 不要写成 display: grid + 自己的 grid-template-columns —— 那正是「每行各算列宽」的错法。",
           "file": "components-content.css"
         },
         {
           "name": "desc-list__term",
           "selector": ".desc-list__term",
           "kind": "组件",
-          "note": "描述列表",
+          "note": "行内两组（dt/dd）之间的纵向间距由父级的 row-gap 给，这里不能再加 —— 叠加会让行距变成三倍。",
           "file": "components-content.css"
         },
         {
           "name": "desc-list__detail",
           "selector": ".desc-list__detail",
           "kind": "组件",
-          "note": "描述列表",
+          "note": "行内两组（dt/dd）之间的纵向间距由父级的 row-gap 给，这里不能再加 —— 叠加会让行距变成三倍。",
+          "file": "components-content.css"
+        },
+        {
+          "name": "desc-list__empty",
+          "selector": ".desc-list__empty",
+          "kind": "组件",
+          "note": "空值占位。用「—」而不是留白：留白会让读者以为这一项不存在，而实际上是「有过这个字段、值为空」。两者在详情页里含义不同。",
+          "file": "components-content.css"
+        },
+        {
+          "name": "desc-list--stack",
+          "selector": ".desc-list--stack",
+          "kind": "组件",
+          "note": "强制堆叠（页面要求窄栏，但容器本身够宽）",
           "file": "components-content.css"
         }
       ]
@@ -4994,7 +5029,7 @@
       "classes": [
         {
           "name": "progress--indeterminate",
-          "selector": ".progress--indeterminate .progress__bar",
+          "selector": ".progress--indeterminate",
           "kind": "组件",
           "note": "",
           "file": "components-content.css"

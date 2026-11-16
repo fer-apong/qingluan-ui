@@ -1253,13 +1253,22 @@
 }
 .file__remove:hover { background: var(--color-error-bg); color: var(--color-error-text); }
 
-/* ---------- 进度条（文件上传、表单提交都能用） ---------- */
+/* ---------- 进度条（文件上传、表单提交、长任务都能用） ---------- */
+
+/* 两档高度。sm 用于表格行内与文件列表（挤在文字旁边），
+   md 用于大面积等待（整页加载、批量导入）。 */
 .progress {
-  height: 4px;
+  --progress-h: 4px;
+
+  height: var(--progress-h);
   background: var(--surface-subtle);
   border-radius: var(--radius-pill);
   overflow: hidden;
 }
+
+.progress--sm { --progress-h: 4px; }
+.progress--md { --progress-h: 8px; }
+
 .progress__bar {
   display: block;   /* span 默认行内，height 不生效 —— 不写这行填充看不见 */
   /* 进度值走 --pct：内联只传一个数，样式仍然全在 CSS 里。

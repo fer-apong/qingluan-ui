@@ -100,8 +100,8 @@
 
   <section>
     <h2>03 详情页：面包屑 → 标题 → 字段 → 操作</h2>
-    <p class="sub">详情页的难点不是排版，是<b>字段多而不乱</b>。用 <span class="mono">.desc-list</span> 的
-      label-value 两列栅格：左列标签等宽对齐、右列取值左对齐，纵向一眼能扫。</p>
+    <p class="sub">详情页的难点不是排版，是<b>字段多而不乱</b>。用 <span class="mono">UiDescList</span> 的
+      label-value 两列：左列标签等宽对齐、右列取值左对齐，纵向一眼能扫。字段有值但为空时会显示占位符，不留白。</p>
 
     <div class="shapedemo"><div data-demo="shape-detail"></div></div>
 
@@ -114,19 +114,8 @@
     &lt;<span class="k">template</span> #meta&gt;&lt;<span class="k">span</span>&gt;华南仓&lt;/<span class="k">span</span>&gt;&lt;<span class="k">span</span>&gt;2 件商品&lt;/<span class="k">span</span>&gt;&lt;/<span class="k">template</span>&gt;
   &lt;/<span class="k">UiPageHead</span>&gt;
 
-  <span class="c">&lt;!-- 字段：左列标签等宽对齐，400px 以下自动堆成一列 --&gt;</span>
-  &lt;<span class="k">dl</span> class=<span class="s">"desc-list"</span>&gt;
-    &lt;<span class="k">dt</span> class=<span class="s">"desc-list__term"</span>&gt;客户&lt;/<span class="k">dt</span>&gt;
-    &lt;<span class="k">dd</span> class=<span class="s">"desc-list__detail"</span>&gt;陈晓（chenxiao@example.com）&lt;/<span class="k">dd</span>&gt;
-    &lt;<span class="k">dt</span> class=<span class="s">"desc-list__term"</span>&gt;收货地址&lt;/<span class="k">dt</span>&gt;
-    &lt;<span class="k">dd</span> class=<span class="s">"desc-list__detail"</span>&gt;广东省深圳市南山区科技园南区 8 栋 1203&lt;/<span class="k">dd</span>&gt;
-    &lt;<span class="k">dt</span> class=<span class="s">"desc-list__term"</span>&gt;支付方式&lt;/<span class="k">dt</span>&gt;
-    &lt;<span class="k">dd</span> class=<span class="s">"desc-list__detail"</span>&gt;企业转账 · 尾号 4417&lt;/<span class="k">dd</span>&gt;
-    &lt;<span class="k">dt</span> class=<span class="s">"desc-list__term"</span>&gt;金额&lt;/<span class="k">dt</span>&gt;
-    &lt;<span class="k">dd</span> class=<span class="s">"desc-list__detail"</span>&gt;¥ 12,480.00&lt;/<span class="k">dd</span>&gt;
-    &lt;<span class="k">dt</span> class=<span class="s">"desc-list__term"</span>&gt;备注&lt;/<span class="k">dt</span>&gt;
-    &lt;<span class="k">dd</span> class=<span class="s">"desc-list__detail"</span>&gt;工作日白天送货，到达前 30 分钟电话联系。&lt;/<span class="k">dd</span>&gt;
-  &lt;/<span class="k">dl</span>&gt;
+  <span class="c">&lt;!-- 字段：左列标签等宽对齐，容器窄于 420px 自动堆成一列 --&gt;</span>
+  &lt;<span class="k">UiDescList</span> :items=<span class="s">"fields"</span> /&gt;
 
   <span class="c">&lt;!-- 操作：主操作在前、危险操作在后 --&gt;</span>
   &lt;<span class="k">div</span> class=<span class="s">"row"</span>&gt;
@@ -146,7 +135,8 @@
         <thead><tr><th scope="col">事项</th><th scope="col">谁负责</th></tr></thead>
         <tbody>
           <tr><td data-label="事项">最后一项不是链接（当前页不能点自己）</td><td data-label="谁负责"><span class="mono">UiBreadcrumb</span></td></tr>
-          <tr class="hl"><td data-label="事项">字段两列在 400px 以下被挤成「一列两个字」</td><td data-label="谁负责"><span class="mono">.desc-list</span> 的窄屏堆叠</td></tr>
+          <tr class="hl"><td data-label="事项">字段两列在窄容器里被挤成「一列两个字」</td><td data-label="谁负责"><span class="mono">UiDescList</span> 的容器宽度堆叠</td></tr>
+          <tr><td data-label="事项">字段有值但为空时显示什么</td><td data-label="谁负责"><span class="mono">UiDescList</span>（占位符，不留白）</td></tr>
           <tr><td data-label="事项">标题进不进标题导航</td><td data-label="谁负责"><span class="mono">UiPageHead</span> 渲染成 <span class="mono">h1</span></td></tr>
         </tbody>
       </table>

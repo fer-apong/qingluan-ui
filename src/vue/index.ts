@@ -76,6 +76,15 @@ export { default as UiBreadcrumb } from "./components/UiBreadcrumb.vue";
 export type { BreadcrumbItem } from "./components/UiBreadcrumb.vue";
 export { default as UiList } from "./components/UiList.vue";
 export type { ListItem } from "./components/UiList.vue";
+/* 描述列表。后台详情页的主体（label-value 两列）。
+   做成组件的理由不是样式（CSS 早就有），而是 <dl> 的语义结构与
+   「字段存在但值为空」的处理 —— 两者手写都会漏。 */
+export { default as UiDescList } from "./components/UiDescList.vue";
+export type { DescItem } from "./components/UiDescList.vue";
+/* 进度条。确定 / 不确定由 value 是否传决定，不是一个布尔开关 ——
+   不传就是「这里有个进度条，但不知道多少」。
+   ⚠️ aria-valuenow 由组件写，手写 <div class="progress"> 几乎一定漏。 */
+export { default as UiProgress } from "./components/UiProgress.vue";
 /* 树形结构。三个状态各自一个 v-model —— 不设裸 v-model：
    expanded / checked / selected 互相独立，让「裸 v-model 绑哪个」
    靠猜就是口径混乱的源头。

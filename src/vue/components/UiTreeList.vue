@@ -1,7 +1,4 @@
 <template>
-  <!-- role="group" 必须挂在子级容器上：ARIA tree 的结构是
-       treeitem > group > treeitem，少了这一层读屏数不出层级。
-       根层用 role="tree"，由这里一并承担。 -->
   <ul
     :class="depth === 0 ? 'tree__list' : 'tree__group'"
     :role="depth === 0 ? 'tree' : 'group'"
@@ -32,6 +29,13 @@ import type { TreeItem, TreeKey, TreeNodeScope } from "./tree-context";
 /* ============================================================
    UiTreeList —— 一层节点（内部组件）
    ------------------------------------------------------------
+   ⚠️ 模板根元素之前不能放 HTML 注释（组件会变 fragment）。
+      由 scripts/check-vue-template-comments.mjs 守着。
+
+   role="group" 必须挂在子级容器上：ARIA tree 的结构是
+   treeitem > group > treeitem，少了这一层读屏数不出层级。
+   根层用 role="tree"，由这里一并承担。
+
    存在的唯一理由与 SideNavList 相同：让「UiTreeNode → 子级列表 →
    UiTreeNode」这条递归链不出现组件自引用。自引用会生成
    `_resolveComponent`，运行时按名查找失败时静默渲染空白。

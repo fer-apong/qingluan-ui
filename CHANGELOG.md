@@ -3,6 +3,77 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.14.0] - 2026-11-16
+
+### 新增
+
+- **`UiDescList` 描述列表。** 后台详情页的主体：左列标签等宽对齐、
+  右列取值左对齐。此前只有 `.desc-list` 这个 CSS 类 —— `pages.html`
+  已经把「用 .desc-list 的 label-value 两列」写进详情页的标准骨架，
+  但读者抄了会发现没有组件，`classes.html` 里三个类也一直标着「未演示」。
+
+  ```vue
+  <UiDescList :items="fields" />
+  ```
+
+  做成组件（而不是只留 CSS）的三个理由：
+  - `<dl>` 的语义结构手写会漏：一个标签配两个取值时，靠 DOM 顺序猜分组；
+  - 「字段存在但值为空」要显示占位符，留白会让读者以为字段不存在；
+  - 断点判的是**容器宽度**，不是视口 —— 同一个详情页放进侧栏与主内容列，
+    可用宽度不同，媒体查询判不出来。
+
+  支持 `#value` 插槽（徽章 / 链接 / 多行地址）、默认插槽（自己写
+  `dt` / `dd`，用于多值）、`stacked`（强制单列）、`emptyText`（改占位符）。
+
+- **`UiProgress` 进度条。** 此前只有 `.progress` 这个 CSS 类。
+
+  ```vue
+  <UiProgress :value="62" label="上传中" />
+  <UiProgress label="正在连接服务器" />   <!-- 不传 value = 不确定态 -->
+  ```
+
+  确定 / 不确定由「传不传 `value`」决定，不是一个布尔开关 ——
+  「不传」与「传 `0`」是两个不同的语义（不知道进度 / 确定是 0%）。
+
+  **`aria-valuenow` 由组件写。** 手写 `<div class="progress">` 几乎一定
+  漏掉它，而漏了之后读屏只念「进度条」、读不到 62% —— 那正是进度条
+  唯一的信息。不确定态按 ARIA 规范**省略** `aria-valuenow`。
+
+  两档高度（`sm` 4px / `md` 8px）、三种语义色、`max` 支持按步数、
+  越界值同时钳住宽度与读数。减少动效时扫描动画停止、条停在靠左位置
+  并降低不透明度（仍然看得出「在等」，而不是一条空白）。
+
+### 新增（检查）
+
+- **`scripts/check-vue-template-comments.mjs`。** 抓「本来只有一个根元素的
+  组件，在它前面加了 HTML 注释」—— 那会让组件变成 fragment：页面看不出
+  变化，但单测里 `wrapper.classes()` 全空、`wrapper.element` 不是预期元素。
+  已接进 `npm run check`。
+
+  这个判据改过三版，最后用 `@vue/compiler-sfc` 的 AST 而不是自己写
+  HTML 解析器：第一版「注释在第一个标签之前」把 10 个本来就该是
+  fragment 的组件（带 `v-if` 根的、触发器 + 浮层的）全报成问题；
+  第二版手写标签计数器时把注释里的 `<label>` 当成真实标签。
+  现在同时排除「根元素带 `v-if`」的组件 —— 那类组件在 `v-if` 为假时
+  本来就没有根元素可取，注释不构成新问题。
+
+  顺带修掉四处真实的顶层注释：`UiDescList` / `UiProgress`（本轮新增）
+  与 `UiTreeList` / `SideNavFlyoutList`（此前漏过去的）。
+
+### 文档
+
+- `pages.html` 详情页的骨架示例改用 `UiDescList`，「这个形态里组件已经
+  替你处理了什么」表补一行「字段有值但为空时显示什么」。
+- `form.html` 的「已由 Vue 组件实现」表：进度条从 `.progress` 改为
+  `UiProgress`。
+- 两个新组件页各六段，`desc-list` 有 5 个演示、`progress` 有 4 个。
+
+### 说明
+
+- **时间线（`UiTimeline`）本轮只讨论、不实现。** 取舍还没定，见
+  `docs-dev/archive/` 的对应存档。
+- 标签输入（用户自由输入多值）仍未做。
+
 ## [2.13.2] - 2026-11-16
 
 ### 文档

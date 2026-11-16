@@ -18,6 +18,7 @@ import DemoSlider from "./DemoSlider.vue";
 import DemoCardSelect from "./DemoCardSelect.vue";
 import DemoMultiSelect from "./DemoMultiSelect.vue";
 import DemoTree from "./DemoTree.vue";
+import DemoDescList from "./DemoDescList.vue";
 import DemoDatePicker from "./DemoDatePicker.vue";
 import DemoSideNav from "./DemoSideNav.vue";
 import DemoFieldStructure from "./DemoFieldStructure.vue";
@@ -632,5 +633,34 @@ export const FORM_DEMOS: Record<string, unknown> = {
   }),
   "tree-methods": defineComponent({
     setup: () => () => h(DemoTree, { variant: "methods" }),
+  }),
+  /* 描述列表：订单详情 / 自定义取值 / 插槽版多值 / 强制堆叠 / 空值 */
+  "desc-order": defineComponent({
+    setup: () => () => h(DemoDescList, { variant: "order" }),
+  }),
+  "desc-custom": defineComponent({
+    setup: () => () => h(DemoDescList, { variant: "custom" }),
+  }),
+  "desc-slot": defineComponent({
+    setup: () => () => h(DemoDescList, { variant: "slot" }),
+  }),
+  "desc-stacked": defineComponent({
+    setup: () => () => h(DemoDescList, { variant: "stacked" }),
+  }),
+  "desc-empty": defineComponent({
+    setup: () => () => h(DemoDescList, { variant: "empty" }),
+  }),
+  /* 进度条：档位与语义色 / 不确定态 / 按步数 / 带可见读数 */
+  "progress-tone": defineComponent({
+    setup: () => () => h(DemoDescList, { variant: "progress-tone" }),
+  }),
+  "progress-indeterminate": defineComponent({
+    setup: () => () => h(DemoDescList, { variant: "progress-indeterminate" }),
+  }),
+  "progress-steps": defineComponent({
+    setup: () => () => h(DemoDescList, { variant: "progress-steps" }),
+  }),
+  "progress-label": defineComponent({
+    setup: () => () => h(DemoDescList, { variant: "progress-label" }),
   }),
 };

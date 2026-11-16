@@ -172,6 +172,10 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
       {
         "slug": "back-to-top",
         "title": "回到顶部"
+      },
+      {
+        "slug": "desc-list",
+        "title": "描述列表"
       }
     ]
   },
@@ -200,6 +204,10 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
       {
         "slug": "number-animation",
         "title": "数值动画"
+      },
+      {
+        "slug": "progress",
+        "title": "进度条"
       }
     ]
   },
