@@ -29,6 +29,21 @@ import presetsData from "../src/theme/presets.json";
       serve.cjs 的根路径都按后者写）。
    ============================================================ */
 
+/* 部署在子路径时（如 https://example.com/ui-docs/）用环境变量指定。
+   默认 "/" 即部署在域名根目录。
+
+   ⚠️ 为什么必须有这个开关：构建产物里的资源路径是绝对的
+      （/assets/main-xxx.js、CSS 里的 url(/assets/*.woff2)）。
+      不设 base 就部署到子路径，样式、字体、脚本全部 404，
+      页面裸奔 —— 而 dev 下一切正常。
+   ⚠️ 值必须与路径一致、首尾都带斜杠："/ui-docs/"。 */
+const docsBase = (() => {
+  const raw = (process.env.DOCS_BASE || "/").trim();
+  if (raw === "/" || raw === "") return "/";
+  const withLead = raw.startsWith("/") ? raw : `/${raw}`;
+  return withLead.endsWith("/") ? withLead : `${withLead}/`;
+})();
+
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const srcDir = fileURLToPath(new URL("../src", import.meta.url));
 const iconsDir = fileURLToPath(new URL("../src/icons", import.meta.url));
@@ -435,8 +450,11 @@ export default defineConfig({
            * 而页面里的相对链接（colors.html）会解析成 /colors.html，
            * 全部 404。必须是真正的重定向，让地址栏变成 /docs/。
            */
-          if (req.url === "/" || req.url === "") {
-            res.writeHead(302, { Location: "/docs/index.html" });
+          /* 子路径部署时，根地址是 docsBase 去掉末尾斜杠（如 /ui-docs），
+             重定向目标也要带上 base。 */
+          const rootPath = docsBase === "/" ? "/" : docsBase.slice(0, -1);
+          if (req.url === rootPath || req.url === `${rootPath}/` || req.url === "") {
+            res.writeHead(302, { Location: `${docsBase}docs/index.html` });
             res.end();
             return;
           }
@@ -510,6 +528,10 @@ export default defineConfig({
     port: 5189,
     strictPort: true,
   },
+
+  /* dev 下也带 base：否则本地预览子路径部署的效果与线上不一致。
+     默认 "/" 时行为与以前完全相同。 */
+  base: docsBase,
 
   build: {
     outDir,

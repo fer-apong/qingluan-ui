@@ -230,6 +230,8 @@ scripts/             仓库自己的生成与校验脚本（不进使用方项�
 
 ```bash
 npm run dev               # 文档站开发服务
+npm run build:docs        # 构建文档站到 dist-docs/（部署用这个，不是 vite build）
+npm run serve             # 用静态服务器预览构建产物
 npm run build:theme       # 重算色阶（改主色后必跑）
 npm run build:theme-presets  # 重算预置主题的变量块（改 presets.json 后必跑）
 npm run check             # 结构配对 + 类名索引 + 预置产物 + 版本号 + 组件文档 + 文档流 + 产物新鲜度
@@ -237,6 +239,15 @@ npm run check:all         # check + typecheck + 测试 + 视口回归（改完�
 npm run docs:new          # 建本轮存档 + 追加日志条目
 npm run gen:inventory     # 重新生成 §8 的组件清单
 ```
+
+**部署文档站见 `docs/DEPLOY.md`**（nginx / Cloudflare Pages / Docker 三种配置）。
+两条硬约束写在那边，这里只指路：产物是纯静态、必须配根路径重定向；
+资源是绝对路径，放子路径要用 `DOCS_BASE` 重新构建。
+
+**子路径构建在 Git Bash 上有个陷阱：** MSYS 会把 `/ui-docs/` 自动转成
+`C:/Program Files/Git/ui-docs/`，构建**成功**但产物路径全错、部署后无样式。
+必须写 `MSYS_NO_PATHCONV=1 DOCS_BASE=/ui-docs/ npm run build:docs`，
+构建完抽查 `grep -o 'src="[^"]*main-[^"]*\.js"' dist-docs/docs/index.html`。
 
 `check:all` 里最容易被忽略的是两条跑**生产构建产物**的 Playwright 检查：
 

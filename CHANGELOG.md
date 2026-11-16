@@ -3,6 +3,40 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.12.0] - 2026-11-16
+
+### 新增
+
+- **文档站现在可以部署到子路径。** 之前构建产物里的资源路径是绝对的，
+  只能放在域名根目录；放到 `example.com/ui-docs/` 这种路径下会整站无样式
+  （样式、字体、脚本全部 404，而本地开发一切正常）。
+
+  用环境变量指定部署路径后重新构建即可：
+
+  ```bash
+  DOCS_BASE=/ui-docs/ npm run build:docs
+  ```
+
+  > ⚠️ Windows 的 Git Bash 会把 `/ui-docs/` 自动转成
+  > `C:/Program Files/Git/ui-docs/`，构建成功但产物路径全错。
+  > 必须写 `MSYS_NO_PATHCONV=1 DOCS_BASE=/ui-docs/ npm run build:docs`。
+
+- **`docs/DEPLOY.md`：部署文档。** 三种方式（Cloudflare Pages / nginx /
+  Docker）、子路径构建、部署后的四项必查（Foundation 是否生效、字体是否
+  加载、演示是否挂载、有没有 4xx），以及为什么不需要 Windows 服务器。
+
+- **`Dockerfile` + `docs/nginx.conf`。** 两阶段构建（node 编译 → nginx 只放
+  静态文件），含根路径重定向、字体 MIME、缓存策略。
+
+- **`npm run check:base`。** 读构建产物，断言资源路径与 `DOCS_BASE` 一致 ——
+  这类错配的症状是「构建成功、检查全绿、部署后无样式」，只能靠断言抓。
+  已接进 `npm run check`。
+
+### 说明
+
+- 文档站是纯静态站点，部署环境是 **Linux**，不需要 Node 运行时或数据库。
+- `dist-docs/` 不进 npm 包 —— 使用方拿到的是组件库，不是展示站。
+
 ## [2.11.5] - 2026-11-14
 
 ### 文档

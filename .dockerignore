@@ -1,0 +1,26 @@
+# 构建上下文要尽量小：node_modules 与构建产物都在镜像里重新生成，
+# 传进去只会让构建变慢、并让缓存失效。
+node_modules
+**/node_modules
+
+# 构建产物（镜像里由 npm run build:docs 现生成）
+dist
+dist-docs
+dist-package
+dist-package.zip
+
+# 图标选择器分片数据：构建时由 build:icon-catalog 生成
+docs/icon-data
+
+# 版本库与本地工具
+.git
+.gitignore
+.codegraph
+.vscode
+.idea
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini

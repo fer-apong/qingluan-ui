@@ -4623,3 +4623,54 @@ v2.10.5  tag=c65642e  commits after tag: 1
 **「不报错的难看」也要有判据。** 前两种 stack 判据都是并排会坏（交互被遮、
 内容被裁），有故障症状、能被断言抓到；左栏空白不报错、不溢出、页面能读，
 于是从来没人量过它。判据进文档之后，同类问题在别的页也会被认出来。
+
+## 2026-11-16 · 文档站部署与子路径支持
+
+**依据存档**：[archive/2026-11-16-文档站部署与子路径支持.md](archive/2026-11-16-文档站部署与子路径支持.md)
+
+### 新增
+
+- `docs/DEPLOY.md`：三种部署方式（Cloudflare Pages / nginx / Docker）、
+  子路径构建、部署后四项必查、以及「产物不发布到 npm」的说明。
+- `docs/nginx.conf`：根路径 302、`try_files`、assets 长缓存、HTML
+  no-cache、woff2 的 MIME、icon-data 的 gzip。
+- `Dockerfile`（node 构建 + nginx 静态服务两阶段）+ `.dockerignore`。
+- `scripts/check-docs-base.mjs`（`npm run check:base`，已接进 `check`）。
+
+### 修改
+
+- `docs/vite.config.ts`：新增 `DOCS_BASE` 环境变量（默认 `/`），
+  dev 的根重定向插件同步认它。
+- `DEVELOPMENT.md` §6 补 `build:docs` / `serve` 两条命令、部署文档指路、
+  以及 Git Bash 的 `MSYS_NO_PATHCONV=1` 陷阱。
+
+### 为什么必须支持子路径
+
+产物里的资源路径是绝对的（`src="/assets/main-xxx.js"`、CSS 里 100 个
+`url(/assets/*.woff2)`）。不设 base 就部署到 `example.com/ui-docs/`，
+这些路径全部指向域名根、全部 404，**整站无样式** —— 而 dev 下完全正常。
+这是又一条「dev 正常、生产坏掉」的路径，与 `@layer` 顺序同类。
+
+### 验证做了什么、没做什么
+
+本机**没有 Docker、也没有 nginx**（`command not found`），所以：
+
+- **没做的**：Dockerfile 没有真正 build 过；nginx.conf 没跑过 `nginx -t`。
+- **做了的**：① 用 Node 按 nginx.conf 的语义逐条实现并实测（根 302、
+  HTML no-cache、woff2 → `font/woff2`、assets `immutable`，四项符合）；
+  ② 子路径构建端到端实测（`DOCS_BASE=/ui-docs/` + 挂 `/ui-docs/` 访问：
+  令牌生效、Geist 字体、侧栏 15 项、4 个演示全部挂载、**0 个 4xx**）；
+  ③ 根路径构建同样四项回归，0 错误。
+
+   这不等价于「Docker 镜像能跑起来」。首次真实部署要看构建日志。
+
+### 删除
+
+- 无。
+
+### 追加：base 一致性检查
+
+`check-docs-base.mjs` 读产物，断言每个绝对路径都以 `DOCS_BASE` 开头，
+并单独识别「base 混进盘符 / Program Files」。反向验证：
+用 `/ui-docs/` 检查根路径产物报 806 项；用被 MSYS 转换的 base 会单独报
+污染并给出正确写法。无产物时跳过（干净 clone 后 `check` 仍能过）。
