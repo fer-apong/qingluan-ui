@@ -43,6 +43,10 @@ const CATEGORIES = [
       "field", "input", "textarea", "select", "switch", "checkbox-group",
       "radio-group", "segmented", "filter-chips", "stepper", "upload",
       "slider", "card-select", "multi-select", "date-picker",
+      /* tree 归表单：最强的场景是权限树 —— 要 label、必填标记、错误提示，
+         内部包 UiField 的组模式。判断依据是「读者会在哪一类里找它」，
+         不是「它跟谁技术上最近」。 */
+      "tree",
     ],
   },
   {

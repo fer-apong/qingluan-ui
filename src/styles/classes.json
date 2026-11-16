@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 679
+    "total": 692
   },
   "groups": [
     {
@@ -1686,6 +1686,13 @@
           "selector": ".ck--on",
           "kind": "组件",
           "note": "面板里的勾选块（多选下拉）",
+          "file": "components.css"
+        },
+        {
+          "name": "ck--mixed",
+          "selector": ".ck--mixed",
+          "kind": "组件",
+          "note": "半选：父级下只有一部分子级被勾上。⚠️ 用一根横杠，不用「勾 + 横杠」—— 两者叠在 16px 的方框里会糊成一团，看起来像勾画坏了。底色与实心勾同一档，三种状态（已勾半选 / 未勾）一眼分得出。",
           "file": "components.css"
         }
       ]
@@ -3548,6 +3555,97 @@
           "selector": ".countdown--finished",
           "kind": "组件",
           "note": "走完之后的默认观感：剩余时间不再是活信息，降到次要色。⚠️ 这不是「错误色」—— 到点不等于出错。要更醒目（或要红色）由使用方在外层覆盖；组件不提供 tone。",
+          "file": "components.css"
+        }
+      ]
+    },
+    {
+      "title": "24. 树形结构",
+      "kind": "组件",
+      "file": "components.css",
+      "classes": [
+        {
+          "name": "tree",
+          "selector": ".tree",
+          "kind": "组件",
+          "note": "",
+          "file": "components.css"
+        },
+        {
+          "name": "tree__list",
+          "selector": ".tree__list, .tree__group",
+          "kind": "组件",
+          "note": "行高与控件小号档对齐：树里的行是选项，不是正文段落。取 32px 而不是 control-h —— 树常常是长列表，32 比 40 多放三成。",
+          "file": "components.css"
+        },
+        {
+          "name": "tree__group",
+          "selector": ".tree__list, .tree__group",
+          "kind": "组件",
+          "note": "行高与控件小号档对齐：树里的行是选项，不是正文段落。取 32px 而不是 control-h —— 树常常是长列表，32 比 40 多放三成。",
+          "file": "components.css"
+        },
+        {
+          "name": "tree__item",
+          "selector": ".tree__item",
+          "kind": "组件",
+          "note": "⚠️ 行内左右各有 6px 内边距，两个列表都反向让出同样的宽度 —— 否则圆角底色会比文字窄一截，看起来像没对齐。左内边距由节点按depth 内联给出（层级是运行时算的，类名写不出），所以这里只让出右侧那一份。",
+          "file": "components.css"
+        },
+        {
+          "name": "tree__row",
+          "selector": ".tree__row",
+          "kind": "组件",
+          "note": "⚠️ 不加 outline: 0。键盘用户这一行是唯一的焦点反馈来源，焦点环写在下方的 .tree__row 上，但 treeitem 自身也不能被浏览器默认描边盖掉 —— 默认描边只在 :focus 时出现，而我们的0-tabindex 行被 .focus() 后正好命中它。统一交给 :focus-visible。",
+          "file": "components.css"
+        },
+        {
+          "name": "tree__row--selected",
+          "selector": ".tree__row--selected",
+          "kind": "组件",
+          "note": "选中行：浅品牌底 + 品牌文字。⚠️ 不用实心品牌底。树里同时可能有选中行与勾选框，实心底会让勾选框的白勾压在品牌色上（白勾在白字旁边），状态分不出来；浅底这一对由生成器保证对比度（--surface-tint-2 / --text-on-tint）。⚠️ 必须显式写 hover：`.tree__row:hover` 是 (0,2,0)，`.tree__row--selected` 是 (0,1,0)，hover 会赢、选中态一悬停就消失。",
+          "file": "components.css"
+        },
+        {
+          "name": "tree__label",
+          "selector": ".tree__row--selected .tree__label",
+          "kind": "组件",
+          "note": "选中行：浅品牌底 + 品牌文字。⚠️ 不用实心品牌底。树里同时可能有选中行与勾选框，实心底会让勾选框的白勾压在品牌色上（白勾在白字旁边），状态分不出来；浅底这一对由生成器保证对比度（--surface-tint-2 / --text-on-tint）。⚠️ 必须显式写 hover：`.tree__row:hover` 是 (0,2,0)，`.tree__row--selected` 是 (0,1,0)，hover 会赢、选中态一悬停就消失。",
+          "file": "components.css"
+        },
+        {
+          "name": "tree__row--disabled",
+          "selector": ".tree__row--disabled",
+          "kind": "组件",
+          "note": "选中行：浅品牌底 + 品牌文字。⚠️ 不用实心品牌底。树里同时可能有选中行与勾选框，实心底会让勾选框的白勾压在品牌色上（白勾在白字旁边），状态分不出来；浅底这一对由生成器保证对比度（--surface-tint-2 / --text-on-tint）。⚠️ 必须显式写 hover：`.tree__row:hover` 是 (0,2,0)，`.tree__row--selected` 是 (0,1,0)，hover 会赢、选中态一悬停就消失。",
+          "file": "components.css"
+        },
+        {
+          "name": "tree__switcher",
+          "selector": ".tree__switcher",
+          "kind": "组件",
+          "note": "展开箭头。叶子节点也占同样的宽度（--tree-switcher-w），否则同一层里有无子级的文字会左右参差。",
+          "file": "components.css"
+        },
+        {
+          "name": "tree__switcher--open",
+          "selector": ".tree__switcher--open",
+          "kind": "组件",
+          "note": "展开箭头。叶子节点也占同样的宽度（--tree-switcher-w），否则同一层里有无子级的文字会左右参差。",
+          "file": "components.css"
+        },
+        {
+          "name": "tree__switcher--leaf",
+          "selector": ".tree__switcher--leaf",
+          "kind": "组件",
+          "note": "叶子的占位块不可点、不该有 hover",
+          "file": "components.css"
+        },
+        {
+          "name": "tree__icon",
+          "selector": ".tree__icon",
+          "kind": "组件",
+          "note": "叶子的占位块不可点、不该有 hover",
           "file": "components.css"
         }
       ]

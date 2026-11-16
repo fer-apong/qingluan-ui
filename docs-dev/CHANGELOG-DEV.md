@@ -4674,3 +4674,91 @@ v2.10.5  tag=c65642e  commits after tag: 1
 并单独识别「base 混进盘符 / Program Files」。反向验证：
 用 `/ui-docs/` 检查根路径产物报 806 项；用被 MSYS 转换的 base 会单独报
 污染并给出正确写法。无产物时跳过（干净 clone 后 `check` 仍能过）。
+
+## 2026-11-16 · 树形组件取舍
+
+**依据存档**：[archive/2026-11-16-树形组件取舍.md](archive/2026-11-16-树形组件取舍.md)
+
+### 新增
+
+- **`UiTree` 树形结构。** 展开 / 收起、行选中、级联勾选 + 半选、过滤、
+  `#node` 作用域插槽、表单集成（包 `UiField as="group"`）。
+  三个状态各自一个 `v-model:expanded` / `:checked` / `:selected`，
+  **不设裸 `v-model`**：三者互相独立，让「裸 `v-model` 绑哪个」靠猜
+  是口径混乱的源头。`expandAll()` / `checkAll()` 只给方法，不摆工具条。
+- `UiTreeList.vue` / `UiTreeNode.vue`（内部组件，不导出）。
+  递归经由 `UiTreeList` 中转一级 —— 模板里直接写自己的组件名会生成
+  `_resolveComponent`，失败时静默渲染空内容。与 `SideNavList` 同一个坑。
+- `tree-context.ts`：`TreeItem` / `TreeNodeScope` / `TreeContext` / `TREE_KEY`。
+  节点字段与 `SideNavItem` 对齐（id / label / icon / disabled / children）。
+- `src/styles/components.css` 第 24 节：`.tree` 一族。
+  `.ck--mixed` 补上（半选用一根横杠，不用「勾 + 横杠」—— 16px 方框里会糊）。
+- 单测 `src/vue/__tests__/tree.spec.ts` 40 项，总数 554 → 594（另有 SSR 实测，见「验证做了什么」）。
+  重点守几条**不会报错的语义**：父级完成度是派生的（受控 `checked`
+  只传叶子时父级也要显示勾选）、禁用节点不参与父级计算、换一份 `items`
+  之后三个状态不丢、旧 id 不剪枝、过滤期间不改写 `v-model:expanded`、
+  **根层也要过过滤**（只滤子级会让未命中的根节点漏出来 —— 浏览器实测抓到）。
+- 组件页 `docs-dev/components/tree.md` + 演示岛 `DemoTree.vue`
+  （权限 / 组织 / 分类三个真实场景，外加单选与整树禁用）。
+
+### 修改
+
+- `docs/form.html`：「树形选择」从「尚未纳入规范」移到「已由 Vue 组件实现」。
+- `docs/index.html`：「不适合」里删掉「树」—— 现在有 `UiTree` 了。
+- `docs/build-component-pages.mjs` 的 `CATEGORIES`：`tree` 归「表单字段」。
+  依据是最强的场景是权限树（要 label、必填、错误提示，是表单控件），
+  判据是「读者会在哪一类里找它」。
+- `DEVELOPMENT.md` §8 组件清单（由 `gen:inventory` 生成）。
+
+### 实现里定下来的四条
+
+- **父级勾选态是派生的，不靠存储。** 后端通常只存叶子权限 id，`checked`
+  就只有 `["a1","a2"]`；若父级只看集合成员，用户会看到「子级全勾了、
+  父级还是半选」然后一直点父级。`normalizeChecked` 仍然存在，但它只影响
+  **emitted 的数组**（后端要父菜单的 id），不影响画面。
+- **禁用节点不参与父级完成度。** 禁用只是「不可改」，勾选结果是确定的事实，
+  父级必须看它 —— 否则「点父级永远收不拢」。`checkAll` 也整支跳过禁用分支
+  （否则会勾上那些界面上点不动的孙级）。
+- **过滤期间用叠加层，不写 `v-model:expanded`。** `forcedExpanded` 给命中的
+  父链、`collapsedOverride` 记用户临时收起；关键词一变 override 清空。
+  直接往受控值里写会让「清空搜索后整棵树停在全部展开」，用户的折叠状态被吞。
+- **过滤要从根开始，不能只滤子级。** 根列表原先直接传 `items`，浏览器实测
+  时搜「后」会留下一个跟关键词毫无关系的「分公司」。单测原本也没覆盖 ——
+  补了「根层的未命中节点也要滤掉」，并反向验证过它确实会失败。
+
+### 验证做了什么、没做什么
+
+**做了的：**
+
+- **单测 40 项**，含反向验证：把 `checkedOf` 退回「只看集合成员」→ 2 项失败；
+  把根列表退回 `items` → 1 项失败。两条都真会报。
+- **浏览器实测**（Playwright + 真实构建产物）：5 棵树各恰好一个
+  `tabindex="0"`；Space 级联（勾 root → 后代全勾，`order-delete` 保持未勾）；
+  `aria-checked="mixed"` 出现在正确节点；组织树搜「后」→ `["hq","tech","be"]`；
+  分类树「下移」→ 顺序变了而 `selected` 仍在 `software`；缩进 8/28/48px、
+  行高 32px；控制台零错误。
+- **键盘**：`↓`→`order-view`、`↑`→`order`、`End`→`billing`、`Home`→`order`；
+  `←` 收起已展开项、再按 `←` 回父级。
+- **对比度**：选中行文字 vs 选中底 —— 浅色 6.77:1、深色 8.84:1。
+  焦点环实测渲染为 `0 0 0 3px rgba(39,149,161,.14)`，无浏览器默认描边。
+- **SSR**：用构建产物 `dist/ui-standards.js` 跑 `createSSRApp` +
+  `renderToString`，输出 1425 字节，`role="tree"` / `treeitem` / `group` /
+  `aria-level` / `aria-checked` 全在。
+
+**没做的，以及为什么：**
+
+- **SSR 没有单测。** 试过写成 `tree.spec.ts` 里的两条，但 vitest 跑在
+  happy-dom 里，`window` 与 `document` 都存在 —— 往组件里注入
+  `window.innerWidth` 之后测试**照样全绿**。那是「检查在空集上通过」，
+  与仓库一贯反对的假绿是同一类，所以删掉了。SSR 的证据只有上面那条
+  构建产物实测。
+  ⚠️ 顺带发现：`vite-node` 里跑 `renderToString` 会让所有用 `UiField`
+  的组件崩（`Cannot read properties of null (reading 'ce')`），`UiInput` /
+  `UiCheckboxGroup` 同样崩 —— 那是 dev 模式的编译上下文缺失，不是组件缺陷。
+  要验 SSR 必须用 `dist/` 的产物，不能用 `vite-node`。
+- **没有真实设备验证。** 触摸端「行内按钮常显」（`@media (hover: none)`）
+  只验了 CSS 规则存在，没在真机上看过。
+
+### 删除
+
+- 无。**二维码不做组件**（判定与理由见存档）。

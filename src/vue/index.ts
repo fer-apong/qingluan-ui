@@ -76,6 +76,12 @@ export { default as UiBreadcrumb } from "./components/UiBreadcrumb.vue";
 export type { BreadcrumbItem } from "./components/UiBreadcrumb.vue";
 export { default as UiList } from "./components/UiList.vue";
 export type { ListItem } from "./components/UiList.vue";
+/* 树形结构。三个状态各自一个 v-model —— 不设裸 v-model：
+   expanded / checked / selected 互相独立，让「裸 v-model 绑哪个」
+   靠猜就是口径混乱的源头。
+   节点字段与 SideNavItem 对齐（id / label / icon / disabled / children）。 */
+export { default as UiTree } from "./components/UiTree.vue";
+export type { TreeItem, TreeKey, TreeNodeScope } from "./components/tree-context";
 export { default as UiSteps } from "./components/UiSteps.vue";
 export type { StepItem } from "./components/UiSteps.vue";
 export { default as UiStepTabs } from "./components/UiStepTabs.vue";

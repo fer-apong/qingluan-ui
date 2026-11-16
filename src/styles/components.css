@@ -384,6 +384,22 @@
   border-bottom: 2px solid var(--text-on-primary);
   transform: rotate(-45deg) translate(1px, -1px);
 }
+
+/* 半选：父级下只有一部分子级被勾上。
+   ⚠️ 用一根横杠，不用「勾 + 横杠」—— 两者叠在 16px 的方框里会糊成
+      一团，看起来像勾画坏了。底色与实心勾同一档，三种状态（已勾 /
+      半选 / 未勾）一眼分得出。 */
+.ck--mixed {
+  background: var(--action-primary);
+  border-color: var(--action-primary);
+}
+.ck--mixed::after {
+  content: "";
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--text-on-primary);
+}
 .select-trigger::after {
   content: "";
   position: absolute;
@@ -3569,4 +3585,164 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
       在外层覆盖；组件不提供 tone。 */
 .countdown--finished {
   color: var(--text-secondary);
+}
+
+/* ============================================================
+   24. 树形结构
+   ---------------------------------------------------------
+   <div class="tree">
+     <ul class="tree__list" role="tree">        ← 根层
+       <li class="tree__item" role="treeitem">
+         <div class="tree__row"> … </div>
+         <ul class="tree__group" role="group">  ← 子级
+   ============================================================ */
+
+.tree {
+  --tree-indent: 20px;
+  /* 行高与控件小号档对齐：树里的行是选项，不是正文段落。
+     取 32px 而不是 control-h —— 树常常是长列表，32 比 40 多放三成。 */
+  --tree-row-h: 32px;
+
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+}
+
+.tree__list,
+.tree__group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ⚠️ 行内左右各有 6px 内边距，两个列表都反向让出同样的宽度 ——
+   否则圆角底色会比文字窄一截，看起来像没对齐。左内边距由节点按
+   depth 内联给出（层级是运行时算的，类名写不出），所以这里只让出
+   右侧那一份。 */
+.tree__list,
+.tree__group {
+  padding-inline-end: 0;
+}
+
+.tree__item {
+  /* ⚠️ 不加 outline: 0。键盘用户这一行是唯一的焦点反馈来源，
+     焦点环写在下方的 .tree__row 上，但 treeitem 自身也不能被
+     浏览器默认描边盖掉 —— 默认描边只在 :focus 时出现，而我们的
+     0-tabindex 行被 .focus() 后正好命中它。统一交给 :focus-visible。 */
+  position: relative;
+}
+
+.tree__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tree-row-h);
+  padding-block: var(--space-1);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--motion-color), color var(--motion-color);
+  /* 长标签要能省略，不然深层级的行会把容器撑宽 ——
+     而容器通常是侧栏或抽屉，撑宽等于整页横向滚动。 */
+  min-width: 0;
+}
+
+.tree__row:hover {
+  background: var(--surface-subtle);
+}
+
+/* 选中行：浅品牌底 + 品牌文字。
+   ⚠️ 不用实心品牌底。树里同时可能有选中行与勾选框，实心底会让
+      勾选框的白勾压在品牌色上（白勾在白字旁边），状态分不出来；
+      浅底这一对由生成器保证对比度（--surface-tint-2 / --text-on-tint）。
+   ⚠️ 必须显式写 hover：`.tree__row:hover` 是 (0,2,0)，
+      `.tree__row--selected` 是 (0,1,0)，hover 会赢、选中态一悬停就消失。 */
+.tree__row--selected {
+  background: var(--surface-tint-2);
+}
+
+.tree__row--selected:hover {
+  background: var(--surface-tint-2);
+  filter: brightness(0.97);
+}
+
+.tree__row--selected .tree__label {
+  color: var(--text-on-tint);
+  font-weight: var(--fw-medium);
+}
+
+.tree__row--disabled {
+  cursor: not-allowed;
+  color: var(--text-muted);
+}
+
+.tree__row--disabled:hover {
+  background: transparent;
+}
+
+.tree__item:focus-visible {
+  outline: 0;
+}
+
+/* 焦点环画在行上，不画在 li 上 —— li 是列表项盒子，它的边界比行宽，
+   焦点环会飘在文字右侧的空白里。 */
+.tree__item:focus-visible > .tree__row {
+  box-shadow: var(--focus-ring);
+}
+
+/* 展开箭头。叶子节点也占同样的宽度（--tree-switcher-w），
+   否则同一层里有无子级的文字会左右参差。 */
+.tree__switcher {
+  --tree-switcher-w: 20px;
+
+  flex: none;
+  width: var(--tree-switcher-w);
+  height: var(--tree-switcher-w);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xs);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: transform var(--motion-move);
+}
+
+.tree__switcher:hover {
+  background: var(--surface-tint-2);
+  color: var(--text-on-tint);
+}
+
+.tree__switcher--open {
+  transform: rotate(90deg);
+}
+
+/* 叶子的占位块不可点、不该有 hover */
+.tree__switcher--leaf {
+  cursor: default;
+  pointer-events: none;
+}
+
+.tree__icon {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.tree__row--selected .tree__icon {
+  color: var(--text-on-tint);
+}
+
+.tree__label {
+  /* 省略号三件套：min-width: 0 让 flex 子项可以被压窄，
+     overflow + text-overflow 才生效。少了第一条，长标签会把行撑开。 */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+
+/* 减少动效：状态切换瞬变 */
+@media (prefers-reduced-motion: reduce) {
+  .tree__row,
+  .tree__switcher {
+    transition: none;
+  }
 }

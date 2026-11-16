@@ -17,6 +17,7 @@ import DemoUpload from "./DemoUpload.vue";
 import DemoSlider from "./DemoSlider.vue";
 import DemoCardSelect from "./DemoCardSelect.vue";
 import DemoMultiSelect from "./DemoMultiSelect.vue";
+import DemoTree from "./DemoTree.vue";
 import DemoDatePicker from "./DemoDatePicker.vue";
 import DemoSideNav from "./DemoSideNav.vue";
 import DemoFieldStructure from "./DemoFieldStructure.vue";
@@ -602,5 +603,21 @@ export const FORM_DEMOS: Record<string, unknown> = {
   }),
   "number-animation-change": defineComponent({
     setup: () => () => h(DemoNumberAnimation, { variant: "change" }),
+  }),
+  /* 树形结构：三个真实场景（权限 / 组织 / 分类）+ 单选 + 禁用 */
+  "tree-permission": defineComponent({
+    setup: () => () => h(DemoTree, { variant: "permission" }),
+  }),
+  "tree-org": defineComponent({
+    setup: () => () => h(DemoTree, { variant: "org" }),
+  }),
+  "tree-category": defineComponent({
+    setup: () => () => h(DemoTree, { variant: "category" }),
+  }),
+  "tree-select": defineComponent({
+    setup: () => () => h(DemoTree, { variant: "select" }),
+  }),
+  "tree-disabled": defineComponent({
+    setup: () => () => h(DemoTree, { variant: "disabled" }),
   }),
 };
