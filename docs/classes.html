@@ -55,8 +55,8 @@
     <h2>02 全量清单</h2>
 
     <!-- CLASSES:BEGIN -->
-    <p class="cs-summary" data-total="692" data-undemo="262">
-      共 <b>692</b> 个类，其中 <b>430</b> 个在左侧各页有真实演示，
+    <p class="cs-summary" data-total="694" data-undemo="262">
+      共 <b>694</b> 个类，其中 <b>432</b> 个在左侧各页有真实演示，
       <b class="cs-none">262</b> 个暂无演示（标为「未演示」）。
       本表由 <span class="mono">scripts/build-class-index.mjs</span> 从样式表生成，
       与源码逐行对应。
@@ -105,7 +105,7 @@
           <li><a href="#g-dp">日期面板（UiDatePicker 用）</a> <span class="cs-none">44</span></li>
           <li><a href="#g-calendar">22. 日历</a> <span class="cs-none">28</span></li>
           <li><a href="#g-number-anim">23. 数值动画 / 倒计时</a> <span class="cs-none">3</span></li>
-          <li><a href="#g-tree">24. 树形结构</a> <span class="cs-none">12</span></li>
+          <li><a href="#g-tree">24. 树形结构</a> <span class="cs-none">14</span></li>
         </ul>
       </div>
       <div class="cs-index__file">
@@ -3408,7 +3408,7 @@
       </table>
     </div>
 
-    <h3 class="cs-group" id="g-tree">24. 树形结构 <span>12 个 · 组件</span></h3>
+    <h3 class="cs-group" id="g-tree">24. 树形结构 <span>14 个 · 组件</span></h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="24. 树形结构 类名">
       <table class="cs-table table--cards">
         <caption class="u-sr-only">24. 树形结构 类名</caption>
@@ -3482,11 +3482,23 @@
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
           <td data-label="来源" class="mono cs-src">components.css:3718</td>
         </tr>
-        <tr data-name="tree__icon" data-note="叶子的占位块不可点、不该有 hover">
-          <td data-label="类名" class="mono cs-name">.tree__icon</td>
+        <tr data-name="tree__check" data-note="勾选框的点击靶。⚠️ 方块本身只有 16px，直接让它当靶子会很难点中；这里把可点区域扩到24×32，视觉上仍是那个 16px 方块。这是命中区，不是第二个控件 —— 状态仍然写在 treeitem 的 aria-checked 上，读屏不会听到重复的东西。⚠️ cursor: pointer 只加在这里。整行本来就有点击（选中），但把光标做成手的会暗示「点这里就能勾」，而那只有方块上成立。">
+          <td data-label="类名" class="mono cs-name">.tree__check</td>
+          <td data-label="说明与写法" class="cs-note">勾选框的点击靶。⚠️ 方块本身只有 16px，直接让它当靶子会很难点中；这里把可点区域扩到24×32，视觉上仍是那个 16px 方块。这是命中区，不是第二个控件 —— 状态仍然写在 treeitem 的 aria-checked 上，读屏不会听到重复的东西。⚠️ cursor: pointer 只加在这里。整行本来就有点击（选中），但把光标做成手的会暗示「点这里就能勾」，而那只有方块上成立。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:3729</td>
+        </tr>
+        <tr data-name="tree__check--disabled" data-note="勾选框的点击靶。⚠️ 方块本身只有 16px，直接让它当靶子会很难点中；这里把可点区域扩到24×32，视觉上仍是那个 16px 方块。这是命中区，不是第二个控件 —— 状态仍然写在 treeitem 的 aria-checked 上，读屏不会听到重复的东西。⚠️ cursor: pointer 只加在这里。整行本来就有点击（选中），但把光标做成手的会暗示「点这里就能勾」，而那只有方块上成立。">
+          <td data-label="类名" class="mono cs-name">.tree__check--disabled</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:3723</td>
+          <td data-label="来源" class="mono cs-src">components.css:3740</td>
+        </tr>
+        <tr data-name="tree__icon" data-note="悬停时描边提亮：方块小，只靠点击后的状态变化，读者摸不清哪里能点">
+          <td data-label="类名" class="mono cs-name">.tree__icon</td>
+          <td data-label="说明与写法" class="cs-note">悬停时描边提亮：方块小，只靠点击后的状态变化，读者摸不清哪里能点</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:3759</td>
         </tr>
         </tbody>
       </table>

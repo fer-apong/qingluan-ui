@@ -3720,6 +3720,42 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   pointer-events: none;
 }
 
+/* 勾选框的点击靶。
+   ⚠️ 方块本身只有 16px，直接让它当靶子会很难点中；这里把可点区域扩到
+      24×32，视觉上仍是那个 16px 方块。这是命中区，不是第二个控件 ——
+      状态仍然写在 treeitem 的 aria-checked 上，读屏不会听到重复的东西。
+   ⚠️ cursor: pointer 只加在这里。整行本来就有点击（选中），但把光标
+      做成手的会暗示「点这里就能勾」，而那只有方块上成立。 */
+.tree__check {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: var(--tree-row-h);
+  margin-inline: -4px;
+  cursor: pointer;
+}
+
+.tree__check--disabled {
+  cursor: not-allowed;
+}
+
+.tree__check--disabled .ck {
+  border-color: var(--border-subtle);
+  background: var(--surface-subtle);
+}
+
+.tree__check--disabled .ck--mixed {
+  background: var(--control-disabled);
+  border-color: var(--control-disabled);
+}
+
+/* 悬停时描边提亮：方块小，只靠点击后的状态变化，读者摸不清哪里能点 */
+.tree__check:hover:not(.tree__check--disabled) .ck:not(.ck--on, .ck--mixed) {
+  border-color: var(--border-brand);
+}
+
 .tree__icon {
   flex: none;
   color: var(--text-secondary);

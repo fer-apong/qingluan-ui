@@ -176,16 +176,68 @@ describe("展开", () => {
 /* ---------- 勾选与级联 ---------- */
 
 describe("勾选：级联与半选", () => {
-  it("勾父级 → 全部子孙跟着勾上", async () => {
+  it("点勾选框方块 → 勾上它和全部子孙，且不改选中行", async () => {
+    /* ⚠️ 这条曾经写成「点方块不发出任何事件」，把缺陷当成了正确行为：
+       方块当时只是 aria-hidden 的视觉件、没有点击处理，于是点它只会
+       冒泡到整行变成「选中」—— 用户看到「点勾选框，行变蓝，勾没动」，
+       整个组件只有键盘 Space 能勾选。测试要钉的是真实交互，不是实现细节。 */
     const w = track(
       mount(UiTree, {
         props: { items: makeTree(), checkable: true, defaultExpanded: ["root", "a", "b"] },
       }),
     );
-    await row(w, "a").find(".ck").trigger("click");
+    await row(w, "a").find(".tree__check").trigger("click");
 
-    /* 勾 a 的方块走的是 toggleCheck —— 但方块本身是 aria-hidden 的
-       视觉件，没有点击处理。这里用键盘路径来勾，与真实交互一致。 */
+    expect(w.emitted("update:checked")?.at(-1)).toEqual([["a", "a1", "a2"]]);
+    /* 点方块不该顺带切选中行 —— 勾选与选中是两件事 */
+    expect(w.emitted("update:selected")).toBeUndefined();
+  });
+
+  it("点勾选框再点一次 → 取消勾选", async () => {
+    const w = track(
+      mount(UiTree, {
+        props: {
+          items: makeTree(),
+          checkable: true,
+          defaultExpanded: ["root", "a"],
+          defaultChecked: ["a", "a1", "a2"],
+        },
+      }),
+    );
+    expect(row(w, "a").attributes("aria-checked")).toBe("true");
+
+    await row(w, "a").find(".tree__check").trigger("click");
+    await nextTick();
+
+    /* 取消父级会把子孙一起取消（collectSubtree 的 off 分支） */
+    expect(w.emitted("update:checked")?.at(-1)).toEqual([[]]);
+    expect(row(w, "a").attributes("aria-checked")).toBe("false");
+  });
+
+  it("禁用节点的勾选框点了没反应", async () => {
+    const items = makeTree();
+    items[0]!.children![1]!.disabled = true; // b 禁用
+
+    const w = track(
+      mount(UiTree, {
+        props: { items, checkable: true, defaultExpanded: ["root"] },
+      }),
+    );
+    await row(w, "b").find(".tree__check").trigger("click");
+    await nextTick();
+
+    expect(w.emitted("update:checked")).toBeUndefined();
+    expect(row(w, "b").find(".tree__check").classes()).toContain("tree__check--disabled");
+  });
+
+  it("整树禁用时勾选框也不响应", async () => {
+    const w = track(
+      mount(UiTree, {
+        props: { items: makeTree(), checkable: true, disabled: true, defaultExpanded: ["root"] },
+      }),
+    );
+    await row(w, "a").find(".tree__check").trigger("click");
+    await nextTick();
     expect(w.emitted("update:checked")).toBeUndefined();
   });
 

@@ -123,11 +123,74 @@
       :default-expanded="['order']"
     />
   </div>
+
+  <!-- 三个状态各自独立：一块面板同时显示三个 v-model 的当前值，
+       点行 / 点方块 / 点箭头各看一次就知道它们互不牵连。 -->
+  <div v-else-if="variant === 'state'" class="treedemo">
+    <UiTree
+      :items="stateTree"
+      label="三个状态互不影响"
+      checkable
+      v-model:expanded="stateExpanded"
+      v-model:checked="stateChecked"
+      v-model:selected="stateSelected"
+      hint="点行只改「选中」，点方块只改「勾选」，点箭头只改「展开」。"
+    />
+    <dl class="treedemo__state">
+      <dt>expanded</dt>
+      <dd>{{ stateExpanded.join("、") || "（空）" }}</dd>
+      <dt>checked</dt>
+      <dd>{{ stateChecked.join("、") || "（空）" }}</dd>
+      <dt>selected</dt>
+      <dd>{{ stateSelected ?? "（null）" }}</dd>
+    </dl>
+  </div>
+
+  <!-- 插槽作用域：把每个字段都打在节点右边，看得到就能用 -->
+  <div v-else-if="variant === 'slot'" class="treedemo">
+    <UiTree
+      :items="stateTree"
+      label="插槽作用域"
+      checkable
+      :default-expanded="['s1']"
+      :default-checked="['s1-a']"
+    >
+      <template #node="{ item, depth, index, parentId, hasChildren, expanded, selected, checked, indeterminate }">
+        <span class="tree__label">{{ item.label }}</span>
+        <span class="treedemo__scope">
+          depth={{ depth }} index={{ index }} parent={{ parentId ?? "null" }}
+          · {{ hasChildren ? "有子级" : "叶子" }}
+          · {{ expanded ? "展开" : "收起" }}
+          · {{ checked ? "勾选" : indeterminate ? "半选" : "未勾" }}
+          · {{ selected ? "选中" : "—" }}
+        </span>
+      </template>
+    </UiTree>
+  </div>
+
+  <!-- 对外方法：expandAll / checkAll 由外部按钮调用，组件不摆工具条 -->
+  <div v-else-if="variant === 'methods'" class="treedemo">
+    <div class="treedemo__toolbar">
+      <UiButton size="sm" @click="treeRef?.expandAll()">全部展开</UiButton>
+      <UiButton size="sm" @click="treeRef?.expandAll(false)">全部收起</UiButton>
+      <UiButton size="sm" @click="treeRef?.checkAll(true)">全选</UiButton>
+      <UiButton size="sm" @click="treeRef?.checkAll(false)">清空勾选</UiButton>
+    </div>
+    <UiTree
+      ref="treeRef"
+      :items="permissionTree"
+      label="方法调用"
+      checkable
+      v-model:checked="methodChecked"
+      :default-expanded="['order']"
+    />
+    <p class="sub">已勾 {{ methodChecked.length }} 项</p>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { UiTree, UiIcon, UiIconButton, UiInput } from "@/vue";
+import { UiTree, UiIcon, UiIconButton, UiInput, UiButton } from "@/vue";
 import type { TreeItem, TreeKey } from "@/vue";
 
 /* ============================================================
@@ -300,6 +363,29 @@ const deptTree: TreeItem[] = [
 ];
 
 const selectedDept = ref<TreeKey | null>("tech");
+
+/* ---------- 三个状态各自独立 ---------- */
+
+const stateTree: TreeItem[] = [
+  {
+    id: "s1",
+    label: "内容",
+    children: [
+      { id: "s1-a", label: "文章" },
+      { id: "s1-b", label: "评论" },
+    ],
+  },
+  { id: "s2", label: "设置" },
+];
+
+const stateExpanded = ref<TreeKey[]>(["s1"]);
+const stateChecked = ref<TreeKey[]>([]);
+const stateSelected = ref<TreeKey | null>(null);
+
+/* ---------- 对外方法 ---------- */
+
+const treeRef = ref<InstanceType<typeof UiTree> | null>(null);
+const methodChecked = ref<TreeKey[]>(["order-view-list"]);
 </script>
 
 <style scoped>
@@ -315,6 +401,43 @@ const selectedDept = ref<TreeKey | null>("tech");
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
   color: var(--text-secondary);
+}
+
+/* 三个状态面板：等宽两列，值用等宽字体 —— 一眼能看清集合里有什么 */
+.treedemo__state {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-sm);
+}
+
+.treedemo__state dt {
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+
+.treedemo__state dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  color: var(--text-heading);
+  word-break: break-all;
+}
+
+/* 插槽作用域展示：右对齐、次要色、不换行（换行会让每个节点高度不一） */
+.treedemo__scope {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.treedemo__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 /* 组织树里的「N 人」：右侧、次要色、等宽数字 —— 一列数字要能上下对齐 */

@@ -363,7 +363,51 @@ const leaves = checked.value.filter((id) => !byId.get(id)?.children?.length);
 
 ## ④ 事件与插槽
 
-| 名称 | 类型 | 触发时机 / 用途 |
+### 三个状态各发各的事件
+
+三件事互不牵连：点行只改「选中」、点方块只改「勾选」、点箭头只改「展开」。
+下面这块把三个 `v-model` 的当前值同时打出来，点一次就能看出它们没有互相带动。
+
+<!-- demo-layout: stack -->
+<!-- demo: tree-state -->
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiTree } from "ui-standards";
+import type { TreeItem, TreeKey } from "ui-standards";
+
+const stateTree: TreeItem[] = [
+  {
+    id: "s1",
+    label: "内容",
+    children: [
+      { id: "s1-a", label: "文章" },
+      { id: "s1-b", label: "评论" },
+    ],
+  },
+  { id: "s2", label: "设置" },
+];
+
+const stateExpanded = ref<TreeKey[]>(["s1"]);
+const stateChecked = ref<TreeKey[]>([]);
+const stateSelected = ref<TreeKey | null>(null);
+</script>
+
+<template>
+  <UiTree
+    :items="stateTree"
+    label="三个状态互不影响"
+    checkable
+    v-model:expanded="stateExpanded"
+    v-model:checked="stateChecked"
+    v-model:selected="stateSelected"
+    hint="点行只改「选中」，点方块只改「勾选」，点箭头只改「展开」。"
+  />
+</template>
+```
+
+| 事件 | 类型 | 触发时机 / 用途 |
 |---|---|---|
 | `update:expanded` | `(keys: TreeKey[]) => void` | 某个节点展开或收起后 |
 | `update:checked` | `(keys: TreeKey[]) => void` | 勾选变化后。按树里的顺序，含父级 |
@@ -371,11 +415,46 @@ const leaves = checked.value.filter((id) => !byId.get(id)?.children?.length);
 | `select` | `(item: TreeItem) => void` | 某一行被选中。打点、联动右侧详情用它 |
 | `toggle` | `(item: TreeItem, expanded: boolean) => void` | 展开态变了。要懒加载子级时用它 |
 
-| 插槽 | 作用域 | 用途 |
-|---|---|---|
-| `node` | `TreeNodeScope` | 自定义节点内容。展开箭头与勾选框仍由组件负责 |
+`update:checked` 给的是**树里的顺序**（不是点击先后），父级包含在内。
+要提交给「只收叶子」的后端时自己过一遍：
 
-`#node` 的作用域：
+```ts
+const byId = new Map(flatItems.map((i) => [i.id, i]));
+const leaves = checked.value.filter((id) => !byId.get(id)?.children?.length);
+```
+
+### `#node` 插槽
+
+默认节点内容是「图标 + 文字」。`#node` 会整块替换掉这一段 ——
+展开箭头与勾选框仍由组件负责，不用你在插槽里重画。
+
+<!-- demo-layout: stack -->
+<!-- demo: tree-slot -->
+
+```vue
+<template>
+  <UiTree
+    :items="stateTree"
+    label="插槽作用域"
+    checkable
+    :default-expanded="['s1']"
+    :default-checked="['s1-a']"
+  >
+    <template #node="{ item, depth, index, parentId, hasChildren, expanded, selected, checked, indeterminate }">
+      <span class="tree__label">{{ item.label }}</span>
+      <span class="treedemo__scope">
+        depth={{ depth }} index={{ index }} parent={{ parentId ?? "null" }}
+        · {{ hasChildren ? "有子级" : "叶子" }}
+        · {{ expanded ? "展开" : "收起" }}
+        · {{ checked ? "勾选" : indeterminate ? "半选" : "未勾" }}
+        · {{ selected ? "选中" : "—" }}
+      </span>
+    </template>
+  </UiTree>
+</template>
+```
+
+作用域里的每个字段：
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
@@ -392,12 +471,50 @@ const leaves = checked.value.filter((id) => !byId.get(id)?.children?.length);
 | `disabled` | `boolean` | 是否禁用（含整树禁用） |
 | `toggleExpand` | `() => void` | 收起 / 展开本级 |
 
+`index` 与 `parentId` 是为「上移 / 下移 / 移入」这类行内按钮准备的 ——
+没有它们，你要自己从树里反查位置。用法见 ① 段第三个演示。
+
 ### 对外方法
+
+展开全部 / 收起全部 / 全选这类操作**不占属性**，由 `ref` 调方法。按钮放哪、
+要不要摆工具条，都由页面决定。
+
+<!-- demo: tree-methods -->
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiButton, UiTree } from "ui-standards";
+import type { TreeKey } from "ui-standards";
+
+const treeRef = ref<InstanceType<typeof UiTree> | null>(null);
+const methodChecked = ref<TreeKey[]>(["order-view-list"]);
+</script>
+
+<template>
+  <UiButton size="sm" @click="treeRef?.expandAll()">全部展开</UiButton>
+  <UiButton size="sm" @click="treeRef?.expandAll(false)">全部收起</UiButton>
+  <UiButton size="sm" @click="treeRef?.checkAll(true)">全选</UiButton>
+  <UiButton size="sm" @click="treeRef?.checkAll(false)">清空勾选</UiButton>
+
+  <UiTree
+    ref="treeRef"
+    :items="permissionTree"
+    label="方法调用"
+    checkable
+    v-model:checked="methodChecked"
+    :default-expanded="['order']"
+  />
+</template>
+```
 
 | 方法 | 说明 |
 |---|---|
 | `expandAll(expanded?: boolean)` | 展开全部（`false` 时全部收起）。默认 `true` |
 | `checkAll(checked?: boolean)` | 勾上所有可授予的节点（`false` 时全部取消）。默认 `true` |
+
+`checkAll` 会**整支跳过禁用分支** —— 包括禁用节点下面的子孙。
+那些节点在界面上点不动，勾上它们等于给用户一个取消不掉的状态。
 
 ## ⑤ 边界
 

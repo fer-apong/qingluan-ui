@@ -610,7 +610,11 @@ function checkAll(checked = true): void {
 }
 
 provide<TreeContext>(TREE_KEY, {
-  checkable: computed(() => props.checkable && !props.disabled),
+  /* ⚠️ 不把 disabled 并进来。整树禁用时勾选框仍要渲染 ——
+     「已归档的角色权限」这种只读场景的全部价值就是能看见勾了什么；
+     藏掉方块等于把只读变成空白。禁用只让 toggleCheck 不生效
+     （toggleCheck 自己判 props.disabled），不影响显示。 */
+  checkable: computed(() => props.checkable),
   selectable: computed(() => props.selectable),
   disabled: computed(() => props.disabled),
   expandedOf,

@@ -36,14 +36,26 @@
       </span>
       <span v-else class="tree__switcher tree__switcher--leaf" aria-hidden="true"></span>
 
-      <!-- 勾选方块。⚠️ 不用原生 <input type="checkbox">：焦点会跑到 input 上，
-           方向键全部失效。状态写在 treeitem 的 aria-checked 上。 -->
+      <!-- 勾选方块。
+           ⚠️ 不用原生 <input type="checkbox">：焦点会跑到 input 上，
+              方向键全部失效。状态写在 treeitem 的 aria-checked 上，
+              所以这块对读屏隐藏 —— 它只是指针用户的点击靶子。
+           ⚠️ 必须自己带点击处理与「更大命中区」。曾经只画了方块、
+              没有任何 @click，于是点它只会冒泡到整行变成「选中」：
+              用户看到的是「点勾选框，行变蓝了，勾没动」，而整个组件
+              只有键盘 Space 能勾选。 -->
       <span
         v-if="checkable"
-        class="ck"
-        :class="{ 'ck--on': checked, 'ck--mixed': indeterminate }"
+        class="tree__check"
+        :class="{ 'tree__check--disabled': isDisabled }"
         aria-hidden="true"
-      ></span>
+        @click.stop="onCheckClick"
+      >
+        <span
+          class="ck"
+          :class="{ 'ck--on': checked, 'ck--mixed': indeterminate }"
+        ></span>
+      </span>
 
       <!-- 节点内容。默认是图标 + 文字；#node 会整块替换掉这一段，
            勾选框与展开箭头仍由组件负责。 -->
@@ -138,5 +150,15 @@ function onRowClick(event: MouseEvent): void {
 
   ctx.setFocus(props.item);
   ctx.selectItem(props.item);
+}
+
+/** 点勾选框方块：只勾选，不改选中行，也不改变焦点行的位置以外的任何东西。
+    ⚠️ 键盘用户走的是 Space（onKeydown 里），不走这里 ——
+       两者调的是同一个 ctx.toggleCheck，语义一致。 */
+function onCheckClick(): void {
+  if (isDisabled.value) return;
+  /* 勾选是「这一行的主要动作」，顺带把焦点给它，键盘继续操作时不会跳走 */
+  ctx.setFocus(props.item);
+  ctx.toggleCheck(props.item);
 }
 </script>

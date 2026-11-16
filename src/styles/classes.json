@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 692
+    "total": 694
   },
   "groups": [
     {
@@ -3642,10 +3642,24 @@
           "file": "components.css"
         },
         {
+          "name": "tree__check",
+          "selector": ".tree__check",
+          "kind": "组件",
+          "note": "勾选框的点击靶。⚠️ 方块本身只有 16px，直接让它当靶子会很难点中；这里把可点区域扩到24×32，视觉上仍是那个 16px 方块。这是命中区，不是第二个控件 —— 状态仍然写在 treeitem 的 aria-checked 上，读屏不会听到重复的东西。⚠️ cursor: pointer 只加在这里。整行本来就有点击（选中），但把光标做成手的会暗示「点这里就能勾」，而那只有方块上成立。",
+          "file": "components.css"
+        },
+        {
+          "name": "tree__check--disabled",
+          "selector": ".tree__check--disabled",
+          "kind": "组件",
+          "note": "勾选框的点击靶。⚠️ 方块本身只有 16px，直接让它当靶子会很难点中；这里把可点区域扩到24×32，视觉上仍是那个 16px 方块。这是命中区，不是第二个控件 —— 状态仍然写在 treeitem 的 aria-checked 上，读屏不会听到重复的东西。⚠️ cursor: pointer 只加在这里。整行本来就有点击（选中），但把光标做成手的会暗示「点这里就能勾」，而那只有方块上成立。",
+          "file": "components.css"
+        },
+        {
           "name": "tree__icon",
           "selector": ".tree__icon",
           "kind": "组件",
-          "note": "叶子的占位块不可点、不该有 hover",
+          "note": "悬停时描边提亮：方块小，只靠点击后的状态变化，读者摸不清哪里能点",
           "file": "components.css"
         }
       ]

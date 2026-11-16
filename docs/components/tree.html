@@ -284,12 +284,98 @@ tree.value?.checkAll();        // 勾上所有可授予的节点</pre>
 <p class="sub"><code>filter</code> 只回答「这一项算不算命中」，关键词由你闭包带进去。组件不持有关键词 —— 所以不需要 <code>filterMethod(keyword, node)</code> 这种签名，也不会因为内部状态和你的输入框不同步而搜索失准。</p>
 <p class="sub"><code>pattern</code> 只用来判断「关键词是不是变了」：变了就重算哪些父级该临时展开。</p>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
-<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">名称</th><th scope="col">类型</th><th scope="col">触发时机 / 用途</th></tr></thead><tbody><tr><td data-label="名称"><code>update:expanded</code></td><td data-label="类型"><code>(keys: TreeKey[]) =&gt; void</code></td><td data-label="触发时机 / 用途">某个节点展开或收起后</td></tr><tr><td data-label="名称"><code>update:checked</code></td><td data-label="类型"><code>(keys: TreeKey[]) =&gt; void</code></td><td data-label="触发时机 / 用途">勾选变化后。按树里的顺序，含父级</td></tr><tr><td data-label="名称"><code>update:selected</code></td><td data-label="类型"><code>(key: TreeKey | null) =&gt; void</code></td><td data-label="触发时机 / 用途">当前行变化后</td></tr><tr><td data-label="名称"><code>select</code></td><td data-label="类型"><code>(item: TreeItem) =&gt; void</code></td><td data-label="触发时机 / 用途">某一行被选中。打点、联动右侧详情用它</td></tr><tr><td data-label="名称"><code>toggle</code></td><td data-label="类型"><code>(item: TreeItem, expanded: boolean) =&gt; void</code></td><td data-label="触发时机 / 用途">展开态变了。要懒加载子级时用它</td></tr></tbody></table></div>
-<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">作用域</th><th scope="col">用途</th></tr></thead><tbody><tr><td data-label="插槽"><code>node</code></td><td data-label="作用域"><code>TreeNodeScope</code></td><td data-label="用途">自定义节点内容。展开箭头与勾选框仍由组件负责</td></tr></tbody></table></div>
-<p class="sub sub--caption"><code>#node</code> 的作用域：</p>
-<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>item</code></td><td><code>TreeItem</code></td><td>这一项的数据</td></tr><tr><td><code>depth</code></td><td><code>number</code></td><td>层级，根层是 0</td></tr><tr><td><code>index</code></td><td><code>number</code></td><td>在兄弟里的位置。<code>0</code> 表示第一个</td></tr><tr><td><code>parentId</code></td><td><code>TreeKey | null</code></td><td>父级 id，根层是 <code>null</code></td></tr><tr><td><code>hasChildren</code></td><td><code>boolean</code></td><td>有没有子级</td></tr><tr><td><code>expanded</code></td><td><code>boolean</code></td><td>是否展开</td></tr><tr><td><code>selected</code></td><td><code>boolean</code></td><td>是否是当前行</td></tr><tr><td><code>checked</code></td><td><code>boolean</code></td><td>是否完全勾选</td></tr><tr><td><code>indeterminate</code></td><td><code>boolean</code></td><td>是否半选</td></tr><tr><td><code>matched</code></td><td><code>boolean</code></td><td>是否命中当前过滤（未过滤时恒为 <code>false</code>）</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td>是否禁用（含整树禁用）</td></tr><tr><td><code>toggleExpand</code></td><td><code>() =&gt; void</code></td><td>收起 / 展开本级</td></tr></tbody></table></div>
+<h3 id="h3-三个状态各发各的事件">三个状态各发各的事件</h3>
+<p class="sub">三件事互不牵连：点行只改「选中」、点方块只改「勾选」、点箭头只改「展开」。下面这块把三个 <code>v-model</code> 的当前值同时打出来，点一次就能看出它们没有互相带动。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="tree-state"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiTree } from &quot;ui-standards&quot;;
+import type { TreeItem, TreeKey } from &quot;ui-standards&quot;;
+
+const stateTree: TreeItem[] = [
+  {
+    id: &quot;s1&quot;,
+    label: &quot;内容&quot;,
+    children: [
+      { id: &quot;s1-a&quot;, label: &quot;文章&quot; },
+      { id: &quot;s1-b&quot;, label: &quot;评论&quot; },
+    ],
+  },
+  { id: &quot;s2&quot;, label: &quot;设置&quot; },
+];
+
+const stateExpanded = ref&lt;TreeKey[]&gt;([&quot;s1&quot;]);
+const stateChecked = ref&lt;TreeKey[]&gt;([]);
+const stateSelected = ref&lt;TreeKey | null&gt;(null);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiTree
+    :items=&quot;stateTree&quot;
+    label=&quot;三个状态互不影响&quot;
+    checkable
+    v-model:expanded=&quot;stateExpanded&quot;
+    v-model:checked=&quot;stateChecked&quot;
+    v-model:selected=&quot;stateSelected&quot;
+    hint=&quot;点行只改「选中」，点方块只改「勾选」，点箭头只改「展开」。&quot;
+  /&gt;
+&lt;/template&gt;</pre></div></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="三个状态各发各的事件"><table class="table table--cards"><caption class="u-sr-only">三个状态各发各的事件</caption><thead><tr><th scope="col">事件</th><th scope="col">类型</th><th scope="col">触发时机 / 用途</th></tr></thead><tbody><tr><td data-label="事件"><code>update:expanded</code></td><td data-label="类型"><code>(keys: TreeKey[]) =&gt; void</code></td><td data-label="触发时机 / 用途">某个节点展开或收起后</td></tr><tr><td data-label="事件"><code>update:checked</code></td><td data-label="类型"><code>(keys: TreeKey[]) =&gt; void</code></td><td data-label="触发时机 / 用途">勾选变化后。按树里的顺序，含父级</td></tr><tr><td data-label="事件"><code>update:selected</code></td><td data-label="类型"><code>(key: TreeKey | null) =&gt; void</code></td><td data-label="触发时机 / 用途">当前行变化后</td></tr><tr><td data-label="事件"><code>select</code></td><td data-label="类型"><code>(item: TreeItem) =&gt; void</code></td><td data-label="触发时机 / 用途">某一行被选中。打点、联动右侧详情用它</td></tr><tr><td data-label="事件"><code>toggle</code></td><td data-label="类型"><code>(item: TreeItem, expanded: boolean) =&gt; void</code></td><td data-label="触发时机 / 用途">展开态变了。要懒加载子级时用它</td></tr></tbody></table></div>
+<p class="sub"><code>update:checked</code> 给的是<b>树里的顺序</b>（不是点击先后），父级包含在内。要提交给「只收叶子」的后端时自己过一遍：</p>
+<pre class="lang-ts">const byId = new Map(flatItems.map((i) =&gt; [i.id, i]));
+const leaves = checked.value.filter((id) =&gt; !byId.get(id)?.children?.length);</pre>
+<h3 id="h3-node-插槽"><code>#node</code> 插槽</h3>
+<p class="sub">默认节点内容是「图标 + 文字」。<code>#node</code> 会整块替换掉这一段 —— 展开箭头与勾选框仍由组件负责，不用你在插槽里重画。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="tree-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;template&gt;
+  &lt;UiTree
+    :items=&quot;stateTree&quot;
+    label=&quot;插槽作用域&quot;
+    checkable
+    :default-expanded=&quot;['s1']&quot;
+    :default-checked=&quot;['s1-a']&quot;
+  &gt;
+    &lt;template #node=&quot;{ item, depth, index, parentId, hasChildren, expanded, selected, checked, indeterminate }&quot;&gt;
+      &lt;span class=&quot;tree__label&quot;&gt;{{ item.label }}&lt;/span&gt;
+      &lt;span class=&quot;treedemo__scope&quot;&gt;
+        depth={{ depth }} index={{ index }} parent={{ parentId ?? &quot;null&quot; }}
+        · {{ hasChildren ? &quot;有子级&quot; : &quot;叶子&quot; }}
+        · {{ expanded ? &quot;展开&quot; : &quot;收起&quot; }}
+        · {{ checked ? &quot;勾选&quot; : indeterminate ? &quot;半选&quot; : &quot;未勾&quot; }}
+        · {{ selected ? &quot;选中&quot; : &quot;—&quot; }}
+      &lt;/span&gt;
+    &lt;/template&gt;
+  &lt;/UiTree&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub sub--caption">作用域里的每个字段：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="`#node` 插槽"><table><caption class="u-sr-only">`#node` 插槽</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>item</code></td><td><code>TreeItem</code></td><td>这一项的数据</td></tr><tr><td><code>depth</code></td><td><code>number</code></td><td>层级，根层是 0</td></tr><tr><td><code>index</code></td><td><code>number</code></td><td>在兄弟里的位置。<code>0</code> 表示第一个</td></tr><tr><td><code>parentId</code></td><td><code>TreeKey | null</code></td><td>父级 id，根层是 <code>null</code></td></tr><tr><td><code>hasChildren</code></td><td><code>boolean</code></td><td>有没有子级</td></tr><tr><td><code>expanded</code></td><td><code>boolean</code></td><td>是否展开</td></tr><tr><td><code>selected</code></td><td><code>boolean</code></td><td>是否是当前行</td></tr><tr><td><code>checked</code></td><td><code>boolean</code></td><td>是否完全勾选</td></tr><tr><td><code>indeterminate</code></td><td><code>boolean</code></td><td>是否半选</td></tr><tr><td><code>matched</code></td><td><code>boolean</code></td><td>是否命中当前过滤（未过滤时恒为 <code>false</code>）</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td>是否禁用（含整树禁用）</td></tr><tr><td><code>toggleExpand</code></td><td><code>() =&gt; void</code></td><td>收起 / 展开本级</td></tr></tbody></table></div>
+<p class="sub"><code>index</code> 与 <code>parentId</code> 是为「上移 / 下移 / 移入」这类行内按钮准备的 —— 没有它们，你要自己从树里反查位置。用法见 ① 段第三个演示。</p>
 <h3 id="h3-对外方法">对外方法</h3>
+<p class="sub">展开全部 / 收起全部 / 全选这类操作<b>不占属性</b>，由 <code>ref</code> 调方法。按钮放哪、要不要摆工具条，都由页面决定。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="tree-methods"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiButton, UiTree } from &quot;ui-standards&quot;;
+import type { TreeKey } from &quot;ui-standards&quot;;
+
+const treeRef = ref&lt;InstanceType&lt;typeof UiTree&gt; | null&gt;(null);
+const methodChecked = ref&lt;TreeKey[]&gt;([&quot;order-view-list&quot;]);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiButton size=&quot;sm&quot; @click=&quot;treeRef?.expandAll()&quot;&gt;全部展开&lt;/UiButton&gt;
+  &lt;UiButton size=&quot;sm&quot; @click=&quot;treeRef?.expandAll(false)&quot;&gt;全部收起&lt;/UiButton&gt;
+  &lt;UiButton size=&quot;sm&quot; @click=&quot;treeRef?.checkAll(true)&quot;&gt;全选&lt;/UiButton&gt;
+  &lt;UiButton size=&quot;sm&quot; @click=&quot;treeRef?.checkAll(false)&quot;&gt;清空勾选&lt;/UiButton&gt;
+
+  &lt;UiTree
+    ref=&quot;treeRef&quot;
+    :items=&quot;permissionTree&quot;
+    label=&quot;方法调用&quot;
+    checkable
+    v-model:checked=&quot;methodChecked&quot;
+    :default-expanded=&quot;['order']&quot;
+  /&gt;
+&lt;/template&gt;</pre></div></div>
 <div class="tablewrap" tabindex="0" role="region" aria-label="对外方法"><table class="table table--cards"><caption class="u-sr-only">对外方法</caption><thead><tr><th scope="col">方法</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="方法"><code>expandAll(expanded?: boolean)</code></td><td data-label="说明">展开全部（<code>false</code> 时全部收起）。默认 <code>true</code></td></tr><tr><td data-label="方法"><code>checkAll(checked?: boolean)</code></td><td data-label="说明">勾上所有可授予的节点（<code>false</code> 时全部取消）。默认 <code>true</code></td></tr></tbody></table></div>
+<p class="sub"><code>checkAll</code> 会<b>整支跳过禁用分支</b> —— 包括禁用节点下面的子孙。那些节点在界面上点不动，勾上它们等于给用户一个取消不掉的状态。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>没有拖拽。</b> 调整顺序或层级用 <code>#node</code> 插槽里的按钮，见 ① 段第三个演示。拖拽在触摸设备上不可用、键盘用户完全用不了，业务规则（能不能改层级、根节点能不能移动）也不该由组件决定。</li><li><b>没有懒加载。</b> <code>items</code> 要一次给全。异步展开需要先定一条规则：勾选一个「子级还没取回来」的节点时，是把整棵子树拉回来再级联，还是只记这一个 id —— 两种做法对「提交给后端的 <code>checked</code> 是否完整」影响不同。</li><li><b>没有虚拟滚动。</b> 所有可见行都真实渲染。单次可见行数控制在 500 以内；超过就先按部门或关键词收窄。上千行的全展开树会明显卡顿。</li><li><b><code>checked</code> 里的旧 id 不剪枝。</b> 删掉一个节点后，它的 id 会留在你的<code>checked</code> 里。<b>这是有意的</b>：数据临时不完整时（接口分页、权限按角色过滤），剪枝会静默吞掉用户已经做过的勾选。要清理就在自己的状态里清。</li><li><b>父级不会自动勾上子级。</b> 传 <code>checked: [&quot;order&quot;]</code> 时，<code>order</code> 的子级显示为未勾。反过来（子级全勾 → 父级算勾上）是自动的，因为那是能从数据算出来的；而「父级勾上就意味着所有子级都被授予」是个业务假设，组件不做。</li><li><b>不内置空状态。</b> <code>items</code> 为空时整棵树不渲染。要显示「暂无数据」，在外面用 <code>UiEmpty</code> 包一层。</li><li><b><code>filter</code> 不会自动展开到命中的叶子。</b> 它保留命中的父链并展开命中节点本身；命中项在一棵没展开的分支深处时，那条链上的所有祖先都会展开（这是自动的），但命中叶子之后它自己不会被展开（叶子没有可展开的东西）。</li><li><b>过滤会同时作用在根层与子级。</b> 未命中的根节点也会被滤掉 —— 不能只滤子级，否则搜索时会出现「一个跟关键词毫无关系的根节点」。</li><li><b>半选只存在于勾选模式。</b> 没有 <code>checkable</code> 时既没有半选也没有<code>aria-checked</code>；此时 <code>Space</code> 退化为选中当前行。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
