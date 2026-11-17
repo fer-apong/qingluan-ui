@@ -4675,6 +4675,59 @@ v2.10.5  tag=c65642e  commits after tag: 1
 用 `/ui-docs/` 检查根路径产物报 806 项；用被 MSYS 转换的 base 会单独报
 污染并给出正确写法。无产物时跳过（干净 clone 后 `check` 仍能过）。
 
+## 2026-11-17 · package-lock 的 integrity 记错，从 git 装不上（v2.16.6）
+
+**依据存档**：[archive/2026-11-17-时间线与灯箱取舍.md](archive/2026-11-17-时间线与灯箱取舍.md)
+
+### 背景
+
+推送 18 个提交与 12 个 tag 到 Gitee 之后，按「安装命令真的能装上」这一条
+做验证 —— 结果是**装不上**。
+
+### 修复
+
+- **`package-lock.json` 里 `@volar/typescript@2.4.30` 的 `integrity` 记错了。**
+  真实值是 `sha512-/DgA5tgYFPf...`，lock 里写的是 `sha512-Ja6yvWrbis2...`。
+
+  直接 `npm i @volar/typescript@2.4.30` 能成功（独立安装不读这份 lock）；
+  但 `npm i <git地址>#v2.16.5` 会带上锁文件，于是：
+
+  ```
+  npm error code EINTEGRITY
+  npm error sha512-Ja6yvWr... integrity checksum failed
+       but got sha512-/DgA5tgYFPf...
+  ```
+
+  切换到官方源（`--registry=https://registry.npmjs.org`）同样失败 ——
+  说明不是镜像同步问题，是锁文件本身坏了。
+
+### 为什么现在才发现
+
+远端停在 `v2.10.5-2`，从来没人从这个仓库装过包。`check-version.mjs`
+只对账文件内容，不看远端引用；`check` 也不校验 lock 的完整性。
+**「安装命令对不对」只有真装一次才知道。**
+
+### 验证方式变了
+
+原来每轮只报「已提交并打 tag」，从不确认推送状态 —— 于是 18 个提交
+积在本地。这次推送后做了三项验证：
+
+| 验证 | 方法 |
+|---|---|
+| tag 在远端 | `git ls-remote --tags origin refs/tags/v2.16.5` |
+| tag 在 HEAD 上 | `git describe --tags origin/main` 必须等于 `v2.16.5` |
+| 装得上 | 干净目录跑 `npm i <git地址>#v2.16.6` |
+
+### 仍未解决（写进 AGENTS 待办）
+
+- **从 git 安装要跑一次完整构建**：`dist/` 不进版本库，`main` / `types`
+  指向它，于是 `prepare` 必须在安装时执行 —— 使用方要下载 playwright、
+  vite、vue-tsc 全套。这是既有设计，不是本轮引入，但一直没写进
+  `ARCHITECTURE.md` §10「已知代价」。
+- 三个可选方向：① 把 `dist/` 提交进 git（违反「生成产物不进版本库」）；
+  ② `prepare` 拆成「开发时挂钩子」与「安装时构建」两段（仍要构建）；
+  ③ 保持现状、文档写明，并推荐用 `dist-package.zip`。
+
 ## 2026-11-17 · 灯箱 close 事件从未发出（v2.16.5）
 
 **依据存档**：[archive/2026-11-17-时间线与灯箱取舍.md](archive/2026-11-17-时间线与灯箱取舍.md)

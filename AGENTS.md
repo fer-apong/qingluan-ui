@@ -79,9 +79,11 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：本轮（灯箱 close 事件从未发出 + 补两个演示）的改动已提交，
-  `v2.16.5` 的 tag 打在当前提交上
-- 基线：`v2.16.5` 是当前基线 —— 修了 `UiLightbox` 的 `close` 事件
+- 工作区：本轮（修 package-lock 的 integrity）的改动已提交并**已推送到
+  Gitee**，`v2.16.6` 的 tag 打在当前提交上
+- 推送：`v2.11.0`–`v2.16.6` 共 19 个提交与 13 个 tag 已在远端，
+  `git describe` 对 `origin/main` 报的就是当前版本号
+- 基线：`v2.16.6` 是当前基线 —— 修了 `UiLightbox` 的 `close` 事件
   「声明了、文档写了、实现从来没发」；补 `close` 时机与装饰图
   `alt: ""` 两个演示。
   `v2.16.4` 把灯箱页改写成面向使用者的读法。 —— 灯箱页删掉了全部实现机制说法
@@ -737,6 +739,16 @@
      ③ 分组（今天/昨天）：建议**不自动** —— 时区、文案、跨时区用户
         三件事组件不该猜，用「多个时间线 + 小标题」组合。
      ④ 与 `UiSteps` 的分工必须写进组件页 ⑤，否则读者分不清。
+  ㉘ **从 git 安装会跑一次完整构建。** `dist/` 不进版本库，而
+     `package.json` 的 `main` / `types` 指向它 —— 于是 `prepare`
+     （`npm run build`）必须在安装时执行，使用方要下载 playwright /
+     vite / vue-tsc 全套。这是既有设计、一直没写进 `ARCHITECTURE.md`
+     §10「已知代价」。三个方向：把 `dist/` 提交进 git、拆 `prepare`、
+     或保持现状并推荐用 `dist-package.zip`。未定。
+     本轮修的是另一件事：`package-lock.json` 里 `@volar/typescript`
+     的 `integrity` 记错，**任何从 git 装的人都会撞上 `EINTEGRITY`**。
+     ⚠️ **「安装命令对不对」只有真装一次才知道** —— `check` 不校验
+     lock 完整性，也不看远端引用。
   ㉖ **「规范推荐了、库里没有」是最该优先补的一类缺口。** `desc-list`
      与 `progress` 都是这种：`pages.html` 与 `form.html` 拿它们当标准
      写法推荐，读者抄了才发现没有组件，而 `classes.html` 里那些类一直

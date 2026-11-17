@@ -3,6 +3,31 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.16.6] - 2026-11-17
+
+### 修复
+
+- **从 git tag 装不上：`package-lock.json` 里有一条 `integrity` 记错。**
+  `@volar/typescript@2.4.30` 的哈希与 npm 上真实的包不一致，于是
+  `npm i <git 地址>#v2.16.x` 必定失败：
+
+  ```
+  npm error code EINTEGRITY
+  npm error sha512-Ja6yvWr... integrity checksum failed
+  ```
+
+  修好之后按安装命令能装上。这个缺陷从引入 `vue-tsc` 起就在，
+  但因为之前没人从 git 装过（远端停在 v2.10.5），一直没暴露。
+
+### 说明
+
+- **从 git 安装会连带装 devDependencies 并跑一次构建。** 因为 `dist/`
+  不进版本库，而 `package.json` 的 `main` / `types` 都指向它 ——
+  所以 `prepare`（`npm run build`）必须在安装时执行。这意味着使用方
+  要下载 playwright、vite、vue-tsc 全套。
+- 如果只想拿运行时，用整包 zip（`dist-package.zip`，只含发布物）；
+  或者把依赖指向某个 commit 并自行构建。
+
 ## [2.16.5] - 2026-11-17
 
 ### 修复
