@@ -13,6 +13,14 @@ export const zhCN: UiMessages = {
   "pagination.perPageOption": "{n} 条 / 页",
   "pagination.jumpTo": "跳至",
 
+  "lightbox.actual": "原尺寸",
+  "lightbox.fit": "适应屏幕",
+  "lightbox.prev": "上一张",
+  "lightbox.next": "下一张",
+  "lightbox.view": "查看大图",
+  "lightbox.gallery": "图片查看",
+  "timeline.pending": "加载中…",
+
   "input.clear": "清除",
 
   "stepper.decrease": "减少",

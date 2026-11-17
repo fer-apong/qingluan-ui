@@ -4675,6 +4675,103 @@ v2.10.5  tag=c65642e  commits after tag: 1
 用 `/ui-docs/` 检查根路径产物报 806 项；用被 MSYS 转换的 base 会单独报
 污染并给出正确写法。无产物时跳过（干净 clone 后 `check` 仍能过）。
 
+## 2026-11-17 · 时间线、灯箱与步骤条纵向（v2.16.0）
+
+**依据存档**：[archive/2026-11-17-时间线与灯箱取舍.md](archive/2026-11-17-时间线与灯箱取舍.md)
+
+### 新增
+
+- **`UiTimeline`**（`UiTimeline.vue` + `timeline.md` + 6 个演示）。
+- **`UiLightbox`**（`UiLightbox.vue` + `lightbox.md` + 2 个演示）。
+- **`UiSteps` 的 `direction="vertical"`**（`steps.md` 补一节演示）。
+- `DemoTimeline.vue` 一个演示岛覆盖三组（9 个 variant）。
+
+### 实现里踩到的四处坑
+
+1. **CSS 特异性别写反。** 长图规则写成 `.timeline--vertical
+   .timeline__image--long`（2 个类），被单图规则 `.timeline--vertical
+   .timeline__images--1 .timeline__image`（3 个类）压过 —— 长图仍是
+   43px 宽。用 CDP 的 `CSS.getMatchedStylesForNode` 读出匹配规则才定位到。
+   现在 long 规则也带 `.timeline__images--1`，凑到 4 个类。
+
+2. **横向图片高度必须按「区」固定，不能按「张」算比例。** 若每张都 16:9：
+   1 张在 300px 卡里是 300×169、2 张各 150×84、3 张各 100×56 ——
+   同一排卡片高度差三倍，横向滚动时像锯齿（截图确认）。
+   改成图片区固定 `--timeline-image-row-h`，每张 `height: 100%` + cover。
+
+3. **空心圆环会读成「未完成」。** 默认圆点原先是 24px 空心环，截图里
+   看起来像「这条还没发生」——而时间线里每条都是已发生的事实。
+   改成实心小点（8px）；语义色时小点变色、外环弱化成
+   `--border-subtle`，避免两圈同色显笨重。
+
+4. **灯箱 `::backdrop` 的 0.94 不够黑。** 像素采样：被遮住的页面文字在
+   `rgb(23,24,24)`（约 9% 亮度）下仍能辨认轮廓，读者会不自觉去读背景。
+   改成 0.97，采样降到 `rgb(16,18,18)`。不用纯黑 —— 纯黑会让图片边界消失。
+
+### 其余实现决定
+
+- **`UiLightbox` 不复用 `UiModal`**：全黑满屏无标题栏，套模态框要覆盖
+  宽度、圆角、阴影、内边距、头部间距，覆盖比重写长。基座同样是原生
+  `<dialog>` + `useFocusTrap` + `useScrollLock`。
+- **图片本身也可点**（不只顶部按钮）。文档承诺「点图切原尺寸」，
+  第一版只在按钮上做 —— 实测点图没反应，与文档矛盾。现在
+  `role="button"` + `tabindex` + `aria-pressed`，光标两态：
+  适应 `zoom-in` / 原尺寸 `zoom-out`（只写一种的话，切到原尺寸后
+  光标还在说「点我放大」）。
+- **横向容器 `tabindex="0"` + `role="region"`** —— 横向滚动是看到后面
+  几项的**唯一**方式，与 `.tablewrap` 同一条硬规则。
+- **`pending` 永远在视觉末尾**（`order="desc"` 时是数组开头）。
+- **`pendingText` 默认走 i18n**（`timeline.pending`），新增四组 i18n 键
+  （灯箱三个 + 时间线一个）。
+
+### 测试
+
+新增 `timeline-lightbox.spec.ts` 35 项，总数 653 → 688。
+
+两组反向验证：
+- 去掉图片截断 → `超过 4 张截断到 4` 失败；
+- `order="desc"` 时把序号也反转 → `desc 时序号仍按数据顺序` 失败。
+
+⚠️ 时间线的根是 **fragment**（`ol` + 灯箱两个节点），所以断言用
+`w.find("ol.timeline")` 而不是 `w.element.tagName`。灯箱 Teleport 到
+body，断言全部从 `document` 查 —— 与 `toast.spec.ts` 同一套写法。
+
+### 验证做了什么
+
+**浏览器实测（Playwright + 构建产物）：**
+
+- 图片布局逐项对照（容器宽 854 / 正文宽 819）：
+
+  | 场景 | 实测 | 期望 |
+  |---|---|---|
+  | 1 张 1:1 | 320×320 contain | 保原比例、≤416×320 ✓ |
+  | 1 张 16:9 | 416×234 contain | ✓ |
+  | 1 张 3:4 | 240×320 contain | ✓ |
+  | 1 张 9:19.5 | 147×320 contain | ✓ |
+  | 1 张 1:7.5 | **416×320 cover** | 超长图铺宽 ✓ |
+  | 2 张 | 405×405 cover | 2 列 1:1 ✓ |
+  | 3 张 | 267×267 cover | 3 列 1:1 ✓ |
+  | 4 张 | 405×405 cover | 2×2 ✓ |
+
+- 横向：`overflow-x: auto`、`scrollbar-width: thin`、`tabindex=0`、
+  `role=region`、每项 300px、图片区总高 150px、`scrollW 940 > clientW 854`
+  （滚动条会出现）。
+- 灯箱：`open` / 计数 `1 / 4` / 2 个箭头 / 图片 640×360 contain /
+  `body overflow: hidden`；`→` 切到 `2 / 4`；点图后加 `--long`、
+  `max-height: none`、视口变可滚动；`Esc` 关闭后 body 恢复 `visible`。
+- 像素采样：图片中心 `rgb(39,138,71)`、被遮住的页面 `rgb(16,18,18)`。
+
+**没做的：**
+
+- **没有真实触摸设备验证。** 灯箱的 `←` `→` 与「点图切尺寸」在触摸上
+  的可用性只做了逻辑验证（点按等同于 click），没在真机上看过。
+- **没有验证横向时间线在 iOS 上的滚动惯性** —— `overscroll-behavior-x`
+  在 Safari 上是部分支持。
+
+### 删除
+
+- 无。
+
 ## 2026-11-17 · 分页页码序列恒定宽度（v2.15.1）
 
 **依据存档**：[archive/2026-11-16-描述列表与进度条组件化.md](archive/2026-11-16-描述列表与进度条组件化.md)
@@ -5100,6 +5197,22 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 ## 2026-11-16 · 描述列表与进度条组件化
 
 **依据存档**：[archive/2026-11-16-描述列表与进度条组件化.md](archive/2026-11-16-描述列表与进度条组件化.md)
+
+### 新增
+
+- 
+
+### 修改
+
+- 
+
+### 删除
+
+-
+
+## 2026-11-17 · 时间线与灯箱取舍
+
+**依据存档**：[archive/2026-11-17-时间线与灯箱取舍.md](archive/2026-11-17-时间线与灯箱取舍.md)
 
 ### 新增
 

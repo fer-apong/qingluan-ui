@@ -15,6 +15,15 @@ export interface UiMessages {
   "pagination.perPageOption": string; // "{n}" 会被替换成条数
   "pagination.jumpTo": string;
 
+  /** 灯箱 */
+  "lightbox.actual": string;
+  "lightbox.fit": string;
+  "lightbox.prev": string;
+  "lightbox.next": string;
+  "lightbox.view": string;
+  "lightbox.gallery": string;
+  "timeline.pending": string;
+
   /** 输入框 */
   "input.clear": string;
 

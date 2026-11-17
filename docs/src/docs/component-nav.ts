@@ -104,6 +104,10 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
         "title": "抽屉"
       },
       {
+        "slug": "lightbox",
+        "title": "图片灯箱"
+      },
+      {
         "slug": "popover",
         "title": "浮层"
       },
@@ -176,6 +180,10 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
       {
         "slug": "desc-list",
         "title": "描述列表"
+      },
+      {
+        "slug": "timeline",
+        "title": "时间线"
       }
     ]
   },

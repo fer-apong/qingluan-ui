@@ -13,6 +13,14 @@ export const en: UiMessages = {
   "pagination.perPageOption": "{n} / page",
   "pagination.jumpTo": "Go to",
 
+  "lightbox.actual": "Actual size",
+  "lightbox.fit": "Fit to screen",
+  "lightbox.prev": "Previous",
+  "lightbox.next": "Next",
+  "lightbox.view": "View image",
+  "lightbox.gallery": "Image viewer",
+  "timeline.pending": "Loading…",
+
   "input.clear": "Clear",
 
   "stepper.decrease": "Decrease",

@@ -55,15 +55,15 @@
     <h2>02 全量清单</h2>
 
     <!-- CLASSES:BEGIN -->
-    <p class="cs-summary" data-total="710" data-undemo="265">
-      共 <b>710</b> 个类，其中 <b>445</b> 个在左侧各页有真实演示，
-      <b class="cs-none">265</b> 个暂无演示（标为「未演示」）。
+    <p class="cs-summary" data-total="761" data-undemo="277">
+      共 <b>761</b> 个类，其中 <b>484</b> 个在左侧各页有真实演示，
+      <b class="cs-none">277</b> 个暂无演示（标为「未演示」）。
       本表由 <span class="mono">scripts/build-class-index.mjs</span> 从样式表生成，
       与源码逐行对应。
     </p>
 
 <details class="cs-index">
-      <summary>分组索引（56 组 · 8 个样式表）</summary>
+      <summary>分组索引（58 组 · 8 个样式表）</summary>
       <div class="cs-index__file">
         <div class="cs-index__file-name">layout.css <span class="cs-none">8 组</span><span class="cs-index__note">布局：容器、栅格、区块节奏</span></div>
         <ul class="cs-index__list">
@@ -122,24 +122,26 @@
         </ul>
       </div>
       <div class="cs-index__file">
-        <div class="cs-index__file-name">components-overlay.css <span class="cs-none">4 组</span><span class="cs-index__note">浮层：对话框、抽屉、浮层、轻提示</span></div>
+        <div class="cs-index__file-name">components-overlay.css <span class="cs-none">5 组</span><span class="cs-index__note">浮层：对话框、抽屉、浮层、轻提示</span></div>
         <ul class="cs-index__list">
           <li><a href="#g-modal">Modal —— 模态对话框</a> <span class="cs-none">12</span></li>
           <li><a href="#g-drawer">Drawer —— 侧边抽屉</a> <span class="cs-none">13</span></li>
           <li><a href="#g-popover">Popover / Dropdown —— 浮层本体</a> <span class="cs-none">17</span></li>
           <li><a href="#g-toast-region">Toast —— 轻提示</a> <span class="cs-none">16</span></li>
+          <li><a href="#g-lightbox">Lightbox —— 图片灯箱</a> <span class="cs-none">16</span></li>
         </ul>
       </div>
       <div class="cs-index__file">
-        <div class="cs-index__file-name">components-content.css <span class="cs-none">7 组</span><span class="cs-index__note">内容展示类组件</span></div>
+        <div class="cs-index__file-name">components-content.css <span class="cs-none">8 组</span><span class="cs-index__note">内容展示类组件</span></div>
         <ul class="cs-index__list">
           <li><a href="#g-breadcrumb">Breadcrumb —— 面包屑</a> <span class="cs-none">5</span></li>
           <li><a href="#g-list">List —— 列表</a> <span class="cs-none">16</span></li>
-          <li><a href="#g-steps">Steps —— 步骤条</a> <span class="cs-none">6</span></li>
+          <li><a href="#g-steps">Steps —— 步骤条</a> <span class="cs-none">7</span></li>
           <li><a href="#g-step-tabs">StepTabs —— 可点击的步骤导航 + 面板</a> <span class="cs-none">7</span></li>
           <li><a href="#g-tooltip">Tooltip —— 文字提示</a> <span class="cs-none">1</span></li>
           <li><a href="#g-progress--indeterminate">进度条补充：不确定态</a> <span class="cs-none">1</span></li>
           <li><a href="#g-back-to-top">BackToTop —— 回到顶部</a> <span class="cs-none">2</span></li>
+          <li><a href="#g-timeline">Timeline —— 时间线</a> <span class="cs-none">34</span></li>
         </ul>
       </div>
       <div class="cs-index__file">
@@ -4566,6 +4568,114 @@
       </table>
     </div>
 
+    <h3 class="cs-group" id="g-lightbox">Lightbox —— 图片灯箱 <span>16 个 · 组件</span></h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Lightbox —— 图片灯箱 类名">
+      <table class="cs-table table--cards">
+        <caption class="u-sr-only">Lightbox —— 图片灯箱 类名</caption>
+        <thead>
+          <tr><th scope="col">类名</th><th scope="col">说明与写法</th><th scope="col">演示页</th><th scope="col">来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="lightbox" data-note="">
+          <td data-label="类名" class="mono cs-name">.lightbox</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:720</td>
+        </tr>
+        <tr data-name="lightbox__inner" data-note="满屏容器本身不接收点击（点到图片以外的地方要能关），所以背景由 ::backdrop 承担，内容区自己管自己的点击">
+          <td data-label="类名" class="mono cs-name">.lightbox__inner</td>
+          <td data-label="说明与写法" class="cs-note">满屏容器本身不接收点击（点到图片以外的地方要能关），所以背景由 ::backdrop 承担，内容区自己管自己的点击</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:744</td>
+        </tr>
+        <tr data-name="lightbox--closing" data-note="满屏容器本身不接收点击（点到图片以外的地方要能关），所以背景由 ::backdrop 承担，内容区自己管自己的点击">
+          <td data-label="类名" class="mono cs-name">.lightbox--closing</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:754</td>
+        </tr>
+        <tr data-name="lightbox__bar" data-note="满屏容器本身不接收点击（点到图片以外的地方要能关），所以背景由 ::backdrop 承担，内容区自己管自己的点击">
+          <td data-label="类名" class="mono cs-name">.lightbox__bar</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:768</td>
+        </tr>
+        <tr data-name="lightbox__count" data-note="计数用等宽数字：从「3 / 7」跳到「4 / 7」时两位数的宽度不变">
+          <td data-label="类名" class="mono cs-name">.lightbox__count</td>
+          <td data-label="说明与写法" class="cs-note">计数用等宽数字：从「3 / 7」跳到「4 / 7」时两位数的宽度不变</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:778</td>
+        </tr>
+        <tr data-name="lightbox__tools" data-note="计数用等宽数字：从「3 / 7」跳到「4 / 7」时两位数的宽度不变">
+          <td data-label="类名" class="mono cs-name">.lightbox__tools</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:784</td>
+        </tr>
+        <tr data-name="lightbox__btn" data-note="计数用等宽数字：从「3 / 7」跳到「4 / 7」时两位数的宽度不变">
+          <td data-label="类名" class="mono cs-name">.lightbox__btn</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:791</td>
+        </tr>
+        <tr data-name="lightbox__viewport" data-note="图片视口：⚠️ 不写 width: 100% —— 只给 max-width / max-height 时浏览器取min(自然尺寸, 上限)，小图不会被放大糊掉。⚠️ 普通图 object-fit: contain（完整显示、不裁）；超长图把高度上限去掉、容器纵向滚动。">
+          <td data-label="类名" class="mono cs-name">.lightbox__viewport</td>
+          <td data-label="说明与写法" class="cs-note">图片视口：⚠️ 不写 width: 100% —— 只给 max-width / max-height 时浏览器取min(自然尺寸, 上限)，小图不会被放大糊掉。⚠️ 普通图 object-fit: contain（完整显示、不裁）；超长图把高度上限去掉、容器纵向滚动。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:822</td>
+        </tr>
+        <tr data-name="lightbox__viewport--scroll" data-note="图片视口：⚠️ 不写 width: 100% —— 只给 max-width / max-height 时浏览器取min(自然尺寸, 上限)，小图不会被放大糊掉。⚠️ 普通图 object-fit: contain（完整显示、不裁）；超长图把高度上限去掉、容器纵向滚动。">
+          <td data-label="类名" class="mono cs-name">.lightbox__viewport--scroll</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:831</td>
+        </tr>
+        <tr data-name="lightbox__img" data-note="滚动条美化与时间线同一套双路写法（见 .timeline__rail）">
+          <td data-label="类名" class="mono cs-name">.lightbox__img</td>
+          <td data-label="说明与写法" class="cs-note">滚动条美化与时间线同一套双路写法（见 .timeline__rail）</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:847</td>
+        </tr>
+        <tr data-name="lightbox__img--interactive" data-note="可点击的图：光标提示能切尺寸。⚠️ 两种态都要有反馈：适应态 → zoom-in（点了变大）原尺寸态 → zoom-out（点了缩回适应）只写一种的话，切到原尺寸后光标还在说「点我放大」，而它其实会缩小 —— 与动作相反的提示比没有更糟。">
+          <td data-label="类名" class="mono cs-name">.lightbox__img--interactive</td>
+          <td data-label="说明与写法" class="cs-note">可点击的图：光标提示能切尺寸。⚠️ 两种态都要有反馈：适应态 → zoom-in（点了变大）原尺寸态 → zoom-out（点了缩回适应）只写一种的话，切到原尺寸后光标还在说「点我放大」，而它其实会缩小 —— 与动作相反的提示比没有更糟。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:868</td>
+        </tr>
+        <tr data-name="lightbox__img--long" data-note="可点击的图：光标提示能切尺寸。⚠️ 两种态都要有反馈：适应态 → zoom-in（点了变大）原尺寸态 → zoom-out（点了缩回适应）只写一种的话，切到原尺寸后光标还在说「点我放大」，而它其实会缩小 —— 与动作相反的提示比没有更糟。">
+          <td data-label="类名" class="mono cs-name">.lightbox__img--long</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:881</td>
+        </tr>
+        <tr data-name="lightbox__caption" data-note="可点击的图：光标提示能切尺寸。⚠️ 两种态都要有反馈：适应态 → zoom-in（点了变大）原尺寸态 → zoom-out（点了缩回适应）只写一种的话，切到原尺寸后光标还在说「点我放大」，而它其实会缩小 —— 与动作相反的提示比没有更糟。">
+          <td data-label="类名" class="mono cs-name">.lightbox__caption</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:889</td>
+        </tr>
+        <tr data-name="lightbox__nav" data-note="左右切换：贴在视口两侧，垂直居中。窄屏下压到边缘外一点，尽量少遮图。">
+          <td data-label="类名" class="mono cs-name">.lightbox__nav</td>
+          <td data-label="说明与写法" class="cs-note">左右切换：贴在视口两侧，垂直居中。窄屏下压到边缘外一点，尽量少遮图。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:901</td>
+        </tr>
+        <tr data-name="lightbox__nav--prev" data-note="左右切换：贴在视口两侧，垂直居中。窄屏下压到边缘外一点，尽量少遮图。">
+          <td data-label="类名" class="mono cs-name">.lightbox__nav--prev</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:924</td>
+        </tr>
+        <tr data-name="lightbox__nav--next" data-note="左右切换：贴在视口两侧，垂直居中。窄屏下压到边缘外一点，尽量少遮图。">
+          <td data-label="类名" class="mono cs-name">.lightbox__nav--next</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:925</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
     <h3 class="cs-group" id="g-breadcrumb">Breadcrumb —— 面包屑 <span>5 个 · 组件</span></h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Breadcrumb —— 面包屑 类名">
       <table class="cs-table table--cards">
@@ -4716,7 +4826,7 @@
       </table>
     </div>
 
-    <h3 class="cs-group" id="g-steps">Steps —— 步骤条 <span>6 个 · 组件</span></h3>
+    <h3 class="cs-group" id="g-steps">Steps —— 步骤条 <span>7 个 · 组件</span></h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Steps —— 步骤条 类名">
       <table class="cs-table table--cards">
         <caption class="u-sr-only">Steps —— 步骤条 类名</caption>
@@ -4760,6 +4870,12 @@
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
           <td data-label="来源" class="mono cs-src">components-content.css:396</td>
         </tr>
+        <tr data-name="steps--vertical" data-note="纵向：真正的步骤纵排⚠️ 与下面 640px 以下的自动退化不是同一件事：那段只是「横排塞不下就堆起来」，没有纵向布局的线与对齐；这一段是使用方显式要求的纵向形态（窄栏审批流）。结构：每项 = 左列（序号 + 竖线）+ 右列（文字）。竖线用 ::after 画在序号下方，不占 DOM。">
+          <td data-label="类名" class="mono cs-name">.steps--vertical</td>
+          <td data-label="说明与写法" class="cs-note">纵向：真正的步骤纵排⚠️ 与下面 640px 以下的自动退化不是同一件事：那段只是「横排塞不下就堆起来」，没有纵向布局的线与对齐；这一段是使用方显式要求的纵向形态（窄栏审批流）。结构：每项 = 左列（序号 + 竖线）+ 右列（文字）。竖线用 ::after 画在序号下方，不占 DOM。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:427</td>
+        </tr>
         </tbody>
       </table>
     </div>
@@ -4776,43 +4892,43 @@
           <td data-label="类名" class="mono cs-name">.step-tabs</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-content.css:446</td>
+          <td data-label="来源" class="mono cs-src">components-content.css:499</td>
         </tr>
         <tr data-name="step-tabs__list" data-note="">
           <td data-label="类名" class="mono cs-name">.step-tabs__list</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-content.css:452</td>
+          <td data-label="来源" class="mono cs-src">components-content.css:505</td>
         </tr>
         <tr data-name="step-tabs__tab" data-note="">
           <td data-label="类名" class="mono cs-name">.step-tabs__tab</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-content.css:462</td>
+          <td data-label="来源" class="mono cs-src">components-content.css:515</td>
         </tr>
         <tr data-name="step-tabs__list--wrapped" data-note="连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。">
           <td data-label="类名" class="mono cs-name">.step-tabs__list--wrapped</td>
           <td data-label="说明与写法" class="cs-note">连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了<b>换行后每行的末项</b> —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-content.css:499</td>
+          <td data-label="来源" class="mono cs-src">components-content.css:552</td>
         </tr>
         <tr data-name="step-tabs__marker" data-note="连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。">
           <td data-label="类名" class="mono cs-name">.step-tabs__marker</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-content.css:501</td>
+          <td data-label="来源" class="mono cs-src">components-content.css:554</td>
         </tr>
         <tr data-name="step-tabs__label" data-note="与 .steps__marker 同一条：序号是正文级文字，用次要档。">
           <td data-label="类名" class="mono cs-name">.step-tabs__label</td>
           <td data-label="说明与写法" class="cs-note">与 .steps__marker 同一条：序号是正文级文字，用次要档。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-content.css:520</td>
+          <td data-label="来源" class="mono cs-src">components-content.css:573</td>
         </tr>
         <tr data-name="step-tabs__panel" data-note="键盘焦点必须可见 —— roving tabindex 下焦点位置全靠视觉提示">
           <td data-label="类名" class="mono cs-name">.step-tabs__panel</td>
           <td data-label="说明与写法" class="cs-note">键盘焦点必须可见 —— roving tabindex 下焦点位置全靠视觉提示</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-content.css:544</td>
+          <td data-label="来源" class="mono cs-src">components-content.css:597</td>
         </tr>
         </tbody>
       </table>
@@ -4830,7 +4946,7 @@
           <td data-label="类名" class="mono cs-name">.tooltip</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-content.css:583</td>
+          <td data-label="来源" class="mono cs-src">components-content.css:636</td>
         </tr>
         </tbody>
       </table>
@@ -4848,7 +4964,7 @@
           <td data-label="类名" class="mono cs-name">.progress--indeterminate</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-content.css:625</td>
+          <td data-label="来源" class="mono cs-src">components-content.css:678</td>
         </tr>
         </tbody>
       </table>
@@ -4866,13 +4982,229 @@
           <td data-label="类名" class="mono cs-name">.back-to-top</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-content.css:668</td>
+          <td data-label="来源" class="mono cs-src">components-content.css:721</td>
         </tr>
         <tr data-name="back-to-top--visible" data-note="隐藏用 opacity + visibility，不用 display:none —— 后者会让过渡失效，出现「突然蹦出来」的观感；也保留可聚焦性判断（下面用 pointer-events 挡住不可见时的点击）。">
           <td data-label="类名" class="mono cs-name">.back-to-top--visible</td>
           <td data-label="说明与写法" class="cs-note">隐藏用 opacity + visibility，不用 display:none —— 后者会让过渡失效，出现「突然蹦出来」的观感；也保留可聚焦性判断（下面用 pointer-events 挡住不可见时的点击）。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-content.css:702</td>
+          <td data-label="来源" class="mono cs-src">components-content.css:755</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-timeline">Timeline —— 时间线 <span>34 个 · 组件</span></h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Timeline —— 时间线 类名">
+      <table class="cs-table table--cards">
+        <caption class="u-sr-only">Timeline —— 时间线 类名</caption>
+        <thead>
+          <tr><th scope="col">类名</th><th scope="col">说明与写法</th><th scope="col">演示页</th><th scope="col">来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="timeline" data-note="">
+          <td data-label="类名" class="mono cs-name">.timeline</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:809</td>
+        </tr>
+        <tr data-name="timeline--vertical" data-note="纵向（默认）" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.timeline--vertical</td>
+          <td data-label="说明与写法" class="cs-note">纵向（默认）</td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:835</td>
+        </tr>
+        <tr data-name="timeline__item" data-note="纵向（默认）">
+          <td data-label="类名" class="mono cs-name">.timeline__item</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:841</td>
+        </tr>
+        <tr data-name="timeline__axis" data-note="轴：只占一列，里面放圆点；竖线用 ::after 从圆点底边画到下一条">
+          <td data-label="类名" class="mono cs-name">.timeline__axis</td>
+          <td data-label="说明与写法" class="cs-note">轴：只占一列，里面放圆点；竖线用 ::after 从圆点底边画到下一条</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:849</td>
+        </tr>
+        <tr data-name="timeline--horizontal" data-note="横向" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.timeline--horizontal</td>
+          <td data-label="说明与写法" class="cs-note">横向</td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:870</td>
+        </tr>
+        <tr data-name="timeline__dot" data-note="圆点">
+          <td data-label="类名" class="mono cs-name">.timeline__dot</td>
+          <td data-label="说明与写法" class="cs-note">圆点</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:928</td>
+        </tr>
+        <tr data-name="timeline__dot--default" data-note="⚠️ 默认态（无 icon、无 index、无 tone）画**实心小点**，不是空心环。空心环在读过的界面里几乎一律表示「未完成 / 未开始」—— 而时间线里的每条都已经是发生过的事实。实测截图里那圈空心圆看起来像「这条还没发生」，与语义相反。用 ::before 画一个小圆点，尺寸是圆点直径的 1/3。" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.timeline__dot--default</td>
+          <td data-label="说明与写法" class="cs-note">⚠️ 默认态（无 icon、无 index、无 tone）画<b>实心小点</b>，不是空心环。空心环在读过的界面里几乎一律表示「未完成 / 未开始」—— 而时间线里的每条都已经是发生过的事实。实测截图里那圈空心圆看起来像「这条还没发生」，与语义相反。用 ::before 画一个小圆点，尺寸是圆点直径的 1/3。</td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:950</td>
+        </tr>
+        <tr data-name="timeline__dot--index" data-note="⚠️ 默认态（无 icon、无 index、无 tone）画**实心小点**，不是空心环。空心环在读过的界面里几乎一律表示「未完成 / 未开始」—— 而时间线里的每条都已经是发生过的事实。实测截图里那圈空心圆看起来像「这条还没发生」，与语义相反。用 ::before 画一个小圆点，尺寸是圆点直径的 1/3。" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.timeline__dot--index</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:950</td>
+        </tr>
+        <tr data-name="timeline__dot--success" data-note="有语义色时，小点跟着变色而不是加粗圆环" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.timeline__dot--success</td>
+          <td data-label="说明与写法" class="cs-note">有语义色时，小点跟着变色而不是加粗圆环</td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:959</td>
+        </tr>
+        <tr data-name="timeline__dot--warning" data-note="有语义色时，小点跟着变色而不是加粗圆环" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.timeline__dot--warning</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:960</td>
+        </tr>
+        <tr data-name="timeline__dot--error" data-note="有语义色时，小点跟着变色而不是加粗圆环" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.timeline__dot--error</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:961</td>
+        </tr>
+        <tr data-name="timeline__spin" data-note="pending 圆点里转圈的图标">
+          <td data-label="类名" class="mono cs-name">.timeline__spin</td>
+          <td data-label="说明与写法" class="cs-note">pending 圆点里转圈的图标</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:983</td>
+        </tr>
+        <tr data-name="timeline__body" data-note="内容">
+          <td data-label="类名" class="mono cs-name">.timeline__body</td>
+          <td data-label="说明与写法" class="cs-note">内容</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:997</td>
+        </tr>
+        <tr data-name="timeline__time" data-note="时间：等宽数字 + 次要色。它是索引信息，不该比标题抢眼">
+          <td data-label="类名" class="mono cs-name">.timeline__time</td>
+          <td data-label="说明与写法" class="cs-note">时间：等宽数字 + 次要色。它是索引信息，不该比标题抢眼</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1002</td>
+        </tr>
+        <tr data-name="timeline__title" data-note="时间：等宽数字 + 次要色。它是索引信息，不该比标题抢眼">
+          <td data-label="类名" class="mono cs-name">.timeline__title</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1009</td>
+        </tr>
+        <tr data-name="timeline__desc" data-note="时间：等宽数字 + 次要色。它是索引信息，不该比标题抢眼">
+          <td data-label="类名" class="mono cs-name">.timeline__desc</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1017</td>
+        </tr>
+        <tr data-name="timeline__author" data-note="时间：等宽数字 + 次要色。它是索引信息，不该比标题抢眼">
+          <td data-label="类名" class="mono cs-name">.timeline__author</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1025</td>
+        </tr>
+        <tr data-name="timeline__author-link" data-note="时间：等宽数字 + 次要色。它是索引信息，不该比标题抢眼">
+          <td data-label="类名" class="mono cs-name">.timeline__author-link</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1034</td>
+        </tr>
+        <tr data-name="timeline__pending-text" data-note="时间：等宽数字 + 次要色。它是索引信息，不该比标题抢眼">
+          <td data-label="类名" class="mono cs-name">.timeline__pending-text</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1036</td>
+        </tr>
+        <tr data-name="timeline__images" data-note="图片⚠️ 比例永不扭曲。两种合法写法：cover 按比例缩放到盖住方块，裁掉溢出（不扭曲）contain 按比例缩放到完整显示（不扭曲）非法：object-fit: fill、同时写死 width + height。⚠️ 永不放大超过自然尺寸：只写 max-width / max-height，不写 width: 100% —— 浏览器取 min(自然宽, 上限)。布局（纵向）：1 张 原比例，限宽 --timeline-image-max、限高 --timeline-image-max-h 高/宽 &gt; 3 的超长图：横向铺满容器宽，底部渐隐提示可滚动2 张 2 列 1:1 3 张 3 列 1:1 4 张 2 列 2 行 1:1 横向：一律 16:9（一排卡片高度要齐，否则像锯齿）。">
+          <td data-label="类名" class="mono cs-name">.timeline__images</td>
+          <td data-label="说明与写法" class="cs-note">图片⚠️ 比例永不扭曲。两种合法写法：cover 按比例缩放到盖住方块，裁掉溢出（不扭曲）contain 按比例缩放到完整显示（不扭曲）非法：object-fit: fill、同时写死 width + height。⚠️ 永不放大超过自然尺寸：只写 max-width / max-height，不写 width: 100% —— 浏览器取 min(自然宽, 上限)。布局（纵向）：1 张 原比例，限宽 --timeline-image-max、限高 --timeline-image-max-h 高/宽 &gt; 3 的超长图：横向铺满容器宽，底部渐隐提示可滚动2 张 2 列 1:1 3 张 3 列 1:1 4 张 2 列 2 行 1:1 横向：一律 16:9（一排卡片高度要齐，否则像锯齿）。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1060</td>
+        </tr>
+        <tr data-name="timeline__images--2" data-note="⚠️ 图片区不给无限宽：正文可以铺满一列，图片不行 —— 854px 宽的正文里两张图各 405px，时间线会被压成图集。与单图同一个上限，视觉上图片块宽度一致。" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.timeline__images--2</td>
+          <td data-label="说明与写法" class="cs-note">⚠️ 图片区不给无限宽：正文可以铺满一列，图片不行 —— 854px 宽的正文里两张图各 405px，时间线会被压成图集。与单图同一个上限，视觉上图片块宽度一致。</td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1070</td>
+        </tr>
+        <tr data-name="timeline__images--3" data-note="⚠️ 图片区不给无限宽：正文可以铺满一列，图片不行 —— 854px 宽的正文里两张图各 405px，时间线会被压成图集。与单图同一个上限，视觉上图片块宽度一致。" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.timeline__images--3</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1071</td>
+        </tr>
+        <tr data-name="timeline__images--4" data-note="⚠️ 图片区不给无限宽：正文可以铺满一列，图片不行 —— 854px 宽的正文里两张图各 405px，时间线会被压成图集。与单图同一个上限，视觉上图片块宽度一致。" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.timeline__images--4</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1072</td>
+        </tr>
+        <tr data-name="timeline__images--1" data-note="⚠️ 图片区不给无限宽：正文可以铺满一列，图片不行 —— 854px 宽的正文里两张图各 405px，时间线会被压成图集。与单图同一个上限，视觉上图片块宽度一致。" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.timeline__images--1</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1074</td>
+        </tr>
+        <tr data-name="timeline__image-btn" data-note="⚠️ 图片区不给无限宽：正文可以铺满一列，图片不行 —— 854px 宽的正文里两张图各 405px，时间线会被压成图集。与单图同一个上限，视觉上图片块宽度一致。">
+          <td data-label="类名" class="mono cs-name">.timeline__image-btn</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1078</td>
+        </tr>
+        <tr data-name="timeline__image" data-note="⚠️ 图片区不给无限宽：正文可以铺满一列，图片不行 —— 854px 宽的正文里两张图各 405px，时间线会被压成图集。与单图同一个上限，视觉上图片块宽度一致。">
+          <td data-label="类名" class="mono cs-name">.timeline__image</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1098</td>
+        </tr>
+        <tr data-name="timeline__image-btn--long" data-note="超长图（高/宽 &gt; 3）：横向铺满容器宽，高度由比例决定（会被裁到可视区），点开灯箱看完整长图。⚠️ 底部渐隐是静态提示，不是假的可点元素。">
+          <td data-label="类名" class="mono cs-name">.timeline__image-btn--long</td>
+          <td data-label="说明与写法" class="cs-note">超长图（高/宽 &gt; 3）：横向铺满容器宽，高度由比例决定（会被裁到可视区），点开灯箱看完整长图。⚠️ 底部渐隐是静态提示，不是假的可点元素。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1129</td>
+        </tr>
+        <tr data-name="timeline__image--long" data-note="⚠️ 特异性必须压过「单图」那条（3 个类），否则 width: auto / contain 会赢，长图又被缩回 43px 宽 —— 实测踩过：只写 2 个类，浏览器按「后写不等于更强」的规则让 3 类那条生效。这里刻意多带一个 .timeline__images--1，凑到 4 个类。">
+          <td data-label="类名" class="mono cs-name">.timeline__image--long</td>
+          <td data-label="说明与写法" class="cs-note">⚠️ 特异性必须压过「单图」那条（3 个类），否则 width: auto / contain 会赢，长图又被缩回 43px 宽 —— 实测踩过：只写 2 个类，浏览器按「后写不等于更强」的规则让 3 类那条生效。这里刻意多带一个 .timeline__images--1，凑到 4 个类。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1152</td>
+        </tr>
+        <tr data-name="timeline__meta" data-note="附加数据行">
+          <td data-label="类名" class="mono cs-name">.timeline__meta</td>
+          <td data-label="说明与写法" class="cs-note">附加数据行</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1184</td>
+        </tr>
+        <tr data-name="timeline__meta-label" data-note="附加数据行">
+          <td data-label="类名" class="mono cs-name">.timeline__meta-label</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1192</td>
+        </tr>
+        <tr data-name="timeline__meta-value" data-note="附加数据行">
+          <td data-label="类名" class="mono cs-name">.timeline__meta-value</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1194</td>
+        </tr>
+        <tr data-name="timeline__actions" data-note="操作">
+          <td data-label="类名" class="mono cs-name">.timeline__actions</td>
+          <td data-label="说明与写法" class="cs-note">操作</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1202</td>
+        </tr>
+        <tr data-name="timeline__action" data-note="操作">
+          <td data-label="类名" class="mono cs-name">.timeline__action</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1210</td>
+        </tr>
+        <tr data-name="timeline__action--danger" data-note="操作" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.timeline__action--danger</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components-content.css:1215</td>
         </tr>
         </tbody>
       </table>

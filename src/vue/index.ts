@@ -85,6 +85,22 @@ export type { DescItem } from "./components/UiDescList.vue";
    不传就是「这里有个进度条，但不知道多少」。
    ⚠️ aria-valuenow 由组件写，手写 <div class="progress"> 几乎一定漏。 */
 export { default as UiProgress } from "./components/UiProgress.vue";
+/* 图片灯箱。时间线的图片、商品图、单据查看都用它 ——
+   不依赖时间线，单独可用。 */
+export { default as UiLightbox } from "./components/UiLightbox.vue";
+export type { LightboxImage } from "./components/UiLightbox.vue";
+/* 时间线。只做事件流（「之前发生过什么」）——
+   流程进度是 UiSteps 的职责，两者数据形状不同（事件流 vs 状态机）。
+   ⚠️ 字段全部可空，空则整块不渲染；order 只反转显示，序号仍按数据顺序。 */
+export { default as UiTimeline } from "./components/UiTimeline.vue";
+export type {
+  TimelineItem,
+  TimelineImage,
+  TimelineMeta,
+  TimelineAction,
+  TimelineAuthor,
+  TimelineTone,
+} from "./components/UiTimeline.vue";
 /* 树形结构。三个状态各自一个 v-model —— 不设裸 v-model：
    expanded / checked / selected 互相独立，让「裸 v-model 绑哪个」
    靠猜就是口径混乱的源头。

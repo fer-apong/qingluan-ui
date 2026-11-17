@@ -92,6 +92,36 @@ const items = [
 **窄屏（≤640px）自动转纵向**：横向排不下三步以上，纵向靠左侧一条线表达顺序，
 连接线隐藏。
 
+### 纵向（主动指定）
+
+<!-- demo-layout: stack -->
+<!-- demo: steps-vertical -->
+
+```vue
+<UiSteps :items="approvalSteps" :active="2" direction="vertical" label="审批流程" />
+```
+
+```ts
+const approvalSteps = [
+  { id: "submit", label: "提交申请" },
+  { id: "finance", label: "财务审核" },
+  { id: "manager", label: "总经理审批" },
+  { id: "pay", label: "打款" },
+];
+```
+
+**`direction="vertical"` 与「窄屏自动退化」不是同一件事：**
+
+| | 窄屏退化（≤640px） | `direction="vertical"` |
+|---|---|---|
+| 触发 | 视口宽度 | 显式传参 |
+| 布局 | 只是堆叠起来 | 序号在左、竖线在左、文字在右 |
+| 连接线 | **隐藏** | 保留 |
+| 用途 | 横排塞不下时的妥协 | 窄栏 / 侧边栏里的审批流本体 |
+
+要做窄栏审批流、侧边栏流程，**用 `direction="vertical"`** ——
+靠窄屏退化得到的只是「堆起来」，没有纵向布局的线与对齐。
+
 ## ② 基础用法
 
 ```vue
@@ -129,6 +159,7 @@ function next() {
 | `items` | `StepItem[]` | — | **必需**。字段见下表；空数组时不渲染 |
 | `active` | `number` | `0` | 当前步骤索引，从 0 开始；越界时钳到首项 / 末项 |
 | `label` | `string` | `"步骤"` | 步骤条的可访问名称（`<ol aria-label>`） |
+| `direction` | `"default" \| "vertical"` | `"default"` | 纵向时序号在左、竖线在左 |
 
 `StepItem` 的字段：
 
@@ -146,6 +177,10 @@ function next() {
 无事件、无插槽。步骤内容完全由 `items` 与 `active` 决定。
 
 ## ⑤ 边界
+
+- **只有 `vertical` 一个变体，没有 `horizontal`。** `default` 就是横向；
+  再造一个名字会让「不传」与「传 horizontal」变成两个语义相同的状态。
+- **`direction="vertical"` 在窄屏不退化**，它本来就是纵向。
 
 - **不可点击步骤跳转。** 步骤条只表示进度，流程控制由外层按钮负责。
   需要点标签切内容用 `UiStepTabs`。

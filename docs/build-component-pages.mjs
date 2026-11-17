@@ -52,7 +52,9 @@ const CATEGORIES = [
   {
     id: "overlay",
     title: "浮层与反馈",
-    slugs: ["modal", "drawer", "popover", "tooltip", "toast", "tabs", "pagination"],
+    /* lightbox 归这里：它是全屏浮层，与 modal / drawer 同一类交互契约
+       （焦点陷阱、滚动锁、Esc、焦点还原）。 */
+    slugs: ["modal", "drawer", "lightbox", "popover", "tooltip", "toast", "tabs", "pagination"],
   },
   {
     id: "structure",
@@ -62,8 +64,9 @@ const CATEGORIES = [
       "side-nav", "breadcrumb", "list", "steps", "step-tabs", "back-to-top",
       /* desc-list 排在这里而不是「表单字段」：它不出现在表单里，
          是详情页的正文结构 —— 与 page-head / card 是同一类。
-         判据仍是「读者会在哪一类里找它」：查详情页骨架的人看「结构」。 */
-      "desc-list",
+         判据仍是「读者会在哪一类里找它」：查详情页骨架的人看「结构」。
+         timeline 同理 —— 它是「一页里的时间叙事」，不是控件。 */
+      "desc-list", "timeline",
     ],
   },
   {

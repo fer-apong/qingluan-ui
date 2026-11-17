@@ -1,6 +1,10 @@
 <template>
-  <!-- 空列表不渲染：一个没有步骤的 <ol> 只是给读屏的噪声 -->
-  <ol v-if="items.length > 0" class="steps" :aria-label="label">
+  <ol
+    v-if="items.length > 0"
+    class="steps"
+    :class="{ 'steps--vertical': direction === 'vertical' }"
+    :aria-label="label"
+  >
     <li
       v-for="(item, index) in items"
       :key="item.id ?? index"
@@ -47,6 +51,12 @@ import { useUiLocale } from "../i18n";
 
    ⚠️ 显示文字的正式字段是 label，与 UiStepTabs / UiSideNav / UiTabs /
       UiSegmented 一致；title 是兼容名（组件页曾长期写成 title）。
+
+   ⚠️ 空列表不渲染：一个没有步骤的 <ol> 只是给读屏的噪声。
+
+   ⚠️ direction 只有 vertical 这一个变体，不设 horizontal ——
+      default 就是横向，再造一个名字会让「不传」与「传 horizontal」
+      变成两个语义相同的状态。
    ============================================================ */
 
 export interface StepItem {
@@ -64,8 +74,19 @@ const props = withDefaults(
     active?: number;
     /** 步骤条的可访问名称 */
     label?: string;
+    /**
+     * 方向。
+     *
+     * `default` 横向（窄屏自动退化为紧凑堆叠、无连接线）；
+     * `vertical` 真正的纵向 —— 序号在左、连接线在左、文字在右。
+     *
+     * ⚠️ 两者不是同一件事：`default` 的窄屏退化只是「堆起来」，
+     *    没有纵向布局的线与对齐；`vertical` 在任何宽度下都是纵向。
+     *    要做窄栏里的审批流，用 `vertical`。
+     */
+    direction?: "default" | "vertical";
   }>(),
-  { active: 0, label: "步骤" },
+  { active: 0, label: "步骤", direction: "default" },
 );
 
 const { t } = useUiLocale();

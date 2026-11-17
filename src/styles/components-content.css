@@ -417,12 +417,65 @@
   background: var(--action-primary);
 }
 
+/* ---------- 纵向：真正的步骤纵排 ----------
+   ⚠️ 与下面 640px 以下的自动退化不是同一件事：
+      那段只是「横排塞不下就堆起来」，没有纵向布局的线与对齐；
+      这一段是使用方显式要求的纵向形态（窄栏审批流）。
+
+   结构：每项 = 左列（序号 + 竖线）+ 右列（文字）。
+   竖线用 ::after 画在序号下方，不占 DOM。 */
+.steps--vertical {
+  flex-direction: column;
+  gap: var(--space-5);
+  overflow-x: visible;
+}
+
+.steps--vertical .steps__item {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  /* 竖线要靠 ::after 的绝对定位接到下一项，所以这一项要有定位上下文 */
+  position: relative;
+}
+
+/* 竖线：从序号底边一直画到下一项的序号顶。
+   ⚠️ 用 top: 24px + bottom: -20px 而不是 height: 100% ——
+      100% 是这一项的高度，够不到 gap 那一段，线会断成两截。
+      gap 是 space-5（20px），所以 bottom 取负的同一个数。 */
+.steps--vertical .steps__item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: calc(24px + var(--space-2));
+  bottom: calc(-1 * var(--space-5));
+  width: var(--border-width);
+  height: auto;
+  margin-top: 0;
+  /* 横排那条是 flex: 1，纵向用不上 */
+  flex: none;
+}
+
+.steps--vertical .steps__item--done:not(:last-child)::after {
+  background: var(--action-primary);
+}
+
+/* 纵向时文字与序号顶对齐，并给一点行高补偿 ——
+   24px 的序号与 14px 的文字基线不同高，纯顶对齐会显得文字偏上。 */
+.steps--vertical .steps__label {
+  padding-top: 2px;
+  line-height: 1.6;
+}
+
 @media (max-width: 640px) {
-  .steps {
+  /* ⚠️ 只作用于横向（default）的自动退化。
+      显式 vertical 在窄屏仍要有竖线与网格 —— 那是它的本体，
+      不是「塞不下时的妥协」。所以下面这条带 :not(.steps--vertical)。 */
+  .steps:not(.steps--vertical) {
     flex-direction: column;
     gap: var(--space-3);
   }
-  .steps__item:not(:last-child)::after {
+  .steps:not(.steps--vertical) .steps__item:not(:last-child)::after {
     display: none;
   }
 }
@@ -733,4 +786,436 @@
     width: 40px;
     height: 40px;
   }
+}
+
+/* ============================================================
+   Timeline —— 时间线
+   ---------------------------------------------------------
+   按时间顺序展示「已经发生过的事」。只读、全量显示。
+
+   结构：
+     ol.timeline > li.timeline__item
+       span.timeline__axis > span.timeline__dot   ← 圆点
+       div.timeline__body                          ← 时间 / 标题 / 正文 / 图片 / 附加 / 操作
+
+   两种方向：
+     .timeline--vertical    轴在左，内容在右（默认）
+     .timeline--horizontal  轴在上，每项定宽横排，溢出横向滚动
+
+   ⚠️ 图片比例永不扭曲：只用 object-fit: cover / contain，
+      禁止 fill；也禁止同时写死 width + height。
+   ============================================================ */
+
+.timeline {
+  /* 圆点直径。序号或图标都装在里面 */
+  --timeline-dot: 24px;
+  /* 纵向：轴与内容之间的距离 */
+  --timeline-gap: var(--space-3);
+  /* 一条记录与下一条之间的距离（竖线要盖住这段） */
+  --timeline-item-gap: var(--space-5);
+  /* 横向：每项的宽度。⚠️ 定宽是必须的 —— 内容长短不一时，
+     不定宽会让长内容的项吃掉整屏、短的挤成一团。这是公开覆盖钩子。 */
+  --timeline-item-w: 300px;
+  /* 单图宽度上限。不写 100% 是为了不把小图放大 */
+  --timeline-image-max: 416px;
+  /* 单图高度上限 */
+  --timeline-image-max-h: 320px;
+  /* 横向时图片区的固定总高。公开覆盖钩子 */
+  --timeline-image-row-h: 150px;
+
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+}
+
+/* ---------- 纵向（默认） ---------- */
+
+.timeline--vertical {
+  display: flex;
+  flex-direction: column;
+  gap: var(--timeline-item-gap);
+}
+
+.timeline--vertical .timeline__item {
+  display: grid;
+  grid-template-columns: var(--timeline-dot) minmax(0, 1fr);
+  gap: var(--timeline-gap);
+  position: relative;
+}
+
+/* 轴：只占一列，里面放圆点；竖线用 ::after 从圆点底边画到下一条 */
+.timeline--vertical .timeline__axis {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.timeline--vertical .timeline__item:not(:last-child) .timeline__axis::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(var(--timeline-dot) + var(--space-2));
+  /* ⚠️ 用 bottom 负值跨过 item 之间的 gap。用 height: 100% 只到本项底部，
+     线会在 gap 处断成两截。 */
+  bottom: calc(-1 * var(--timeline-item-gap));
+  width: var(--border-width);
+  translate: -50% 0;
+  background: var(--border-default);
+}
+
+/* ---------- 横向 ---------- */
+
+.timeline--horizontal {
+  display: flex;
+  gap: var(--space-5);
+  /* ⚠️ overflow-x: auto 本身就是「小于容器不出现、大于容器才出现」，
+     不需要 JS 判断。 */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  /* 每项对齐到起点，滚动时不会停在半张卡片上 */
+  scroll-snap-type: x proximity;
+  padding-bottom: var(--space-3);
+
+  /* 滚动条美化：双路。
+     ⚠️ 必须两条都写 —— 本仓库基线是 Chromium 111 / Safari 16.4，
+        而 scrollbar-color 要到 Chromium 121 / Safari 18。
+        只写标准属性在基线内多数浏览器上等于没美化。
+     ⚠️ 绝不写 scrollbar-width: none —— UiTabs 药丸式踩过：
+        溢出时滚动条消失，被截掉的项没有任何提示。 */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.timeline--horizontal::-webkit-scrollbar { height: 8px; }
+.timeline--horizontal::-webkit-scrollbar-track { background: transparent; }
+.timeline--horizontal::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.timeline--horizontal .timeline__item {
+  flex: none;
+  width: var(--timeline-item-w);
+  scroll-snap-align: start;
+  display: grid;
+  /* 横向时轴在上：圆点 + 横线一行，内容在下面 */
+  grid-template-rows: var(--timeline-dot) auto;
+  gap: var(--timeline-gap);
+}
+
+.timeline--horizontal .timeline__axis {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.timeline--horizontal .timeline__item:not(:last-child) .timeline__axis::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--timeline-dot) + var(--space-2));
+  /* 跨过 item 之间的 gap */
+  right: calc(-1 * var(--space-5) - var(--space-2));
+  top: 50%;
+  height: var(--border-width);
+  translate: 0 -50%;
+  background: var(--border-default);
+}
+
+/* ---------- 圆点 ---------- */
+
+.timeline__dot {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--timeline-dot);
+  height: var(--timeline-dot);
+  border-radius: 50%;
+  border: var(--border-width-emphasis) solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ⚠️ 默认态（无 icon、无 index、无 tone）画**实心小点**，不是空心环。
+   空心环在读过的界面里几乎一律表示「未完成 / 未开始」——
+   而时间线里的每条都已经是发生过的事实。实测截图里那圈空心圆
+   看起来像「这条还没发生」，与语义相反。
+
+   用 ::before 画一个小圆点，尺寸是圆点直径的 1/3。 */
+.timeline__dot--default:not(.timeline__dot--index)::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+
+/* 有语义色时，小点跟着变色而不是加粗圆环 */
+.timeline__dot--success:not(.timeline__dot--index)::before { background: var(--color-success-main); }
+.timeline__dot--warning:not(.timeline__dot--index)::before { background: var(--color-warning-main); }
+.timeline__dot--error:not(.timeline__dot--index)::before   { background: var(--color-error-main); }
+
+/* 有语义色时外环弱化 —— 两圈同色会显得笨重 */
+.timeline__dot--success,
+.timeline__dot--warning,
+.timeline__dot--error {
+  border-color: var(--border-subtle);
+}
+
+/* 语义色：只改圆点，不改整条背景 —— 红色边框混在十条正常记录里，
+   眼睛会先看到框后看到内容；一屏十条红色会让「重要」失去意义。 */
+.timeline__dot--success { border-color: var(--color-success-main); color: var(--color-success-text); }
+.timeline__dot--warning { border-color: var(--color-warning-main); color: var(--color-warning-text); }
+.timeline__dot--error   { border-color: var(--color-error-main);   color: var(--color-error-text); }
+
+/* 有图标时圆点里不再放数字，边框收细一档 —— 图标本身有笔画，
+   双层描边会糊成一团。 */
+.timeline__dot .icon { flex: none; }
+
+.timeline__dot--index { font-weight: var(--fw-semibold); }
+
+/* pending 圆点里转圈的图标 */
+.timeline__spin {
+  animation: timeline-spin 1s linear infinite;
+}
+
+@keyframes timeline-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline__spin { animation: none; }
+}
+
+/* ---------- 内容 ---------- */
+
+.timeline__body {
+  min-width: 0;
+}
+
+/* 时间：等宽数字 + 次要色。它是索引信息，不该比标题抢眼 */
+.timeline__time {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.timeline__title {
+  margin: 0;
+  font-weight: var(--fw-medium);
+  color: var(--text-heading);
+}
+
+.timeline__time + .timeline__title { margin-top: 2px; }
+
+.timeline__desc {
+  margin: 0;
+  color: var(--text-body);
+}
+
+.timeline__title + .timeline__desc,
+.timeline__time + .timeline__desc { margin-top: var(--space-1); }
+
+.timeline__author {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.timeline__author-link { color: var(--text-brand); }
+
+.timeline__pending-text {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* ---------- 图片 ----------
+
+   ⚠️ 比例永不扭曲。两种合法写法：
+      cover   按比例缩放到盖住方块，裁掉溢出（不扭曲）
+      contain 按比例缩放到完整显示（不扭曲）
+      非法：object-fit: fill、同时写死 width + height。
+
+   ⚠️ 永不放大超过自然尺寸：只写 max-width / max-height，
+      不写 width: 100% —— 浏览器取 min(自然宽, 上限)。
+
+   布局（纵向）：
+      1 张  原比例，限宽 --timeline-image-max、限高 --timeline-image-max-h
+            高/宽 > 3 的超长图：横向铺满容器宽，底部渐隐提示可滚动
+      2 张  2 列 1:1
+      3 张  3 列 1:1
+      4 张  2 列 2 行 1:1
+   横向：一律 16:9（一排卡片高度要齐，否则像锯齿）。
+*/
+
+.timeline__images {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  /* ⚠️ 图片区不给无限宽：正文可以铺满一列，图片不行 ——
+     854px 宽的正文里两张图各 405px，时间线会被压成图集。
+     与单图同一个上限，视觉上图片块宽度一致。 */
+  max-width: var(--timeline-image-max);
+}
+
+.timeline__images--2 { grid-template-columns: repeat(2, 1fr); }
+.timeline__images--3 { grid-template-columns: repeat(3, 1fr); }
+.timeline__images--4 { grid-template-columns: repeat(2, 1fr); }
+
+.timeline--vertical .timeline__images--1 {
+  display: block;
+}
+
+.timeline__image-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--radius-media);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.timeline__image-btn:disabled {
+  cursor: default;
+}
+
+.timeline__image-btn:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.timeline__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-media);
+}
+
+/* 2/3/4 张：1:1 */
+.timeline__images--2 .timeline__image-btn,
+.timeline__images--3 .timeline__image-btn,
+.timeline__images--4 .timeline__image-btn {
+  aspect-ratio: 1;
+}
+
+/* 单张（纵向）：原比例，限宽限高，不裁 */
+.timeline--vertical .timeline__images--1 .timeline__image-btn {
+  width: auto;
+  max-width: var(--timeline-image-max);
+}
+
+.timeline--vertical .timeline__images--1 .timeline__image {
+  width: auto;
+  max-width: var(--timeline-image-max);
+  max-height: var(--timeline-image-max-h);
+  height: auto;
+  object-fit: contain;
+}
+
+/* 超长图（高/宽 > 3）：横向铺满容器宽，高度由比例决定（会被裁到可视区），
+   点开灯箱看完整长图。⚠️ 底部渐隐是静态提示，不是假的可点元素。 */
+.timeline--vertical .timeline__images--1 .timeline__image-btn--long {
+  width: 100%;
+  max-width: var(--timeline-image-max);
+  position: relative;
+}
+
+.timeline--vertical .timeline__images--1 .timeline__image-btn--long::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--space-8);
+  border-radius: 0 0 var(--radius-media) var(--radius-media);
+  background: linear-gradient(to bottom, transparent, rgba(10, 10, 10, 0.55));
+  pointer-events: none;
+}
+
+
+/* ⚠️ 特异性必须压过「单图」那条（3 个类），否则 width: auto / contain
+   会赢，长图又被缩回 43px 宽 —— 实测踩过：只写 2 个类，浏览器按
+   「后写不等于更强」的规则让 3 类那条生效。
+   这里刻意多带一个 .timeline__images--1，凑到 4 个类。 */
+.timeline--vertical .timeline__images--1 .timeline__image--long {
+  width: 100%;
+  max-width: 100%;
+  height: var(--timeline-image-max-h);
+  object-fit: cover;
+  /* 长图从顶部看起 —— 顶部是标题与第一屏内容，信息量最大 */
+  object-position: top center;
+}
+
+/* 横向：图片区**总高固定**，不按张数算各自比例。
+   ⚠️ 这是横向的关键 —— 若按「每张 16:9」算，1 张在 300px 卡里是
+      300×169、2 张各 150×84、3 张各 100×56，同一排卡片高度差三倍，
+      横向滚动时像锯齿。实测踩过。
+
+   做法：图片区给固定高度，1 张铺满整行、2 张各占一半、3 张各占三分之一 ——
+   每张仍 cover（不扭曲），只是块高一致。 */
+.timeline--horizontal .timeline__images {
+  height: var(--timeline-image-row-h);
+  gap: var(--space-1);
+}
+
+.timeline--horizontal .timeline__image-btn {
+  height: 100%;
+}
+
+.timeline--horizontal .timeline__images--1 { grid-template-columns: 1fr; }
+.timeline--horizontal .timeline__images--2 { grid-template-columns: repeat(2, 1fr); }
+.timeline--horizontal .timeline__images--3 { grid-template-columns: repeat(3, 1fr); }
+.timeline--horizontal .timeline__images--4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
+
+/* ---------- 附加数据行 ---------- */
+
+.timeline__meta {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-sm);
+}
+
+.timeline__meta-label { color: var(--text-secondary); }
+
+.timeline__meta-value {
+  margin: 0;
+  color: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 操作 ---------- */
+
+.timeline__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  font-size: var(--fs-sm);
+}
+
+.timeline__action {
+  color: var(--text-brand);
+  cursor: pointer;
+}
+
+.timeline__action--danger { color: var(--color-error-text); }
+
+.timeline__action:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-xs);
 }

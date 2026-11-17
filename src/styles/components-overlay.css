@@ -706,3 +706,234 @@
   .toast-region { left: var(--space-4); right: var(--space-4); bottom: var(--space-4); }
   .toast { max-width: none; }
 }
+
+/* ============================================================
+   Lightbox —— 图片灯箱
+   ---------------------------------------------------------
+   全黑满屏、无标题栏无底栏。与 .modal 共用「原生 dialog + 焦点陷阱
+   + 滚动锁」的基座，但形态完全不同（见 UiLightbox 顶部注释）。
+
+   ⚠️ 退回按钮 / 图片的用户手势都由原生 dialog 的 ::backdrop 承接，
+      不需要自己画遮罩层 —— 自画一层还得处理 z-index 与点击穿透。
+   ============================================================ */
+
+.lightbox {
+  --lightbox-motion: 180ms;
+
+  width: 100%;
+  max-width: 100vw;
+  max-height: 100dvh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+/* ⚠️ 0.94 → 0.97。实测采样：0.94 时被遮住的页面文字在 9% 亮度下
+   仍能辨认轮廓（rgb(23,24,24) 的侧栏），读者会不自觉地去读背景。
+   灯箱的任务是「只看这张图」，所以压到几乎全黑。
+   ⚠️ 不用纯黑：纯黑与图片的边界会消失，卡片圆角看不出来。 */
+.lightbox::backdrop {
+  background: rgba(8, 10, 10, 0.97);
+}
+
+/* 满屏容器本身不接收点击（点到图片以外的地方要能关），
+   所以背景由 ::backdrop 承担，内容区自己管自己的点击 */
+.lightbox__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  gap: var(--space-3);
+  animation: lightbox-in var(--lightbox-motion) var(--ease-out);
+}
+
+.lightbox--closing .lightbox__inner {
+  animation: lightbox-out var(--lightbox-motion) var(--ease-in) forwards;
+}
+
+@keyframes lightbox-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes lightbox-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+.lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--control-h-sm);
+  flex: none;
+}
+
+/* 计数用等宽数字：从「3 / 7」跳到「4 / 7」时两位数的宽度不变 */
+.lightbox__count {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.lightbox__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.lightbox__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-h-sm);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--control-radius-sm);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: var(--fs-ui);
+  cursor: pointer;
+  transition: background-color var(--motion-color), border-color var(--motion-color);
+}
+
+.lightbox__btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.lightbox__btn:focus-visible {
+  outline: 0;
+  border-color: var(--color-neutral-0);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28);
+}
+
+/* 图片视口：
+   ⚠️ 不写 width: 100% —— 只给 max-width / max-height 时浏览器取
+      min(自然尺寸, 上限)，小图不会被放大糊掉。
+   ⚠️ 普通图 object-fit: contain（完整显示、不裁）；
+      超长图把高度上限去掉、容器纵向滚动。 */
+.lightbox__viewport {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.lightbox__viewport--scroll {
+  display: block;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* 滚动条美化与时间线同一套双路写法（见 .timeline__rail） */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.36) transparent;
+}
+
+.lightbox__viewport--scroll::-webkit-scrollbar { width: 8px; }
+.lightbox__viewport--scroll::-webkit-scrollbar-track { background: transparent; }
+.lightbox__viewport--scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.36);
+  border-radius: var(--radius-pill);
+}
+
+.lightbox__img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  height: auto;
+  width: auto;
+  object-fit: contain;
+}
+
+/* 超长图 / 原尺寸：去掉高度上限，让容器纵向滚动。
+   ⚠️ 这里**不能**借时间线的变量 —— 灯箱是独立资产，
+      引 --timeline-image-max-h 会让它离开时间线就失效（实测：高度塌掉）。
+   ⚠️ 仍然只写 max-width、不写 width: 100% —— 小图不放大。
+      超长图与「点开原尺寸」共用这一条：两者都是「不要缩小，
+      超出的部分滚动看」。 */
+/* 可点击的图：光标提示能切尺寸。
+   ⚠️ 两种态都要有反馈：
+       适应态 → zoom-in（点了变大）
+       原尺寸态 → zoom-out（点了缩回适应）
+      只写一种的话，切到原尺寸后光标还在说「点我放大」，
+      而它其实会缩小 —— 与动作相反的提示比没有更糟。 */
+.lightbox__img--interactive {
+  cursor: zoom-in;
+}
+
+.lightbox__img--interactive[aria-pressed="true"] {
+  cursor: zoom-out;
+}
+
+.lightbox__img--interactive:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.32);
+}
+
+.lightbox__img--long {
+  max-width: 100%;
+  max-height: none;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+}
+
+.lightbox__caption {
+  flex: none;
+  margin: 0 auto;
+  max-width: 72ch;
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.78);
+  text-align: center;
+}
+
+/* 左右切换：贴在视口两侧，垂直居中。窄屏下压到边缘外一点，
+   尽量少遮图。 */
+.lightbox__nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--color-neutral-0);
+  cursor: pointer;
+  transition: background-color var(--motion-color);
+}
+
+.lightbox__nav:hover { background: rgba(255, 255, 255, 0.24); }
+.lightbox__nav:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.32);
+}
+
+.lightbox__nav--prev { left: var(--space-2); }
+.lightbox__nav--next { right: var(--space-2); }
+
+@media (max-width: 640px) {
+  .lightbox__inner { padding: var(--space-2); }
+  .lightbox__nav--prev { left: var(--space-1); }
+  .lightbox__nav--next { right: var(--space-1); }
+}
+
+/* 减少动效：不做淡入淡出，直接出现 */
+@media (prefers-reduced-motion: reduce) {
+  .lightbox__inner,
+  .lightbox--closing .lightbox__inner {
+    animation-duration: 1ms;
+  }
+}

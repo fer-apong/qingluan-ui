@@ -19,6 +19,7 @@ import DemoCardSelect from "./DemoCardSelect.vue";
 import DemoMultiSelect from "./DemoMultiSelect.vue";
 import DemoTree from "./DemoTree.vue";
 import DemoDescList from "./DemoDescList.vue";
+import DemoTimeline from "./DemoTimeline.vue";
 import DemoDatePicker from "./DemoDatePicker.vue";
 import DemoSideNav from "./DemoSideNav.vue";
 import DemoFieldStructure from "./DemoFieldStructure.vue";
@@ -682,5 +683,33 @@ export const FORM_DEMOS: Record<string, unknown> = {
   }),
   "progress-label": defineComponent({
     setup: () => () => h(DemoDescList, { variant: "progress-label" }),
+  }),
+  /* 时间线 / 灯箱 / 步骤条纵向 */
+  "timeline-audit": defineComponent({
+    setup: () => () => h(DemoTimeline, { variant: "audit" }),
+  }),
+  "timeline-history": defineComponent({
+    setup: () => () => h(DemoTimeline, { variant: "history" }),
+  }),
+  "timeline-images": defineComponent({
+    setup: () => () => h(DemoTimeline, { variant: "images" }),
+  }),
+  "timeline-fields": defineComponent({
+    setup: () => () => h(DemoTimeline, { variant: "fields" }),
+  }),
+  "timeline-horizontal": defineComponent({
+    setup: () => () => h(DemoTimeline, { variant: "horizontal" }),
+  }),
+  "timeline-pending": defineComponent({
+    setup: () => () => h(DemoTimeline, { variant: "pending" }),
+  }),
+  "lightbox-gallery": defineComponent({
+    setup: () => () => h(DemoTimeline, { variant: "lightbox" }),
+  }),
+  "lightbox-single": defineComponent({
+    setup: () => () => h(DemoTimeline, { variant: "lightbox-single" }),
+  }),
+  "steps-vertical": defineComponent({
+    setup: () => () => h(DemoTimeline, { variant: "steps-vertical" }),
   }),
 };
