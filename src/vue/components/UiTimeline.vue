@@ -71,6 +71,11 @@
             class="timeline__images"
             :class="`timeline__images--${entry.images.length}`"
           >
+            <!-- ⚠️ preview: false 时**不能**给按钮加 disabled。
+                 文档承诺「无论 preview 真假都发 image-preview 事件」，
+                 而 disabled 的按钮收不到 click —— 事件永远发不出来，
+                 使用方也就没法接自己的查看器。实测踩过：
+                 按钮 disabled 与「要发事件」是互相矛盾的。 -->
             <button
               v-for="(img, i) in entry.images"
               :key="img.src"
@@ -78,7 +83,6 @@
               class="timeline__image-btn"
               :class="{ 'timeline__image-btn--long': entry.longFlags[i] }"
               :aria-label="img.alt ? `${t('lightbox.view')}：${img.alt}` : t('lightbox.view')"
-              :disabled="!preview"
               @click="openPreview(entry, i)"
             >
               <img

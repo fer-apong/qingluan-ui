@@ -703,6 +703,12 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "timeline-pending": defineComponent({
     setup: () => () => h(DemoTimeline, { variant: "pending" }),
   }),
+  "timeline-icons": defineComponent({
+    setup: () => () => h(DemoTimeline, { variant: "icons" }),
+  }),
+  "timeline-preview-off": defineComponent({
+    setup: () => () => h(DemoTimeline, { variant: "preview-off" }),
+  }),
   "lightbox-gallery": defineComponent({
     setup: () => () => h(DemoTimeline, { variant: "lightbox" }),
   }),

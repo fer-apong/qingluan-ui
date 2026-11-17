@@ -172,7 +172,16 @@ const { t } = useUiLocale();
 /* 已展开的父级 id 集合。
    v2.1 起支持多层：文档站的组件导航是「页面 → 分类 → 组件」三层。
    用集合而不是单个 id —— 展开一个分类不该收掉另一个。 */
-const expandedIds = ref<string[]>([]);
+/* 初始展开项。
+   ⚠️ 默认展开一级分组（side-nav 的「组件」这一项），但不展开它的二级分类。
+   原因：组件页有五十多个、分 8 个二级分类，若全部默认收起，读者想找一个
+   组件要先猜它在哪一类、再点开 —— 而「找不到灯箱」正是这么发生的。
+   展开一级之后至少能看到「浮层与反馈 / 结构 / 主题」这些分类名，
+   读者知道该往哪点。
+
+   二级分类仍保持收起：53 个子项一次铺开会把侧栏撑成一屏目录，
+   反而更难扫。 */
+const expandedIds = ref<string[]>(props.groups.map((g) => g.id));
 
 /** mini 模式浮层里打开的子级父项 —— 由 SideNavNode 控制 */
 const openIds = ref<string[]>([]);
@@ -234,6 +243,16 @@ watch(
       return false;
     };
     for (const group of props.groups) walk(group.items, []);
+
+    /* ⚠️ 一级分组也默认展开 —— 而且必须在**这个** watch 里补，
+       不能只在 `expandedIds` 的初始值里给。
+       原因：挂载时 groups 还是空数组（侧栏分组由外层 computed 异步算出），
+       初始值取到的是 `[]`；只写初始值的话，实际一个都展不开，
+       而代码读起来却像「已默认展开」。
+       实测：改初始值之后「浮层与反馈」仍是 open: false。 */
+    const topLevel = props.groups.map((g) => g.id);
+    expandedIds.value = [...new Set([...expandedIds.value, ...topLevel])];
+
     if (path.size > 0) {
       expandedIds.value = [...new Set([...expandedIds.value, ...path])];
       openIds.value = [...new Set([...openIds.value, ...path])];

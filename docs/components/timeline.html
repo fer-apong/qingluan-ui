@@ -120,12 +120,40 @@ const items: TimelineItem[] = [
   },
 ];</pre>
 <p class="sub"><b><code>tone</code> 只改圆点，不改整条背景。</b> 红色边框混在十条正常记录里，眼睛会先看到框、后看到内容；一屏十条红色会让「重要」失去意义。要更强的信号，用 <code>#item</code> 插槽自己加左侧色条。</p>
+<h3 id="h3-圆点图标">圆点图标</h3>
+<p class="sub"><code>icon</code> 用 Tabler 图标名替换圆点里的内容。<b>与 <code>index</code> 同时给时图标优先</b> —— 一个圆点里放不下两样东西。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-icons"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTimeline :items=&quot;releaseItems&quot; label=&quot;发布记录&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const releaseItems: TimelineItem[] = [
+  { id: &quot;ic1&quot;, time: &quot;11-17 14:32&quot;, title: &quot;v2.16.0 上线成功&quot;, icon: &quot;check&quot;, tone: &quot;success&quot; },
+  { id: &quot;ic2&quot;, time: &quot;11-16 18:20&quot;, title: &quot;v2.15.1 上线失败，已回滚&quot;, icon: &quot;alert-triangle&quot;, tone: &quot;error&quot; },
+  { id: &quot;ic3&quot;, time: &quot;11-16 10:05&quot;, title: &quot;构建完成&quot;, icon: &quot;package&quot; },
+];</pre>
+<h3 id="h3-关掉内置灯箱">关掉内置灯箱</h3>
+<p class="sub"><code>preview</code> 默认 <code>true</code>：点图打开 <code>UiLightbox</code>。传 <code>false</code> 就不弹，只发 <code>image-preview</code> 事件 —— 接自己的查看器时用。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-preview-off"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTimeline
+  :items=&quot;historyItems.slice(0, 1)&quot;
+  :preview=&quot;false&quot;
+  label=&quot;关闭灯箱&quot;
+  @image-preview=&quot;onImagePreview&quot;
+/&gt;</pre></div></div>
+<pre class="lang-ts">const previewCount = ref(0);
+
+function onImagePreview(): void {
+  previewCount.value += 1;
+}</pre>
+<p class="sub"><b>无论 <code>preview</code> 真假都会发事件</b> —— <code>preview: false</code> 时使用方正要接管灯箱，而那正是他需要知道「点了哪一张」的时候。</p>
 <h3 id="h3-横向">横向</h3>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-horizontal"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTimeline :items=&quot;historyItems&quot; direction=&quot;horizontal&quot; label=&quot;横向发展历程&quot; /&gt;</pre></div></div>
 <p class="sub">横向时每项<b>定宽</b>（<code>--timeline-item-w</code>，默认 300px），图片一律 16:9 —— 一排卡片高度要齐，否则像锯齿。</p>
 <p class="sub"><b>滚动条自动出现</b>：小于容器时没有，超过时才显示。8px 高、圆角、跟随主题色。</p>
 <h3 id="h3-加载中">加载中</h3>
-<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-pending"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTimeline :items=&quot;recentItems&quot; order=&quot;desc&quot; pending label=&quot;加载中&quot; /&gt;</pre></div></div>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-pending"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTimeline
+  :items=&quot;recentItems&quot;
+  order=&quot;desc&quot;
+  pending
+  pending-text=&quot;正在加载更早的记录…&quot;
+  label=&quot;加载中&quot;
+/&gt;</pre></div></div>
 <p class="sub">时间线几乎都是分页拉取的。20 条到底时读者会以为「没有了」——<code>pending</code> 在末尾挂一个转圈的节点，示意「还有，正在取」。</p>
 <p class="sub"><code>pending</code> <b>永远在视觉末尾</b>：<code>order=&quot;desc&quot;</code> 时视觉末尾是数组开头 —— 分页加载「更早的记录」时，加载指示就该在那儿。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>

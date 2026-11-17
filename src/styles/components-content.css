@@ -1086,6 +1086,9 @@
   cursor: zoom-in;
 }
 
+/* ⚠️ 不要写 :disabled 样式（除 cursor 以外）——
+   preview: false 时按钮仍然可用（要发 image-preview 事件），
+   只是不弹灯箱。给成禁用外观会让人以为点不了。 */
 .timeline__image-btn:disabled {
   cursor: default;
 }

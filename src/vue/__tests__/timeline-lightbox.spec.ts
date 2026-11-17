@@ -215,13 +215,27 @@ describe("UiTimeline 图片", () => {
     expect(el.attributes("loading")).toBe("lazy");
   });
 
-  it("preview=false 时图片按钮 disabled", () => {
+  /* ⚠️ preview: false 时按钮**不能** disabled —— 它还要发 image-preview。
+     曾经的实现给了 disabled，事件永远发不出来（disabled 的按钮收不到
+     click），而文档写着「无论 preview 真假都发事件」。 */
+  it("preview=false 时按钮仍可点，但不挂灯箱", () => {
     const w = track(
       mount(UiTimeline, { props: { items: [{ id: 1, images: [img("x")] }], preview: false } }),
     );
-    expect(w.find(".timeline__image-btn").attributes("disabled")).toBeDefined();
-    /* 也不应该挂灯箱 */
+    expect(w.find(".timeline__image-btn").attributes("disabled")).toBeUndefined();
+    /* 不挂灯箱 */
     expect(w.findComponent(UiLightbox).exists()).toBe(false);
+  });
+
+  it("preview=false 点图能发出 image-preview", async () => {
+    const w = track(
+      mount(UiTimeline, {
+        props: { items: [{ id: 1, images: [img("x")] }], preview: false },
+        attachTo: document.body,
+      }),
+    );
+    await w.find(".timeline__image-btn").trigger("click");
+    expect(w.emitted("image-preview")?.[0]?.[1]).toBe(0);
   });
 
   it("点图打开灯箱，画廊是这一条记录的图", async () => {

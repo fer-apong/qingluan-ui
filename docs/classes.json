@@ -9438,10 +9438,10 @@
         },
         {
           "name": "timeline__image",
-          "note": "⚠️ 图片区不给无限宽：正文可以铺满一列，图片不行 —— 854px 宽的正文里两张图各 405px，时间线会被压成图集。与单图同一个上限，视觉上图片块宽度一致。",
+          "note": "⚠️ 不要写 :disabled 样式（除 cursor 以外）—— preview: false 时按钮仍然可用（要发 image-preview 事件），只是不弹灯箱。给成禁用外观会让人以为点不了。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 1098,
+          "line": 1101,
           "selector": ".timeline__image",
           "media": "",
           "demos": [
@@ -9454,7 +9454,7 @@
           "note": "超长图（高/宽 > 3）：横向铺满容器宽，高度由比例决定（会被裁到可视区），点开灯箱看完整长图。⚠️ 底部渐隐是静态提示，不是假的可点元素。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 1129,
+          "line": 1132,
           "selector": ".timeline--vertical .timeline__images--1 .timeline__image-btn--long",
           "media": "",
           "demos": [
@@ -9467,7 +9467,7 @@
           "note": "⚠️ 特异性必须压过「单图」那条（3 个类），否则 width: auto / contain 会赢，长图又被缩回 43px 宽 —— 实测踩过：只写 2 个类，浏览器按「后写不等于更强」的规则让 3 类那条生效。这里刻意多带一个 .timeline__images--1，凑到 4 个类。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 1152,
+          "line": 1155,
           "selector": ".timeline--vertical .timeline__images--1 .timeline__image--long",
           "media": "",
           "demos": [
@@ -9480,7 +9480,7 @@
           "note": "附加数据行",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 1184,
+          "line": 1187,
           "selector": ".timeline__meta",
           "media": "",
           "demos": [
@@ -9493,7 +9493,7 @@
           "note": "附加数据行",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 1192,
+          "line": 1195,
           "selector": ".timeline__meta-label",
           "media": "",
           "demos": [
@@ -9506,7 +9506,7 @@
           "note": "附加数据行",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 1194,
+          "line": 1197,
           "selector": ".timeline__meta-value",
           "media": "",
           "demos": [
@@ -9519,7 +9519,7 @@
           "note": "操作",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 1202,
+          "line": 1205,
           "selector": ".timeline__actions",
           "media": "",
           "demos": [
@@ -9532,7 +9532,7 @@
           "note": "操作",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 1210,
+          "line": 1213,
           "selector": ".timeline__action",
           "media": "",
           "demos": [
@@ -9545,7 +9545,7 @@
           "note": "操作",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 1215,
+          "line": 1218,
           "selector": ".timeline__action--danger",
           "media": "",
           "demos": [],

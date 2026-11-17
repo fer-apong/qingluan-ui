@@ -28,9 +28,34 @@
     />
   </div>
 
-  <!-- 加载中：末尾挂一个 pending 节点 -->
+  <!-- 加载中：末尾挂一个 pending 节点，可自定义文字 -->
   <div v-else-if="variant === 'pending'" class="tldemo">
-    <UiTimeline :items="auditItems.slice(0, 2)" order="desc" pending label="加载中" />
+    <UiTimeline
+      :items="auditItems.slice(0, 2)"
+      order="desc"
+      pending
+      pending-text="正在加载更早的记录…"
+      label="加载中"
+    />
+  </div>
+
+  <!-- 圆点图标：icon 替换圆点内容（与 index 同时给时 icon 优先） -->
+  <div v-else-if="variant === 'icons'" class="tldemo">
+    <UiTimeline :items="iconItems" label="发布记录" />
+  </div>
+
+  <!-- preview=false：点图不开灯箱，改由 image-preview 事件自己接管 -->
+  <div v-else-if="variant === 'preview-off'" class="tldemo">
+    <UiTimeline
+      :items="historyItems.slice(0, 1)"
+      :preview="false"
+      label="关闭灯箱"
+      @image-preview="onImagePreview"
+    />
+    <p class="mdemo__hint" style="margin-top: var(--space-2)">
+      已点 {{ previewCount }} 次。preview 关掉后组件不弹灯箱，
+      只发 image-preview 事件 —— 要接自己的查看器就用这个。
+    </p>
   </div>
 
   <!-- 灯箱：独立使用（不属于时间线） -->
@@ -211,6 +236,22 @@ const fieldItems: TimelineItem[] = [
     tone: "default",
   },
 ];
+
+/* ---------- 圆点图标 ---------- */
+
+const iconItems: TimelineItem[] = [
+  { id: "ic1", time: "11-17 14:32", title: "v2.16.0 上线成功", icon: "check", tone: "success" },
+  { id: "ic2", time: "11-16 18:20", title: "v2.15.1 上线失败，已回滚", icon: "alert-triangle", tone: "error" },
+  { id: "ic3", time: "11-16 10:05", title: "构建完成", icon: "package" },
+];
+
+/* ---------- preview 关闭 ---------- */
+
+const previewCount = ref(0);
+
+function onImagePreview(): void {
+  previewCount.value += 1;
+}
 
 /* ---------- 灯箱 ---------- */
 

@@ -81,8 +81,11 @@ const GROUPS: Array<{ id: string; title: string; files: string[] }> = [
   { id: "guide", title: "指南", files: ["i18n.html", "images.html", "pages.html", "patterns.html"] },
 ];
 
-/* 组件页按分类收进「组件」这一项的子级 —— 37 个组件平铺会让侧栏失控。
-   分组与顺序来自 component-nav.ts（由构建脚本生成）。 */
+/* 组件页按分类收进「组件」这一项的子级 —— 五十多个组件平铺会让侧栏失控。
+   分组与顺序来自 component-nav.ts（由构建脚本生成）。
+
+   ⚠️ 数量不要写死在这一句里：53 → 60 只是加页面，注释却不会跟着变，
+      然后它就成了第二份过期真相。 */
 
 const sideNavRef = ref<InstanceType<typeof UiSideNav> | null>(null);
 

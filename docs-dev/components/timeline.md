@@ -154,6 +154,54 @@ const orderTimeline: TimelineItem[] = [
 眼睛会先看到框、后看到内容；一屏十条红色会让「重要」失去意义。
 要更强的信号，用 `#item` 插槽自己加左侧色条。
 
+### 圆点图标
+
+`icon` 用 Tabler 图标名替换圆点里的内容。**与 `index` 同时给时图标优先** ——
+一个圆点里放不下两样东西。
+
+<!-- demo-layout: stack -->
+<!-- demo: timeline-icons -->
+
+```vue
+<UiTimeline :items="releaseItems" label="发布记录" />
+```
+
+```ts
+const releaseItems: TimelineItem[] = [
+  { id: "ic1", time: "11-17 14:32", title: "v2.16.0 上线成功", icon: "check", tone: "success" },
+  { id: "ic2", time: "11-16 18:20", title: "v2.15.1 上线失败，已回滚", icon: "alert-triangle", tone: "error" },
+  { id: "ic3", time: "11-16 10:05", title: "构建完成", icon: "package" },
+];
+```
+
+### 关掉内置灯箱
+
+`preview` 默认 `true`：点图打开 `UiLightbox`。传 `false` 就不弹，
+只发 `image-preview` 事件 —— 接自己的查看器时用。
+
+<!-- demo-layout: stack -->
+<!-- demo: timeline-preview-off -->
+
+```vue
+<UiTimeline
+  :items="historyItems.slice(0, 1)"
+  :preview="false"
+  label="关闭灯箱"
+  @image-preview="onImagePreview"
+/>
+```
+
+```ts
+const previewCount = ref(0);
+
+function onImagePreview(): void {
+  previewCount.value += 1;
+}
+```
+
+**无论 `preview` 真假都会发事件** —— `preview: false` 时使用方正要接管
+灯箱，而那正是他需要知道「点了哪一张」的时候。
+
 ### 横向
 
 <!-- demo-layout: stack -->
@@ -175,7 +223,13 @@ const orderTimeline: TimelineItem[] = [
 <!-- demo: timeline-pending -->
 
 ```vue
-<UiTimeline :items="recentItems" order="desc" pending label="加载中" />
+<UiTimeline
+  :items="recentItems"
+  order="desc"
+  pending
+  pending-text="正在加载更早的记录…"
+  label="加载中"
+/>
 ```
 
 时间线几乎都是分页拉取的。20 条到底时读者会以为「没有了」——`pending`
