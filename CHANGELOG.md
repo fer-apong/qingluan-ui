@@ -16,8 +16,13 @@
   npm error sha512-Ja6yvWr... integrity checksum failed
   ```
 
-  修好之后按安装命令能装上。这个缺陷从引入 `vue-tsc` 起就在，
-  但因为之前没人从 git 装过（远端停在 v2.10.5），一直没暴露。
+  **一共有三条**（都是 `@volar/*`，`vue-tsc` 的间接依赖）：
+  `@volar/typescript`、`@volar/language-core`、`@volar/source-map`。
+  逐条修完之后把 199 个包的 `integrity` 与 registry 元数据全比了一遍，
+  确认没有遗漏。
+
+  这个缺陷从引入 `vue-tsc` 起就在，但因为之前没人从 git 装过
+  （远端停在 v2.10.5），一直没暴露。
 
 ### 说明
 

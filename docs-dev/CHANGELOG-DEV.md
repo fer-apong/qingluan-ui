@@ -4686,8 +4686,10 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 ### 修复
 
-- **`package-lock.json` 里 `@volar/typescript@2.4.30` 的 `integrity` 记错了。**
-  真实值是 `sha512-/DgA5tgYFPf...`，lock 里写的是 `sha512-Ja6yvWrbis2...`。
+- **`package-lock.json` 里有三条 `integrity` 记错了**，都是 `@volar/*`
+  （`vue-tsc` 的间接依赖）：`@volar/typescript`、`@volar/language-core`、
+  `@volar/source-map`。真实值分别是 `sha512-/DgA5tgYFPf...`、
+  `sha512-73fjwEV8wat6...`、`sha512-zym1ob/KwDDy...`。
 
   直接 `npm i @volar/typescript@2.4.30` 能成功（独立安装不读这份 lock）；
   但 `npm i <git地址>#v2.16.5` 会带上锁文件，于是：
@@ -4700,6 +4702,14 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
   切换到官方源（`--registry=https://registry.npmjs.org`）同样失败 ——
   说明不是镜像同步问题，是锁文件本身坏了。
+
+### 教训：修完一条不等于修完
+
+第一次只修了 `@volar/typescript`（报错信息里出现的那条），推上去实测仍然
+失败 —— 报的是下一条 `@volar/source-map`。于是改成**一次扫全部**：
+把 199 个包的 `integrity` 与 registry 元数据逐个比对，扫出剩余两条。
+
+⚠️ **报错一次只暴露一条，不要按报错修。** 这类数据损坏要批量校验。
 
 ### 为什么现在才发现
 
