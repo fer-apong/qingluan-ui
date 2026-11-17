@@ -255,11 +255,13 @@ function onImagePreview(): void {
 
 /* ---------- 灯箱 ---------- */
 
+const big = { src: svg(2000, 1200, "2000×1200", "#005760"), alt: "高分辨率图" };
+
 const galleryImages: LightboxImage[] = [
   { src: wide.src, alt: wide.alt, caption: "宽幅：适合展示场景" },
+  { src: big.src, alt: big.alt, caption: "2000×1200：超出容器，可切原尺寸看清细节" },
   { src: tall.src, alt: tall.alt },
-  { src: phone.src, alt: phone.alt, caption: "手机截屏：在灯箱里按原尺寸可看清" },
-  { src: sq.src, alt: sq.alt },
+  { src: phone.src, alt: phone.alt, caption: "手机截屏：整张都显示得下，无需切换" },
 ];
 
 const lightboxOpen = ref(false);

@@ -4618,59 +4618,59 @@
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
           <td data-label="来源" class="mono cs-src">components-overlay.css:791</td>
         </tr>
-        <tr data-name="lightbox__viewport" data-note="图片视口：⚠️ 不写 width: 100% —— 只给 max-width / max-height 时浏览器取min(自然尺寸, 上限)，小图不会被放大糊掉。⚠️ 普通图 object-fit: contain（完整显示、不裁）；超长图把高度上限去掉、容器纵向滚动。">
+        <tr data-name="lightbox__viewport" data-note="⚠️ 两种态（适应 / 原尺寸）必须用同一套布局，否则切态时图片会跳。实测：原先适应态是 flex + align-items: center（垂直居中）、切到 --scroll 变成 display: block（顶对齐）—— 一张本来就小于容器的图，点了「原尺寸」尺寸没变、位置却跳了 216px（正好是居中空档的一半）。读者会以为图片被移动了。现在两态都用 flex 居中，只有 overflow-y 与滚动条不同。">
           <td data-label="类名" class="mono cs-name">.lightbox__viewport</td>
-          <td data-label="说明与写法" class="cs-note">图片视口：⚠️ 不写 width: 100% —— 只给 max-width / max-height 时浏览器取min(自然尺寸, 上限)，小图不会被放大糊掉。⚠️ 普通图 object-fit: contain（完整显示、不裁）；超长图把高度上限去掉、容器纵向滚动。</td>
+          <td data-label="说明与写法" class="cs-note">⚠️ 两种态（适应 / 原尺寸）必须用同一套布局，否则切态时图片会跳。实测：原先适应态是 flex + align-items: center（垂直居中）、切到 --scroll 变成 display: block（顶对齐）—— 一张本来就小于容器的图，点了「原尺寸」尺寸没变、位置却跳了 216px（正好是居中空档的一半）。读者会以为图片被移动了。现在两态都用 flex 居中，只有 overflow-y 与滚动条不同。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-overlay.css:822</td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:829</td>
         </tr>
-        <tr data-name="lightbox__viewport--scroll" data-note="图片视口：⚠️ 不写 width: 100% —— 只给 max-width / max-height 时浏览器取min(自然尺寸, 上限)，小图不会被放大糊掉。⚠️ 普通图 object-fit: contain（完整显示、不裁）；超长图把高度上限去掉、容器纵向滚动。">
+        <tr data-name="lightbox__viewport--scroll" data-note="⚠️ 只加「能滚」，**不改 display** —— 改 display 会让居中失效。但必须把垂直对齐从 center 改成 flex-start：图片比容器高时，center 会把它上下各裁掉一截（实测顶部超出 26px，标题被切掉）；而顶对齐时从顶部开始、下方溢出部分可滚。⚠️ 这一条只在「图片溢出」时生效（由 --scroll 类控制），所以不会影响「图比容器矮时的居中」—— 两态的视觉不会跳。">
           <td data-label="类名" class="mono cs-name">.lightbox__viewport--scroll</td>
+          <td data-label="说明与写法" class="cs-note">⚠️ 只加「能滚」，<b>不改 display</b> —— 改 display 会让居中失效。但必须把垂直对齐从 center 改成 flex-start：图片比容器高时，center 会把它上下各裁掉一截（实测顶部超出 26px，标题被切掉）；而顶对齐时从顶部开始、下方溢出部分可滚。⚠️ 这一条只在「图片溢出」时生效（由 --scroll 类控制），所以不会影响「图比容器矮时的居中」—— 两态的视觉不会跳。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:845</td>
+        </tr>
+        <tr data-name="lightbox__img" data-note="⚠️ 只加「能滚」，**不改 display** —— 改 display 会让居中失效。但必须把垂直对齐从 center 改成 flex-start：图片比容器高时，center 会把它上下各裁掉一截（实测顶部超出 26px，标题被切掉）；而顶对齐时从顶部开始、下方溢出部分可滚。⚠️ 这一条只在「图片溢出」时生效（由 --scroll 类控制），所以不会影响「图比容器矮时的居中」—— 两态的视觉不会跳。">
+          <td data-label="类名" class="mono cs-name">.lightbox__img</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-overlay.css:831</td>
-        </tr>
-        <tr data-name="lightbox__img" data-note="滚动条美化与时间线同一套双路写法（见 .timeline__rail）">
-          <td data-label="类名" class="mono cs-name">.lightbox__img</td>
-          <td data-label="说明与写法" class="cs-note">滚动条美化与时间线同一套双路写法（见 .timeline__rail）</td>
-          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-overlay.css:847</td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:860</td>
         </tr>
         <tr data-name="lightbox__img--interactive" data-note="可点击的图：光标提示能切尺寸。⚠️ 两种态都要有反馈：适应态 → zoom-in（点了变大）原尺寸态 → zoom-out（点了缩回适应）只写一种的话，切到原尺寸后光标还在说「点我放大」，而它其实会缩小 —— 与动作相反的提示比没有更糟。">
           <td data-label="类名" class="mono cs-name">.lightbox__img--interactive</td>
           <td data-label="说明与写法" class="cs-note">可点击的图：光标提示能切尺寸。⚠️ 两种态都要有反馈：适应态 → zoom-in（点了变大）原尺寸态 → zoom-out（点了缩回适应）只写一种的话，切到原尺寸后光标还在说「点我放大」，而它其实会缩小 —— 与动作相反的提示比没有更糟。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-overlay.css:868</td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:881</td>
         </tr>
         <tr data-name="lightbox__img--long" data-note="可点击的图：光标提示能切尺寸。⚠️ 两种态都要有反馈：适应态 → zoom-in（点了变大）原尺寸态 → zoom-out（点了缩回适应）只写一种的话，切到原尺寸后光标还在说「点我放大」，而它其实会缩小 —— 与动作相反的提示比没有更糟。">
           <td data-label="类名" class="mono cs-name">.lightbox__img--long</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-overlay.css:881</td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:894</td>
         </tr>
         <tr data-name="lightbox__caption" data-note="可点击的图：光标提示能切尺寸。⚠️ 两种态都要有反馈：适应态 → zoom-in（点了变大）原尺寸态 → zoom-out（点了缩回适应）只写一种的话，切到原尺寸后光标还在说「点我放大」，而它其实会缩小 —— 与动作相反的提示比没有更糟。">
           <td data-label="类名" class="mono cs-name">.lightbox__caption</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-overlay.css:889</td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:902</td>
         </tr>
         <tr data-name="lightbox__nav" data-note="左右切换：贴在视口两侧，垂直居中。窄屏下压到边缘外一点，尽量少遮图。">
           <td data-label="类名" class="mono cs-name">.lightbox__nav</td>
           <td data-label="说明与写法" class="cs-note">左右切换：贴在视口两侧，垂直居中。窄屏下压到边缘外一点，尽量少遮图。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-overlay.css:901</td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:914</td>
         </tr>
         <tr data-name="lightbox__nav--prev" data-note="左右切换：贴在视口两侧，垂直居中。窄屏下压到边缘外一点，尽量少遮图。">
           <td data-label="类名" class="mono cs-name">.lightbox__nav--prev</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-overlay.css:924</td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:937</td>
         </tr>
         <tr data-name="lightbox__nav--next" data-note="左右切换：贴在视口两侧，垂直居中。窄屏下压到边缘外一点，尽量少遮图。">
           <td data-label="类名" class="mono cs-name">.lightbox__nav--next</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-overlay.css:925</td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:938</td>
         </tr>
         </tbody>
       </table>

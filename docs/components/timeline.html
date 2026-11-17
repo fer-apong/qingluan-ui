@@ -120,28 +120,6 @@ const items: TimelineItem[] = [
   },
 ];</pre>
 <p class="sub"><b><code>tone</code> 只改圆点，不改整条背景。</b> 红色边框混在十条正常记录里，眼睛会先看到框、后看到内容；一屏十条红色会让「重要」失去意义。要更强的信号，用 <code>#item</code> 插槽自己加左侧色条。</p>
-<h3 id="h3-圆点图标">圆点图标</h3>
-<p class="sub"><code>icon</code> 用 Tabler 图标名替换圆点里的内容。<b>与 <code>index</code> 同时给时图标优先</b> —— 一个圆点里放不下两样东西。</p>
-<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-icons"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTimeline :items=&quot;releaseItems&quot; label=&quot;发布记录&quot; /&gt;</pre></div></div>
-<pre class="lang-ts">const releaseItems: TimelineItem[] = [
-  { id: &quot;ic1&quot;, time: &quot;11-17 14:32&quot;, title: &quot;v2.16.0 上线成功&quot;, icon: &quot;check&quot;, tone: &quot;success&quot; },
-  { id: &quot;ic2&quot;, time: &quot;11-16 18:20&quot;, title: &quot;v2.15.1 上线失败，已回滚&quot;, icon: &quot;alert-triangle&quot;, tone: &quot;error&quot; },
-  { id: &quot;ic3&quot;, time: &quot;11-16 10:05&quot;, title: &quot;构建完成&quot;, icon: &quot;package&quot; },
-];</pre>
-<h3 id="h3-关掉内置灯箱">关掉内置灯箱</h3>
-<p class="sub"><code>preview</code> 默认 <code>true</code>：点图打开 <code>UiLightbox</code>。传 <code>false</code> 就不弹，只发 <code>image-preview</code> 事件 —— 接自己的查看器时用。</p>
-<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-preview-off"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTimeline
-  :items=&quot;historyItems.slice(0, 1)&quot;
-  :preview=&quot;false&quot;
-  label=&quot;关闭灯箱&quot;
-  @image-preview=&quot;onImagePreview&quot;
-/&gt;</pre></div></div>
-<pre class="lang-ts">const previewCount = ref(0);
-
-function onImagePreview(): void {
-  previewCount.value += 1;
-}</pre>
-<p class="sub"><b>无论 <code>preview</code> 真假都会发事件</b> —— <code>preview: false</code> 时使用方正要接管灯箱，而那正是他需要知道「点了哪一张」的时候。</p>
 <h3 id="h3-横向">横向</h3>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-horizontal"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTimeline :items=&quot;historyItems&quot; direction=&quot;horizontal&quot; label=&quot;横向发展历程&quot; /&gt;</pre></div></div>
 <p class="sub">横向时每项<b>定宽</b>（<code>--timeline-item-w</code>，默认 300px），图片一律 16:9 —— 一排卡片高度要齐，否则像锯齿。</p>
@@ -176,10 +154,54 @@ const items: TimelineItem[] = [
 <div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>items</code></td><td data-label="类型"><code>TimelineItem[]</code></td><td data-label="默认">必填</td><td data-label="说明">数组顺序即显示顺序</td></tr><tr><td data-label="属性"><code>direction</code></td><td data-label="类型"><code>&quot;vertical&quot; | &quot;horizontal&quot;</code></td><td data-label="默认"><code>&quot;vertical&quot;</code></td><td data-label="说明">纵向轴在左；横向每项定宽、溢出滚动</td></tr><tr><td data-label="属性"><code>order</code></td><td data-label="类型"><code>&quot;asc&quot; | &quot;desc&quot;</code></td><td data-label="默认"><code>&quot;asc&quot;</code></td><td data-label="说明"><code>desc</code> 反转<b>显示</b>，序号仍按数据顺序</td></tr><tr><td data-label="属性"><code>pending</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">末尾挂一个加载节点</td></tr><tr><td data-label="属性"><code>preview</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>true</code></td><td data-label="说明">点图打开 <code>UiLightbox</code></td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明"><code>&lt;ol&gt;</code> 的可访问名称。<b>同页多个时间线时必传</b></td></tr><tr><td data-label="属性"><code>pendingText</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;加载中…&quot;</code></td><td data-label="说明">pending 节点的文字</td></tr></tbody></table></div>
 <h3 id="h3-timelineitem-字段-全部可空"><code>TimelineItem</code> 字段（全部可空）</h3>
 <div class="tablewrap" tabindex="0" role="region" aria-label="`TimelineItem` 字段（全部可空）"><table><caption class="u-sr-only">`TimelineItem` 字段（全部可空）</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>string | number</code></td><td><b>必填</b>。唯一标识</td></tr><tr><td><code>time</code></td><td><code>string</code></td><td>已格式化的时间文字。<b>组件不解析日期</b> —— 时区与格式是产品决定</td></tr><tr><td><code>title</code></td><td><code>string</code></td><td>一句话标题</td></tr><tr><td><code>desc</code></td><td><code>string</code></td><td>补充说明</td></tr><tr><td><code>tone</code></td><td><code>&quot;default&quot; | &quot;success&quot; | &quot;warning&quot; | &quot;error&quot;</code></td><td>语义色，<b>只改圆点</b></td></tr><tr><td><code>icon</code></td><td><code>string</code></td><td>Tabler 图标名，替换圆点内容。与 <code>index</code> 同时给时<b>图标优先</b></td></tr><tr><td><code>index</code></td><td><code>boolean</code></td><td>圆点显示序号，按<b>数据顺序</b>（不随 <code>order</code> 反转）</td></tr><tr><td><code>author</code></td><td><code>{ name, avatar?, href? }</code></td><td>操作人。有 <code>avatar</code> 时渲染 <code>UiAvatar</code></td></tr><tr><td><code>meta</code></td><td><code>{ label, value }[]</code></td><td>附加数据行（运单号、IP、耗时）</td></tr><tr><td><code>images</code></td><td><code>{ src, alt }[]</code></td><td><b>最多 4 张</b>，超出截断 + 警告</td></tr><tr><td><code>actions</code></td><td><code>{ label, href?, tone? }[]</code></td><td>详情链接与操作</td></tr></tbody></table></div>
+<h3 id="h3-圆点图标">圆点图标</h3>
+<p class="sub"><code>icon</code> 用 Tabler 图标名替换圆点里的内容。<b>与 <code>index</code> 同时给时图标优先</b> —— 一个圆点里放不下两样东西。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-icons"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTimeline :items=&quot;releaseItems&quot; label=&quot;发布记录&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const releaseItems: TimelineItem[] = [
+  { id: &quot;ic1&quot;, time: &quot;11-17 14:32&quot;, title: &quot;v2.16.0 上线成功&quot;, icon: &quot;check&quot;, tone: &quot;success&quot; },
+  { id: &quot;ic2&quot;, time: &quot;11-16 18:20&quot;, title: &quot;v2.15.1 上线失败，已回滚&quot;, icon: &quot;alert-triangle&quot;, tone: &quot;error&quot; },
+  { id: &quot;ic3&quot;, time: &quot;11-16 10:05&quot;, title: &quot;构建完成&quot;, icon: &quot;package&quot; },
+];</pre>
+<p class="sub">图标与 <code>tone</code> 可以叠加：图标表达「发生了什么」，<code>tone</code> 表达「好还是坏」。</p>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub"><b>事件只有灯箱相关的一个：</b></p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="事件"><code>image-preview</code></td><td data-label="参数"><code>(item, imageIndex)</code></td><td data-label="说明">点图时发出。⚠️ 传 <code>preview: false</code> 时由你接管</td></tr></tbody></table></div>
-<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">作用域</th><th scope="col">用途</th></tr></thead><tbody><tr><td data-label="插槽"><code>item</code></td><td data-label="作用域"><code>{ item, index, last }</code></td><td data-label="用途"><b>整项内容</b>接管。轴与圆点仍由组件负责</td></tr></tbody></table></div>
+<h3 id="h3-内置灯箱与-preview">内置灯箱与 <code>preview</code></h3>
+<p class="sub"><code>preview</code> 默认 <code>true</code>：点图打开 <code>UiLightbox</code>。传 <code>false</code> 就不弹，只发 <code>image-preview</code> 事件 —— 接自己的查看器时用。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-preview-off"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiTimeline } from &quot;ui-standards&quot;;
+import type { TimelineItem } from &quot;ui-standards&quot;;
+
+const items: TimelineItem[] = [
+  {
+    id: &quot;h1&quot;,
+    time: &quot;2021 年&quot;,
+    title: &quot;在深圳成立&quot;,
+    desc: &quot;三个人、一间小办公室，从第一个客户开始。&quot;,
+    images: [{ src: &quot;/history/2021.jpg&quot;, alt: &quot;创始团队在办公室&quot; }],
+  },
+];
+
+const previewCount = ref(0);
+
+function onImagePreview(): void {
+  previewCount.value += 1;
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiTimeline
+    :items=&quot;items&quot;
+    :preview=&quot;false&quot;
+    label=&quot;关闭灯箱&quot;
+    @image-preview=&quot;onImagePreview&quot;
+  /&gt;
+  &lt;p class=&quot;sub&quot;&gt;已点 {{ previewCount }} 次&lt;/p&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub"><b>无论 <code>preview</code> 真假都会发事件</b> —— <code>preview: false</code> 时使用方正要接管灯箱，而那正是他需要知道「点了哪一张」的时候。</p>
+<p class="sub">⚠️ 关掉 <code>preview</code> <b>不会</b>让图片按钮变成禁用态（那样 click 收不到，事件永远发不出来），只是不弹内置灯箱。</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="内置灯箱与 `preview`"><table class="table table--cards"><caption class="u-sr-only">内置灯箱与 `preview`</caption><thead><tr><th scope="col">插槽</th><th scope="col">作用域</th><th scope="col">用途</th></tr></thead><tbody><tr><td data-label="插槽"><code>item</code></td><td data-label="作用域"><code>{ item, index, last }</code></td><td data-label="用途"><b>整项内容</b>接管。轴与圆点仍由组件负责</td></tr></tbody></table></div>
 <p class="sub"><code>#item</code> 用于：变更前→变更后的 diff、多条连续会话、真实的分页按钮、自定义布局。作用域里的 <code>index</code> 是<b>数据下标</b>（0 起），<code>last</code> 是<b>视觉最后一项</b>（<code>order=&quot;desc&quot;</code> 时是数组第一项）。</p>
 <pre class="lang-vue">&lt;UiTimeline :items=&quot;items&quot;&gt;
   &lt;template #item=&quot;{ item, last }&quot;&gt;

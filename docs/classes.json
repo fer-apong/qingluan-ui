@@ -8454,10 +8454,10 @@
         },
         {
           "name": "lightbox__viewport",
-          "note": "图片视口：⚠️ 不写 width: 100% —— 只给 max-width / max-height 时浏览器取min(自然尺寸, 上限)，小图不会被放大糊掉。⚠️ 普通图 object-fit: contain（完整显示、不裁）；超长图把高度上限去掉、容器纵向滚动。",
+          "note": "⚠️ 两种态（适应 / 原尺寸）必须用同一套布局，否则切态时图片会跳。实测：原先适应态是 flex + align-items: center（垂直居中）、切到 --scroll 变成 display: block（顶对齐）—— 一张本来就小于容器的图，点了「原尺寸」尺寸没变、位置却跳了 216px（正好是居中空档的一半）。读者会以为图片被移动了。现在两态都用 flex 居中，只有 overflow-y 与滚动条不同。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 822,
+          "line": 829,
           "selector": ".lightbox__viewport",
           "media": "",
           "demos": [
@@ -8467,10 +8467,10 @@
         },
         {
           "name": "lightbox__viewport--scroll",
-          "note": "图片视口：⚠️ 不写 width: 100% —— 只给 max-width / max-height 时浏览器取min(自然尺寸, 上限)，小图不会被放大糊掉。⚠️ 普通图 object-fit: contain（完整显示、不裁）；超长图把高度上限去掉、容器纵向滚动。",
+          "note": "⚠️ 只加「能滚」，**不改 display** —— 改 display 会让居中失效。但必须把垂直对齐从 center 改成 flex-start：图片比容器高时，center 会把它上下各裁掉一截（实测顶部超出 26px，标题被切掉）；而顶对齐时从顶部开始、下方溢出部分可滚。⚠️ 这一条只在「图片溢出」时生效（由 --scroll 类控制），所以不会影响「图比容器矮时的居中」—— 两态的视觉不会跳。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 831,
+          "line": 845,
           "selector": ".lightbox__viewport--scroll",
           "media": "",
           "demos": [
@@ -8480,10 +8480,10 @@
         },
         {
           "name": "lightbox__img",
-          "note": "滚动条美化与时间线同一套双路写法（见 .timeline__rail）",
+          "note": "⚠️ 只加「能滚」，**不改 display** —— 改 display 会让居中失效。但必须把垂直对齐从 center 改成 flex-start：图片比容器高时，center 会把它上下各裁掉一截（实测顶部超出 26px，标题被切掉）；而顶对齐时从顶部开始、下方溢出部分可滚。⚠️ 这一条只在「图片溢出」时生效（由 --scroll 类控制），所以不会影响「图比容器矮时的居中」—— 两态的视觉不会跳。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 847,
+          "line": 860,
           "selector": ".lightbox__img",
           "media": "",
           "demos": [
@@ -8496,7 +8496,7 @@
           "note": "可点击的图：光标提示能切尺寸。⚠️ 两种态都要有反馈：适应态 → zoom-in（点了变大）原尺寸态 → zoom-out（点了缩回适应）只写一种的话，切到原尺寸后光标还在说「点我放大」，而它其实会缩小 —— 与动作相反的提示比没有更糟。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 868,
+          "line": 881,
           "selector": ".lightbox__img--interactive",
           "media": "",
           "demos": [
@@ -8509,7 +8509,7 @@
           "note": "可点击的图：光标提示能切尺寸。⚠️ 两种态都要有反馈：适应态 → zoom-in（点了变大）原尺寸态 → zoom-out（点了缩回适应）只写一种的话，切到原尺寸后光标还在说「点我放大」，而它其实会缩小 —— 与动作相反的提示比没有更糟。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 881,
+          "line": 894,
           "selector": ".lightbox__img--long",
           "media": "",
           "demos": [
@@ -8522,7 +8522,7 @@
           "note": "可点击的图：光标提示能切尺寸。⚠️ 两种态都要有反馈：适应态 → zoom-in（点了变大）原尺寸态 → zoom-out（点了缩回适应）只写一种的话，切到原尺寸后光标还在说「点我放大」，而它其实会缩小 —— 与动作相反的提示比没有更糟。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 889,
+          "line": 902,
           "selector": ".lightbox__caption",
           "media": "",
           "demos": [
@@ -8535,7 +8535,7 @@
           "note": "左右切换：贴在视口两侧，垂直居中。窄屏下压到边缘外一点，尽量少遮图。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 901,
+          "line": 914,
           "selector": ".lightbox__nav",
           "media": "",
           "demos": [
@@ -8548,7 +8548,7 @@
           "note": "左右切换：贴在视口两侧，垂直居中。窄屏下压到边缘外一点，尽量少遮图。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 924,
+          "line": 937,
           "selector": ".lightbox__nav--prev",
           "media": "",
           "demos": [
@@ -8561,7 +8561,7 @@
           "note": "左右切换：贴在视口两侧，垂直居中。窄屏下压到边缘外一点，尽量少遮图。",
           "kind": "组件",
           "file": "components-overlay.css",
-          "line": 925,
+          "line": 938,
           "selector": ".lightbox__nav--next",
           "media": "",
           "demos": [

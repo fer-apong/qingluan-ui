@@ -407,6 +407,22 @@ describe("UiLightbox", () => {
     expect(lbEl().querySelector(".lightbox__caption")?.textContent?.trim()).toBe("说明");
   });
 
+  /* ⚠️ 图片本来就完整显示时不该可切 —— 点了尺寸不会变，却会触发一次
+     布局重算（实测跳 216px：从垂直居中变成顶对齐）。happy-dom 没有
+     真实尺寸，所以这里只验「初始 canToggle 为 false」这条：
+     measure 拿不到 naturalWidth 时必须是不可切，而不是默认可切。 */
+  it("初始状态下不可切（还没量到尺寸）", async () => {
+    mountLb({ images, open: true });
+    await nextTick();
+    const el = lbEl();
+    const img = el.querySelector(".lightbox__img");
+    expect(img?.classList.contains("lightbox__img--interactive")).toBe(false);
+    const btn = [...el.querySelectorAll(".lightbox__btn")].find((b) =>
+      /原尺寸|Actual/.test(b.textContent ?? ""),
+    );
+    expect((btn as HTMLButtonElement | undefined)?.disabled).toBe(true);
+  });
+
   it("点图片本身不关闭灯箱", async () => {
     const w = mountLb({ images, open: true });
     await nextTick();

@@ -819,20 +819,33 @@
       min(自然尺寸, 上限)，小图不会被放大糊掉。
    ⚠️ 普通图 object-fit: contain（完整显示、不裁）；
       超长图把高度上限去掉、容器纵向滚动。 */
+/* ⚠️ 两种态（适应 / 原尺寸）必须用同一套布局，否则切态时图片会跳。
+   实测：原先适应态是 flex + align-items: center（垂直居中）、
+   切到 --scroll 变成 display: block（顶对齐）—— 一张本来就小于容器的图，
+   点了「原尺寸」尺寸没变、位置却跳了 216px（正好是居中空档的一半）。
+   读者会以为图片被移动了。
+
+   现在两态都用 flex 居中，只有 overflow-y 与滚动条不同。 */
 .lightbox__viewport {
   flex: 1;
   min-height: 0;
   display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
   overflow: hidden;
 }
 
+/* ⚠️ 只加「能滚」，**不改 display** —— 改 display 会让居中失效。
+   但必须把垂直对齐从 center 改成 flex-start：图片比容器高时，
+   center 会把它上下各裁掉一截（实测顶部超出 26px，标题被切掉）；
+   而顶对齐时从顶部开始、下方溢出部分可滚。
+
+   ⚠️ 这一条只在「图片溢出」时生效（由 --scroll 类控制），
+      所以不会影响「图比容器矮时的居中」—— 两态的视觉不会跳。 */
 .lightbox__viewport--scroll {
-  display: block;
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* 滚动条美化与时间线同一套双路写法（见 .timeline__rail） */
+  align-items: flex-start;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.36) transparent;
 }

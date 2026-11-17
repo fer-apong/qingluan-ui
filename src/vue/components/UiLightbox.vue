@@ -23,10 +23,13 @@
           <span v-else class="lightbox__count" aria-hidden="true"></span>
 
           <div class="lightbox__tools">
+            <!-- ⚠️ 图片本来就完整显示时，这个按钮禁用 ——
+                 点了尺寸也不会变，不如直接告诉读者「没有更大的了」。 -->
             <button
               type="button"
               class="lightbox__btn"
-              :aria-pressed="actualSize"
+              :aria-pressed="canToggle ? actualSize : undefined"
+              :disabled="!canToggle"
               @click="toggleActual"
             >
               {{ actualSize ? t("lightbox.fit") : t("lightbox.actual") }}
@@ -63,17 +66,17 @@
             class="lightbox__img"
             :class="{
               'lightbox__img--long': isLong || actualSize,
-              'lightbox__img--interactive': !isLong,
+              'lightbox__img--interactive': canToggle,
             }"
             :src="current.src"
             :alt="current.alt"
-            :role="isLong ? undefined : 'button'"
-            :tabindex="isLong ? undefined : 0"
-            :aria-pressed="isLong ? undefined : actualSize"
+            :role="canToggle ? 'button' : undefined"
+            :tabindex="canToggle ? 0 : undefined"
+            :aria-pressed="canToggle ? actualSize : undefined"
             @load="measure"
-            @click="isLong ? undefined : toggleActual()"
-            @keydown.enter.prevent="isLong ? undefined : toggleActual()"
-            @keydown.space.prevent="isLong ? undefined : toggleActual()"
+            @click="canToggle ? toggleActual() : undefined"
+            @keydown.enter.prevent="canToggle ? toggleActual() : undefined"
+            @keydown.space.prevent="canToggle ? toggleActual() : undefined"
           >
         </div>
 
@@ -191,6 +194,13 @@ const captionText = computed(() => {
   return c.caption ?? c.alt ?? "";
 });
 
+/* 能不能切「原尺寸」。
+   ⚠️ 只有当图片**自然尺寸超出显示区域**时才需要切 ——
+   一张本来就完整显示的图，点「原尺寸」尺寸不会变，却会触发一次
+   布局重算（实测跳 216px）。所以小于容器时不给按钮态、不加光标、
+   也不响应点击。 */
+const canToggle = ref(false);
+
 /** 长图判定阈值：高 ÷ 宽 > 3。
     选 3 不选 2：9:19.5 的全面屏截屏是 2.17，保比例还有 147px 宽、
     能看出是截图；而 6.8 的长图只有 47px，等于没有。 */
@@ -200,15 +210,25 @@ function measure(): void {
   const el = imgEl.value;
   if (!el || !el.naturalWidth) {
     isLong.value = false;
+    canToggle.value = false;
     return;
   }
   isLong.value = el.naturalHeight / el.naturalWidth > LONG_RATIO;
+
+  /* 「需要切原尺寸」= 自然尺寸超出当前显示框（任一方向）。
+     取图片自然宽高与它现在渲染出的尺寸比 —— 渲染尺寸已被
+     max-width / max-height 限制过，所以「自然 > 渲染」就说明被缩过。 */
+  const box = el.getBoundingClientRect();
+  canToggle.value =
+    el.naturalWidth > Math.ceil(box.width) + 1 ||
+    el.naturalHeight > Math.ceil(box.height) + 1;
 }
 
 /* 换图时重置「原尺寸」—— 每张图各自判断，不继承上一张的状态 */
 watch(index, () => {
   actualSize.value = false;
   isLong.value = false;
+  canToggle.value = false;
 });
 
 function toggleActual(): void {
@@ -271,6 +291,7 @@ watch(
       closing.value = false;
       actualSize.value = false;
       isLong.value = false;
+      canToggle.value = false;
       if (!el.open) el.showModal();
       /* 焦点先给对话框本体 —— 图还没加载完，没有可聚焦的控件时
          至少 Tab 陷阱的根有焦点，Esc 也照常工作。 */

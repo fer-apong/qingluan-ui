@@ -154,54 +154,6 @@ const orderTimeline: TimelineItem[] = [
 眼睛会先看到框、后看到内容；一屏十条红色会让「重要」失去意义。
 要更强的信号，用 `#item` 插槽自己加左侧色条。
 
-### 圆点图标
-
-`icon` 用 Tabler 图标名替换圆点里的内容。**与 `index` 同时给时图标优先** ——
-一个圆点里放不下两样东西。
-
-<!-- demo-layout: stack -->
-<!-- demo: timeline-icons -->
-
-```vue
-<UiTimeline :items="releaseItems" label="发布记录" />
-```
-
-```ts
-const releaseItems: TimelineItem[] = [
-  { id: "ic1", time: "11-17 14:32", title: "v2.16.0 上线成功", icon: "check", tone: "success" },
-  { id: "ic2", time: "11-16 18:20", title: "v2.15.1 上线失败，已回滚", icon: "alert-triangle", tone: "error" },
-  { id: "ic3", time: "11-16 10:05", title: "构建完成", icon: "package" },
-];
-```
-
-### 关掉内置灯箱
-
-`preview` 默认 `true`：点图打开 `UiLightbox`。传 `false` 就不弹，
-只发 `image-preview` 事件 —— 接自己的查看器时用。
-
-<!-- demo-layout: stack -->
-<!-- demo: timeline-preview-off -->
-
-```vue
-<UiTimeline
-  :items="historyItems.slice(0, 1)"
-  :preview="false"
-  label="关闭灯箱"
-  @image-preview="onImagePreview"
-/>
-```
-
-```ts
-const previewCount = ref(0);
-
-function onImagePreview(): void {
-  previewCount.value += 1;
-}
-```
-
-**无论 `preview` 真假都会发事件** —— `preview: false` 时使用方正要接管
-灯箱，而那正是他需要知道「点了哪一张」的时候。
-
 ### 横向
 
 <!-- demo-layout: stack -->
@@ -290,6 +242,28 @@ const items: TimelineItem[] = [
 | `images` | `{ src, alt }[]` | **最多 4 张**，超出截断 + 警告 |
 | `actions` | `{ label, href?, tone? }[]` | 详情链接与操作 |
 
+### 圆点图标
+
+`icon` 用 Tabler 图标名替换圆点里的内容。**与 `index` 同时给时图标优先** ——
+一个圆点里放不下两样东西。
+
+<!-- demo-layout: stack -->
+<!-- demo: timeline-icons -->
+
+```vue
+<UiTimeline :items="releaseItems" label="发布记录" />
+```
+
+```ts
+const releaseItems: TimelineItem[] = [
+  { id: "ic1", time: "11-17 14:32", title: "v2.16.0 上线成功", icon: "check", tone: "success" },
+  { id: "ic2", time: "11-16 18:20", title: "v2.15.1 上线失败，已回滚", icon: "alert-triangle", tone: "error" },
+  { id: "ic3", time: "11-16 10:05", title: "构建完成", icon: "package" },
+];
+```
+
+图标与 `tone` 可以叠加：图标表达「发生了什么」，`tone` 表达「好还是坏」。
+
 ## ④ 事件与插槽
 
 **事件只有灯箱相关的一个：**
@@ -297,6 +271,54 @@ const items: TimelineItem[] = [
 | 事件 | 参数 | 说明 |
 |---|---|---|
 | `image-preview` | `(item, imageIndex)` | 点图时发出。⚠️ 传 `preview: false` 时由你接管 |
+
+### 内置灯箱与 `preview`
+
+`preview` 默认 `true`：点图打开 `UiLightbox`。传 `false` 就不弹，
+只发 `image-preview` 事件 —— 接自己的查看器时用。
+
+<!-- demo-layout: stack -->
+<!-- demo: timeline-preview-off -->
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiTimeline } from "ui-standards";
+import type { TimelineItem } from "ui-standards";
+
+const items: TimelineItem[] = [
+  {
+    id: "h1",
+    time: "2021 年",
+    title: "在深圳成立",
+    desc: "三个人、一间小办公室，从第一个客户开始。",
+    images: [{ src: "/history/2021.jpg", alt: "创始团队在办公室" }],
+  },
+];
+
+const previewCount = ref(0);
+
+function onImagePreview(): void {
+  previewCount.value += 1;
+}
+</script>
+
+<template>
+  <UiTimeline
+    :items="items"
+    :preview="false"
+    label="关闭灯箱"
+    @image-preview="onImagePreview"
+  />
+  <p class="sub">已点 {{ previewCount }} 次</p>
+</template>
+```
+
+**无论 `preview` 真假都会发事件** —— `preview: false` 时使用方正要接管
+灯箱，而那正是他需要知道「点了哪一张」的时候。
+
+⚠️ 关掉 `preview` **不会**让图片按钮变成禁用态（那样 click 收不到，
+事件永远发不出来），只是不弹内置灯箱。
 
 | 插槽 | 作用域 | 用途 |
 |---|---|---|
