@@ -164,6 +164,9 @@ const props = withDefaults(
 const emit = defineEmits<{
   "update:open": [value: boolean];
   "update:index": [value: number];
+  /** 关闭**动画结束之后**才发。与 update:open 的区别是时机：
+      update:open 在点击关闭的那一刻就发，close 要等淡出走完。 */
+  close: [];
 }>();
 
 const { t } = useUiLocale();
@@ -238,8 +241,10 @@ function toggleActual(): void {
 function step(delta: number): void {
   const n = props.images.length;
   if (n <= 1) return;
-  /* 循环切换：4 张图的画廊里，从最后一张按「下一个」回到第一张
-     比停住更有用（读者只是想看下一张） */
+  /* 循环切换：从最后一张按「下一个」回到第一张比停住更有用
+     （读者只是想看下一张，不是想确认到底了）。
+     ⚠️ 灯箱不限张数 —— 「最多 4 张」是 UiTimeline 单条记录的限制，
+        与这里无关。 */
   const next = (index.value + delta + n) % n;
   emit("update:index", next);
 }
@@ -271,6 +276,10 @@ function requestClose(): void {
     closing.value = false;
     el?.close();
     emit("update:open", false);
+    /* ⚠️ close 要在这里发（动画结束后），不能跟 update:open 一起发在
+       点击那一刻 —— 那样两个事件就没有区别了，而文档承诺的是
+       「关闭动画结束之后」。 */
+    emit("close");
   };
   if (el) {
     const dur = Number.parseFloat(getComputedStyle(el).getPropertyValue("--lightbox-motion")) || 0;

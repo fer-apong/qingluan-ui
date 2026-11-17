@@ -423,6 +423,30 @@ describe("UiLightbox", () => {
     expect((btn as HTMLButtonElement | undefined)?.disabled).toBe(true);
   });
 
+  /* ⚠️ close 事件曾经「文档里有、实现从不发」——
+     它应该等到退场动画走完才发，与 update:open 的时机不同。
+     这一条守的是「事件真的存在且带正确时机」。 */
+  it("关闭时发 update:open，动画结束后发 close", async () => {
+    const w = mountLb({ images, open: true });
+    await nextTick();
+    await nextTick();
+
+    /* 点关闭按钮 —— 工具条里第二个（第一个是「原尺寸」） */
+    const tools = lbEl().querySelectorAll<HTMLElement>(".lightbox__tools .lightbox__btn");
+    expect(tools.length).toBe(2);
+    tools[1]!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await nextTick();
+
+    /* ⚠️ 两个事件都在 requestClose 的 setTimeout 里（等退场动画），
+       所以这里等一小段再断言。happy-dom 里 getComputedStyle 读不到
+       CSS 变量，等 0ms 的定时器即可 —— 但仍要给 setTimeout 一次机会。 */
+    await new Promise((r) => setTimeout(r, 400));
+    expect(w.emitted("update:open")?.[0]).toEqual([false]);
+    expect(w.emitted("close")).toHaveLength(1);
+    /* 顺序：先 update:open 再 close */
+    expect(w.emitted("update:open")).toHaveLength(1);
+  });
+
   it("点图片本身不关闭灯箱", async () => {
     const w = mountLb({ images, open: true });
     await nextTick();

@@ -96,6 +96,41 @@
     />
   </div>
 
+  <!-- close 事件：等关闭动画走完后才发，页面上给可见反馈 -->
+  <div v-else-if="variant === 'lightbox-close'" class="tldemo">
+    <button type="button" class="tldemo__thumb tldemo__thumb--single" @click="closeOpen = true">
+      <img :src="galleryImages[0]!.src" :alt="galleryImages[0]!.alt" loading="lazy">
+    </button>
+    <p class="sub">
+      已关闭 {{ closeCount }} 次。
+      <span v-if="lastClosedAt">最后一次：{{ lastClosedAt }}</span>
+      <span v-else>点开再关掉，这里会记下来。</span>
+    </p>
+
+    <UiLightbox
+      v-model:open="closeOpen"
+      :images="galleryImages.slice(0, 2)"
+      label="关闭时机"
+      @close="onClosed"
+    />
+  </div>
+
+  <!-- 装饰图：alt 传空串，读屏会跳过这张 -->
+  <div v-else-if="variant === 'lightbox-decorative'" class="tldemo">
+    <div class="tldemo__figure">
+      <button
+        type="button"
+        class="tldemo__thumb tldemo__thumb--single"
+        @click="decorOpen = true"
+      >
+        <img :src="decorImages[0]!.src" alt="" loading="lazy">
+      </button>
+      <p class="sub">包装示意图（旁边有文字说明，所以图本身对读屏是隐藏的）</p>
+    </div>
+
+    <UiLightbox v-model:open="decorOpen" :images="decorImages" label="包装示意" />
+  </div>
+
   <!-- 步骤条：纵向（审批流） -->
   <div v-else-if="variant === 'steps-vertical'" class="tldemo">
     <UiSteps :items="approvalSteps" :active="2" direction="vertical" label="审批流程" />
@@ -257,12 +292,37 @@ function onImagePreview(): void {
 
 const big = { src: svg(2000, 1200, "2000×1200", "#005760"), alt: "高分辨率图" };
 
+/* 六张。⚠️ 不要只放 4 张 —— 「最多 4 张」是 UiTimeline 单条记录的限制，
+   灯箱本身不限张数。演示刚好 4 张会让人以为灯箱也有上限。 */
 const galleryImages: LightboxImage[] = [
-  { src: wide.src, alt: wide.alt, caption: "宽幅：适合展示场景" },
-  { src: big.src, alt: big.alt, caption: "2000×1200：超出容器，可切原尺寸看清细节" },
-  { src: tall.src, alt: tall.alt },
-  { src: phone.src, alt: phone.alt, caption: "手机截屏：整张都显示得下，无需切换" },
+  { src: wide.src, alt: "展台全景", caption: "展台全景" },
+  { src: big.src, alt: "产品特写", caption: "点一下可以看原始尺寸" },
+  { src: tall.src, alt: "包装细节" },
+  { src: phone.src, alt: "现场照片" },
+  { src: sq.src, alt: "展台另一角" },
+  { src: strip.src, alt: "产品说明长图", caption: "长图可以上下滚动" },
 ];
+
+/* ---------- close 事件 ---------- */
+
+const closeOpen = ref(false);
+const closeCount = ref(0);
+const lastClosedAt = ref("");
+
+function onClosed(): void {
+  closeCount.value += 1;
+  /* 用「第几次」而不是当前时间 —— 渲染期读时钟违反 SSR 硬规则，
+     而且秒级时间戳对「关闭到底有没有发出来」没有额外信息。 */
+  lastClosedAt.value = `第 ${closeCount.value} 次`;
+}
+
+/* ---------- 装饰图 ---------- */
+
+const decorImages: LightboxImage[] = [
+  { src: wide.src, alt: "", caption: "包装示意：送货车与纸箱" },
+];
+
+const decorOpen = ref(false);
 
 const lightboxOpen = ref(false);
 const lightboxIndex = ref(0);
@@ -304,6 +364,13 @@ const approvalSteps = [
   overflow: hidden;
   cursor: zoom-in;
   aspect-ratio: 1;
+}
+
+.tldemo__figure {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
 }
 
 .tldemo__thumb--single {

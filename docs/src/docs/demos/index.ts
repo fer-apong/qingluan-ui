@@ -715,6 +715,12 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "lightbox-single": defineComponent({
     setup: () => () => h(DemoTimeline, { variant: "lightbox-single" }),
   }),
+  "lightbox-close": defineComponent({
+    setup: () => () => h(DemoTimeline, { variant: "lightbox-close" }),
+  }),
+  "lightbox-decorative": defineComponent({
+    setup: () => () => h(DemoTimeline, { variant: "lightbox-decorative" }),
+  }),
   "steps-vertical": defineComponent({
     setup: () => () => h(DemoTimeline, { variant: "steps-vertical" }),
   }),
