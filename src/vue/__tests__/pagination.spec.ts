@@ -92,3 +92,135 @@ describe("折叠序列", () => {
     expect(w.findAll(".pagination__ellipsis")).toHaveLength(2);
   });
 });
+
+/* ---------- 每页条数 ---------- */
+
+describe("每页条数", () => {
+  it("不传 pageSizes 时一个选择器都没有", () => {
+    const w = track(mount(UiPagination, { props: { page: 1, totalPages: 10 } }));
+    expect(w.find(".pagination__size").exists()).toBe(false);
+    expect(w.find("select").exists()).toBe(false);
+  });
+
+  it("传了 pageSizes 才渲染选择器，默认选中第一项", () => {
+    const w = track(
+      mount(UiPagination, {
+        props: { page: 3, totalPages: 10, pageSizes: [10, 20, 50] },
+      }),
+    );
+    const select = w.find("select");
+    expect(select.exists()).toBe(true);
+    expect((select.element as HTMLSelectElement).value).toBe("10");
+  });
+
+  it("受控 pageSize 生效", () => {
+    const w = track(
+      mount(UiPagination, {
+        props: { page: 3, totalPages: 10, pageSizes: [10, 20], pageSize: 20 },
+      }),
+    );
+    expect((w.find("select").element as HTMLSelectElement).value).toBe("20");
+  });
+
+  it("换页大小发 update:pageSize，并同时把页码回第 1 页", async () => {
+    const w = track(
+      mount(UiPagination, {
+        props: { page: 7, totalPages: 10, pageSizes: [10, 20, 50] },
+      }),
+    );
+    await w.find("select").setValue("20");
+
+    expect(w.emitted("update:pageSize")?.[0]).toEqual([20]);
+    /* ⚠️ 这一条是关键：停在「第 7 页」而每页从 10 条变成 20 条，
+       读者看到的是完全不同的数据，而位置没变。 */
+    expect(w.emitted("update:page")?.[0]).toEqual([1]);
+  });
+
+  it("已经在第 1 页时换页大小不重复发 update:page", async () => {
+    const w = track(
+      mount(UiPagination, {
+        props: { page: 1, totalPages: 10, pageSizes: [10, 20] },
+      }),
+    );
+    await w.find("select").setValue("20");
+    expect(w.emitted("update:pageSize")?.[0]).toEqual([20]);
+    expect(w.emitted("update:page")).toBeUndefined();
+  });
+});
+
+/* ---------- 跳至第 N 页 ---------- */
+
+describe("跳至第 N 页", () => {
+  it("不传 showJump 时不渲染输入框", () => {
+    const w = track(mount(UiPagination, { props: { page: 1, totalPages: 40 } }));
+    expect(w.find(".pagination__jump").exists()).toBe(false);
+  });
+
+  it("回车提交跳转", async () => {
+    const w = track(
+      mount(UiPagination, { props: { page: 1, totalPages: 40, showJump: true } }),
+    );
+    const input = w.find(".pagination__jump-input");
+    await input.setValue("12");
+    await input.trigger("keydown", { key: "Enter" });
+
+    expect(w.emitted("update:page")?.[0]).toEqual([12]);
+  });
+
+  it("空值不动、不报错，输入框被清空", async () => {
+    const w = track(
+      mount(UiPagination, { props: { page: 5, totalPages: 40, showJump: true } }),
+    );
+    const input = w.find(".pagination__jump-input");
+    await input.setValue("");
+    await input.trigger("keydown", { key: "Enter" });
+    await input.trigger("blur");
+
+    expect(w.emitted("update:page")).toBeUndefined();
+    expect((input.element as HTMLInputElement).value).toBe("");
+  });
+
+  it("非数字不动", async () => {
+    const w = track(
+      mount(UiPagination, { props: { page: 5, totalPages: 40, showJump: true } }),
+    );
+    const input = w.find(".pagination__jump-input");
+    await input.setValue("abc");
+    await input.trigger("keydown", { key: "Enter" });
+
+    expect(w.emitted("update:page")).toBeUndefined();
+  });
+
+  it("越界钳到最后一页", async () => {
+    const w = track(
+      mount(UiPagination, { props: { page: 1, totalPages: 40, showJump: true } }),
+    );
+    const input = w.find(".pagination__jump-input");
+    await input.setValue("999");
+    await input.trigger("keydown", { key: "Enter" });
+
+    expect(w.emitted("update:page")?.[0]).toEqual([40]);
+  });
+
+  it("输入 0 或负数钳到第 1 页", async () => {
+    const w = track(
+      mount(UiPagination, { props: { page: 9, totalPages: 40, showJump: true } }),
+    );
+    const input = w.find(".pagination__jump-input");
+    await input.setValue("0");
+    await input.trigger("keydown", { key: "Enter" });
+
+    expect(w.emitted("update:page")?.[0]).toEqual([1]);
+  });
+
+  it("失焦也提交（键盘与鼠标行为一致）", async () => {
+    const w = track(
+      mount(UiPagination, { props: { page: 1, totalPages: 40, showJump: true } }),
+    );
+    const input = w.find(".pagination__jump-input");
+    await input.setValue("8");
+    await input.trigger("blur");
+
+    expect(w.emitted("update:page")?.[0]).toEqual([8]);
+  });
+});

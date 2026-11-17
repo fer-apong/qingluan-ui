@@ -1525,7 +1525,7 @@ export const DemoSiteHeader = defineComponent({
 export const DemoSiteFooter = defineComponent({
   props: {
     variant: {
-      type: String as PropType<"full" | "compact" | "logo">,
+      type: String as PropType<"full" | "compact" | "logo" | "brand-slot" | "custom-cols">,
       default: "full",
     },
   },
@@ -1606,6 +1606,59 @@ export const DemoSiteFooter = defineComponent({
             copyright: "© 2026 某某公司",
           }, {
             logo: logoSvg,
+            meta: () => h("a", { class: "site-footer__link site-footer__link--inline", href: "#privacy" }, "隐私政策"),
+          }),
+        ]);
+      }
+
+      /* #brand 插槽：品牌区在 logo + tagline 之下再挂一块自定义内容。
+         用途是地址电话这类「不属于链接栏、也不属于版权」的信息 ——
+         它们比链接低一级，但比版权高一级。 */
+      if (props.variant === "brand-slot") {
+        return h("div", { class: "shdemo__stage shdemo__stage--dark" }, [
+          h(UiSiteFooter, {
+            groups,
+            brand: "产品名",
+            tagline: "跨项目复用的视觉与交互基准",
+            copyright: "© 2026 某某公司",
+          }, {
+            brand: () =>
+              h("address", { class: "shdemo__address" }, [
+                h("span", {}, "深圳市南山区科技园南区 8 栋"),
+                h("a", { class: "site-footer__link site-footer__link--inline", href: "tel:4008001234" }, "400-800-1234"),
+              ]),
+            meta: () => h("a", { class: "site-footer__link site-footer__link--inline", href: "#privacy" }, "隐私政策"),
+          }),
+        ]);
+      }
+
+      /* 默认插槽整段替换链接栏：需要「关注我们」这类非链接列时用。
+         列宽仍由 .site-footer__cols 的 grid 决定，所以插槽里
+         也要按同样的 .site-footer__col 结构写。 */
+      if (props.variant === "custom-cols") {
+        return h("div", { class: "shdemo__stage shdemo__stage--dark" }, [
+          h(UiSiteFooter, {
+            tagline: "跨项目复用的视觉与交互基准",
+            copyright: "© 2026 某某公司",
+          }, {
+            default: () =>
+              h("div", { class: "row", style: "gap:var(--space-8)" }, [
+                h("div", { class: "site-footer__col" }, [
+                  h("p", { class: "site-footer__heading", role: "heading", "aria-level": "2" }, "关注我们"),
+                  h("div", { class: "shdemo__social" }, [
+                    h("a", { href: "#weibo", class: "site-footer__link site-footer__link--inline" }, "微博"),
+                    h("a", { href: "#wechat", class: "site-footer__link site-footer__link--inline" }, "微信"),
+                    h("a", { href: "#rss", class: "site-footer__link site-footer__link--inline" }, "RSS"),
+                  ]),
+                ]),
+                h("div", { class: "site-footer__col" }, [
+                  h("p", { class: "site-footer__heading", role: "heading", "aria-level": "2" }, "联系"),
+                  h("p", { class: "shdemo__address" }, [
+                    h("span", {}, "周一至周五 9:00–18:00"),
+                    h("a", { class: "site-footer__link site-footer__link--inline", href: "mailto:hi@example.com" }, "hi@example.com"),
+                  ]),
+                ]),
+              ]),
             meta: () => h("a", { class: "site-footer__link site-footer__link--inline", href: "#privacy" }, "隐私政策"),
           }),
         ]);

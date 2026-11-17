@@ -6,13 +6,28 @@
     <div ref="regionEl" class="toast-region" role="region" :aria-label="regionLabel" tabindex="-1">
       <!-- aria-live="polite" 而不是 assertive：
            assertive 会打断读屏用户正在读的内容，只有紧急错误才该用 -->
-      <div aria-live="polite" aria-atomic="false">
+      <!-- ⚠️ 这一层要 position: relative：离场中的条目用
+           position: absolute 脱离布局，好让下面的条目立刻上移。
+           没有定位祖先时它会相对 .toast-region 定位（那是 fixed），
+           横向位置会错。 -->
+      <div class="toast-stack" aria-live="polite" aria-atomic="false">
+        <!-- ⚠️ TransitionGroup 而不是 Transition：队列里同时有多条，
+             加一条 / 删一条都是列表级变化。用 Transition 包 v-for
+             只会对第一个子节点生效。
+             ⚠️ 动画时长必须与 CSS 里的 --toast-motion 一致 ——
+                列表项的移除动画要等它播完才真正移除，否则条目会
+                在淡出到一半时突然消失。 -->
+        <TransitionGroup name="toast">
         <div
           v-for="item in toast.items.value"
           :key="item.id"
           class="toast"
           :class="`toast--${item.tone}`"
           :role="item.tone === 'error' ? 'alert' : 'status'"
+          @mouseenter="toast.pause(item.id)"
+          @mouseleave="toast.resume(item.id)"
+          @focusin="toast.pause(item.id)"
+          @focusout="toast.resume(item.id)"
         >
           <div class="toast__text">
             <!-- 两段式：短标题 + 一句说明。没有 description 时保持单行 ——
@@ -35,6 +50,7 @@
             <UiIcon name="x" :size="16" />
           </button>
         </div>
+        </TransitionGroup>
       </div>
     </div>
   </Teleport>
@@ -56,6 +72,13 @@ import { useToast } from "../composables/useToast";
 
    aria-live 用 polite：Toast 是「顺带告知」，不该打断用户。
    错误级用 role="alert" 单独提升，这是唯一需要打断的场景。
+
+   ⚠️ 悬停暂停同时挂在 mouseenter 与 focusin 上。只做悬停的话，
+      键盘用户 Tab 到「关闭」按钮上时计时照走 —— 他可能正在读，
+      提示就消失了。这几条属无障碍要求，不是锦上添花。
+
+   ⚠️ 暂停状态由队列（useToast）持有，组件只发信号。
+      DOM 上假装暂停没法阻止已经排好的 setTimeout。
    ============================================================ */
 
 withDefaults(

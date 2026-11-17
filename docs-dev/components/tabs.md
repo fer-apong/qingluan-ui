@@ -64,6 +64,61 @@ const tabs = [
 </template>
 ```
 
+### 禁用单个标签
+
+<!-- demo-layout: stack -->
+<!-- demo: tabs-disabled -->
+
+```vue
+<UiTabs v-model="active" :tabs="tabs" label="知识库" />
+```
+
+```ts
+const tabs: TabItem[] = [
+  { id: "guide", label: "使用指南" },
+  { id: "api", label: "接口文档" },
+  { id: "legacy", label: "旧版文档（已归档）", disabled: true },
+  { id: "faq", label: "常见问题" },
+];
+```
+
+禁用项**仍然渲染**：读者需要知道「有这一项，只是现在不能用」。
+它不可点、`Tab` 与方向键都跳过它，读屏播报 `aria-disabled`。
+
+**当前项恰好被禁用时自动退到第一个可用项。** 受控值来自接口或权限过滤，
+首帧出现这种不匹配是必然的 —— 不退就会停在一个点不动、看不出在哪的标签上。
+
+### 标签内容自定义
+
+`#tab-<id>` 插槽替换标签本身的内容（角标、未读圆点、图标组合）：
+
+<!-- demo-layout: stack -->
+<!-- demo: tabs-tab-slot -->
+
+```vue
+<UiTabs v-model="active" :tabs="tabs" label="通知中心">
+  <template #tab-inbox>
+    <span class="tdemo__tab-custom">
+      收件箱
+      <span class="tdemo__badge">12</span>
+    </span>
+  </template>
+  <template #tab-alert>
+    <span class="tdemo__tab-custom">
+      提醒
+      <span class="tdemo__dot" aria-label="有未读"></span>
+    </span>
+  </template>
+</UiTabs>
+```
+
+```ts
+const tabs: TabItem[] = [{ id: "inbox" }, { id: "alert" }];
+```
+
+用了 `#tab-<id>` 之后 `label` 可以不写。但**面板仍是另一组插槽** ——
+`#inbox` / `#alert`，两组名字前缀不同，不要混。
+
 ## ② 基础用法
 
 内容写在 `tabs` 数组里，传数组即用。面板只是纯文字时，这是最短的写法：
@@ -105,7 +160,8 @@ const tabs = [
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `id` | `string` | **必需**。唯一标识，同时用作具名插槽名 |
-| `label` | `string` | **必需**。标签上显示的文字 |
+| `label` | `string` | 标签上显示的文字。用 `#tab-<id>` 插槽时可省略 |
+| `disabled` | `boolean` | 可选。禁用这一项：不可点、键盘跳过 |
 | `content` | `string` | 可选。面板内容，**纯文本**；不解析 HTML |
 | `icon` | `string` | 可选。Tabler 图标名，渲染在文字前 |
 | `count` | `number` | 可选。计数角标，读屏念作「N 项」 |
@@ -124,6 +180,7 @@ const tabs = [
 
 | 插槽 | 内容 | 替换掉什么 | 换来的效果 |
 |---|---|---|---|
+| `#tab-<tab.id>` | **标签本身**的内容 | `label` 文字 | 角标、未读圆点、图标 + 文字组合 |
 | `#<tab.id>` | 该标签面板的内容，优先级最高 | `content` 字段 | 面板里放标题、列表、表格、表单等任意结构 |
 | 默认插槽 | 所有面板共用同一段内容 | `content` 字段 | 仅用于演示或占位；真实页面不要用 |
 
@@ -210,15 +267,14 @@ const tabs = [
 
 ## ⑤ 边界
 
-- **不支持禁用单个标签。** 需要「某些项暂时不能选」时，自己控制 `tabs`
-  数组里放哪些项。
+- **禁用项不画下划线。** 那条线是「当前项」的标记；给禁用项也画会让人以为
+  它是当前页。禁用项本身仍可被读到（`aria-disabled`）。
 - **`content` 是纯文本。** 按原样显示，不解析 HTML —— 写 `<b>` 会看到
   字面标签。要结构化内容请用具名插槽。
 - **`count` 只会渲染成数字 + "项"。** 需要「3 条 / 3 人」这类单位，
   请把单位写进 `label`，或不用 `count`、自己在面板里显示数量。
-- **`icon` 只接受内置图标名，标签内容不能自定义。** 具名插槽替换的是
-  **面板**，不是标签本身；想放自定义 SVG 或徽标，只能等组件支持或自己
-  在外层拼一套。 
+- **`icon` 只接受内置图标名。** 要放自定义 SVG 或徽标，用 `#tab-<id>`
+  插槽整块替换标签内容。 
 - **标签不换行。** 放不下时横向滚动，且滚动条是隐藏的 —— 被截掉的标签
   没有任何视觉提示。标签控制在 5 个以内，或改用可换行的分段控件。
 - **面板切换用 `v-show`，不是 `v-if`。** 所有面板都会挂载（便于保状态），
@@ -232,6 +288,8 @@ const tabs = [
 
 - **切换**：点击标签，面板立即换（不需要再按 Enter）。`Enter` / `Space`
   在标签上等于点击 —— 它们是原生 `<button>`。
+- **禁用项**：点击无反应，`Tab` 与方向键都跳过它（在可用项之间循环）。
+  读屏播报「不可用」。当前项被禁用时自动退到第一个可用项。
 - **方向键**：`←` `→` 在标签间移动**并同时切换面板**，`Home` / `End`
   跳首尾。不支持上下方向键。
 - **Tab 顺序**：roving tabindex —— 只有当前标签是 `tabindex="0"`，其余为

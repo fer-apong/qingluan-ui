@@ -5,6 +5,29 @@
   <!-- 当前页在中间：两侧都折叠 -->
   <UiPagination v-else-if="variant === 'middle'" v-model:page="midPage" :total-pages="20" />
 
+  <!-- 带每页条数：换页大小时自动回到第 1 页 -->
+  <div v-else-if="variant === 'size'" class="pgdemo">
+    <UiPagination
+      v-model:page="sizePage"
+      v-model:page-size="pageSize"
+      :total-pages="24"
+      :page-sizes="[10, 20, 50]"
+    />
+    <p class="sub">
+      每页 {{ pageSize }} 条，第 {{ sizePage }} 页。
+      换页大小时会自动回到第 1 页 —— 否则会停在一个数据完全不同的位置。
+    </p>
+  </div>
+
+  <!-- 跳至第 N 页 -->
+  <div v-else-if="variant === 'jump'" class="pgdemo">
+    <UiPagination v-model:page="jumpPage" :total-pages="40" show-jump />
+    <p class="sub">
+      当前第 {{ jumpPage }} 页。输入超过 40 会跳到最后一页，输入空值或非数字
+      则不动 —— 三种输入都不报错。
+    </p>
+  </div>
+
   <!-- 最后一页：下一页按钮禁用 -->
   <UiPagination v-else v-model:page="lastPage" :total-pages="12" />
 </template>
@@ -27,11 +50,28 @@ import { UiPagination } from "@/vue";
       组合，而代码块只给组件本身。
    ============================================================ */
 
-withDefaults(defineProps<{ variant?: "few" | "middle" | "last" }>(), {
-  variant: "middle",
-});
+withDefaults(
+  defineProps<{ variant?: "few" | "middle" | "last" | "size" | "jump" }>(),
+  { variant: "middle" },
+);
 
 const fewPage = ref(1);
 const midPage = ref(10);
 const lastPage = ref(12);
+
+/* 每页条数：换档时页码要回第 1 页，由组件负责发事件、这里只接住值 */
+const sizePage = ref(3);
+const pageSize = ref(10);
+
+const jumpPage = ref(1);
 </script>
+
+<style scoped>
+.pgdemo {
+  width: 100%;
+}
+
+.pgdemo .sub {
+  margin-top: var(--space-3);
+}
+</style>

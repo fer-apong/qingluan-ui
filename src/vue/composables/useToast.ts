@@ -45,14 +45,65 @@ const MAX_VISIBLE = 3;
 
 const items = ref<ToastItem[]>([]);
 let nextId = 1;
-const timers = new Map<number, ReturnType<typeof setTimeout>>();
+
+/* ---------- 定时器与悬停暂停 ----------
+
+   ⚠️ 悬停暂停必须在**这里**做，不能放在 UiToast 里：
+      定时器由本模块持有，组件拿不到它，只能在 DOM 上假装暂停。
+
+   实现方式是「剩余毫秒数」而不是「暂停 / 恢复同一个 setTimeout」：
+   setTimeout 一旦启动就没法读还剩多久，pause 时只能整个清掉、
+   resume 时用完整的 duration 重开 —— 那会让「悬停 3.9 秒后移开」
+   又多出 4 秒，读者以为它坏了。
+
+   所以每条提示记两个数：
+     deadline  本段计时的截止时间戳（没有计时时为 null）
+     remaining 距离自动关闭还剩多少毫秒（暂停时更新）
+*/
+interface ToastTimer {
+  handle: ReturnType<typeof setTimeout> | null;
+  remaining: number;
+  /** 本段计时的开始时间戳；暂停时用来算已过去多少 */
+  startedAt: number;
+}
+
+const timers = new Map<number, ToastTimer>();
 
 function clearTimer(id: number): void {
   const timer = timers.get(id);
-  if (timer !== undefined) {
-    clearTimeout(timer);
-    timers.delete(id);
+  if (!timer) return;
+  if (timer.handle !== null) clearTimeout(timer.handle);
+  timers.delete(id);
+}
+
+/** 按剩余毫秒数排下一次关闭 */
+function schedule(id: number): void {
+  const timer = timers.get(id);
+  if (!timer || timer.remaining <= 0) return;
+  if (timer.handle !== null) clearTimeout(timer.handle);
+  timer.startedAt = Date.now();
+  timer.handle = setTimeout(() => remove(id), timer.remaining);
+}
+
+/** 暂停：把「还剩多少」算出来并清掉这一段的定时器 */
+function pause(id: number): void {
+  const timer = timers.get(id);
+  if (!timer || timer.handle === null) return;
+  const elapsed = Date.now() - timer.startedAt;
+  timer.remaining = Math.max(0, timer.remaining - elapsed);
+  clearTimeout(timer.handle);
+  timer.handle = null;
+}
+
+/** 恢复：按剩余毫秒数重排。剩余为 0 时立刻关（悬停期间本来该关了） */
+function resume(id: number): void {
+  const timer = timers.get(id);
+  if (!timer || timer.handle !== null) return;
+  if (timer.remaining <= 0) {
+    remove(id);
+    return;
   }
+  schedule(id);
 }
 
 function remove(id: number): void {
@@ -74,10 +125,8 @@ function push(message: string, tone: ToastTone, options: ToastOptions = {}): num
   }
 
   if (duration > 0) {
-    timers.set(
-      id,
-      setTimeout(() => remove(id), duration),
-    );
+    timers.set(id, { handle: null, remaining: duration, startedAt: 0 });
+    schedule(id);
   }
 
   return id;
@@ -92,6 +141,10 @@ export interface UseToastReturn {
   error: (message: string, options?: ToastOptions) => number;
   info: (message: string, options?: ToastOptions) => number;
   dismiss: (id: number) => void;
+  /** 暂停某一条的自动关闭计时（鼠标悬停时用） */
+  pause: (id: number) => void;
+  /** 恢复某一条的计时。剩余时间为 0 时立刻关闭 */
+  resume: (id: number) => void;
   clear: () => void;
 }
 
@@ -104,6 +157,8 @@ export function useToast(): UseToastReturn {
     error: (message, options) => push(message, "error", options),
     info: (message, options) => push(message, "info", options),
     dismiss: (id) => remove(id),
+    pause,
+    resume,
     clear: () => {
       for (const item of items.value) clearTimer(item.id);
       items.value = [];
@@ -113,7 +168,9 @@ export function useToast(): UseToastReturn {
 
 /** 仅供测试：重置内部状态 */
 export function __resetToasts(): void {
-  for (const timer of timers.values()) clearTimeout(timer);
+  for (const timer of timers.values()) {
+    if (timer.handle !== null) clearTimeout(timer.handle);
+  }
   timers.clear();
   items.value = [];
   nextId = 1;

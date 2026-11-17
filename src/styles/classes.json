@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 699
+    "total": 710
   },
   "groups": [
     {
@@ -2018,6 +2018,13 @@
           "file": "components.css"
         },
         {
+          "name": "tabs__tab--disabled",
+          "selector": ".tabs__tab--disabled, .tabs__tab--disabled:hover",
+          "kind": "组件",
+          "note": "禁用项：已存在但不可用。⚠️ 用 --text-muted 而不是 --text-faint：禁用的东西本来就该看起来不能点，这里与「可点但明显次要」是两回事。⚠️ 不用 opacity 整体降低 —— 那会把计数角标一起弄淡，而角标上的数字仍然是有效信息（「这一项下面有多少条」）。",
+          "file": "components.css"
+        },
+        {
           "name": "tabs__list--pill",
           "selector": ".tabs__list--pill",
           "kind": "组件",
@@ -2169,6 +2176,34 @@
           "selector": ".pagination__ellipsis",
           "kind": "组件",
           "note": "间距与圆角对齐：项是 8px 圆角，间隔就不能小于 8px。之前用 4px，当前页的实心块与相邻 hover 项的圆角会在中间相切，看起来像两个块被咬掉一角。⚠️ 必须允许换行：9 项分页在 320px 容器里约 386px 宽，不换行会把整个页面撑出横向滚动（实测 404 > 320）。",
+          "file": "components.css"
+        },
+        {
+          "name": "pagination__select",
+          "selector": ".pagination__select",
+          "kind": "组件",
+          "note": "每页条数选择器。⚠️ 用原生 <select> 而不复用 .select 的触发器：分页是密集控件区，一个浮层下拉会把整行的高度撑起来。原生 select 在系统面板里展开，不参与行内布局。⚠️ 宽度按内容给（fit-content），不要让它吃掉剩余空间 —— 右侧的「跳至」输入框才是该占位置的那个。",
+          "file": "components.css"
+        },
+        {
+          "name": "pagination__jump",
+          "selector": ".pagination__jump",
+          "kind": "组件",
+          "note": "跳页：标签 + 输入框并排，与页码按钮同高",
+          "file": "components.css"
+        },
+        {
+          "name": "pagination__jump-label",
+          "selector": ".pagination__jump-label",
+          "kind": "组件",
+          "note": "跳页：标签 + 输入框并排，与页码按钮同高",
+          "file": "components.css"
+        },
+        {
+          "name": "pagination__jump-input",
+          "selector": ".pagination__jump-input",
+          "kind": "组件",
+          "note": "⚠️ 宽度按「最多几位数」给。用 100% 会让它把整行撑开，而分页的输入框只需要装下 3–4 位数字。",
           "file": "components.css"
         }
       ]
@@ -4678,10 +4713,17 @@
           "file": "components-overlay.css"
         },
         {
+          "name": "toast-stack",
+          "selector": ".toast-stack",
+          "kind": "组件",
+          "note": "内层：给离场中的条目提供定位上下文",
+          "file": "components-overlay.css"
+        },
+        {
           "name": "toast",
           "selector": ".toast",
           "kind": "组件",
-          "note": "",
+          "note": "内层：给离场中的条目提供定位上下文",
           "file": "components-overlay.css"
         },
         {
@@ -4738,6 +4780,41 @@
           "selector": ".toast__close",
           "kind": "组件",
           "note": "标题 + 说明的两段式。只写「出错了」用户不知道该怎么办，所以提示应当是「短标题 + 一句解释」。",
+          "file": "components-overlay.css"
+        },
+        {
+          "name": "toast-enter-from",
+          "selector": ".toast-enter-from, .toast-leave-to",
+          "kind": "组件",
+          "note": "进出场动画⚠️ 时长必须与 UiToast 里 TransitionGroup 的预期一致 —— Vue 自己按 CSS 的 transition-duration 决定何时真正移除节点，所以只写 CSS 就够，但**两条都要写**：进场与离场。只写进场时，删除会瞬间消失（Vue 找不到可等的过渡）。⚠️ 离场时高度要收起来。只做 opacity 的话，条目在淡出的那 180ms 里仍占着位置，下面的条目要等它彻底消失才动 —— 看起来像卡了一下。grid-template-rows: 0fr 是当下唯一不用写死高度的做法。",
+          "file": "components-overlay.css"
+        },
+        {
+          "name": "toast-leave-to",
+          "selector": ".toast-enter-from, .toast-leave-to",
+          "kind": "组件",
+          "note": "进出场动画⚠️ 时长必须与 UiToast 里 TransitionGroup 的预期一致 —— Vue 自己按 CSS 的 transition-duration 决定何时真正移除节点，所以只写 CSS 就够，但**两条都要写**：进场与离场。只写进场时，删除会瞬间消失（Vue 找不到可等的过渡）。⚠️ 离场时高度要收起来。只做 opacity 的话，条目在淡出的那 180ms 里仍占着位置，下面的条目要等它彻底消失才动 —— 看起来像卡了一下。grid-template-rows: 0fr 是当下唯一不用写死高度的做法。",
+          "file": "components-overlay.css"
+        },
+        {
+          "name": "toast-enter-active",
+          "selector": ".toast-enter-active, .toast-leave-active",
+          "kind": "组件",
+          "note": "进出场动画⚠️ 时长必须与 UiToast 里 TransitionGroup 的预期一致 —— Vue 自己按 CSS 的 transition-duration 决定何时真正移除节点，所以只写 CSS 就够，但**两条都要写**：进场与离场。只写进场时，删除会瞬间消失（Vue 找不到可等的过渡）。⚠️ 离场时高度要收起来。只做 opacity 的话，条目在淡出的那 180ms 里仍占着位置，下面的条目要等它彻底消失才动 —— 看起来像卡了一下。grid-template-rows: 0fr 是当下唯一不用写死高度的做法。",
+          "file": "components-overlay.css"
+        },
+        {
+          "name": "toast-leave-active",
+          "selector": ".toast-enter-active, .toast-leave-active",
+          "kind": "组件",
+          "note": "进出场动画⚠️ 时长必须与 UiToast 里 TransitionGroup 的预期一致 —— Vue 自己按 CSS 的 transition-duration 决定何时真正移除节点，所以只写 CSS 就够，但**两条都要写**：进场与离场。只写进场时，删除会瞬间消失（Vue 找不到可等的过渡）。⚠️ 离场时高度要收起来。只做 opacity 的话，条目在淡出的那 180ms 里仍占着位置，下面的条目要等它彻底消失才动 —— 看起来像卡了一下。grid-template-rows: 0fr 是当下唯一不用写死高度的做法。",
+          "file": "components-overlay.css"
+        },
+        {
+          "name": "toast-move",
+          "selector": ".toast-move",
+          "kind": "组件",
+          "note": "队列移动时（中间一条被移除）剩下的条目平滑上移",
           "file": "components-overlay.css"
         }
       ]

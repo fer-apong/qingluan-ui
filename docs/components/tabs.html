@@ -71,6 +71,34 @@ const tabs = [
 &lt;template&gt;
   &lt;UiTabs v-model=&quot;active&quot; variant=&quot;pill&quot; :tabs=&quot;tabs&quot; label=&quot;品类筛选&quot; /&gt;
 &lt;/template&gt;</pre></div></div>
+<h3 id="h3-禁用单个标签">禁用单个标签</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="tabs-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTabs v-model=&quot;active&quot; :tabs=&quot;tabs&quot; label=&quot;知识库&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const tabs: TabItem[] = [
+  { id: &quot;guide&quot;, label: &quot;使用指南&quot; },
+  { id: &quot;api&quot;, label: &quot;接口文档&quot; },
+  { id: &quot;legacy&quot;, label: &quot;旧版文档（已归档）&quot;, disabled: true },
+  { id: &quot;faq&quot;, label: &quot;常见问题&quot; },
+];</pre>
+<p class="sub">禁用项<b>仍然渲染</b>：读者需要知道「有这一项，只是现在不能用」。它不可点、<code>Tab</code> 与方向键都跳过它，读屏播报 <code>aria-disabled</code>。</p>
+<p class="sub"><b>当前项恰好被禁用时自动退到第一个可用项。</b> 受控值来自接口或权限过滤，首帧出现这种不匹配是必然的 —— 不退就会停在一个点不动、看不出在哪的标签上。</p>
+<h3 id="h3-标签内容自定义">标签内容自定义</h3>
+<p class="sub"><code>#tab-&lt;id&gt;</code> 插槽替换标签本身的内容（角标、未读圆点、图标组合）：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="tabs-tab-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTabs v-model=&quot;active&quot; :tabs=&quot;tabs&quot; label=&quot;通知中心&quot;&gt;
+  &lt;template #tab-inbox&gt;
+    &lt;span class=&quot;tdemo__tab-custom&quot;&gt;
+      收件箱
+      &lt;span class=&quot;tdemo__badge&quot;&gt;12&lt;/span&gt;
+    &lt;/span&gt;
+  &lt;/template&gt;
+  &lt;template #tab-alert&gt;
+    &lt;span class=&quot;tdemo__tab-custom&quot;&gt;
+      提醒
+      &lt;span class=&quot;tdemo__dot&quot; aria-label=&quot;有未读&quot;&gt;&lt;/span&gt;
+    &lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiTabs&gt;</pre></div></div>
+<pre class="lang-ts">const tabs: TabItem[] = [{ id: &quot;inbox&quot; }, { id: &quot;alert&quot; }];</pre>
+<p class="sub">用了 <code>#tab-&lt;id&gt;</code> 之后 <code>label</code> 可以不写。但<b>面板仍是另一组插槽</b> —— <code>#inbox</code> / <code>#alert</code>，两组名字前缀不同，不要混。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <p class="sub">内容写在 <code>tabs</code> 数组里，传数组即用。面板只是纯文字时，这是最短的写法：</p>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
@@ -93,13 +121,13 @@ const tabs = [
 <h2 id="h2-属性">③ 属性</h2>
 <div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>tabs</code></td><td data-label="类型"><code>TabItem[]</code></td><td data-label="默认">—</td><td data-label="说明"><b>必需</b>。标签项数组，字段见 ③ 段末尾的第二张表</td></tr><tr><td data-label="属性"><code>modelValue</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">—</td><td data-label="说明">当前 <code>tab.id</code>。不传则组件自己管</td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;标签页&quot;</code></td><td data-label="说明"><code>tablist</code> 的可访问名称（取自语言包）</td></tr><tr><td data-label="属性"><code>variant</code></td><td data-label="类型"><code>&quot;underline&quot; | &quot;pill&quot;</code></td><td data-label="默认"><code>&quot;underline&quot;</code></td><td data-label="说明">下划线式（内容切换）/ 药丸式（筛选）</td></tr></tbody></table></div>
 <p class="sub sub--caption"><code>tabs</code> 数组里每一项（<code>TabItem</code>）的字段：</p>
-<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>id</code></td><td data-label="类型"><code>string</code></td><td data-label="说明"><b>必需</b>。唯一标识，同时用作具名插槽名</td></tr><tr><td data-label="字段"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="说明"><b>必需</b>。标签上显示的文字</td></tr><tr><td data-label="字段"><code>content</code></td><td data-label="类型"><code>string</code></td><td data-label="说明">可选。面板内容，<b>纯文本</b>；不解析 HTML</td></tr><tr><td data-label="字段"><code>icon</code></td><td data-label="类型"><code>string</code></td><td data-label="说明">可选。Tabler 图标名，渲染在文字前</td></tr><tr><td data-label="字段"><code>count</code></td><td data-label="类型"><code>number</code></td><td data-label="说明">可选。计数角标，读屏念作「N 项」</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>id</code></td><td data-label="类型"><code>string</code></td><td data-label="说明"><b>必需</b>。唯一标识，同时用作具名插槽名</td></tr><tr><td data-label="字段"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="说明">标签上显示的文字。用 <code>#tab-&lt;id&gt;</code> 插槽时可省略</td></tr><tr><td data-label="字段"><code>disabled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="说明">可选。禁用这一项：不可点、键盘跳过</td></tr><tr><td data-label="字段"><code>content</code></td><td data-label="类型"><code>string</code></td><td data-label="说明">可选。面板内容，<b>纯文本</b>；不解析 HTML</td></tr><tr><td data-label="字段"><code>icon</code></td><td data-label="类型"><code>string</code></td><td data-label="说明">可选。Tabler 图标名，渲染在文字前</td></tr><tr><td data-label="字段"><code>count</code></td><td data-label="类型"><code>number</code></td><td data-label="说明">可选。计数角标，读屏念作「N 项」</td></tr></tbody></table></div>
 <p class="sub"><b>内容优先级</b>：同名具名插槽 &gt; <code>content</code> 字段 &gt; 默认插槽。</p>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <h3 id="h3-事件">事件</h3>
 <div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table class="table table--cards"><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:modelValue</code></td><td data-label="参数"><code>(value: string)</code></td><td data-label="触发时机">切换标签时（点击或方向键都触发）</td></tr></tbody></table></div>
 <h3 id="h3-插槽">插槽</h3>
-<div class="tablewrap" tabindex="0" role="region" aria-label="插槽"><table class="table table--cards"><caption class="u-sr-only">插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th><th scope="col">替换掉什么</th><th scope="col">换来的效果</th></tr></thead><tbody><tr><td data-label="插槽"><code>#&lt;tab.id&gt;</code></td><td data-label="内容">该标签面板的内容，优先级最高</td><td data-label="替换掉什么"><code>content</code> 字段</td><td data-label="换来的效果">面板里放标题、列表、表格、表单等任意结构</td></tr><tr><td data-label="插槽">默认插槽</td><td data-label="内容">所有面板共用同一段内容</td><td data-label="替换掉什么"><code>content</code> 字段</td><td data-label="换来的效果">仅用于演示或占位；真实页面不要用</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="插槽"><table class="table table--cards"><caption class="u-sr-only">插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th><th scope="col">替换掉什么</th><th scope="col">换来的效果</th></tr></thead><tbody><tr><td data-label="插槽"><code>#tab-&lt;tab.id&gt;</code></td><td data-label="内容"><b>标签本身</b>的内容</td><td data-label="替换掉什么"><code>label</code> 文字</td><td data-label="换来的效果">角标、未读圆点、图标 + 文字组合</td></tr><tr><td data-label="插槽"><code>#&lt;tab.id&gt;</code></td><td data-label="内容">该标签面板的内容，优先级最高</td><td data-label="替换掉什么"><code>content</code> 字段</td><td data-label="换来的效果">面板里放标题、列表、表格、表单等任意结构</td></tr><tr><td data-label="插槽">默认插槽</td><td data-label="内容">所有面板共用同一段内容</td><td data-label="替换掉什么"><code>content</code> 字段</td><td data-label="换来的效果">仅用于演示或占位；真实页面不要用</td></tr></tbody></table></div>
 <p class="sub"><code>content</code> 只接受一段纯文本。面板里要有标题、列表、操作按钮时，把 <code>tabs</code> 里的 <code>content</code> 去掉，改用与 <code>tab.id</code> 同名的插槽：</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="tabs-slots"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
@@ -166,9 +194,9 @@ const tabs = [
 .tdemo__panel .tag { margin-right: var(--space-1); }</pre>
 <ul class="md-list"><li><code>tabs</code> 里仍要写 <code>id</code> 与 <code>label</code> —— 插槽只替换面板内容，标签本身的文字仍来自 <code>label</code>。</li><li>插槽名与 <code>tab.id</code> 必须<b>逐字相同</b>。写错名字不会报错，那个面板会回退到<code>content</code> 字段或默认插槽，表现为「有一个标签点开是空的」。</li></ul>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>不支持禁用单个标签。</b> 需要「某些项暂时不能选」时，自己控制 <code>tabs</code> 数组里放哪些项。</li><li><b><code>content</code> 是纯文本。</b> 按原样显示，不解析 HTML —— 写 <code>&lt;b&gt;</code> 会看到字面标签。要结构化内容请用具名插槽。</li><li><b><code>count</code> 只会渲染成数字 + &quot;项&quot;。</b> 需要「3 条 / 3 人」这类单位，请把单位写进 <code>label</code>，或不用 <code>count</code>、自己在面板里显示数量。</li><li><b><code>icon</code> 只接受内置图标名，标签内容不能自定义。</b> 具名插槽替换的是<b>面板</b>，不是标签本身；想放自定义 SVG 或徽标，只能等组件支持或自己在外层拼一套。</li><li><b>标签不换行。</b> 放不下时横向滚动，且滚动条是隐藏的 —— 被截掉的标签没有任何视觉提示。标签控制在 5 个以内，或改用可换行的分段控件。</li><li><b>面板切换用 <code>v-show</code>，不是 <code>v-if</code>。</b> 所有面板都会挂载（便于保状态），内容很多时注意首屏开销。</li><li><b>不做路由联动。</b> 当前标签不会写进 URL，刷新后回到第一项（除非你用<code>v-model</code> 自己持久化）。</li><li><b>不是分段控件。</b> 分段控件只切状态、没有面板，且用 <code>aria-pressed</code>；需要「点标签换内容」才是标签页。</li></ul>
+<ul class="md-list"><li><b>禁用项不画下划线。</b> 那条线是「当前项」的标记；给禁用项也画会让人以为它是当前页。禁用项本身仍可被读到（<code>aria-disabled</code>）。</li><li><b><code>content</code> 是纯文本。</b> 按原样显示，不解析 HTML —— 写 <code>&lt;b&gt;</code> 会看到字面标签。要结构化内容请用具名插槽。</li><li><b><code>count</code> 只会渲染成数字 + &quot;项&quot;。</b> 需要「3 条 / 3 人」这类单位，请把单位写进 <code>label</code>，或不用 <code>count</code>、自己在面板里显示数量。</li><li><b><code>icon</code> 只接受内置图标名。</b> 要放自定义 SVG 或徽标，用 <code>#tab-&lt;id&gt;</code> 插槽整块替换标签内容。</li><li><b>标签不换行。</b> 放不下时横向滚动，且滚动条是隐藏的 —— 被截掉的标签没有任何视觉提示。标签控制在 5 个以内，或改用可换行的分段控件。</li><li><b>面板切换用 <code>v-show</code>，不是 <code>v-if</code>。</b> 所有面板都会挂载（便于保状态），内容很多时注意首屏开销。</li><li><b>不做路由联动。</b> 当前标签不会写进 URL，刷新后回到第一项（除非你用<code>v-model</code> 自己持久化）。</li><li><b>不是分段控件。</b> 分段控件只切状态、没有面板，且用 <code>aria-pressed</code>；需要「点标签换内容」才是标签页。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
-<ul class="md-list"><li><b>切换</b>：点击标签，面板立即换（不需要再按 Enter）。<code>Enter</code> / <code>Space</code> 在标签上等于点击 —— 它们是原生 <code>&lt;button&gt;</code>。</li><li><b>方向键</b>：<code>←</code> <code>→</code> 在标签间移动<b>并同时切换面板</b>，<code>Home</code> / <code>End</code> 跳首尾。不支持上下方向键。</li><li><b>Tab 顺序</b>：roving tabindex —— 只有当前标签是 <code>tabindex=&quot;0&quot;</code>，其余为<code>-1</code>，所以 <code>Tab</code> 会直接离开整组标签，进入当前面板。</li><li><b>面板</b>：带 <code>tabindex=&quot;0&quot;</code>，键盘用户按 <code>Tab</code> 可以进入面板读内容。切换标签不会把焦点移进面板。</li><li><b>读屏</b>：<code>role=&quot;tablist&quot;</code> / <code>role=&quot;tab&quot;</code> / <code>role=&quot;tabpanel&quot;</code> 齐全；<code>aria-controls</code> 与 <code>aria-labelledby</code> 双向关联，切换时自动更新。计数角标念作「N 项」。</li></ul>
+<ul class="md-list"><li><b>切换</b>：点击标签，面板立即换（不需要再按 Enter）。<code>Enter</code> / <code>Space</code> 在标签上等于点击 —— 它们是原生 <code>&lt;button&gt;</code>。</li><li><b>禁用项</b>：点击无反应，<code>Tab</code> 与方向键都跳过它（在可用项之间循环）。读屏播报「不可用」。当前项被禁用时自动退到第一个可用项。</li><li><b>方向键</b>：<code>←</code> <code>→</code> 在标签间移动<b>并同时切换面板</b>，<code>Home</code> / <code>End</code> 跳首尾。不支持上下方向键。</li><li><b>Tab 顺序</b>：roving tabindex —— 只有当前标签是 <code>tabindex=&quot;0&quot;</code>，其余为<code>-1</code>，所以 <code>Tab</code> 会直接离开整组标签，进入当前面板。</li><li><b>面板</b>：带 <code>tabindex=&quot;0&quot;</code>，键盘用户按 <code>Tab</code> 可以进入面板读内容。切换标签不会把焦点移进面板。</li><li><b>读屏</b>：<code>role=&quot;tablist&quot;</code> / <code>role=&quot;tab&quot;</code> / <code>role=&quot;tabpanel&quot;</code> 齐全；<code>aria-controls</code> 与 <code>aria-labelledby</code> 双向关联，切换时自动更新。计数角标念作「N 项」。</li></ul>
   </div>
 
 </div>

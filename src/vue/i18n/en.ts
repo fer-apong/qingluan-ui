@@ -9,6 +9,9 @@ export const en: UiMessages = {
   "pagination.prev": "Previous page",
   "pagination.next": "Next page",
   "pagination.page": "Page {page}",
+  "pagination.perPage": "Rows per page",
+  "pagination.perPageOption": "{n} / page",
+  "pagination.jumpTo": "Go to",
 
   "input.clear": "Clear",
 

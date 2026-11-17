@@ -170,8 +170,74 @@ const groups = [
 | `#meta` | 底栏右侧 | —— | 备案号、语言切换、版本号 |
 | 默认 | 整段链接栏 | `groups` 渲染的分组列 | 非链接列（如「关注我们」） |
 
+### `#brand`：品牌区下方的附加信息
+
+地址、电话这类「不属于链接栏、也不属于版权」的内容放这里。
+它们比链接低一级，但比版权高一级。
+
+<!-- demo-layout: stack -->
+<!-- demo: site-footer-brand-slot -->
+
+```vue
+<UiSiteFooter
+  :groups="groups"
+  brand="产品名"
+  tagline="跨项目复用的视觉与交互基准"
+  copyright="© 2026 某某公司"
+>
+  <template #brand>
+    <address class="shdemo__address">
+      <span>深圳市南山区科技园南区 8 栋</span>
+      <a class="site-footer__link site-footer__link--inline" href="tel:4008001234">400-800-1234</a>
+    </address>
+  </template>
+  <template #meta>
+    <a class="site-footer__link site-footer__link--inline" href="#privacy">隐私政策</a>
+  </template>
+</UiSiteFooter>
+```
+
+`#brand` 与 `#logo` 不冲突：`#logo` 换掉品牌名本身，`#brand` 是品牌名**之下**
+多出来的一块。两个可以同时用。
+
+### 默认插槽：整段链接栏
+
+需要「关注我们」「联系」这类非链接列时，默认插槽整段替换 `groups` 渲染的内容。
+
+<!-- demo-layout: stack -->
+<!-- demo: site-footer-custom-cols -->
+
+```vue
+<UiSiteFooter tagline="跨项目复用的视觉与交互基准" copyright="© 2026 某某公司">
+  <div class="row" style="gap:var(--space-8)">
+    <div class="site-footer__col">
+      <p class="site-footer__heading" role="heading" aria-level="2">关注我们</p>
+      <div class="shdemo__social">
+        <a href="#weibo" class="site-footer__link site-footer__link--inline">微博</a>
+        <a href="#wechat" class="site-footer__link site-footer__link--inline">微信</a>
+        <a href="#rss" class="site-footer__link site-footer__link--inline">RSS</a>
+      </div>
+    </div>
+    <div class="site-footer__col">
+      <p class="site-footer__heading" role="heading" aria-level="2">联系</p>
+      <p class="shdemo__address">
+        <span>周一至周五 9:00–18:00</span>
+        <a class="site-footer__link site-footer__link--inline" href="mailto:hi@example.com">hi@example.com</a>
+      </p>
+    </div>
+  </div>
+  <template #meta>
+    <a class="site-footer__link site-footer__link--inline" href="#privacy">隐私政策</a>
+  </template>
+</UiSiteFooter>
+```
+
 默认插槽替换整段链接栏后，列宽仍由 `.site-footer__cols` 的 grid 决定 ——
-插槽里也要按 `<div class="site-footer__col">` 的结构写，否则五等分对不齐。
+插槽里也要按 `<div class="site-footer__col">` 的结构写，否则列宽对不齐。
+
+分组标题用 `role="heading"` + `aria-level="2"` 而不是 `<h2>`：
+页脚不知道自己在页面的第几层，用真实标题元素会打断标题导航的层级
+（这与 `UiEmpty` 的 `titleTag` 是同一个考虑）。
 
 ## ⑤ 边界
 

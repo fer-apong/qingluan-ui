@@ -13,10 +13,15 @@
         type="button"
         role="tab"
         class="tabs__tab"
-        :class="{ 'is-active': tab.id === activeId }"
+        :class="{
+          'is-active': tab.id === activeId,
+          'tabs__tab--disabled': tab.disabled,
+        }"
         :aria-selected="tab.id === activeId"
         :aria-controls="`${idBase}-panel-${tab.id}`"
         :tabindex="tab.id === activeId ? 0 : -1"
+        :disabled="tab.disabled || undefined"
+        :aria-disabled="tab.disabled || undefined"
         @click="select(tab.id)"
         @keydown="onKeydown($event, index)"
       >
@@ -26,7 +31,9 @@
           :size="16"
           class="tabs__icon"
         />
-        <span class="tabs__label">{{ tab.label }}</span>
+        <!-- 标签内容：具名插槽 #tab-<id> 优先，否则用 label -->
+        <slot v-if="$slots[`tab-${tab.id}`]" :name="`tab-${tab.id}`" />
+        <span v-else class="tabs__label">{{ tab.label }}</span>
         <!-- 计数不能只靠视觉：读屏要念「3 项」而不是干巴巴一个数字 -->
         <span v-if="tab.count !== undefined" class="tabs__count">
           {{ tab.count }}<span class="u-sr-only"> 项</span>
@@ -78,8 +85,14 @@ import UiIcon from "./UiIcon.vue";
 export interface TabItem {
   /** 唯一标识，同时用作插槽名 */
   id: string;
-  /** 显示文字 */
-  label: string;
+  /** 显示文字。用 #tab-<id> 插槽时可以省略 */
+  label?: string;
+  /**
+   * 禁用这一项。禁用项不可点、不可键盘到达（Tab 与方向键都跳过），
+   * 但仍然渲染出来 —— 读者需要知道「有这一项，只是现在不能用」。
+   * ⚠️ 当前项恰好被禁用时自动退到第一个可用项，见 selectable 的注释。
+   */
+  disabled?: boolean;
   /**
    * 面板内容（可选）。纯文字或简单 HTML 直接写这里，
    * 复杂结构用同名具名插槽 —— 插槽优先级高于本字段。
@@ -114,49 +127,112 @@ const emit = defineEmits<{
 }>();
 
 const idBase = useId();
-const internal = ref(props.tabs[0]?.id ?? "");
 
-const activeId = computed(() => props.modelValue ?? internal.value);
+/* 可用项：禁用项不参与「当前项」的推导，也不参与方向键循环。
+   ⚠️ 不用 props.tabs[0] 当初始值 —— 第一项可能是禁用的。 */
+const selectable = computed(() => props.tabs.filter((tab) => !tab.disabled));
 
+const internal = ref(selectable.value[0]?.id ?? "");
+
+/**
+ * 当前项。
+ *
+ * ⚠️ 受控值指向禁用项（或指向一个不存在的 id）时**不能直接用** ——
+ *    那会让界面停在一个点不动、看不出在哪的标签上，而所有面板都
+ *    匹配不上。这里先看受控值是否落在一个可用项上，不是就用内部值。
+ *    watcher 会把 internal 同步到第一个可用项并发事件通知父级。
+ */
+const activeId = computed(() => {
+  const wanted = props.modelValue ?? internal.value;
+  const target = props.tabs.find((tab) => tab.id === wanted);
+  if (target && !target.disabled) return wanted;
+  const usable = selectable.value;
+  if (usable.length === 0) return wanted;
+  return usable.some((tab) => tab.id === internal.value)
+    ? internal.value
+    : usable[0]!.id;
+});
+
+/**
+ * 当前项失效时退到第一个可用项。
+ *
+ * ⚠️ 三种「失效」都要管：
+ *   ① 当前项被移除了（列表变了）
+ *   ② 当前项被禁用（受控值指向一个刚被禁用的标签）
+ *   ③ 一个可用项都没有（全禁用了）—— 此时不退，否则会把 activeId
+ *      改成空串，所有面板都隐藏、所有 tab 都退出 Tab 顺序。
+ *
+ * 第 ② 条是本轮补的：受控值来自接口或权限过滤，首帧出现「当前项
+ * 恰好被禁用」是必然的，不退就会停在一个点不动、看不出在哪的标签上。
+ */
 watch(
   () => props.tabs,
   (list) => {
-    // 当前项被移除时退回第一项，避免出现空白面板
-    if (list.length > 0 && !list.some((t) => t.id === activeId.value)) {
-      internal.value = list[0]!.id;
-    }
+    const usable = list.filter((tab) => !tab.disabled);
+    if (usable.length === 0) return;
+
+    /* 受控值落在可用项上吗？只看 activeId 不够 —— 它现在会自己回退，
+       回退之后永远「可用」，watcher 就永远发现不了受控值本身有问题。
+       所以要直接判 props.modelValue。 */
+    const wanted = props.modelValue;
+    const wantedOk =
+      wanted === undefined
+        ? usable.some((tab) => tab.id === internal.value)
+        : usable.some((tab) => tab.id === wanted);
+    if (wantedOk) return;
+
+    internal.value = usable[0]!.id;
+    /* 受控模式下也要通知出去 —— 否则父级的 modelValue 还停在
+       那个禁用项上，下次渲染又被打回来。 */
+    if (wanted !== undefined) emit("update:modelValue", usable[0]!.id);
   },
+  { immediate: true, deep: true },
 );
 
 function select(id: string): void {
+  const tab = props.tabs.find((t) => t.id === id);
+  if (!tab || tab.disabled) return;
   internal.value = id;
   emit("update:modelValue", id);
 }
 
+/**
+ * 方向键在**可用项**之间循环。
+ *
+ * ⚠️ 不能只在 props.tabs 上取模：那样会停到一个禁用的标签上 ——
+ *    它的 tabindex 是 -1、点不动，焦点一落过去，读者既切不了面板
+ *    也看不出为什么。WAI-ARIA 的 tabs 模式也要求跳过禁用项。
+ */
 function onKeydown(event: KeyboardEvent, index: number): void {
   const list = props.tabs;
-  if (list.length === 0) return;
+  const usable = selectable.value;
+  if (usable.length === 0) return;
 
-  let next = index;
+  /* 当前焦点在 usable 里的位置。它一定找得到 —— 禁用项拿不到焦点。 */
+  const currentId = list[index]?.id;
+  const at = usable.findIndex((tab) => tab.id === currentId);
+  if (at === -1) return;
+
+  let next = at;
   switch (event.key) {
     case "ArrowRight":
-      next = (index + 1) % list.length;
+      next = (at + 1) % usable.length;
       break;
     case "ArrowLeft":
-      next = (index - 1 + list.length) % list.length;
+      next = (at - 1 + usable.length) % usable.length;
       break;
     case "Home":
       next = 0;
       break;
     case "End":
-      next = list.length - 1;
+      next = usable.length - 1;
       break;
     default:
       return;
   }
 
   event.preventDefault();
-  const target = list[next];
+  const target = usable[next];
   if (!target) return;
   select(target.id);
 

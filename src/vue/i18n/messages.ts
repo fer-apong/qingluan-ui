@@ -11,6 +11,9 @@ export interface UiMessages {
   "pagination.prev": string;
   "pagination.next": string;
   "pagination.page": string; // "{page}" 会被替换成页码
+  "pagination.perPage": string;
+  "pagination.perPageOption": string; // "{n}" 会被替换成条数
+  "pagination.jumpTo": string;
 
   /** 输入框 */
   "input.clear": string;

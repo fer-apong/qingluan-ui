@@ -1,8 +1,4 @@
 <template>
-  <!-- totalPages < 2 时整个不渲染：只有一页的分页是噪声。
-       ⚠️ 判断用 pageCount（钳到 ≥1 之后的值），
-          它同时也是页码序列与边界禁用用的那个数 —— 三处必须同源，
-          否则会出现「导航不渲染但按钮按原始 totalPages 算」这类错位。 -->
   <nav v-if="pageCount > 1" class="pagination" :aria-label="label || t('pagination.nav')">
     <button
       class="pagination__item"
@@ -35,11 +31,46 @@
     >
       <UiIcon name="chevron-right" :size="16" />
     </button>
+
+    <!-- 每页条数。放在页码之后：它是「这一页显示多少」，
+         属于页码的补充，而不是独立的一组控件。 -->
+    <label v-if="pageSizes.length" class="pagination__size">
+      <span class="u-sr-only">{{ t("pagination.perPage") }}</span>
+      <select
+        class="select pagination__select"
+        :value="pageSize"
+        @change="onSizeChange"
+      >
+        <option v-for="size in pageSizes" :key="size" :value="size">
+          {{ t("pagination.perPageOption", { n: size }) }}
+        </option>
+      </select>
+    </label>
+
+    <!-- 跳至第 N 页。
+         ⚠️ 只在回车或失焦时跳 —— 边打字边跳会让「输入 12」的过程中
+            先跳到第 1 页。
+         ⚠️ 空值与越界都退回当前页，不报错也不跳 1（见 commitJump）。 -->
+    <div v-if="showJump" class="pagination__jump">
+      <label class="pagination__jump-label" :for="jumpId">
+        {{ t("pagination.jumpTo") }}
+      </label>
+      <input
+        :id="jumpId"
+        v-model="jumpText"
+        class="input pagination__jump-input"
+        type="text"
+        inputmode="numeric"
+        :aria-label="t('pagination.jumpTo')"
+        @keydown.enter.prevent="commitJump"
+        @blur="commitJump"
+      >
+    </div>
   </nav>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, useId } from "vue";
 import { useUiLocale } from "../i18n";
 import UiIcon from "./UiIcon.vue";
 
@@ -70,12 +101,25 @@ const props = withDefaults(
     totalPages: number;
     /** 导航的可访问名称。不传时取语言包的「分页」 */
     label?: string;
+    /**
+     * 可选：每页条数。传了才渲染选择器，不传就一个都没有。
+     * ⚠️ 空数组是默认值 —— 不要给它一个「常用档位」的默认值：
+     *    那会让所有分页都长出一个下拉框，而多数页面没有这个需求。
+     */
+    pageSizes?: number[];
+    /** 受控的每页条数（配 `v-model:page-size`）。不传时取 pageSizes 第一项 */
+    pageSize?: number;
+    /** 显示「跳至第 N 页」输入框 */
+    showJump?: boolean;
   }>(),
-  { label: "" },
+  { label: "", pageSizes: () => [], pageSize: undefined, showJump: false },
 );
 
 const emit = defineEmits<{
   "update:page": [page: number];
+  /** 每页条数变了。⚠️ 同时会把页码重置到第 1 页 —— 换了页大小还停在
+      第 7 页，读者看到的是「换了个完全不同的位置」，那是个坑。 */
+  "update:pageSize": [size: number];
 }>();
 
 /* ---------- 实际总页数：至少 1 页 ----------
@@ -116,5 +160,43 @@ function go(next: number): void {
   const target = Math.min(Math.max(1, next), pageCount.value);
   if (target === current.value) return;
   emit("update:page", target);
+}
+
+/* ---------- 每页条数 ---------- */
+
+const pageSize = computed(() => props.pageSize ?? props.pageSizes[0] ?? 0);
+
+function onSizeChange(event: Event): void {
+  const size = Number((event.target as HTMLSelectElement).value);
+  if (!size || size === pageSize.value) return;
+  emit("update:pageSize", size);
+  /* 换页大小同时回第 1 页 —— 否则读者会停在「第 7 页」上，
+     而那一页现在装的是完全不同的数据。 */
+  if (current.value !== 1) emit("update:page", 1);
+}
+
+/* ---------- 跳至第 N 页 ---------- */
+
+const jumpId = useId();
+const jumpText = ref("");
+
+const showJump = computed(() => props.showJump);
+
+/**
+ * 提交跳页。
+ *
+ * ⚠️ 三种输入都要处理，且**都不报错**：
+ *   空值 / 非数字  → 不动，把输入框清空（读者改主意了，不该被惩罚）
+ *   越界          → 钳到 1..pageCount（输入 999 时跳到最后一页比报错有用）
+ *   当前页        → 不动
+ * 直接报错或静默跳到第 1 页，都会让读者以为自己输错了。
+ */
+function commitJump(): void {
+  const raw = jumpText.value.trim();
+  jumpText.value = "";
+  if (!raw) return;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return;
+  go(Math.trunc(n));
 }
 </script>

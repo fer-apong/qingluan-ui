@@ -874,6 +874,20 @@
   border-radius: var(--radius-sm);
 }
 .tabs__tab[aria-selected="true"] { color: var(--text-heading); font-weight: var(--fw-semibold); }
+
+/* 禁用项：已存在但不可用。
+   ⚠️ 用 --text-muted 而不是 --text-faint：禁用的东西本来就该看起来
+      不能点，这里与「可点但明显次要」是两回事。
+   ⚠️ 不用 opacity 整体降低 —— 那会把计数角标一起弄淡，
+      而角标上的数字仍然是有效信息（「这一项下面有多少条」）。 */
+.tabs__tab--disabled,
+.tabs__tab--disabled:hover {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+/* 禁用项不画下划线：那条线是「当前项」的标记 */
+.tabs__tab--disabled::after { display: none; }
 /* 下划线用伪元素，比 border 好控制位置与圆角 */
 .tabs__tab::after {
   content: "";
@@ -1056,6 +1070,53 @@
 .pagination__item[aria-current="page"] { background: var(--action-primary); color: var(--text-on-primary); }
 .pagination__item:disabled { color: var(--text-muted); cursor: not-allowed; }
 .pagination__ellipsis { color: var(--text-secondary); padding: 0 var(--space-1); }
+
+/* 每页条数选择器。
+   ⚠️ 用原生 <select> 而不复用 .select 的触发器：分页是密集控件区，
+      一个浮层下拉会把整行的高度撑起来。原生 select 在系统面板里展开，
+      不参与行内布局。
+   ⚠️ 宽度按内容给（fit-content），不要让它吃掉剩余空间 ——
+      右侧的「跳至」输入框才是该占位置的那个。 */
+.pagination__select {
+  height: var(--control-h-sm);
+  padding: 0 var(--space-2);
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--control-radius-sm);
+  cursor: pointer;
+}
+
+.pagination__select:hover { border-color: var(--border-brand); }
+
+.pagination__select:focus-visible {
+  outline: 0;
+  border-color: var(--border-brand);
+  box-shadow: var(--focus-ring);
+}
+
+/* 跳页：标签 + 输入框并排，与页码按钮同高 */
+.pagination__jump {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pagination__jump-label {
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* ⚠️ 宽度按「最多几位数」给。用 100% 会让它把整行撑开，
+   而分页的输入框只需要装下 3–4 位数字。 */
+.pagination__jump-input {
+  width: 4.5em;
+  height: var(--control-h-sm);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
 
 /* ============================================================
    12. 复选/单选：紧凑行内

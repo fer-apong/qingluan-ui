@@ -241,6 +241,8 @@ export const FORM_DEMOS: Record<string, unknown> = {
   /* 药丸式与具名插槽各一个岛：一形式一个岛，才能与代码块一一配对 */
   "tabs-pill": defineComponent({ setup: () => () => h(DemoTabs, { variant: "pill" }) }),
   "tabs-slots": defineComponent({ setup: () => () => h(DemoTabs, { variant: "slots" }) }),
+  "tabs-disabled": defineComponent({ setup: () => () => h(DemoTabs, { variant: "disabled" }) }),
+  "tabs-tab-slot": defineComponent({ setup: () => () => h(DemoTabs, { variant: "tab-slot" }) }),
   stepper: DemoStepper,
   pagination: DemoPagination,
   /* 分页的三个形态：少量页 / 中间页 / 末页 */
@@ -252,6 +254,12 @@ export const FORM_DEMOS: Record<string, unknown> = {
   }),
   "pagination-last": defineComponent({
     setup: () => () => h(DemoPagination, { variant: "last" }),
+  }),
+  "pagination-size": defineComponent({
+    setup: () => () => h(DemoPagination, { variant: "size" }),
+  }),
+  "pagination-jump": defineComponent({
+    setup: () => () => h(DemoPagination, { variant: "jump" }),
   }),
 
   /* 首页的「接上之后长这样」：字体 / 图标 / 控件 / 令牌四件事的活验证 */
@@ -438,6 +446,8 @@ export const FORM_DEMOS: Record<string, unknown> = {
     panel: DemoPopover,
   }),
   toast: DemoToast,
+  "toast-clear": defineComponent({ setup: () => () => h(DemoToast, { variant: "clear" }) }),
+  "toast-pause": defineComponent({ setup: () => () => h(DemoToast, { variant: "pause" }) }),
   /* 推送参数的三种组合：说明 / 常驻 / 缩短停留 */
   "toast-options": defineComponent({
     setup: () => () => h(DemoToast, { variant: "options" }),
@@ -467,6 +477,13 @@ export const FORM_DEMOS: Record<string, unknown> = {
   }),
   "site-footer-logo": defineComponent({
     setup: () => () => h(DemoSiteFooter, { variant: "logo" }),
+  }),
+  /* #brand 插槽（地址电话这类非链接信息）与默认插槽（替换整个链接栏） */
+  "site-footer-brand-slot": defineComponent({
+    setup: () => () => h(DemoSiteFooter, { variant: "brand-slot" }),
+  }),
+  "site-footer-custom-cols": defineComponent({
+    setup: () => () => h(DemoSiteFooter, { variant: "custom-cols" }),
   }),
   "side-nav": DemoSideNav,
   "side-nav-mini": defineComponent({
@@ -649,6 +666,9 @@ export const FORM_DEMOS: Record<string, unknown> = {
   }),
   "desc-empty": defineComponent({
     setup: () => () => h(DemoDescList, { variant: "empty" }),
+  }),
+  "desc-empty-text": defineComponent({
+    setup: () => () => h(DemoDescList, { variant: "empty-text" }),
   }),
   /* 进度条：档位与语义色 / 不确定态 / 按步数 / 带可见读数 */
   "progress-tone": defineComponent({

@@ -85,6 +85,32 @@ toast.error(&quot;保存失败&quot;, {
   duration: 0, // 0 = 不自动关闭
 });</pre>
 <p class="sub"><code>useToast()</code> 是模块级单例：任何组件里调用拿到的都是同一个队列，不需要 provide / inject。</p>
+<h3 id="h3-清空整个队列">清空整个队列</h3>
+<p class="sub"><code>clear()</code> 一次移除所有提示，并清掉它们的定时器。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="toast-clear"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { useToast } from &quot;ui-standards&quot;;
+
+const toast = useToast();
+
+function pushThree() {
+  toast.success(&quot;第 1 条：已保存&quot;);
+  toast.info(&quot;第 2 条：已同步 12 条记录&quot;);
+  toast.warning(&quot;第 3 条：库存不足&quot;);
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button type=&quot;button&quot; class=&quot;btn btn--outline btn--sm&quot; @click=&quot;pushThree&quot;&gt;推入三条&lt;/button&gt;
+  &lt;button type=&quot;button&quot; class=&quot;btn btn--outline btn--sm&quot; @click=&quot;toast.clear()&quot;&gt;全部清空&lt;/button&gt;
+  &lt;button type=&quot;button&quot; class=&quot;btn btn--outline btn--sm&quot; @click=&quot;toast.error('同步中断', { duration: 0 })&quot;&gt;推入一条常驻&lt;/button&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub"><b>页面卸载时也该调它。</b> 队列是模块级单例，不随容器销毁 —— 不调的话，上一个页面的提示会在下一个页面继续存在。</p>
+<h3 id="h3-悬停暂停">悬停暂停</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="toast-pause"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;button type=&quot;button&quot; class=&quot;btn btn--outline btn--sm&quot; @click=&quot;toast.success('把鼠标停在提示上')&quot;&gt;
+  推入一条
+&lt;/button&gt;</pre></div></div>
+<p class="sub">鼠标停在提示上、或键盘聚焦到它的关闭按钮上，自动关闭会暂停；移开 / 移走后<b>继续走剩下的时间</b>，不是重新计满 4 秒。</p>
+<p class="sub">这条同时挂在 <code>mouseenter</code> 与 <code>focusin</code> 上：只做悬停的话，键盘用户 Tab 到「关闭」按钮上时计时照走，他可能正在读，提示就消失了。</p>
 <h2 id="h2-属性-方法与参数">③ 属性、方法与参数</h2>
 <p class="sub">三组接口分开看：<b>组件属性</b>写在 <code>&lt;UiToast&gt;</code> 上；<b>推送方法</b>由 <code>useToast()</code> 返回；<b>推送参数</b>是调用方法时传的第二个对象。</p>
 <h3 id="h3-组件属性">组件属性</h3>
@@ -92,7 +118,7 @@ toast.error(&quot;保存失败&quot;, {
 <div class="tablewrap" tabindex="0" role="region" aria-label="组件属性"><table class="table table--cards"><caption class="u-sr-only">组件属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>closable</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>true</code></td><td data-label="说明">是否显示关闭按钮</td></tr><tr><td data-label="属性"><code>regionLabel</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;通知&quot;</code></td><td data-label="说明">区域的可访问名称</td></tr><tr><td data-label="属性"><code>closeLabel</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;关闭提示&quot;</code></td><td data-label="说明">关闭按钮的可访问名称</td></tr></tbody></table></div>
 <h3 id="h3-推送方法">推送方法</h3>
 <p class="sub"><code>useToast()</code> 是模块级单例，返回同一组方法：</p>
-<div class="tablewrap" tabindex="0" role="region" aria-label="推送方法"><table class="table table--cards"><caption class="u-sr-only">推送方法</caption><thead><tr><th scope="col">方法</th><th scope="col">参数</th><th scope="col">返回</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="方法"><code>success</code> / <code>warning</code> / <code>error</code> / <code>info</code></td><td data-label="参数"><code>(文案, 推送参数?)</code></td><td data-label="返回"><code>number</code></td><td data-label="说明">按语气推入一条。四个方法只差语气</td></tr><tr><td data-label="方法"><code>show</code></td><td data-label="参数"><code>(文案, 推送参数 &amp; { tone? })</code></td><td data-label="返回"><code>number</code></td><td data-label="说明">语气由 <code>tone</code> 指定，默认 <code>info</code></td></tr><tr><td data-label="方法"><code>dismiss</code></td><td data-label="参数"><code>(id: number)</code></td><td data-label="返回">—</td><td data-label="说明">按 <code>id</code> 关掉指定的一条</td></tr><tr><td data-label="方法"><code>clear</code></td><td data-label="参数">—</td><td data-label="返回">—</td><td data-label="说明">清空队列（连同定时器）</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="推送方法"><table class="table table--cards"><caption class="u-sr-only">推送方法</caption><thead><tr><th scope="col">方法</th><th scope="col">参数</th><th scope="col">返回</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="方法"><code>success</code> / <code>warning</code> / <code>error</code> / <code>info</code></td><td data-label="参数"><code>(文案, 推送参数?)</code></td><td data-label="返回"><code>number</code></td><td data-label="说明">按语气推入一条。四个方法只差语气</td></tr><tr><td data-label="方法"><code>show</code></td><td data-label="参数"><code>(文案, 推送参数 &amp; { tone? })</code></td><td data-label="返回"><code>number</code></td><td data-label="说明">语气由 <code>tone</code> 指定，默认 <code>info</code></td></tr><tr><td data-label="方法"><code>dismiss</code></td><td data-label="参数"><code>(id: number)</code></td><td data-label="返回">—</td><td data-label="说明">按 <code>id</code> 关掉指定的一条</td></tr><tr><td data-label="方法"><code>pause</code></td><td data-label="参数"><code>(id: number)</code></td><td data-label="返回">—</td><td data-label="说明">暂停某一条的自动关闭计时（组件内部用它做悬停暂停）</td></tr><tr><td data-label="方法"><code>resume</code></td><td data-label="参数"><code>(id: number)</code></td><td data-label="返回">—</td><td data-label="说明">恢复计时。剩余时间为 0 时立刻关闭</td></tr><tr><td data-label="方法"><code>clear</code></td><td data-label="参数">—</td><td data-label="返回">—</td><td data-label="说明">清空队列（连同定时器）</td></tr></tbody></table></div>
 <p class="sub">前三个推入方法都返回该条的 <code>id</code>（一个数字），可以留着给 <code>dismiss</code> 用。</p>
 <h3 id="h3-推送参数">推送参数</h3>
 <p class="sub">调用推入方法时传的第二个对象（源码里的类型名是 <code>ToastOptions</code>）。三个字段都可以不传：</p>
@@ -138,9 +164,9 @@ function short() {
 <p class="sub"><b>无事件、无插槽。</b> 内容由 <code>useToast()</code> 推送。</p>
 <p class="sub">需要自定义结构时，直接用 <code>.toast</code> 这组类自己画（样式在）： <code>.toast-region</code> / <code>.toast</code> / <code>.toast--success | warning | error | info</code> / <code>.toast__text</code> / <code>.toast__title</code> / <code>.toast__desc</code> / <code>.toast__close</code>。但队列、定时器、上限这些就都得自己管 —— 不建议。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>只接受纯文本。</b> <code>message</code> 与 <code>description</code> 都按文本渲染，不解析 HTML。需要链接或按钮请用 <code>UiModal</code> 或页面内的提示块。</li><li><b>同时最多 3 条，超出时移除最早的一条。</b> 不是排队等待 —— 第 4 条进来时第 1 条立刻消失，哪怕它才刚显示。</li><li><b>位置固定右下角，没有 placement 参数。</b> 要别的角落只能自己改<code>.toast-region</code> 的定位。</li><li><b>不支持操作按钮。</b> 需要在提示里点按钮请用 <code>UiModal</code> 或页面内提示块。</li><li><b>容器只能放一个。</b> 每页各放一个会出现多条容器叠加；软导航或路由切换时容器卸载，队列里的提示也不会在下一个容器里补显示。</li><li><b>队列是模块级单例，不随容器销毁而清空。</b> 单页应用里通常没问题；测试或多实例场景要显式调 <code>clear()</code>，否则上一条会残留。</li><li><b>移动端（≤640px）满宽</b>：左右各留 16px，<code>max-width</code> 失效。原因是一条提示在窄屏上不该再窄，左右留白只是为了让手指有地方放。</li></ul>
+<ul class="md-list"><li><b>只接受纯文本。</b> <code>message</code> 与 <code>description</code> 都按文本渲染，不解析 HTML。需要链接或按钮请用 <code>UiModal</code> 或页面内的提示块。</li><li><b>同时最多 3 条，超出时移除最早的一条。</b> 不是排队等待 —— 第 4 条进来时第 1 条立刻消失，哪怕它才刚显示。</li><li><b>位置固定右下角，没有 placement 参数。</b> 要别的角落只能自己改<code>.toast-region</code> 的定位。</li><li><b>不支持操作按钮。</b> 需要在提示里点按钮请用 <code>UiModal</code> 或页面内提示块。</li><li><b>容器只能放一个 —— 这是实测踩到最狠的一条。</b> 同一页放 3 个<code>&lt;UiToast&gt;</code> 时，推<b>一条</b>提示会被 3 个容器各渲染一次，读者看到 3 条一模一样的提示，而代码里只调了一次 <code>success()</code>。队列是模块级单例，容器有几个就渲染几份。这条在文档站自己身上发生过：4 个演示岛各挂了一个容器。现在只让主演示挂。</li><li><b>容器卸载后，队列里的提示不会在下一个容器里补显示。</b> 软导航或路由切换时容器被卸载，队列里还留着的条目要等下一个容器挂载才重新出现。</li><li><b>队列是模块级单例，不随容器销毁而清空。</b> 单页应用里通常没问题；测试或多实例场景要显式调 <code>clear()</code>，否则上一条会残留。</li><li><b>超过 3 条时被顶掉的那一条立刻消失，不走动画。</b> 它不是「被关闭」，是被队列挤出去 —— 给它播一段淡出反而像「用户关掉了它」。</li><li><b>暂停只认指针与焦点，不认「读屏读到它」。</b> 读屏用户需要更多时间时，用 <code>duration: 0</code> 让它常驻，或把关键信息放进页面而不是提示。</li><li><b>移动端（≤640px）满宽</b>：左右各留 16px，<code>max-width</code> 失效。原因是一条提示在窄屏上不该再窄，左右留白只是为了让手指有地方放。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
-<ul class="md-list"><li><b>自动消失</b>：<code>duration</code> 到点移除，默认 4 秒。<code>duration: 0</code> 常驻。</li><li><b>关闭按钮</b>：点击移除。<code>closable=&quot;false&quot;</code> 时不渲染 —— 常驻提示要么给足够长的 <code>duration</code>，要么提供别的关闭途径。</li><li><b>焦点</b>：用键盘关掉一条提示时，焦点回到提示区域（<code>tabindex=&quot;-1&quot;</code>）—— 按钮随提示一起消失，不收焦的话焦点会掉到 <code>body</code>，用户得从页面开头重新Tab。鼠标点击不抢焦点。</li><li><b>读屏</b>：区域 <code>role=&quot;region&quot;</code> + <code>aria-label</code>，内部 <code>aria-live=&quot;polite&quot;</code>，不打断当前朗读。错误语气用 <code>role=&quot;alert&quot;</code> 单独提升 —— 这是唯一会打断的场景。</li><li><b>不做悬停暂停。</b> 鼠标停在提示上不会延长 <code>duration</code>；需要看清就点关闭前自己读完，或用 <code>duration: 0</code>。</li><li><b>没有进 / 出场动画。</b> 插入与移除都是即时切换。</li><li><b><code>Teleport</code> 到 <code>body</code></b>，<code>z-index</code> 用 <code>--z-toast</code>，永远在最上层（高于模态框与抽屉）。</li></ul>
+<ul class="md-list"><li><b>自动消失</b>：<code>duration</code> 到点移除，默认 4 秒。<code>duration: 0</code> 常驻。</li><li><b>悬停 / 聚焦暂停</b>：鼠标停在提示上、或聚焦到它的关闭按钮上时暂停计时；移开后继续走<b>剩余</b>时间（不是重新计满）。</li><li><b>进出场动画</b>：进场淡入 + 上移 8px，离场淡出；队列里中间一条被移除时，剩下的条目平滑上移。系统开了「减少动态效果」时不做位移、过渡几乎瞬变。</li><li><b>关闭按钮</b>：点击移除。<code>closable=&quot;false&quot;</code> 时不渲染 —— 常驻提示要么给足够长的 <code>duration</code>，要么提供别的关闭途径。</li><li><b>焦点</b>：用键盘关掉一条提示时，焦点回到提示区域（<code>tabindex=&quot;-1&quot;</code>）—— 按钮随提示一起消失，不收焦的话焦点会掉到 <code>body</code>，用户得从页面开头重新Tab。鼠标点击不抢焦点。</li><li><b>读屏</b>：区域 <code>role=&quot;region&quot;</code> + <code>aria-label</code>，内部 <code>aria-live=&quot;polite&quot;</code>，不打断当前朗读。错误语气用 <code>role=&quot;alert&quot;</code> 单独提升 —— 这是唯一会打断的场景。</li><li><b>读屏用户不会因「正在朗读」而暂停。</b> 暂停只认指针与焦点；读屏朗读时长不可探测。需要更多时间就用 <code>duration: 0</code>。</li><li><b><code>Teleport</code> 到 <code>body</code></b>，<code>z-index</code> 用 <code>--z-toast</code>，永远在最上层（高于模态框与抽屉）。</li></ul>
   </div>
 
 </div>

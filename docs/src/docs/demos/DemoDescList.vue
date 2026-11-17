@@ -3,33 +3,33 @@
   <UiDescList v-if="variant === 'order'" :items="orderFields" />
 
   <!-- 自定义取值：带状态徽章、链接、多行地址 —— 用 #value 覆盖 -->
-  <UiDescList
-    v-else-if="variant === 'custom'"
-    :items="customFields"
-    class="desc-demo"
-  >
+  <div v-else-if="variant === 'custom'" class="desc-demo">
+    <UiDescList :items="customFields">
     <template #value="{ row }">
       <span v-if="row.label === '状态'" class="tag tag--brand">{{ row.value }}</span>
       <a v-else-if="row.label === '客户'" href="#customer">{{ row.value }}</a>
       <span v-else-if="row.label === '收货地址'" class="desc-demo__addr">
         广东省深圳市南山区<br>科技园南区 8 栋 1203
       </span>
-      <span v-else>{{ row.value }}</span>
-    </template>
-  </UiDescList>
+        <span v-else>{{ row.value }}</span>
+      </template>
+    </UiDescList>
+  </div>
 
   <!-- 插槽版：自己写 dt/dd，用于「一个标签配多个取值」这种结构 -->
-  <UiDescList v-else-if="variant === 'slot'" class="desc-demo">
+  <div v-else-if="variant === 'slot'" class="desc-demo">
+    <UiDescList>
     <div class="desc-list__row">
       <dt class="desc-list__term">联系电话</dt>
       <dd class="desc-list__detail">0755-8888 0000</dd>
       <dd class="desc-list__detail">400-800-1234（客服）</dd>
     </div>
-    <div class="desc-list__row">
-      <dt class="desc-list__term">邮箱</dt>
-      <dd class="desc-list__detail">ops@example.com</dd>
-    </div>
-  </UiDescList>
+      <div class="desc-list__row">
+        <dt class="desc-list__term">邮箱</dt>
+        <dd class="desc-list__detail">ops@example.com</dd>
+      </div>
+    </UiDescList>
+  </div>
 
   <!-- 强制堆叠：容器够宽但页面要求窄栏（详情页右侧摘要卡） -->
   <div v-else-if="variant === 'stacked'" class="desc-demo desc-demo--narrow">
@@ -38,6 +38,13 @@
 
   <!-- 空值：三种「没值」的写法都显示占位 -->
   <UiDescList v-else-if="variant === 'empty'" :items="emptyFields" />
+
+  <!-- 自定义占位符：emptyText 换掉默认的「—」 -->
+  <UiDescList
+    v-else-if="variant === 'empty-text'"
+    :items="emptyFields"
+    empty-text="未填写"
+  />
 
   <!-- ============ 进度条 ============ -->
 
@@ -152,6 +159,11 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+/* ⚠️ .desc-demo 只挂在**外层包裹**上，不许直接写在 UiDescList 上 ——
+   那个 class 会透传到组件的根 <dl>，而 max-width 会改掉组件的真实几何。
+   实测被 check-overflow 抓到：dl 的宽度从 854px 被压成 560px，
+   断言报「文档站样式漏进了演示区」。
+   演示件只能约束舞台，不能约束发布类的尺寸。 */
 .desc-demo {
   width: 100%;
   max-width: 560px;

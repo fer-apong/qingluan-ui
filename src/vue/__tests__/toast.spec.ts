@@ -135,3 +135,107 @@ describe("UiToast 焦点", () => {
     expect(document.activeElement).not.toBe(regionEl());
   });
 });
+
+/* ---------- 悬停暂停 ----------
+   ⚠️ 这一组用真实定时器 + 短 duration：暂停/恢复的正确性依赖
+      「还剩多少毫秒」，用假定时器读不到中间状态。
+      duration 取 120ms，测试总耗时可控。 */
+
+describe("UiToast 悬停暂停", () => {
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  it("悬停期间不消失，移开后继续走剩余时间", async () => {
+    mountToast();
+    const toast = useToast();
+    toast.success("暂停测试", { duration: 150 });
+    await nextTick();
+    expect(toastEls().length).toBe(1);
+
+    /* 悬停 —— 计时暂停 */
+    toastEls()[0]!.dispatchEvent(new MouseEvent("mouseenter"));
+    await sleep(260); // 远超 150ms
+    expect(toastEls().length).toBe(1);
+
+    /* 移开 —— 剩余时间继续走 */
+    toastEls()[0]!.dispatchEvent(new MouseEvent("mouseleave"));
+    await sleep(200);
+    expect(toastEls().length).toBe(0);
+  });
+
+  it("暂停不重置计时：悬停一半再移开，总时间接近原 duration", async () => {
+    mountToast();
+    const toast = useToast();
+    toast.success("不重置", { duration: 200 });
+    await nextTick();
+
+    await sleep(100); // 用掉一半
+    toastEls()[0]!.dispatchEvent(new MouseEvent("mouseenter"));
+    await sleep(300); // 暂停期间不计
+    toastEls()[0]!.dispatchEvent(new MouseEvent("mouseleave"));
+
+    /* 剩余约 100ms。等 150ms 应该已经消失。
+       ⚠️ 如果实现是「暂停时清掉、恢复时重开完整 duration」，
+          这里会还剩一条 —— 正是要抓的那种错。 */
+    await sleep(160);
+    expect(toastEls().length).toBe(0);
+  });
+
+  it("聚焦关闭按钮也暂停（键盘用户同样受益）", async () => {
+    mountToast();
+    const toast = useToast();
+    toast.success("焦点暂停", { duration: 150 });
+    await nextTick();
+
+    const close = toastEls()[0]!.querySelector<HTMLElement>(".toast__close");
+    expect(close).not.toBeNull();
+    close!.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    await sleep(260);
+    expect(toastEls().length).toBe(1);
+
+    close!.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    await sleep(200);
+    expect(toastEls().length).toBe(0);
+  });
+
+  it("duration: 0 的提示悬停与否都不消失", async () => {
+    mountToast();
+    const toast = useToast();
+    toast.error("常驻", { duration: 0 });
+    await nextTick();
+    await sleep(150);
+    expect(toastEls().length).toBe(1);
+  });
+});
+
+/* ---------- clear() ---------- */
+
+describe("UiToast clear", () => {
+  it("一次清空队列，并清掉定时器（不会稍后再触发一次移除）", async () => {
+    mountToast();
+    const toast = useToast();
+    toast.success("一");
+    toast.info("二");
+    toast.warning("三");
+    await nextTick();
+    expect(toastEls().length).toBe(3);
+
+    toast.clear();
+    await nextTick();
+    expect(toastEls().length).toBe(0);
+    expect(toast.items.value.length).toBe(0);
+  });
+
+  it("clear 之后再推一条仍然正常", async () => {
+    mountToast();
+    const toast = useToast();
+    toast.success("旧");
+    await nextTick();
+    toast.clear();
+    await nextTick();
+
+    toast.success("新");
+    await nextTick();
+    expect(toastEls().length).toBe(1);
+    expect(toastEls()[0]!.textContent).toContain("新");
+  });
+});

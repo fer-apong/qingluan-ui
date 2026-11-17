@@ -80,6 +80,53 @@ toast.error("保存失败", {
 `useToast()` 是模块级单例：任何组件里调用拿到的都是同一个队列，
 不需要 provide / inject。
 
+### 清空整个队列
+
+`clear()` 一次移除所有提示，并清掉它们的定时器。
+
+<!-- demo-layout: stack -->
+<!-- demo: toast-clear -->
+
+```vue
+<script setup lang="ts">
+import { useToast } from "ui-standards";
+
+const toast = useToast();
+
+function pushThree() {
+  toast.success("第 1 条：已保存");
+  toast.info("第 2 条：已同步 12 条记录");
+  toast.warning("第 3 条：库存不足");
+}
+</script>
+
+<template>
+  <button type="button" class="btn btn--outline btn--sm" @click="pushThree">推入三条</button>
+  <button type="button" class="btn btn--outline btn--sm" @click="toast.clear()">全部清空</button>
+  <button type="button" class="btn btn--outline btn--sm" @click="toast.error('同步中断', { duration: 0 })">推入一条常驻</button>
+</template>
+```
+
+**页面卸载时也该调它。** 队列是模块级单例，不随容器销毁 ——
+不调的话，上一个页面的提示会在下一个页面继续存在。
+
+### 悬停暂停
+
+<!-- demo-layout: stack -->
+<!-- demo: toast-pause -->
+
+```vue
+<button type="button" class="btn btn--outline btn--sm" @click="toast.success('把鼠标停在提示上')">
+  推入一条
+</button>
+```
+
+鼠标停在提示上、或键盘聚焦到它的关闭按钮上，自动关闭会暂停；
+移开 / 移走后**继续走剩下的时间**，不是重新计满 4 秒。
+
+这条同时挂在 `mouseenter` 与 `focusin` 上：只做悬停的话，键盘用户 Tab 到
+「关闭」按钮上时计时照走，他可能正在读，提示就消失了。
+
 ## ③ 属性、方法与参数
 
 三组接口分开看：**组件属性**写在 `<UiToast>` 上；**推送方法**由
@@ -104,6 +151,8 @@ toast.error("保存失败", {
 | `success` / `warning` / `error` / `info` | `(文案, 推送参数?)` | `number` | 按语气推入一条。四个方法只差语气 |
 | `show` | `(文案, 推送参数 & { tone? })` | `number` | 语气由 `tone` 指定，默认 `info` |
 | `dismiss` | `(id: number)` | — | 按 `id` 关掉指定的一条 |
+| `pause` | `(id: number)` | — | 暂停某一条的自动关闭计时（组件内部用它做悬停暂停） |
+| `resume` | `(id: number)` | — | 恢复计时。剩余时间为 0 时立刻关闭 |
 | `clear` | — | — | 清空队列（连同定时器） |
 
 前三个推入方法都返回该条的 `id`（一个数字），可以留着给 `dismiss` 用。
@@ -184,16 +233,29 @@ function short() {
 - **位置固定右下角，没有 placement 参数。** 要别的角落只能自己改
   `.toast-region` 的定位。
 - **不支持操作按钮。** 需要在提示里点按钮请用 `UiModal` 或页面内提示块。
-- **容器只能放一个。** 每页各放一个会出现多条容器叠加；软导航或路由切换时
-  容器卸载，队列里的提示也不会在下一个容器里补显示。
+- **容器只能放一个 —— 这是实测踩到最狠的一条。** 同一页放 3 个
+  `<UiToast>` 时，推**一条**提示会被 3 个容器各渲染一次，读者看到 3 条
+  一模一样的提示，而代码里只调了一次 `success()`。队列是模块级单例，
+  容器有几个就渲染几份。
+  这条在文档站自己身上发生过：4 个演示岛各挂了一个容器。现在只让主演示挂。
+- **容器卸载后，队列里的提示不会在下一个容器里补显示。** 软导航或路由
+  切换时容器被卸载，队列里还留着的条目要等下一个容器挂载才重新出现。
 - **队列是模块级单例，不随容器销毁而清空。** 单页应用里通常没问题；
   测试或多实例场景要显式调 `clear()`，否则上一条会残留。
+- **超过 3 条时被顶掉的那一条立刻消失，不走动画。** 它不是「被关闭」，
+  是被队列挤出去 —— 给它播一段淡出反而像「用户关掉了它」。
+- **暂停只认指针与焦点，不认「读屏读到它」。** 读屏用户需要更多时间时，
+  用 `duration: 0` 让它常驻，或把关键信息放进页面而不是提示。
 - **移动端（≤640px）满宽**：左右各留 16px，`max-width` 失效。原因是一条
   提示在窄屏上不该再窄，左右留白只是为了让手指有地方放。
 
 ## ⑥ 交互与键盘
 
 - **自动消失**：`duration` 到点移除，默认 4 秒。`duration: 0` 常驻。
+- **悬停 / 聚焦暂停**：鼠标停在提示上、或聚焦到它的关闭按钮上时暂停计时；
+  移开后继续走**剩余**时间（不是重新计满）。
+- **进出场动画**：进场淡入 + 上移 8px，离场淡出；队列里中间一条被移除时，
+  剩下的条目平滑上移。系统开了「减少动态效果」时不做位移、过渡几乎瞬变。
 - **关闭按钮**：点击移除。`closable="false"` 时不渲染 —— 常驻提示要么给
   足够长的 `duration`，要么提供别的关闭途径。
 - **焦点**：用键盘关掉一条提示时，焦点回到提示区域（`tabindex="-1"`）——
@@ -202,8 +264,7 @@ function short() {
 - **读屏**：区域 `role="region"` + `aria-label`，内部 `aria-live="polite"`，
   不打断当前朗读。错误语气用 `role="alert"` 单独提升 —— 这是唯一会打断的
   场景。
-- **不做悬停暂停。** 鼠标停在提示上不会延长 `duration`；需要看清就点关闭前
-  自己读完，或用 `duration: 0`。
-- **没有进 / 出场动画。** 插入与移除都是即时切换。
+- **读屏用户不会因「正在朗读」而暂停。** 暂停只认指针与焦点；
+  读屏朗读时长不可探测。需要更多时间就用 `duration: 0`。
 - **`Teleport` 到 `body`**，`z-index` 用 `--z-toast`，永远在最上层
   （高于模态框与抽屉）。

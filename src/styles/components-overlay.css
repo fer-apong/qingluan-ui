@@ -572,7 +572,18 @@
   pointer-events: none;
 }
 
+/* 内层：给离场中的条目提供定位上下文 */
+.toast-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
 .toast {
+  /* 提示条本身要能接收鼠标（悬停暂停），所以把外层的 none 收回来 */
+  pointer-events: auto;
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
@@ -634,6 +645,62 @@
 
 .toast__close:hover { opacity: 1; background: rgba(255, 255, 255, 0.12); }
 .toast__close:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+
+/* ---------- 进出场动画 ----------
+
+   ⚠️ 时长必须与 UiToast 里 TransitionGroup 的预期一致 ——
+      Vue 自己按 CSS 的 transition-duration 决定何时真正移除节点，
+      所以只写 CSS 就够，但**两条都要写**：进场与离场。
+      只写进场时，删除会瞬间消失（Vue 找不到可等的过渡）。
+
+   ⚠️ 离场时高度要收起来。只做 opacity 的话，条目在淡出的那 180ms 里
+      仍占着位置，下面的条目要等它彻底消失才动 —— 看起来像卡了一下。
+      grid-template-rows: 0fr 是当下唯一不用写死高度的做法。 */
+.toast {
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.toast-enter-active,
+.toast-leave-active {
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+/* 离场时同时收高度：让下面的条目立刻上移，而不是等 DOM 移除 */
+.toast-leave-active {
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+
+/* 队列移动时（中间一条被移除）剩下的条目平滑上移 */
+.toast-move {
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+/* 减少动效：直接出现与消失，不做位移 */
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter-from,
+  .toast-leave-to {
+    transform: none;
+  }
+
+  .toast,
+  .toast-enter-active,
+  .toast-leave-active,
+  .toast-move {
+    transition-duration: 1ms;
+  }
+}
 
 @media (max-width: 640px) {
   .toast-region { left: var(--space-4); right: var(--space-4); bottom: var(--space-4); }

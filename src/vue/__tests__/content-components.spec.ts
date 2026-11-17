@@ -10,6 +10,7 @@ import UiList from "../components/UiList.vue";
 import UiEmpty from "../components/UiEmpty.vue";
 import UiSkeleton from "../components/UiSkeleton.vue";
 import UiSiteFooter from "../components/UiSiteFooter.vue";
+import UiTabs from "../components/UiTabs.vue";
 import UiIcon from "../components/UiIcon.vue";
 import { registerIcons, hasIcon } from "../composables/useIconRegistry";
 
@@ -674,5 +675,96 @@ describe("registerIcons", () => {
     const w = track(mount(UiIcon, { props: { name: "test-solid-3", strokeWidth: 2 } }));
     await nextTick();
     expect(w.get("svg").attributes("style")).toBeUndefined();
+  });
+});
+
+/* ---------- UiTabs：禁用与标签锚点 ---------- */
+
+describe("UiTabs 禁用单个标签", () => {
+  const tabs = [
+    { id: "a", label: "甲" },
+    { id: "b", label: "乙（禁用）", disabled: true },
+    { id: "c", label: "丙" },
+  ];
+
+  it("禁用项仍渲染，但带 disabled 与 aria-disabled", () => {
+    const w = track(mount(UiTabs, { props: { tabs } }));
+    const btns = w.findAll('[role="tab"]');
+    expect(btns.length).toBe(3);
+    expect(btns[1]!.attributes("disabled")).toBeDefined();
+    expect(btns[1]!.attributes("aria-disabled")).toBe("true");
+    expect(btns[1]!.classes()).toContain("tabs__tab--disabled");
+  });
+
+  it("点禁用项不切换、不发事件", async () => {
+    const w = track(mount(UiTabs, { props: { tabs } }));
+    await w.findAll('[role="tab"]')[1]!.trigger("click");
+    expect(w.emitted("update:modelValue")).toBeUndefined();
+  });
+
+  it("初始选中跳过禁用项（第一项禁用时选下一个可用项）", () => {
+    const w = track(
+      mount(UiTabs, {
+        props: { tabs: [{ id: "x", label: "禁", disabled: true }, { id: "y", label: "可" }] },
+      }),
+    );
+    const selected = w.findAll('[role="tab"]').filter((b) => b.attributes("aria-selected") === "true");
+    expect(selected.length).toBe(1);
+    expect(selected[0]!.text()).toBe("可");
+  });
+
+  it("受控值指向禁用项时退到第一个可用项，并发事件通知父级", async () => {
+    const w = track(
+      mount(UiTabs, { props: { tabs, modelValue: "b" } }),
+    );
+    const selected = w.findAll('[role="tab"]').filter((b) => b.attributes("aria-selected") === "true");
+    expect(selected.length).toBe(1);
+    expect(selected[0]!.text()).toBe("甲");
+    /* 受控模式下要通知出去，否则父级的 modelValue 还停在禁用项上 */
+    expect(w.emitted("update:modelValue")?.[0]).toEqual(["a"]);
+  });
+
+  it("全部禁用时不退（不退成空串，否则所有面板都隐藏）", () => {
+    const allDisabled = [
+      { id: "a", label: "甲", disabled: true },
+      { id: "b", label: "乙", disabled: true },
+    ];
+    const w = track(mount(UiTabs, { props: { tabs: allDisabled } }));
+    /* 不崩、有 tab 渲染出来 */
+    expect(w.findAll('[role="tab"]').length).toBe(2);
+    expect(w.emitted("update:modelValue")).toBeUndefined();
+  });
+
+  it("方向键跳过禁用项", async () => {
+    const w = track(mount(UiTabs, { props: { tabs, attachTo: document.body } }));
+    const btns = w.findAll('[role="tab"]');
+    await btns[0]!.trigger("keydown", { key: "ArrowRight" });
+    /* 从「甲」按 → 应到「丙」，而不是停在禁用的「乙」 */
+    expect(w.emitted("update:modelValue")?.[0]).toEqual(["c"]);
+  });
+});
+
+describe("UiTabs 标签内容插槽", () => {
+  it("#tab-<id> 替换标签内容，label 可省略", () => {
+    const w = track(
+      mount(UiTabs, {
+        props: { tabs: [{ id: "inbox" }, { id: "alert" }] },
+        slots: {
+          "tab-inbox": `<span class="probe">收件箱 12</span>`,
+          inbox: `<div>面板一</div>`,
+          alert: `<div>面板二</div>`,
+        },
+      }),
+    );
+    const first = w.findAll('[role="tab"]')[0]!;
+    expect(first.find(".probe").exists()).toBe(true);
+    expect(first.text()).toContain("收件箱 12");
+  });
+
+  it("没有 #tab-<id> 时退回 label", () => {
+    const w = track(
+      mount(UiTabs, { props: { tabs: [{ id: "a", label: "甲" }] } }),
+    );
+    expect(w.find(".tabs__label").text()).toBe("甲");
   });
 });

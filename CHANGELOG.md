@@ -3,6 +3,68 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.15.0] - 2026-11-17
+
+### 新增
+
+- **`UiPagination` 支持每页条数与跳至第 N 页。**
+
+  ```vue
+  <UiPagination
+    v-model:page="page"
+    v-model:page-size="pageSize"
+    :total-pages="24"
+    :page-sizes="[10, 20, 50]"
+  />
+  <UiPagination v-model:page="page" :total-pages="40" show-jump />
+  ```
+
+  **换页大小时页码自动回到第 1 页** —— 停在「第 7 页」而每页从 10 条变成
+  50 条，读者看到的是完全不同的数据，而位置没变。
+
+  跳页的三种输入都不报错：空值 / 非数字不动；越界钳到合法范围；当前页不动。
+  只在回车或失焦时跳 —— 边打字边跳会让「输入 12」的过程中先跳到第 1 页。
+
+- **`UiTabs` 支持禁用单个标签与自定义标签内容。**
+
+  ```ts
+  const tabs = [
+    { id: "guide", label: "使用指南" },
+    { id: "legacy", label: "旧版文档（已归档）", disabled: true },
+  ];
+  ```
+
+  ```vue
+  <UiTabs v-model="active" :tabs="tabs">
+    <template #tab-inbox><span>收件箱 <b>12</b></span></template>
+  </UiTabs>
+  ```
+
+  禁用项仍然渲染（读者需要知道有这一项，只是现在不能用），但不可点、
+  `Tab` 与方向键都跳过。**当前项恰好被禁用时自动退到第一个可用项** ——
+  受控值来自接口或权限过滤时，首帧出现这种不匹配是必然的。
+
+  `#tab-<id>` 插槽替换标签本身的内容；面板仍是 `#<id>`，两组名字前缀不同。
+
+- **`UiToast` 有进出场动画与悬停暂停。**
+  - 进场淡入 + 上移，离场淡出；队列里中间一条被移除时剩下的条目平滑上移。
+  - 鼠标停在提示上、或键盘聚焦到关闭按钮上时暂停计时；移开后继续走
+    **剩余**时间（不是重新计满 4 秒）。
+  - 新增 `pause(id)` / `resume(id)` 两个方法。
+
+### 修复
+
+- **同一页放多个 `<UiToast>` 时，一条提示会被渲染多次。**
+  队列是模块级单例，容器有几个就渲染几份 —— 调一次 `success()` 会出现
+  3 条一模一样的提示。文档站自己踩了这个坑（4 个演示岛各挂了一个容器），
+  现已改为只挂一个。组件页 ⑤ 段补了这条警告。
+
+### 文档
+
+- 组件页补了 9 个演示：`desc-list` 的占位符自定义、`site-footer` 的
+  `#brand` 与默认插槽、`pagination` 的两项新能力、`tabs` 的禁用与标签插槽、
+  `toast` 的 `clear()` 与悬停暂停。
+
 ## [2.14.1] - 2026-11-17
 
 ### 修复

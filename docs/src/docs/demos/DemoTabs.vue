@@ -11,6 +11,41 @@
     :tabs="pillTabs"
   />
 
+  <!-- 禁用单个标签：已归档的那个不可点，但要看得到 -->
+  <UiTabs
+    v-else-if="variant === 'disabled'"
+    v-model="activeDisabled"
+    :tabs="disabledTabs"
+    label="知识库"
+  />
+
+  <!-- 标签内容自定义：#tab-<id> 插槽 -->
+  <UiTabs
+    v-else-if="variant === 'tab-slot'"
+    v-model="activeTabSlot"
+    :tabs="tabSlotTabs"
+    label="通知中心"
+  >
+    <template #tab-inbox>
+      <span class="tdemo__tab-custom">
+        收件箱
+        <span class="tdemo__badge">12</span>
+      </span>
+    </template>
+    <template #tab-alert>
+      <span class="tdemo__tab-custom">
+        提醒
+        <span class="tdemo__dot" aria-label="有未读"></span>
+      </span>
+    </template>
+    <template #inbox>
+      <div class="tdemo__panel">收件箱：12 封未读。</div>
+    </template>
+    <template #alert>
+      <div class="tdemo__panel">提醒：3 条待处理。</div>
+    </template>
+  </UiTabs>
+
   <!-- 具名插槽：每个面板放自己的结构 -->
   <UiTabs v-else v-model="activeSlot" :tabs="slotTabs" label="产品资料">
     <template #product>
@@ -44,6 +79,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { UiTabs } from "@/vue";
+import type { TabItem } from "@/vue";
 
 /* ============================================================
    UiTabs 演示岛
@@ -88,9 +124,59 @@ const pillTabs = [
    插槽名就是 tab.id。tabs 里仍然要写 id 与 label，
    只是不写 content —— 面板内容由插槽提供，优先级高于 content。 */
 const activeSlot = ref("product");
+
+/* ---------- 禁用单个标签 ---------- */
+
+const activeDisabled = ref("guide");
+const disabledTabs: TabItem[] = [
+  { id: "guide", label: "使用指南" },
+  { id: "api", label: "接口文档" },
+  /* 已归档：还在，但不能再看了。禁用而不是删除 ——
+     读者需要知道「有这一项，只是现在不能用」。 */
+  { id: "legacy", label: "旧版文档（已归档）", disabled: true },
+  { id: "faq", label: "常见问题" },
+];
+
+/* ---------- 标签内容自定义 ---------- */
+
+const activeTabSlot = ref("inbox");
+const tabSlotTabs: TabItem[] = [
+  /* label 可以不写：内容全在 #tab-<id> 插槽里。
+     但**面板**还是要靠同名插槽（#inbox / #alert）才认得出，
+     那是另一组插槽，别混。 */
+  { id: "inbox" },
+  { id: "alert" },
+];
 const slotTabs = [
   { id: "product", label: "产品介绍" },
   { id: "usage", label: "使用要点" },
   { id: "data", label: "试验数据" },
 ];
 </script>
+
+<style scoped>
+/* 自定义标签内容：文字 + 角标并排 */
+.tdemo__tab-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tdemo__badge {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+/* 未读圆点：没有数字时用点，比数字轻 */
+.tdemo__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-error-main);
+}
+</style>

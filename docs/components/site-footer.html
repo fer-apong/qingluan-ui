@@ -126,7 +126,51 @@ const groups = [
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub">无事件 —— 链接是原生 <code>&lt;a&gt;</code>。</p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th><th scope="col">替换掉什么</th><th scope="col">换来的效果</th></tr></thead><tbody><tr><td data-label="插槽"><code>#logo</code></td><td data-label="内容">品牌区</td><td data-label="替换掉什么"><code>brand</code> 文字</td><td data-label="换来的效果">图片 logo、图标 + 文字组合</td></tr><tr><td data-label="插槽"><code>#brand</code></td><td data-label="内容">品牌区<b>下方</b>的附加内容</td><td data-label="替换掉什么">——</td><td data-label="换来的效果">地址、电话、社交图标行</td></tr><tr><td data-label="插槽"><code>#meta</code></td><td data-label="内容">底栏右侧</td><td data-label="替换掉什么">——</td><td data-label="换来的效果">备案号、语言切换、版本号</td></tr><tr><td data-label="插槽">默认</td><td data-label="内容">整段链接栏</td><td data-label="替换掉什么"><code>groups</code> 渲染的分组列</td><td data-label="换来的效果">非链接列（如「关注我们」）</td></tr></tbody></table></div>
-<p class="sub">默认插槽替换整段链接栏后，列宽仍由 <code>.site-footer__cols</code> 的 grid 决定 —— 插槽里也要按 <code>&lt;div class=&quot;site-footer__col&quot;&gt;</code> 的结构写，否则五等分对不齐。</p>
+<h3 id="h3-brand-品牌区下方的附加信息"><code>#brand</code>：品牌区下方的附加信息</h3>
+<p class="sub">地址、电话这类「不属于链接栏、也不属于版权」的内容放这里。它们比链接低一级，但比版权高一级。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="site-footer-brand-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSiteFooter
+  :groups=&quot;groups&quot;
+  brand=&quot;产品名&quot;
+  tagline=&quot;跨项目复用的视觉与交互基准&quot;
+  copyright=&quot;© 2026 某某公司&quot;
+&gt;
+  &lt;template #brand&gt;
+    &lt;address class=&quot;shdemo__address&quot;&gt;
+      &lt;span&gt;深圳市南山区科技园南区 8 栋&lt;/span&gt;
+      &lt;a class=&quot;site-footer__link site-footer__link--inline&quot; href=&quot;tel:4008001234&quot;&gt;400-800-1234&lt;/a&gt;
+    &lt;/address&gt;
+  &lt;/template&gt;
+  &lt;template #meta&gt;
+    &lt;a class=&quot;site-footer__link site-footer__link--inline&quot; href=&quot;#privacy&quot;&gt;隐私政策&lt;/a&gt;
+  &lt;/template&gt;
+&lt;/UiSiteFooter&gt;</pre></div></div>
+<p class="sub"><code>#brand</code> 与 <code>#logo</code> 不冲突：<code>#logo</code> 换掉品牌名本身，<code>#brand</code> 是品牌名<b>之下</b> 多出来的一块。两个可以同时用。</p>
+<h3 id="h3-默认插槽-整段链接栏">默认插槽：整段链接栏</h3>
+<p class="sub">需要「关注我们」「联系」这类非链接列时，默认插槽整段替换 <code>groups</code> 渲染的内容。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="site-footer-custom-cols"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSiteFooter tagline=&quot;跨项目复用的视觉与交互基准&quot; copyright=&quot;© 2026 某某公司&quot;&gt;
+  &lt;div class=&quot;row&quot; style=&quot;gap:var(--space-8)&quot;&gt;
+    &lt;div class=&quot;site-footer__col&quot;&gt;
+      &lt;p class=&quot;site-footer__heading&quot; role=&quot;heading&quot; aria-level=&quot;2&quot;&gt;关注我们&lt;/p&gt;
+      &lt;div class=&quot;shdemo__social&quot;&gt;
+        &lt;a href=&quot;#weibo&quot; class=&quot;site-footer__link site-footer__link--inline&quot;&gt;微博&lt;/a&gt;
+        &lt;a href=&quot;#wechat&quot; class=&quot;site-footer__link site-footer__link--inline&quot;&gt;微信&lt;/a&gt;
+        &lt;a href=&quot;#rss&quot; class=&quot;site-footer__link site-footer__link--inline&quot;&gt;RSS&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;site-footer__col&quot;&gt;
+      &lt;p class=&quot;site-footer__heading&quot; role=&quot;heading&quot; aria-level=&quot;2&quot;&gt;联系&lt;/p&gt;
+      &lt;p class=&quot;shdemo__address&quot;&gt;
+        &lt;span&gt;周一至周五 9:00–18:00&lt;/span&gt;
+        &lt;a class=&quot;site-footer__link site-footer__link--inline&quot; href=&quot;mailto:hi@example.com&quot;&gt;hi@example.com&lt;/a&gt;
+      &lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;template #meta&gt;
+    &lt;a class=&quot;site-footer__link site-footer__link--inline&quot; href=&quot;#privacy&quot;&gt;隐私政策&lt;/a&gt;
+  &lt;/template&gt;
+&lt;/UiSiteFooter&gt;</pre></div></div>
+<p class="sub">默认插槽替换整段链接栏后，列宽仍由 <code>.site-footer__cols</code> 的 grid 决定 —— 插槽里也要按 <code>&lt;div class=&quot;site-footer__col&quot;&gt;</code> 的结构写，否则列宽对不齐。</p>
+<p class="sub">分组标题用 <code>role=&quot;heading&quot;</code> + <code>aria-level=&quot;2&quot;</code> 而不是 <code>&lt;h2&gt;</code>：页脚不知道自己在页面的第几层，用真实标题元素会打断标题导航的层级（这与 <code>UiEmpty</code> 的 <code>titleTag</code> 是同一个考虑）。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>背景色固定为 <code>ink-800</code></b>（内容型），不跟随深色模式的 <code>--surface-dark</code> —— 那个令牌在深色下会变成比页面更亮的抬升面，页脚会「浮起来」。<code>compact</code> 形态是例外：它是内容列的最后一条，背景跟随明暗。</li><li><b>链接栏最多五栏。</b> 超过五组会自动换行到第二行，而不是压缩列宽。分组超过五个时，考虑合并或改用默认插槽自己排。</li><li><b>版权年份要自己传。</b> 组件内部不读当前时间 —— 渲染期禁用当前时间是本项目的 SSR 硬规则，否则服务端与客户端渲染的年份可能不一致。</li><li><b>不自动从路由生成链接。</b> <code>groups</code> 要你传。</li><li><b>不做社交图标行、不做语言切换。</b> 用 <code>#brand</code> 或 <code>#meta</code> 插槽自己放。</li><li><b>不吸底。</b> 页脚在内容之后正常流式排列，不做 <code>position: fixed</code> 吸底 —— 内容不足一屏时它会跟着内容上移，需要吸底请在外层用 flex 布局。</li><li><b>自带 <code>margin-top</code>，嵌进容器时要自己置零。</b> 那是「与上方正文的距离」，在真实页面里由它承担整页最后一段留白。但把页脚放进卡片、抽屉、演示舞台这类容器时，上方没有正文，这段外边距就变成一片空白。写法：</li></ul>
 <pre class="lang-css">.container &gt; .site-footer { margin-top: 0; }</pre>
