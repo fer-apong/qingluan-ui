@@ -8471,10 +8471,10 @@
         },
         {
           "name": "desc-list__detail",
-          "note": "行内两组（dt/dd）之间的纵向间距由父级的 row-gap 给，这里不能再加 —— 叠加会让行距变成三倍。",
+          "note": "标签加一点字重。⚠️ 只靠颜色分层不够：深色下 --text-secondary 与 --text-body 只差 1.26:1（#c2c2c2 vs #d9d9d9），堆叠后两行贴在一起，读者分不出哪个是标签。字重是跨明暗都有效的那一层。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 237,
+          "line": 241,
           "selector": ".desc-list__detail",
           "media": "",
           "demos": [
@@ -8487,7 +8487,7 @@
           "note": "空值占位。用「—」而不是留白：留白会让读者以为这一项不存在，而实际上是「有过这个字段、值为空」。两者在详情页里含义不同。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 253,
+          "line": 257,
           "selector": ".desc-list__empty",
           "media": "",
           "demos": [
@@ -8500,7 +8500,7 @@
           "note": "强制堆叠（页面要求窄栏，但容器本身够宽）",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 277,
+          "line": 298,
           "selector": ".desc-list--stack",
           "media": "",
           "demos": [
@@ -8520,7 +8520,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 297,
+          "line": 323,
           "selector": ".steps",
           "media": "",
           "demos": [
@@ -8534,7 +8534,7 @@
           "note": "滚动到当前步时不要带动整页横向滚动",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 319,
+          "line": 345,
           "selector": ".steps__item",
           "media": "",
           "demos": [
@@ -8547,7 +8547,7 @@
           "note": "⚠️ 必须定位：里面那段仅读屏可见的状态文字是 position: absolute 的，祖先链上没有定位元素时它会相对页面根定位 —— 于是跑到 overflow-x 的裁剪范围之外，直接把 documentElement.scrollWidth 撑宽（实测 880 视口下溢出 129px，而视觉上一切正常）。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 336,
+          "line": 362,
           "selector": ".steps__marker",
           "media": "",
           "demos": [
@@ -8560,7 +8560,7 @@
           "note": "序号是读得出来的正文（12px 半粗），不是占位符 —— --text-muted 压卡片只有 3.03:1，check:contrast 会判失败。层次靠圆环与字重表达。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 354,
+          "line": 380,
           "selector": ".steps__label",
           "media": "",
           "demos": [
@@ -8573,7 +8573,7 @@
           "note": "已完成",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 361,
+          "line": 387,
           "selector": ".steps__item--done .steps__marker",
           "media": "",
           "demos": [
@@ -8586,7 +8586,7 @@
           "note": "当前",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 370,
+          "line": 396,
           "selector": ".steps__item--active .steps__marker",
           "media": "",
           "demos": [
@@ -8606,7 +8606,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 420,
+          "line": 446,
           "selector": ".step-tabs",
           "media": "",
           "demos": [
@@ -8619,7 +8619,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 426,
+          "line": 452,
           "selector": ".step-tabs__list",
           "media": "",
           "demos": [
@@ -8632,7 +8632,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 436,
+          "line": 462,
           "selector": ".step-tabs__tab",
           "media": "",
           "demos": [
@@ -8645,7 +8645,7 @@
           "note": "连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 473,
+          "line": 499,
           "selector": ".step-tabs__list--wrapped .step-tabs__tab::before",
           "media": "",
           "demos": [
@@ -8658,7 +8658,7 @@
           "note": "连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线（见 UiStepTabs 的 measureWrap）。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 475,
+          "line": 501,
           "selector": ".step-tabs__marker",
           "media": "",
           "demos": [
@@ -8671,7 +8671,7 @@
           "note": "与 .steps__marker 同一条：序号是正文级文字，用次要档。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 494,
+          "line": 520,
           "selector": ".step-tabs__label",
           "media": "",
           "demos": [
@@ -8684,7 +8684,7 @@
           "note": "键盘焦点必须可见 —— roving tabindex 下焦点位置全靠视觉提示",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 518,
+          "line": 544,
           "selector": ".step-tabs__panel",
           "media": "",
           "demos": [
@@ -8704,7 +8704,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 557,
+          "line": 583,
           "selector": ".tooltip",
           "media": "",
           "demos": [
@@ -8724,7 +8724,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 599,
+          "line": 625,
           "selector": ".progress--indeterminate",
           "media": "",
           "demos": [
@@ -8744,7 +8744,7 @@
           "note": "",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 642,
+          "line": 668,
           "selector": ".back-to-top",
           "media": "",
           "demos": [
@@ -8757,7 +8757,7 @@
           "note": "隐藏用 opacity + visibility，不用 display:none —— 后者会让过渡失效，出现「突然蹦出来」的观感；也保留可聚焦性判断（下面用 pointer-events 挡住不可见时的点击）。",
           "kind": "组件",
           "file": "components-content.css",
-          "line": 676,
+          "line": 702,
           "selector": ".back-to-top--visible",
           "media": "",
           "demos": [

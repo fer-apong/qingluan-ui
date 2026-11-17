@@ -82,6 +82,8 @@ const orderFields: DescItem[] = [
 <h3 id="h3-强制单列">强制单列</h3>
 <p class="sub">容器够宽、但页面要求窄栏时（详情页右侧的摘要卡），传 <code>stacked</code>：</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="desc-stacked"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDescList :items=&quot;orderFields.slice(0, 3)&quot; stacked /&gt;</pre></div></div>
+<p class="sub">堆叠后每个标签在上、值在下，标签是<b>小一号、加粗、次要色</b>。三样一起用是有原因的：深色下 <code>--text-secondary</code> 与 <code>--text-body</code> 只差 1.26:1（<code>#c2c2c2</code> vs <code>#d9d9d9</code>），单靠颜色分不出哪个是标签。</p>
+<p class="sub">组内（标签→值）间距 2px、组间 12px —— <b>间距承担分组</b>，不是颜色。两行等距时读者会把标签读成上一项的第二行。</p>
 <h3 id="h3-空值">空值</h3>
 <p class="sub"><code>null</code>、<code>undefined</code>、空串都显示占位符（默认「—」）。</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="desc-empty"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDescList :items=&quot;emptyFields&quot; /&gt;</pre></div></div>

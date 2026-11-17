@@ -79,9 +79,11 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：本轮（新增 `UiDescList` / `UiProgress` + 模板注释检查）的改动
-  已提交，`v2.14.0` 的 tag 打在当前提交上
-- 基线：`v2.14.0` 是当前基线 —— 两个「规范里推荐、库里没有」的组件补上了：
+- 工作区：本轮（描述列表堆叠间距与标签层级）的改动已提交，
+  `v2.14.1` 的 tag 打在当前提交上
+- 基线：`v2.14.1` 是当前基线 —— `UiDescList` 堆叠后「组内紧、组间松」
+  （此前两者数值相同，分组关系看不出来），标签加字重补深色下的层级。
+  `v2.14.0` 是当前基线 —— 两个「规范里推荐、库里没有」的组件补上了：
   `UiDescList`（详情页字段表，`pages.html` 一直在推荐 `.desc-list` 却没有
   组件）与 `UiProgress`（`form.html` 原本标注「纯 CSS 类」）。
   新增 `scripts/check-vue-template-comments.mjs`。
@@ -130,6 +132,12 @@
   与「可选布尔值不许兜底 false」正好相反：这里缺席本身就是有意义的值。
   **`aria-valuenow` 是它存在的核心理由**，手写 `<div class="progress">`
   几乎一定漏，漏了读屏只念「进度条」。
+  **`subgrid` 只继承列，不继承行间距** —— 堆叠模式下外层 `row-gap` 与
+  行内 `gap` 是两个独立的数，两者相等时「组内」与「组间」就分不出来。
+  间距必须**反向**：组内紧、组间松。间距承担分组，不靠颜色。
+  **深色下次要文字与正文文字的对比度几乎相等**，而浅色下差得开。
+  要分层就加字重与间距，**不要改全局令牌** —— 次要文字色用在几十处，
+  改它波及全站。具体数值见存档与组件页。
 - 进行中：组件页按「一页页过」整理。已过 25 页：modal / drawer / tabs /
   card / popover / tooltip / toast / pagination / site-header / site-footer /
   prose / side-nav / breadcrumb / list / steps / step-tabs / back-to-top /

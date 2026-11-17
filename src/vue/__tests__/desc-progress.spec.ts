@@ -303,3 +303,33 @@ describe("UiProgress 档位与色调", () => {
     expect(w.find(".progress__bar").classes()).not.toContain("progress__bar--success");
   });
 });
+
+/* ---------- 堆叠模式的间距方向（浏览器实测） ----------
+   ⚠️ happy-dom 没有布局，量不到真实间距 —— 这一条只能验类名与结构，
+      真实数值由 check:overflow 之外的人工实测覆盖（见 CHANGELOG-DEV）。
+      这里守住的是「结构允许 CSS 把组内压紧、组间拉开」：
+      组内是同一行里的 dt + dd，组间是相邻两个 .desc-list__row。
+      一旦有人把每对 dt/dd 拆成两个 .desc-list__row，
+      「组内紧、组间松」就再也画不出来了。 */
+describe("UiDescList 堆叠的间距结构", () => {
+  it("一组仍是同一个 .desc-list__row 里的 dt + dd", () => {
+    const w = track(
+      mount(UiDescList, { props: { items: fields, stacked: true } }),
+    );
+    const rows = w.findAll(".desc-list__row");
+    expect(rows.length).toBe(2);
+    for (const row of rows) {
+      /* 同一行里恰好一个 dt 与一个 dd —— 这是「组内」的定义 */
+      expect(row.findAll("dt").length).toBe(1);
+      expect(row.findAll("dd").length).toBe(1);
+    }
+  });
+
+  it("堆叠模式下标签仍带语义类（CSS 靠它压紧与加字重）", () => {
+    const w = track(
+      mount(UiDescList, { props: { items: fields, stacked: true } }),
+    );
+    expect(w.findAll(".desc-list__term").length).toBe(2);
+    expect(w.findAll(".desc-list__detail").length).toBe(2);
+  });
+});

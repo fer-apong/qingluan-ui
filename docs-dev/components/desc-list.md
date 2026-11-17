@@ -92,6 +92,13 @@ const orderFields: DescItem[] = [
 <UiDescList :items="orderFields.slice(0, 3)" stacked />
 ```
 
+堆叠后每个标签在上、值在下，标签是**小一号、加粗、次要色**。
+三样一起用是有原因的：深色下 `--text-secondary` 与 `--text-body`
+只差 1.26:1（`#c2c2c2` vs `#d9d9d9`），单靠颜色分不出哪个是标签。
+
+组内（标签→值）间距 2px、组间 12px —— **间距承担分组**，不是颜色。
+两行等距时读者会把标签读成上一项的第二行。
+
 ### 空值
 
 `null`、`undefined`、空串都显示占位符（默认「—」）。

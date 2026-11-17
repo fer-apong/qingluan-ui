@@ -232,6 +232,10 @@
 .desc-list__term {
   color: var(--text-secondary);
   white-space: nowrap;
+  /* 标签加一点字重。⚠️ 只靠颜色分层不够：深色下 --text-secondary
+     与 --text-body 只差 1.26:1（#c2c2c2 vs #d9d9d9），堆叠后两行
+     贴在一起，读者分不出哪个是标签。字重是跨明暗都有效的那一层。 */
+  font-weight: var(--fw-medium);
 }
 
 .desc-list__detail {
@@ -254,37 +258,59 @@
   color: var(--text-faint);
 }
 
-/* 窄容器堆叠：两列在 420px 以下会挤成一列两三个字。
-   两种结构（行包装 / 直接 dt-dd）都要覆盖。 */
+/* ---------- 堆叠：一行一个标签、下面是它的值 ----------
+
+   ⚠️ 堆叠后的间距是这里最容易做错的一处，实测踩过：
+      第一版把 dl 的 gap 设成 space-1（4px），结果**组内**（标签→值）
+      与**组间**（值→下一个标签）都是 4px。读者看到的是四行等距文字，
+      「订单号」被读成上一项的第二行 —— 分组关系彻底丢失。
+
+      正确的关系是反过来的：组内要**紧**（2px，几乎连在一起），
+      组间要**松**（12px，明显断开）。间距本身承担分组，不靠颜色。
+
+   所以堆叠模式一律 row-gap: 0，组间距离由「非首行加 margin-top」给。
+   两种结构（组件渲染的 .desc-list__row / 手写的直接 dt-dd）都要覆盖。 */
+
+/* 窄容器自动堆叠 */
 @container (max-width: 420px) {
   .desc-list {
     grid-template-columns: 1fr;
-    gap: var(--space-1);
+    row-gap: 0;
   }
 
-  /* subgrid 只剩一列，dt/dd 自然各占一行 —— 不需要额外规则 */
   .desc-list__term {
     font-size: var(--fs-sm);
   }
 
-  /* 直接 dt/dd 结构下，标签与上一个值之间要留一点空 */
+  /* 组内：标签与它的值贴紧 */
+  .desc-list__detail {
+    margin-top: 2px;
+  }
+
+  /* 组间：与上一项拉开 */
+  .desc-list__row + .desc-list__row,
   .desc-list > .desc-list__term:not(:first-child) {
-    margin-top: var(--space-2);
+    margin-top: var(--space-3);
   }
 }
 
 /* 强制堆叠（页面要求窄栏，但容器本身够宽） */
 .desc-list--stack {
   grid-template-columns: 1fr;
-  gap: var(--space-1);
+  row-gap: 0;
 }
 
 .desc-list--stack .desc-list__term {
   font-size: var(--fs-sm);
 }
 
+.desc-list--stack .desc-list__detail {
+  margin-top: 2px;
+}
+
+.desc-list--stack .desc-list__row + .desc-list__row,
 .desc-list--stack > .desc-list__term:not(:first-child) {
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 /* ============================================================
