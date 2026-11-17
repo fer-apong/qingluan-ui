@@ -136,7 +136,23 @@ const pageCount = computed(() => Math.max(1, props.totalPages));
       「当前在第几页」，视觉上也是所有页码都没高亮。 */
 const current = computed(() => Math.min(Math.max(1, props.page), pageCount.value));
 
-/** 生成页码序列：首尾固定，当前页前后各留一个，其余折叠 */
+/**
+ * 生成页码序列：首尾固定，当前页附近展开，其余折叠。
+ *
+ * ⚠️ **位置数必须恒定**（7 页以上时永远是 7 个位置）。
+ *    最初的写法是「当前页前后各留一个」，于是第 1 页只有 4 个位置、
+ *    中间页有 7 个 —— 翻页时整行宽度跳 3 个按钮，读者看到的是
+ *    「分页结构变了」。实测：cur=1 得 [1,2,…,24]（4 位），
+ *    cur=3 得 [1,2,3,4,…,24]（6 位），cur=4 得 7 位。
+ *
+ *    正确做法是先按「当前页离哪一端近」决定展开区间的起点，
+ *    再把它拉满到固定宽度：
+ *      靠近开头 → 1 … 5 6 … 24（省略号在右）
+ *      靠近结尾 → 1 … 19 20 … 24（省略号在左）
+ *      中间     → 1 … 11 12 13 … 24
+ *
+ *    7 位 = 首 + 尾 + 省略号 ×2 + 当前页前后各一，这是常见约定。
+ */
 const pageList = computed<(number | "...")[]>(() => {
   const total = pageCount.value;
 
@@ -144,16 +160,27 @@ const pageList = computed<(number | "...")[]>(() => {
     return Array.from({ length: total }, (_, i) => i + 1);
   }
 
-  const pages: (number | "...")[] = [1];
-  const start = Math.max(2, current.value - 1);
-  const end = Math.min(total - 1, current.value + 1);
+  /* 首尾各占一个位置，中间 5 个位置：3 个页码 + 2 个省略号
+     （贴边时省略号只剩一个，多出来的位置给页码）。 */
+  const cur = current.value;
 
-  if (start > 2) pages.push("...");
-  for (let i = start; i <= end; i++) pages.push(i);
-  if (end < total - 1) pages.push("...");
+  /* 贴头：1 2 3 4 5 … 24（6 个页码 + 1 个省略号 = 7 位） */
+  if (cur <= 4) {
+    const pages: (number | "...")[] = [1, 2, 3, 4, 5];
+    pages.push("...");
+    pages.push(total);
+    return pages;
+  }
 
-  pages.push(total);
-  return pages;
+  /* 贴尾：1 … 20 21 22 23 24 */
+  if (cur >= total - 3) {
+    const pages: (number | "...")[] = [1, "..."];
+    for (let i = total - 4; i <= total; i++) pages.push(i);
+    return pages;
+  }
+
+  /* 中间：1 … cur-1 cur cur+1 … 24 */
+  return [1, "...", cur - 1, cur, cur + 1, "...", total];
 });
 
 function go(next: number): void {

@@ -10,11 +10,11 @@
     <UiPagination
       v-model:page="sizePage"
       v-model:page-size="pageSize"
-      :total-pages="24"
+      :total-pages="sizeTotalPages"
       :page-sizes="[10, 20, 50]"
     />
     <p class="sub">
-      每页 {{ pageSize }} 条，第 {{ sizePage }} 页。
+      共 {{ sizeTotal }} 条，每页 {{ pageSize }} 条，当前第 {{ sizePage }} 页。
       换页大小时会自动回到第 1 页 —— 否则会停在一个数据完全不同的位置。
     </p>
   </div>
@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { UiPagination } from "@/vue";
 
 /* ============================================================
@@ -59,9 +59,14 @@ const fewPage = ref(1);
 const midPage = ref(10);
 const lastPage = ref(12);
 
-/* 每页条数：换档时页码要回第 1 页，由组件负责发事件、这里只接住值 */
+/* 每页条数：换档时页码要回第 1 页，由组件负责发事件、这里只接住值。
+   ⚠️ totalPages 必须跟着条数算 —— 写死一个数会让「换 20 条/页」之后
+      页数不变，读者看到的是「条数变了、页码没变」，以为换档没生效。
+      真实页面里 totalPages 也是这么算的：ceil(总数 / 每页条数)。 */
+const sizeTotal = 237;
 const sizePage = ref(3);
 const pageSize = ref(10);
+const sizeTotalPages = computed(() => Math.ceil(sizeTotal / pageSize.value));
 
 const jumpPage = ref(1);
 </script>

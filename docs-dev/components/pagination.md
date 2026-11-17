@@ -84,16 +84,33 @@ watch(page, async (current) => {
 <!-- demo: pagination-size -->
 
 ```vue
-<UiPagination
-  v-model:page="page"
-  v-model:page-size="pageSize"
-  :total-pages="24"
-  :page-sizes="[10, 20, 50]"
-/>
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { UiPagination } from "ui-standards";
+
+const sizeTotal = 237;
+const page = ref(3);
+const pageSize = ref(10);
+/* ⚠️ totalPages 要跟着条数算 —— 写死会让「换 20 条/页」之后页数不变，
+   读者看到「条数变了、页码没变」，以为换档没生效。 */
+const totalPages = computed(() => Math.ceil(sizeTotal / pageSize.value));
+</script>
+
+<template>
+  <UiPagination
+    v-model:page="page"
+    v-model:page-size="pageSize"
+    :total-pages="totalPages"
+    :page-sizes="[10, 20, 50]"
+  />
+</template>
 ```
 
 **换页大小时页码自动回到第 1 页。** 停在「第 7 页」而每页从 10 条变成 50 条，
 读者看到的是完全不同的数据，而位置没变 —— 那是个坑。
+
+**`totalPages` 必须跟着条数重算**（`ceil(总数 / 每页条数)`）。组件收的是
+总页数，不是总条数 —— 条数变了而总页数没变，页码序列当然一动不动。
 
 ### 跳至第 N 页
 
@@ -118,8 +135,17 @@ watch(page, async (current) => {
 | `pageSize` | `number` | `pageSizes[0]` | 受控的每页条数（配 `v-model:page-size`） |
 | `showJump` | `boolean` | `false` | 显示「跳至第 N 页」输入框 |
 
-页码序列规则：总页数 ≤ 7 时全部列出；超过 7 时固定显示第 1 页、最后一页、
-当前页前后各一页，其余用省略号。
+页码序列规则：总页数 ≤ 7 时全部列出；超过 7 时**永远 7 个位置**：
+
+| 当前页 | 序列 |
+|---|---|
+| 前 4 页 | `1 2 3 4 5 … 末页` |
+| 中间 | `1 … 前一页 当前页 后一页 … 末页` |
+| 后 3 页 | `1 … 末四页 末三页 末二页 末一页` |
+
+**位置数不能随当前页变化。** 早先的实现是「当前页前后各留一个」，
+于是第 1 页只剩 4 个位置、中间页 7 个 —— 翻页时整行宽度跳三个按钮，
+读者会以为分页结构坏了（实测被报为「换过之后再也回不去」）。
 
 ## ④ 事件与插槽
 
