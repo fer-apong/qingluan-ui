@@ -65,8 +65,10 @@ const CATEGORIES = [
       /* desc-list 排在这里而不是「表单字段」：它不出现在表单里，
          是详情页的正文结构 —— 与 page-head / card 是同一类。
          判据仍是「读者会在哪一类里找它」：查详情页骨架的人看「结构」。
-         timeline 同理 —— 它是「一页里的时间叙事」，不是控件。 */
-      "desc-list", "timeline",
+         timeline 同理 —— 它是「一页里的时间叙事」，不是控件。
+         carousel 同理 —— 它是「一块内容的翻页容器」：首页 hero、
+         商品图集、人员介绍都从这里进，没有谁去「表单」里找轮播。 */
+      "desc-list", "timeline", "carousel",
     ],
   },
   {

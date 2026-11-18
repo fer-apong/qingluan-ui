@@ -3852,3 +3852,445 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
     transition: none;
   }
 }
+
+/* ============================================================
+   25. 轮播图
+   ---------------------------------------------------------
+   <div class="carousel" role="region" aria-roledescription="carousel">
+     <div class="carousel__viewport">            ← 裁剪 + 手势
+       <div class="carousel__track">             ← 位移在这里
+         <div class="carousel__slide">…</div>
+       </div>
+     </div>
+     <button class="carousel__arrow carousel__arrow--prev">
+     <button class="carousel__arrow carousel__arrow--next">
+     <div class="carousel__dots">…</div>
+   </div>
+
+   ⚠️ 高度是内容的自然高度，不是属性：所有 slide 都在轨道里参与布局，
+      容器高度 = 最高的那张。这是「切换时整页不跳」的根因 ——
+      不是靠动画补，是结构上就不存在第二个高度。
+      要定高（hero、整屏 banner）就设 --carousel-height。
+
+   ⚠️ 位移只有一份公式：每张的宽度是 (100% - (n-1) × gap) / n，
+      所以前进一张的距离正好是 (100% + gap) / n。
+      两个数都由 CSS 自己算，使用方不必给每张写像素宽度。
+
+   ⚠️ --carousel-fit 是「容器放得下几张」，由容器查询写。它必须写在
+      **后代**上 —— 容器查询作用不到查询容器自身（日历页踩过：
+      写在 .calendar 上的那条 @container 规则一次都没生效）。
+      JS 从 viewport 读它，与使用方给的 perView 取小，再写 --carousel-n。
+      阈值只有这一处。在 TS 里再写一遍断点就是第二份真相。
+   ============================================================ */
+
+.carousel {
+  --carousel-gap: var(--space-4);
+  --carousel-duration: var(--duration-slow);
+  --carousel-easing: var(--ease-standard);
+  /* 一屏几张。JS 会覆盖它；这里是首帧与「JS 还没跑」时的兜底 */
+  --carousel-n: 1;
+  --carousel-index: 0;
+  /* 定高。不写就是内容高度（默认行为） */
+  --carousel-height: auto;
+  /* 卡片模式：侧卡露出的宽度与缩小的比例 */
+  --carousel-card-peek: 12%;
+  --carousel-card-scale: 0.86;
+
+  position: relative;
+  width: 100%;
+}
+
+/* 容器查询的锚点。⚠️ inline-size 而不是 size —— 只关心宽度；
+   写 size 会让高度也参与，纵向轮播就成了循环依赖。 */
+.carousel {
+  container-type: inline-size;
+  container-name: carousel;
+}
+
+/* ---------- 视口 / 裁剪框 / 轨道 ----------
+   三层，各管一件事，缺一层就会出错：
+
+     .carousel__viewport  留出前后按钮的槽（padding），不裁剪
+     .carousel__frame     真正裁剪（overflow: hidden），不吃 padding
+     .carousel__track     位移
+
+   ⚠️ 不能把裁剪与留白写在同一个元素上：overflow 裁的是 padding box，
+      所以带 padding 的那个容器里，槽中的内容照样看得见 ——
+      实测下一张会在按钮槽里露出一条 48px 宽的边。
+   ⚠️ 留白也不能改成给轨道加 margin：那会让位移公式里的 100% 失真。 */
+
+.carousel__viewport {
+  --carousel-fit: 1;
+
+  position: relative;
+  height: var(--carousel-height);
+  border-radius: var(--radius-media);
+  /* 横向轮播只接管横向手势，纵向留给页面滚动。
+     ⚠️ 反过来（pan-x，即只许横向）会让页面上滑不动 ——
+        读者想看下面的内容，手指一划却切了轮播。 */
+  touch-action: pan-y;
+  /* 前后按钮压在内容上会挡住图上的标题、卡片里的文字（实测标题
+     x 313 与按钮 x 293 重叠 20px）。所以视口两侧各留一个按钮槽，
+     按钮落在这条槽里 —— 不遮挡内容，也不需要每张自己留边距。
+     值 = 按钮宽 + 两侧间距；使用方要更窄的留白就覆盖它。 */
+  padding-inline: var(--carousel-gutter, calc(var(--control-h) + var(--space-3)));
+}
+
+.carousel__frame {
+  overflow: hidden;
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* 纵向时按钮在上下两侧，左右不再需要留槽 */
+.carousel--vertical .carousel__viewport {
+  padding-inline: 0;
+}
+
+/* 断点：容器宽度 → 最多放几张。
+   ⚠️ 三条顺序规则，少一条都会静默失效：
+      ① 默认值 --carousel-fit: 1 必须写在 @container **之前**（就在上面那块）。
+         写在之后的话，两者特异性相同（都是 .carousel__viewport），
+         源顺序靠后的默认值会盖掉所有查询结果 —— 实测症状是
+         「任何宽度都是 1 张」，而 CSS 读起来完全正常。
+      ② 各档必须**从窄到宽**写：普通层叠里最后一条匹配的规则赢，
+         而 560 在 840 成立时也成立 —— 宽→窄排列会让 560 永远盖掉 840，
+         实测 914px 容器只得到 2 张。窄→宽排列时最宽的那条匹配规则赢。
+      ③ 容器查询规则作用不到查询容器自身，所以选择器只能是
+         .carousel__viewport，不能写 .carousel。 */
+@container carousel (min-width: 560px)  { .carousel__viewport { --carousel-fit: 2; } }
+@container carousel (min-width: 840px)  { .carousel__viewport { --carousel-fit: 3; } }
+@container carousel (min-width: 1120px) { .carousel__viewport { --carousel-fit: 4; } }
+@container carousel (min-width: 1400px) { .carousel__viewport { --carousel-fit: 5; } }
+
+.carousel--vertical .carousel__viewport {
+  touch-action: pan-x;
+}
+
+.carousel__track {
+  display: flex;
+  gap: var(--carousel-gap);
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--carousel-duration) var(--carousel-easing);
+}
+
+/* 每张的宽度：一屏 n 张时 (100% - (n-1) × gap) / n。
+   ⚠️ 用 calc 而不是 100% / n —— 漏掉 gap 时最后一张会被裁掉一条，
+      而「刚好差一点」看起来像没对齐，很难归因。 */
+.carousel__slide {
+  flex: 0 0 auto;
+  width: calc((100% - (var(--carousel-n) - 1) * var(--carousel-gap)) / var(--carousel-n));
+  min-width: 0;
+}
+
+/* 横向：位移在 X 轴 */
+.carousel--horizontal .carousel__track {
+  transform: translate3d(
+    calc(var(--carousel-index) * -1 * (100% + var(--carousel-gap)) / var(--carousel-n)),
+    0,
+    0
+  );
+}
+
+/* ---------- 纵向 ----------
+   ⚠️ 不用「轨道整体上移」：那样所有 slide 竖着排开，容器高度必须写死
+      才有一屏的概念。这里改成叠在同一格、每张按自己的距离上下位移 ——
+      容器高度于是仍然是「最高的那张」，与横向一致。
+   ⚠️ 每张必须 height: 100%。百分比位移是相对**元素自身**高度算的，
+      不是容器高度 —— 少了这一条，比容器矮的那张移动不到一屏，
+      下一张会从底部露出十几像素（实测 24px 的紫色边条）。 */
+.carousel--vertical .carousel__track {
+  display: grid;
+  grid-template-areas: "slide";
+  gap: 0;
+  transform: none;
+}
+
+.carousel--vertical .carousel__slide {
+  grid-area: slide;
+  width: 100%;
+  height: 100%;
+  transform: translate3d(0, calc(var(--slide-distance, 0) * 100%), 0);
+  transition: transform var(--carousel-duration) var(--carousel-easing);
+}
+
+/* ---------- 淡入淡出 ----------
+   ⚠️ 不能只显示当前那张（v-show 式）：淡出要两态同时在。
+      叠在同一格里，靠 opacity 交给浏览器合成。 */
+.carousel--fade .carousel__track {
+  display: grid;
+  grid-template-areas: "slide";
+  gap: 0;
+  transform: none;
+}
+
+.carousel--fade .carousel__slide {
+  grid-area: slide;
+  width: 100%;
+  opacity: 0;
+  transition: opacity var(--carousel-duration) var(--carousel-easing);
+  /* 淡出的那张不能挡住当前那张的点击 */
+  pointer-events: none;
+}
+
+.carousel--fade .carousel__slide--active {
+  opacity: 1;
+  pointer-events: auto;
+  /* 当前那张压在上面：否则淡出结束后叠在最上的可能是已经不可点的旧图 */
+  z-index: 1;
+}
+
+/* ---------- 卡片 ----------
+   当前张满宽居中，前后各露一截并缩小。
+   ⚠️ 用 scale + translate，不用 3D 透视：侧卡在 Safari 上有模糊与闪烁，
+      中文小字更糊。
+
+   ⚠️ 侧卡整体 inert（由组件写）—— 里面的链接点不到、Tab 也进不去。
+      点侧卡切页由组件额外渲染的两个透明按钮承担（见 .carousel__card-hit）：
+      这样鼠标点、键盘按的都是「上一张 / 下一张」一个含义，
+      不会出现「鼠标点不动、键盘能按」的两套行为。 */
+.carousel--card .carousel__track {
+  display: grid;
+  grid-template-areas: "slide";
+  gap: 0;
+  transform: none;
+}
+
+.carousel--card .carousel__slide {
+  grid-area: slide;
+  width: calc(100% - 2 * var(--carousel-card-peek));
+  justify-self: center;
+  border-radius: var(--radius-media);
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(var(--carousel-card-scale));
+  transition:
+    transform var(--carousel-duration) var(--carousel-easing),
+    opacity var(--carousel-duration) var(--carousel-easing);
+  pointer-events: none;
+}
+
+.carousel--card .carousel__slide--active {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 1;
+}
+
+/* 邻居：露出 peek 那么宽。
+   ⚠️ 位移用 translate3d(±100%)（相对自身宽度）就够了：侧卡宽 =
+   内框宽 − 2×peek、并且居中，所以挪一整张正好让它的内边缘停在 peek 处。
+   ⚠️ 但缩放必须换 transform-origin。默认的 center 会把内侧边缘也往内收，
+      实测露出的不是 12% 的预览，而是一条 20px 的窄缝。
+      侧卡从**内边缘**缩放：next 从左边缩、prev 从右边缩，
+      露出的宽度就恒等于 peek。 */
+.carousel--card .carousel__slide--prev,
+.carousel--card .carousel__slide--next {
+  opacity: 1;
+  z-index: 0;
+}
+
+.carousel--card .carousel__slide--prev {
+  transform: translate3d(-100%, 0, 0) scale(var(--carousel-card-scale));
+  transform-origin: right center;
+}
+
+.carousel--card .carousel__slide--next {
+  transform: translate3d(100%, 0, 0) scale(var(--carousel-card-scale));
+  transform-origin: left center;
+}
+
+/* 侧面点击区：盖在露出那一截上，只负责「点一下就过去」。
+   有可访问名称的箭头按钮已经存在，所以这两个是重复入口：
+   aria-hidden + tabindex="-1"，不占 Tab 顺序，也不被读屏重复播报。 */
+.carousel__card-hit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: var(--carousel-card-peek);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.carousel__card-hit--prev { left: 0; }
+.carousel__card-hit--next { right: 0; }
+
+.carousel__card-hit:focus-visible { outline: 0; }
+
+/* ---------- 前后按钮 ----------
+   ⚠️ 定位基准是 .carousel__viewport（按钮在它内部），不是 .carousel。
+      相对外层定位时纵向的「下」会落到指示点上（实测按钮 5593+40=5633、
+      指示点从 5621 开始，压住 12px），横向则压住内容。
+   ⚠️ left / right 用负的槽宽，把按钮放进视口的 padding 槽里 ——
+      内容因此不会被挡。 */
+
+.carousel__arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: 0;
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--text-body);
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition:
+    background-color var(--motion-color),
+    border-color var(--motion-color),
+    color var(--motion-color);
+}
+
+.carousel__arrow:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
+  color: var(--text-heading);
+}
+
+.carousel__arrow:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+/* 到头了：禁用而不是隐藏。按钮消失会让「还有没有下一张」变成猜的
+   —— 而禁用态正好回答了这个问题。 */
+.carousel__arrow:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.carousel__arrow--prev { left: var(--space-1); }
+.carousel__arrow--next { right: var(--space-1); }
+
+/* 纵向：按钮改到上下，坐标系跟着换。上下的留白由 padding-block 给 ——
+   ⚠️ 纵向的下按钮不能落在 padding-inline 上（那是左右），
+      所以这里单独留出上下槽。 */
+.carousel--vertical .carousel__viewport {
+  padding-block: calc(var(--control-h) + var(--space-3));
+}
+
+.carousel--vertical .carousel__arrow {
+  left: 50%;
+  right: auto;
+  top: auto;
+  translate: -50% 0;
+}
+
+.carousel--vertical .carousel__arrow--prev { top: var(--space-1); }
+.carousel--vertical .carousel__arrow--next { bottom: var(--space-1); }
+
+/* ---------- 指示点 ---------- */
+
+.carousel__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+
+/* ⚠️ 命中区 24×24，视觉上的圆点是小一号的 .carousel__dot-mark。
+      视觉尺寸与命中尺寸分开，不靠给圆点加 padding 蒙混
+      （与 .tree__check 同一条做法）。 */
+.carousel__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.carousel__dot-mark {
+  position: relative;
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  overflow: hidden;
+  transition:
+    width var(--motion-move),
+    background-color var(--motion-color);
+}
+
+.carousel__dot:hover .carousel__dot-mark {
+  background: var(--text-secondary);
+}
+
+.carousel__dot:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-pill);
+}
+
+/* 当前项拉长成胶囊：宽度变化是「哪一个是当前」的主要信号。
+   只换颜色的话，深色下两档亮度差得不够。 */
+.carousel__dot--active .carousel__dot-mark {
+  width: 20px;
+  background: var(--action-primary);
+}
+
+/* 自动播放的进度：在当前点里从左往右长。
+   ⚠️ 只画在当前点上，且模板里带 :key="current" —— 每次换张都重挂，
+      所以不需要 JS 去重置动画。暂停时 animation-play-state 停住，
+      恢复后从停的地方继续（与计时器的「剩余毫秒」同一口径）。 */
+.carousel__dot-progress {
+  position: absolute;
+  inset: 0;
+  background: var(--text-on-primary);
+  transform-origin: left center;
+  scale: 0 1;
+  animation: carousel-dot-progress var(--carousel-interval, 3000ms) linear forwards;
+}
+
+.carousel--paused .carousel__dot-progress {
+  animation-play-state: paused;
+}
+
+@keyframes carousel-dot-progress {
+  from { scale: 0 1; }
+  to   { scale: 1 1; }
+}
+
+/* ---------- 减少动效 ----------
+   ⚠️ 不是「什么都不动」：切换照常发生，只是瞬变。
+      自动播放由 JS 直接不启动，这里只管过渡与进度条。 */
+@media (prefers-reduced-motion: reduce) {
+  .carousel__track,
+  .carousel__slide,
+  .carousel__dot-mark {
+    transition: none;
+  }
+
+  .carousel__dot-progress {
+    animation: none;
+    scale: 1 1;
+  }
+}
+
+/* ---------- 触摸设备 ----------
+   按钮与圆点在触摸端放大到可点尺寸（44px）。 */
+@media (hover: none) {
+  .carousel__arrow {
+    width: var(--control-h-touch);
+    height: var(--control-h-touch);
+  }
+
+  .carousel__dot {
+    width: var(--control-h-touch);
+    height: var(--control-h-touch);
+  }
+}

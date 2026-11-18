@@ -438,7 +438,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 <!-- gen:inventory:start -->
 <!-- 由 npm run gen:inventory 生成，勿手改。新增组件后重跑。 -->
 
-54 个组件，54 个六段齐全，54 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
+56 个组件，56 个六段齐全，56 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
 
 **表单字段**
 
@@ -492,6 +492,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 | `UiBackToTop` | `back-to-top.md` | ✓ | ✓ |
 | `UiDescList` | `desc-list.md` | ✓ | ✓ |
 | `UiTimeline` | `timeline.md` | ✓ | ✓ |
+| `UiCarousel` | `carousel.md` | ✓ | ✓ |
 
 **内容占位**
 
@@ -538,6 +539,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 | 组件 | 文档页 | 六段 | 演示岛 |
 |---|---|---|---|
 | `UiCollapseItem` | `collapse.md` | ✓ | ✓ |
+| `UiCarouselItem` | `carousel.md` | ✓ | ✓ |
 
 <!-- gen:inventory:end -->
 

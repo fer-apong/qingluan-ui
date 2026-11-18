@@ -184,6 +184,10 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
       {
         "slug": "timeline",
         "title": "时间线"
+      },
+      {
+        "slug": "carousel",
+        "title": "轮播图"
       }
     ]
   },

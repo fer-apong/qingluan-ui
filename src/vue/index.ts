@@ -116,6 +116,14 @@ export { default as UiPagination } from "./components/UiPagination.vue";
 export { default as UiToast } from "./components/UiToast.vue";
 export { default as UiTabs } from "./components/UiTabs.vue";
 export type { TabItem } from "./components/UiTabs.vue";
+/* 轮播图。内容是任意 HTML（图、卡片、视频都一样）——
+   组件只负责「换页」，不认识内容，也没有任何图片相关属性。
+   ⚠️ 高度由内容决定（取最高的那张），没有 height 属性；
+      要定高就设 CSS 变量 --carousel-height。
+   ⚠️ 自动播放默认关；没有内置暂停按钮，需要时在轮播外调 pause()。 */
+export { default as UiCarousel } from "./components/UiCarousel.vue";
+export { default as UiCarouselItem } from "./components/UiCarouselItem.vue";
+export type { CarouselSlotScope } from "./components/carousel-context";
 
 /* ---------- 表单字段（v2 新增） ----------
    这批组件的共同点：把标签关联、错误关联、必填与禁用语义全部接好，

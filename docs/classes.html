@@ -55,15 +55,15 @@
     <h2>02 全量清单</h2>
 
     <!-- CLASSES:BEGIN -->
-    <p class="cs-summary" data-total="761" data-undemo="277">
-      共 <b>761</b> 个类，其中 <b>484</b> 个在左侧各页有真实演示，
-      <b class="cs-none">277</b> 个暂无演示（标为「未演示」）。
+    <p class="cs-summary" data-total="785" data-undemo="281">
+      共 <b>785</b> 个类，其中 <b>504</b> 个在左侧各页有真实演示，
+      <b class="cs-none">281</b> 个暂无演示（标为「未演示」）。
       本表由 <span class="mono">scripts/build-class-index.mjs</span> 从样式表生成，
       与源码逐行对应。
     </p>
 
 <details class="cs-index">
-      <summary>分组索引（58 组 · 8 个样式表）</summary>
+      <summary>分组索引（59 组 · 8 个样式表）</summary>
       <div class="cs-index__file">
         <div class="cs-index__file-name">layout.css <span class="cs-none">8 组</span><span class="cs-index__note">布局：容器、栅格、区块节奏</span></div>
         <ul class="cs-index__list">
@@ -78,7 +78,7 @@
         </ul>
       </div>
       <div class="cs-index__file">
-        <div class="cs-index__file-name">components.css <span class="cs-none">26 组</span><span class="cs-index__note">表单与交互组件。节号取自源码横幅注释；第 16 节「移动端：触摸目标放大」只覆盖已有类的媒体查询、不定义新类，故不在表中</span></div>
+        <div class="cs-index__file-name">components.css <span class="cs-none">27 组</span><span class="cs-index__note">表单与交互组件。节号取自源码横幅注释；第 16 节「移动端：触摸目标放大」只覆盖已有类的媒体查询、不定义新类，故不在表中</span></div>
         <ul class="cs-index__list">
           <li><a href="#g-field">1. 表单结构</a> <span class="cs-none">9</span></li>
           <li><a href="#g-input">2. 输入框 / 文本域</a> <span class="cs-none">15</span></li>
@@ -106,6 +106,7 @@
           <li><a href="#g-calendar">22. 日历</a> <span class="cs-none">28</span></li>
           <li><a href="#g-number-anim">23. 数值动画 / 倒计时</a> <span class="cs-none">3</span></li>
           <li><a href="#g-tree">24. 树形结构</a> <span class="cs-none">14</span></li>
+          <li><a href="#g-carousel">25. 轮播图</a> <span class="cs-none">24</span></li>
         </ul>
       </div>
       <div class="cs-index__file">
@@ -3543,6 +3544,162 @@
           <td data-label="说明与写法" class="cs-note">悬停时描边提亮：方块小，只靠点击后的状态变化，读者摸不清哪里能点</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
           <td data-label="来源" class="mono cs-src">components.css:3829</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="cs-group" id="g-carousel">25. 轮播图 <span>24 个 · 组件</span></h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="25. 轮播图 类名">
+      <table class="cs-table table--cards">
+        <caption class="u-sr-only">25. 轮播图 类名</caption>
+        <thead>
+          <tr><th scope="col">类名</th><th scope="col">说明与写法</th><th scope="col">演示页</th><th scope="col">来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="carousel" data-note="">
+          <td data-label="类名" class="mono cs-name">.carousel</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:3886</td>
+        </tr>
+        <tr data-name="carousel__viewport" data-note="视口 / 裁剪框 / 轨道三层，各管一件事，缺一层就会出错：.carousel__viewport 留出前后按钮的槽（padding），不裁剪.carousel__frame 真正裁剪（overflow: hidden），不吃 padding .carousel__track 位移⚠️ 不能把裁剪与留白写在同一个元素上：overflow 裁的是 padding box，所以带 padding 的那个容器里，槽中的内容照样看得见 —— 实测下一张会在按钮槽里露出一条 48px 宽的边。⚠️ 留白也不能改成给轨道加 margin：那会让位移公式里的 100% 失真。">
+          <td data-label="类名" class="mono cs-name">.carousel__viewport</td>
+          <td data-label="说明与写法" class="cs-note">视口 / 裁剪框 / 轨道三层，各管一件事，缺一层就会出错：.carousel__viewport 留出前后按钮的槽（padding），不裁剪.carousel__frame 真正裁剪（overflow: hidden），不吃 padding .carousel__track 位移⚠️ 不能把裁剪与留白写在同一个元素上：overflow 裁的是 padding box，所以带 padding 的那个容器里，槽中的内容照样看得见 —— 实测下一张会在按钮槽里露出一条 48px 宽的边。⚠️ 留白也不能改成给轨道加 margin：那会让位移公式里的 100% 失真。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:3922</td>
+        </tr>
+        <tr data-name="carousel__frame" data-note="前后按钮压在内容上会挡住图上的标题、卡片里的文字（实测标题x 313 与按钮 x 293 重叠 20px）。所以视口两侧各留一个按钮槽，按钮落在这条槽里 —— 不遮挡内容，也不需要每张自己留边距。值 = 按钮宽 + 两侧间距；使用方要更窄的留白就覆盖它。">
+          <td data-label="类名" class="mono cs-name">.carousel__frame</td>
+          <td data-label="说明与写法" class="cs-note">前后按钮压在内容上会挡住图上的标题、卡片里的文字（实测标题x 313 与按钮 x 293 重叠 20px）。所以视口两侧各留一个按钮槽，按钮落在这条槽里 —— 不遮挡内容，也不需要每张自己留边距。值 = 按钮宽 + 两侧间距；使用方要更窄的留白就覆盖它。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:3939</td>
+        </tr>
+        <tr data-name="carousel--vertical" data-note="纵向时按钮在上下两侧，左右不再需要留槽" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.carousel--vertical</td>
+          <td data-label="说明与写法" class="cs-note">纵向时按钮在上下两侧，左右不再需要留槽</td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components.css:3946</td>
+        </tr>
+        <tr data-name="carousel__track" data-note="断点：容器宽度 → 最多放几张。⚠️ 三条顺序规则，少一条都会静默失效：① 默认值 --carousel-fit: 1 必须写在 @container **之前**（就在上面那块）。写在之后的话，两者特异性相同（都是 .carousel__viewport），源顺序靠后的默认值会盖掉所有查询结果 —— 实测症状是「任何宽度都是 1 张」，而 CSS 读起来完全正常。② 各档必须**从窄到宽**写：普通层叠里最后一条匹配的规则赢，而 560 在 840 成立时也成立 —— 宽→窄排列会让 560 永远盖掉 840，实测 914px 容器只得到 2 张。窄→宽排列时最宽的那条匹配规则赢。③ 容器查询规则作用不到查询容器自身，所以选择器只能是.carousel__viewport，不能写 .carousel。">
+          <td data-label="类名" class="mono cs-name">.carousel__track</td>
+          <td data-label="说明与写法" class="cs-note">断点：容器宽度 → 最多放几张。⚠️ 三条顺序规则，少一条都会静默失效：① 默认值 --carousel-fit: 1 必须写在 @container <b>之前</b>（就在上面那块）。写在之后的话，两者特异性相同（都是 .carousel__viewport），源顺序靠后的默认值会盖掉所有查询结果 —— 实测症状是「任何宽度都是 1 张」，而 CSS 读起来完全正常。② 各档必须<b>从窄到宽</b>写：普通层叠里最后一条匹配的规则赢，而 560 在 840 成立时也成立 —— 宽→窄排列会让 560 永远盖掉 840，实测 914px 容器只得到 2 张。窄→宽排列时最宽的那条匹配规则赢。③ 容器查询规则作用不到查询容器自身，所以选择器只能是.carousel__viewport，不能写 .carousel。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:3970</td>
+        </tr>
+        <tr data-name="carousel__slide" data-note="每张的宽度：一屏 n 张时 (100% - (n-1) × gap) / n。⚠️ 用 calc 而不是 100% / n —— 漏掉 gap 时最后一张会被裁掉一条，而「刚好差一点」看起来像没对齐，很难归因。">
+          <td data-label="类名" class="mono cs-name">.carousel__slide</td>
+          <td data-label="说明与写法" class="cs-note">每张的宽度：一屏 n 张时 (100% - (n-1) × gap) / n。⚠️ 用 calc 而不是 100% / n —— 漏掉 gap 时最后一张会被裁掉一条，而「刚好差一点」看起来像没对齐，很难归因。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:3980</td>
+        </tr>
+        <tr data-name="carousel--horizontal" data-note="横向：位移在 X 轴" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.carousel--horizontal</td>
+          <td data-label="说明与写法" class="cs-note">横向：位移在 X 轴</td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components.css:3987</td>
+        </tr>
+        <tr data-name="carousel--fade" data-note="淡入淡出⚠️ 不能只显示当前那张（v-show 式）：淡出要两态同时在。叠在同一格里，靠 opacity 交给浏览器合成。" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.carousel--fade</td>
+          <td data-label="说明与写法" class="cs-note">淡入淡出⚠️ 不能只显示当前那张（v-show 式）：淡出要两态同时在。叠在同一格里，靠 opacity 交给浏览器合成。</td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components.css:4020</td>
+        </tr>
+        <tr data-name="carousel__slide--active" data-note="淡出的那张不能挡住当前那张的点击">
+          <td data-label="类名" class="mono cs-name">.carousel__slide--active</td>
+          <td data-label="说明与写法" class="cs-note">淡出的那张不能挡住当前那张的点击</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:4036</td>
+        </tr>
+        <tr data-name="carousel--card" data-note="卡片当前张满宽居中，前后各露一截并缩小。⚠️ 用 scale + translate，不用 3D 透视：侧卡在 Safari 上有模糊与闪烁，中文小字更糊。⚠️ 侧卡整体 inert（由组件写）—— 里面的链接点不到、Tab 也进不去。点侧卡切页由组件额外渲染的两个透明按钮承担（见 .carousel__card-hit）：这样鼠标点、键盘按的都是「上一张 / 下一张」一个含义，不会出现「鼠标点不动、键盘能按」的两套行为。" data-undemo="1">
+          <td data-label="类名" class="mono cs-name">.carousel--card</td>
+          <td data-label="说明与写法" class="cs-note">卡片当前张满宽居中，前后各露一截并缩小。⚠️ 用 scale + translate，不用 3D 透视：侧卡在 Safari 上有模糊与闪烁，中文小字更糊。⚠️ 侧卡整体 inert（由组件写）—— 里面的链接点不到、Tab 也进不去。点侧卡切页由组件额外渲染的两个透明按钮承担（见 .carousel__card-hit）：这样鼠标点、键盘按的都是「上一张 / 下一张」一个含义，不会出现「鼠标点不动、键盘能按」的两套行为。</td>
+          <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
+          <td data-label="来源" class="mono cs-src">components.css:4052</td>
+        </tr>
+        <tr data-name="carousel__slide--prev" data-note="邻居：露出 peek 那么宽。⚠️ 位移用 translate3d(±100%)（相对自身宽度）就够了：侧卡宽内框宽 − 2×peek、并且居中，所以挪一整张正好让它的内边缘停在 peek 处。⚠️ 但缩放必须换 transform-origin。默认的 center 会把内侧边缘也往内收，实测露出的不是 12% 的预览，而是一条 20px 的窄缝。侧卡从**内边缘**缩放：next 从左边缩、prev 从右边缩，露出的宽度就恒等于 peek。">
+          <td data-label="类名" class="mono cs-name">.carousel__slide--prev</td>
+          <td data-label="说明与写法" class="cs-note">邻居：露出 peek 那么宽。⚠️ 位移用 translate3d(±100%)（相对自身宽度）就够了：侧卡宽内框宽 − 2×peek、并且居中，所以挪一整张正好让它的内边缘停在 peek 处。⚠️ 但缩放必须换 transform-origin。默认的 center 会把内侧边缘也往内收，实测露出的不是 12% 的预览，而是一条 20px 的窄缝。侧卡从<b>内边缘</b>缩放：next 从左边缩、prev 从右边缩，露出的宽度就恒等于 peek。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:4086</td>
+        </tr>
+        <tr data-name="carousel__slide--next" data-note="邻居：露出 peek 那么宽。⚠️ 位移用 translate3d(±100%)（相对自身宽度）就够了：侧卡宽内框宽 − 2×peek、并且居中，所以挪一整张正好让它的内边缘停在 peek 处。⚠️ 但缩放必须换 transform-origin。默认的 center 会把内侧边缘也往内收，实测露出的不是 12% 的预览，而是一条 20px 的窄缝。侧卡从**内边缘**缩放：next 从左边缩、prev 从右边缩，露出的宽度就恒等于 peek。">
+          <td data-label="类名" class="mono cs-name">.carousel__slide--next</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:4086</td>
+        </tr>
+        <tr data-name="carousel__card-hit" data-note="侧面点击区：盖在露出那一截上，只负责「点一下就过去」。有可访问名称的箭头按钮已经存在，所以这两个是重复入口：aria-hidden + tabindex=&quot;-1&quot;，不占 Tab 顺序，也不被读屏重复播报。">
+          <td data-label="类名" class="mono cs-name">.carousel__card-hit</td>
+          <td data-label="说明与写法" class="cs-note">侧面点击区：盖在露出那一截上，只负责「点一下就过去」。有可访问名称的箭头按钮已经存在，所以这两个是重复入口：aria-hidden + tabindex=&quot;-1&quot;，不占 Tab 顺序，也不被读屏重复播报。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:4105</td>
+        </tr>
+        <tr data-name="carousel__card-hit--prev" data-note="侧面点击区：盖在露出那一截上，只负责「点一下就过去」。有可访问名称的箭头按钮已经存在，所以这两个是重复入口：aria-hidden + tabindex=&quot;-1&quot;，不占 Tab 顺序，也不被读屏重复播报。">
+          <td data-label="类名" class="mono cs-name">.carousel__card-hit--prev</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:4117</td>
+        </tr>
+        <tr data-name="carousel__card-hit--next" data-note="侧面点击区：盖在露出那一截上，只负责「点一下就过去」。有可访问名称的箭头按钮已经存在，所以这两个是重复入口：aria-hidden + tabindex=&quot;-1&quot;，不占 Tab 顺序，也不被读屏重复播报。">
+          <td data-label="类名" class="mono cs-name">.carousel__card-hit--next</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:4118</td>
+        </tr>
+        <tr data-name="carousel__arrow" data-note="前后按钮⚠️ 定位基准是 .carousel__viewport（按钮在它内部），不是 .carousel。相对外层定位时纵向的「下」会落到指示点上（实测按钮 5593+40=5633、指示点从 5621 开始，压住 12px），横向则压住内容。⚠️ left / right 用负的槽宽，把按钮放进视口的 padding 槽里 —— 内容因此不会被挡。">
+          <td data-label="类名" class="mono cs-name">.carousel__arrow</td>
+          <td data-label="说明与写法" class="cs-note">前后按钮⚠️ 定位基准是 .carousel__viewport（按钮在它内部），不是 .carousel。相对外层定位时纵向的「下」会落到指示点上（实测按钮 5593+40=5633、指示点从 5621 开始，压住 12px），横向则压住内容。⚠️ left / right 用负的槽宽，把按钮放进视口的 padding 槽里 —— 内容因此不会被挡。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:4129</td>
+        </tr>
+        <tr data-name="carousel__arrow--prev" data-note="到头了：禁用而不是隐藏。按钮消失会让「还有没有下一张」变成猜的—— 而禁用态正好回答了这个问题。">
+          <td data-label="类名" class="mono cs-name">.carousel__arrow--prev</td>
+          <td data-label="说明与写法" class="cs-note">到头了：禁用而不是隐藏。按钮消失会让「还有没有下一张」变成猜的—— 而禁用态正好回答了这个问题。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:4171</td>
+        </tr>
+        <tr data-name="carousel__arrow--next" data-note="到头了：禁用而不是隐藏。按钮消失会让「还有没有下一张」变成猜的—— 而禁用态正好回答了这个问题。">
+          <td data-label="类名" class="mono cs-name">.carousel__arrow--next</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:4172</td>
+        </tr>
+        <tr data-name="carousel__dots" data-note="指示点">
+          <td data-label="类名" class="mono cs-name">.carousel__dots</td>
+          <td data-label="说明与写法" class="cs-note">指示点</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:4193</td>
+        </tr>
+        <tr data-name="carousel__dot" data-note="⚠️ 命中区 24×24，视觉上的圆点是小一号的 .carousel__dot-mark。视觉尺寸与命中尺寸分开，不靠给圆点加 padding 蒙混（与 .tree__check 同一条做法）。">
+          <td data-label="类名" class="mono cs-name">.carousel__dot</td>
+          <td data-label="说明与写法" class="cs-note">⚠️ 命中区 24×24，视觉上的圆点是小一号的 .carousel__dot-mark。视觉尺寸与命中尺寸分开，不靠给圆点加 padding 蒙混（与 .tree__check 同一条做法）。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:4204</td>
+        </tr>
+        <tr data-name="carousel__dot-mark" data-note="⚠️ 命中区 24×24，视觉上的圆点是小一号的 .carousel__dot-mark。视觉尺寸与命中尺寸分开，不靠给圆点加 padding 蒙混（与 .tree__check 同一条做法）。">
+          <td data-label="类名" class="mono cs-name">.carousel__dot-mark</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:4216</td>
+        </tr>
+        <tr data-name="carousel__dot--active" data-note="当前项拉长成胶囊：宽度变化是「哪一个是当前」的主要信号。只换颜色的话，深色下两档亮度差得不够。">
+          <td data-label="类名" class="mono cs-name">.carousel__dot--active</td>
+          <td data-label="说明与写法" class="cs-note">当前项拉长成胶囊：宽度变化是「哪一个是当前」的主要信号。只换颜色的话，深色下两档亮度差得不够。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:4241</td>
+        </tr>
+        <tr data-name="carousel__dot-progress" data-note="自动播放的进度：在当前点里从左往右长。⚠️ 只画在当前点上，且模板里带 :key=&quot;current&quot; —— 每次换张都重挂，所以不需要 JS 去重置动画。暂停时 animation-play-state 停住，恢复后从停的地方继续（与计时器的「剩余毫秒」同一口径）。">
+          <td data-label="类名" class="mono cs-name">.carousel__dot-progress</td>
+          <td data-label="说明与写法" class="cs-note">自动播放的进度：在当前点里从左往右长。⚠️ 只画在当前点上，且模板里带 :key=&quot;current&quot; —— 每次换张都重挂，所以不需要 JS 去重置动画。暂停时 animation-play-state 停住，恢复后从停的地方继续（与计时器的「剩余毫秒」同一口径）。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:4250</td>
+        </tr>
+        <tr data-name="carousel--paused" data-note="自动播放的进度：在当前点里从左往右长。⚠️ 只画在当前点上，且模板里带 :key=&quot;current&quot; —— 每次换张都重挂，所以不需要 JS 去重置动画。暂停时 animation-play-state 停住，恢复后从停的地方继续（与计时器的「剩余毫秒」同一口径）。">
+          <td data-label="类名" class="mono cs-name">.carousel--paused</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components.css:4259</td>
         </tr>
         </tbody>
       </table>

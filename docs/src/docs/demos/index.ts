@@ -21,6 +21,7 @@ import DemoTree from "./DemoTree.vue";
 import DemoDescList from "./DemoDescList.vue";
 import DemoTimeline from "./DemoTimeline.vue";
 import DemoDatePicker from "./DemoDatePicker.vue";
+import DemoCarousel from "./DemoCarousel.vue";
 import DemoSideNav from "./DemoSideNav.vue";
 import DemoFieldStructure from "./DemoFieldStructure.vue";
 import DemoModal from "./DemoModal.vue";
@@ -86,6 +87,7 @@ const sliderVariant = variantOf(DemoSlider);
 const cardVariant = variantOf(DemoCardSelect);
 const multiVariant = variantOf(DemoMultiSelect);
 const dateVariant = variantOf(DemoDatePicker);
+const carouselVariant = variantOf(DemoCarousel);
 
 /* 弹窗：注册名是 modal-<variant>，variant 由组件自己从 props 读。
    用 map 生成而不是手写 11 行 —— 名字与变体一一对应，漏写会立刻报错。 */
@@ -724,4 +726,14 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "steps-vertical": defineComponent({
     setup: () => () => h(DemoTimeline, { variant: "steps-vertical" }),
   }),
+
+  /* 轮播图。七个形式结构差别大（大图 / 卡片列表 / 视频 / 纵向 /
+     缩略图条），共用一个 SFC，由 variant 决定渲染哪一个。 */
+  "carousel-hero": carouselVariant("hero"),
+  "carousel-people": carouselVariant("people"),
+  "carousel-card": carouselVariant("card"),
+  "carousel-video": carouselVariant("video"),
+  "carousel-vertical": carouselVariant("vertical"),
+  "carousel-autoplay": carouselVariant("autoplay"),
+  "carousel-thumbs": carouselVariant("thumbs"),
 };

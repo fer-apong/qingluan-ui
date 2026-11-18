@@ -87,4 +87,10 @@ export const zhCN: UiMessages = {
   "brandPicker.current": "主色：{name}",
   "brandPicker.default": "默认",
   "brandPicker.defaultLine": "项目自己生成的主色",
+
+  "carousel.label": "轮播图",
+  "carousel.prev": "上一张",
+  "carousel.next": "下一张",
+  "carousel.slide": "第 {current} 张，共 {total} 张",
+  "carousel.dots": "选择第几张",
 };

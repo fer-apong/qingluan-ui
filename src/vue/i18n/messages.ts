@@ -109,6 +109,15 @@ export interface UiMessages {
   "brandPicker.defaultLine": string;
   /** 触发器的可访问名称，"{name}" 会被替换成当前预置名 */
   "brandPicker.current": string;
+
+  /** 轮播图（UiCarousel） */
+  "carousel.label": string;
+  "carousel.prev": string;
+  "carousel.next": string;
+  /** 单张的序号播报，"{current}" 与 "{total}" 会被替换 */
+  "carousel.slide": string;
+  /** 指示点这一组的名称 */
+  "carousel.dots": string;
 }
 
 export type UiMessageKey = keyof UiMessages;

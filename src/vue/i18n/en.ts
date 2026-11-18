@@ -87,4 +87,10 @@ export const en: UiMessages = {
   "brandPicker.current": "Primary color: {name}",
   "brandPicker.default": "Default",
   "brandPicker.defaultLine": "The color from your own config",
+
+  "carousel.label": "Carousel",
+  "carousel.prev": "Previous slide",
+  "carousel.next": "Next slide",
+  "carousel.slide": "Slide {current} of {total}",
+  "carousel.dots": "Choose slide",
 };

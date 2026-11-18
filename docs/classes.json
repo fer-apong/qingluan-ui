@@ -1,8 +1,8 @@
 {
   "stats": {
-    "total": 761,
-    "withDemo": 484,
-    "withoutDemo": 277
+    "total": 785,
+    "withDemo": 504,
+    "withoutDemo": 281
   },
   "groups": [
     {
@@ -6407,6 +6407,317 @@
       ]
     },
     {
+      "title": "25. 轮播图",
+      "kind": "组件",
+      "file": "components.css",
+      "classes": [
+        {
+          "name": "carousel",
+          "note": "",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 3886,
+          "selector": ".carousel",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__viewport",
+          "note": "视口 / 裁剪框 / 轨道三层，各管一件事，缺一层就会出错：.carousel__viewport 留出前后按钮的槽（padding），不裁剪.carousel__frame 真正裁剪（overflow: hidden），不吃 padding .carousel__track 位移⚠️ 不能把裁剪与留白写在同一个元素上：overflow 裁的是 padding box，所以带 padding 的那个容器里，槽中的内容照样看得见 —— 实测下一张会在按钮槽里露出一条 48px 宽的边。⚠️ 留白也不能改成给轨道加 margin：那会让位移公式里的 100% 失真。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 3922,
+          "selector": ".carousel__viewport",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__frame",
+          "note": "前后按钮压在内容上会挡住图上的标题、卡片里的文字（实测标题x 313 与按钮 x 293 重叠 20px）。所以视口两侧各留一个按钮槽，按钮落在这条槽里 —— 不遮挡内容，也不需要每张自己留边距。值 = 按钮宽 + 两侧间距；使用方要更窄的留白就覆盖它。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 3939,
+          "selector": ".carousel__frame",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel--vertical",
+          "note": "纵向时按钮在上下两侧，左右不再需要留槽",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 3946,
+          "selector": ".carousel--vertical .carousel__viewport",
+          "media": "",
+          "demos": [],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__track",
+          "note": "断点：容器宽度 → 最多放几张。⚠️ 三条顺序规则，少一条都会静默失效：① 默认值 --carousel-fit: 1 必须写在 @container **之前**（就在上面那块）。写在之后的话，两者特异性相同（都是 .carousel__viewport），源顺序靠后的默认值会盖掉所有查询结果 —— 实测症状是「任何宽度都是 1 张」，而 CSS 读起来完全正常。② 各档必须**从窄到宽**写：普通层叠里最后一条匹配的规则赢，而 560 在 840 成立时也成立 —— 宽→窄排列会让 560 永远盖掉 840，实测 914px 容器只得到 2 张。窄→宽排列时最宽的那条匹配规则赢。③ 容器查询规则作用不到查询容器自身，所以选择器只能是.carousel__viewport，不能写 .carousel。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 3970,
+          "selector": ".carousel__track",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__slide",
+          "note": "每张的宽度：一屏 n 张时 (100% - (n-1) × gap) / n。⚠️ 用 calc 而不是 100% / n —— 漏掉 gap 时最后一张会被裁掉一条，而「刚好差一点」看起来像没对齐，很难归因。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 3980,
+          "selector": ".carousel__slide",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel--horizontal",
+          "note": "横向：位移在 X 轴",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 3987,
+          "selector": ".carousel--horizontal .carousel__track",
+          "media": "",
+          "demos": [],
+          "snippet": ""
+        },
+        {
+          "name": "carousel--fade",
+          "note": "淡入淡出⚠️ 不能只显示当前那张（v-show 式）：淡出要两态同时在。叠在同一格里，靠 opacity 交给浏览器合成。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4020,
+          "selector": ".carousel--fade .carousel__track",
+          "media": "",
+          "demos": [],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__slide--active",
+          "note": "淡出的那张不能挡住当前那张的点击",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4036,
+          "selector": ".carousel--fade .carousel__slide--active",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel--card",
+          "note": "卡片当前张满宽居中，前后各露一截并缩小。⚠️ 用 scale + translate，不用 3D 透视：侧卡在 Safari 上有模糊与闪烁，中文小字更糊。⚠️ 侧卡整体 inert（由组件写）—— 里面的链接点不到、Tab 也进不去。点侧卡切页由组件额外渲染的两个透明按钮承担（见 .carousel__card-hit）：这样鼠标点、键盘按的都是「上一张 / 下一张」一个含义，不会出现「鼠标点不动、键盘能按」的两套行为。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4052,
+          "selector": ".carousel--card .carousel__track",
+          "media": "",
+          "demos": [],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__slide--prev",
+          "note": "邻居：露出 peek 那么宽。⚠️ 位移用 translate3d(±100%)（相对自身宽度）就够了：侧卡宽内框宽 − 2×peek、并且居中，所以挪一整张正好让它的内边缘停在 peek 处。⚠️ 但缩放必须换 transform-origin。默认的 center 会把内侧边缘也往内收，实测露出的不是 12% 的预览，而是一条 20px 的窄缝。侧卡从**内边缘**缩放：next 从左边缩、prev 从右边缩，露出的宽度就恒等于 peek。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4086,
+          "selector": ".carousel--card .carousel__slide--prev, .carousel--card .carousel__slide--next",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__slide--next",
+          "note": "邻居：露出 peek 那么宽。⚠️ 位移用 translate3d(±100%)（相对自身宽度）就够了：侧卡宽内框宽 − 2×peek、并且居中，所以挪一整张正好让它的内边缘停在 peek 处。⚠️ 但缩放必须换 transform-origin。默认的 center 会把内侧边缘也往内收，实测露出的不是 12% 的预览，而是一条 20px 的窄缝。侧卡从**内边缘**缩放：next 从左边缩、prev 从右边缩，露出的宽度就恒等于 peek。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4086,
+          "selector": ".carousel--card .carousel__slide--prev, .carousel--card .carousel__slide--next",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__card-hit",
+          "note": "侧面点击区：盖在露出那一截上，只负责「点一下就过去」。有可访问名称的箭头按钮已经存在，所以这两个是重复入口：aria-hidden + tabindex=\"-1\"，不占 Tab 顺序，也不被读屏重复播报。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4105,
+          "selector": ".carousel__card-hit",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__card-hit--prev",
+          "note": "侧面点击区：盖在露出那一截上，只负责「点一下就过去」。有可访问名称的箭头按钮已经存在，所以这两个是重复入口：aria-hidden + tabindex=\"-1\"，不占 Tab 顺序，也不被读屏重复播报。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4117,
+          "selector": ".carousel__card-hit--prev",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__card-hit--next",
+          "note": "侧面点击区：盖在露出那一截上，只负责「点一下就过去」。有可访问名称的箭头按钮已经存在，所以这两个是重复入口：aria-hidden + tabindex=\"-1\"，不占 Tab 顺序，也不被读屏重复播报。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4118,
+          "selector": ".carousel__card-hit--next",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__arrow",
+          "note": "前后按钮⚠️ 定位基准是 .carousel__viewport（按钮在它内部），不是 .carousel。相对外层定位时纵向的「下」会落到指示点上（实测按钮 5593+40=5633、指示点从 5621 开始，压住 12px），横向则压住内容。⚠️ left / right 用负的槽宽，把按钮放进视口的 padding 槽里 —— 内容因此不会被挡。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4129,
+          "selector": ".carousel__arrow",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__arrow--prev",
+          "note": "到头了：禁用而不是隐藏。按钮消失会让「还有没有下一张」变成猜的—— 而禁用态正好回答了这个问题。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4171,
+          "selector": ".carousel__arrow--prev",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__arrow--next",
+          "note": "到头了：禁用而不是隐藏。按钮消失会让「还有没有下一张」变成猜的—— 而禁用态正好回答了这个问题。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4172,
+          "selector": ".carousel__arrow--next",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__dots",
+          "note": "指示点",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4193,
+          "selector": ".carousel__dots",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__dot",
+          "note": "⚠️ 命中区 24×24，视觉上的圆点是小一号的 .carousel__dot-mark。视觉尺寸与命中尺寸分开，不靠给圆点加 padding 蒙混（与 .tree__check 同一条做法）。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4204,
+          "selector": ".carousel__dot",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__dot-mark",
+          "note": "⚠️ 命中区 24×24，视觉上的圆点是小一号的 .carousel__dot-mark。视觉尺寸与命中尺寸分开，不靠给圆点加 padding 蒙混（与 .tree__check 同一条做法）。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4216,
+          "selector": ".carousel__dot-mark",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__dot--active",
+          "note": "当前项拉长成胶囊：宽度变化是「哪一个是当前」的主要信号。只换颜色的话，深色下两档亮度差得不够。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4241,
+          "selector": ".carousel__dot--active .carousel__dot-mark",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel__dot-progress",
+          "note": "自动播放的进度：在当前点里从左往右长。⚠️ 只画在当前点上，且模板里带 :key=\"current\" —— 每次换张都重挂，所以不需要 JS 去重置动画。暂停时 animation-play-state 停住，恢复后从停的地方继续（与计时器的「剩余毫秒」同一口径）。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4250,
+          "selector": ".carousel__dot-progress",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        },
+        {
+          "name": "carousel--paused",
+          "note": "自动播放的进度：在当前点里从左往右长。⚠️ 只画在当前点上，且模板里带 :key=\"current\" —— 每次换张都重挂，所以不需要 JS 去重置动画。暂停时 animation-play-state 停住，恢复后从停的地方继续（与计时器的「剩余毫秒」同一口径）。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 4259,
+          "selector": ".carousel--paused .carousel__dot-progress",
+          "media": "",
+          "demos": [
+            "components"
+          ],
+          "snippet": ""
+        }
+      ]
+    },
+    {
       "title": "PageHead —— 页面标题区",
       "kind": "组件",
       "file": "components-structure.css",
@@ -9980,6 +10291,10 @@
     "calendar__cell--muted",
     "calendar__cell--selected",
     "calendar__cell--today",
+    "carousel--card",
+    "carousel--fade",
+    "carousel--horizontal",
+    "carousel--vertical",
     "col--keep",
     "col-grow-1",
     "col-grow-10",
