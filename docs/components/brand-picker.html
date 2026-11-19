@@ -34,15 +34,15 @@
 <ul class="md-list"><li><b>默认</b> —— 第一项，项目自己生成的主色。色块是「本色 + 斜切留白」的双色块，副行「项目自己生成的主色」。</li><li><b>预置</b> —— 每项由色块 + 色名 + 一句意象短句组成，按色相从赤到紫排列。套数与配色来自 <code>src/theme/presets.json</code>。</li></ul>
 <p class="sub">当前项右侧打勾，整项用 <code>aria-checked</code> 标记。菜单超过视口高度时内部滚动，不把页面一起带走。</p>
 <p class="sub">下面就是那个按钮，点它展开菜单：</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="brand-picker"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiThemePicker /&gt;</pre></div></div>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="brand-picker"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiBrandPicker /&gt;</pre></div></div>
 <p class="sub">它写的是 <code>&lt;html data-brand&gt;</code>，与深浅色那条轴互不干扰。选中预置后整站变量一起换。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
-import { UiThemePicker } from &quot;ui-standards&quot;;
+import { UiBrandPicker } from &quot;ui-standards&quot;;
 &lt;/script&gt;
 
 &lt;template&gt;
-  &lt;UiThemePicker /&gt;
+  &lt;UiBrandPicker /&gt;
 &lt;/template&gt;</pre>
 <p class="sub">放在页头工具条里，与 <code>UiDarkModeToggle</code> 并列。页面里放一次就够。</p>
 <h3 id="h3-防首屏闪色">防首屏闪色</h3>
@@ -56,7 +56,7 @@ import { UiThemePicker } from &quot;ui-standards&quot;;
 <p class="sub">传自己的 <code>presets</code> 数组即可。三个字段必需，<code>line</code> 可选：</p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="只留几套"><table class="table table--cards"><caption class="u-sr-only">只留几套</caption><thead><tr><th scope="col">字段</th><th scope="col">用途</th></tr></thead><tbody><tr><td data-label="字段"><code>id</code></td><td data-label="用途">写进 <code>data-brand</code>，只能用小写字母、数字、连字符</td></tr><tr><td data-label="字段"><code>name</code></td><td data-label="用途">菜单里显示的名字</td></tr><tr><td data-label="字段"><code>primary</code></td><td data-label="用途">色块颜色，取 500 档</td></tr><tr><td data-label="字段"><code>line</code></td><td data-label="用途">副行说明，不传就只显示色名与色块</td></tr></tbody></table></div>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
-import { UiThemePicker, type ThemePreset } from &quot;ui-standards&quot;;
+import { UiBrandPicker, type ThemePreset } from &quot;ui-standards&quot;;
 
 const presets: ThemePreset[] = [
   { id: &quot;brand&quot;, name: &quot;品牌色&quot;, line: &quot;品牌的那一抹&quot;, primary: &quot;#41B5C2&quot; },
@@ -65,7 +65,7 @@ const presets: ThemePreset[] = [
 &lt;/script&gt;
 
 &lt;template&gt;
-  &lt;UiThemePicker :presets=&quot;presets&quot; /&gt;
+  &lt;UiBrandPicker :presets=&quot;presets&quot; /&gt;
 &lt;/template&gt;</pre>
 <p class="sub">⚠️ 传自定义 <code>presets</code> 时，对应的 <code>[data-brand=&quot;…&quot;]</code> 变量块也要一起生成。本包只预生成了 <code>presets.json</code> 里那几套。改 <code>presets.json</code> 后跑 <code>npm run build:theme-presets</code>，或在自建构建里按同样的选择器输出变量 —— 只改数组不生成 CSS，菜单会多出一项、点下去没有颜色变化。</p>
 <h2 id="h2-属性">③ 属性</h2>

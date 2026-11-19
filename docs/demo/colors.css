@@ -1,3 +1,16 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
 /* ============================================================
    演示样式 · colors
    ─────────────────────────────────────────────────────────
@@ -119,3 +132,4 @@ tr.ours td:first-child{color:var(--text-on-tint);font-weight:600}
 .focusdemo2{display:inline-block;padding:9px 13px;border-radius:8px;border:1px solid var(--border-brand);box-shadow:var(--focus-ring);background:var(--surface-card);font-size:var(--fs-ui);color:var(--text-secondary)}
 .solidbtn{font:inherit;font-size:var(--fs-ui);font-weight:500;border:0;cursor:pointer;border-radius:9px;padding:10px 18px;background:var(--action-primary);color:var(--text-on-primary);box-shadow:var(--shadow-button)}
 .solidbtn:hover{background:var(--action-primary-hover)}
+}

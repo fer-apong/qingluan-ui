@@ -20,7 +20,7 @@
 <!-- demo: brand-picker -->
 
 ```vue
-<UiThemePicker />
+<UiBrandPicker />
 ```
 
 它写的是 `<html data-brand>`，与深浅色那条轴互不干扰。选中预置后整站变量
@@ -30,11 +30,11 @@
 
 ```vue
 <script setup lang="ts">
-import { UiThemePicker } from "ui-standards";
+import { UiBrandPicker } from "ui-standards";
 </script>
 
 <template>
-  <UiThemePicker />
+  <UiBrandPicker />
 </template>
 ```
 
@@ -68,7 +68,7 @@ import { UiThemePicker } from "ui-standards";
 
 ```vue
 <script setup lang="ts">
-import { UiThemePicker, type ThemePreset } from "ui-standards";
+import { UiBrandPicker, type ThemePreset } from "ui-standards";
 
 const presets: ThemePreset[] = [
   { id: "brand", name: "品牌色", line: "品牌的那一抹", primary: "#41B5C2" },
@@ -77,7 +77,7 @@ const presets: ThemePreset[] = [
 </script>
 
 <template>
-  <UiThemePicker :presets="presets" />
+  <UiBrandPicker :presets="presets" />
 </template>
 ```
 

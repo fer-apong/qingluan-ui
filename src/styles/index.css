@@ -76,4 +76,19 @@
 @import url("text.css") layer(components);
 @import url("utilities.css") layer(utilities);
 
-@layer reset, tokens, layout, components, utilities, overrides;
+@layer reset, tokens, layout, components, utilities, shell, demo, overrides;
+
+/* `demo` 与 `shell` 两层只服务文档站，发布包不使用。
+   必须登记在这里，原因有两条：
+     · 层顺序由首次出现决定，不登记的话它们会被追加到末尾 —— 排在
+       `overrides` 之后，使用方在覆盖层里的规则就压不过演示样式了。
+     · 不登记时演示样式表仍能工作，但它是「谁最后加载谁赢」，
+       而页面之间加载顺序并不一致（组件页多引两张演示表）。
+
+   ⚠️ 两层的先后是有意的，且方向容易写反：**`shell` 在前、`demo` 在后**。
+   后出现的层赢 —— 演示是「这一页的内容」，外壳是「所有页共用的排版」，
+   内容该能覆盖外壳。首页文件清单的路径就是例子：演示要它无底色，
+   外壳的 `code` 规则要给底色，最后该听演示的。
+   （先写成 demo → shell 时实测没有生效，路径仍是灰底药丸。）
+
+   而使用方的 `overrides` 仍然压过两者。 */

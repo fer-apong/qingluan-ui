@@ -76,7 +76,7 @@ const PRIMARY_WIDTH = 1440;
 /* 组件类名清单 —— 判定「哪个元素是组件的」用。
    来源是生成物 docs/classes.json，不手写第二份。
    演示里手写的辅助类（.card-media-fill 之类）不在其中，
-   它们的样式本来就来自层外的 docs/demo/*.css，比对时要跳过。 */
+   它们的样式来自 docs/demo/*.css（已包在 @layer demo 里），比对时要跳过。 */
 const COMPONENT_CLASSES = (() => {
   const file = path.join(ROOT, "docs", "classes.json");
   if (!fs.existsSync(file)) {
@@ -413,7 +413,7 @@ const MEASURE = () => {
    这个写法只问「关掉文档站样式后，组件变不变」，不需要知道正确值。
    而且任何属性被污染都能抓到，不用提前想到要查什么。
 
-   ⚠️ 演示里有一部分样式本来就来自层外的 docs/demo/*.css
+   ⚠️ 演示里有一部分样式来自 docs/demo/*.css（已包在 @layer demo 里）
       （.card-media-fill、.card-list 这些示例辅助类）。它们不在
       classes.json 里，所以不会被当成「组件元素」比对 —— 清单是脚本
       算的，不用手写第二份。

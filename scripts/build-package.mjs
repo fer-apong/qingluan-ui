@@ -8,7 +8,7 @@
        icons/              图标 sprite
        fonts/              字体
        vue/                组件源码（TS + Vue）
-       types/              类型声明
+       types/              .vue 导入补丁
        README.md           接入说明
        MANIFEST.md         文件清单
        VERSION             版本号
@@ -111,6 +111,32 @@ const styleCount = copyDir(
   (name) => name.endsWith(".css") || name.endsWith(".json"),
 );
 
+/* ---------- 重写字体路径 ----------
+   ⚠️ 源码里写的是 `../../assets/fonts/...`（相对 `src/styles/` 指向仓库的
+      `assets/fonts/`）。zip 包的目录结构是 `styles/` 与 `fonts/` 平级，
+      同一个相对路径会指到包外 —— 实测构建产物里一个字体文件都没有，
+      中文静默掉到系统字体，而这套库最重要的资产之一就是自托管字体。
+
+   npm 安装不走这条路（`files` 里的 `assets/fonts` 与源码同构，
+   `../../assets/fonts/` 正好成立），所以**只改 zip 包里的副本**，
+   源码一个字不动。 */
+const FONT_PATH_FIXES = [
+  ["../../assets/fonts/", "../fonts/"],
+  ["../assets/fonts/", "../fonts/"],
+];
+let rewritten = 0;
+for (const file of fs.readdirSync(path.join(OUT, "styles")).filter((n) => n.endsWith(".css"))) {
+  const abs = path.join(OUT, "styles", file);
+  const before = fs.readFileSync(abs, "utf8");
+  let after = before;
+  for (const [from, to] of FONT_PATH_FIXES) after = after.split(from).join(to);
+  if (after !== before) {
+    fs.writeFileSync(abs, after);
+    rewritten += (before.match(/url\(/g) ?? []).length;
+  }
+}
+if (rewritten) console.log(`   字体路径已重写：${rewritten} 处（zip 包布局与源码不同）`);
+
 const iconCount = copyDir(path.join(ROOT, "src", "icons"), path.join(OUT, "icons"));
 
 const fontCount = copyDir(path.join(ROOT, "assets", "fonts"), path.join(OUT, "fonts"));
@@ -173,15 +199,16 @@ base → fonts → fonts-latin → tokens → layout → components → utilitie
 
 \`styles/theme-presets.generated.css\` 里预置了若干套主色（清单见
 \`theme/presets.json\`，当前数量以它为准），每套是一个
-\`[data-brand="<id>"]\` 的变量块。用 \`<UiThemePicker />\` 或自己给 \`<html>\`
+\`[data-brand="<id>"]\` 的变量块。用 \`<UiBrandPicker />\` 或自己给 \`<html>\`
 写 \`data-brand\` 即可切换，全站生效：
 
 \`\`\`vue
-<UiThemePicker />
+<UiBrandPicker />
 \`\`\`
 
-**防首屏闪色**：把 \`THEME_BRAND_INIT_SCRIPT\` 内联进 \`index.html\` 的 \`<head>\`，
-和深浅色的 \`THEME_INIT_SCRIPT\` 并列。清单来自 \`theme/presets.json\`；
+**防首屏闪色**：调 \`brandInitScript(ids)\`（从组件的主题模块导入）拿到一段
+脚本，内联进 \`index.html\` 的 \`<head>\`，和深浅色的 \`THEME_INIT_SCRIPT\`
+并列。\`ids\` 就是 \`theme/presets.json\` 里的各套 id；
 要改成自己的几套，改它之后用仓库脚本 \`build-theme-presets.mjs\` 重新生成
 \`theme-presets.generated.css\`（本包不含该脚本，生成的变量块可以整段复制过来）。
 
@@ -194,7 +221,19 @@ base → fonts → fonts-latin → tokens → layout → components → utilitie
 import { UiModal, UiToast, useToast } from './vue'
 \`\`\`
 
-组件是 \`.ts\` / \`.vue\` 源码，需要 TypeScript + Vue 3.5+。
+组件是 \`.ts\` / \`.vue\` 源码，需要 **TypeScript + Vue 3.5+**，另需两个运行时依赖：
+
+\`\`\`bash
+npm i vue @floating-ui/vue
+\`\`\`
+
+\`@floating-ui/vue\` 是浮层定位（下拉、气泡、文字提示）用的 —— **本包不带
+它**，漏装时构建会在 \`UiTooltip.vue\` 处报「failed to resolve import」。
+
+**TypeScript 项目还要让 TS 认识 \`.vue\` 导入**：把 \`types/vue-shim.d.ts\`
+复制进你的项目源码目录（或加进 \`tsconfig\` 的 \`include\`）。它只是个补丁，
+**不是组件类型声明** —— 组件的类型随源码（\`.vue\` 里的 \`defineProps\`）由
+你的工具链自行推导。
 
 ### 4. 用图标
 
@@ -222,7 +261,7 @@ registerMyIcons()   // 界面图标 + 品牌图标一起注册
 | \`icons/\` | 两套图标 sprite（组件已内置数据，通常无需复制） | ${kb(size(path.join(OUT, "icons")))} |
 | \`fonts/\` | 思源黑体 101 分包 + Geist | ${kb(size(path.join(OUT, "fonts")))} |
 | \`vue/\` | 组件与 composable 源码 | ${kb(size(path.join(OUT, "vue")))} |
-| \`types/\` | 类型声明 | ${kb(size(path.join(OUT, "types")))} |
+| \`types/\` | \`.vue\` 导入补丁（不是组件类型声明） | ${kb(size(path.join(OUT, "types")))} |
 | \`theme/\` | 主题生成器与色彩数学 | ${kb(size(path.join(OUT, "theme")))} |
 
 准确的文件数与组件数见同目录 \`MANIFEST.md\` —— 它由打包脚本算出，不会与内容脱节。
@@ -289,30 +328,46 @@ console.log("5/6 压缩");
 const zipPath = path.join(ROOT, "dist-package.zip");
 if (fs.existsSync(zipPath)) fs.rmSync(zipPath);
 
+/* ⚠️ 压缩时要**带上外层目录**，且目录名要是使用者看得懂的
+   `ui-standards-<版本>`。早先压的是目录内容（`-Path "$OUT\*"`），
+   解压后 210 个文件直接倒进使用者当前目录 —— 与已有文件混在一起，
+   要清理都分不清哪些是包里的。
+   所以先复制出一份带名字的目录，再压这个目录本身。
+
+   ⚠️ 用 copyDir 而不是 fs.cpSync：实测 cpSync 在「中文路径 + 两百多个
+   文件」下会让 node **静默退出**（不抛异常、不打印，进程直接结束），
+   这正是本轮第一次改完没生效的原因。copyDir 是脚本里已有的实现。 */
+const zipRootName = `ui-standards-${pkg.version}`;
+const zipStage = path.join(ROOT, ".zip-stage");
+rmrf(zipStage);
+fs.mkdirSync(path.join(zipStage, zipRootName), { recursive: true });
+const stagedCount = copyDir(OUT, path.join(zipStage, zipRootName));
+if (stagedCount === 0) throw new Error("暂存目录为空 —— 压缩会产出空包");
+const staged = path.join(zipStage, zipRootName);
+
 try {
   const { execFileSync } = await import("node:child_process");
   if (process.platform === "win32") {
-    /*
-     * PowerShell 的 Compress-Archive 在所有 Windows 上都可用，
-     * 不依赖外部 zip 工具。注意 -Path 要指向目录内容（\*），
-     * 否则解压后会多一层 dist-package/ 目录。
-     */
+    /* PowerShell 的 Compress-Archive 在所有 Windows 上都可用，不依赖外部 zip 工具。
+       压**目录本身**（不带 `\*`）才会在压缩包里带一层外层目录。 */
     execFileSync(
       "powershell",
       [
         "-NoProfile",
         "-Command",
-        `Compress-Archive -Path '${OUT}\\*' -DestinationPath '${zipPath}' -CompressionLevel Optimal -Force`,
+        `Compress-Archive -Path '${staged}' -DestinationPath '${zipPath}' -CompressionLevel Optimal -Force`,
       ],
       { stdio: "pipe" },
     );
   } else {
-    execFileSync("zip", ["-qr", zipPath, "."], { cwd: OUT, stdio: "pipe" });
+    execFileSync("zip", ["-qr", zipPath, zipRootName], { cwd: zipStage, stdio: "pipe" });
   }
-  console.log(`  dist-package.zip  ${kb(fs.statSync(zipPath).size)}`);
+  console.log(`  dist-package.zip  ${kb(fs.statSync(zipPath).size)}  （解压得到 ${zipRootName}/）`);
 } catch (e) {
   console.warn("  ⚠ 压缩失败：" + String(e).slice(0, 120));
   console.warn("    目录已生成，可手动压缩 dist-package/");
+} finally {
+  fs.rmSync(zipStage, { recursive: true, force: true });
 }
 
 /* ---------- 6. 报告 ---------- */

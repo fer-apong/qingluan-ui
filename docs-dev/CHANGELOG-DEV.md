@@ -5647,3 +5647,166 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 | 转一圈 | 四次「下一张」回到第一张，全程按钮无禁用态 |
 
 测试从 29 条增到 34 条（新增卡片环形 5 条），全库 725 条通过。
+
+## 2026-11-19 · 演示样式与文档站外壳入层
+
+依据存档：无新决策
+
+> ⚠️ 「无新决策」这一行**不能加粗**。检查器的判据是
+> `依据存档` 后直接跟冒号再跟「无新决策」；写成 `**依据存档**：` 时
+> 中间隔了两个星号，正则匹配不到，检查报「缺少依据存档行」——
+> 而肉眼读起来完全正常（本轮踩过）。
+
+### 修改
+
+- **`docs/demo/*.css`（16 个）整体包进 `@layer demo`。** 它们在层外时会
+  **无条件压过所有组件样式**（`@layer` 的规则是「层内一律低于层外」，
+  与特异性、书写顺序都无关）。实测与组件同名的有 `modal` / `drawer` /
+  `dropdown__panel` / `page-head__title` / `card__text` / `tabs` / `tag` /
+  `field` / `img-frame` / `hero` / `container` 等几十处。
+- **`docs/docs.css`（文档站正文排版）与 `docs/nav.css`（外壳）包进
+  `@layer shell`。** 它们与演示样式是两个所有者，都在层外时只能靠特异性
+  打架 —— 实测首页文件清单的路径被 `code` 规则抢成灰底药丸
+  （演示样式表明确写了 `background: none; padding: 0`）。
+- `src/styles/index.css` 的层序声明：`… utilities → shell → demo → overrides`。
+- 新增 `scripts/check-demo-layer.mjs`（接入 `npm run check`）：查每个演示
+  样式表是否整表在 `@layer demo` 里、层序声明是否含 `demo` 与 `shell`、
+  以及**两者的先后**。
+- `check-overflow.mjs` 里两处「演示样式来自层外」的注释改成现行说法。
+
+### 三条量出来的规则（都容易写反）
+
+1. **后出现的层赢，所以 `shell` 必须排在 `demo` 之前。** 演示是「这一页的
+   内容」，外壳是「所有页共用的排版」，内容该能覆盖外壳。先写成
+   `demo → shell` 时实测不生效，首页路径仍是灰底药丸。
+2. **独立的 `<link>` 样式表要靠自己声明层序。** `docs.css` / `nav.css`
+   不经过 `index.css`，只靠 `index.css` 末尾那条声明时，`shell` 由
+   `@layer shell {}` 块首次引入并排到后面 —— 两个文件各加了一条
+   `@layer shell, demo;` 才稳定。
+3. **入层后特异性要高过组件里的元素选择器。** 演示表里同类规则的对手可能
+   是组件样式（如 `.prose code`，0,1,1）。层低的规则即使特异性更高也会输，
+   所以首页那条改成 `.filelist__row .filelist__path`。
+
+### 回归验证（1254 个采样元素，dev 与生产产物各比对一次）
+
+- 改前改后**全站只剩一处可见变化**：`form` 页 `.checklist` 的上边距
+  12 → 14px。原因是演示样式表里本来就写 14px，以前被文档站的区块间距
+  压住，入层后按作者本意生效。
+- 首页路径的 `padding` / `background` 恢复为 `0` / 透明，**dev 与
+  `vite preview` 的生产产物一致** —— 这一条单独验过，因为「dev 正常、
+  构建后垮」是这一层最典型的失败形态。
+- 断言造过一次故障：把层序写成 `demo → shell`，新检查报错并给出方向。
+
+### 未做
+
+- 没有把 `docs/components-page.css` 等**页面级**样式表入层（它们只作用于
+  组件页骨架，与演示样式无重名冲突）。
+- 没有改任何演示样式的数值，除了上面那条特异性调整。
+
+## 2026-11-19 · 安装包与文档站全面实测
+
+依据存档：无新决策
+
+### 怎么验的（不是看文档，是装一遍）
+
+**npm 路径**：`npm pack` 出 tarball → 在空目录 `npm i` → 用 `vite build`
+构建一个含按钮 / 图标 / 轮播的页面 → `vite preview` 起来量计算样式。
+
+**zip 路径**：解压 `dist-package.zip` → 同样搭项目 → 构建 → 比对产物。
+
+**文档站**：构建 71 页，逐页跑浏览器，抓控制台错误、空演示、死链。
+
+### 结果：npm 路径可用，zip 路径断过
+
+| 项 | 状态 |
+|---|---|
+| npm 安装 → 构建 | ✓ 字体 103 个进产物，按钮/图标/轮播全部渲染，零控制台错误 |
+| zip 安装 → 构建 | ✗ **字体全部断链**（已修，见下） |
+| 文档站 71 页 | ✓ 站内链接 943 条零死链；70 页零错误 |
+| 唯一 404 | `avatar` 页的 `does-not-exist.webp` —— 那是「加载失败降级」演示，故意为之 |
+| 演示真实性 | ✓ 抽查确认是真实 Vue 组件（`role="region"`、6 张 slide、3 张 inert） |
+
+### 修掉四个真缺陷
+
+1. **zip 包的字体路径全部断链（103 处）。** 源码里写 `../../assets/fonts/`
+   （相对 `src/styles/` 指仓库的 `assets/fonts/`），而包的目录结构是
+   `styles/` 与 `fonts/` 平级，同一路径指到包外。实测用 zip 构建时产物里
+   **一个字体文件都没有**，中文静默掉到系统字体。
+   修法：打包脚本复制样式后把路径重写成 `../fonts/`（**只改 zip 里的副本，
+   源码不动** —— npm 路径的目录结构与源码同构，那个相对路径正好成立）。
+2. **`UiThemePicker` 这个名字在两处仍是错的**（`brand-picker` 组件页与包
+   README 模板）。库里叫 `UiBrandPicker`，且源码注释明确写着「不留
+   `UiThemePicker` 别名」。文档里的代码块不参与编译，所以六段检查、
+   `vue-tsc`、构建全都通过 —— 又一个「只有把示例当代码跑才会暴露」的缺陷。
+3. **包 README 引用了不存在的 `THEME_BRAND_INIT_SCRIPT`。** 实际 API 是
+   `brandInitScript(ids)`（`src/vue/theme/init-script.ts`）。
+4. **包 README 没写 `@floating-ui/vue`。** zip 里是裸源码，漏装它时构建在
+   `UiTooltip.vue` 处直接失败 —— 实测第一条报错就是它。
+
+顺带澄清：`types/` 里只有 `vue-shim.d.ts`，是**给使用者项目认 `.vue` 导入
+的补丁**，不是组件类型声明。README 原写「类型声明 0.4 KB」会误导，已改。
+
+### 新增 `scripts/check-package.mjs`（已接入 npm run check）
+
+查四件事：CSS 里每个 `url()` 在包内可解析、关键目录齐全、入口与版本一致、
+源码里 import 的外部包必须在 README 里提到。
+
+⚠️ **这个检查第一版是假绿。** 它用 `path.resolve` + `existsSync` 判断，
+而检查跑在仓库里 —— `../../assets/fonts/x.woff2` 从 `dist-package/styles/`
+解析正好落到仓库的 `assets/fonts/`，文件当然存在，于是把已经断掉的路径
+判成 ✓。加「是否跳出包目录」的判断后才抓得到（造故障验证：101 项全报）。
+
+`dist-package/` 不进版本库，所以没有它时**跳过而不失败**（否则 clone 下来
+第一次 `npm run check` 就红，而原因只是还没打包）。
+
+### 仍未解决
+
+- **zip 解压后顶层铺开**（`Compress-Archive -Path "$OUT\*"` 压的是目录内容），
+  文件会倒进用户当前目录。要加外层目录得改压缩方式，本轮未动。
+- **`dist-docs/src/icons/` 出现在产物里** —— 那是图标页需要的静态资源
+  （被 `<a href>` 直接引用），不是源码泄漏，但它让产物多了 4 个文件。
+- **`tl-test.html`** 曾出现在旧产物里（本地调试残留，不在版本库）。
+  清空 `dist-docs/` 重建后消失 —— 说明**构建不会清理旧产物**，
+  发布前应 `rm -rf dist-docs` 再构建。
+
+## 2026-11-19 · zip 外层目录 + 文档站构建前清理
+
+依据存档：无新决策
+
+### 1. zip 解压不再污染用户目录
+
+打包脚本原来压的是目录**内容**（`Compress-Archive -Path "$OUT\*"`），
+解压后 210 个文件直接倒进使用者当前目录 —— 与已有文件混在一起，
+要清理都分不清哪些是包里的。
+
+改成先把产物复制到一个按版本命名的暂存目录，再压**目录本身**，
+解压得到 `ui-standards-2.17.0/`。
+
+⚠️ 暂存那一步**不能用 `fs.cpSync`**：实测在「中文路径 + 两百多个文件」下
+它会让 node **静默退出**（不抛异常、不打印、进程直接结束）——
+第一次改完打包脚本时没有任何报错，只是压缩那段没执行、zip 还是旧结构。
+改用脚本里已有的 `copyDir` 才正常。
+
+端到端复验：解压 → 建项目 → `npm i vue vite @vitejs/plugin-vue
+@floating-ui/vue` → `vite build` → 100 个 woff2 进产物、构建成功。
+
+### 2. 文档站构建前显式清理
+
+`build:docs` 串上 `clean:docs`（`scripts/clean-docs.mjs`）。
+
+原因是 Vite 的 `emptyOutDir` 只管它自己写的那一层，而
+`docs/vite.config.ts` 在 `closeBundle` 里还往 `outDir` 下拷
+`src/icons/`、`docs/icon-data/`。实测放一个多余文件后重新构建，
+它**不会消失** —— 旧产物会混进发布物（本轮真的见过：一个本地调试用的
+`tl-test.html` 出现在构建产物里）。
+
+⚠️ **这一步踩了两个坑，都指向同一件事：清目录必须校验结果。**
+
+- 写成 package.json 里的 `node -e "...require('fs')..."` 时，
+  引号在不同 shell 下解释不同，Git Bash 下**静默没删掉目录**。
+  改成独立脚本文件。
+- 就算独立成文件，`fs.rmSync(dir, { recursive: true, force: true })`
+  在本仓库的 Windows + 中文路径下**返回成功但目录还在** ——
+  `force: true` 把失败吞掉了，而脚本打印的还是「已清空」。
+  改成手写递归删除，并且**删完必须 `existsSync` 校验**：
+  没删干净就非零退出，不打印成功。

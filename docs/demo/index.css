@@ -1,3 +1,16 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
 /* ============================================================
    演示样式 · index（开始使用）
    ---------------------------------------------------------
@@ -89,7 +102,12 @@
 
 .filelist__row:last-child { border-bottom: 0; }
 
-.filelist__path {
+/* ⚠️ 选择器必须比 `.prose code`（0,1,1）更具体。
+   本文件整体在 @layer demo 里，而 `components` 层比 `demo` 层优先 ——
+   层的胜负先于特异性判定，所以「同一来源、不同层」时，层低的规则
+   即使特异性更高也会输。这条以前靠「演示表在层外」赢，入层后必须
+   把特异性提上去，否则首页文件清单里的路径会变成灰底药丸。 */
+.filelist__row .filelist__path {
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
   color: var(--text-brand);
@@ -180,4 +198,5 @@
 
 @media (max-width: 640px) {
   .landing-demo__row { grid-template-columns: 1fr; gap: var(--space-2); }
+}
 }
