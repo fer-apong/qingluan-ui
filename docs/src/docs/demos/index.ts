@@ -1,4 +1,4 @@
-import { defineComponent, h } from "vue";
+import { defineAsyncComponent, defineComponent, h } from "vue";
 import DemoButton from "./DemoButton.vue";
 import DemoAvatar from "./DemoAvatar.vue";
 import DemoCalendar from "./DemoCalendar.vue";
@@ -88,6 +88,12 @@ const cardVariant = variantOf(DemoCardSelect);
 const multiVariant = variantOf(DemoMultiSelect);
 const dateVariant = variantOf(DemoDatePicker);
 const carouselVariant = variantOf(DemoCarousel);
+
+/* 图表演示走异步加载 —— 必须先建组件再交给工厂，不能把
+   defineAsyncComponent 写进渲染函数（每次渲染都会造一个新组件）。 */
+const DemoChartAsync = defineAsyncComponent(() => import("./DemoChart.vue"));
+const chartVariant = (variant: string) =>
+  defineComponent({ setup: () => () => h(DemoChartAsync, { variant }) });
 
 /* 弹窗：注册名是 modal-<variant>，variant 由组件自己从 props 读。
    用 map 生成而不是手写 11 行 —— 名字与变体一一对应，漏写会立刻报错。 */
@@ -736,4 +742,14 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "carousel-vertical": carouselVariant("vertical"),
   "carousel-autoplay": carouselVariant("autoplay"),
   "carousel-thumbs": carouselVariant("thumbs"),
+
+  /* 图表。⚠️ 整个演示组件走异步加载：echarts 约 172 KB gzip，
+     静态引入会让 17 个页面全部下载（构建不报错，只是全站变慢）。
+     动态 import 让 Vite 切出独立 chunk，只有打开 charts.html 才取。
+     ⚠️ 必须**先**定义异步组件再进工厂 —— 在 render 里调
+        defineAsyncComponent 会每次重渲染都造一个新组件，图表会被
+        反复销毁重建，而且每次都重新下载。 */
+  "chart-bar": chartVariant("bar"),
+  "chart-line": chartVariant("line"),
+  "chart-card": chartVariant("card"),
 };

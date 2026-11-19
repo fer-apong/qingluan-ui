@@ -1,0 +1,180 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式。
+   层的顺序在 src/styles/index.css 声明：
+   reset → tokens → layout → components → utilities → demo → overrides。 */
+@layer demo {
+/* ============================================================
+   演示样式 · charts
+   ---------------------------------------------------------
+   只服务图表页的三个演示岛。正式项目不引入这个目录。
+
+   规范样式在 src/styles/ —— 改设计值去那里，不要在这里加。
+   ⚠️ 这里只摆位置与尺寸，不重新定义卡片、表格的边框圆角 ——
+      那些来自库的 .card / .table，自己写一份会把它压掉。
+   ============================================================ */
+
+.chartdemo {
+  margin-top: var(--space-4);
+}
+
+/* 演示舞台：与 form / images / icons 等页同一套外观。
+   ⚠️ 这一条必须在本文件里有 —— `.demo` 不是发布类，其它页的 demo/*.css
+      各写一份。漏掉时演示会直接浮在页面底色上，看起来「没有卡片」，
+      而构建与检查都不会报错。 */
+.demo {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 26px;
+  margin-top: 16px;
+}
+
+.chartdemo__title {
+  margin-bottom: var(--space-1);
+  font-size: var(--fs-h4);
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.chartdemo__caption {
+  margin-bottom: var(--space-3);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   图表舞台（ChartPanel.vue 的根）
+   ------------------------------------------------------------
+   **高度必须显式给**。ECharts 不认内容高度 —— 容器高度为 0 时它画
+   一块 0 高的画布，画面完全空白，而只在控制台留一句警告。实测漏了
+   这一条时 canvas 是 736 × 0，页面看起来就是「图没出来」。
+
+   用 px 档位而不是百分比：height: 100% 要求祖先链上每一层都有确定
+   高度，中途任何一层没给就塌成 0。
+   ============================================================ */
+.chartpanel {
+  margin-top: var(--space-2);
+}
+
+.chartpanel__host {
+  position: relative;
+  width: 100%;
+  height: 260px;
+}
+
+@media (min-width: 768px) {
+  .chartpanel__host {
+    height: 320px;
+  }
+}
+
+/* vue-echarts 的根是自定义元素 <x-vue-echarts>，它的内置样式是
+   100% × 100%；这里再写一次是防止那个样式被层序影响时图塌掉。 */
+.chartpanel__chart {
+  width: 100%;
+  height: 100%;
+}
+
+/* 加载中：只占位，不画骨架。
+   ⚠️ 不能给 background —— 图表本来就有自己的形状，一块灰底会让人以为
+      图已经出来、只是数据空白。 */
+.chartpanel__pending {
+  width: 100%;
+  height: 100%;
+}
+
+.chartpanel__failed {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-error-bg);
+  border: var(--border-width) solid var(--color-error-main);
+  color: var(--color-error-text);
+  font-size: var(--fs-ui);
+}
+
+/* 图表与数据表之间的间隔。卡片内边距已由 .card--pad 提供，
+   这里只加两块之间的呼吸。 */
+.chartpanel__table {
+  margin-top: var(--space-4);
+}
+
+/* ---------- 深色档 ----------
+   .dark-panel 只改背景与它自己声明的文字色；图表要正确取色还得让
+   整块令牌翻成深色值 —— 演示岛里挂了 data-theme="dark"。 */
+.chartdemo--line {
+  padding: var(--space-5);
+}
+
+/* 深色块里的标题要跟着翻成浅色：.dark-panel 只设了自己的
+   __title / __text，管不到这个类名。 */
+.chartdemo--line .chartdemo__title {
+  color: var(--color-neutral-100);
+}
+
+/* 卡片档的演示外壳：**不加白卡片**。
+   ⚠️ 它本身已经是 UiCard —— 再包一层 .demo 就是卡片套卡片，宽度被
+      内边距压到 640px 以下，还会触发数据表的卡片模式（4 行的表变成
+      4 张大卡）。演示要展示的是「图表作为卡片内容」，不是「卡片套卡片」。 */
+.chartdemo-plain {
+  margin-top: var(--space-4);
+  /* ⚠️ 必须比表格的卡片模式阈值（640px）宽出两层内边距。
+      写成 640 时，卡片内边距把它压到 592 —— 正好落进卡片模式，
+      4 行的数据表变成 4 张大卡，演示就不是「图表 + 表格」了。 */
+  max-width: 760px;
+}
+
+/* ---------- 卡片档 ----------
+   卡片里的图表矮一点：它是卡片的配图，不是主角 ——
+   数据表已经在旁边给了完整数值。
+   ⚠️ 同时限宽并居中。环形图的直径取 min(容器宽, 容器高)，卡片在宽屏
+      有近 700px 时，一个 240px 高的饼只画出 140px 直径 —— 两侧各留
+      两三百像素空白，看起来像「图没撑开」。限宽之后那圈留白是有意的
+      构图，不是缺陷。 */
+.chartdemo--card .chartpanel__host {
+  height: 240px;
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+.chartdemo--card .chartdemo__caption {
+  margin-bottom: var(--space-2);
+}
+
+/* ---------- 选型对照：几个库并排 ---------- */
+.chartdemo-pick {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  margin-top: var(--space-4);
+}
+
+.chartdemo-pick__item {
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
+
+/* 被选中的那一项：左侧一道品牌色边，不整圈变色 ——
+   整圈变色会被读成「可点击的卡片」。 */
+.chartdemo-pick__item--chosen {
+  border-left: 3px solid var(--border-brand);
+}
+
+.chartdemo-pick__name {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.chartdemo-pick__meta {
+  margin-top: var(--space-1);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+}

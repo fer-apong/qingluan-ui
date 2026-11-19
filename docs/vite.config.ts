@@ -72,6 +72,7 @@ const PAGES = [
   "form",
   "images",
   "icons",
+  "charts",
   "components",
   "classes",
   "i18n",

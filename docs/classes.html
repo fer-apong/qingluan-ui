@@ -176,7 +176,7 @@
         <tr data-name="container" data-note="">
           <td data-label="类名" class="mono cs-name">.container</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;container&quot;&gt;…&lt;/div&gt;</code></td>
-          <td data-label="演示页" class="cs-demo"><a href="colors.html">colors</a> · <a href="components.html">components</a> · <a href="dark.html">dark</a></td>
+          <td data-label="演示页" class="cs-demo"><a href="charts.html">charts</a> · <a href="colors.html">colors</a> · <a href="components.html">components</a></td>
           <td data-label="来源" class="mono cs-src">layout.css:75</td>
         </tr>
         <tr data-name="container--narrow" data-note="正文容器：固定 720px，中文约 40 字一行">
@@ -2552,7 +2552,7 @@
         <tr data-name="hl" data-note="行高亮 —— 用 tint-2 而不是 tint。⚠️ tint（primary-50）与表头（neutral-100）的明度几乎相同，两者摆在同一张表里，高亮行看起来就成了第二行表头（实测踩到过）。tint-2 是深一档的 primary-100，白底上能明确区分：#bae5e2 vs #f4f4f4。文字用 --text-on-tint，压这一档 ≥4.5:1。">
           <td data-label="类名" class="mono cs-name">.hl</td>
           <td data-label="说明与写法" class="cs-note">行高亮 —— 用 tint-2 而不是 tint。⚠️ tint（primary-50）与表头（neutral-100）的明度几乎相同，两者摆在同一张表里，高亮行看起来就成了第二行表头（实测踩到过）。tint-2 是深一档的 primary-100，白底上能明确区分：#bae5e2 vs #f4f4f4。文字用 --text-on-tint，压这一档 ≥4.5:1。</td>
-          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a> · <a href="dark.html">dark</a> · <a href="form.html">form</a></td>
+          <td data-label="演示页" class="cs-demo"><a href="charts.html">charts</a> · <a href="components.html">components</a> · <a href="dark.html">dark</a></td>
           <td data-label="来源" class="mono cs-src">components.css:1925</td>
         </tr>
         <tr data-name="ok" data-note="语义色文字 —— 用于「通过 / 不通过」这类判定列。⚠️ 选择器必须同时覆盖 `td.ok` 和 `td .ok`：页面里这两类类名全部直接写在 &lt;td&gt; 上（class=&quot;no&quot;、&quot;num no&quot; 等），原选择器 `td .ok` 是后代选择器，一个都没匹配到 —— 判定列一直是默认正文色，不报错、也看不出来。语义色还要用 token：写死 #2f7d4f 在深色底上只有 2:1。">
@@ -2581,8 +2581,8 @@
         <tbody>
         <tr data-name="tablewrap" data-note="">
           <td data-label="类名" class="mono cs-name">.tablewrap</td>
-          <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;tablewrap&quot;&gt;主色阶 档位色值白字对比用在哪&lt;/div&gt;</code></td>
-          <td data-label="演示页" class="cs-demo"><a href="colors.html">colors</a> · <a href="components.html">components</a> · <a href="dark.html">dark</a></td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;tablewrap&quot;&gt;…&lt;/div&gt;</code></td>
+          <td data-label="演示页" class="cs-demo"><a href="charts.html">charts</a> · <a href="colors.html">colors</a> · <a href="components.html">components</a></td>
           <td data-label="来源" class="mono cs-src">components.css:1961</td>
         </tr>
         </tbody>
@@ -5443,8 +5443,8 @@
         </tr>
         <tr data-name="note" data-note="提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义">
           <td data-label="类名" class="mono cs-name">.note</td>
-          <td data-label="说明与写法" class="cs-note">提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义<br><code class="cs-snippet">&lt;div class=&quot;note&quot;&gt;…&lt;/div&gt;</code></td>
-          <td data-label="演示页" class="cs-demo"><a href="colors.html">colors</a> · <a href="components.html">components</a> · <a href="dark.html">dark</a></td>
+          <td data-label="说明与写法" class="cs-note">提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义<br><code class="cs-snippet">&lt;div class=&quot;note warn&quot;&gt;…&lt;/div&gt;</code></td>
+          <td data-label="演示页" class="cs-demo"><a href="charts.html">charts</a> · <a href="colors.html">colors</a> · <a href="components.html">components</a></td>
           <td data-label="来源" class="mono cs-src">prose.css:144</td>
         </tr>
         <tr data-name="note--warn" data-note="提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义" data-undemo="1">
@@ -5534,7 +5534,7 @@
         <tr data-name="u-sr-only" data-note="视觉隐藏、屏幕阅读器仍可读。不要用 display:none —— 那会让读屏软件也跳过。">
           <td data-label="类名" class="mono cs-name">.u-sr-only</td>
           <td data-label="说明与写法" class="cs-note">视觉隐藏、屏幕阅读器仍可读。不要用 display:none —— 那会让读屏软件也跳过。</td>
-          <td data-label="演示页" class="cs-demo"><a href="colors.html">colors</a> · <a href="components.html">components</a> · <a href="dark.html">dark</a></td>
+          <td data-label="演示页" class="cs-demo"><a href="charts.html">charts</a> · <a href="colors.html">colors</a> · <a href="components.html">components</a></td>
           <td data-label="来源" class="mono cs-src">utilities.css:18</td>
         </tr>
         <tr data-name="u-scroll-x" data-note="横向滚动容器。⚠️ 必须同时满足两条才不会「滚不到第一项」：1. 不要在滚动容器上写 justify-content: flex-end 2. 子项设 flex: none（否则中文会被压成一列一个字）见「注意事项」页第 04 节。" data-undemo="1">

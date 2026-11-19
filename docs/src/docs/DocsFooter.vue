@@ -5,14 +5,10 @@
     nav-label="页脚"
     compact
   >
-    <template #logo>
-      <span class="docs-brand-mark" aria-hidden="true"></span>
-      <span class="docs-brand-text">通用 UI 规范</span>
-    </template>
-
-    <!-- 后台式页脚只有一行：品牌 · 版本 · 回到顶部。
-         导航链接不在这里重复 —— 左侧栏已经完整列出了所有页面，
-         页脚再铺一版就是第二份导航，两处迟早对不上。 -->
+    <!-- 不传 #logo：品牌名与色块已经固定在左侧导航顶部，
+         页脚再写一遍是同一信息的第二次出现。
+         UiSiteFooter 的 compact 形态本来就允许没有品牌 ——
+         不传 brand、也不写 #logo 时整块不渲染，版权自然落到左侧。 -->
     <template #meta>
       <span>{{ version }}</span>
     </template>
@@ -34,7 +30,11 @@ import { VERSION } from "./site";
      改，改漏一处就出现「侧栏有、页脚没有」。
      与「目录只有一份真相」是同一个判断。
 
-   「回到顶部」不在这里：它是随滚动出现的悬浮按钮，见 UiBackToTop。
+   为什么不放品牌：
+     品牌标记在左侧导航顶部，位置固定、始终可见。页脚那一份需要用户
+     滚到底才看得到，没有信息价值，只是占位。
+
+   「回到顶部」也不在这里：它是随滚动出现的悬浮按钮，见 UiBackToTop。
    放在页脚等于要求用户先滚到底才能用，而它解决的就是「不想滚到底」。
 
    版本号仍来自 site.ts，与工具条同源。

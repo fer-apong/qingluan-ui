@@ -5810,3 +5810,48 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
   `force: true` 把失败吞掉了，而脚本打印的还是「已清空」。
   改成手写递归删除，并且**删完必须 `existsSync` 校验**：
   没删干净就非零退出，不打印成功。
+
+
+## 2026-11-19 · 图表规范页与选型（v2.18.0）
+
+**依据存档**：[archive/2026-11-19-图表现范页与选型.md](archive/2026-11-19-图表现范页与选型.md)
+
+### 新增
+
+- **`docs/charts.html` 图表页。** 一级导航「图表」，放在「图标」之后 ——
+  两者都是「往页面里放外部资产」的规范页，图表不是本库的组件。
+  六节：选型对照 / 安装与按需注册 / 与令牌对齐 / 放进页面 / 无障碍 / 边界与验收。
+- **三个图表演示岛**（`chart-bar` / `chart-line` / `chart-card`），以及
+  `docs/src/docs/demos/` 下的六个新文件：`DemoChart.vue`（三个 variant）、
+  `ChartPanel.vue`（图 + 数据表）、`useChart.ts`（挂载状态机）、
+  `chart-theme.ts`（令牌 → ECharts 主题）、`chart-echarts.ts`（注册表）、
+  `chart-runtime.ts`（动态加载）。
+- **`docs/demo/charts.css`**，整表包在 `@layer demo` 里。
+
+### 修改
+
+- **`site.ts` / `docs/vite.config.ts` / `DocsSidebar.vue`** 三处同步：
+  NAV_LINKS、PAGES、GROUPS 各加一行，`check-docs-nav` 对账通过
+  （72 个构建页 / 18 个导航项）。
+- **`package.json` 的 devDependencies 新增 `echarts@^6.1.0` 与
+  `vue-echarts@^8.3.2`。** 只在仓库里用（文档站演示与类型检查），
+  **不进发布包、不成为使用方的依赖**。
+- **`docs/classes.json` / `docs/classes.html` 重新生成** —— 新页面引用了
+  `.container` / `.tablewrap` / `tr.hl td`，演示索引跟着变。
+- 版本 `2.17.1` → **`2.18.0`**（新增页面 = 次版本），七处安装 tag 与首页
+  版本标记同步。
+
+### 这一轮量出来的数据
+
+| 量了什么 | 结果 |
+|---|---|
+| ECharts 默认色板压白卡片 | 九色里六个低于 3:1（最低 `#ffd10a` 1.46:1） |
+| `var(--token)` 交给 ECharts | canvas 画成默认灰（像素 84,85,90）；SVG 得到 `fill="none"`，图形消失 |
+| 字体就绪前后 canvas 像素 | 差值为 0；`measureText` 180 → 217.86 —— 字体确实加载了，画布没重绘 |
+| tooltip 的 z-index | 源码写死 9999999；`extraCssText` 里的 `calc()` 能正常求值（125） |
+| 按需注册后的图表 chunk | **194.77 KB gzip**（`571.86 KB` 原始体积）；命名空间导入会拖进地图解析与自定义图形，大到约 1.1 MB |
+| 主包是否变大 | 没有：首页仍是 4 个 JS，`main` 165.27 KB gzip 未变；图表页 6 个 JS |
+
+### 删除
+
+- 无。
