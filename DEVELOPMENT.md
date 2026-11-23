@@ -556,6 +556,10 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 2. 在 `demos/index.ts` 的 `FORM_DEMOS` 注册名字
 3. 页面里加挂载点
 
+页面与注册表**双向对账**，由 `check-component-pages` 管：页面写了没注册的名字、
+注册了却没有任何页面挂载的名字（静态 import 下的死代码），`npm run check`
+都会失败。
+
 **每个演示岛会拿到独立的 `idPrefix`** —— 多个 `createApp` 各自从 0 开始编号，
 不设前缀会让不同岛的字段撞 id，标签的 `for` 指向别处的输入框。
 
@@ -696,7 +700,8 @@ npm run check                              # 含 check-docs-truth 与 check-comp
 - HTML 容器配对 → `docs/check-structure.mjs`
 - 视口与运行时错误 → `scripts/check-overflow.mjs`
 - 组件页内容规范 → `scripts/check-component-pages.mjs`：
-  每个演示后面必须紧跟代码块、演示岛必须已注册、六段齐全、⑤ 边界非空
+  每个演示后面必须紧跟代码块、演示岛与注册表双向对账（手写页 `data-demo`
+  同查、注册名必须有人挂载）、六段齐全、⑤ 边界非空
 - 主题可用性（22 项）→ `src/theme/build-theme.mjs` 内置校验；预置主题的
   数据完整性（id 合法、色值不重复、色阶与文字色达标）→
   `scripts/build-theme-presets.mjs`

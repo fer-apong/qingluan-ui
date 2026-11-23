@@ -44,7 +44,7 @@ import {
   DemoPageHead, DemoProse, DemoProseCode, DemoSkeleton, DemoSteps,
   DemoTooltip, DemoVisuallyHidden,
   DemoSiteHeader, DemoSiteFooter, DemoThemeToggle, DemoThemePicker, DemoLocaleProvider,
-  DemoStepTabs, DemoStepTabsDynamic, DemoBackToTop, DemoIconButton, DemoIconInterface, DemoIconSizes,
+  DemoStepTabs, DemoStepTabsDynamic, DemoBackToTop, DemoIconButton, DemoIconInterface,
   DemoIconButtonIcons, DemoIconButtonToggle,
   DemoIconWall, DemoBrandWall, DemoRegisteredIcon,
 } from "./DemoExtras";
@@ -298,7 +298,6 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "skeleton-states": defineComponent({
     setup: () => () => h(DemoSkeleton, { variant: "states" }),
   }),
-  card: DemoCard,
   /* ① 外观拆成两个岛：「一个变体只演示一件事」 */
   "card-basic": defineComponent({ setup: () => () => h(DemoCard, { variant: "basic" }) }),
   "card-interactive": defineComponent({
@@ -378,7 +377,6 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "icon-button-toggle": DemoIconButtonToggle,
   "icon-button-icons": DemoIconButtonIcons,
   "icon-interface": DemoIconInterface,
-  "icon-sizes": DemoIconSizes,
   "icon-wall": DemoIconWall,
   "brand-wall": DemoBrandWall,
   "registered-icon": DemoRegisteredIcon,
@@ -462,11 +460,6 @@ export const FORM_DEMOS: Record<string, unknown> = {
     setup: () => () => h(DemoToast, { variant: "options" }),
   }),
 
-  upload: DemoUpload,
-  slider: DemoSlider,
-  "card-select": DemoCardSelect,
-  "multi-select": DemoMultiSelect,
-  "date-picker": DemoDatePicker,
   "site-header": DemoSiteHeader,
   /* 页头的三种形态：单行 / 两行 / 三层 */
   "site-header-two": defineComponent({
@@ -537,7 +530,7 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "avatar-fallback": defineComponent({ setup: () => () => h(DemoAvatar, { variant: "fallback" }) }),
   "avatar-menu": defineComponent({ setup: () => () => h(DemoAvatar, { variant: "menu" }) }),
   "avatar-table": defineComponent({ setup: () => () => h(DemoAvatar, { variant: "table" }) }),
-  /* 日历：基础 / 周历 / 农历开关 / 禁用 / 起始日 / 三个菜谱 / 键盘 */
+  /* 日历：基础 / 周历 / 农历开关 / 禁用 / 起始日 / 三个菜谱 */
   "calendar-basic": defineComponent({ setup: () => () => h(DemoCalendar, { variant: "basic" }) }),
   "calendar-week": defineComponent({ setup: () => () => h(DemoCalendar, { variant: "week" }) }),
   "calendar-holiday": defineComponent({
@@ -564,7 +557,6 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "calendar-scene-heatmap": defineComponent({
     setup: () => () => h(DemoCalendar, { variant: "scene-heatmap" }),
   }),
-  "calendar-keys": defineComponent({ setup: () => () => h(DemoCalendar, { variant: "keys" }) }),
   /* 折叠面板：基础 / 摘要 / 手风琴 / 标题层级 / 禁用 / 受控 */
   "collapse-basic": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "basic" }) }),
   "collapse-extra": defineComponent({ setup: () => () => h(DemoCollapse, { variant: "extra" }) }),
