@@ -1,0 +1,32 @@
+/* ============================================================
+   区块页舞台（block-form.html / block-login.html 共用）
+   ------------------------------------------------------------
+   只装「演示岛外面那层」。装配体内部的类在各自的 SFC 里，
+   随代码一起被使用方复制 —— 这里不出现装配内部的名字。
+
+   ⚠️ 与 .shapedemo 的刻意差异：不设 overflow。表单里的日历
+      面板要能伸出舞台下缘，overflow 一裁它就被切掉半截
+      （DEVELOPMENT.md 浮层演示格的同一条规矩）。
+   ============================================================ */
+@layer demo {
+  .blockdemo {
+    margin-top: 16px;
+    padding: 20px 20px 20px 24px;
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--border-brand);
+    border-radius: var(--radius-media);
+  }
+
+  /* 表单装配的限宽：真实项目里这一层由使用方的页面容器决定 */
+  .blockdemo__stage {
+    max-width: 720px;
+  }
+
+  /* 登录舞台：给一段固定高度模拟「一页」，底色用页面表面色 */
+  .blockdemo__auth {
+    height: 480px;
+    display: grid;
+    background: var(--surface-subtle);
+    border-radius: var(--radius-media);
+  }
+}

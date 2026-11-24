@@ -39,6 +39,8 @@ import DemoLanding from "./DemoLanding.vue";
 import DemoInstallSteps from "./DemoInstallSteps.vue";
 import DemoCountdown from "./DemoCountdown.vue";
 import DemoNumberAnimation from "./DemoNumberAnimation.vue";
+import DemoBlockForm from "./DemoBlockForm.vue";
+import DemoBlockLogin from "./DemoBlockLogin.vue";
 import {
   DemoBreadcrumb, DemoCard, DemoEmpty, DemoIcon, DemoList,
   DemoPageHead, DemoProse, DemoProseCode, DemoSkeleton, DemoSteps,
@@ -744,4 +746,10 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "chart-bar": chartVariant("bar"),
   "chart-line": chartVariant("line"),
   "chart-card": chartVariant("card"),
+
+  /* 区块（装配层参考实现）。⚠️ 不带 variant —— 这个文件会被原样复制进
+     使用方项目，变体脚手架属于噪音。注册名即区块名，与 docs/block-*.html
+     一一对应；代码同源由 scripts/check-blocks.mjs 强制比对。 */
+  "block-form": DemoBlockForm,
+  "block-login": DemoBlockLogin,
 };

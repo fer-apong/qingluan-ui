@@ -81,6 +81,7 @@ const GROUPS: Array<{ id: string; title: string; files: string[] }> = [
     title: "组件",
     files: ["form.html", "components.html", "icon-picker.html", "classes.html"],
   },
+  { id: "blocks", title: "区块", files: ["blocks.html", "block-form.html", "block-login.html"] },
   { id: "guide", title: "指南", files: ["i18n.html", "images.html", "pages.html", "patterns.html"] },
 ];
 

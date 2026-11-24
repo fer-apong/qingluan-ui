@@ -176,7 +176,14 @@ if (LIST_ONLY) {
    pages.html 尤其要紧 —— 它的演示就是「可复制的骨架」本身，
    演示与代码不一致等于教错。 */
 const DEMO_HTML_RE = /data-demo="([a-z0-9-]+)"/g;
-const TEACHING_PAGES = new Set(["typesetting.html", "i18n.html", "pages.html"]);
+const TEACHING_PAGES = new Set([
+  "typesetting.html",
+  "i18n.html",
+  "pages.html",
+  /* 区块页：演示就是可复制的装配代码本身，「演示 + 紧跟代码块」更不能破 */
+  "block-form.html",
+  "block-login.html",
+]);
 const htmlPages = fs
   .readdirSync(ROOT_DOCS)
   .filter((f) => f.endsWith(".html"))

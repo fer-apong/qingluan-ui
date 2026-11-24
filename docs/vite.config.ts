@@ -79,6 +79,9 @@ const PAGES = [
   "icon-picker",
   "pages",
   "patterns",
+  "blocks",
+  "block-form",
+  "block-login",
   ...componentPages,
 ];
 
