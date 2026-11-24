@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 785
+    "total": 789
   },
   "groups": [
     {
@@ -1048,7 +1048,35 @@
           "name": "row--center",
           "selector": ".row--center",
           "kind": "布局",
-          "note": "垂直居中：一行里高度不同的项（输入框 + 分隔符 + 按钮）对齐用。写成类而不是行内 style —— 行内样式在 CSP 下会被拦，而且这类对齐在表单里出现频率很高，值得有一个固定写法。",
+          "note": "行的对齐，一套两个轴主轴（水平）修饰不加前缀：默认从左排，.row--center 居中、.row--end 靠右。操作行靠右是固定写法 —— 右手鼠标是多数，主操作放右侧缩短移动距离；也用于「取消靠左、确认靠右」的对话框底部。写成类而不是行内 style —— 行内样式在 CSP 下会被拦，而且这类对齐出现频率很高，值得有固定写法。",
+          "file": "layout.css"
+        },
+        {
+          "name": "row--end",
+          "selector": ".row--end",
+          "kind": "布局",
+          "note": "行的对齐，一套两个轴主轴（水平）修饰不加前缀：默认从左排，.row--center 居中、.row--end 靠右。操作行靠右是固定写法 —— 右手鼠标是多数，主操作放右侧缩短移动距离；也用于「取消靠左、确认靠右」的对话框底部。写成类而不是行内 style —— 行内样式在 CSP 下会被拦，而且这类对齐出现频率很高，值得有固定写法。",
+          "file": "layout.css"
+        },
+        {
+          "name": "row--v-center",
+          "selector": ".row--v-center",
+          "kind": "布局",
+          "note": "交叉轴（垂直）修饰带 v-：默认从顶排，.row--v-center 居中、.row--v-end 靠底。一行里高低不齐的项（输入框 + 分隔符 + 按钮、标签 + 多行文本）对齐用。",
+          "file": "layout.css"
+        },
+        {
+          "name": "row--v-end",
+          "selector": ".row--v-end",
+          "kind": "布局",
+          "note": "交叉轴（垂直）修饰带 v-：默认从顶排，.row--v-center 居中、.row--v-end 靠底。一行里高低不齐的项（输入框 + 分隔符 + 按钮、标签 + 多行文本）对齐用。",
+          "file": "layout.css"
+        },
+        {
+          "name": "divider",
+          "selector": ".divider",
+          "kind": "布局",
+          "note": "分割线：页面级装配里给字段分组之间做轻分隔（表单页、设置页、详情页）。用类不用裸 hr —— 裸 hr 会吃到 UA 默认边框；语义仍是 <hr>，读屏当分隔符。配 .stack 使用时间距由 gap 出，不另加 margin。",
           "file": "layout.css"
         },
         {

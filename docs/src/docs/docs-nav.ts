@@ -10,7 +10,9 @@ import { setCurrentFile } from "./shell-state";
    挂载，切换越频繁越明显。
 
    换的是「内容」，不是整页：
-     · 只取目标页的 .container
+     · 取目标页 docs-columns 下的**全部顶层内容块** —— 大多数页面只有
+       一个 .container，但 layout.html 这类页面有多个顶层区块（通栏
+       舞台、独立 section），只换第一个会把后面的章节整个截丢
      · 页级样式（demo/*.css、components-page.css）按需加载 / 卸载
      · 页级脚本按原顺序重放（内联脚本 + 主题运行时）
      · 外壳脚本（主题初始化、侧栏模式）不重放，它们已经生效
@@ -32,7 +34,8 @@ interface PageContentHooks {
 interface PagePayload {
   url: URL;
   title: string;
-  container: HTMLElement;
+  /** docs-columns 下的全部顶层内容块（不含目录挂载点） */
+  blocks: HTMLElement[];
   styles: string[];
   steps: ScriptStep[];
 }
@@ -120,10 +123,25 @@ function prefetch(url: URL): void {
 
 function parsePage(html: string, url: URL): PagePayload {
   const doc = new DOMParser().parseFromString(html, "text/html");
-  const container =
-    doc.querySelector<HTMLElement>(".docs-columns > .container") ??
-    doc.querySelector<HTMLElement>(".container");
-  if (!container) throw new Error("目标页没有 .container");
+  const columns = doc.querySelector<HTMLElement>(".docs-columns");
+  /* 顶层内容块 = docs-columns 的直接子元素，剥掉目录挂载点与骨架宿主。
+     不能只取第一个 .container：layout.html 有通栏舞台与独立 section，
+     只换一个会把 02 之后的章节全部截丢（软导航进布局页实测只剩 4 KB）。 */
+  let blocks: HTMLElement[] = columns
+    ? ([...columns.children].filter(
+        (el): el is HTMLElement =>
+          el.id !== "docs-toc" &&
+          el.id !== "docs-footer" &&
+          !el.classList.contains("docs-loading-host") &&
+          el.tagName !== "SCRIPT",
+      ) as HTMLElement[])
+    : [];
+  if (blocks.length === 0) {
+    /* 兜底：外壳没注入的页面至少还有一个裸 .container 可换 */
+    const container = doc.querySelector<HTMLElement>(".container");
+    if (!container) throw new Error("目标页没有可替换的内容块");
+    blocks = [container];
+  }
 
   const styles = [...doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')]
     .filter((link) => {
@@ -159,7 +177,7 @@ function parsePage(html: string, url: URL): PagePayload {
     steps.push({ kind: "inline", code });
   }
 
-  return { url, title: doc.title, container, styles, steps };
+  return { url, title: doc.title, blocks, styles, steps };
 }
 
 /* 首屏的页级样式是页面自己带进来的，没有标记时补一个 ——
@@ -228,12 +246,12 @@ async function runScripts(steps: ScriptStep[]): Promise<void> {
   }
 }
 
-function mountSkeleton(columns: HTMLElement, oldContainer: HTMLElement | null): void {
+function mountSkeleton(columns: HTMLElement, oldBlocks: HTMLElement[]): void {
   if (skeletonHost) return;
   /* 旧内容直接移除，不留着占位：
      留着会让骨架只占顶部一小段、下面留一大片空白（旧内容已不可见），
      看起来像「页面加载了一半」。高度跳变由骨架自身的篇幅兜住。 */
-  oldContainer?.remove();
+  for (const el of oldBlocks) el.remove();
   columns.dataset.loading = "true";
   window.scrollTo({ top: 0, behavior: "auto" });
 
@@ -367,7 +385,13 @@ async function navigate(
   }
 
   const token = ++navToken;
-  const oldContainer = columns.querySelector<HTMLElement>(":scope > .container");
+  /* 旧顶层内容块：docs-columns 的直接子元素里，除目录与骨架宿主外的全部 */
+  const oldBlocks = [...columns.children].filter(
+    (el) =>
+      el.id !== "docs-toc" &&
+      el.id !== "docs-footer" &&
+      !el.classList.contains("docs-loading-host"),
+  ) as HTMLElement[];
 
   /* 高亮先走：内容还要等一次抓取，但「我点了哪一项」应该立刻有反馈。
      万一抓取失败退回整页跳转，这次高亮也会随新页面重来，不会留下错的。 */
@@ -377,7 +401,7 @@ async function navigate(
      加一块骨架反而变成闪烁。历史导航不显示 —— 那一下应该是即时的。 */
   if (!options.fromHistory) {
     skeletonTimer = window.setTimeout(() => {
-      if (token === navToken) mountSkeleton(columns, oldContainer);
+      if (token === navToken) mountSkeleton(columns, oldBlocks);
     }, SKELETON_DELAY);
   }
 
@@ -406,8 +430,11 @@ async function navigate(
   hooks.unmount();
   window.DocsPage?.cleanup();
 
-  oldContainer?.remove();
-  columns.insertBefore(payload.container, columns.querySelector("#docs-toc"));
+  /* 旧内容全部移除（骨架挂过时已在 DOM 外，remove 是无害的空操作），
+     新内容按源页顺序整组插入 —— 多顶层区块页才不会只剩第一块。 */
+  for (const el of oldBlocks) el.remove();
+  const toc = columns.querySelector("#docs-toc");
+  for (const block of payload.blocks) columns.insertBefore(block, toc);
 
   document.title = payload.title;
   renderedPath = url.pathname;
@@ -428,7 +455,9 @@ async function navigate(
 
   /* 焦点移到新页面的标题：读屏会播报新页面，Tab 也从正文开始，
      不落在已经消失的「刚才点的那个导航项」上。 */
-  const heading = payload.container.querySelector<HTMLElement>("h1");
+  const heading = payload.blocks
+    .map((block) => block.querySelector<HTMLElement>("h1"))
+    .find(Boolean);
   if (heading) {
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });

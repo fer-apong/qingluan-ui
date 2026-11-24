@@ -2803,6 +2803,12 @@ async function main() {
         /* 组件页挑「表单」底下的：那一层的子项是扁平的一列，展开一次就到。
            「组件」底下还套着分类，要多展一层，测的不是这里要守的东西。 */
         { from: "dark", to: "components/input", expect: "UiInput 单行输入框", demos: true, expand: "表单" },
+        /* 多顶层区块页专测：layout.html 是全站唯一 docs-columns 下有多个
+           顶层块的页（通栏舞台 + 独立 section）—— 软导航只换第一个
+           .container 的实现会把 02 之后的章节截丢，这里按 h2 全量对账；
+           再从它切走一次，确认旧顶层块被清干净、没有内容残留。 */
+        { from: "index", to: "layout", expect: "布局", multi: true, h2Count: 9 },
+        { from: "layout", to: "colors", expect: "颜色系统", noStale: "垂直节奏" },
       ];
 
       for (const spec of probes) {
@@ -2853,7 +2859,7 @@ async function main() {
         await page.waitForTimeout(1400);
 
         const result = await page.evaluate(
-          (selector) => ({
+          ({ selector, noStale }) => ({
             url: location.pathname.split("/docs/")[1],
             shellKept:
               document.querySelector("#docs-sidebar .side-nav")?.getAttribute("data-probe") === "1" &&
@@ -2862,10 +2868,15 @@ async function main() {
             h1: document.querySelector(".docs-columns > .container h1")?.textContent?.trim() ?? "",
             active: document.querySelector('#docs-sidebar [aria-current="page"]')?.textContent?.trim() ?? "",
             containers: document.querySelectorAll(".docs-columns > .container").length,
+            h2Count: document.querySelectorAll(".docs-columns h2").length,
+            staleFound: noStale ? (document.body.textContent ?? "").includes(noStale) : false,
             scriptOutput: selector ? document.querySelectorAll(selector).length : -1,
             demosFilled: [...document.querySelectorAll("[data-demo]")].filter((n) => n.children.length).length,
           }),
-          spec.needsScale ? "#scaleTable tr" : spec.chips ?? null,
+          {
+            selector: spec.needsScale ? "#scaleTable tr" : spec.chips ?? null,
+            noStale: spec.noStale ?? null,
+          },
         );
 
         if (!result.shellKept) {
@@ -2875,11 +2886,27 @@ async function main() {
             reason: "软导航时外壳被重建（侧栏/工具条/页脚至少一个换了实例）—— 切页会闪占位灰块",
           });
         }
-        if (result.containers !== 1) {
+        if (spec.multi ? result.containers < 2 : result.containers !== 1) {
           failures.push({
             page: `${spec.from} → ${spec.to}`,
             width: "—",
-            reason: `正文容器有 ${result.containers} 个，应恰好 1 个 —— 旧内容没被替换或替换失败`,
+            reason: spec.multi
+              ? `顶层内容块只剩 ${result.containers} 个容器 —— 多顶层区块页被截断（软导航只换了第一个 .container）`
+              : `正文容器有 ${result.containers} 个，应恰好 1 个 —— 旧内容没被替换或替换失败`,
+          });
+        }
+        if (spec.h2Count && result.h2Count !== spec.h2Count) {
+          failures.push({
+            page: `${spec.from} → ${spec.to}`,
+            width: "—",
+            reason: `目标页 h2 有 ${result.h2Count} 个，应 ${spec.h2Count} 个 —— 顶层区块丢失`,
+          });
+        }
+        if (result.staleFound) {
+          failures.push({
+            page: `${spec.from} → ${spec.to}`,
+            width: "—",
+            reason: `上一页的内容残留（仍能搜到「${spec.noStale}」）—— 旧顶层块没被清掉`,
           });
         }
         if (result.h1 !== spec.expect) {

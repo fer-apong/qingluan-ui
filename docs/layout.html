@@ -448,6 +448,87 @@
       标称的等分也会偏。只是横向通常由内层卡片承担内边距，不容易踩到。
     </div>
 
+    <h3>⑤ 行的对齐与分隔线</h3>
+    <p class="sub">行的对齐是一套两个轴，命名规则统一：<b>主轴（水平）不加前缀</b>，
+      <b>交叉轴（垂直）带 <span class="mono">v-</span></b>；不写类的默认是「从左排、从顶排」。</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="行的对齐类一览">
+      <table class="table--cards">
+<caption class="u-sr-only">行的对齐类一览</caption>
+        <thead><tr><th scope="col">轴</th><th scope="col">默认</th><th scope="col">居中</th><th scope="col">靠右 / 靠底</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="轴"><b>水平（主轴）</b></td><td data-label="默认">从左排（不写类）</td><td class="mono" data-label="居中">.row--center</td><td class="mono" data-label="靠右 / 靠底">.row--end</td></tr>
+          <tr><td data-label="轴"><b>垂直（交叉轴）</b></td><td data-label="默认">从顶排（不写类）</td><td class="mono" data-label="居中">.row--v-center</td><td class="mono" data-label="靠右 / 靠底">.row--v-end</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span><b>水平三档</b> — 默认居左 / <span class="mono">.row--center</span> / <span class="mono">.row--end</span></span><span>操作行靠右是最常见的用法</span></div>
+      <div class="row lay-cell">
+        <div class="col-auto"><span class="t">从左排</span><span class="m">不写类</span></div>
+      </div>
+      <div class="row row--center lay-cell">
+        <div class="col-auto"><span class="t">水平居中</span><span class="m">.row--center</span></div>
+      </div>
+      <div class="row row--end lay-cell">
+        <div class="col-auto"><span class="t">取消</span><span class="m">btn--text</span></div>
+        <div class="col-auto"><span class="t">存草稿</span><span class="m">btn--outline</span></div>
+        <div class="col-auto"><span class="t">发布</span><span class="m">btn--primary</span></div>
+      </div>
+    </div>
+
+    <pre><span class="c">&lt;!-- 操作行靠右：主操作在右手侧，鼠标移动距离最短 --&gt;</span>
+&lt;<span class="k">div</span> class=<span class="s">"row row--end"</span>&gt;
+  &lt;<span class="k">button</span> class=<span class="s">"btn btn--text"</span>&gt;取消&lt;/<span class="k">button</span>&gt;
+  &lt;<span class="k">button</span> class=<span class="s">"btn btn--outline"</span>&gt;存草稿&lt;/<span class="k">button</span>&gt;
+  &lt;<span class="k">button</span> class=<span class="s">"btn btn--primary"</span>&gt;发布&lt;/<span class="k">button</span>&gt;
+&lt;/<span class="k">div</span>&gt;
+
+<span class="c">&lt;!-- 整行水平居中 --&gt;</span>
+&lt;<span class="k">div</span> class=<span class="s">"row row--center"</span>&gt; … &lt;/<span class="k">div</span>&gt;</pre>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span><b>垂直三档</b> — 默认居顶 / <span class="mono">.row--v-center</span> / <span class="mono">.row--v-end</span></span><span>一行里高低不齐的项（输入框 + 按钮、标签 + 多行文本）</span></div>
+      <div class="row lay-cell">
+        <div class="col-auto"><span class="t">矮项</span><span class="m">默认 · 从顶排</span></div>
+        <div class="col-auto"><span class="t">高项</span><span class="m">两行文字把盒子撑高</span></div>
+      </div>
+      <div class="row row--v-center lay-cell">
+        <div class="col-auto"><span class="t">矮项</span><span class="m">.row--v-center · 垂直居中</span></div>
+        <div class="col-auto"><span class="t">高项</span><span class="m">两行文字把盒子撑高</span></div>
+      </div>
+      <div class="row row--v-end lay-cell">
+        <div class="col-auto"><span class="t">矮项</span><span class="m">.row--v-end · 靠底</span></div>
+        <div class="col-auto"><span class="t">高项</span><span class="m">两行文字把盒子撑高</span></div>
+      </div>
+    </div>
+
+    <pre><span class="c">&lt;!-- 输入框 + 分隔符 + 按钮：高低不齐，垂直居中 --&gt;</span>
+&lt;<span class="k">div</span> class=<span class="s">"row row--v-center"</span>&gt;
+  &lt;<span class="k">input</span> class=<span class="s">"input col"</span>&gt;
+  &lt;<span class="k">span</span> class=<span class="s">"col-auto"</span>&gt;→&lt;/<span class="k">span</span>&gt;
+  &lt;<span class="k">button</span> class=<span class="s">"btn btn--outline col-auto"</span>&gt;查询&lt;/<span class="k">button</span>&gt;
+&lt;/<span class="k">div</span>&gt;</pre>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span><b>组间分隔</b> — <span class="mono">&lt;hr class="divider"&gt;</span></span><span>页面级装配里给字段组分隔，不套卡片</span></div>
+      <div class="stack">
+        <span class="t">基础信息 —— 标题 / 频道 / 作者 / 标签</span>
+        <hr class="divider">
+        <span class="t">发布设置 —— 定时发布 / 置顶 / 允许评论</span>
+      </div>
+    </div>
+
+    <pre>&lt;<span class="k">hr</span> class=<span class="s">"divider"</span>&gt;   <span class="c">/* 语义是 &lt;hr&gt;：读屏当分隔符，描边走令牌 */</span>
+
+<span class="c">&lt;!-- 表单页装配里的真实用法：整页平铺，组与组之间一条分割线 --&gt;</span>
+&lt;<span class="k">form</span> class=<span class="s">"stack"</span>&gt;
+  &lt;<span class="k">p</span>&gt;基础信息&lt;/<span class="k">p</span>&gt;  &lt;<span class="k">UiInput</span> … /&gt;
+  &lt;<span class="k">hr</span> class=<span class="s">"divider"</span> /&gt;
+  &lt;<span class="k">p</span>&gt;发布设置&lt;/<span class="k">p</span>&gt;  &lt;<span class="k">UiSwitch</span> … /&gt;
+&lt;/<span class="k">form</span>&gt;</pre>
+
     <h3>混用：只能嵌套，不能同层</h3>
     <p class="sub">四套原语的参照系不同，<b>同一个容器里只能出现一套</b>。
       要混，就在子项里再开一个容器 —— 嵌套是唯一合法的方式。</p>

@@ -6,7 +6,7 @@
       <template #meta><span>最后同步 3 分钟前</span></template>
     </UiPageHead>
 
-    <div class="row row--center">
+    <div class="row row--v-center">
       <div class="col">
         <UiFilterChips v-model="filters" label="状态" :options="statusOptions" />
       </div>
