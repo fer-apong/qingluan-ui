@@ -152,6 +152,63 @@ const error = ref("");
 
 改的只是模板里的局部变量名，组件产出的 id 与属性值不变。用不到的可以不取。
 
+### 横排形态：容器加 `fields--h`
+
+标签与控件同行（label 左、控件右）是后台高密度表单的常用排法。它**不做在
+UiField 的属性上**，而是容器级预设：给表单容器加 `fields--h` 类，容器里所有
+带标签的字段——现成组件与 `UiField` 自绘都算——统一变两列：
+
+- 标签列宽走 `--field-label-w` 令牌（默认 96px，约 6 个汉字；在表单容器上
+  覆盖该变量即可整组调整）；
+- 标签**右对齐**、超宽**自动换行**——对齐由列格线保证，换行不会破坏同组
+  其它字段的控件对齐。写作纪律：标签 ≤ 6 字，更长的说明放到 `hint`；
+- `hint` / `error` 落在控件列下方左对齐；
+- 标签以**控件带的中心垂直居中**：多字标签换行时向上下对称展开
+  （顶约高出一行），不会被 hint / error 拖低；
+- **≥ 768 生效**，窄屏自动退回竖排；开关这类自带标签的控件不进标签列，
+  按自然流排布。
+
+<!-- demo: field-h-wrap -->
+
+```vue
+<div class="fields--h">
+  <UiField label="内容审核通过后的定时发布时间" hint="标签超过列宽自动换行">
+    <template #default="{ id, describedBy }">
+      <input :id="id" class="input" :aria-describedby="describedBy">
+    </template>
+  </UiField>
+</div>
+```
+
+同一行放两个字段、其中一个标签多字时：两个字段**各自贴齐自己的标签列**，
+标签一律顶对齐——多字标签换行只长自己字段的高，不挪动旁边的字段：
+
+<!-- demo: field-h-two -->
+
+```vue
+<div class="fields--h">
+  <div class="row">
+    <div class="col">
+      <UiField label="定时发布" hint="留空则立即发布">
+        <template #default="{ id, describedBy }">
+          <input :id="id" class="input" :aria-describedby="describedBy">
+        </template>
+      </UiField>
+    </div>
+    <div class="col">
+      <UiField label="内容审核通过后的发布时间">
+        <template #default="{ id, describedBy }">
+          <input :id="id" class="input" :aria-describedby="describedBy">
+        </template>
+      </UiField>
+    </div>
+  </div>
+</div>
+```
+
+开关与输入框同行的实际排布，见区块栏目「表单页」的发布设置——
+开关自带标签，不占标签列，与横排字段混排时按自然流对齐。
+
 ## ③ 属性
 
 | 属性 | 类型 | 默认 | 说明 |
@@ -196,6 +253,10 @@ const error = ref("");
 - **错误走 `aria-describedby`，不是 `aria-errormessage`。** 后者是专门的错误通道，
   但浏览器与读屏支持还不齐；代价是错误提示被当作普通描述播报。
 - **不处理布局。** 多个字段怎么并排由外层栅格或 flex 决定，它不提供列宽。
+  横排形态同样不在它身上——那是容器级预设 `fields--h`（见 ②），仅 ≥ 768
+  生效；标签列宽、标签右对齐与换行都由该预设与 `--field-label-w` 令牌决定，
+  它没有 `labelWidth` 之类的属性。横排标签的对齐基准是**标准控件带**
+  （`--control-h`）：`UiTextarea` 这类高控件的标签趋近顶对齐，是有意行为。
 - **不渲染 `<fieldset>` / `<legend>`。** 组模式用的是 `role="group"` +
   `aria-labelledby`，语义等价，但不带 `fieldset` 的默认样式。
 

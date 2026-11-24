@@ -92,6 +92,52 @@
   .field-row { grid-template-columns: 1fr; }
 }
 
+/* 横排字段形态：容器（form / div）加 .fields--h，内部的带标签字段
+   统一变「标签列 + 控件列」。列宽走 --field-label-w 令牌（默认 96px，
+   约 6 个汉字；表单容器上可覆盖）。标签右对齐、超宽换行 —— 对齐由
+   列格线保证，不被内容破坏；写作纪律是标签 ≤ 6 字，更长的说明放 hint。
+   hint / error 落在控件列左对齐。≥768 生效，窄屏自动退回竖排。
+   开关这类自带标签的控件（没有 .field__label）不进标签列，
+   在横排容器里按自然流排布。 */
+@media (min-width: 768px) {
+  .fields--h .field:has(> .field__label) {
+    display: grid;
+    grid-template-columns: var(--field-label-w, 96px) minmax(0, 1fr);
+    /* 控件行的下限是标准控件带：input / select 落在 40px 带上，
+       textarea 这类高控件按自身高度撑开（标签随之趋近顶对齐）。 */
+    grid-template-rows: minmax(var(--control-h), auto);
+    column-gap: var(--space-3);
+    row-gap: var(--space-2);
+  }
+  .fields--h .field:has(> .field__label) > .field__label {
+    /* 标签块以控件行中心为锚垂直居中：多字标签换行时向上下对称
+       溢出在自己的列里，永不参与行高计算（min-height: 0）——
+       hint 永远贴着控件下缘，同排字段的标签中心齐平。 */
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    min-height: 0;
+    justify-content: flex-end;
+    overflow-wrap: anywhere;
+  }
+  .fields--h .field:has(> .field__label) > :not(.field__label):not(.field__error):not(.field__hint) {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+  /* 错误与帮助自动落后续行：只有 hint 时在第二行（贴控件 8px），
+     error + hint 同时存在时各占一行堆叠。 */
+  .fields--h .field:has(> .field__label) > .field__error,
+  .fields--h .field:has(> .field__label) > .field__hint {
+    grid-column: 2;
+  }
+  /* 无标签的控件（开关这类自带标签的）光学居中于控件带：
+     与同行横排字段的控件中心对齐。 */
+  .fields--h .field:not(:has(> .field__label)) {
+    padding-block-start: calc((var(--control-h) - 1.5em) / 2);
+  }
+}
+
 /* ============================================================
    2. 输入框 / 文本域
    ============================================================ */

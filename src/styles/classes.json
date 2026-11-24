@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 789
+    "total": 790
   },
   "groups": [
     {
@@ -1546,6 +1546,13 @@
           "selector": ".field-row",
           "kind": "组件",
           "note": "两列表单布局",
+          "file": "components.css"
+        },
+        {
+          "name": "fields--h",
+          "selector": ".fields--h .field:has(> .field__label)",
+          "kind": "组件",
+          "note": "横排字段形态：容器（form / div）加 .fields--h，内部的带标签字段统一变「标签列 + 控件列」。列宽走 --field-label-w 令牌（默认 96px，约 6 个汉字；表单容器上可覆盖）。标签右对齐、超宽换行 —— 对齐由列格线保证，不被内容破坏；写作纪律是标签 ≤ 6 字，更长的说明放 hint。hint / error 落在控件列左对齐。≥768 生效，窄屏自动退回竖排。开关这类自带标签的控件（没有 .field__label）不进标签列，在横排容器里按自然流排布。",
           "file": "components.css"
         }
       ]

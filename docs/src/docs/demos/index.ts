@@ -41,6 +41,7 @@ import DemoCountdown from "./DemoCountdown.vue";
 import DemoNumberAnimation from "./DemoNumberAnimation.vue";
 import DemoBlockForm from "./DemoBlockForm.vue";
 import DemoBlockLogin from "./DemoBlockLogin.vue";
+import DemoFieldH from "./DemoFieldH.vue";
 import {
   DemoBreadcrumb, DemoCard, DemoEmpty, DemoIcon, DemoList,
   DemoPageHead, DemoProse, DemoProseCode, DemoSkeleton, DemoSteps,
@@ -135,6 +136,9 @@ const drawerVariants = (_map: Record<string, unknown>) =>
 
 export const FORM_DEMOS: Record<string, unknown> = {
   "field-structure": DemoFieldStructure,
+  /* 横排形态（容器级预设 .fields--h） */
+  "field-h-wrap": defineComponent({ setup: () => () => h(DemoFieldH, { variant: "wrap" }) }),
+  "field-h-two": defineComponent({ setup: () => () => h(DemoFieldH, { variant: "two" }) }),
   input: DemoInput,
   "input-sm": inputVariant("sm"),
   "input-md": inputVariant("md"),

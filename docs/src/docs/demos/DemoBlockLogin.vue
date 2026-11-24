@@ -1,6 +1,6 @@
 <template>
-  <!-- 登录页装配。卡片居中由本文件的 .login-page 负责；
-       页面高度与背景由使用方的布局决定（文档站演示里是舞台给的）。 -->
+  <!-- 登录页装配：卡片居中由 .login-page 负责，
+       页面高度与背景在你的布局里给。 -->
   <div class="login-page">
     <form class="login-card card card--pad stack" @submit.prevent="onSubmit">
       <h1 class="login-card__title">登录</h1>
@@ -45,7 +45,7 @@
       </p>
     </form>
 
-    <!-- 容器整页一个：推过的提示都在它里面渲染（见 Toast 文档页） -->
+    <!-- 提示容器整页一个：本页所有提示都在它里面渲染 -->
     <UiToast />
   </div>
 </template>
@@ -55,20 +55,20 @@ import { onBeforeUnmount, reactive, ref } from "vue";
 import { UiCheckboxGroup, UiInput, UiToast, useToast } from "@/vue";
 
 /* ============================================================
-   区块 · 登录 / 注册
+   登录 / 注册
    ------------------------------------------------------------
-   这个文件就是页面 ① 段展示的完整代码 —— 演示由它渲染，
-   代码块与它同源（scripts/check-blocks.mjs 强制比对）。
-
-   装配的知识点（单个组件文档讲不了的）：
-     · 登录卡是页面里唯一的实心卡片，页面背景与高度交给使用方布局
-     · 验证在提交时集中做，标错后输入即清（onInput 清自己的错）
+   装配要点：
+     · 登录卡是页面里唯一的实心卡片；卡片居中由 .login-page 负责，
+       页面高度与背景交给你的布局
+     · 验证在提交时集中做，标错后输入即清（模板上的
+       @update:model-value）
      · 提交中锁按钮防双击，完成后 Toast 反馈
-     · 记住我是一颗单选框：UiCheckboxGroup 只给一个选项、不带组标签
+     · 「7 天内免登录」是单选项：UiCheckboxGroup 只给一个选项、
+       不带组标签
 
-   要接真实数据的三处（页面的 ③ 段有对照表）：
-     onSubmit 里的 setTimeout（换成登录接口）、成功后的跳转、
-     忘记密码 / 注册的链接地址。
+   接真实数据要改三处：
+     onSubmit 里的 setTimeout（换成登录接口，失败分支给 errors
+     赋值即可标错重试）、成功后的跳转、忘记密码 / 注册的链接地址。
    ============================================================ */
 
 const form = reactive({
@@ -99,12 +99,12 @@ function onSubmit(): void {
   }, 800);
 }
 
-/* 软导航切页时演示岛会卸载；队列是模块级单例，顺手清掉本轮提示 */
+/* 组件卸载时清掉未关闭的提示：提示队列是全局单例，不随组件销毁 */
 onBeforeUnmount(() => toast.clear());
 </script>
 
 <style scoped>
-/* 页面装配：把卡片放到版心中央。高度与页面背景由使用方的布局决定 */
+/* 卡片在页面里居中。整页高度（min-height）在你的布局里给 */
 .login-page {
   display: grid;
   place-items: center;

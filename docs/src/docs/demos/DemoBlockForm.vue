@@ -1,10 +1,9 @@
 <template>
   <!-- 内容发布表单（演示数据：新闻后台）。
-       装配三件事：分组字段、提交前验证（失败保留已填内容）、
-       提交中锁定 + 完成后 Toast 反馈。存草稿 / 取消也各有真实行为。
-       页面平铺，不套卡片容器；组与组之间用 .divider 分割线。 -->
+       整页平铺不套卡片，组与组之间用分割线；
+       验证失败保留已填内容，提交中锁定按钮，完成后 Toast 反馈。 -->
   <form class="publish-form stack" @submit.prevent="onSubmit">
-    <UiPageHead compact title="新建新闻" lead="带星号的必填；验证失败不会清空已填内容。">
+    <UiPageHead fluid compact title="新建新闻" lead="带星号的必填；验证失败不会清空已填内容。">
       <template #meta><span>演示环境 · 不发起真实请求</span></template>
     </UiPageHead>
 
@@ -59,8 +58,13 @@
     <hr class="divider" />
 
     <p class="publish-form__group">发布设置</p>
-    <UiDatePicker v-model="form.publishAt" label="定时发布" hint="留空则保存后立即发布" />
-    <div class="row">
+    <div class="row fields--h">
+      <UiDatePicker
+        v-model="form.publishAt"
+        label="定时发布"
+        hint="留空则立即发布"
+        class="blockdemo__date"
+      />
       <UiSwitch v-model="form.pinned" label="置顶展示" />
       <UiSwitch v-model="form.comments" label="允许评论" />
     </div>
@@ -89,7 +93,7 @@
     </div>
   </form>
 
-  <!-- 容器整页一个：推过的提示都在它里面渲染（见 Toast 文档页） -->
+  <!-- 提示容器整页一个：本页所有提示都在它里面渲染 -->
   <UiToast />
 </template>
 
@@ -109,23 +113,20 @@ import {
 import type { SelectOption } from "@/vue";
 
 /* ============================================================
-   区块 · 表单页（新增 / 编辑）
+   内容发布表单（新增 / 编辑）
    ------------------------------------------------------------
-   这个文件就是页面 ① 段展示的完整代码 —— 演示由它渲染，
-   代码块与它同源（scripts/check-blocks.mjs 强制比对）。
-
-   装配的知识点（单个组件文档讲不了的）：
-     · 长表单按语义分组：整页平铺不套卡片，组与组之间 .divider 分割线，
+   装配要点：
+     · 长表单按语义分组：组与组之间用分割线（hr.divider），
        组名用一行小标（.publish-form__group），底部操作区常驻
-     · 一屏密度优先：开关成行（.row）、操作按钮靠右（.row--end）——
-       笔记本小屏要少滚动，右手鼠标的主操作放右侧缩短移动距离
+     · 字段横排（容器加 .fields--h）：标签居左列、控件居右列，
+       开关与日期同行，操作按钮靠右（.row--end）
      · 验证在提交时集中做：errors 与 form 分开，失败不清空已填内容
      · 提交中锁全部按钮（防双击），完成后 Toast 反馈
      · 编辑态 = 把接口数据整包 reactive 进来，模板零改动
 
-   要接真实数据的三处（页面的 ③ 段有对照表）：
-     form 的初值、onSubmit 里的 setTimeout（换成接口调用）、
-     存草稿 / 取消的行为。
+   接真实数据要改三处：
+     form 的初值（编辑态换成接口数据）、onSubmit 里的 setTimeout
+     （换成接口调用）、存草稿与取消的行为。
    ============================================================ */
 
 const channels: SelectOption[] = [
@@ -156,7 +157,8 @@ const form = reactive({
   comments: true,
 });
 
-/* 验证消息与数据分开放：clearFieldError 在输入时即时清掉自己的标错 */
+/* 验证消息与数据分开放：输入时即时清掉自己的标错（见模板上的
+   @update:model-value），完整校验只在提交时做一次 */
 const errors = reactive({ title: "", channel: "", content: "" });
 
 function validate(): boolean {
@@ -183,7 +185,7 @@ function onSubmit(): void {
 }
 
 function saveDraft(): void {
-  toast.info("草稿已保存", { description: "演示环境只存在内存里" });
+  toast.info("草稿已保存", { description: "演示环境：只存在内存里" });
 }
 
 function onCancel(): void {
@@ -203,15 +205,23 @@ function onCancel(): void {
   toast.info("已清空，可重新填写");
 }
 
-/* 软导航切页时演示岛会卸载；队列是模块级单例，顺手清掉本轮提示 */
+/* 组件卸载时清掉未关闭的提示：提示队列是全局单例，不随组件销毁 */
 onBeforeUnmount(() => toast.clear());
 </script>
 
 <style scoped>
-/* 卡片内的小节标题：发布类没有这一档，装配自带（随本文件一起被复制） */
+/* 小节标题：一套里没有现成的类，样式随本文件走 */
 .publish-form__group {
   margin: 0;
   color: var(--text-secondary);
   font-weight: var(--fw-medium);
+}
+
+/* 短值控件不全宽：日期字段定宽，同一行才放得下后面的开关。
+   三件顶对齐，各自的内容从行首排布。 */
+.blockdemo__date {
+  width: 264px;
+  flex: none;
+  align-self: flex-start;
 }
 </style>

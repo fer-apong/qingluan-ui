@@ -118,6 +118,36 @@ const error = ref(&quot;&quot;);
   &lt;input :id=&quot;fieldId&quot; :aria-describedby=&quot;helpIds&quot;&gt;
 &lt;/template&gt;</pre>
 <p class="sub">改的只是模板里的局部变量名，组件产出的 id 与属性值不变。用不到的可以不取。</p>
+<h3 id="h3-横排形态-容器加-fields-h">横排形态：容器加 <code>fields--h</code></h3>
+<p class="sub">标签与控件同行（label 左、控件右）是后台高密度表单的常用排法。它<b>不做在 UiField 的属性上</b>，而是容器级预设：给表单容器加 <code>fields--h</code> 类，容器里所有带标签的字段——现成组件与 <code>UiField</code> 自绘都算——统一变两列：</p>
+<ul class="md-list"><li>标签列宽走 <code>--field-label-w</code> 令牌（默认 96px，约 6 个汉字；在表单容器上覆盖该变量即可整组调整）；</li><li>标签<b>右对齐</b>、超宽<b>自动换行</b>——对齐由列格线保证，换行不会破坏同组其它字段的控件对齐。写作纪律：标签 ≤ 6 字，更长的说明放到 <code>hint</code>；</li><li><code>hint</code> / <code>error</code> 落在控件列下方左对齐；</li><li>标签以<b>控件带的中心垂直居中</b>：多字标签换行时向上下对称展开（顶约高出一行），不会被 hint / error 拖低；</li><li><b>≥ 768 生效</b>，窄屏自动退回竖排；开关这类自带标签的控件不进标签列，按自然流排布。</li></ul>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="field-h-wrap"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;div class=&quot;fields--h&quot;&gt;
+  &lt;UiField label=&quot;内容审核通过后的定时发布时间&quot; hint=&quot;标签超过列宽自动换行&quot;&gt;
+    &lt;template #default=&quot;{ id, describedBy }&quot;&gt;
+      &lt;input :id=&quot;id&quot; class=&quot;input&quot; :aria-describedby=&quot;describedBy&quot;&gt;
+    &lt;/template&gt;
+  &lt;/UiField&gt;
+&lt;/div&gt;</pre></div></div>
+<p class="sub">同一行放两个字段、其中一个标签多字时：两个字段<b>各自贴齐自己的标签列</b>，标签一律顶对齐——多字标签换行只长自己字段的高，不挪动旁边的字段：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="field-h-two"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;div class=&quot;fields--h&quot;&gt;
+  &lt;div class=&quot;row&quot;&gt;
+    &lt;div class=&quot;col&quot;&gt;
+      &lt;UiField label=&quot;定时发布&quot; hint=&quot;留空则立即发布&quot;&gt;
+        &lt;template #default=&quot;{ id, describedBy }&quot;&gt;
+          &lt;input :id=&quot;id&quot; class=&quot;input&quot; :aria-describedby=&quot;describedBy&quot;&gt;
+        &lt;/template&gt;
+      &lt;/UiField&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;col&quot;&gt;
+      &lt;UiField label=&quot;内容审核通过后的发布时间&quot;&gt;
+        &lt;template #default=&quot;{ id, describedBy }&quot;&gt;
+          &lt;input :id=&quot;id&quot; class=&quot;input&quot; :aria-describedby=&quot;describedBy&quot;&gt;
+        &lt;/template&gt;
+      &lt;/UiField&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre></div></div>
+<p class="sub">开关与输入框同行的实际排布，见区块栏目「表单页」的发布设置—— 开关自带标签，不占标签列，与横排字段混排时按自然流对齐。</p>
 <h2 id="h2-属性">③ 属性</h2>
 <div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">标签文字。不传且没有 <code>label</code> 插槽时，整行不渲染</td></tr><tr><td data-label="属性"><code>hint</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">帮助文字，显示在控件下方</td></tr><tr><td data-label="属性"><code>error</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">错误文字。有值时取代帮助文字，并让 <code>invalid</code> 变成 <code>true</code></td></tr><tr><td data-label="属性"><code>required</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">标签后出现星号</td></tr><tr><td data-label="属性"><code>optional</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">标签后出现「选填」</td></tr><tr><td data-label="属性"><code>disabled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">通过插槽的 <code>disabled</code> 传给控件</td></tr><tr><td data-label="属性"><code>as</code></td><td data-label="类型"><code>&quot;field&quot; | &quot;group&quot;</code></td><td data-label="默认"><code>&quot;field&quot;</code></td><td data-label="说明">关联方式。<code>field</code> 用 <code>&lt;label for&gt;</code>；<code>group</code> 用 <code>&lt;span id&gt;</code> + <code>aria-labelledby</code></td></tr><tr><td data-label="属性"><code>id</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">自动生成</td><td data-label="说明">覆盖自动生成的 id。一般不需要传</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
@@ -127,7 +157,7 @@ const error = ref(&quot;&quot;);
 <p class="sub">容器把错误文字和帮助文字的 id 拼好给你，绑上即可。不需要自己拼，也不需要判断「有错误时该指向哪个」。</p>
 <p class="sub"><b><code>aria-invalid</code> 是做什么的。</b> 它标记「这个输入当前无效」。值为 <code>true</code> 时读屏会播报错误状态。无错误时容器给的是 <code>undefined</code>，所以属性干脆不出现 —— 不会留下多余的 <code>aria-invalid=&quot;false&quot;</code>。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>不做校验。</b> 传什么 <code>error</code> 就显示什么。它不知道手机号该几位，也不知道校验该在失焦还是提交时触发 —— 那都由你决定。</li><li><b>一对一。</b> 一个 <code>UiField</code> 管一个控件或一组。整页自绘字段就每项包一个。它不持有状态、不发事件，所以 <code>v-for</code> 里逐项包裹没有额外成本，id 也天然唯一。</li><li><b><code>required</code> 不加原生 <code>required</code> 属性。</b> 它只画星号。想要浏览器自带的「此字段必填」气泡，得在控件上加 <code>required</code> —— 但那样会出现两套提示。</li><li><b>错误走 <code>aria-describedby</code>，不是 <code>aria-errormessage</code>。</b> 后者是专门的错误通道，但浏览器与读屏支持还不齐；代价是错误提示被当作普通描述播报。</li><li><b>不处理布局。</b> 多个字段怎么并排由外层栅格或 flex 决定，它不提供列宽。</li><li><b>不渲染 <code>&lt;fieldset&gt;</code> / <code>&lt;legend&gt;</code>。</b> 组模式用的是 <code>role=&quot;group&quot;</code> + <code>aria-labelledby</code>，语义等价，但不带 <code>fieldset</code> 的默认样式。</li></ul>
+<ul class="md-list"><li><b>不做校验。</b> 传什么 <code>error</code> 就显示什么。它不知道手机号该几位，也不知道校验该在失焦还是提交时触发 —— 那都由你决定。</li><li><b>一对一。</b> 一个 <code>UiField</code> 管一个控件或一组。整页自绘字段就每项包一个。它不持有状态、不发事件，所以 <code>v-for</code> 里逐项包裹没有额外成本，id 也天然唯一。</li><li><b><code>required</code> 不加原生 <code>required</code> 属性。</b> 它只画星号。想要浏览器自带的「此字段必填」气泡，得在控件上加 <code>required</code> —— 但那样会出现两套提示。</li><li><b>错误走 <code>aria-describedby</code>，不是 <code>aria-errormessage</code>。</b> 后者是专门的错误通道，但浏览器与读屏支持还不齐；代价是错误提示被当作普通描述播报。</li><li><b>不处理布局。</b> 多个字段怎么并排由外层栅格或 flex 决定，它不提供列宽。横排形态同样不在它身上——那是容器级预设 <code>fields--h</code>（见 ②），仅 ≥ 768 生效；标签列宽、标签右对齐与换行都由该预设与 <code>--field-label-w</code> 令牌决定，它没有 <code>labelWidth</code> 之类的属性。横排标签的对齐基准是<b>标准控件带</b> （<code>--control-h</code>）：<code>UiTextarea</code> 这类高控件的标签趋近顶对齐，是有意行为。</li><li><b>不渲染 <code>&lt;fieldset&gt;</code> / <code>&lt;legend&gt;</code>。</b> 组模式用的是 <code>role=&quot;group&quot;</code> + <code>aria-labelledby</code>，语义等价，但不带 <code>fieldset</code> 的默认样式。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li><b>点标签聚焦控件</b>（<code>field</code> 模式下）。标签的 <code>for</code> 与插槽的 <code>id</code> 成对生成，绑上就生效。<code>group</code> 模式下标签不是 <code>&lt;label&gt;</code>，点它不聚焦任何东西 —— 组本来就没有单一焦点目标。</li><li><b>键盘行为由控件决定。</b> <code>UiField</code> 不拦截按键，也不移动焦点。</li><li><b>读屏播报顺序</b>：标签名 → 控件类型 → 帮助 / 错误文字 → 是否无效。</li><li><b>错误出现时不会自动聚焦。</b> 要把焦点带到出错字段，在提交处理里自己 <code>focus()</code>。</li></ul>
   </div>

@@ -1,8 +1,8 @@
 {
   "stats": {
-    "total": 789,
+    "total": 790,
     "withDemo": 509,
-    "withoutDemo": 280
+    "withoutDemo": 281
   },
   "groups": [
     {
@@ -2490,6 +2490,17 @@
           "media": "",
           "demos": [],
           "snippet": ""
+        },
+        {
+          "name": "fields--h",
+          "note": "横排字段形态：容器（form / div）加 .fields--h，内部的带标签字段统一变「标签列 + 控件列」。列宽走 --field-label-w 令牌（默认 96px，约 6 个汉字；表单容器上可覆盖）。标签右对齐、超宽换行 —— 对齐由列格线保证，不被内容破坏；写作纪律是标签 ≤ 6 字，更长的说明放 hint。hint / error 落在控件列左对齐。≥768 生效，窄屏自动退回竖排。开关这类自带标签的控件（没有 .field__label）不进标签列，在横排容器里按自然流排布。",
+          "kind": "组件",
+          "file": "components.css",
+          "line": 103,
+          "selector": ".fields--h .field:has(> .field__label)",
+          "media": "(min-width: 768px)",
+          "demos": [],
+          "snippet": ""
         }
       ]
     },
@@ -2503,7 +2514,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 99,
+          "line": 145,
           "selector": ".input",
           "media": "",
           "demos": [
@@ -2521,7 +2532,7 @@
           "note": "错误态 —— 用 error 色而不是主色，避免和聚焦态混淆",
           "kind": "组件",
           "file": "components.css",
-          "line": 131,
+          "line": 177,
           "selector": ".input--error",
           "media": "",
           "demos": [
@@ -2534,7 +2545,7 @@
           "note": "成功态",
           "kind": "组件",
           "file": "components.css",
-          "line": 135,
+          "line": 181,
           "selector": ".input--success",
           "media": "",
           "demos": [],
@@ -2545,7 +2556,7 @@
           "note": "尺寸 —— 三号都引用同一组令牌，保证与按钮、步进器同高同圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 139,
+          "line": 185,
           "selector": ".input--sm",
           "media": "",
           "demos": [
@@ -2558,7 +2569,7 @@
           "note": "尺寸 —— 三号都引用同一组令牌，保证与按钮、步进器同高同圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 146,
+          "line": 192,
           "selector": ".input--lg",
           "media": "",
           "demos": [],
@@ -2569,7 +2580,7 @@
           "note": "文本域。横向内边距与输入框同源，纵向用 --space-3：多行控件的高度由内容决定，不该跟着控件档位走。",
           "kind": "组件",
           "file": "components.css",
-          "line": 156,
+          "line": 202,
           "selector": ".textarea",
           "media": "",
           "demos": [
@@ -2582,7 +2593,7 @@
           "note": "带图标的输入框",
           "kind": "组件",
           "file": "components.css",
-          "line": 190,
+          "line": 236,
           "selector": ".input-wrap",
           "media": "",
           "demos": [
@@ -2596,7 +2607,7 @@
           "note": "带图标的输入框",
           "kind": "组件",
           "file": "components.css",
-          "line": 198,
+          "line": 244,
           "selector": ".input-wrap__icon",
           "media": "",
           "demos": [
@@ -2610,7 +2621,7 @@
           "note": "带单位 / 后缀",
           "kind": "组件",
           "file": "components.css",
-          "line": 207,
+          "line": 253,
           "selector": ".input-wrap__suffix",
           "media": "",
           "demos": [
@@ -2624,7 +2635,7 @@
           "note": "带单位 / 后缀",
           "kind": "组件",
           "file": "components.css",
-          "line": 214,
+          "line": 260,
           "selector": ".input-wrap--suffix .input",
           "media": "",
           "demos": [],
@@ -2635,7 +2646,7 @@
           "note": "多选 / 标签输入：容器要能换行并自动长高（默认的 input-wrap 是单行、固定 40 高）",
           "kind": "组件",
           "file": "components.css",
-          "line": 218,
+          "line": 264,
           "selector": ".input-wrap--chips",
           "media": "",
           "demos": [
@@ -2648,7 +2659,7 @@
           "note": "下拉：右边要给箭头让位，图标位置也偏右",
           "kind": "组件",
           "file": "components.css",
-          "line": 230,
+          "line": 276,
           "selector": ".input-wrap--select .input",
           "media": "",
           "demos": [],
@@ -2659,7 +2670,7 @@
           "note": "下拉：右边要给箭头让位，图标位置也偏右",
           "kind": "组件",
           "file": "components.css",
-          "line": 233,
+          "line": 279,
           "selector": ".input-wrap--clear .input",
           "media": "",
           "demos": [],
@@ -2670,7 +2681,7 @@
           "note": "清除按钮",
           "kind": "组件",
           "file": "components.css",
-          "line": 236,
+          "line": 282,
           "selector": ".input-wrap__clear",
           "media": "",
           "demos": [
@@ -2683,7 +2694,7 @@
           "note": "字数计数",
           "kind": "组件",
           "file": "components.css",
-          "line": 256,
+          "line": 302,
           "selector": ".textarea-foot",
           "media": "",
           "demos": [
@@ -2703,7 +2714,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 271,
+          "line": 317,
           "selector": ".select",
           "media": "",
           "demos": [
@@ -2716,7 +2727,7 @@
           "note": "箭头用两层渐变拼一个 V 画在这里，不用 sprite：它必须取到var(--text-secondary)，才能跟着主题与深色模式走；<use> 塞不进background-image，data URI 又会把颜色写死。⚠️ 下面这段 background-image 就是箭头本体 —— 任何覆盖它的规则都会让箭头静默消失，右侧 38px 内边距同时失效（文字铺到箭头底下）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 306,
+          "line": 352,
           "selector": ".select--placeholder",
           "media": "",
           "demos": [
@@ -2729,7 +2740,7 @@
           "note": "自定义下拉的触发器：UiPopover 的根节点是 button，加上这个类就能长得和原生 .select 一样（同样高度、右内边距给箭头让位、左对齐）。箭头用 ::after 画，不塞进 background-image —— 触发器自身常带背景色，混在一起会和 .select 那条「覆盖 background-image 会让箭头消失」的坑撞上。",
           "kind": "组件",
           "file": "components.css",
-          "line": 312,
+          "line": 358,
           "selector": ".select-trigger",
           "media": "",
           "demos": [
@@ -2743,7 +2754,7 @@
           "note": "未选择时的占位文字：与原生 .select--placeholder 同一语义",
           "kind": "组件",
           "file": "components.css",
-          "line": 359,
+          "line": 405,
           "selector": ".select-trigger__placeholder",
           "media": "",
           "demos": [
@@ -2756,7 +2767,7 @@
           "note": "面板里的勾选块（多选下拉）",
           "kind": "组件",
           "file": "components.css",
-          "line": 365,
+          "line": 411,
           "selector": ".select-trigger .tag",
           "media": "",
           "demos": [
@@ -2774,7 +2785,7 @@
           "note": "面板里的勾选块（多选下拉）",
           "kind": "组件",
           "file": "components.css",
-          "line": 367,
+          "line": 413,
           "selector": ".ck",
           "media": "",
           "demos": [
@@ -2788,7 +2799,7 @@
           "note": "面板里的勾选块（多选下拉）",
           "kind": "组件",
           "file": "components.css",
-          "line": 376,
+          "line": 422,
           "selector": ".ck--on",
           "media": "",
           "demos": [
@@ -2801,7 +2812,7 @@
           "note": "半选：父级下只有一部分子级被勾上。⚠️ 用一根横杠，不用「勾 + 横杠」—— 两者叠在 16px 的方框里会糊成一团，看起来像勾画坏了。底色与实心勾同一档，三种状态（已勾半选 / 未勾）一眼分得出。",
           "kind": "组件",
           "file": "components.css",
-          "line": 392,
+          "line": 438,
           "selector": ".ck--mixed",
           "media": "",
           "demos": [
@@ -2821,7 +2832,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 420,
+          "line": 466,
           "selector": ".btn",
           "media": "",
           "demos": [
@@ -2840,7 +2851,7 @@
           "note": "焦点环。与 .icon-btn、a:focus-visible 同一份 --focus-ring —— 三处都写同一条，因为按钮的三种写法（btn / icon-btn / 裸 a）出现在同一页上是常态，焦点环不一致会看起来像某个控件坏了。⚠️ 这条长期缺失：.btn 一直靠浏览器默认 outline，而 a 与 .icon-btn 都改成了 --focus-ring。补上后三者一致。",
           "kind": "组件",
           "file": "components.css",
-          "line": 447,
+          "line": 493,
           "selector": ".btn:focus-visible, .btn--disabled-link:focus-visible",
           "media": "",
           "demos": [],
@@ -2851,7 +2862,7 @@
           "note": "按钮内图标：不参与收缩，否则长中文 + 图标时图标会被压扁。",
           "kind": "组件",
           "file": "components.css",
-          "line": 459,
+          "line": 505,
           "selector": ".btn__icon",
           "media": "",
           "demos": [
@@ -2864,7 +2875,7 @@
           "note": "主按钮：品牌色底 + 品牌色阴影。solid-ring 在浅色模式是透明的，深色模式给一条半透明白边 —— 深品牌色压在深卡片上亮度几乎相同，没有这条边分不出按钮轮廓。",
           "kind": "组件",
           "file": "components.css",
-          "line": 464,
+          "line": 510,
           "selector": ".btn--primary",
           "media": "",
           "demos": [
@@ -2883,7 +2894,7 @@
           "note": "次按钮。底色用 --action-neutral 而不是 --color-neutral-100：原始灰阶在深色模式下不会被覆盖，会得到浅底浅字的 1.28:1。--action-neutral 在浅色下解析成同一个 neutral-100，深色下换成半透明白覆盖层。",
           "kind": "组件",
           "file": "components.css",
-          "line": 476,
+          "line": 522,
           "selector": ".btn--secondary",
           "media": "",
           "demos": [
@@ -2899,7 +2910,7 @@
           "note": "描边按钮",
           "kind": "组件",
           "file": "components.css",
-          "line": 484,
+          "line": 530,
           "selector": ".btn--outline",
           "media": "",
           "demos": [
@@ -2917,7 +2928,7 @@
           "note": "文字按钮",
           "kind": "组件",
           "file": "components.css",
-          "line": 493,
+          "line": 539,
           "selector": ".btn--text",
           "media": "",
           "demos": [
@@ -2930,7 +2941,7 @@
           "note": "危险按钮",
           "kind": "组件",
           "file": "components.css",
-          "line": 502,
+          "line": 548,
           "selector": ".btn--danger",
           "media": "",
           "demos": [
@@ -2944,7 +2955,7 @@
           "note": "幽灵按钮（深色面上用）",
           "kind": "组件",
           "file": "components.css",
-          "line": 506,
+          "line": 552,
           "selector": ".btn--ghost",
           "media": "",
           "demos": [
@@ -2957,7 +2968,7 @@
           "note": "尺寸 —— 与输入框同源，同档位必然等高同圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 514,
+          "line": 560,
           "selector": ".btn--sm",
           "media": "",
           "demos": [
@@ -2971,7 +2982,7 @@
           "note": "尺寸 —— 与输入框同源，同档位必然等高同圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 520,
+          "line": 566,
           "selector": ".btn--lg",
           "media": "",
           "demos": [
@@ -2985,7 +2996,7 @@
           "note": "纯图标：正方形，宽度等于同档位高度。⚠️ gap 必须归零。.btn 的 gap 是给「图标 + 文字」留的间距；纯图标时内容只有一个图标，但若里层还留着一个空元素，gap 照样生效 —— 内容宽变成 图标 + 8，居中后图标左偏 4px（实测 左 8 / 右 16）。组件侧已经用 v-if 不渲染空元素，这里再兜一道：任何情况下纯图标按钮里都不该出现间距。",
           "kind": "组件",
           "file": "components.css",
-          "line": 534,
+          "line": 580,
           "selector": ".btn--icon",
           "media": "",
           "demos": [
@@ -2998,7 +3009,7 @@
           "note": "全宽",
           "kind": "组件",
           "file": "components.css",
-          "line": 539,
+          "line": 585,
           "selector": ".btn--block",
           "media": "",
           "demos": [
@@ -3011,7 +3022,7 @@
           "note": "胶囊按钮：筛选、标签切换",
           "kind": "组件",
           "file": "components.css",
-          "line": 542,
+          "line": 588,
           "selector": ".btn--pill",
           "media": "",
           "demos": [
@@ -3024,7 +3035,7 @@
           "note": "加载态。⚠️ 只把 「文字」 设成透明，不能给整个按钮设 color: transparent —— 那样 ::after 的转圈（border 用 currentColor）会跟着变透明。旧写法对整个按钮设了 color: transparent !important，再给转圈单独指定白色，结果 btn--text（透明底 + 品牌色字）上的转圈是白字白底，什么都看不见。现在转圈继承按钮自身的 color，六种色调都对。⚠️ 文字用透明而不是 visibility: hidden —— 后者会把文字从无障碍树里拿掉，读屏用户在加载中就听不到这个按钮叫什么了。",
           "kind": "组件",
           "file": "components.css",
-          "line": 552,
+          "line": 598,
           "selector": ".btn--loading",
           "media": "",
           "demos": [
@@ -3038,7 +3049,7 @@
           "note": "加载态。⚠️ 只把 「文字」 设成透明，不能给整个按钮设 color: transparent —— 那样 ::after 的转圈（border 用 currentColor）会跟着变透明。旧写法对整个按钮设了 color: transparent !important，再给转圈单独指定白色，结果 btn--text（透明底 + 品牌色字）上的转圈是白字白底，什么都看不见。现在转圈继承按钮自身的 color，六种色调都对。⚠️ 文字用透明而不是 visibility: hidden —— 后者会把文字从无障碍树里拿掉，读屏用户在加载中就听不到这个按钮叫什么了。",
           "kind": "组件",
           "file": "components.css",
-          "line": 553,
+          "line": 599,
           "selector": ".btn--loading .btn__label",
           "media": "",
           "demos": [
@@ -3058,7 +3069,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 573,
+          "line": 619,
           "selector": ".btn-group",
           "media": "",
           "demos": [],
@@ -3069,7 +3080,7 @@
           "note": "分段控件：整体是填充底，选中项是实心品牌块",
           "kind": "组件",
           "file": "components.css",
-          "line": 624,
+          "line": 670,
           "selector": ".segmented",
           "media": "",
           "demos": [
@@ -3082,7 +3093,7 @@
           "note": "分段控件：整体是填充底，选中项是实心品牌块",
           "kind": "组件",
           "file": "components.css",
-          "line": 631,
+          "line": 677,
           "selector": ".segmented__item",
           "media": "",
           "demos": [
@@ -3102,7 +3113,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 676,
+          "line": 722,
           "selector": ".choice",
           "media": "",
           "demos": [
@@ -3115,7 +3126,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 685,
+          "line": 731,
           "selector": ".choice--disabled",
           "media": "",
           "demos": [
@@ -3128,7 +3139,7 @@
           "note": "隐藏原生控件但保留可访问性",
           "kind": "组件",
           "file": "components.css",
-          "line": 688,
+          "line": 734,
           "selector": ".choice__input",
           "media": "",
           "demos": [
@@ -3141,7 +3152,7 @@
           "note": "隐藏原生控件但保留可访问性",
           "kind": "组件",
           "file": "components.css",
-          "line": 698,
+          "line": 744,
           "selector": ".choice__mark",
           "media": "",
           "demos": [
@@ -3154,7 +3165,7 @@
           "note": "隐藏原生控件但保留可访问性",
           "kind": "组件",
           "file": "components.css",
-          "line": 710,
+          "line": 756,
           "selector": ".choice__mark--radio",
           "media": "",
           "demos": [
@@ -3167,7 +3178,7 @@
           "note": "单选组：纵向排列",
           "kind": "组件",
           "file": "components.css",
-          "line": 751,
+          "line": 797,
           "selector": ".choice-group",
           "media": "",
           "demos": [
@@ -3180,7 +3191,7 @@
           "note": "单选组：纵向排列",
           "kind": "组件",
           "file": "components.css",
-          "line": 752,
+          "line": 798,
           "selector": ".choice-group--row",
           "media": "",
           "demos": [
@@ -3193,7 +3204,7 @@
           "note": "卡片式选择的容器。默认自适应列数；传了 columns 由内联样式改成固定列数",
           "kind": "组件",
           "file": "components.css",
-          "line": 755,
+          "line": 801,
           "selector": ".choice-cards",
           "media": "",
           "demos": [
@@ -3206,7 +3217,7 @@
           "note": "卡片式选择：适合品类、方案这类需要说明的选项",
           "kind": "组件",
           "file": "components.css",
-          "line": 763,
+          "line": 809,
           "selector": ".choice-card",
           "media": "",
           "demos": [
@@ -3219,7 +3230,7 @@
           "note": "卡片式选择：适合品类、方案这类需要说明的选项",
           "kind": "组件",
           "file": "components.css",
-          "line": 775,
+          "line": 821,
           "selector": ".choice-card--disabled",
           "media": "",
           "demos": [
@@ -3232,7 +3243,7 @@
           "note": "卡片式选择：适合品类、方案这类需要说明的选项",
           "kind": "组件",
           "file": "components.css",
-          "line": 781,
+          "line": 827,
           "selector": ".choice-card__input",
           "media": "",
           "demos": [
@@ -3245,7 +3256,7 @@
           "note": "卡片式选择：适合品类、方案这类需要说明的选项",
           "kind": "组件",
           "file": "components.css",
-          "line": 782,
+          "line": 828,
           "selector": ".choice-card__body",
           "media": "",
           "demos": [
@@ -3258,7 +3269,7 @@
           "note": "卡片式选择：适合品类、方案这类需要说明的选项",
           "kind": "组件",
           "file": "components.css",
-          "line": 783,
+          "line": 829,
           "selector": ".choice-card__title",
           "media": "",
           "demos": [
@@ -3271,7 +3282,7 @@
           "note": "卡片式选择：适合品类、方案这类需要说明的选项",
           "kind": "组件",
           "file": "components.css",
-          "line": 784,
+          "line": 830,
           "selector": ".choice-card__desc",
           "media": "",
           "demos": [
@@ -3291,7 +3302,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 798,
+          "line": 844,
           "selector": ".switch",
           "media": "",
           "demos": [
@@ -3304,7 +3315,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 806,
+          "line": 852,
           "selector": ".switch--disabled",
           "media": "",
           "demos": [
@@ -3317,7 +3328,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 807,
+          "line": 853,
           "selector": ".switch__input",
           "media": "",
           "demos": [
@@ -3330,7 +3341,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 809,
+          "line": 855,
           "selector": ".switch__track",
           "media": "",
           "demos": [
@@ -3343,7 +3354,7 @@
           "note": "小号",
           "kind": "组件",
           "file": "components.css",
-          "line": 836,
+          "line": 882,
           "selector": ".switch--sm .switch__track",
           "media": "",
           "demos": [
@@ -3363,7 +3374,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 844,
+          "line": 890,
           "selector": ".tabs",
           "media": "",
           "demos": [
@@ -3376,7 +3387,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 846,
+          "line": 892,
           "selector": ".tabs__list",
           "media": "",
           "demos": [
@@ -3389,7 +3400,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 855,
+          "line": 901,
           "selector": ".tabs__tab",
           "media": "",
           "demos": [
@@ -3403,7 +3414,7 @@
           "note": "禁用项：已存在但不可用。⚠️ 用 --text-muted 而不是 --text-faint：禁用的东西本来就该看起来不能点，这里与「可点但明显次要」是两回事。⚠️ 不用 opacity 整体降低 —— 那会把计数角标一起弄淡，而角标上的数字仍然是有效信息（「这一项下面有多少条」）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 883,
+          "line": 929,
           "selector": ".tabs__tab--disabled, .tabs__tab--disabled:hover",
           "media": "",
           "demos": [
@@ -3416,7 +3427,7 @@
           "note": "药丸的圆角是半高（约 16px），间隔必须明显大于它才不会相切。12px 是「看得出是两个独立药丸」的最小值，再小就粘在一起。",
           "kind": "组件",
           "file": "components.css",
-          "line": 907,
+          "line": 953,
           "selector": ".tabs__list--pill",
           "media": "",
           "demos": [
@@ -3436,7 +3447,7 @@
           "note": "品牌标签的底用 --surface-tint-2：浅色下它就是 primary-100，深色下换成同色相的深底，与 --text-on-tint 配对成立。直接用 --color-primary-100 会在深色下得到浅底浅字（1.24:1）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 938,
+          "line": 984,
           "selector": ".tag--brand",
           "media": "",
           "demos": [
@@ -3453,7 +3464,7 @@
           "note": "语义标签的四档与「颜色」页第 05 节的四种语义色一一对应。⚠️ 底用 bg 档、字用 text 档，「不要用 main 档做底压白字」 —— 警告 main 配白字只有 3.70:1，正文不够 AA（见颜色页的限制说明）。⚠️ info 这一档补得较晚：语义色系统与 Toast 一直是四档，只有标签缺了「信息」，写「已同步」「处理中」这类中性提示时无处可归，只能借用 brand（而 brand 会随主色变，语义应该是固定的）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 945,
+          "line": 991,
           "selector": ".tag--success",
           "media": "",
           "demos": [
@@ -3466,7 +3477,7 @@
           "note": "语义标签的四档与「颜色」页第 05 节的四种语义色一一对应。⚠️ 底用 bg 档、字用 text 档，「不要用 main 档做底压白字」 —— 警告 main 配白字只有 3.70:1，正文不够 AA（见颜色页的限制说明）。⚠️ info 这一档补得较晚：语义色系统与 Toast 一直是四档，只有标签缺了「信息」，写「已同步」「处理中」这类中性提示时无处可归，只能借用 brand（而 brand 会随主色变，语义应该是固定的）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 946,
+          "line": 992,
           "selector": ".tag--warning",
           "media": "",
           "demos": [
@@ -3479,7 +3490,7 @@
           "note": "语义标签的四档与「颜色」页第 05 节的四种语义色一一对应。⚠️ 底用 bg 档、字用 text 档，「不要用 main 档做底压白字」 —— 警告 main 配白字只有 3.70:1，正文不够 AA（见颜色页的限制说明）。⚠️ info 这一档补得较晚：语义色系统与 Toast 一直是四档，只有标签缺了「信息」，写「已同步」「处理中」这类中性提示时无处可归，只能借用 brand（而 brand 会随主色变，语义应该是固定的）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 947,
+          "line": 993,
           "selector": ".tag--error",
           "media": "",
           "demos": [
@@ -3492,7 +3503,7 @@
           "note": "语义标签的四档与「颜色」页第 05 节的四种语义色一一对应。⚠️ 底用 bg 档、字用 text 档，「不要用 main 档做底压白字」 —— 警告 main 配白字只有 3.70:1，正文不够 AA（见颜色页的限制说明）。⚠️ info 这一档补得较晚：语义色系统与 Toast 一直是四档，只有标签缺了「信息」，写「已同步」「处理中」这类中性提示时无处可归，只能借用 brand（而 brand 会随主色变，语义应该是固定的）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 948,
+          "line": 994,
           "selector": ".tag--info",
           "media": "",
           "demos": [
@@ -3505,7 +3516,7 @@
           "note": "可删除标签",
           "kind": "组件",
           "file": "components.css",
-          "line": 951,
+          "line": 997,
           "selector": ".tag__remove",
           "media": "",
           "demos": [
@@ -3526,7 +3537,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 985,
+          "line": 1031,
           "selector": ".empty",
           "media": "",
           "demos": [
@@ -3541,7 +3552,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 992,
+          "line": 1038,
           "selector": ".empty__title",
           "media": "",
           "demos": [
@@ -3556,7 +3567,7 @@
           "note": "说明单独限宽：空状态常被放进整个内容区，不加约束时 14px 一行能排七十多个汉字，长说明读起来很累。60ch 约 40 个汉字，与正文行宽同一量级；margin-inline: auto 让它在宽容器里保持居中。",
           "kind": "组件",
           "file": "components.css",
-          "line": 996,
+          "line": 1042,
           "selector": ".empty__desc",
           "media": "",
           "demos": [
@@ -3571,7 +3582,7 @@
           "note": "操作区：空状态要给出「现在能做什么」，否则用户只能干看着。用 flex 行接住「一个或两个动作」：多个按钮并排居中、间距统一，单个按钮时与文字居中的效果一致。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1009,
+          "line": 1055,
           "selector": ".empty__action",
           "media": "",
           "demos": [
@@ -3585,7 +3596,7 @@
           "note": "骨架块：由内联样式或下面的形状类定宽高，这里只管底色与微光动画",
           "kind": "组件",
           "file": "components.css",
-          "line": 1018,
+          "line": 1064,
           "selector": ".skeleton",
           "media": "",
           "demos": [
@@ -3599,7 +3610,7 @@
           "note": "骨架屏的两种基础形状：媒体位与文字行。形状要贴近真实内容，所以高度写成类而不是让页面各自写行内值。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1031,
+          "line": 1077,
           "selector": ".skeleton--media",
           "media": "",
           "demos": [
@@ -3612,7 +3623,7 @@
           "note": "贴住卡片顶边，与外层圆角一致",
           "kind": "组件",
           "file": "components.css",
-          "line": 1035,
+          "line": 1081,
           "selector": ".skeleton--line",
           "media": "",
           "demos": [
@@ -3625,7 +3636,7 @@
           "note": "贴住卡片顶边，与外层圆角一致",
           "kind": "组件",
           "file": "components.css",
-          "line": 1036,
+          "line": 1082,
           "selector": ".skeleton--line-sm",
           "media": "",
           "demos": [
@@ -3638,7 +3649,7 @@
           "note": "贴住卡片顶边，与外层圆角一致",
           "kind": "组件",
           "file": "components.css",
-          "line": 1037,
+          "line": 1083,
           "selector": ".skeleton--line-xs",
           "media": "",
           "demos": [
@@ -3658,7 +3669,7 @@
           "note": "间距与圆角对齐：项是 8px 圆角，间隔就不能小于 8px。之前用 4px，当前页的实心块与相邻 hover 项的圆角会在中间相切，看起来像两个块被咬掉一角。⚠️ 必须允许换行：9 项分页在 320px 容器里约 386px 宽，不换行会把整个页面撑出横向滚动（实测 404 > 320）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1051,
+          "line": 1097,
           "selector": ".pagination",
           "media": "",
           "demos": [
@@ -3671,7 +3682,7 @@
           "note": "间距与圆角对齐：项是 8px 圆角，间隔就不能小于 8px。之前用 4px，当前页的实心块与相邻 hover 项的圆角会在中间相切，看起来像两个块被咬掉一角。⚠️ 必须允许换行：9 项分页在 320px 容器里约 386px 宽，不换行会把整个页面撑出横向滚动（实测 404 > 320）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1052,
+          "line": 1098,
           "selector": ".pagination__item",
           "media": "",
           "demos": [
@@ -3684,7 +3695,7 @@
           "note": "间距与圆角对齐：项是 8px 圆角，间隔就不能小于 8px。之前用 4px，当前页的实心块与相邻 hover 项的圆角会在中间相切，看起来像两个块被咬掉一角。⚠️ 必须允许换行：9 项分页在 320px 容器里约 386px 宽，不换行会把整个页面撑出横向滚动（实测 404 > 320）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1072,
+          "line": 1118,
           "selector": ".pagination__ellipsis",
           "media": "",
           "demos": [
@@ -3697,7 +3708,7 @@
           "note": "每页条数选择器。⚠️ 用原生 <select> 而不复用 .select 的触发器：分页是密集控件区，一个浮层下拉会把整行的高度撑起来。原生 select 在系统面板里展开，不参与行内布局。⚠️ 宽度按内容给（fit-content），不要让它吃掉剩余空间 —— 右侧的「跳至」输入框才是该占位置的那个。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1080,
+          "line": 1126,
           "selector": ".pagination__select",
           "media": "",
           "demos": [
@@ -3710,7 +3721,7 @@
           "note": "跳页：标签 + 输入框并排，与页码按钮同高",
           "kind": "组件",
           "file": "components.css",
-          "line": 1100,
+          "line": 1146,
           "selector": ".pagination__jump",
           "media": "",
           "demos": [
@@ -3723,7 +3734,7 @@
           "note": "跳页：标签 + 输入框并排，与页码按钮同高",
           "kind": "组件",
           "file": "components.css",
-          "line": 1106,
+          "line": 1152,
           "selector": ".pagination__jump-label",
           "media": "",
           "demos": [
@@ -3736,7 +3747,7 @@
           "note": "⚠️ 宽度按「最多几位数」给。用 100% 会让它把整行撑开，而分页的输入框只需要装下 3–4 位数字。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1114,
+          "line": 1160,
           "selector": ".pagination__jump-input",
           "media": "",
           "demos": [
@@ -3756,7 +3767,7 @@
           "note": "选项是胶囊、选中后整块填色，相邻两项的圆头容易显得挤。高度取小号控件档（32px）：它是筛选栏里的密集控件，不是正文里的标签。此前靠 7px 上下内边距撑到 40.5px —— 和默认号输入框一样高，一排筛选项会占掉半行，也让它比同页任何胶囊都大（.tag 24px、分段项 36.5px）。间距 8px：胶囊变矮后 12px 会显得松散。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1130,
+          "line": 1176,
           "selector": ".checkline",
           "media": "",
           "demos": [
@@ -3769,7 +3780,7 @@
           "note": "胶囊既是多选模式的 <label>（包着隐藏 checkbox），也是单选模式的<button>。两者共用这套外观，所以 button 的浏览器默认样式要抹掉 —— 否则单选模式下会出现系统按钮的灰底、内边距与字体。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1138,
+          "line": 1184,
           "selector": ".checkline__item",
           "media": "",
           "demos": [
@@ -3789,7 +3800,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1187,
+          "line": 1233,
           "selector": ".upload",
           "media": "",
           "demos": [
@@ -3803,7 +3814,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1203,
+          "line": 1249,
           "selector": ".upload__icon",
           "media": "",
           "demos": [
@@ -3817,7 +3828,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1204,
+          "line": 1250,
           "selector": ".upload:hover .upload__icon, .upload--over .upload__icon",
           "media": "",
           "demos": [
@@ -3831,7 +3842,7 @@
           "note": "拖拽悬停：虚线变实线，边界更明确",
           "kind": "组件",
           "file": "components.css",
-          "line": 1214,
+          "line": 1260,
           "selector": ".upload__title",
           "media": "",
           "demos": [
@@ -3845,7 +3856,7 @@
           "note": "拖拽悬停：虚线变实线，边界更明确",
           "kind": "组件",
           "file": "components.css",
-          "line": 1221,
+          "line": 1267,
           "selector": ".upload__hint",
           "media": "",
           "demos": [
@@ -3859,7 +3870,7 @@
           "note": "拖拽悬停：虚线变实线，边界更明确",
           "kind": "组件",
           "file": "components.css",
-          "line": 1223,
+          "line": 1269,
           "selector": ".upload--error",
           "media": "",
           "demos": [],
@@ -3870,7 +3881,7 @@
           "note": "拖拽悬停：虚线变实线，边界更明确",
           "kind": "组件",
           "file": "components.css",
-          "line": 1226,
+          "line": 1272,
           "selector": ".upload--disabled",
           "media": "",
           "demos": [
@@ -3883,7 +3894,7 @@
           "note": "紧凑型",
           "kind": "组件",
           "file": "components.css",
-          "line": 1235,
+          "line": 1281,
           "selector": ".upload--sm",
           "media": "",
           "demos": [
@@ -3897,7 +3908,7 @@
           "note": "文件列表",
           "kind": "组件",
           "file": "components.css",
-          "line": 1240,
+          "line": 1286,
           "selector": ".filelist",
           "media": "",
           "demos": [
@@ -3911,7 +3922,7 @@
           "note": "文件列表",
           "kind": "组件",
           "file": "components.css",
-          "line": 1247,
+          "line": 1293,
           "selector": ".file",
           "media": "",
           "demos": [
@@ -3924,7 +3935,7 @@
           "note": "文件列表",
           "kind": "组件",
           "file": "components.css",
-          "line": 1257,
+          "line": 1303,
           "selector": ".file__icon",
           "media": "",
           "demos": [
@@ -3938,7 +3949,7 @@
           "note": "文件列表",
           "kind": "组件",
           "file": "components.css",
-          "line": 1272,
+          "line": 1318,
           "selector": ".file__icon--img",
           "media": "",
           "demos": [
@@ -3951,7 +3962,7 @@
           "note": "文件列表",
           "kind": "组件",
           "file": "components.css",
-          "line": 1273,
+          "line": 1319,
           "selector": ".file__icon--ok",
           "media": "",
           "demos": [
@@ -3964,7 +3975,7 @@
           "note": "文件列表",
           "kind": "组件",
           "file": "components.css",
-          "line": 1274,
+          "line": 1320,
           "selector": ".file__icon--err",
           "media": "",
           "demos": [
@@ -3977,7 +3988,7 @@
           "note": "文件列表",
           "kind": "组件",
           "file": "components.css",
-          "line": 1276,
+          "line": 1322,
           "selector": ".file__body",
           "media": "",
           "demos": [
@@ -3990,7 +4001,7 @@
           "note": "内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1285,
+          "line": 1331,
           "selector": ".file__name",
           "media": "",
           "demos": [
@@ -4003,7 +4014,7 @@
           "note": "内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1293,
+          "line": 1339,
           "selector": ".file__meta",
           "media": "",
           "demos": [
@@ -4016,7 +4027,7 @@
           "note": "内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1294,
+          "line": 1340,
           "selector": ".file__meta--err",
           "media": "",
           "demos": [
@@ -4029,7 +4040,7 @@
           "note": "内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1295,
+          "line": 1341,
           "selector": ".file__meta--ok",
           "media": "",
           "demos": [
@@ -4042,7 +4053,7 @@
           "note": "内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，而且行内元素的上下 margin 无效。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1297,
+          "line": 1343,
           "selector": ".file__remove",
           "media": "",
           "demos": [
@@ -4055,7 +4066,7 @@
           "note": "两档高度。sm 用于表格行内与文件列表（挤在文字旁边），md 用于大面积等待（整页加载、批量导入）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1321,
+          "line": 1367,
           "selector": ".progress",
           "media": "",
           "demos": [
@@ -4069,7 +4080,7 @@
           "note": "两档高度。sm 用于表格行内与文件列表（挤在文字旁边），md 用于大面积等待（整页加载、批量导入）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1330,
+          "line": 1376,
           "selector": ".progress--sm",
           "media": "",
           "demos": [],
@@ -4080,7 +4091,7 @@
           "note": "两档高度。sm 用于表格行内与文件列表（挤在文字旁边），md 用于大面积等待（整页加载、批量导入）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1331,
+          "line": 1377,
           "selector": ".progress--md",
           "media": "",
           "demos": [],
@@ -4091,7 +4102,7 @@
           "note": "两档高度。sm 用于表格行内与文件列表（挤在文字旁边），md 用于大面积等待（整页加载、批量导入）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1333,
+          "line": 1379,
           "selector": ".progress__bar",
           "media": "",
           "demos": [
@@ -4105,7 +4116,7 @@
           "note": "进度值走 --pct：内联只传一个数，样式仍然全在 CSS 里。直接写 style=\"width:62%\" 在 CSP（style-src 不含 unsafe-inline）下会被拦。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1343,
+          "line": 1389,
           "selector": ".progress__bar--success",
           "media": "",
           "demos": [],
@@ -4116,7 +4127,7 @@
           "note": "进度值走 --pct：内联只传一个数，样式仍然全在 CSS 里。直接写 style=\"width:62%\" 在 CSP（style-src 不含 unsafe-inline）下会被拦。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1344,
+          "line": 1390,
           "selector": ".progress__bar--error",
           "media": "",
           "demos": [],
@@ -4127,7 +4138,7 @@
           "note": "图片缩略图网格",
           "kind": "组件",
           "file": "components.css",
-          "line": 1350,
+          "line": 1396,
           "selector": ".thumbs",
           "media": "",
           "demos": [
@@ -4140,7 +4151,7 @@
           "note": "图片缩略图网格",
           "kind": "组件",
           "file": "components.css",
-          "line": 1357,
+          "line": 1403,
           "selector": ".thumb",
           "media": "",
           "demos": [
@@ -4153,7 +4164,7 @@
           "note": "图片缩略图网格",
           "kind": "组件",
           "file": "components.css",
-          "line": 1368,
+          "line": 1414,
           "selector": ".thumb__remove",
           "media": "",
           "demos": [
@@ -4166,7 +4177,7 @@
           "note": "添加按钮：与缩略图同尺寸",
           "kind": "组件",
           "file": "components.css",
-          "line": 1392,
+          "line": 1438,
           "selector": ".thumb--add",
           "media": "",
           "demos": [
@@ -4179,7 +4190,7 @@
           "note": "上传中：白色遮罩 + 转圈",
           "kind": "组件",
           "file": "components.css",
-          "line": 1411,
+          "line": 1457,
           "selector": ".thumb--loading::after",
           "media": "",
           "demos": [
@@ -4199,7 +4210,7 @@
           "note": "按钮组与单位的横排。⚠️ align-self: flex-start 是必需的：UiField 的 .field 是 flex column，子项默认 stretch；而 flex 子项还会被 blockify —— .stepper 上写display: inline-flex 会被算成 flex，宽度照样被拉满整行，右侧就多出一大段空白边框。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1445,
+          "line": 1491,
           "selector": ".stepper-row",
           "media": "",
           "demos": [
@@ -4212,7 +4223,7 @@
           "note": "按钮组与单位的横排。⚠️ align-self: flex-start 是必需的：UiField 的 .field 是 flex column，子项默认 stretch；而 flex 子项还会被 blockify —— .stepper 上写display: inline-flex 会被算成 flex，宽度照样被拉满整行，右侧就多出一大段空白边框。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1452,
+          "line": 1498,
           "selector": ".stepper",
           "media": "",
           "demos": [
@@ -4225,7 +4236,7 @@
           "note": "按钮组与单位的横排。⚠️ align-self: flex-start 是必需的：UiField 的 .field 是 flex column，子项默认 stretch；而 flex 子项还会被 blockify —— .stepper 上写display: inline-flex 会被算成 flex，宽度照样被拉满整行，右侧就多出一大段空白边框。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1468,
+          "line": 1514,
           "selector": ".stepper__btn",
           "media": "",
           "demos": [
@@ -4238,7 +4249,7 @@
           "note": "按钮组与单位的横排。⚠️ align-self: flex-start 是必需的：UiField 的 .field 是 flex column，子项默认 stretch；而 flex 子项还会被 blockify —— .stepper 上写display: inline-flex 会被算成 flex，宽度照样被拉满整行，右侧就多出一大段空白边框。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1488,
+          "line": 1534,
           "selector": ".stepper__input",
           "media": "",
           "demos": [
@@ -4251,7 +4262,7 @@
           "note": "单位在按钮组外面：它是字段的单位说明，不是可点控件的一部分。放在框内会让右侧多出一段空白边框，也让人以为能点。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1510,
+          "line": 1556,
           "selector": ".stepper__suffix",
           "media": "",
           "demos": [
@@ -4264,7 +4275,7 @@
           "note": "单位在按钮组外面：它是字段的单位说明，不是可点控件的一部分。放在框内会让右侧多出一段空白边框，也让人以为能点。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1516,
+          "line": 1562,
           "selector": ".stepper--disabled",
           "media": "",
           "demos": [
@@ -4277,7 +4288,7 @@
           "note": "整组禁用时单位一起变淡，否则会像唯一还活着的元素",
           "kind": "组件",
           "file": "components.css",
-          "line": 1522,
+          "line": 1568,
           "selector": ".stepper--sm",
           "media": "",
           "demos": [
@@ -4290,7 +4301,7 @@
           "note": "整组禁用时单位一起变淡，否则会像唯一还活着的元素",
           "kind": "组件",
           "file": "components.css",
-          "line": 1526,
+          "line": 1572,
           "selector": ".stepper--lg",
           "media": "",
           "demos": [
@@ -4310,7 +4321,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1540,
+          "line": 1586,
           "selector": ".slider",
           "media": "",
           "demos": [
@@ -4324,7 +4335,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1542,
+          "line": 1588,
           "selector": ".slider__head",
           "media": "",
           "demos": [
@@ -4338,7 +4349,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1549,
+          "line": 1595,
           "selector": ".slider__value",
           "media": "",
           "demos": [
@@ -4352,7 +4363,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1555,
+          "line": 1601,
           "selector": ".slider__range-label",
           "media": "",
           "demos": [
@@ -4366,7 +4377,7 @@
           "note": "禁用",
           "kind": "组件",
           "file": "components.css",
-          "line": 1617,
+          "line": 1663,
           "selector": ".slider--disabled input[type=\"range\"]",
           "media": "",
           "demos": [
@@ -4380,7 +4391,7 @@
           "note": "刻度",
           "kind": "组件",
           "file": "components.css",
-          "line": 1628,
+          "line": 1674,
           "selector": ".slider__ticks",
           "media": "",
           "demos": [
@@ -4394,7 +4405,7 @@
           "note": "区间（双滑块）",
           "kind": "组件",
           "file": "components.css",
-          "line": 1639,
+          "line": 1685,
           "selector": ".range2",
           "media": "",
           "demos": [
@@ -4408,7 +4419,7 @@
           "note": "区间（双滑块）",
           "kind": "组件",
           "file": "components.css",
-          "line": 1643,
+          "line": 1689,
           "selector": ".range2__track",
           "media": "",
           "demos": [
@@ -4422,7 +4433,7 @@
           "note": "区间（双滑块）",
           "kind": "组件",
           "file": "components.css",
-          "line": 1652,
+          "line": 1698,
           "selector": ".range2__fill",
           "media": "",
           "demos": [
@@ -4443,7 +4454,7 @@
           "note": "⚠️ 裸 table 与 .table 必须写在同一条规则里。分开写两份会漂移（这个文件的注释开头就记着：这段曾被复制 6 遍、漂移出 4 个版本）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1826,
+          "line": 1872,
           "selector": "table, .table",
           "media": "",
           "demos": [
@@ -4456,7 +4467,7 @@
           "note": "显式不折行。给需要保住的窄列用（短标签、日期这类），不是默认行为 —— 默认允许折行，否则宽表只能靠横滚。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1890,
+          "line": 1936,
           "selector": ".nowrap",
           "media": "",
           "demos": [],
@@ -4467,7 +4478,7 @@
           "note": "表头吸顶。⚠️ 只在「表很长、要边滚边对照列名」时开。短表开着没有收益，反而因为 sticky 需要背景不透明，在斑马纹表上会露出色差。⚠️ 表头原本就有 background: var(--surface-subtle)，sticky 时刚好够遮住下面的行；换成透明背景会把内容透出来。⚠️ 这里用 z-index: 1 而不是 --z-sticky（100）。四档 token 是「页面级」叠层：吸顶导航要能被浮层盖住。表头只需要压住自己下面的行，用 100 会跑到站点导航之上，滚到页头时表头压在导航上面。1 只在 .tablewrap 这个滚动容器内部生效（overflow 建立了包含块）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1901,
+          "line": 1947,
           "selector": ".table--sticky th",
           "media": "",
           "demos": [
@@ -4480,7 +4491,7 @@
           "note": "数字列右对齐 + 等宽字形，便于竖向比较。⚠️ 表头必须一起右对齐，否则「值」这个表头在左、下面的数字在右，一列两个字写两套对齐。曾经只写了 td.num，全站 23 个 th.num 全部错位。表头不套 --font-mono：表头是中文标签，等宽字体不含中文字形会掉回系统字体，反而和其他表头不一致。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1912,
+          "line": 1958,
           "selector": "td.num, th.num",
           "media": "",
           "demos": [
@@ -4497,7 +4508,7 @@
           "note": "行高亮 —— 用 tint-2 而不是 tint。⚠️ tint（primary-50）与表头（neutral-100）的明度几乎相同，两者摆在同一张表里，高亮行看起来就成了第二行表头（实测踩到过）。tint-2 是深一档的 primary-100，白底上能明确区分：#bae5e2 vs #f4f4f4。文字用 --text-on-tint，压这一档 ≥4.5:1。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1925,
+          "line": 1971,
           "selector": "tr.hl td",
           "media": "",
           "demos": [
@@ -4523,7 +4534,7 @@
           "note": "语义色文字 —— 用于「通过 / 不通过」这类判定列。⚠️ 选择器必须同时覆盖 `td.ok` 和 `td .ok`：页面里这两类类名全部直接写在 <td> 上（class=\"no\"、\"num no\" 等），原选择器 `td .ok` 是后代选择器，一个都没匹配到 —— 判定列一直是默认正文色，不报错、也看不出来。语义色还要用 token：写死 #2f7d4f 在深色底上只有 2:1。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1937,
+          "line": 1983,
           "selector": "td.ok, td .ok, span.ok",
           "media": "",
           "demos": [
@@ -4544,7 +4555,7 @@
           "note": "语义色文字 —— 用于「通过 / 不通过」这类判定列。⚠️ 选择器必须同时覆盖 `td.ok` 和 `td .ok`：页面里这两类类名全部直接写在 <td> 上（class=\"no\"、\"num no\" 等），原选择器 `td .ok` 是后代选择器，一个都没匹配到 —— 判定列一直是默认正文色，不报错、也看不出来。语义色还要用 token：写死 #2f7d4f 在深色底上只有 2:1。",
           "kind": "组件",
           "file": "components.css",
-          "line": 1938,
+          "line": 1984,
           "selector": "td.no, td .no, span.no",
           "media": "",
           "demos": [
@@ -4573,7 +4584,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 1961,
+          "line": 2007,
           "selector": ".tablewrap",
           "media": "",
           "demos": [
@@ -4611,7 +4622,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 2131,
+          "line": 2177,
           "selector": ".collapse",
           "media": "",
           "demos": [
@@ -4624,7 +4635,7 @@
           "note": "分隔线由每一项的上边框给，容器不画框 —— 这样「最后一项下面不封口」，与列表的 .list--divided 同一套语言。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2138,
+          "line": 2184,
           "selector": ".collapse__item",
           "media": "",
           "demos": [
@@ -4637,7 +4648,7 @@
           "note": "标题层级由使用方决定（h2 / h3 / h4 / p），所以这里不能用元素选择器。用 .collapse__heading 上的一组重置把标题的默认字号与外边距抹平 —— 面板标题不该继承文章的标题排版。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2145,
+          "line": 2191,
           "selector": ".collapse__heading",
           "media": "",
           "demos": [
@@ -4650,7 +4661,7 @@
           "note": "标题层级由使用方决定（h2 / h3 / h4 / p），所以这里不能用元素选择器。用 .collapse__heading 上的一组重置把标题的默认字号与外边距抹平 —— 面板标题不该继承文章的标题排版。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2152,
+          "line": 2198,
           "selector": ".collapse__header",
           "media": "",
           "demos": [
@@ -4663,7 +4674,7 @@
           "note": "标题前的图标位。⚠️ 颜色用 currentColor 继承标题色 —— 悬停时标题变色，图标跟着变，两色不一致会看起来像图标没被选中。⚠️ 图标本身必须由使用方带 aria-hidden：它是装饰，标题文字已经说明了这一项是什么。组件无法判断插槽里放的是装饰还是信息。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2189,
+          "line": 2235,
           "selector": ".collapse__icon",
           "media": "",
           "demos": [
@@ -4676,7 +4687,7 @@
           "note": "标题占满剩余空间，把 extra 与箭头推到右边",
           "kind": "组件",
           "file": "components.css",
-          "line": 2197,
+          "line": 2243,
           "selector": ".collapse__title",
           "media": "",
           "demos": [
@@ -4689,7 +4700,7 @@
           "note": "右侧摘要。次要文字色，不参与点击热区以外的强调",
           "kind": "组件",
           "file": "components.css",
-          "line": 2204,
+          "line": 2250,
           "selector": ".collapse__extra",
           "media": "",
           "demos": [
@@ -4702,7 +4713,7 @@
           "note": "箭头：用边框画，不依赖图标名。⚠️ 只在「已展开」时旋转，两态都是同一个字形 —— 换图标（▸ → ▾）会让它在过渡中消失一帧。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2216,
+          "line": 2262,
           "selector": ".collapse__arrow",
           "media": "",
           "demos": [
@@ -4715,7 +4726,7 @@
           "note": "箭头：用边框画，不依赖图标名。⚠️ 只在「已展开」时旋转，两态都是同一个字形 —— 换图标（▸ → ▾）会让它在过渡中消失一帧。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2227,
+          "line": 2273,
           "selector": ".collapse__item--open .collapse__arrow",
           "media": "",
           "demos": [
@@ -4728,7 +4739,7 @@
           "note": "面板：0fr → 1fr 的高度过渡。⚠️ 不用 max-height 猜一个上限 —— 内容高过上限会被截断，而猜大了动画前段会「空跑」一段看不见的位移。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2234,
+          "line": 2280,
           "selector": ".collapse__panel",
           "media": "",
           "demos": [
@@ -4741,7 +4752,7 @@
           "note": "⚠️ 这三层缺一不可，每一层只做一件事：.collapse__panel 外层网格，0fr ↔ 1fr .collapse__body 被压扁的那层：overflow: hidden + min-height: 0 .collapse__content 内容本体：padding 在这里⚠️ padding 绝不能和 overflow: hidden 写在同一层。0fr 的最小尺寸是「内容的最小内容尺寸」，而 padding 不可压缩 —— 实测把 padding-bottom 放在有 overflow 的那层，收起后 grid 轨道仍是 16px（正好等于 padding），内容并没有被藏起来。拆成三层后 padding 属于最内层，被外层整体裁掉。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2254,
+          "line": 2300,
           "selector": ".collapse__body",
           "media": "",
           "demos": [
@@ -4754,7 +4765,7 @@
           "note": "⚠️ 这三层缺一不可，每一层只做一件事：.collapse__panel 外层网格，0fr ↔ 1fr .collapse__body 被压扁的那层：overflow: hidden + min-height: 0 .collapse__content 内容本体：padding 在这里⚠️ padding 绝不能和 overflow: hidden 写在同一层。0fr 的最小尺寸是「内容的最小内容尺寸」，而 padding 不可压缩 —— 实测把 padding-bottom 放在有 overflow 的那层，收起后 grid 轨道仍是 16px（正好等于 padding），内容并没有被藏起来。拆成三层后 padding 属于最内层，被外层整体裁掉。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2259,
+          "line": 2305,
           "selector": ".collapse__content",
           "media": "",
           "demos": [
@@ -4767,7 +4778,7 @@
           "note": "禁用：整项不可展开。cursor 与颜色一起降级 —— 只降颜色会让人反复点。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2275,
+          "line": 2321,
           "selector": ".collapse__item--disabled .collapse__header",
           "media": "",
           "demos": [
@@ -4787,7 +4798,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 2303,
+          "line": 2349,
           "selector": ".avatar",
           "media": "",
           "demos": [
@@ -4800,7 +4811,7 @@
           "note": "图片撑满内容区。object-fit 固定 cover —— 头像裁切是唯一合理选择，所以不做 object-fit 属性。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2343,
+          "line": 2389,
           "selector": ".avatar__img",
           "media": "",
           "demos": [
@@ -4813,7 +4824,7 @@
           "note": "首字与图标都居中",
           "kind": "组件",
           "file": "components.css",
-          "line": 2353,
+          "line": 2399,
           "selector": ".avatar__text, .avatar__icon",
           "media": "",
           "demos": [
@@ -4826,7 +4837,7 @@
           "note": "首字与图标都居中",
           "kind": "组件",
           "file": "components.css",
-          "line": 2353,
+          "line": 2399,
           "selector": ".avatar__text, .avatar__icon",
           "media": "",
           "demos": [
@@ -4839,7 +4850,7 @@
           "note": "四档尺寸。间隔在 xs/sm 收窄到 1px。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2363,
+          "line": 2409,
           "selector": ".avatar--xs",
           "media": "",
           "demos": [],
@@ -4850,7 +4861,7 @@
           "note": "10",
           "kind": "组件",
           "file": "components.css",
-          "line": 2368,
+          "line": 2414,
           "selector": ".avatar--sm",
           "media": "",
           "demos": [],
@@ -4861,7 +4872,7 @@
           "note": "12",
           "kind": "组件",
           "file": "components.css",
-          "line": 2373,
+          "line": 2419,
           "selector": ".avatar--md",
           "media": "",
           "demos": [],
@@ -4872,7 +4883,7 @@
           "note": "14",
           "kind": "组件",
           "file": "components.css",
-          "line": 2377,
+          "line": 2423,
           "selector": ".avatar--lg",
           "media": "",
           "demos": [],
@@ -4883,7 +4894,7 @@
           "note": "形状。圆形是默认；方形用于项目 / 团队这类对象。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2383,
+          "line": 2429,
           "selector": ".avatar--circle",
           "media": "",
           "demos": [],
@@ -4894,7 +4905,7 @@
           "note": "形状。圆形是默认；方形用于项目 / 团队这类对象。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2384,
+          "line": 2430,
           "selector": ".avatar--square",
           "media": "",
           "demos": [],
@@ -4905,7 +4916,7 @@
           "note": "可点击（作为菜单触发器的内容）：悬停给反馈。⚠️ 焦点环不在这里。做 UiPopover 的触发器时，焦点落在**外层容器**上（UiPopover 的 as=\"div\" 会给它 role=\"button\" + tabindex），头像自己永远拿不到 :focus-visible —— 在这里写焦点环是死代码。正确做法是给外层触发器写焦点环，组件页 ② 段有可复制的样式。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2398,
+          "line": 2444,
           "selector": ".avatar--interactive",
           "media": "",
           "demos": [],
@@ -4916,7 +4927,7 @@
           "note": "表格内部的色块（色值列常用）。⚠️ 叫 .swatch 不叫 .sw —— .sw 太短，页面里做一个「开关按钮」类很容易撞上（layout.html 的演示按钮就撞过），撞了不报错、只是悄悄继承这里的 13×13 尺寸，按钮被压成一个方块，极难排查。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2409,
+          "line": 2455,
           "selector": ".swatch",
           "media": "",
           "demos": [
@@ -4937,7 +4948,7 @@
           "note": "首屏大图区：只管高度与分层，图片用 .img-frame 叠。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2447,
+          "line": 2493,
           "selector": ".hero",
           "media": "",
           "demos": [],
@@ -4948,7 +4959,7 @@
           "note": "hero 里的图片铺满整块。⚠️ 圆角不在这里处理：.img-frame 的 border-radius 在 components 层，layout 层写 border-radius: 0 会被它覆盖（层顺序 layout → components）。使用方用现成的 .img-frame--none 变体。⚠️ 铺满这几条能生效，是因为 .img-frame 只管圆角与背景，没有自己设 position / inset —— 层叠上这里加得更具体。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2468,
+          "line": 2514,
           "selector": ".hero > .img-frame",
           "media": "",
           "demos": [
@@ -4968,7 +4979,7 @@
           "note": "比例：四个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。前三个是「选一个用」的档位；--split 是「跟着断点换比例」的形态类，专给图文大卡：桌面半幅用 4:3，手机满宽堆叠后换 16:9（见 images.html 第 02 节）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2523,
+          "line": 2569,
           "selector": ".img-frame--1x1",
           "media": "",
           "demos": [
@@ -4981,7 +4992,7 @@
           "note": "比例：四个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。前三个是「选一个用」的档位；--split 是「跟着断点换比例」的形态类，专给图文大卡：桌面半幅用 4:3，手机满宽堆叠后换 16:9（见 images.html 第 02 节）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2524,
+          "line": 2570,
           "selector": ".img-frame--3x2",
           "media": "",
           "demos": [],
@@ -4992,7 +5003,7 @@
           "note": "比例：四个。hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。前三个是「选一个用」的档位；--split 是「跟着断点换比例」的形态类，专给图文大卡：桌面半幅用 4:3，手机满宽堆叠后换 16:9（见 images.html 第 02 节）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2525,
+          "line": 2571,
           "selector": ".img-frame--4x3",
           "media": "",
           "demos": [
@@ -5005,7 +5016,7 @@
           "note": "图文大卡：桌面 4:3 → 手机 16:9。⚠️ 为什么不做成两个类让使用方自己配媒体查询：那样每张图文大卡都要复制一遍断点，而断点值一旦调整就会漏改。形态类把这件事收在一处。⚠️ 切比例会改变可见区域，配这个类的那张图必须构图居中（同时加 .img-frame--center）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2532,
+          "line": 2578,
           "selector": ".img-frame--split",
           "media": "",
           "demos": [],
@@ -5016,7 +5027,7 @@
           "note": "圆角跟随所在容器：卡片内用卡片圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 2538,
+          "line": 2584,
           "selector": ".img-frame--card",
           "media": "",
           "demos": [],
@@ -5027,7 +5038,7 @@
           "note": "圆角跟随所在容器：卡片内用卡片圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 2539,
+          "line": 2585,
           "selector": ".img-frame--none",
           "media": "",
           "demos": [],
@@ -5038,7 +5049,7 @@
           "note": "焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2544,
+          "line": 2590,
           "selector": ".img-frame--top > img",
           "media": "",
           "demos": [],
@@ -5049,7 +5060,7 @@
           "note": "焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2545,
+          "line": 2591,
           "selector": ".img-frame--center > img",
           "media": "",
           "demos": [
@@ -5062,7 +5073,7 @@
           "note": "焦点位置默认 50% 33%（偏上）。主体在下方时改用这些修饰类。商品图多为「主体居中偏上」，默认值覆盖大部分情况。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2546,
+          "line": 2592,
           "selector": ".img-frame--bottom > img",
           "media": "",
           "demos": [
@@ -5075,7 +5086,7 @@
           "note": "加载失败降级断图在产品页上很致命（用户会以为资料缺失）。用 ::after 画出占位，比浏览器默认的碎图图标体面得多。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2551,
+          "line": 2597,
           "selector": ".img-frame--fallback",
           "media": "",
           "demos": [
@@ -5088,7 +5099,7 @@
           "note": "加载中骨架",
           "kind": "组件",
           "file": "components.css",
-          "line": 2583,
+          "line": 2629,
           "selector": ".img-frame--loading::before",
           "media": "",
           "demos": [
@@ -5101,7 +5112,7 @@
           "note": "叠字：图上压文字的深色渐变两档，按「文字在哪一侧」选，不按强度选 —— 强度取决于图片本身多亮，靠类名猜级数没有意义（亮了就要加深，那是看图决定的，不是看版式）。真要调，覆盖下面两个变量。scrim 文字在底部（hero 标题、图文大卡）—— 默认方向scrim-top 文字在顶部（面包屑、顶部小标题）⚠️ 为什么没有「整图均匀压暗」这一档：均匀遮罩把整张图蒙上一层灰纱，图的细节与层次一起没了 —— 而「整图作背景」的场景，用户恰恰是要看清这张图。文字居中时该强化的是文字（见 .img-caption--center 的文字阴影），不是压掉图片。这个类曾经存在（--scrim-full），已删除：一个错误选项留着就会被误用。⚠️ 这是「叠一层」，不是「烘焙」。遮罩会把文字区域的图片细节一起压掉；要求图片本身就以压暗后的样子出现（og:image、图片可被单独保存）时，必须在导出时压进像素，见 images.html 第 10 节。⚠️ 强度写死是为了可预测：hero 的白字在 .68 下稳定可读。图特别亮时按下面的变量往上加，不要整体换一套类。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2618,
+          "line": 2664,
           "selector": ".img-frame--scrim::after, .img-frame--scrim-top::after",
           "media": "",
           "demos": [
@@ -5114,7 +5125,7 @@
           "note": "叠字：图上压文字的深色渐变两档，按「文字在哪一侧」选，不按强度选 —— 强度取决于图片本身多亮，靠类名猜级数没有意义（亮了就要加深，那是看图决定的，不是看版式）。真要调，覆盖下面两个变量。scrim 文字在底部（hero 标题、图文大卡）—— 默认方向scrim-top 文字在顶部（面包屑、顶部小标题）⚠️ 为什么没有「整图均匀压暗」这一档：均匀遮罩把整张图蒙上一层灰纱，图的细节与层次一起没了 —— 而「整图作背景」的场景，用户恰恰是要看清这张图。文字居中时该强化的是文字（见 .img-caption--center 的文字阴影），不是压掉图片。这个类曾经存在（--scrim-full），已删除：一个错误选项留着就会被误用。⚠️ 这是「叠一层」，不是「烘焙」。遮罩会把文字区域的图片细节一起压掉；要求图片本身就以压暗后的样子出现（og:image、图片可被单独保存）时，必须在导出时压进像素，见 images.html 第 10 节。⚠️ 强度写死是为了可预测：hero 的白字在 .68 下稳定可读。图特别亮时按下面的变量往上加，不要整体换一套类。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2618,
+          "line": 2664,
           "selector": ".img-frame--scrim::after, .img-frame--scrim-top::after",
           "media": "",
           "demos": [
@@ -5127,7 +5138,7 @@
           "note": "图上文字容器 —— 与 .img-frame--scrim* 配套使用。三层的关系（居中场景只有两层，见下）：.img-frame 定位上下文 + 裁切 + 比例（必须有它）.img-frame--scrim* 深色渐变，垫在文字下面.img-caption 文字块本身：绝对定位、白字、给足内边距默认贴底（配 --scrim）；配 --scrim-top 时用 --top。⚠️ z-index 必须显式给。::after 渐变是「生成的定位元素」，与普通定位子元素一起按 DOM 顺序绘制 —— 不加 z-index 的话，渐变会盖在文字上面，文字被压灰一层。⚠️ 只负责「放哪 + 白字 + 内边距」，不负责字号层级以外的排版。需要多列、按钮排在标题旁边时，在里头自己套 flex。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2670,
+          "line": 2716,
           "selector": ".img-caption",
           "media": "",
           "demos": [
@@ -5140,7 +5151,7 @@
           "note": "文字贴顶：面包屑、顶部小标题。配 .img-frame--scrim-top",
           "kind": "组件",
           "file": "components.css",
-          "line": 2679,
+          "line": 2725,
           "selector": ".img-caption--top",
           "media": "",
           "demos": [
@@ -5153,7 +5164,7 @@
           "note": "文字垂直居中：整图作背景、文字只作一句 slogan 时。⚠️ 这一档不配遮罩，靠文字自己的阴影保证可读性。居中文字没有方向，任何「压哪一侧」的渐变都对不上；而整图均匀压暗会把图片蒙成灰纱 —— 用户看这张图，结果图没了。要压的其实只是文字周围那一小块面积，不是整张图。文字阴影的代价远小于压图：只影响笔画边缘几十像素，图的明暗、纹理、层次全部保留。深色图上白字加这层阴影后对比度稳定达标，浅色图上正好反过来压住笔画外缘的杂色。⚠️ 阴影要「近而深」，不要「远而淡」。0 2px 12px 这种大范围扩散会在文字周围糊出一圈灰晕，看起来像图片脏了；2px 的近距离 + 高不透明度才是「把字垫起来」而不是「打光」。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2697,
+          "line": 2743,
           "selector": ".img-caption--center",
           "media": "",
           "demos": [
@@ -5166,7 +5177,7 @@
           "note": "文字垂直居中：整图作背景、文字只作一句 slogan 时。⚠️ 这一档不配遮罩，靠文字自己的阴影保证可读性。居中文字没有方向，任何「压哪一侧」的渐变都对不上；而整图均匀压暗会把图片蒙成灰纱 —— 用户看这张图，结果图没了。要压的其实只是文字周围那一小块面积，不是整张图。文字阴影的代价远小于压图：只影响笔画边缘几十像素，图的明暗、纹理、层次全部保留。深色图上白字加这层阴影后对比度稳定达标，浅色图上正好反过来压住笔画外缘的杂色。⚠️ 阴影要「近而深」，不要「远而淡」。0 2px 12px 这种大范围扩散会在文字周围糊出一圈灰晕，看起来像图片脏了；2px 的近距离 + 高不透明度才是「把字垫起来」而不是「打光」。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2704,
+          "line": 2750,
           "selector": ".img-caption--center .img-caption__title",
           "media": "",
           "demos": [
@@ -5179,7 +5190,7 @@
           "note": "说明文字也必须有阴影 —— 只有标题有的话，说明压在图片亮部时会散掉。实测：标题 p10 6.2，说明 p10 只有 1.2。两层阴影（近处实、远处散），与标题同一套语言，只是弱一档。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2712,
+          "line": 2758,
           "selector": ".img-caption--center .img-caption__desc",
           "media": "",
           "demos": [
@@ -5192,7 +5203,7 @@
           "note": "素材来源标注本项目大量使用外采/AI 素材，交付须标注来源。这个标记在正式站不出现，只在设计文档和交接阶段使用。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2734,
+          "line": 2780,
           "selector": ".img-credit",
           "media": "",
           "demos": [
@@ -5212,7 +5223,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 2775,
+          "line": 2821,
           "selector": ".icon",
           "media": "",
           "demos": [
@@ -5225,7 +5236,7 @@
           "note": "五个尺寸 —— 名称对应像素，不再有别的值",
           "kind": "组件",
           "file": "components.css",
-          "line": 2789,
+          "line": 2835,
           "selector": ".icon--16",
           "media": "",
           "demos": [],
@@ -5236,7 +5247,7 @@
           "note": "默认，正文内",
           "kind": "组件",
           "file": "components.css",
-          "line": 2790,
+          "line": 2836,
           "selector": ".icon--20",
           "media": "",
           "demos": [],
@@ -5247,7 +5258,7 @@
           "note": "按钮内、列表项",
           "kind": "组件",
           "file": "components.css",
-          "line": 2791,
+          "line": 2837,
           "selector": ".icon--24",
           "media": "",
           "demos": [],
@@ -5258,7 +5269,7 @@
           "note": "空状态",
           "kind": "组件",
           "file": "components.css",
-          "line": 2792,
+          "line": 2838,
           "selector": ".icon--32",
           "media": "",
           "demos": [],
@@ -5269,7 +5280,7 @@
           "note": "大号空状态、功能入口",
           "kind": "组件",
           "file": "components.css",
-          "line": 2793,
+          "line": 2839,
           "selector": ".icon--48",
           "media": "",
           "demos": [],
@@ -5280,7 +5291,7 @@
           "note": "实心图标（如状态圆点）取消描边设置",
           "kind": "组件",
           "file": "components.css",
-          "line": 2796,
+          "line": 2842,
           "selector": ".icon--filled",
           "media": "",
           "demos": [
@@ -5300,7 +5311,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 2804,
+          "line": 2850,
           "selector": ".dp",
           "media": "",
           "demos": [
@@ -5314,7 +5325,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 2813,
+          "line": 2859,
           "selector": ".dp__head",
           "media": "",
           "demos": [
@@ -5328,7 +5339,7 @@
           "note": "标题本身就是年月跳转的开关",
           "kind": "组件",
           "file": "components.css",
-          "line": 2820,
+          "line": 2866,
           "selector": ".dp__title",
           "media": "",
           "demos": [
@@ -5342,7 +5353,7 @@
           "note": "标题本身就是年月跳转的开关",
           "kind": "组件",
           "file": "components.css",
-          "line": 2837,
+          "line": 2883,
           "selector": ".dp__caret",
           "media": "",
           "demos": [
@@ -5355,7 +5366,7 @@
           "note": "年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2848,
+          "line": 2894,
           "selector": ".dp__picker",
           "media": "",
           "demos": [
@@ -5368,7 +5379,7 @@
           "note": "年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2849,
+          "line": 2895,
           "selector": ".dp__picker-head",
           "media": "",
           "demos": [
@@ -5381,7 +5392,7 @@
           "note": "年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2868,
+          "line": 2914,
           "selector": ".dp__picker-grid",
           "media": "",
           "demos": [
@@ -5394,7 +5405,7 @@
           "note": "年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2873,
+          "line": 2919,
           "selector": ".dp__picker-month",
           "media": "",
           "demos": [
@@ -5407,7 +5418,7 @@
           "note": "年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时「近一年」这类选择要按十几次。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2884,
+          "line": 2930,
           "selector": ".dp__picker-month--current",
           "media": "",
           "demos": [
@@ -5420,7 +5431,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2893,
+          "line": 2939,
           "selector": ".dp__range-head",
           "media": "",
           "demos": [
@@ -5433,7 +5444,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2902,
+          "line": 2948,
           "selector": ".dp__range-start",
           "media": "",
           "demos": [
@@ -5446,7 +5457,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2915,
+          "line": 2961,
           "selector": ".dp__range-start--empty, .dp__range-start:disabled",
           "media": "",
           "demos": [
@@ -5459,7 +5470,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2922,
+          "line": 2968,
           "selector": ".dp__range-arrow",
           "media": "",
           "demos": [
@@ -5472,7 +5483,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2923,
+          "line": 2969,
           "selector": ".dp__range-end",
           "media": "",
           "demos": [
@@ -5485,7 +5496,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2924,
+          "line": 2970,
           "selector": ".dp__range-end--waiting",
           "media": "",
           "demos": [
@@ -5498,7 +5509,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2926,
+          "line": 2972,
           "selector": ".dp__nav",
           "media": "",
           "demos": [
@@ -5512,7 +5523,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2937,
+          "line": 2983,
           "selector": ".dp__grid",
           "media": "",
           "demos": [
@@ -5526,7 +5537,7 @@
           "note": "区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，没有这一行用户就失去「我点了哪儿」的参照。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2938,
+          "line": 2984,
           "selector": ".dp__dow",
           "media": "",
           "demos": [
@@ -5540,7 +5551,7 @@
           "note": "星期行是选日期时的必要参照，12px 半粗 —— 禁用档不够。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2946,
+          "line": 2992,
           "selector": ".dp__d",
           "media": "",
           "demos": [
@@ -5554,7 +5565,7 @@
           "note": "前后补的日子仍然可点 —— 用 --text-faint 而不是禁用档。与日历的「非本月弱化」是同一条规则：那些格子不是不可选。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2962,
+          "line": 3008,
           "selector": ".dp__d--muted",
           "media": "",
           "demos": [
@@ -5568,7 +5579,7 @@
           "note": "今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆",
           "kind": "组件",
           "file": "components.css",
-          "line": 2966,
+          "line": 3012,
           "selector": ".dp__d--today",
           "media": "",
           "demos": [
@@ -5582,7 +5593,7 @@
           "note": "区间内、但两端之外的日子：浅底 + 正常文字。不能用实心品牌块 —— 碧青实心底配白字只有 2.44:1，一整段都是这种字会糊。底用 --surface-tint-2，它本来就是「小面积高亮」的令牌。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2970,
+          "line": 3016,
           "selector": ".dp__d--in-range",
           "media": "",
           "demos": [
@@ -5596,7 +5607,7 @@
           "note": "两端是实心品牌块。区间中间那个格子两侧不留圆角，视觉上连成一条 —— 否则每格都是独立圆角，区间读成散点。",
           "kind": "组件",
           "file": "components.css",
-          "line": 2978,
+          "line": 3024,
           "selector": ".dp__d--sel",
           "media": "",
           "demos": [
@@ -5610,7 +5621,7 @@
           "note": "起点右侧、终点左侧的格子把相邻的圆角抹平，让区间连成带",
           "kind": "组件",
           "file": "components.css",
-          "line": 2985,
+          "line": 3031,
           "selector": ".dp__d--sel.dp__d--range-start",
           "media": "",
           "demos": [
@@ -5624,7 +5635,7 @@
           "note": "起点右侧、终点左侧的格子把相邻的圆角抹平，让区间连成带",
           "kind": "组件",
           "file": "components.css",
-          "line": 2986,
+          "line": 3032,
           "selector": ".dp__d--sel.dp__d--range-end",
           "media": "",
           "demos": [
@@ -5638,7 +5649,7 @@
           "note": "起点就是终点（区间只有一天）时两侧都保留圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 2991,
+          "line": 3037,
           "selector": ".dp__foot",
           "media": "",
           "demos": [
@@ -5652,7 +5663,7 @@
           "note": "起点就是终点（区间只有一天）时两侧都保留圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 3002,
+          "line": 3048,
           "selector": ".dp__summary",
           "media": "",
           "demos": [
@@ -5665,7 +5676,7 @@
           "note": "起点就是终点（区间只有一天）时两侧都保留圆角",
           "kind": "组件",
           "file": "components.css",
-          "line": 3019,
+          "line": 3065,
           "selector": ".dp__link",
           "media": "",
           "demos": [
@@ -5678,7 +5689,7 @@
           "note": "与文字成对出现时的间距",
           "kind": "组件",
           "file": "components.css",
-          "line": 3029,
+          "line": 3075,
           "selector": ".icon-text",
           "media": "",
           "demos": [],
@@ -5689,7 +5700,7 @@
           "note": "图标按钮：点击区域与同档位控件等高，图标本身 20px",
           "kind": "组件",
           "file": "components.css",
-          "line": 3036,
+          "line": 3082,
           "selector": ".icon-btn",
           "media": "",
           "demos": [
@@ -5702,7 +5713,7 @@
           "note": "切换型图标按钮（收藏、置顶、静音）：靠 aria-pressed 表达「已开启」。⚠️ 底色用 --surface-tint-2 而不是 --color-primary-100：后者在深色下仍是浅底，配深色模式的浅字会看不清。这一对（底 + 字）是成对的。不带 [aria-pressed] 的普通按钮完全不受影响。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3067,
+          "line": 3113,
           "selector": ".icon-btn--sm",
           "media": "",
           "demos": [
@@ -5715,7 +5726,7 @@
           "note": "破坏性操作（删除、清空）。只换颜色，不动尺寸与点击区域 —— 红色图标按钮和中性图标按钮必须一样好点。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3075,
+          "line": 3121,
           "selector": ".icon-btn--danger",
           "media": "",
           "demos": [
@@ -5728,7 +5739,7 @@
           "note": "空状态/降级用的图形容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 3086,
+          "line": 3132,
           "selector": ".icon-plate",
           "media": "",
           "demos": [],
@@ -5739,7 +5750,7 @@
           "note": "空状态/降级用的图形容器",
           "kind": "组件",
           "file": "components.css",
-          "line": 3096,
+          "line": 3142,
           "selector": ".icon-plate--error",
           "media": "",
           "demos": [],
@@ -5750,7 +5761,7 @@
           "note": "标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制",
           "kind": "组件",
           "file": "components.css",
-          "line": 3106,
+          "line": 3152,
           "selector": ".tabs__icon",
           "media": "",
           "demos": [
@@ -5763,7 +5774,7 @@
           "note": "标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制",
           "kind": "组件",
           "file": "components.css",
-          "line": 3108,
+          "line": 3154,
           "selector": ".tabs__count",
           "media": "",
           "demos": [
@@ -5776,7 +5787,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 3134,
+          "line": 3180,
           "selector": ".skeleton-set",
           "media": "",
           "demos": [
@@ -5789,7 +5800,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 3136,
+          "line": 3182,
           "selector": ".skeleton-set__body",
           "media": "",
           "demos": [
@@ -5802,7 +5813,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 3144,
+          "line": 3190,
           "selector": ".skeleton-set__row",
           "media": "",
           "demos": [
@@ -5815,7 +5826,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 3146,
+          "line": 3192,
           "selector": ".skeleton-set__row--head",
           "media": "",
           "demos": [
@@ -5828,7 +5839,7 @@
           "note": "骨架屏预设布局（v2.1）",
           "kind": "组件",
           "file": "components.css",
-          "line": 3148,
+          "line": 3194,
           "selector": ".skeleton-set__avatar",
           "media": "",
           "demos": [
@@ -5841,7 +5852,7 @@
           "note": "卡片的媒体位：比例与顶部圆角跟 .card__media 一致，放进 .card 里时不会露出方角，也不会比真卡片矮一截。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3157,
+          "line": 3203,
           "selector": ".skeleton-set__media",
           "media": "",
           "demos": [
@@ -5854,7 +5865,7 @@
           "note": "卡片预设：媒体与正文之间的间距全部由正文区的 padding 给，所以关掉外层 gap —— 否则会变成 8 + 24 = 32，比真实卡片的 24 多一截。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3164,
+          "line": 3210,
           "selector": ".skeleton-set--card",
           "media": "",
           "demos": [],
@@ -5865,7 +5876,7 @@
           "note": "卡片预设：媒体与正文之间的间距全部由正文区的 padding 给，所以关掉外层 gap —— 否则会变成 8 + 24 = 32，比真实卡片的 24 多一截。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3167,
+          "line": 3213,
           "selector": ".skeleton-set--table .skeleton-set__row > .skeleton",
           "media": "",
           "demos": [],
@@ -5883,7 +5894,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 3199,
+          "line": 3245,
           "selector": ".calendar",
           "media": "",
           "demos": [
@@ -5896,7 +5907,7 @@
           "note": "标题行",
           "kind": "组件",
           "file": "components.css",
-          "line": 3214,
+          "line": 3260,
           "selector": ".calendar__head",
           "media": "",
           "demos": [
@@ -5909,7 +5920,7 @@
           "note": "标题行",
           "kind": "组件",
           "file": "components.css",
-          "line": 3222,
+          "line": 3268,
           "selector": ".calendar__title",
           "media": "",
           "demos": [
@@ -5922,7 +5933,7 @@
           "note": "标题按钮：点开年月面板。外观与普通标题一致 —— 它首先是个标题，其次才是按钮。悬停给一点底色，让人知道它能点；caret 是边框画的小三角，不额外引图标。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3238,
+          "line": 3284,
           "selector": ".calendar__title--button",
           "media": "",
           "demos": [
@@ -5935,7 +5946,7 @@
           "note": "下三角。边框画的，不用图标 —— 8px 的箭头在 16px 图标档里没有合适尺寸",
           "kind": "组件",
           "file": "components.css",
-          "line": 3268,
+          "line": 3314,
           "selector": ".calendar__caret",
           "media": "",
           "demos": [
@@ -5948,7 +5959,7 @@
           "note": "年月快速跳转",
           "kind": "组件",
           "file": "components.css",
-          "line": 3280,
+          "line": 3326,
           "selector": ".calendar__picker",
           "media": "",
           "demos": [
@@ -5961,7 +5972,7 @@
           "note": "年月快速跳转",
           "kind": "组件",
           "file": "components.css",
-          "line": 3288,
+          "line": 3334,
           "selector": ".calendar__picker-head",
           "media": "",
           "demos": [
@@ -5974,7 +5985,7 @@
           "note": "年月快速跳转",
           "kind": "组件",
           "file": "components.css",
-          "line": 3295,
+          "line": 3341,
           "selector": ".calendar__picker-year",
           "media": "",
           "demos": [
@@ -5987,7 +5998,7 @@
           "note": "四列十二月（窄容器）/ 六列 / 十二列一行（宽容器）。⚠️ 固定四列时，814px 的日历里一格 200px —— 「1月」两个字撑满一个200px 的方块，面板比日历本身还占地方。列数跟着容器走：窄（<520） 4 列 × 3 行中 6 列 × 2 行宽（≥720） 12 列 × 1 行12 个月一行排开，是「年月」这件事最紧凑的表达。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3309,
+          "line": 3355,
           "selector": ".calendar__picker-grid",
           "media": "",
           "demos": [
@@ -6000,7 +6011,7 @@
           "note": "四列十二月（窄容器）/ 六列 / 十二列一行（宽容器）。⚠️ 固定四列时，814px 的日历里一格 200px —— 「1月」两个字撑满一个200px 的方块，面板比日历本身还占地方。列数跟着容器走：窄（<520） 4 列 × 3 行中 6 列 × 2 行宽（≥720） 12 列 × 1 行12 个月一行排开，是「年月」这件事最紧凑的表达。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3327,
+          "line": 3373,
           "selector": ".calendar__picker-month",
           "media": "",
           "demos": [
@@ -6013,7 +6024,7 @@
           "note": "当前面板所在的月份：实心品牌块。它与「已选中日期」不是同一件事 —— 那个在格子上，这个只在面板里。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3350,
+          "line": 3396,
           "selector": ".calendar__picker-month--current",
           "media": "",
           "demos": [
@@ -6026,7 +6037,7 @@
           "note": "列宽必须与 .calendar__row 完全一致，否则表头和格子错位一格。两处都是 repeat(7, 1fr) + 同一个 gap。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3365,
+          "line": 3411,
           "selector": ".calendar__dow",
           "media": "",
           "demos": [
@@ -6039,7 +6050,7 @@
           "note": "列宽必须与 .calendar__row 完全一致，否则表头和格子错位一格。两处都是 repeat(7, 1fr) + 同一个 gap。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3372,
+          "line": 3418,
           "selector": ".calendar__dow-cell",
           "media": "",
           "demos": [
@@ -6052,7 +6063,7 @@
           "note": "网格",
           "kind": "组件",
           "file": "components.css",
-          "line": 3383,
+          "line": 3429,
           "selector": ".calendar__grid",
           "media": "",
           "demos": [
@@ -6065,7 +6076,7 @@
           "note": "网格",
           "kind": "组件",
           "file": "components.css",
-          "line": 3389,
+          "line": 3435,
           "selector": ".calendar__row",
           "media": "",
           "demos": [
@@ -6078,7 +6089,7 @@
           "note": "网格",
           "kind": "组件",
           "file": "components.css",
-          "line": 3395,
+          "line": 3441,
           "selector": ".calendar__cell",
           "media": "",
           "demos": [
@@ -6091,7 +6102,7 @@
           "note": "公历日。tabular-nums 让 1 和 28 占同样宽度，翻月时不抖。⚠️ 颜色是 --text-heading 不是 --text-body。这一档落差是给「本月 / 非本月」用的：本月 heading、非本月 secondary。用 body 对 secondary 时深色只有 217→194（差 23 级），月份边界在深色下基本看不出来。heading 对 secondary 是 244→194（差 50），浅色 23→107（差 84），两种模式下都读得出。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3434,
+          "line": 3480,
           "selector": ".calendar__day",
           "media": "",
           "demos": [
@@ -6104,7 +6115,7 @@
           "note": "农历第二行：节日 / 节气 / 农历月份（初一）/ 农历日，只显示其中一个。优先级见组件的 lunarLineOf —— 节日 > 节气 > 月份 > 日。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3443,
+          "line": 3489,
           "selector": ".calendar__lunar",
           "media": "",
           "demos": [
@@ -6117,7 +6128,7 @@
           "note": "初一的月份（「十月」「闰六月」）要比普通农历日重一档 —— 它是月份的边界标记，读者靠它判断这一段是农历几月。与农历日同色时，一串「初一」里那个「十月」会被当成普通日子略过。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3453,
+          "line": 3499,
           "selector": ".calendar__lunar--month",
           "media": "",
           "demos": [
@@ -6130,7 +6141,7 @@
           "note": "前后补的日子：整格退到背景里，但仍然可点（点它会选中并跳到那个月）。落差是三层，一层都不够：1. 公历日 heading → --text-faint（≈4.6:1，可点的最后可读档）2. 农历行再淡一档（透明度）—— 它是最次要的辅助信息，完整农历在下方详情条里始终可查3. 假日红跟着一起弱化（非本月的国庆也标，但退到 55%）⚠️ 用 --text-faint 不是 --text-muted。muted 是禁用档（浅色 3.03:1），拿它画可点的日子等于把「可选」画成「不可选」。⚠️ faint 已经是 4.5:1 边界，农历行再叠透明度会低于这条线 —— 有意为之：10px 的辅助字 + 主格子里有完整信息兜底。公历日那层保持达标。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3468,
+          "line": 3514,
           "selector": ".calendar__cell--muted .calendar__day",
           "media": "",
           "demos": [],
@@ -6141,7 +6152,7 @@
           "note": "节假日的日子：公历日与农历行都用假日红。⚠️ 红色在日历里表示「放假」，不是「出错」—— 不复用 --color-error-*。⚠️ 只标固定日期当天，不含调休（见 lunar/index.ts 的说明）。⚠️ 已选中的格子不套假日红：品牌实心底上再压红字会糊成一片，选中那一格有其他信号（实心底）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3482,
+          "line": 3528,
           "selector": ".calendar__cell--holiday .calendar__day",
           "media": "",
           "demos": [],
@@ -6152,7 +6163,7 @@
           "note": "非本月的假日仍然标明是假日，但跟着整格再退两档 —— 它是「下个月初的国庆」，与本月那几天不在一个层级。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3498,
+          "line": 3544,
           "selector": ".calendar__cell--holiday.calendar__cell--selected .calendar__day, .calendar__cel",
           "media": "",
           "demos": [],
@@ -6163,7 +6174,7 @@
           "note": "今天：细内环，不用主色实心 —— 实心会和「已选中」混淆。与日期面板的 .dp__d--today 同一套写法。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3505,
+          "line": 3551,
           "selector": ".calendar__cell--today",
           "media": "",
           "demos": [],
@@ -6174,7 +6185,7 @@
           "note": "禁用：颜色与光标一起降级。只降颜色会让人反复点。删除线只加在公历日上 —— 农历两个字加线会糊成一团。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3536,
+          "line": 3582,
           "selector": ".calendar__cell--disabled",
           "media": "",
           "demos": [],
@@ -6185,7 +6196,7 @@
           "note": "单周切片：一行七格，格子高一档 —— 周视图的价值就是每格能放东西。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3567,
+          "line": 3613,
           "selector": ".calendar__grid--week",
           "media": "",
           "demos": [
@@ -6198,7 +6209,7 @@
           "note": "格子里只留农历日（或节日名），完整信息落在这条。⚠️ 不能靠媒体查询在宽屏隐藏它。日历是按容器判宽窄的，而这条信息本身有用（闰月、节气 + 节日同时出现时格子里只能显示一个）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3576,
+          "line": 3622,
           "selector": ".calendar__detail",
           "media": "",
           "demos": [
@@ -6211,7 +6222,7 @@
           "note": "格子里只留农历日（或节日名），完整信息落在这条。⚠️ 不能靠媒体查询在宽屏隐藏它。日历是按容器判宽窄的，而这条信息本身有用（闰月、节气 + 节日同时出现时格子里只能显示一个）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3587,
+          "line": 3633,
           "selector": ".calendar__detail-label",
           "media": "",
           "demos": [
@@ -6224,7 +6235,7 @@
           "note": "「农历」「节气」这些标签本身是文字，不是装饰。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3593,
+          "line": 3639,
           "selector": ".calendar__detail-text",
           "media": "",
           "demos": [
@@ -6244,7 +6255,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 3643,
+          "line": 3689,
           "selector": ".number-anim, .countdown",
           "media": "",
           "demos": [
@@ -6257,7 +6268,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 3643,
+          "line": 3689,
           "selector": ".number-anim, .countdown",
           "media": "",
           "demos": [
@@ -6270,7 +6281,7 @@
           "note": "走完之后的默认观感：剩余时间不再是活信息，降到次要色。⚠️ 这不是「错误色」—— 到点不等于出错。要更醒目（或要红色）由使用方在外层覆盖；组件不提供 tone。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3656,
+          "line": 3702,
           "selector": ".countdown--finished",
           "media": "",
           "demos": [
@@ -6290,7 +6301,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 3670,
+          "line": 3716,
           "selector": ".tree",
           "media": "",
           "demos": [
@@ -6303,7 +6314,7 @@
           "note": "行高与控件小号档对齐：树里的行是选项，不是正文段落。取 32px 而不是 control-h —— 树常常是长列表，32 比 40 多放三成。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3680,
+          "line": 3726,
           "selector": ".tree__list, .tree__group",
           "media": "",
           "demos": [
@@ -6316,7 +6327,7 @@
           "note": "行高与控件小号档对齐：树里的行是选项，不是正文段落。取 32px 而不是 control-h —— 树常常是长列表，32 比 40 多放三成。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3680,
+          "line": 3726,
           "selector": ".tree__list, .tree__group",
           "media": "",
           "demos": [
@@ -6329,7 +6340,7 @@
           "note": "⚠️ 行内左右各有 6px 内边距，两个列表都反向让出同样的宽度 —— 否则圆角底色会比文字窄一截，看起来像没对齐。左内边距由节点按depth 内联给出（层级是运行时算的，类名写不出），所以这里只让出右侧那一份。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3696,
+          "line": 3742,
           "selector": ".tree__item",
           "media": "",
           "demos": [
@@ -6342,7 +6353,7 @@
           "note": "⚠️ 不加 outline: 0。键盘用户这一行是唯一的焦点反馈来源，焦点环写在下方的 .tree__row 上，但 treeitem 自身也不能被浏览器默认描边盖掉 —— 默认描边只在 :focus 时出现，而我们的0-tabindex 行被 .focus() 后正好命中它。统一交给 :focus-visible。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3704,
+          "line": 3750,
           "selector": ".tree__row",
           "media": "",
           "demos": [
@@ -6355,7 +6366,7 @@
           "note": "选中行：浅品牌底 + 品牌文字。⚠️ 不用实心品牌底。树里同时可能有选中行与勾选框，实心底会让勾选框的白勾压在品牌色上（白勾在白字旁边），状态分不出来；浅底这一对由生成器保证对比度（--surface-tint-2 / --text-on-tint）。⚠️ 必须显式写 hover：`.tree__row:hover` 是 (0,2,0)，`.tree__row--selected` 是 (0,1,0)，hover 会赢、选中态一悬停就消失。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3728,
+          "line": 3774,
           "selector": ".tree__row--selected",
           "media": "",
           "demos": [
@@ -6368,7 +6379,7 @@
           "note": "选中行：浅品牌底 + 品牌文字。⚠️ 不用实心品牌底。树里同时可能有选中行与勾选框，实心底会让勾选框的白勾压在品牌色上（白勾在白字旁边），状态分不出来；浅底这一对由生成器保证对比度（--surface-tint-2 / --text-on-tint）。⚠️ 必须显式写 hover：`.tree__row:hover` 是 (0,2,0)，`.tree__row--selected` 是 (0,1,0)，hover 会赢、选中态一悬停就消失。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3737,
+          "line": 3783,
           "selector": ".tree__row--selected .tree__label",
           "media": "",
           "demos": [
@@ -6381,7 +6392,7 @@
           "note": "选中行：浅品牌底 + 品牌文字。⚠️ 不用实心品牌底。树里同时可能有选中行与勾选框，实心底会让勾选框的白勾压在品牌色上（白勾在白字旁边），状态分不出来；浅底这一对由生成器保证对比度（--surface-tint-2 / --text-on-tint）。⚠️ 必须显式写 hover：`.tree__row:hover` 是 (0,2,0)，`.tree__row--selected` 是 (0,1,0)，hover 会赢、选中态一悬停就消失。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3742,
+          "line": 3788,
           "selector": ".tree__row--disabled",
           "media": "",
           "demos": [
@@ -6394,7 +6405,7 @@
           "note": "展开箭头。叶子节点也占同样的宽度（--tree-switcher-w），否则同一层里有无子级的文字会左右参差。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3763,
+          "line": 3809,
           "selector": ".tree__switcher",
           "media": "",
           "demos": [
@@ -6407,7 +6418,7 @@
           "note": "展开箭头。叶子节点也占同样的宽度（--tree-switcher-w），否则同一层里有无子级的文字会左右参差。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3783,
+          "line": 3829,
           "selector": ".tree__switcher--open",
           "media": "",
           "demos": [
@@ -6420,7 +6431,7 @@
           "note": "叶子的占位块不可点、不该有 hover",
           "kind": "组件",
           "file": "components.css",
-          "line": 3788,
+          "line": 3834,
           "selector": ".tree__switcher--leaf",
           "media": "",
           "demos": [
@@ -6433,7 +6444,7 @@
           "note": "勾选框的点击靶。⚠️ 方块本身只有 16px，直接让它当靶子会很难点中；这里把可点区域扩到24×32，视觉上仍是那个 16px 方块。这是命中区，不是第二个控件 —— 状态仍然写在 treeitem 的 aria-checked 上，读屏不会听到重复的东西。⚠️ cursor: pointer 只加在这里。整行本来就有点击（选中），但把光标做成手的会暗示「点这里就能勾」，而那只有方块上成立。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3799,
+          "line": 3845,
           "selector": ".tree__check",
           "media": "",
           "demos": [
@@ -6446,7 +6457,7 @@
           "note": "勾选框的点击靶。⚠️ 方块本身只有 16px，直接让它当靶子会很难点中；这里把可点区域扩到24×32，视觉上仍是那个 16px 方块。这是命中区，不是第二个控件 —— 状态仍然写在 treeitem 的 aria-checked 上，读屏不会听到重复的东西。⚠️ cursor: pointer 只加在这里。整行本来就有点击（选中），但把光标做成手的会暗示「点这里就能勾」，而那只有方块上成立。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3810,
+          "line": 3856,
           "selector": ".tree__check--disabled",
           "media": "",
           "demos": [
@@ -6459,7 +6470,7 @@
           "note": "悬停时描边提亮：方块小，只靠点击后的状态变化，读者摸不清哪里能点",
           "kind": "组件",
           "file": "components.css",
-          "line": 3829,
+          "line": 3875,
           "selector": ".tree__icon",
           "media": "",
           "demos": [
@@ -6479,7 +6490,7 @@
           "note": "",
           "kind": "组件",
           "file": "components.css",
-          "line": 3886,
+          "line": 3932,
           "selector": ".carousel",
           "media": "",
           "demos": [
@@ -6492,7 +6503,7 @@
           "note": "视口 / 裁剪框 / 轨道三层，各管一件事，缺一层就会出错：.carousel__viewport 留出前后按钮的槽（padding），不裁剪.carousel__frame 真正裁剪（overflow: hidden），不吃 padding .carousel__track 位移⚠️ 不能把裁剪与留白写在同一个元素上：overflow 裁的是 padding box，所以带 padding 的那个容器里，槽中的内容照样看得见 —— 实测下一张会在按钮槽里露出一条 48px 宽的边。⚠️ 留白也不能改成给轨道加 margin：那会让位移公式里的 100% 失真。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3922,
+          "line": 3968,
           "selector": ".carousel__viewport",
           "media": "",
           "demos": [
@@ -6505,7 +6516,7 @@
           "note": "前后按钮压在内容上会挡住图上的标题、卡片里的文字（实测标题x 313 与按钮 x 293 重叠 20px）。所以视口两侧各留一个按钮槽，按钮落在这条槽里 —— 不遮挡内容，也不需要每张自己留边距。值 = 按钮宽 + 两侧间距；使用方要更窄的留白就覆盖它。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3939,
+          "line": 3985,
           "selector": ".carousel__frame",
           "media": "",
           "demos": [
@@ -6518,7 +6529,7 @@
           "note": "纵向时按钮在上下两侧，左右不再需要留槽",
           "kind": "组件",
           "file": "components.css",
-          "line": 3946,
+          "line": 3992,
           "selector": ".carousel--vertical .carousel__viewport",
           "media": "",
           "demos": [],
@@ -6529,7 +6540,7 @@
           "note": "断点：容器宽度 → 最多放几张。⚠️ 三条顺序规则，少一条都会静默失效：① 默认值 --carousel-fit: 1 必须写在 @container **之前**（就在上面那块）。写在之后的话，两者特异性相同（都是 .carousel__viewport），源顺序靠后的默认值会盖掉所有查询结果 —— 实测症状是「任何宽度都是 1 张」，而 CSS 读起来完全正常。② 各档必须**从窄到宽**写：普通层叠里最后一条匹配的规则赢，而 560 在 840 成立时也成立 —— 宽→窄排列会让 560 永远盖掉 840，实测 914px 容器只得到 2 张。窄→宽排列时最宽的那条匹配规则赢。③ 容器查询规则作用不到查询容器自身，所以选择器只能是.carousel__viewport，不能写 .carousel。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3970,
+          "line": 4016,
           "selector": ".carousel__track",
           "media": "",
           "demos": [
@@ -6542,7 +6553,7 @@
           "note": "每张的宽度：一屏 n 张时 (100% - (n-1) × gap) / n。⚠️ 用 calc 而不是 100% / n —— 漏掉 gap 时最后一张会被裁掉一条，而「刚好差一点」看起来像没对齐，很难归因。",
           "kind": "组件",
           "file": "components.css",
-          "line": 3980,
+          "line": 4026,
           "selector": ".carousel__slide",
           "media": "",
           "demos": [
@@ -6555,7 +6566,7 @@
           "note": "横向：位移在 X 轴",
           "kind": "组件",
           "file": "components.css",
-          "line": 3987,
+          "line": 4033,
           "selector": ".carousel--horizontal .carousel__track",
           "media": "",
           "demos": [],
@@ -6566,7 +6577,7 @@
           "note": "淡入淡出⚠️ 不能只显示当前那张（v-show 式）：淡出要两态同时在。叠在同一格里，靠 opacity 交给浏览器合成。",
           "kind": "组件",
           "file": "components.css",
-          "line": 4020,
+          "line": 4066,
           "selector": ".carousel--fade .carousel__track",
           "media": "",
           "demos": [],
@@ -6577,7 +6588,7 @@
           "note": "淡出的那张不能挡住当前那张的点击",
           "kind": "组件",
           "file": "components.css",
-          "line": 4036,
+          "line": 4082,
           "selector": ".carousel--fade .carousel__slide--active",
           "media": "",
           "demos": [
@@ -6590,7 +6601,7 @@
           "note": "卡片当前张满宽居中，前后各露一截并缩小。⚠️ 用 scale + translate，不用 3D 透视：侧卡在 Safari 上有模糊与闪烁，中文小字更糊。⚠️ 侧卡整体 inert（由组件写）—— 里面的链接点不到、Tab 也进不去。点侧卡切页由组件额外渲染的两个透明按钮承担（见 .carousel__card-hit）：这样鼠标点、键盘按的都是「上一张 / 下一张」一个含义，不会出现「鼠标点不动、键盘能按」的两套行为。",
           "kind": "组件",
           "file": "components.css",
-          "line": 4052,
+          "line": 4098,
           "selector": ".carousel--card .carousel__track",
           "media": "",
           "demos": [],
@@ -6601,7 +6612,7 @@
           "note": "邻居：露出 peek 那么宽。⚠️ 位移用 translate3d(±100%)（相对自身宽度）就够了：侧卡宽内框宽 − 2×peek、并且居中，所以挪一整张正好让它的内边缘停在 peek 处。⚠️ 但缩放必须换 transform-origin。默认的 center 会把内侧边缘也往内收，实测露出的不是 12% 的预览，而是一条 20px 的窄缝。侧卡从**内边缘**缩放：next 从左边缩、prev 从右边缩，露出的宽度就恒等于 peek。",
           "kind": "组件",
           "file": "components.css",
-          "line": 4086,
+          "line": 4132,
           "selector": ".carousel--card .carousel__slide--prev, .carousel--card .carousel__slide--next",
           "media": "",
           "demos": [
@@ -6614,7 +6625,7 @@
           "note": "邻居：露出 peek 那么宽。⚠️ 位移用 translate3d(±100%)（相对自身宽度）就够了：侧卡宽内框宽 − 2×peek、并且居中，所以挪一整张正好让它的内边缘停在 peek 处。⚠️ 但缩放必须换 transform-origin。默认的 center 会把内侧边缘也往内收，实测露出的不是 12% 的预览，而是一条 20px 的窄缝。侧卡从**内边缘**缩放：next 从左边缩、prev 从右边缩，露出的宽度就恒等于 peek。",
           "kind": "组件",
           "file": "components.css",
-          "line": 4086,
+          "line": 4132,
           "selector": ".carousel--card .carousel__slide--prev, .carousel--card .carousel__slide--next",
           "media": "",
           "demos": [
@@ -6627,7 +6638,7 @@
           "note": "侧面点击区：盖在露出那一截上，只负责「点一下就过去」。有可访问名称的箭头按钮已经存在，所以这两个是重复入口：aria-hidden + tabindex=\"-1\"，不占 Tab 顺序，也不被读屏重复播报。",
           "kind": "组件",
           "file": "components.css",
-          "line": 4105,
+          "line": 4151,
           "selector": ".carousel__card-hit",
           "media": "",
           "demos": [
@@ -6640,7 +6651,7 @@
           "note": "侧面点击区：盖在露出那一截上，只负责「点一下就过去」。有可访问名称的箭头按钮已经存在，所以这两个是重复入口：aria-hidden + tabindex=\"-1\"，不占 Tab 顺序，也不被读屏重复播报。",
           "kind": "组件",
           "file": "components.css",
-          "line": 4117,
+          "line": 4163,
           "selector": ".carousel__card-hit--prev",
           "media": "",
           "demos": [
@@ -6653,7 +6664,7 @@
           "note": "侧面点击区：盖在露出那一截上，只负责「点一下就过去」。有可访问名称的箭头按钮已经存在，所以这两个是重复入口：aria-hidden + tabindex=\"-1\"，不占 Tab 顺序，也不被读屏重复播报。",
           "kind": "组件",
           "file": "components.css",
-          "line": 4118,
+          "line": 4164,
           "selector": ".carousel__card-hit--next",
           "media": "",
           "demos": [
@@ -6666,7 +6677,7 @@
           "note": "前后按钮⚠️ 定位基准是 .carousel__viewport（按钮在它内部），不是 .carousel。相对外层定位时纵向的「下」会落到指示点上（实测按钮 5593+40=5633、指示点从 5621 开始，压住 12px），横向则压住内容。⚠️ left / right 用负的槽宽，把按钮放进视口的 padding 槽里 —— 内容因此不会被挡。",
           "kind": "组件",
           "file": "components.css",
-          "line": 4129,
+          "line": 4175,
           "selector": ".carousel__arrow",
           "media": "",
           "demos": [
@@ -6679,7 +6690,7 @@
           "note": "到头了：禁用而不是隐藏。按钮消失会让「还有没有下一张」变成猜的—— 而禁用态正好回答了这个问题。",
           "kind": "组件",
           "file": "components.css",
-          "line": 4171,
+          "line": 4217,
           "selector": ".carousel__arrow--prev",
           "media": "",
           "demos": [
@@ -6692,7 +6703,7 @@
           "note": "到头了：禁用而不是隐藏。按钮消失会让「还有没有下一张」变成猜的—— 而禁用态正好回答了这个问题。",
           "kind": "组件",
           "file": "components.css",
-          "line": 4172,
+          "line": 4218,
           "selector": ".carousel__arrow--next",
           "media": "",
           "demos": [
@@ -6705,7 +6716,7 @@
           "note": "指示点",
           "kind": "组件",
           "file": "components.css",
-          "line": 4193,
+          "line": 4239,
           "selector": ".carousel__dots",
           "media": "",
           "demos": [
@@ -6718,7 +6729,7 @@
           "note": "⚠️ 命中区 24×24，视觉上的圆点是小一号的 .carousel__dot-mark。视觉尺寸与命中尺寸分开，不靠给圆点加 padding 蒙混（与 .tree__check 同一条做法）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 4204,
+          "line": 4250,
           "selector": ".carousel__dot",
           "media": "",
           "demos": [
@@ -6731,7 +6742,7 @@
           "note": "⚠️ 命中区 24×24，视觉上的圆点是小一号的 .carousel__dot-mark。视觉尺寸与命中尺寸分开，不靠给圆点加 padding 蒙混（与 .tree__check 同一条做法）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 4216,
+          "line": 4262,
           "selector": ".carousel__dot-mark",
           "media": "",
           "demos": [
@@ -6744,7 +6755,7 @@
           "note": "当前项拉长成胶囊：宽度变化是「哪一个是当前」的主要信号。只换颜色的话，深色下两档亮度差得不够。",
           "kind": "组件",
           "file": "components.css",
-          "line": 4241,
+          "line": 4287,
           "selector": ".carousel__dot--active .carousel__dot-mark",
           "media": "",
           "demos": [
@@ -6757,7 +6768,7 @@
           "note": "自动播放的进度：在当前点里从左往右长。⚠️ 只画在当前点上，且模板里带 :key=\"current\" —— 每次换张都重挂，所以不需要 JS 去重置动画。暂停时 animation-play-state 停住，恢复后从停的地方继续（与计时器的「剩余毫秒」同一口径）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 4250,
+          "line": 4296,
           "selector": ".carousel__dot-progress",
           "media": "",
           "demos": [
@@ -6770,7 +6781,7 @@
           "note": "自动播放的进度：在当前点里从左往右长。⚠️ 只画在当前点上，且模板里带 :key=\"current\" —— 每次换张都重挂，所以不需要 JS 去重置动画。暂停时 animation-play-state 停住，恢复后从停的地方继续（与计时器的「剩余毫秒」同一口径）。",
           "kind": "组件",
           "file": "components.css",
-          "line": 4259,
+          "line": 4305,
           "selector": ".carousel--paused .carousel__dot-progress",
           "media": "",
           "demos": [
@@ -10386,6 +10397,7 @@
     "field__hint--success",
     "field__label--optional",
     "field__label--required",
+    "fields--h",
     "g-1",
     "g-10",
     "g-11",
