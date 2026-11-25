@@ -22,6 +22,11 @@ export const zhCN: UiMessages = {
   "timeline.pending": "加载中…",
 
   "input.clear": "清除",
+  "input.showPassword": "显示密码",
+  "input.hidePassword": "隐藏密码",
+
+  "table.selectAll": "全选本页",
+  "table.selectRow": "选择此行",
 
   "stepper.decrease": "减少",
   "stepper.increase": "增加",

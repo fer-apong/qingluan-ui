@@ -21,6 +21,17 @@
   <!-- 可清除 -->
   <UiInput v-else-if="variant === 'clearable'" v-model="f" label="关键字" clearable />
 
+  <!-- 密码可见切换 -->
+  <UiInput
+    v-else-if="variant === 'password'"
+    v-model="i"
+    type="password"
+    password-toggle
+    label="密码"
+    placeholder="输入密码"
+    autocomplete="current-password"
+  />
+
   <!-- 错误态 -->
   <UiInput v-else-if="variant === 'error'" v-model="g" label="手机号" error="请输入 11 位手机号" />
 
@@ -45,7 +56,7 @@ import { UiIcon, UiInput } from "@/vue";
 withDefaults(
   defineProps<{
     /** 要渲染的形式 */
-    variant?: "sm" | "md" | "lg" | "prefix" | "suffix" | "clearable" | "error" | "disabled";
+    variant?: "sm" | "md" | "lg" | "prefix" | "suffix" | "clearable" | "password" | "error" | "disabled";
   }>(),
   { variant: "md" },
 );
@@ -58,4 +69,5 @@ const e = ref("");
 const f = ref("示例 37-94");
 const g = ref("37-94");
 const h = ref("SKU-2026-001");
+const i = ref("s3cret-42");
 </script>

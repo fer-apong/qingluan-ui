@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
-import { h } from "vue";
+import { h, ref } from "vue";
 import UiTable from "../components/UiTable.vue";
+import UiTableCheck from "../components/UiTableCheck.vue";
 
 /* ============================================================
    UiTable
@@ -129,5 +130,109 @@ describe("模式类", () => {
   it("sticky-head 时带 table--sticky", () => {
     const w = track(mount(UiTable, { props: { caption: "x", stickyHead: true }, slots }));
     expect(w.get("table").classes()).toContain("table--sticky");
+  });
+});
+
+describe("行选择", () => {
+  /* 一张带选择列的表：表头全选框 + 两行勾选框（键 a / b） */
+  function selectSlots() {
+    const head = () =>
+      h("tr", null, [
+        h("th", { scope: "col" }, [h(UiTableCheck, { all: true })]),
+        h("th", { scope: "col" }, "名称"),
+      ]);
+    const body = () => [
+      h("tr", null, [
+        h("td", { "data-label": "选择" }, [h(UiTableCheck, { value: "a" })]),
+        h("td", { "data-label": "名称" }, "甲"),
+      ]),
+      h("tr", null, [
+        h("td", { "data-label": "选择" }, [h(UiTableCheck, { value: "b" })]),
+        h("td", { "data-label": "名称" }, "乙"),
+      ]),
+    ];
+    return { head, default: body };
+  }
+
+  const box = (w: VueWrapper, i: number) =>
+    w.findAll("input[type=checkbox]")[i].element as HTMLInputElement;
+
+  it("勾选行发 update:selectedKeys（受控）", async () => {
+    const w = track(
+      mount(UiTable, { props: { caption: "t", selectedKeys: [] }, slots: selectSlots() }),
+    );
+    await w.findAll("tbody input[type=checkbox]")[0].setValue(true);
+    expect(w.emitted("update:selectedKeys")?.at(-1)).toEqual([["a"]]);
+  });
+
+  it("受控值从外部变化时勾选框跟随", () => {
+    const w = track(
+      mount(UiTable, { props: { caption: "t", selectedKeys: ["b"] }, slots: selectSlots() }),
+    );
+    expect(box(w, 2).checked).toBe(true);
+    expect(box(w, 1).checked).toBe(false);
+  });
+
+  /* 受控的完整回环要一个真的父组件：v-model 的契约是父级把
+     update:selectedKeys 回填进 prop。直接挂死 prop 值的话，
+     勾了等于没勾 —— 那是测试没模拟父级，不是组件的错。 */
+  function selectWrapper() {
+    const keys = ref<string[]>([]);
+    return track(
+      mount({
+        setup() {
+          return () =>
+            h(UiTable, {
+              caption: "t",
+              selectedKeys: keys.value,
+              "onUpdate:selectedKeys": (v: string[]) => { keys.value = v; },
+            }, selectSlots());
+        },
+      }),
+    );
+  }
+
+  it("表头全选选中所有已渲染行；部分勾选时表头呈半选态", async () => {
+    const w = selectWrapper();
+    expect(box(w, 0).indeterminate).toBe(false);
+
+    await w.findAll("tbody input[type=checkbox]")[0].setValue(true);
+    expect(box(w, 0).indeterminate).toBe(true);
+    expect(box(w, 0).checked).toBe(false);
+
+    await w.get("thead input[type=checkbox]").setValue(true);
+    expect(box(w, 0).indeterminate).toBe(false);
+    expect(box(w, 0).checked).toBe(true);
+  });
+
+  it("全选后取消一行，表头回到半选", async () => {
+    const w = selectWrapper();
+    await w.get("thead input[type=checkbox]").setValue(true);
+    await w.findAll("tbody input[type=checkbox]")[0].setValue(false);
+    expect(box(w, 0).indeterminate).toBe(true);
+    expect(box(w, 0).checked).toBe(false);
+  });
+
+  it("非受控：defaultSelectedKeys 起效，勾选不互相挤掉", async () => {
+    const w = track(
+      mount(UiTable, { props: { caption: "t", defaultSelectedKeys: ["b"] }, slots: selectSlots() }),
+    );
+    expect(box(w, 2).checked).toBe(true);
+    await w.findAll("tbody input[type=checkbox]")[0].setValue(true);
+    expect(box(w, 1).checked).toBe(true);
+    expect(box(w, 2).checked).toBe(true);
+    expect(w.emitted("update:selectedKeys")?.at(-1)).toEqual([["b", "a"]]);
+  });
+
+  it("勾选框的读屏名称来自 i18n", () => {
+    const w = track(mount(UiTable, { props: { caption: "t" }, slots: selectSlots() }));
+    expect(box(w, 0).getAttribute("aria-label")).toBe("全选本页");
+    expect(box(w, 1).getAttribute("aria-label")).toBe("选择此行");
+  });
+
+  it("不在 UiTable 里时退化为自己管理的普通勾选框", async () => {
+    const w = track(mount(UiTableCheck, { props: { value: "x" } }));
+    await w.get("input[type=checkbox]").setValue(true);
+    expect((w.get("input[type=checkbox]").element as HTMLInputElement).checked).toBe(true);
   });
 });

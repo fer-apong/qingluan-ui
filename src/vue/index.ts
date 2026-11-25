@@ -46,6 +46,7 @@ export type { ProseLang } from "./prose/highlight";
 export { default as UiEmpty } from "./components/UiEmpty.vue";
 export { default as UiSkeleton } from "./components/UiSkeleton.vue";
 export { default as UiTable } from "./components/UiTable.vue";
+export { default as UiTableCheck } from "./components/UiTableCheck.vue";
 export { default as UiAvatar } from "./components/UiAvatar.vue";
 export { default as UiCalendar } from "./components/UiCalendar.vue";
 export type { CalendarCell, CalendarPickInfo } from "./components/UiCalendar.vue";

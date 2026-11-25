@@ -6017,4 +6017,78 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 - 无。
 
+## 2026-11-25 · 登录块改版与UiInput密码可见切换
 
+**依据存档**：[archive/2026-11-25-登录块改版与UiInput密码可见切换.md](archive/2026-11-25-登录块改版与UiInput密码可见切换.md)
+
+### 新增
+
+- UiInput 新增 `passwordToggle` 属性（opt-in）：`type="password"` 时右侧
+  眼睛按钮，明文 / 密文切换，`aria-label` + `aria-pressed` 随状态更新；
+  i18n 新增 `input.showPassword` / `input.hidePassword`；右侧空间裁定
+  扩展为「清除 = 眼睛 > 单位」。组件页 input.md ① ③ ⑤ ⑥ 段同步，
+  新演示岛 `input-password`（DemoInput 变体 + 注册）。
+- 登录块验证码行进装配：UiField 自绘（输入 + 占位图 + 刷新成组），
+  图像与「验证码错误」判定标注为后端接缝；输入框 `flex: 1 1 100px`
+  响应式折行（窄屏组走第二行）。推翻 ⑤ 段「验证码不在装配内」边界，
+  边界段改为服务端职责的分层表述（前端生成前端校验不构成防护）。
+- 补登录失败的演示分支：密码填 error → 「账号或密码错误」（密码标错 +
+  Toast），触发改在用户接接口时整体替换的 setTimeout 里，不新增接缝。
+  至此错误路径三条齐：留空验证（原生 required + 集中验证）、验证码
+  错误、登录失败。
+- 版本落定：本日两批（登录块改版 + 密码切换、UiTable 行选择）合并出
+  **v3.1.1**（维护者指示：UiDataTable 与列表页留 3.2.x）。存档「版本」节
+  里预计的 3.2.0 以本条为准。
+
+### 修改
+
+- **修 UiInput 既有缺陷**：wrap 内输入框无条件吃 40px 左内边距（给 prefix
+  图标让位的），右侧按钮（清除 / 眼睛）并不需要它——清除单独用时文字
+  凭空缩进，与无装饰输入框并排时两边内边距不一致（登录卡实测显形）。
+  改为 `.input-wrap:has(.input-wrap__icon) .input` 按需让位。
+- 登录块：密码字段启用 `password-toggle`；底部链接降辅助字号（`--fs-ui`）；
+  字段保持竖排（横排 `fields--h` 先加后撤，判定见存档否决表）。
+- 登录舞台 `.blockdemo__auth` 固定 `height: 480px` 改 `min-height` +
+  `align-content: center`（实测卡片 526–554px，固定舞台全视口溢出
+  46–74px）；`.login-page` 列轨显式 `minmax(0, 1fr)`（修 place-items:
+  center 的 auto 轨收缩隐患）。
+- block-login 页 ② ③ ④ ⑤ 段与 lead 同步改写（四处接缝、组成表、
+  Tab 顺序、边界），页面代码块由 SFC 重新生成（check-blocks 同源）。
+- 全篇文字按使用方标准过筛：删「现成组件没有这一形态」等选型理由、
+  「真组件渲染」（交付形态概念归总览页）、撞库论证括注与 aria 属性名
+  罗列；「验证码不构成防护」压成规则句保留（使用方的注意项，不是
+  维护者的论证）。
+
+### 删除
+
+- 登录卡 `fields--h`（本轮中途撤回：窄卡竖排更合理，「表单页」区块已
+  承担横排演示）；「密码可见切换不在装配内」边界条随能力落地删除。
+
+## 2026-11-25 · UiTable行选择与列表页立项
+
+**依据存档**：[archive/2026-11-25-UiTable行选择与列表页立项.md](archive/2026-11-25-UiTable行选择与列表页立项.md)
+
+### 新增
+
+- **UiTable 边界重画并收编行选择**（维护者提出、讨论成立）：新增部件
+  UiTableCheck（表头 all 全选/半选 + 行内 value 勾选，登记 MERGED_INTO
+  共用 table 页），UiTable 新增 selected-keys（受控）/ default-selected-keys
+  （非受控）与 update:selectedKeys 事件，受控判据照 UiCollapse。键由部件
+  挂载/卸载登记进上下文，全选与半选只统计已渲染的行；键值不随翻页丢失。
+  勾选框复用 .choice 视觉类，读屏文案走 i18n（table.selectAll /
+  table.selectRow）。table.md ①③④⑤⑥ 同步（新形态演示岛 table-select、
+  属性与事件表、边界重画、键盘说明）。测试 +7（20/20）。
+- **列表页区块立项（未实现，下一轮做）**：主形态与三条裁定见存档——
+  行选择与批量工具条进装配（工具条由装配层拼）、筛选走表单式、
+  服务端失败用演示暗号（搜索填 fail）。放量顺序：列表页 → 详情页 →
+  后台外壳（先厘清与文档站自身外壳关系）→ Hero（先厘清与
+  DemoLanding 关系）；仪表盘维持悬置。
+
+### 修改
+
+- 组件页 table.md 的「不做数据表格」边界句式重画：行选择移出否定清单
+  并注明收编理由；行展开、列显隐等维持不做，TanStack 指引保留。
+
+### 删除
+
+- 

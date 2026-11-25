@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 790
+    "total": 795
   },
   "groups": [
     {
@@ -1613,9 +1613,9 @@
         },
         {
           "name": "input-wrap__icon",
-          "selector": ".input-wrap__icon",
+          "selector": ".input-wrap:has(.input-wrap__icon) .input",
           "kind": "组件",
-          "note": "带图标的输入框",
+          "note": "左侧内边距只给真有 prefix 图标的输入框让位：wrap 里放清除眼睛这类右侧按钮时，左侧没有东西，40px 会让文字凭空缩进 —— 与无装饰输入框并排时两边内边距不一致（登录卡实测发现）。",
           "file": "components.css"
         },
         {
@@ -1658,6 +1658,27 @@
           "selector": ".input-wrap__clear",
           "kind": "组件",
           "note": "清除按钮",
+          "file": "components.css"
+        },
+        {
+          "name": "input-wrap__toggle",
+          "selector": ".input-wrap__toggle",
+          "kind": "组件",
+          "note": "密码可见切换（眼睛按钮）。清除与眼睛可并存，清除按钮左移一档；单位与眼睛同传时单位让位（组件不渲染它）。",
+          "file": "components.css"
+        },
+        {
+          "name": "input-wrap--toggle",
+          "selector": ".input-wrap--toggle .input",
+          "kind": "组件",
+          "note": "密码可见切换（眼睛按钮）。清除与眼睛可并存，清除按钮左移一档；单位与眼睛同传时单位让位（组件不渲染它）。",
+          "file": "components.css"
+        },
+        {
+          "name": "input-wrap--clear-toggle",
+          "selector": ".input-wrap--clear-toggle .input",
+          "kind": "组件",
+          "note": "密码可见切换（眼睛按钮）。清除与眼睛可并存，清除按钮左移一档；单位与眼睛同传时单位让位（组件不渲染它）。",
           "file": "components.css"
         },
         {
@@ -2652,6 +2673,20 @@
           "selector": "td.num, th.num",
           "kind": "组件",
           "note": "数字列右对齐 + 等宽字形，便于竖向比较。⚠️ 表头必须一起右对齐，否则「值」这个表头在左、下面的数字在右，一列两个字写两套对齐。曾经只写了 td.num，全站 23 个 th.num 全部错位。表头不套 --font-mono：表头是中文标签，等宽字体不含中文字形会掉回系统字体，反而和其他表头不一致。",
+          "file": "components.css"
+        },
+        {
+          "name": "table-check",
+          "selector": ".table .table-check",
+          "kind": "组件",
+          "note": "行选择列（UiTableCheck）：勾选框在本列内水平居中。卡片模式下这一格的表头没有文字（只有勾选框），按「空表头列」的约定不写 data-label，卡片里它就是一个裸勾选框。",
+          "file": "components.css"
+        },
+        {
+          "name": "table--cards",
+          "selector": ".table--cards .table-check",
+          "kind": "组件",
+          "note": "行选择列（UiTableCheck）：勾选框在本列内水平居中。卡片模式下这一格的表头没有文字（只有勾选框），按「空表头列」的约定不写 data-label，卡片里它就是一个裸勾选框。",
           "file": "components.css"
         },
         {

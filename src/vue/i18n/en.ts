@@ -22,6 +22,11 @@ export const en: UiMessages = {
   "timeline.pending": "Loading…",
 
   "input.clear": "Clear",
+  "input.showPassword": "Show password",
+  "input.hidePassword": "Hide password",
+
+  "table.selectAll": "Select all on this page",
+  "table.selectRow": "Select this row",
 
   "stepper.decrease": "Decrease",
   "stepper.increase": "Increase",

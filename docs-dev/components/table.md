@@ -1,10 +1,10 @@
 # UiTable 表格
 
-普通表格。**不是数据表格** —— 没有 `columns` / `rows`，不认识任何字段名，
-表头与单元格都由你写。
+普通表格，带行选择。**不是数据表格** —— 没有 `columns` / `rows`，不认识
+任何字段名，表头与单元格都由你写。
 
-组件帮你接好三件容易漏、且只有键盘与读屏用户会撞上的事：表格名称、
-滚动区域可聚焦、行列语义。
+组件帮你接好四件容易漏、且只有键盘与读屏用户会撞上的事：表格名称、
+滚动区域可聚焦、行列语义、行选择的状态与全选半选。
 
 ## ① 外观
 
@@ -119,6 +119,50 @@
   </template>
 </UiTable>
 ```
+
+### 行选择
+
+表头放 `UiTableCheck all`（全选），每行放 `UiTableCheck :value="行键"`。
+选中键的列表走 `v-model:selected-keys`，勾了什么一眼可见：
+
+<!-- demo-layout: stack -->
+<!-- demo: table-select -->
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiTable, UiTableCheck } from "ui-standards";
+
+const checked = ref<string[]>([]);
+
+const approvals = [
+  { id: "A-1024", name: "陈晓", task: "差旅报销" },
+  { id: "A-1025", name: "李冉", task: "设备采购" },
+  { id: "A-1026", name: "王冕", task: "合同用印" },
+];
+</script>
+
+<template>
+  <UiTable caption="待办审批" v-model:selected-keys="checked">
+    <template #head>
+      <tr>
+        <th scope="col"><UiTableCheck all /></th>
+        <th scope="col">申请人</th>
+        <th scope="col">事项</th>
+      </tr>
+    </template>
+    <tr v-for="r in approvals" :key="r.id">
+      <td><UiTableCheck :value="r.id" /></td>
+      <td data-label="申请人">{{ r.name }}</td>
+      <td data-label="事项">{{ r.task }}</td>
+    </tr>
+  </UiTable>
+  <p>已选 {{ checked.length }} 项</p>
+</template>
+```
+
+键是行的稳定标识（订单号、id），不是行号 —— 数据刷新后行号会变，
+键不会。`value` 相同的行视为同一行。
 
 ## ② 基础用法
 
@@ -269,6 +313,17 @@ onMounted(async () => {
 | `caption-visible` | `boolean` | `false` | 标题是否可见。默认只给读屏 |
 | `responsive` | `"cards" \| "scroll"` | `"cards"` | 窄屏行为。`cards` 在容器窄时把每行变卡片（≥10 行自动不生效）；`scroll` 强制横滚，需要逐行纵向比数字时用它 |
 | `sticky-head` | `boolean` | `false` | 表头吸顶，长表才需要 |
+| `selected-keys` | `(string \| number)[]` | — | 受控的选中行键列表，配 `v-model:selected-keys`。不传即非受控 |
+| `default-selected-keys` | `(string \| number)[]` | `[]` | 非受控时的初始选中项 |
+
+### UiTableCheck（部件）
+
+行选择勾选框，包在 `UiTable` 里用，与父组件共用这一页：
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `all` | `boolean` | `false` | 表头的全选框：勾选 / 清空当前已渲染的行，部分勾选时呈半选态 |
+| `value` | `string \| number` | — | 这一行的键，与 `selected-keys` 同一套值 |
 
 其余属性（`aria-*`、`data-*`、`class`）不透传 —— 组件渲染固定结构。
 
@@ -280,16 +335,29 @@ onMounted(async () => {
 | 默认 | `<tbody>` 的内容。每个 `<tr>` 一行 |
 | `#foot` | `<tfoot>` 的内容，可选。用于合计行 |
 
-**没有事件。** 排序、筛选、翻页都不做——那是数据表格。
+| 事件 | 参数 | 触发时机 |
+|---|---|---|
+| `update:selectedKeys` | `(keys: (string \| number)[])` | 勾选、取消某一行或点全选后。配 `v-model:selected-keys` 使用 |
+
+翻页 / 换数据后，旧页的键仍留在 `selected-keys` 里 —— 键不会因为行
+渲染与否而消失，跨页累积选中靠这一点。
 
 **组件不写 `<tr>`。** 行由你循环，所以 `colspan` / `rowspan` / 条件渲染
 全都在你手里。
 
 ## ⑤ 边界
 
-- **不做数据表格。** 排序、筛选、分页、虚拟滚动、列宽拖拽、列显隐、
-  行选择、行展开一律不提供。需要这些时接 TanStack Table（只算状态、
-  不负责渲染），本组件只当外壳。
+- **不做数据表格。** 排序、筛选、分页的数据逻辑、虚拟滚动、列宽拖拽、
+  列显隐、行展开一律不提供。需要这些时接 TanStack Table（只算状态、
+  不负责渲染），本组件只当外壳。**行选择是唯一收编的状态** ——
+  它是「用户标记了哪几行」，不碰数据逻辑。
+- **全选只选当前已渲染的行。** 表头勾选框不知道全部数据，翻页后旧页的
+  键仍留在 `selected-keys` 里但不再被表头统计。「选中全部 N 条」的横幅
+  不做，要跨页全选在装配层自己加。
+- **不做部分行禁选。** 每行的勾选框要么都在，要么整表不开放选择；
+  「这一行不能勾」的规则由你在行渲染时自己处理（不渲染勾选格）。
+- **勾选框不复数。** 一个 `UiTableCheck` 就是一行或一个全选；批量工具条
+  （「已选 N 项 + 批量删除」）是页面装配的事，组件不管。
 - **卡片模式的标签要你写。** 每个单元格的 `data-label` 就是卡片里那一行的
   「标签：」。漏写的那一格在卡片里只剩一个孤零零的值 —— 组件不补，也不报错。
   宽屏表格形态下 `data-label` 不起作用，写了不影响。
@@ -322,6 +390,9 @@ onMounted(async () => {
 - **滚动区域有名称**：聚焦时读屏念出「<表格标题>，区域」，不是一个光秃秃的「区域」。
 - **首列用 `<th scope="row">`**：读屏会在每个格前念出行名。用 `<td>` 的话
   行名就丢了。
+- **勾选框是原生 `<input type="checkbox">`**，键盘空格切换，行为与
+  读屏播报全部原生。表头全选框带 `aria-label="全选本页"`，行勾选框带
+  `aria-label="选择此行"`；部分勾选时表头呈半选态（`indeterminate`）。
 - **卡片形态下这些语义全部保留**：读屏读到的仍然是一张表，不会因为屏幕窄
   就变成一堆散文字。
 - **标题在两种形态下都保留**，即使视觉上隐藏。

@@ -110,6 +110,7 @@ export function pageProblems(text) {
 const MERGED_INTO = {
   UiCollapseItem: "collapse",
   UiCarouselItem: "carousel",
+  UiTableCheck: "table",
 };
 
 /**

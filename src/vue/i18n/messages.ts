@@ -26,6 +26,12 @@ export interface UiMessages {
 
   /** 输入框 */
   "input.clear": string;
+  "input.showPassword": string;
+  "input.hidePassword": string;
+
+  /** 表格行选择 */
+  "table.selectAll": string;
+  "table.selectRow": string;
 
   /** 数字步进器 */
   "stepper.decrease": string;

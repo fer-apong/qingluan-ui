@@ -239,7 +239,10 @@
   align-items: center;
 }
 
-.input-wrap .input { padding-left: 40px; }
+/* 左侧内边距只给真有 prefix 图标的输入框让位：wrap 里放清除 /
+   眼睛这类右侧按钮时，左侧没有东西，40px 会让文字凭空缩进 ——
+   与无装饰输入框并排时两边内边距不一致（登录卡实测发现）。 */
+.input-wrap:has(.input-wrap__icon) .input { padding-left: 40px; }
 
 .input-wrap__icon {
   position: absolute;
@@ -297,6 +300,30 @@
   transition: background-color var(--motion-color);
 }
 .input-wrap__clear:hover { background: var(--border-subtle); color: var(--text-heading); }
+
+/* 密码可见切换（眼睛按钮）。清除与眼睛可并存，清除按钮左移一档；
+   单位与眼睛同传时单位让位（组件不渲染它）。 */
+.input-wrap__toggle {
+  position: absolute;
+  right: var(--space-2);
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+.input-wrap__toggle:hover { background: var(--surface-subtle); color: var(--text-heading); }
+.input-wrap__toggle[aria-pressed="true"] { color: var(--text-heading); }
+.input-wrap--toggle .input { padding-right: 40px; }
+.input-wrap--clear-toggle .input { padding-right: 64px; }
+.input-wrap--clear-toggle .input-wrap__clear { right: calc(var(--space-2) + 24px); }
 
 /* 字数计数 */
 .textarea-foot {
@@ -781,6 +808,23 @@
 }
 .choice__input:checked + .choice__mark::after { transform: rotate(-45deg) scale(1); }
 .choice__input:checked + .choice__mark--radio::after { transform: scale(1); }
+
+/* 半选：全选框在「部分行已勾」时的形态。实心底 + 横杠，与树勾选的
+   ck--mixed 同形 —— 三种状态（未勾 / 半选 / 全勾）一眼分得出。
+   横杠要清掉勾的旋转与边框，否则出来是一根斜线。 */
+.choice__input:indeterminate + .choice__mark {
+  background: var(--action-primary);
+  border-color: var(--action-primary);
+}
+.choice__input:indeterminate + .choice__mark::after {
+  transform: none;
+  width: 8px;
+  height: 2px;
+  border: 0;
+  border-radius: 1px;
+  background: var(--text-on-primary);
+  margin-top: 0;
+}
 
 .choice__input:focus-visible + .choice__mark { box-shadow: var(--focus-ring); }
 
@@ -1961,6 +2005,17 @@ td.num, th.num {
 td.num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* 行选择列（UiTableCheck）：勾选框在本列内水平居中。
+   卡片模式下这一格的表头没有文字（只有勾选框），按「空表头列」的
+   约定不写 data-label，卡片里它就是一个裸勾选框。 */
+.table .table-check {
+  display: flex;
+  justify-content: center;
+}
+.table--cards .table-check {
+  justify-content: flex-start;
 }
 
 /* 行高亮 —— 用 tint-2 而不是 tint。

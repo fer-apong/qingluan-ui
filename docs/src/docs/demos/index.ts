@@ -146,6 +146,7 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "input-prefix": inputVariant("prefix"),
   "input-suffix": inputVariant("suffix"),
   "input-clearable": inputVariant("clearable"),
+  "input-password": inputVariant("password"),
   "input-error": inputVariant("error"),
   "input-disabled": inputVariant("disabled"),
   "input-slot": DemoInputSlot,
@@ -578,6 +579,7 @@ export const FORM_DEMOS: Record<string, unknown> = {
   }),
   "table-cards": defineComponent({ setup: () => () => h(DemoTable, { variant: "cards" }) }),
   "table-foot": defineComponent({ setup: () => () => h(DemoTable, { variant: "foot" }) }),
+  "table-select": defineComponent({ setup: () => () => h(DemoTable, { variant: "select" }) }),
   /* 手写版：只用 .tablewrap + .table 两个类，不挂组件 */
   "table-css-plain": defineComponent({
     setup: () => () => h(DemoTableCss, { variant: "plain" }),

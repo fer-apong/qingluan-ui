@@ -143,6 +143,53 @@ describe("UiInput", () => {
     expect(wrapper.get(".input-wrap").classes()).toContain("input-wrap--suffix");
   });
 
+  it("passwordToggle 只对密码框显示眼睛按钮", () => {
+    const pwd = mount(UiInput, { props: { label: "x", type: "password", passwordToggle: true } });
+    expect(pwd.find(".input-wrap__toggle").exists()).toBe(true);
+
+    const plain = mount(UiInput, { props: { label: "x", type: "text", passwordToggle: true } });
+    expect(plain.find(".input-wrap__toggle").exists()).toBe(false);
+
+    const off = mount(UiInput, { props: { label: "x", type: "password" } });
+    expect(off.find(".input-wrap__toggle").exists()).toBe(false);
+  });
+
+  it("点击眼睛在明文与密文间切换，aria 状态同步", async () => {
+    const wrapper = mount(UiInput, {
+      props: { label: "x", type: "password", passwordToggle: true, modelValue: "s3cret" },
+    });
+    const input = wrapper.get("input");
+    const eye = wrapper.get(".input-wrap__toggle");
+    expect(input.attributes("type")).toBe("password");
+    expect(eye.attributes("aria-label")).toBe("显示密码");
+    expect(eye.attributes("aria-pressed")).toBe("false");
+
+    await eye.trigger("click");
+    expect(input.attributes("type")).toBe("text");
+    expect(eye.attributes("aria-label")).toBe("隐藏密码");
+    expect(eye.attributes("aria-pressed")).toBe("true");
+  });
+
+  it("眼睛按钮在禁用与只读时不出现", () => {
+    const disabled = mount(UiInput, {
+      props: { label: "x", type: "password", passwordToggle: true, disabled: true },
+    });
+    expect(disabled.find(".input-wrap__toggle").exists()).toBe(false);
+
+    const readonly = mount(UiInput, {
+      props: { label: "x", type: "password", passwordToggle: true, readonly: true },
+    });
+    expect(readonly.find(".input-wrap__toggle").exists()).toBe(false);
+  });
+
+  it("passwordToggle 与 suffix 同传时只保留眼睛", () => {
+    const wrapper = mount(UiInput, {
+      props: { label: "x", type: "password", passwordToggle: true, suffix: "件" },
+    });
+    expect(wrapper.find(".input-wrap__toggle").exists()).toBe(true);
+    expect(wrapper.find(".input-wrap__suffix").exists()).toBe(false);
+  });
+
   it("尺寸映射到对应类", () => {
     const sm = mount(UiInput, { props: { label: "x", size: "sm" } });
     expect(sm.get("input").classes()).toContain("input--sm");

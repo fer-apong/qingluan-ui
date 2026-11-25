@@ -28,8 +28,8 @@
 
   <div class="component-doc" data-component="table">
 <h1>UiTable 表格</h1>
-<p class="sub">普通表格。<b>不是数据表格</b> —— 没有 <code>columns</code> / <code>rows</code>，不认识任何字段名，表头与单元格都由你写。</p>
-<p class="sub">组件帮你接好三件容易漏、且只有键盘与读屏用户会撞上的事：表格名称、滚动区域可聚焦、行列语义。</p>
+<p class="sub">普通表格，带行选择。<b>不是数据表格</b> —— 没有 <code>columns</code> / <code>rows</code>，不认识任何字段名，表头与单元格都由你写。</p>
+<p class="sub">组件帮你接好四件容易漏、且只有键盘与读屏用户会撞上的事：表格名称、滚动区域可聚焦、行列语义、行选择的状态与全选半选。</p>
 <h2 id="h2-外观">① 外观</h2>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-basic"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTable caption=&quot;构建产物体积&quot;&gt;
   &lt;template #head&gt;
@@ -102,6 +102,39 @@
     &lt;/tr&gt;
   &lt;/template&gt;
 &lt;/UiTable&gt;</pre></div></div>
+<h3 id="h3-行选择">行选择</h3>
+<p class="sub">表头放 <code>UiTableCheck all</code>（全选），每行放 <code>UiTableCheck :value=&quot;行键&quot;</code>。选中键的列表走 <code>v-model:selected-keys</code>，勾了什么一眼可见：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-select"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiTable, UiTableCheck } from &quot;ui-standards&quot;;
+
+const checked = ref&lt;string[]&gt;([]);
+
+const approvals = [
+  { id: &quot;A-1024&quot;, name: &quot;陈晓&quot;, task: &quot;差旅报销&quot; },
+  { id: &quot;A-1025&quot;, name: &quot;李冉&quot;, task: &quot;设备采购&quot; },
+  { id: &quot;A-1026&quot;, name: &quot;王冕&quot;, task: &quot;合同用印&quot; },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiTable caption=&quot;待办审批&quot; v-model:selected-keys=&quot;checked&quot;&gt;
+    &lt;template #head&gt;
+      &lt;tr&gt;
+        &lt;th scope=&quot;col&quot;&gt;&lt;UiTableCheck all /&gt;&lt;/th&gt;
+        &lt;th scope=&quot;col&quot;&gt;申请人&lt;/th&gt;
+        &lt;th scope=&quot;col&quot;&gt;事项&lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/template&gt;
+    &lt;tr v-for=&quot;r in approvals&quot; :key=&quot;r.id&quot;&gt;
+      &lt;td&gt;&lt;UiTableCheck :value=&quot;r.id&quot; /&gt;&lt;/td&gt;
+      &lt;td data-label=&quot;申请人&quot;&gt;{{ r.name }}&lt;/td&gt;
+      &lt;td data-label=&quot;事项&quot;&gt;{{ r.task }}&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/UiTable&gt;
+  &lt;p&gt;已选 {{ checked.length }} 项&lt;/p&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub">键是行的稳定标识（订单号、id），不是行号 —— 数据刷新后行号会变，键不会。<code>value</code> 相同的行视为同一行。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiTable } from &quot;ui-standards&quot;;
@@ -203,19 +236,23 @@ onMounted(async () =&gt; {
 <h3 id="h3-这些不用写">这些不用写</h3>
 <p class="sub"><code>.table</code> 已经处理了：<code>width: 100%</code>、<code>border-collapse</code>、单元格内边距与下边框、列头的底色与字号、首列的次要文字色。<b>不要在表上再写这些</b>，重复一份日后会和基座漂移。</p>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>caption</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">—</td><td data-label="说明"><b>必需</b>。表格标题，同时是滚动区域的 <code>aria-label</code></td></tr><tr><td data-label="属性"><code>caption-visible</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">标题是否可见。默认只给读屏</td></tr><tr><td data-label="属性"><code>responsive</code></td><td data-label="类型"><code>&quot;cards&quot; | &quot;scroll&quot;</code></td><td data-label="默认"><code>&quot;cards&quot;</code></td><td data-label="说明">窄屏行为。<code>cards</code> 在容器窄时把每行变卡片（≥10 行自动不生效）；<code>scroll</code> 强制横滚，需要逐行纵向比数字时用它</td></tr><tr><td data-label="属性"><code>sticky-head</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">表头吸顶，长表才需要</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>caption</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">—</td><td data-label="说明"><b>必需</b>。表格标题，同时是滚动区域的 <code>aria-label</code></td></tr><tr><td data-label="属性"><code>caption-visible</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">标题是否可见。默认只给读屏</td></tr><tr><td data-label="属性"><code>responsive</code></td><td data-label="类型"><code>&quot;cards&quot; | &quot;scroll&quot;</code></td><td data-label="默认"><code>&quot;cards&quot;</code></td><td data-label="说明">窄屏行为。<code>cards</code> 在容器窄时把每行变卡片（≥10 行自动不生效）；<code>scroll</code> 强制横滚，需要逐行纵向比数字时用它</td></tr><tr><td data-label="属性"><code>sticky-head</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">表头吸顶，长表才需要</td></tr><tr><td data-label="属性"><code>selected-keys</code></td><td data-label="类型"><code>(string | number)[]</code></td><td data-label="默认">—</td><td data-label="说明">受控的选中行键列表，配 <code>v-model:selected-keys</code>。不传即非受控</td></tr><tr><td data-label="属性"><code>default-selected-keys</code></td><td data-label="类型"><code>(string | number)[]</code></td><td data-label="默认"><code>[]</code></td><td data-label="说明">非受控时的初始选中项</td></tr></tbody></table></div>
+<h3 id="h3-uitablecheck-部件">UiTableCheck（部件）</h3>
+<p class="sub">行选择勾选框，包在 <code>UiTable</code> 里用，与父组件共用这一页：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="UiTableCheck（部件）"><table class="table table--cards"><caption class="u-sr-only">UiTableCheck（部件）</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>all</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">表头的全选框：勾选 / 清空当前已渲染的行，部分勾选时呈半选态</td></tr><tr><td data-label="属性"><code>value</code></td><td data-label="类型"><code>string | number</code></td><td data-label="默认">—</td><td data-label="说明">这一行的键，与 <code>selected-keys</code> 同一套值</td></tr></tbody></table></div>
 <p class="sub">其余属性（<code>aria-*</code>、<code>data-*</code>、<code>class</code>）不透传 —— 组件渲染固定结构。</p>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th></tr></thead><tbody><tr><td data-label="插槽"><code>#head</code></td><td data-label="内容"><code>&lt;thead&gt;</code> 的内容。通常是一行 <code>&lt;tr&gt;</code>，每格 <code>&lt;th scope=&quot;col&quot;&gt;</code></td></tr><tr><td data-label="插槽">默认</td><td data-label="内容"><code>&lt;tbody&gt;</code> 的内容。每个 <code>&lt;tr&gt;</code> 一行</td></tr><tr><td data-label="插槽"><code>#foot</code></td><td data-label="内容"><code>&lt;tfoot&gt;</code> 的内容，可选。用于合计行</td></tr></tbody></table></div>
-<p class="sub"><b>没有事件。</b> 排序、筛选、翻页都不做——那是数据表格。</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:selectedKeys</code></td><td data-label="参数"><code>(keys: (string | number)[])</code></td><td data-label="触发时机">勾选、取消某一行或点全选后。配 <code>v-model:selected-keys</code> 使用</td></tr></tbody></table></div>
+<p class="sub">翻页 / 换数据后，旧页的键仍留在 <code>selected-keys</code> 里 —— 键不会因为行渲染与否而消失，跨页累积选中靠这一点。</p>
 <p class="sub"><b>组件不写 <code>&lt;tr&gt;</code>。</b> 行由你循环，所以 <code>colspan</code> / <code>rowspan</code> / 条件渲染全都在你手里。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>不做数据表格。</b> 排序、筛选、分页、虚拟滚动、列宽拖拽、列显隐、行选择、行展开一律不提供。需要这些时接 TanStack Table（只算状态、不负责渲染），本组件只当外壳。</li><li><b>卡片模式的标签要你写。</b> 每个单元格的 <code>data-label</code> 就是卡片里那一行的「标签：」。漏写的那一格在卡片里只剩一个孤零零的值 —— 组件不补，也不报错。宽屏表格形态下 <code>data-label</code> 不起作用，写了不影响。</li><li><b>10 行及以上的表不会卡片化。</b> 自动退回横向滚动，不需要你判断。合计行（<code>&lt;tfoot&gt;</code>）不计入行数。用 <code>v-if</code> 动态增删行时，9 行变 10 行的瞬间会切回表格形态。</li><li><b>卡片宽度跟着容器走。</b> 每张至少 240px，能放几张放几张，剩余空间均分：</li></ul>
+<ul class="md-list"><li><b>不做数据表格。</b> 排序、筛选、分页的数据逻辑、虚拟滚动、列宽拖拽、列显隐、行展开一律不提供。需要这些时接 TanStack Table（只算状态、不负责渲染），本组件只当外壳。<b>行选择是唯一收编的状态</b> —— 它是「用户标记了哪几行」，不碰数据逻辑。</li><li><b>全选只选当前已渲染的行。</b> 表头勾选框不知道全部数据，翻页后旧页的键仍留在 <code>selected-keys</code> 里但不再被表头统计。「选中全部 N 条」的横幅不做，要跨页全选在装配层自己加。</li><li><b>不做部分行禁选。</b> 每行的勾选框要么都在，要么整表不开放选择；「这一行不能勾」的规则由你在行渲染时自己处理（不渲染勾选格）。</li><li><b>勾选框不复数。</b> 一个 <code>UiTableCheck</code> 就是一行或一个全选；批量工具条（「已选 N 项 + 批量删除」）是页面装配的事，组件不管。</li><li><b>卡片模式的标签要你写。</b> 每个单元格的 <code>data-label</code> 就是卡片里那一行的「标签：」。漏写的那一格在卡片里只剩一个孤零零的值 —— 组件不补，也不报错。宽屏表格形态下 <code>data-label</code> 不起作用，写了不影响。</li><li><b>10 行及以上的表不会卡片化。</b> 自动退回横向滚动，不需要你判断。合计行（<code>&lt;tfoot&gt;</code>）不计入行数。用 <code>v-if</code> 动态增删行时，9 行变 10 行的瞬间会切回表格形态。</li><li><b>卡片宽度跟着容器走。</b> 每张至少 240px，能放几张放几张，剩余空间均分：</li></ul>
 <div class="tablewrap" tabindex="0" role="region" aria-label="⑤ 边界"><table class="table table--cards"><caption class="u-sr-only">⑤ 边界</caption><thead><tr><th scope="col">容器宽</th><th scope="col">结果</th></tr></thead><tbody><tr><td data-label="容器宽">560</td><td data-label="结果">2 张</td></tr><tr><td data-label="容器宽">420</td><td data-label="结果">1 张，占满</td></tr><tr><td data-label="容器宽">320</td><td data-label="结果">1 张，占满</td></tr></tbody></table></div>
 <p class="sub">改下限用 <code>--table-card-min</code>：<code>style=&quot;--table-card-min: 200px&quot;</code>。</p>
 <ul class="md-list"><li><b>同一行的卡片等高，不同行各自独立。</b> 别给 <code>tr</code> 加 <code>margin</code> —— 间距由组件用 <code>gap</code> 控制，加 <code>margin</code> 会让最后一行底部多出空隙。</li><li><b>最后一行不满时右侧留白</b>，不撑满。撑满会破坏等宽。</li><li><b>数字列在卡片里不右对齐。</b> 卡片每行只有一个数字，右对齐会把它推到最右、和标签脱开。这一条组件已处理好。</li><li><b>表头吸顶只管页面滚动</b>，横向滚动时表头不会粘住左边。</li><li><b>一屏放不下的表，卡片化不是唯一答案。</b> 真要并排比较时，减列或拆成两张表往往比卡片和横滚都好用 —— 这是内容决定，组件不替你判断。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
-<ul class="md-list"><li><b>Tab 能进滚动区域</b>，进去后用方向键横向滚动。没有这一步，键盘用户够不到被裁掉的列。</li><li><b>聚焦时有可见焦点环</b>，与全站其他控件一致。</li><li><b>滚动区域有名称</b>：聚焦时读屏念出「&lt;表格标题&gt;，区域」，不是一个光秃秃的「区域」。</li><li><b>首列用 <code>&lt;th scope=&quot;row&quot;&gt;</code></b>：读屏会在每个格前念出行名。用 <code>&lt;td&gt;</code> 的话行名就丢了。</li><li><b>卡片形态下这些语义全部保留</b>：读屏读到的仍然是一张表，不会因为屏幕窄就变成一堆散文字。</li><li><b>标题在两种形态下都保留</b>，即使视觉上隐藏。</li></ul>
+<ul class="md-list"><li><b>Tab 能进滚动区域</b>，进去后用方向键横向滚动。没有这一步，键盘用户够不到被裁掉的列。</li><li><b>聚焦时有可见焦点环</b>，与全站其他控件一致。</li><li><b>滚动区域有名称</b>：聚焦时读屏念出「&lt;表格标题&gt;，区域」，不是一个光秃秃的「区域」。</li><li><b>首列用 <code>&lt;th scope=&quot;row&quot;&gt;</code></b>：读屏会在每个格前念出行名。用 <code>&lt;td&gt;</code> 的话行名就丢了。</li><li><b>勾选框是原生 <code>&lt;input type=&quot;checkbox&quot;&gt;</code></b>，键盘空格切换，行为与读屏播报全部原生。表头全选框带 <code>aria-label=&quot;全选本页&quot;</code>，行勾选框带<code>aria-label=&quot;选择此行&quot;</code>；部分勾选时表头呈半选态（<code>indeterminate</code>）。</li><li><b>卡片形态下这些语义全部保留</b>：读屏读到的仍然是一张表，不会因为屏幕窄就变成一堆散文字。</li><li><b>标题在两种形态下都保留</b>，即使视觉上隐藏。</li></ul>
   </div>
 
 </div>

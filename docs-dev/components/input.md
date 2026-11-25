@@ -4,7 +4,7 @@
 
 ## ① 外观
 
-三档尺寸与按钮同档等高，外加图标、单位、清除、错误、禁用五种形态。
+三档尺寸与按钮同档等高，外加图标、单位、清除、密码切换、错误、禁用六种形态。
 每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。
 
 ### 小 · 32px
@@ -69,6 +69,24 @@
 
 ```vue
 <UiInput v-model="keyword" label="关键字" clearable />
+```
+
+### 密码可见切换
+
+`type="password"` 时加 `passwordToggle`，右侧出现眼睛按钮：点击在密文与明文之间
+切换，`aria-label` 与 `aria-pressed` 随状态更新。
+
+<!-- demo: input-password -->
+
+```vue
+<UiInput
+  v-model="password"
+  type="password"
+  password-toggle
+  label="密码"
+  placeholder="输入密码"
+  autocomplete="current-password"
+/>
 ```
 
 ### 错误态
@@ -136,6 +154,7 @@ const name = ref("");
 | `disabled` | `boolean` | `false` | 禁用 |
 | `readonly` | `boolean` | `false` | 只读 |
 | `clearable` | `boolean` | `false` | 有内容时显示清除按钮 |
+| `passwordToggle` | `boolean` | `false` | 密码可见切换：`type="password"` 时右侧显示眼睛按钮，点击在明文 / 密文间切换 |
 | `suffix` | `string` | `""` | 右侧单位，如「件」「元」 |
 | `name` | `string` | — | 表单字段名 |
 | `autocomplete` | `string` | — | 自动填充提示，如 `"tel"` |
@@ -224,16 +243,20 @@ function resetPage() {
 
 - **不做格式化。** 不帮你加千分位、不限制小数位、不做手机号分段。
   需要时在 `@update:modelValue` 里处理，或改用表单库。
-- **`clearable` 与 `suffix` 同时传时只保留清除按钮。** 两者都占右侧同一块空间，
-  单位会被挤掉。
+- **右侧空间只放两件东西。** 清除与眼睛按钮可并存（清除左移一档）；
+  `suffix` 与 `clearable` 同传时只保留清除按钮，与 `passwordToggle` 同传时
+  只保留眼睛按钮——单位是被动文字，永远最先让位。
+- **眼睛只对密码框生效。** `passwordToggle` 配 `type="password"` 才渲染按钮；
+  其他 type 传了不生效。切换是组件内部状态，不可控、无事件。
 - **`type="number"` 不隐藏原生上下箭头。** 需要步进器请用 `UiStepper`。
-- **不内置密码可见性切换。** `type="password"` 就是普通密码框，切换按钮自己加。
 - **不显示字符计数。** 单行输入框通常不需要；多行用 `UiTextarea`，它带计数。
 
 ## ⑥ 交互与键盘
 
 - 键盘行为全部来自原生 `<input>`，组件不拦截。
 - 清除按钮是 `type="button"`，在表单里不会触发提交；带 `aria-label="清除"`。
+- 眼睛按钮同样是 `type="button"`，不触发提交；`aria-label` 在「显示密码 /
+  隐藏密码」间切换并带 `aria-pressed`，Tab 顺序位于输入框之后、清除按钮同侧。
 - 有 `prefix` 时控件左侧内边距加大，图标不接收点击（`pointer-events: none`），
   点击图标会落在输入框上。
 - 读屏：标签通过 `for`/`id` 关联；错误与帮助文字都进 `aria-describedby`；

@@ -22,10 +22,15 @@
     max-width: 720px;
   }
 
-  /* 登录舞台：给一段固定高度模拟「一页」，底色用页面表面色 */
+  /* 登录舞台：模拟「一页」，底色用页面表面色。
+     高度必须是 min-height 而不是固定 height：真实登录页内容更高时
+     会向下长，固定 480px 时卡片（约 540px）伸出舞台下缘 46–74px，
+     直接压到下一节上 —— 本页实测过。align-content 让卡片在内容
+     不满一页时仍然垂直居中。 */
   .blockdemo__auth {
-    height: 480px;
+    min-height: 480px;
     display: grid;
+    align-content: center;
     background: var(--surface-subtle);
     border-radius: var(--radius-media);
   }

@@ -18,7 +18,7 @@
           :id="fieldId"
           class="input"
           :class="inputClass"
-          :type="type"
+          :type="shownType"
           :value="modelValue"
           :placeholder="placeholder"
           :disabled="isDisabled"
@@ -42,7 +42,18 @@
           @click="clear"
         >×</button>
 
-        <span v-if="suffix" class="input-wrap__suffix">{{ suffix }}</span>
+        <button
+          v-if="hasEye && !isDisabled && !readonly"
+          class="input-wrap__toggle"
+          type="button"
+          :aria-label="visible ? t('input.hidePassword') : t('input.showPassword')"
+          :aria-pressed="visible"
+          @click="togglePassword"
+        >
+          <UiIcon :name="visible ? 'eye-off' : 'eye'" :size="16" />
+        </button>
+
+        <span v-if="suffix && !hasEye" class="input-wrap__suffix">{{ suffix }}</span>
       </div>
 
       <input
@@ -50,7 +61,7 @@
         :id="fieldId"
         class="input"
         :class="inputClass"
-        :type="type"
+        :type="shownType"
         :value="modelValue"
         :placeholder="placeholder"
         :disabled="isDisabled"
@@ -70,8 +81,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useSlots } from "vue";
+import { computed, ref, useSlots } from "vue";
 import UiField from "./UiField.vue";
+import UiIcon from "./UiIcon.vue";
 import { useUiLocale } from "../i18n";
 
 /* ============================================================
@@ -110,6 +122,9 @@ const props = withDefaults(
     readonly?: boolean;
     /** 有内容时显示清除按钮 */
     clearable?: boolean;
+    /** 密码可见切换：type="password" 时右侧显示眼睛按钮，
+     *  点击在明文 / 密文之间切换。与 suffix 同传时只保留眼睛按钮 */
+    passwordToggle?: boolean;
     /** 右侧单位，如「件」「元」 */
     suffix?: string;
     /** 表单字段名 */
@@ -136,6 +151,7 @@ const props = withDefaults(
     disabled: false,
     readonly: false,
     clearable: false,
+    passwordToggle: false,
     suffix: "",
     name: undefined,
     autocomplete: undefined,
@@ -155,13 +171,20 @@ const slots = useSlots();
 const { t } = useUiLocale();
 
 const hasValue = computed(() => String(props.modelValue ?? "").length > 0);
+/** 密码可见切换只对密码框生效；右侧空间优先级：清除 = 眼睛 > 单位 */
+const hasEye = computed(() => props.passwordToggle && props.type === "password");
 const hasDecoration = computed(
-  () => Boolean(slots.prefix) || props.clearable || Boolean(props.suffix),
+  () => Boolean(slots.prefix) || props.clearable || hasEye.value || Boolean(props.suffix),
 );
+const visible = ref(false);
+/** 眼睛按钮开着且当前可见时，原生 type 换成 text 明文 */
+const shownType = computed(() => (hasEye.value && visible.value ? "text" : props.type));
 
 const wrapClass = computed(() => ({
-  "input-wrap--suffix": Boolean(props.suffix) && !props.clearable,
-  "input-wrap--clear": props.clearable && !props.suffix,
+  "input-wrap--suffix": Boolean(props.suffix) && !props.clearable && !hasEye.value,
+  "input-wrap--clear": props.clearable && !props.suffix && !hasEye.value,
+  "input-wrap--clear-toggle": hasEye.value && props.clearable,
+  "input-wrap--toggle": hasEye.value && !props.clearable,
 }));
 
 const inputClass = computed(() => ({
@@ -172,6 +195,10 @@ const inputClass = computed(() => ({
 
 function onInput(event: Event): void {
   emit("update:modelValue", (event.target as HTMLInputElement).value);
+}
+
+function togglePassword(): void {
+  visible.value = !visible.value;
 }
 
 function clear(): void {
