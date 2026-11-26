@@ -4,6 +4,7 @@ import DemoAvatar from "./DemoAvatar.vue";
 import DemoCalendar from "./DemoCalendar.vue";
 import DemoCollapse from "./DemoCollapse.vue";
 import DemoDataTable from "./DemoDataTable.vue";
+import DemoBlockList from "./DemoBlockList.vue";
 import DemoTable from "./DemoTable.vue";
 import DemoTableCss from "./DemoTableCss.vue";
 import DemoPageShapes from "./DemoPageShapes.vue";
@@ -765,4 +766,5 @@ export const FORM_DEMOS: Record<string, unknown> = {
      一一对应；代码同源由 scripts/check-blocks.mjs 强制比对。 */
   "block-form": DemoBlockForm,
   "block-login": DemoBlockLogin,
+  "block-list": DemoBlockList,
 };

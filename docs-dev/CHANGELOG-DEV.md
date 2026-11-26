@@ -6146,3 +6146,24 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
   两种接法、插槽名随 key 拼接；① 排序节把「排序由组件完成、
   sort-change 只是通知」说透，演示代码合并为一段完整可复制代码；
   ⑤ 补「sortable 只排当前给到的 data」与「卡片模式下不排序」。
+## 2026-11-26 · 列表页区块落地
+
+**依据存档**：[archive/2026-11-25-UiTable行选择与列表页立项.md](archive/2026-11-25-UiTable行选择与列表页立项.md)、[archive/2026-11-25-UiDataTable数据表立项.md](archive/2026-11-25-UiDataTable数据表立项.md)
+
+### 新增
+
+- 区块栏目第三块「**列表页**」（block-list.html + DemoBlockList.vue）：
+  PageHead(fluid) + 筛选区（表单式：搜索 + 状态胶囊 + 查询/重置）+
+  UiDataTable（选择列 + 日期排序 + 内置分页）+ 批量工具条
+  （勾选后出现，btn--danger 批量删除）+ 三态（Skeleton / 内置空态 /
+  查询失败暗号：搜索填 fail）。check-blocks 升至三页。
+- 注册三处同步：vite PAGES、site.ts 侧栏（列表页 / list 图标）、
+  DocsSidebar GROUPS；blocks.css 新增宽幅舞台 blockdemo__list
+  （只留纵向呼吸——文档列 736 扣双层内边距会把表格压到 640 卡片化
+  阈值上，桌面演示意外卡片化，实测踩过）。
+- table.md 行选择节补「卡片模式全选」的 #foot 逃生门（tfoot 卡片化
+  下可见，组件测试锁接线）。- 筛选区按维护者复核定稿：状态筛选改用 UiSegmented（分段按钮组，
+  含「全部」档；胶囊形态被否——三态单选按钮组更有控件感，胶囊保留给
+  密集多选场景）；筛选区收进 UiCollapse（默认展开，收起时已填条件
+  保留）；fields--h 用于筛选区（标签与控件同行），关键词字段限宽
+  352px（fields--h 下 = 标签列 + 间距 + 控件约 240）。

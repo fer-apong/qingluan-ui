@@ -35,7 +35,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = path.join(ROOT, "docs");
 const DEMOS = path.join(ROOT, "docs", "src", "docs", "demos");
-const BLOCK_PAGES = ["block-form.html", "block-login.html"];
+const BLOCK_PAGES = ["block-form.html", "block-login.html", "block-list.html"];
 const SECTIONS = ["①", "②", "③", "④", "⑤"];
 
 const PRE_RE = /<pre data-block-source="([A-Za-z0-9._-]+)">([\s\S]*?)<\/pre>/g;
