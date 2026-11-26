@@ -236,3 +236,50 @@ describe("行选择", () => {
     expect((w.get("input[type=checkbox]").element as HTMLInputElement).checked).toBe(true);
   });
 });
+
+describe("全选框放 #foot（卡片模式逃生门）", () => {
+  function footSlots() {
+    const head = () =>
+      h("tr", null, [
+        h("th", { scope: "col" }, [h(UiTableCheck, { all: true })]),
+        h("th", { scope: "col" }, "名称"),
+      ]);
+    const body = () => [
+      h("tr", null, [
+        h("td", null, [h(UiTableCheck, { value: "a" })]),
+        h("td", null, "甲"),
+      ]),
+      h("tr", null, [
+        h("td", null, [h(UiTableCheck, { value: "b" })]),
+        h("td", null, "乙"),
+      ]),
+    ];
+    const foot = () =>
+      h("tr", null, [
+        h("td", null, [h(UiTableCheck, { all: true })]),
+        h("td", null, "脚注"),
+      ]);
+    return { head, default: body, foot };
+  }
+
+  it("foot 里的全选框与行勾选同上下文，能驱动行选择", async () => {
+    const keys = ref<string[]>([]);
+    const w = track(
+      mount({
+        setup() {
+          return () =>
+            h(UiTable, {
+              caption: "t",
+              selectedKeys: keys.value,
+              "onUpdate:selectedKeys": (v: string[]) => { keys.value = v; },
+            }, footSlots());
+        },
+      }),
+    );
+    const footBox = w.findAll("tfoot input[type=checkbox]")[0];
+    await footBox.setValue(true);
+    expect(keys.value).toEqual(["a", "b"]);
+    // foot 全选框与表头全选框状态联动（同一上下文）
+    expect((w.findAll("thead input[type=checkbox]")[0].element as HTMLInputElement).checked).toBe(true);
+  });
+});

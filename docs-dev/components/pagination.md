@@ -134,6 +134,7 @@ const totalPages = computed(() => Math.ceil(sizeTotal / pageSize.value));
 | `pageSizes` | `number[]` | `[]` | 每页条数选项。**不传就不渲染选择器** |
 | `pageSize` | `number` | `pageSizes[0]` | 受控的每页条数（配 `v-model:page-size`） |
 | `showJump` | `boolean` | `false` | 显示「跳至第 N 页」输入框 |
+| `always` | `boolean` | `false` | 单页时也渲染。默认单页自动隐藏；内嵌在表格里作「每页条数」选择器时传入（UiDataTable 已自动传） |
 
 页码序列规则：总页数 ≤ 7 时全部列出；超过 7 时**永远 7 个位置**：
 

@@ -210,6 +210,10 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
     "title": "数据展示",
     "items": [
       {
+        "slug": "data-table",
+        "title": "数据列表表格"
+      },
+      {
         "slug": "countdown",
         "title": "倒计时"
       },

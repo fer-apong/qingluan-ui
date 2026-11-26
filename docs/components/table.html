@@ -135,6 +135,7 @@ const approvals = [
   &lt;p&gt;已选 {{ checked.length }} 项&lt;/p&gt;
 &lt;/template&gt;</pre></div></div>
 <p class="sub">键是行的稳定标识（订单号、id），不是行号 —— 数据刷新后行号会变，键不会。<code>value</code> 相同的行视为同一行。</p>
+<p class="sub"><b>卡片模式下表头视觉隐藏，表头的全选框不可见。</b> 需要全选时把全选勾选框放进 <code>#foot</code>（卡片形态下它在卡片列表下方，表格形态下在表尾，两种形态都可达）；批量操作为主的数据列表改用 UiDataTable——卡片化后它自带「全选本页」工具条。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiTable } from &quot;ui-standards&quot;;
@@ -247,7 +248,7 @@ onMounted(async () =&gt; {
 <p class="sub">翻页 / 换数据后，旧页的键仍留在 <code>selected-keys</code> 里 —— 键不会因为行渲染与否而消失，跨页累积选中靠这一点。</p>
 <p class="sub"><b>组件不写 <code>&lt;tr&gt;</code>。</b> 行由你循环，所以 <code>colspan</code> / <code>rowspan</code> / 条件渲染全都在你手里。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>不做数据表格。</b> 排序、筛选、分页的数据逻辑、虚拟滚动、列宽拖拽、列显隐、行展开一律不提供。需要这些时接 TanStack Table（只算状态、不负责渲染），本组件只当外壳。<b>行选择是唯一收编的状态</b> —— 它是「用户标记了哪几行」，不碰数据逻辑。</li><li><b>全选只选当前已渲染的行。</b> 表头勾选框不知道全部数据，翻页后旧页的键仍留在 <code>selected-keys</code> 里但不再被表头统计。「选中全部 N 条」的横幅不做，要跨页全选在装配层自己加。</li><li><b>不做部分行禁选。</b> 每行的勾选框要么都在，要么整表不开放选择；「这一行不能勾」的规则由你在行渲染时自己处理（不渲染勾选格）。</li><li><b>勾选框不复数。</b> 一个 <code>UiTableCheck</code> 就是一行或一个全选；批量工具条（「已选 N 项 + 批量删除」）是页面装配的事，组件不管。</li><li><b>卡片模式的标签要你写。</b> 每个单元格的 <code>data-label</code> 就是卡片里那一行的「标签：」。漏写的那一格在卡片里只剩一个孤零零的值 —— 组件不补，也不报错。宽屏表格形态下 <code>data-label</code> 不起作用，写了不影响。</li><li><b>10 行及以上的表不会卡片化。</b> 自动退回横向滚动，不需要你判断。合计行（<code>&lt;tfoot&gt;</code>）不计入行数。用 <code>v-if</code> 动态增删行时，9 行变 10 行的瞬间会切回表格形态。</li><li><b>卡片宽度跟着容器走。</b> 每张至少 240px，能放几张放几张，剩余空间均分：</li></ul>
+<ul class="md-list"><li><b>不做数据表格。</b> 排序、筛选、分页的数据逻辑、虚拟滚动、列宽拖拽、列显隐、行展开一律不提供。需要这些时接 TanStack Table（只算状态、不负责渲染），本组件只当外壳。<b>提供的唯一表格状态是行选择</b> —— 即「勾了哪些行」，不涉及任何数据运算。</li><li><b>全选只选当前已渲染的行。</b> 表头勾选框不知道全部数据，翻页后旧页的键仍留在 <code>selected-keys</code> 里但不再被表头统计。「选中全部 N 条」的横幅不做，要跨页全选在装配层自己加。</li><li><b>不做部分行禁选。</b> 每行的勾选框要么都在，要么整表不开放选择；「这一行不能勾」的规则由你在行渲染时自己处理（不渲染勾选格）。</li><li><b>勾选框不复数。</b> 一个 <code>UiTableCheck</code> 就是一行或一个全选；批量工具条（「已选 N 项 + 批量删除」）是页面装配的事，组件不管。</li><li><b>卡片模式的标签要你写。</b> 每个单元格的 <code>data-label</code> 就是卡片里那一行的「标签：」。漏写的那一格在卡片里只剩一个孤零零的值 —— 组件不补，也不报错。宽屏表格形态下 <code>data-label</code> 不起作用，写了不影响。</li><li><b>10 行及以上的表不会卡片化。</b> 自动退回横向滚动，不需要你判断。合计行（<code>&lt;tfoot&gt;</code>）不计入行数。用 <code>v-if</code> 动态增删行时，9 行变 10 行的瞬间会切回表格形态。</li><li><b>卡片宽度跟着容器走。</b> 每张至少 240px，能放几张放几张，剩余空间均分：</li></ul>
 <div class="tablewrap" tabindex="0" role="region" aria-label="⑤ 边界"><table class="table table--cards"><caption class="u-sr-only">⑤ 边界</caption><thead><tr><th scope="col">容器宽</th><th scope="col">结果</th></tr></thead><tbody><tr><td data-label="容器宽">560</td><td data-label="结果">2 张</td></tr><tr><td data-label="容器宽">420</td><td data-label="结果">1 张，占满</td></tr><tr><td data-label="容器宽">320</td><td data-label="结果">1 张，占满</td></tr></tbody></table></div>
 <p class="sub">改下限用 <code>--table-card-min</code>：<code>style=&quot;--table-card-min: 200px&quot;</code>。</p>
 <ul class="md-list"><li><b>同一行的卡片等高，不同行各自独立。</b> 别给 <code>tr</code> 加 <code>margin</code> —— 间距由组件用 <code>gap</code> 控制，加 <code>margin</code> 会让最后一行底部多出空隙。</li><li><b>最后一行不满时右侧留白</b>，不撑满。撑满会破坏等宽。</li><li><b>数字列在卡片里不右对齐。</b> 卡片每行只有一个数字，右对齐会把它推到最右、和标签脱开。这一条组件已处理好。</li><li><b>表头吸顶只管页面滚动</b>，横向滚动时表头不会粘住左边。</li><li><b>一屏放不下的表，卡片化不是唯一答案。</b> 真要并排比较时，减列或拆成两张表往往比卡片和横滚都好用 —— 这是内容决定，组件不替你判断。</li></ul>

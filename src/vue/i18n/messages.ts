@@ -33,6 +33,9 @@ export interface UiMessages {
   "table.selectAll": string;
   "table.selectRow": string;
 
+  /** 数据表 */
+  "table.empty": string;
+
   /** 数字步进器 */
   "stepper.decrease": string;
   "stepper.increase": string;

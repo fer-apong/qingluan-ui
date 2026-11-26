@@ -24,8 +24,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, provide, reactive, ref, watch } from "vue";
-import { TABLE_SELECT_KEY, type TableKey } from "./table-context";
+import { provide } from "vue";
+import { TABLE_SELECT_KEY, useTableSelection, type TableKey } from "./table-context";
 
 /* ============================================================
    UiTable —— 普通表格
@@ -92,66 +92,13 @@ const emit = defineEmits<{
   "update:selectedKeys": [keys: TableKey[]];
 }>();
 
-/* ---- 行选择（唯一收编的状态）。受控判据照 UiCollapse：undefined 才是非受控 ---- */
-const isControlled = computed(() => props.selectedKeys !== undefined);
-const inner = ref<TableKey[]>([...props.defaultSelectedKeys]);
-
-watch(
-  () => props.selectedKeys,
-  (v) => {
-    if (isControlled.value && v) inner.value = [...v];
-  },
-  { immediate: true },
+/* ---- 行选择（唯一收编的状态），状态机与 UiDataTable 共用 ---- */
+provide(
+  TABLE_SELECT_KEY,
+  useTableSelection(
+    () => props.selectedKeys,
+    () => props.defaultSelectedKeys,
+    (keys) => emit("update:selectedKeys", keys),
+  ),
 );
-
-const selected = computed<TableKey[]>(() =>
-  isControlled.value ? (props.selectedKeys ?? []) : inner.value,
-);
-
-function commit(next: TableKey[]): void {
-  inner.value = next;
-  /* 受控时也要发 —— 使用者的 model 不更新，勾了等于没勾 */
-  emit("update:selectedKeys", next);
-}
-
-function isChecked(key: TableKey): boolean {
-  return selected.value.includes(key);
-}
-
-function toggle(key: TableKey): void {
-  commit(
-    isChecked(key) ? selected.value.filter((k) => k !== key) : [...selected.value, key],
-  );
-}
-
-/* 已渲染的行勾选框在这里登记，翻页换数据时随挂载/卸载自动增减 ——
-   全选与半选只统计「眼前这几行」，不知道也不需要知道全部数据 */
-const renderedKeys = reactive(new Set<TableKey>());
-
-function toggleAll(): void {
-  const keys = [...renderedKeys];
-  const all = keys.length > 0 && keys.every((k) => selected.value.includes(k));
-  commit(all ? selected.value.filter((k) => !renderedKeys.has(k)) : [...new Set([...selected.value, ...keys])]);
-}
-
-const allSelected = computed(
-  () => renderedKeys.size > 0 && [...renderedKeys].every((k) => selected.value.includes(k)),
-);
-const someSelected = computed(
-  () => renderedKeys.size > 0 && [...renderedKeys].some((k) => selected.value.includes(k)),
-);
-
-provide(TABLE_SELECT_KEY, {
-  isChecked,
-  toggle,
-  toggleAll,
-  get allSelected() {
-    return allSelected.value;
-  },
-  get someSelected() {
-    return someSelected.value;
-  },
-  register: (key: TableKey) => void renderedKeys.add(key),
-  unregister: (key: TableKey) => renderedKeys.delete(key),
-});
 </script>

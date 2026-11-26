@@ -5,10 +5,11 @@
       class="choice__input"
       :checked="checked"
       :indeterminate="indeterminate"
-      :aria-label="all ? t('table.selectAll') : t('table.selectRow')"
+      :aria-label="visibleLabel ? undefined : (all ? t('table.selectAll') : t('table.selectRow'))"
       @change="onChange"
     >
     <span class="choice__mark" aria-hidden="true"></span>
+    <span v-if="visibleLabel">{{ visibleLabel }}</span>
   </label>
 </template>
 
@@ -18,24 +19,30 @@ import { TABLE_SELECT_KEY, type TableKey } from "./table-context";
 import { useUiLocale } from "../i18n";
 
 /* ============================================================
-   UiTableCheck —— 表格行选择勾选框（UiTable 的部件）
+   UiTableCheck —— 表格行选择勾选框（UiTable / UiDataTable 的部件）
    ---------------------------------------------------------
    行内放 `<UiTableCheck :value="row.id" />`，表头放 `<UiTableCheck all />`。
-   勾选状态、全选与半选都由所在 UiTable 接管 —— 它是部件，不单独使用。
+   勾选状态、全选与半选都由所在表格接管 —— 它是部件，不单独使用。
 
    ⚠️ 表头那颗勾选框只统计「已渲染的行」：跨页翻动时旧页的键随卸载
       注销，全选永远只对眼前这几行生效。跨页全选不做。
+   ⚠️ 可见文字用 label 属性（卡片模式上方工具条用）：label 元素自己
+      提供可访问名称，aria-label 必须让位，否则读屏念两遍。
    ============================================================ */
 
 const props = withDefaults(
   defineProps<{
     /** 表头的全选框。传了它就不再代表某一行 */
     all?: boolean;
-    /** 这一行的键。与 UiTable 的 selected-keys 同一套值 */
+    /** 这一行的键。与表格的 selected-keys 同一套值 */
     value?: TableKey;
+    /** 可见文字。设置了就由它提供可访问名称（不再另发 aria-label） */
+    label?: string;
   }>(),
-  { all: false, value: undefined },
+  { all: false, value: undefined, label: undefined },
 );
+
+const visibleLabel = computed(() => props.label ?? undefined);
 
 const { t } = useUiLocale();
 

@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 795
+    "total": 799
   },
   "groups": [
     {
@@ -2687,6 +2687,34 @@
           "selector": ".table--cards .table-check",
           "kind": "组件",
           "note": "行选择列（UiTableCheck）：勾选框在本列内水平居中。卡片模式下这一格的表头没有文字（只有勾选框），按「空表头列」的约定不写 data-label，卡片里它就是一个裸勾选框。",
+          "file": "components.css"
+        },
+        {
+          "name": "table-sort",
+          "selector": ".table-sort",
+          "kind": "组件",
+          "note": "UiDataTable：可排序表头是一个按钮（点击排序，th 上带 aria-sort）。按钮继承表头的字体与颜色，箭头占位固定宽 —— 未激活列也留一个↕，激活列变 ↑/↓，翻转换向时表头宽度不跳。",
+          "file": "components.css"
+        },
+        {
+          "name": "table-sort__mark",
+          "selector": ".table-sort__mark",
+          "kind": "组件",
+          "note": "UiDataTable：可排序表头是一个按钮（点击排序，th 上带 aria-sort）。按钮继承表头的字体与颜色，箭头占位固定宽 —— 未激活列也留一个↕，激活列变 ↑/↓，翻转换向时表头宽度不跳。",
+          "file": "components.css"
+        },
+        {
+          "name": "datatable",
+          "selector": ".datatable .pagination",
+          "kind": "组件",
+          "note": "数据表的分页脚与表格的间距。居右与「操作按钮靠右」同理：右手鼠标是多数，页码与每页条数靠右放，避免从表格右侧甩到左缘的大距离移动。",
+          "file": "components.css"
+        },
+        {
+          "name": "datatable__selectall",
+          "selector": ".datatable__selectall",
+          "kind": "组件",
+          "note": "卡片模式的全选工具条在 .tablewrap 内部，显隐并入下方卡片化的同一条容器查询与闸门 —— 两件事共用同一个容器、同一套判定。宽屏表格形态下 display: none：表头全选框本来就在，不能双入口。",
           "file": "components.css"
         },
         {

@@ -82,7 +82,7 @@ const CATEGORIES = [
        读者找 KPI 卡、订单超时、上传进度会来这里，不会去表单里翻。 */
     id: "data",
     title: "数据展示",
-    slugs: ["countdown", "number-animation", "progress"],
+    slugs: ["data-table", "countdown", "number-animation", "progress"],
   },
   {
     id: "theme",

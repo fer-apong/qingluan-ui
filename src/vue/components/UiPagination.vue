@@ -1,5 +1,5 @@
 <template>
-  <nav v-if="pageCount > 1" class="pagination" :aria-label="label || t('pagination.nav')">
+  <nav v-if="visible" class="pagination" :aria-label="label || t('pagination.nav')">
     <button
       class="pagination__item"
       type="button"
@@ -111,8 +111,13 @@ const props = withDefaults(
     pageSize?: number;
     /** 显示「跳至第 N 页」输入框 */
     showJump?: boolean;
+    /**
+     * 单页时也渲染。默认单页自动隐藏（没有翻页可翻）；内嵌在表格里
+     * 当「每页条数」选择器用时必须传——选择器不能跟着页数一起消失。
+     */
+    always?: boolean;
   }>(),
-  { label: "", pageSizes: () => [], pageSize: undefined, showJump: false },
+  { label: "", pageSizes: () => [], pageSize: undefined, showJump: false, always: false },
 );
 
 const emit = defineEmits<{
@@ -128,7 +133,9 @@ const emit = defineEmits<{
      · 页码序列的长度
      · 「下一页」的禁用判断
    三处各算一次 Math.max(1, ...) 迟早会漂移，所以只算一次。 */
+/* 单页自动隐藏是默认行为；always 用于「要的不是页码，是每页条数选择器」的场合 */
 const pageCount = computed(() => Math.max(1, props.totalPages));
+const visible = computed(() => props.always || pageCount.value > 1);
 
 /* 当前页钳到 1..pageCount。
    ⚠️ 受控组件里 page 可能越界（父级把 totalPages 改小了、URL 里的

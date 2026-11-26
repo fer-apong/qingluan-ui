@@ -2018,6 +2018,53 @@ td.num {
   justify-content: flex-start;
 }
 
+/* UiDataTable：可排序表头是一个按钮（点击排序，th 上带 aria-sort）。
+   按钮继承表头的字体与颜色，箭头占位固定宽 —— 未激活列也留一个
+   ↕，激活列变 ↑/↓，翻转换向时表头宽度不跳。 */
+.table-sort {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.table-sort:hover { color: var(--text-heading); }
+.table-sort__mark {
+  width: 1em;
+  display: inline-block;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* 数据表的分页脚与表格的间距。
+   居右与「操作按钮靠右」同理：右手鼠标是多数，页码与每页条数
+   靠右放，避免从表格右侧甩到左缘的大距离移动。 */
+.datatable .pagination {
+  margin-top: var(--space-3);
+  justify-content: flex-end;
+}
+
+/* 数据表的分页脚与表格的间距。
+   居右与「操作按钮靠右」同理：右手鼠标是多数，页码与每页条数
+   靠右放，避免从表格右侧甩到左缘的大距离移动。 */
+.datatable .pagination {
+  margin-top: var(--space-3);
+  justify-content: flex-end;
+}
+
+/* 卡片模式的全选工具条在 .tablewrap 内部，显隐并入下方卡片化的
+   同一条容器查询与闸门 —— 两件事共用同一个容器、同一套判定。
+   宽屏表格形态下 display: none：表头全选框本来就在，不能双入口。 */
+.datatable__selectall {
+  display: none;
+  margin-bottom: var(--space-3);
+}
+
 /* 行高亮 —— 用 tint-2 而不是 tint。
    ⚠️ tint（primary-50）与表头（neutral-100）的明度几乎相同，
       两者摆在同一张表里，高亮行看起来就成了第二行表头（实测踩到过）。
@@ -2134,10 +2181,25 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 
     & tr {
       display: block;
+      position: relative;
       padding: var(--space-3) var(--space-4);
       background: var(--surface-card);
       border: var(--border-width) solid var(--border-subtle);
       border-radius: var(--radius-card);
+    }
+
+    /* 行选择勾选框（UiDataTable 的选择列）在卡片里固定右上角：
+       它不是「标签：值」字段，占一整行会让卡片顶部空一块；
+       挂在角上既是常见的选卡习惯，也不挤占字段布局。
+       位置对齐 tr 自己的 padding 盒。 */
+    & tr {
+      position: relative;
+    }
+    & tr:has(> td .table-check) > td:first-child {
+      position: absolute;
+      top: var(--space-3);
+      right: var(--space-4);
+      padding: 0;
     }
 
     /* 字段是「标签：值」的 flex 行。
@@ -2192,6 +2254,16 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
     & tr.hl th {
       background: transparent;
     }
+  }
+
+  /* 行选择工具条（UiDataTable）：与卡片化同一个容器判定。
+     ⚠️ <10 行的闸门不在这里——:has 不能嵌套 :has，写进去整条规则
+        会被浏览器丢弃；行数部分由组件按 data.length 渲染时判
+        （UiDataTable 模板的 v-if），两层各管自己看得见的条件。 */
+  .datatable__selectall {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
 }
 

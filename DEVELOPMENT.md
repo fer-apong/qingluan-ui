@@ -410,7 +410,8 @@ p10 ≥ 2.5。
 - 唯一来源是 `package.json` 的 `version`；`scripts/check-version.mjs` 负责对账
   所有安装 tag、页面标记与 `AGENTS.md` 快照。
 - **出号看的是「使用方看到什么变了」，不是「发生了多少次提交」。**
-
+- 维护者口头下版本指令时的对应关系：**「升大版本」= a+1、「升次版本」=
+  b+1、「升小版本」= c+1**（a.b.c）；出什么号仍以下表为准，指令只定位数。
 | 这一批改了什么 | 出号 |
 |---|---|
 | 破坏性变更（组件 API 改名、令牌改名、移除类）或「推荐用法变了」 | 主版本 |
@@ -493,7 +494,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 <!-- gen:inventory:start -->
 <!-- 由 npm run gen:inventory 生成，勿手改。新增组件后重跑。 -->
 
-57 个组件，57 个六段齐全，57 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
+58 个组件，58 个六段齐全，58 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
 
 **表单字段**
 
@@ -560,6 +561,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 
 | 组件 | 文档页 | 六段 | 演示岛 |
 |---|---|---|---|
+| `UiDataTable` | `data-table.md` | ✓ | ✓ |
 | `UiCountdown` | `countdown.md` | ✓ | ✓ |
 | `UiNumberAnimation` | `number-animation.md` | ✓ | ✓ |
 | `UiProgress` | `progress.md` | ✓ | ✓ |

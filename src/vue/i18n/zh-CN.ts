@@ -28,6 +28,8 @@ export const zhCN: UiMessages = {
   "table.selectAll": "全选本页",
   "table.selectRow": "选择此行",
 
+  "table.empty": "暂无数据",
+
   "stepper.decrease": "减少",
   "stepper.increase": "增加",
   "stepper.value": "数量",

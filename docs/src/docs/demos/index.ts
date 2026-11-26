@@ -3,6 +3,7 @@ import DemoButton from "./DemoButton.vue";
 import DemoAvatar from "./DemoAvatar.vue";
 import DemoCalendar from "./DemoCalendar.vue";
 import DemoCollapse from "./DemoCollapse.vue";
+import DemoDataTable from "./DemoDataTable.vue";
 import DemoTable from "./DemoTable.vue";
 import DemoTableCss from "./DemoTableCss.vue";
 import DemoPageShapes from "./DemoPageShapes.vue";
@@ -580,6 +581,12 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "table-cards": defineComponent({ setup: () => () => h(DemoTable, { variant: "cards" }) }),
   "table-foot": defineComponent({ setup: () => () => h(DemoTable, { variant: "foot" }) }),
   "table-select": defineComponent({ setup: () => () => h(DemoTable, { variant: "select" }) }),
+  "data-table-basic": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "basic" }) }),
+  "data-table-sort": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "sort" }) }),
+  "data-table-select": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "select" }) }),
+  "data-table-cards": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "cards" }) }),
+  "data-table-uncontrolled": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "uncontrolled" }) }),
+  "data-table-select-cards": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "select-cards" }) }),
   /* 手写版：只用 .tablewrap + .table 两个类，不挂组件 */
   "table-css-plain": defineComponent({
     setup: () => () => h(DemoTableCss, { variant: "plain" }),

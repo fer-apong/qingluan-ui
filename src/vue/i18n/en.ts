@@ -28,6 +28,8 @@ export const en: UiMessages = {
   "table.selectAll": "Select all on this page",
   "table.selectRow": "Select this row",
 
+  "table.empty": "No data",
+
   "stepper.decrease": "Decrease",
   "stepper.increase": "Increase",
   "stepper.value": "Quantity",
