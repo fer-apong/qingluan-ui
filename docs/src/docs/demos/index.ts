@@ -5,6 +5,7 @@ import DemoCalendar from "./DemoCalendar.vue";
 import DemoCollapse from "./DemoCollapse.vue";
 import DemoDataTable from "./DemoDataTable.vue";
 import DemoBlockList from "./DemoBlockList.vue";
+import DemoBlockDetail from "./DemoBlockDetail.vue";
 import DemoTable from "./DemoTable.vue";
 import DemoTableCss from "./DemoTableCss.vue";
 import DemoPageShapes from "./DemoPageShapes.vue";
@@ -767,4 +768,5 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "block-form": DemoBlockForm,
   "block-login": DemoBlockLogin,
   "block-list": DemoBlockList,
+  "block-detail": DemoBlockDetail,
 };

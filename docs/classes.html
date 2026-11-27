@@ -70,7 +70,7 @@
           <li><a href="#g-container">容器</a> <span class="cs-none">3</span></li>
           <li><a href="#g-grid-12">12 栅格系统 —— 基础层</a> <span class="cs-none">24</span></li>
           <li><a href="#g-g-sm-1">mobile-first 断点：以下规则在「该档及以上」生效</a> <span class="cs-none">115</span></li>
-          <li><a href="#g-row">等分栅格 —— 数量凑不成 12 的整数份时用它</a> <span class="cs-none">22</span></li>
+          <li><a href="#g-row">等分栅格 —— 数量凑不成 12 的整数份时用它</a> <span class="cs-none">23</span></li>
           <li><a href="#g-grid-rows-12">纵向栅格 —— 整屏分区（BI 大屏 / 仪表盘）</a> <span class="cs-none">19</span></li>
           <li><a href="#g-stack">纵向等分 —— 数量凑不成 12、或只想按内容高排列时用</a> <span class="cs-none">15</span></li>
           <li><a href="#g-grid-products">固定排布 —— 常用场景的预设，由上面的 12 栅格派生</a> <span class="cs-none">4</span></li>
@@ -95,7 +95,7 @@
           <li><a href="#g-upload">13. 文件上传</a> <span class="cs-none">31</span></li>
           <li><a href="#g-stepper-row">14. 数字步进器</a> <span class="cs-none">8</span></li>
           <li><a href="#g-slider">15. 滑块</a> <span class="cs-none">9</span></li>
-          <li><a href="#g-table">17. 数据表格</a> <span class="cs-none">13</span></li>
+          <li><a href="#g-table">17. 数据表格</a> <span class="cs-none">12</span></li>
           <li><a href="#g-tablewrap">滚动容器 + 卡片模式</a> <span class="cs-none">1</span></li>
           <li><a href="#g-collapse">20. 折叠面板</a> <span class="cs-none">13</span></li>
           <li><a href="#g-avatar">21. 头像</a> <span class="cs-none">12</span></li>
@@ -176,7 +176,7 @@
         <tr data-name="container" data-note="">
           <td data-label="类名" class="mono cs-name">.container</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;container&quot;&gt;…&lt;/div&gt;</code></td>
-          <td data-label="演示页" class="cs-demo"><a href="block-form.html">block-form</a> · <a href="block-list.html">block-list</a> · <a href="block-login.html">block-login</a></td>
+          <td data-label="演示页" class="cs-demo"><a href="block-detail.html">block-detail</a> · <a href="block-form.html">block-form</a> · <a href="block-list.html">block-list</a></td>
           <td data-label="来源" class="mono cs-src">layout.css:75</td>
         </tr>
         <tr data-name="container--narrow" data-note="正文容器：固定 720px，中文约 40 字一行">
@@ -1053,7 +1053,7 @@
       </table>
     </div>
 
-    <h3 class="cs-group" id="g-row">等分栅格 —— 数量凑不成 12 的整数份时用它 <span>22 个 · 布局</span></h3>
+    <h3 class="cs-group" id="g-row">等分栅格 —— 数量凑不成 12 的整数份时用它 <span>23 个 · 布局</span></h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="等分栅格 —— 数量凑不成 12 的整数份时用它 类名">
       <table class="cs-table table--cards">
         <caption class="u-sr-only">等分栅格 —— 数量凑不成 12 的整数份时用它 类名</caption>
@@ -1109,89 +1109,95 @@
           <td data-label="演示页" class="cs-demo"><a href="layout.html">layout</a></td>
           <td data-label="来源" class="mono cs-src">layout.css:393</td>
         </tr>
+        <tr data-name="num" data-note="数值列：等宽数字 + 右对齐。给账单 / 明细表的金额、数量列用。等宽（tabular-nums）让上下行的数字位数对齐、可以逐位比较；右对齐让个位对齐 —— 两件事合起来才是「账单形式」的观感，拆开用（只等宽不右对齐）就退回普通文字列的读感。⚠️ 只管字形与对齐，不改字重与颜色：合计行的加重由表格 tfoot 样式负责，这里重复定义会跟它打架。">
+          <td data-label="类名" class="mono cs-name">.num</td>
+          <td data-label="说明与写法" class="cs-note">数值列：等宽数字 + 右对齐。给账单 / 明细表的金额、数量列用。等宽（tabular-nums）让上下行的数字位数对齐、可以逐位比较；右对齐让个位对齐 —— 两件事合起来才是「账单形式」的观感，拆开用（只等宽不右对齐）就退回普通文字列的读感。⚠️ 只管字形与对齐，不改字重与颜色：合计行的加重由表格 tfoot 样式负责，这里重复定义会跟它打架。</td>
+          <td data-label="演示页" class="cs-demo"><a href="icons.html">icons</a> · <a href="images.html">images</a> · <a href="layout.html">layout</a></td>
+          <td data-label="来源" class="mono cs-src">layout.css:407</td>
+        </tr>
         <tr data-name="col-grow-1" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.col-grow-1</td>
           <td data-label="说明与写法" class="cs-note">比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:407</td>
+          <td data-label="来源" class="mono cs-src">layout.css:420</td>
         </tr>
         <tr data-name="col-grow-2" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.col-grow-2</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:408</td>
+          <td data-label="来源" class="mono cs-src">layout.css:421</td>
         </tr>
         <tr data-name="col-grow-3" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。">
           <td data-label="类名" class="mono cs-name">.col-grow-3</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="layout.html">layout</a></td>
-          <td data-label="来源" class="mono cs-src">layout.css:409</td>
+          <td data-label="来源" class="mono cs-src">layout.css:422</td>
         </tr>
         <tr data-name="col-grow-4" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.col-grow-4</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:410</td>
+          <td data-label="来源" class="mono cs-src">layout.css:423</td>
         </tr>
         <tr data-name="col-grow-5" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.col-grow-5</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:411</td>
+          <td data-label="来源" class="mono cs-src">layout.css:424</td>
         </tr>
         <tr data-name="col-grow-6" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.col-grow-6</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:412</td>
+          <td data-label="来源" class="mono cs-src">layout.css:425</td>
         </tr>
         <tr data-name="col-grow-7" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。">
           <td data-label="类名" class="mono cs-name">.col-grow-7</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;col col-grow-7&quot;&gt;…&lt;/div&gt;</code></td>
           <td data-label="演示页" class="cs-demo"><a href="layout.html">layout</a></td>
-          <td data-label="来源" class="mono cs-src">layout.css:413</td>
+          <td data-label="来源" class="mono cs-src">layout.css:426</td>
         </tr>
         <tr data-name="col-grow-8" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.col-grow-8</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:414</td>
+          <td data-label="来源" class="mono cs-src">layout.css:427</td>
         </tr>
         <tr data-name="col-grow-9" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.col-grow-9</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:415</td>
+          <td data-label="来源" class="mono cs-src">layout.css:428</td>
         </tr>
         <tr data-name="col-grow-10" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.col-grow-10</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:416</td>
+          <td data-label="来源" class="mono cs-src">layout.css:429</td>
         </tr>
         <tr data-name="col-grow-11" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.col-grow-11</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:417</td>
+          <td data-label="来源" class="mono cs-src">layout.css:430</td>
         </tr>
         <tr data-name="col-grow-12" data-note="比例系数：只在「各项比例不同、且凑不成 12 的整数份」时用。例：2:3:5 = .col-grow-2 .col-grow-3 .col-grow-5。等分不需要这些类 —— 放几个 .col 就是几等分。为什么做成类而不是只留 CSS 变量：行内 style=&quot;--col-grow:2&quot; 会让布局散落成行内样式，而且启用 CSP（style-src 不含 unsafe-inline）的项目里会被直接拦掉。类可以预定义，变量仍保留给动态场景（系数 &gt; 12 或运行时计算）。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.col-grow-12</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:418</td>
+          <td data-label="来源" class="mono cs-src">layout.css:431</td>
         </tr>
         <tr data-name="row--stack" data-note="基础档 = 最窄屏" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.row--stack</td>
           <td data-label="说明与写法" class="cs-note">基础档 = 最窄屏</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:421</td>
+          <td data-label="来源" class="mono cs-src">layout.css:434</td>
         </tr>
         <tr data-name="col--keep" data-note="手机上保留半宽的项" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.col--keep</td>
           <td data-label="说明与写法" class="cs-note">手机上保留半宽的项</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:424</td>
+          <td data-label="来源" class="mono cs-src">layout.css:437</td>
         </tr>
         </tbody>
       </table>
@@ -1209,115 +1215,115 @@
           <td data-label="类名" class="mono cs-name">.grid-rows-12</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span></td>
           <td data-label="演示页" class="cs-demo"><a href="layout.html">layout</a></td>
-          <td data-label="来源" class="mono cs-src">layout.css:455</td>
+          <td data-label="来源" class="mono cs-src">layout.css:468</td>
         </tr>
         <tr data-name="r-1" data-note="跨行工具类：1–12" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-1</td>
           <td data-label="说明与写法" class="cs-note">跨行工具类：1–12</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:462</td>
+          <td data-label="来源" class="mono cs-src">layout.css:475</td>
         </tr>
         <tr data-name="r-2" data-note="跨行工具类：1–12">
           <td data-label="类名" class="mono cs-name">.r-2</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="layout.html">layout</a></td>
-          <td data-label="来源" class="mono cs-src">layout.css:463</td>
+          <td data-label="来源" class="mono cs-src">layout.css:476</td>
         </tr>
         <tr data-name="r-3" data-note="跨行工具类：1–12" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-3</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:464</td>
+          <td data-label="来源" class="mono cs-src">layout.css:477</td>
         </tr>
         <tr data-name="r-4" data-note="跨行工具类：1–12" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-4</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:465</td>
+          <td data-label="来源" class="mono cs-src">layout.css:478</td>
         </tr>
         <tr data-name="r-5" data-note="跨行工具类：1–12">
           <td data-label="类名" class="mono cs-name">.r-5</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;cell g-8 r-5&quot;&gt;主图表.g-8 .r-5&lt;/div&gt;</code></td>
           <td data-label="演示页" class="cs-demo"><a href="layout.html">layout</a></td>
-          <td data-label="来源" class="mono cs-src">layout.css:466</td>
+          <td data-label="来源" class="mono cs-src">layout.css:479</td>
         </tr>
         <tr data-name="r-6" data-note="跨行工具类：1–12" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-6</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:467</td>
+          <td data-label="来源" class="mono cs-src">layout.css:480</td>
         </tr>
         <tr data-name="r-7" data-note="跨行工具类：1–12" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-7</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:468</td>
+          <td data-label="来源" class="mono cs-src">layout.css:481</td>
         </tr>
         <tr data-name="r-8" data-note="跨行工具类：1–12" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-8</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:469</td>
+          <td data-label="来源" class="mono cs-src">layout.css:482</td>
         </tr>
         <tr data-name="r-9" data-note="跨行工具类：1–12" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-9</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:470</td>
+          <td data-label="来源" class="mono cs-src">layout.css:483</td>
         </tr>
         <tr data-name="r-10" data-note="跨行工具类：1–12" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-10</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:471</td>
+          <td data-label="来源" class="mono cs-src">layout.css:484</td>
         </tr>
         <tr data-name="r-11" data-note="跨行工具类：1–12" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-11</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:472</td>
+          <td data-label="来源" class="mono cs-src">layout.css:485</td>
         </tr>
         <tr data-name="r-12" data-note="跨行工具类：1–12" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-12</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:473</td>
+          <td data-label="来源" class="mono cs-src">layout.css:486</td>
         </tr>
         <tr data-name="r-start-1" data-note="起始行偏移" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-start-1</td>
           <td data-label="说明与写法" class="cs-note">起始行偏移</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:476</td>
+          <td data-label="来源" class="mono cs-src">layout.css:489</td>
         </tr>
         <tr data-name="r-start-2" data-note="起始行偏移" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-start-2</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:477</td>
+          <td data-label="来源" class="mono cs-src">layout.css:490</td>
         </tr>
         <tr data-name="r-start-3" data-note="起始行偏移" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-start-3</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:478</td>
+          <td data-label="来源" class="mono cs-src">layout.css:491</td>
         </tr>
         <tr data-name="r-start-4" data-note="起始行偏移" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-start-4</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:479</td>
+          <td data-label="来源" class="mono cs-src">layout.css:492</td>
         </tr>
         <tr data-name="r-start-7" data-note="起始行偏移" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-start-7</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:480</td>
+          <td data-label="来源" class="mono cs-src">layout.css:493</td>
         </tr>
         <tr data-name="r-start-9" data-note="起始行偏移" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.r-start-9</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:481</td>
+          <td data-label="来源" class="mono cs-src">layout.css:494</td>
         </tr>
         </tbody>
       </table>
@@ -1335,91 +1341,91 @@
           <td data-label="类名" class="mono cs-name">.stack</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;stack&quot;&gt;…&lt;/div&gt;</code></td>
           <td data-label="演示页" class="cs-demo"><a href="layout.html">layout</a> · <a href="typography.html">typography</a></td>
-          <td data-label="来源" class="mono cs-src">layout.css:535</td>
+          <td data-label="来源" class="mono cs-src">layout.css:548</td>
         </tr>
         <tr data-name="stack__item" data-note="min-height: 0 与横向的 min-width: 0 同理：flex 项默认最小高度是内容高，内部有图表/长列表时会把容器撑破。⚠️ 用了 --stack-grow 的项，块级内边距必须为 0。flex-basis:0 在 border-box 下，计算基数取的是 padding + border，所以上下 padding 会让比例失真：40px 内边距下「2:1」实测变成1.58:1（87 / 55）。把内边距放到水平方向，或用内层元素承担。">
           <td data-label="类名" class="mono cs-name">.stack__item</td>
           <td data-label="说明与写法" class="cs-note">min-height: 0 与横向的 min-width: 0 同理：flex 项默认最小高度是内容高，内部有图表/长列表时会把容器撑破。⚠️ 用了 --stack-grow 的项，块级内边距必须为 0。flex-basis:0 在 border-box 下，计算基数取的是 padding + border，所以上下 padding 会让比例失真：40px 内边距下「2:1」实测变成1.58:1（87 / 55）。把内边距放到水平方向，或用内层元素承担。<br><code class="cs-snippet">&lt;div class=&quot;stack__item pane&quot;&gt;…&lt;/div&gt;</code></td>
           <td data-label="演示页" class="cs-demo"><a href="layout.html">layout</a></td>
-          <td data-label="来源" class="mono cs-src">layout.css:549</td>
+          <td data-label="来源" class="mono cs-src">layout.css:562</td>
         </tr>
         <tr data-name="stack-grow-1" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.stack-grow-1</td>
           <td data-label="说明与写法" class="cs-note">比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:556</td>
+          <td data-label="来源" class="mono cs-src">layout.css:569</td>
         </tr>
         <tr data-name="stack-grow-2" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。">
           <td data-label="类名" class="mono cs-name">.stack-grow-2</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span><br><code class="cs-snippet">&lt;div class=&quot;stack__item stack-grow-2 pane&quot;&gt;…&lt;/div&gt;</code></td>
           <td data-label="演示页" class="cs-demo"><a href="layout.html">layout</a></td>
-          <td data-label="来源" class="mono cs-src">layout.css:557</td>
+          <td data-label="来源" class="mono cs-src">layout.css:570</td>
         </tr>
         <tr data-name="stack-grow-3" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.stack-grow-3</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:558</td>
+          <td data-label="来源" class="mono cs-src">layout.css:571</td>
         </tr>
         <tr data-name="stack-grow-4" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.stack-grow-4</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:559</td>
+          <td data-label="来源" class="mono cs-src">layout.css:572</td>
         </tr>
         <tr data-name="stack-grow-5" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.stack-grow-5</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:560</td>
+          <td data-label="来源" class="mono cs-src">layout.css:573</td>
         </tr>
         <tr data-name="stack-grow-6" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.stack-grow-6</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:561</td>
+          <td data-label="来源" class="mono cs-src">layout.css:574</td>
         </tr>
         <tr data-name="stack-grow-7" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.stack-grow-7</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:562</td>
+          <td data-label="来源" class="mono cs-src">layout.css:575</td>
         </tr>
         <tr data-name="stack-grow-8" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.stack-grow-8</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:563</td>
+          <td data-label="来源" class="mono cs-src">layout.css:576</td>
         </tr>
         <tr data-name="stack-grow-9" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.stack-grow-9</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:564</td>
+          <td data-label="来源" class="mono cs-src">layout.css:577</td>
         </tr>
         <tr data-name="stack-grow-10" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.stack-grow-10</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:565</td>
+          <td data-label="来源" class="mono cs-src">layout.css:578</td>
         </tr>
         <tr data-name="stack-grow-11" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.stack-grow-11</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:566</td>
+          <td data-label="来源" class="mono cs-src">layout.css:579</td>
         </tr>
         <tr data-name="stack-grow-12" data-note="比例系数，与横向的 .col-grow-* 一一对应。固定比例写成类，变量只留给运行时计算的值。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.stack-grow-12</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:567</td>
+          <td data-label="来源" class="mono cs-src">layout.css:580</td>
         </tr>
         <tr data-name="stack__auto" data-note="按内容高度：标题条、工具条、图例这类固定高度的项">
           <td data-label="类名" class="mono cs-name">.stack__auto</td>
           <td data-label="说明与写法" class="cs-note">按内容高度：标题条、工具条、图例这类固定高度的项<br><code class="cs-snippet">&lt;div class=&quot;stack__auto pane pane--auto&quot;&gt;图例.stack__auto&lt;/div&gt;</code></td>
           <td data-label="演示页" class="cs-demo"><a href="layout.html">layout</a></td>
-          <td data-label="来源" class="mono cs-src">layout.css:570</td>
+          <td data-label="来源" class="mono cs-src">layout.css:583</td>
         </tr>
         </tbody>
       </table>
@@ -1437,25 +1443,25 @@
           <td data-label="类名" class="mono cs-name">.grid-products</td>
           <td data-label="说明与写法" class="cs-note">产品品类：手机 2 列 → ≥768 平板 2 列（不变）→ ≥1024 4 列</td>
           <td data-label="演示页" class="cs-demo"><a href="layout.html">layout</a></td>
-          <td data-label="来源" class="mono cs-src">layout.css:593</td>
+          <td data-label="来源" class="mono cs-src">layout.css:606</td>
         </tr>
         <tr data-name="grid-news" data-note="新闻动态：手机 1 列 → ≥768 2 列 → ≥1024 3 列minmax(0, 1fr) 而不是 1fr：1fr 的隐含 min-width 是 auto，长中文标题会把格子撑破、容器横向溢出。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.grid-news</td>
           <td data-label="说明与写法" class="cs-note">新闻动态：手机 1 列 → ≥768 2 列 → ≥1024 3 列minmax(0, 1fr) 而不是 1fr：1fr 的隐含 min-width 是 auto，长中文标题会把格子撑破、容器横向溢出。</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:608</td>
+          <td data-label="来源" class="mono cs-src">layout.css:621</td>
         </tr>
         <tr data-name="grid-split" data-note="图文大卡：手机上下堆叠 → ≥768 左右对分" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.grid-split</td>
           <td data-label="说明与写法" class="cs-note">图文大卡：手机上下堆叠 → ≥768 左右对分</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:621</td>
+          <td data-label="来源" class="mono cs-src">layout.css:634</td>
         </tr>
         <tr data-name="grid-auto" data-note="自动列数：不需要任何断点，容器够宽就多排。⚠️ minmax(min(200px, 100%), 1fr) 里的 min() 不能省：只写 minmax(200px, 1fr) 时，容器窄于 200px 会横向溢出；套上 min() 后下限自动降到容器宽度，窄屏不再破版。" data-undemo="1">
           <td data-label="类名" class="mono cs-name">.grid-auto</td>
           <td data-label="说明与写法" class="cs-note">自动列数：不需要任何断点，容器够宽就多排。⚠️ minmax(min(200px, 100%), 1fr) 里的 min() 不能省：只写 minmax(200px, 1fr) 时，容器窄于 200px 会横向溢出；套上 min() 后下限自动降到容器宽度，窄屏不再破版。</td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:634</td>
+          <td data-label="来源" class="mono cs-src">layout.css:647</td>
         </tr>
         </tbody>
       </table>
@@ -1473,7 +1479,7 @@
           <td data-label="类名" class="mono cs-name">.section</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span></td>
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
-          <td data-label="来源" class="mono cs-src">layout.css:649</td>
+          <td data-label="来源" class="mono cs-src">layout.css:662</td>
         </tr>
         </tbody>
       </table>
@@ -2565,7 +2571,7 @@
       </table>
     </div>
 
-    <h3 class="cs-group" id="g-table">17. 数据表格 <span>13 个 · 组件</span></h3>
+    <h3 class="cs-group" id="g-table">17. 数据表格 <span>12 个 · 组件</span></h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="17. 数据表格 类名">
       <table class="cs-table table--cards">
         <caption class="u-sr-only">17. 数据表格 类名</caption>
@@ -2590,12 +2596,6 @@
           <td data-label="说明与写法" class="cs-note">表头吸顶。⚠️ 只在「表很长、要边滚边对照列名」时开。短表开着没有收益，反而因为 sticky 需要背景不透明，在斑马纹表上会露出色差。⚠️ 表头原本就有 background: var(--surface-subtle)，sticky 时刚好够遮住下面的行；换成透明背景会把内容透出来。⚠️ 这里用 z-index: 1 而不是 --z-sticky（100）。四档 token 是「页面级」叠层：吸顶导航要能被浮层盖住。表头只需要压住自己下面的行，用 100 会跑到站点导航之上，滚到页头时表头压在导航上面。1 只在 .tablewrap 这个滚动容器内部生效（overflow 建立了包含块）。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
           <td data-label="来源" class="mono cs-src">components.css:1991</td>
-        </tr>
-        <tr data-name="num" data-note="数字列右对齐 + 等宽字形，便于竖向比较。⚠️ 表头必须一起右对齐，否则「值」这个表头在左、下面的数字在右，一列两个字写两套对齐。曾经只写了 td.num，全站 23 个 th.num 全部错位。表头不套 --font-mono：表头是中文标签，等宽字体不含中文字形会掉回系统字体，反而和其他表头不一致。">
-          <td data-label="类名" class="mono cs-name">.num</td>
-          <td data-label="说明与写法" class="cs-note">数字列右对齐 + 等宽字形，便于竖向比较。⚠️ 表头必须一起右对齐，否则「值」这个表头在左、下面的数字在右，一列两个字写两套对齐。曾经只写了 td.num，全站 23 个 th.num 全部错位。表头不套 --font-mono：表头是中文标签，等宽字体不含中文字形会掉回系统字体，反而和其他表头不一致。</td>
-          <td data-label="演示页" class="cs-demo"><a href="icons.html">icons</a> · <a href="images.html">images</a> · <a href="layout.html">layout</a></td>
-          <td data-label="来源" class="mono cs-src">components.css:2002</td>
         </tr>
         <tr data-name="table-check" data-note="行选择列（UiTableCheck）：勾选框在本列内水平居中。卡片模式下这一格的表头没有文字（只有勾选框），按「空表头列」的约定不写 data-label，卡片里它就是一个裸勾选框。">
           <td data-label="类名" class="mono cs-name">.table-check</td>
@@ -2666,7 +2666,7 @@
         <tr data-name="tablewrap" data-note="">
           <td data-label="类名" class="mono cs-name">.tablewrap</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span><br><code class="cs-snippet">&lt;div class=&quot;tablewrap&quot;&gt;…&lt;/div&gt;</code></td>
-          <td data-label="演示页" class="cs-demo"><a href="block-form.html">block-form</a> · <a href="block-list.html">block-list</a> · <a href="block-login.html">block-login</a></td>
+          <td data-label="演示页" class="cs-demo"><a href="block-detail.html">block-detail</a> · <a href="block-form.html">block-form</a> · <a href="block-list.html">block-list</a></td>
           <td data-label="来源" class="mono cs-src">components.css:2109</td>
         </tr>
         </tbody>
@@ -5528,7 +5528,7 @@
         <tr data-name="note" data-note="提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义">
           <td data-label="类名" class="mono cs-name">.note</td>
           <td data-label="说明与写法" class="cs-note">提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义<br><code class="cs-snippet">&lt;div class=&quot;note&quot;&gt;…&lt;/div&gt;</code></td>
-          <td data-label="演示页" class="cs-demo"><a href="block-form.html">block-form</a> · <a href="block-list.html">block-list</a> · <a href="block-login.html">block-login</a></td>
+          <td data-label="演示页" class="cs-demo"><a href="block-detail.html">block-detail</a> · <a href="block-form.html">block-form</a> · <a href="block-list.html">block-list</a></td>
           <td data-label="来源" class="mono cs-src">prose.css:144</td>
         </tr>
         <tr data-name="note--warn" data-note="提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义" data-undemo="1">

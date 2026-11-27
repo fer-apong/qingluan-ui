@@ -61,7 +61,7 @@
         <span class="tag" :class="statusTag[value] || 'tag--info'">{{ value }}</span>
       </template>
       <template #cell-op>
-        <a href="#" class="list-page__link" @click.prevent="toast.info('演示环境：详情页未接入')">详情</a>
+        <a href="#" class="list-page__link" @click.prevent="toast.info('演示环境：详情装配见区块 · 详情页')">详情</a>
       </template>
     </UiDataTable>
 

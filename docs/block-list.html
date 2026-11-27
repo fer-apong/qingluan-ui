@@ -92,7 +92,7 @@
         &lt;span class="tag" :class="statusTag[value] || 'tag--info'"&gt;{{ value }}&lt;/span&gt;
       &lt;/template&gt;
       &lt;template #cell-op&gt;
-        &lt;a href="#" class="list-page__link" @click.prevent="toast.info('演示环境：详情页未接入')"&gt;详情&lt;/a&gt;
+        &lt;a href="#" class="list-page__link" @click.prevent="toast.info('演示环境：详情装配见区块 · 详情页')"&gt;详情&lt;/a&gt;
       &lt;/template&gt;
     &lt;/UiDataTable&gt;
 
@@ -380,7 +380,8 @@ onBeforeUnmount(() =&gt; toast.clear());
         （查询参数传排序字段），并去掉列定义里的
         <span class="mono">sortable</span>。</li>
       <li><b>批量删除是本地演示。</b>真实项目换成批量接口；「选中全部 N 条」的跨页全选不做。</li>
-      <li><b>详情页不在装配内。</b>操作列的「详情」是占位链接，地址按你的路由替换。</li>
+      <li><b>详情页不在装配内。</b>操作列的「详情」是占位链接，地址按你的路由替换；
+        整页装配见「详情页」区块（与本块成对）。</li>
       <li><b>列过滤与列拖拽重排不在组件能力内。</b>过滤走筛选区；列顺序由列定义书写顺序决定。</li>
     </ul>
   </section>

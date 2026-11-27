@@ -18,7 +18,7 @@ export interface NavLink {
 }
 
 /** 包版本与规范定稿日期。改版时只改这一处。 */
-export const VERSION = "v3.3.0 · 2026-11-26";
+export const VERSION = "v3.4.0 · 2026-11-27";
 
 /** 总览即「开始使用」—— 定位、环境、接入、分发都在这一页。 */
 export const HOME: NavLink = { file: "index.html", label: "开始使用" };
@@ -43,6 +43,7 @@ export const NAV_LINKS: NavLink[] = [
   { file: "block-form.html", label: "表单页", icon: "clipboard-list" },
   { file: "block-login.html", label: "登录页", icon: "login" },
   { file: "block-list.html", label: "列表页", icon: "list" },
+  { file: "block-detail.html", label: "详情页", icon: "id" },
   { file: "i18n.html", label: "语言包", icon: "language" },
   { file: "images.html", label: "图片", icon: "photo" },
   { file: "pages.html", label: "页面形态", icon: "dashboard" },
