@@ -84,6 +84,7 @@ const PAGES = [
   "block-login",
   "block-list",
   "block-detail",
+  "block-shell",
   ...componentPages,
 ];
 

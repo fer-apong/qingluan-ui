@@ -8,7 +8,7 @@
       <template #meta><span>演示环境 · 不发起真实请求</span></template>
     </UiPageHead>
 
-    <p class="purchase-form__group">申请信息</p>
+    <p class="group-label">申请信息</p>
     <UiInput
       v-model="form.title"
       label="申请标题"
@@ -43,7 +43,7 @@
 
     <hr class="divider" />
 
-    <p class="purchase-form__group">申请内容</p>
+    <p class="group-label">申请内容</p>
     <UiTextarea
       v-model="form.reason"
       label="申请事由"
@@ -58,7 +58,7 @@
 
     <hr class="divider" />
 
-    <p class="purchase-form__group">附件与偏好</p>
+    <p class="group-label">附件与偏好</p>
     <!-- 上传组件只负责选择与拖入：拿到 File[] 后，上传请求在真实项目里自己接 -->
     <UiUpload
       label="报价附件"
@@ -128,7 +128,7 @@ import type { SelectOption } from "@/vue";
    ------------------------------------------------------------
    装配要点：
      · 长表单按语义分组：组与组之间用分割线（hr.divider），
-       组名用一行小标（.purchase-form__group），底部操作区常驻
+       组名用一行小标（.group-label，发布类），底部操作区常驻
      · 字段横排（容器加 .fields--h）：标签居左列、控件居右列，
        日期与开关同行，操作按钮靠右（.row--end）
      · 验证在提交时集中做：errors 与 form 分开，失败不清空已填内容
@@ -232,13 +232,6 @@ onBeforeUnmount(() => toast.clear());
 </script>
 
 <style scoped>
-/* 小节标题：一套里没有现成的类，样式随本文件走 */
-.purchase-form__group {
-  margin: 0;
-  color: var(--text-secondary);
-  font-weight: var(--fw-medium);
-}
-
 /* 短值控件不全宽：日期字段定宽，同一行才放得下后面的开关。
    三件顶对齐，各自的内容从行首排布。 */
 .purchase-form__date {

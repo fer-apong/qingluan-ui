@@ -40,9 +40,9 @@
     <template v-else>
       <div class="detail-page__grid">
         <div class="detail-page__main stack">
-          <p class="detail-page__group">申请信息</p>
+          <p class="group-label">申请信息</p>
           <UiDescList :items="infoFields" />
-          <p class="detail-page__group">附件</p>
+          <p class="group-label">附件</p>
           <!-- 只读清单：详情页只管查看与下载，上传是表单页的活 -->
           <ul class="detail-page__files">
             <li v-for="file in files" :key="file.name">
@@ -52,7 +52,7 @@
           </ul>
         </div>
         <div class="detail-page__side stack">
-          <p class="detail-page__group">流转记录</p>
+          <p class="group-label">流转记录</p>
           <!-- 审批人与意见都在节点里（author / desc）：
                同一份数据不渲染两遍，读者不会疑惑两处看哪个 -->
           <UiTimeline :items="records" label="流转记录" />
@@ -65,7 +65,7 @@
            而不是数据表——没有排序 / 分页 / 勾选需求，数据表是重装备。
            合计行走 tfoot（语义内置），金额列 .num：右对齐 + 等宽数字，
            个位对齐才读得快。单元格带 data-label，卡片化时当列名显示。 -->
-      <p class="detail-page__group">采购明细</p>
+      <p class="group-label">采购明细</p>
       <UiTable caption="采购明细">
         <template #head>
           <tr>
@@ -320,13 +320,6 @@ onBeforeUnmount(() => toast.clear());
   .detail-page__grid {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-/* 组名：一行小标。分组靠小标与留白，不靠卡片包 */
-.detail-page__group {
-  margin: 0;
-  color: var(--text-secondary);
-  font-weight: var(--fw-medium);
 }
 
 /* 附件只读清单：文件名可点（下载），大小弱化 */

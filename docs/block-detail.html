@@ -74,9 +74,9 @@
     &lt;template v-else&gt;
       &lt;div class="detail-page__grid"&gt;
         &lt;div class="detail-page__main stack"&gt;
-          &lt;p class="detail-page__group"&gt;申请信息&lt;/p&gt;
+          &lt;p class="group-label"&gt;申请信息&lt;/p&gt;
           &lt;UiDescList :items="infoFields" /&gt;
-          &lt;p class="detail-page__group"&gt;附件&lt;/p&gt;
+          &lt;p class="group-label"&gt;附件&lt;/p&gt;
           &lt;!-- 只读清单：详情页只管查看与下载，上传是表单页的活 --&gt;
           &lt;ul class="detail-page__files"&gt;
             &lt;li v-for="file in files" :key="file.name"&gt;
@@ -86,7 +86,7 @@
           &lt;/ul&gt;
         &lt;/div&gt;
         &lt;div class="detail-page__side stack"&gt;
-          &lt;p class="detail-page__group"&gt;流转记录&lt;/p&gt;
+          &lt;p class="group-label"&gt;流转记录&lt;/p&gt;
           &lt;!-- 审批人与意见都在节点里（author / desc）：
                同一份数据不渲染两遍，读者不会疑惑两处看哪个 --&gt;
           &lt;UiTimeline :items="records" label="流转记录" /&gt;
@@ -99,7 +99,7 @@
            而不是数据表——没有排序 / 分页 / 勾选需求，数据表是重装备。
            合计行走 tfoot（语义内置），金额列 .num：右对齐 + 等宽数字，
            个位对齐才读得快。单元格带 data-label，卡片化时当列名显示。 --&gt;
-      &lt;p class="detail-page__group"&gt;采购明细&lt;/p&gt;
+      &lt;p class="group-label"&gt;采购明细&lt;/p&gt;
       &lt;UiTable caption="采购明细"&gt;
         &lt;template #head&gt;
           &lt;tr&gt;
@@ -354,13 +354,6 @@ onBeforeUnmount(() =&gt; toast.clear());
   .detail-page__grid {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-/* 组名：一行小标。分组靠小标与留白，不靠卡片包 */
-.detail-page__group {
-  margin: 0;
-  color: var(--text-secondary);
-  font-weight: var(--fw-medium);
 }
 
 /* 附件只读清单：文件名可点（下载），大小弱化 */

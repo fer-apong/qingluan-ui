@@ -6244,3 +6244,61 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 ### 删除
 
 -
+
+## 2026-11-27 · 后台外壳立项与壳页装配
+
+**依据存档**：[archive/2026-11-27-后台外壳立项与壳页装配.md](archive/2026-11-27-后台外壳立项与壳页装配.md)
+
+### 新增
+
+- 区块栏目第五块「后台外壳」（block-shell.html 五段齐全，check-blocks 升至五页）：
+  UiSideNav 侧栏（品牌区 + 树形菜单 + 形态切换）+ 装配层侧栏状态机
+  （matchMedia 视口断点 1024/640：宽屏展开 → 中屏图标栏 → 窄屏遮罩抽屉）
+  + 内容切换（activeId + 条件渲染：工作台 / 审批列表简版 UiDataTable /
+  设置占位页）+ UiBackToTop（侧栏 sticky + 整页滚动所以可用——组件
+  监听 window）。内容页是审批宇宙的页面：工作台待办 3 件
+  （A-1025/A-1029/A-1030）与列表数据对得上；完整装配 ② 段指路各块，
+  不重复第二份。
+- 前置厘清落档：文档站外壳（多 createApp 实例 + 模块级状态）与区块
+  外壳（单根应用 props/events）是两种架构，不重复——UiSideNav 注释
+  与 shell-state.ts 头注释早已划界。
+- 实现修正记录：组件 hidden 态是「0 宽 + inert」，抽屉不用它——
+  抽屉走装配层 CSS（fixed 滑入 + 遮罩 + Esc 关闭），与文档站自身抽屉
+  同一做法；组件只用 full/mini 两态。把手按钮在侧栏之外（组件规定的
+  使用方职责）；窄屏断点三档由 matchMedia 驱动，跨断点覆盖手动切换。
+
+### 修改
+
+- **高度链配方成文**（DEVELOPMENT §11 新增「高度链（壳类装配）」小节）：
+  本轮三次翻车的装配知识收进参考文档——挂载层补高度、grid/flex 子项
+  禁写 height:100%（auto 行循环引用）、滚动区 min-height:0 及其
+  window 级悬浮件代价。外壳块的防御性冗余 `:deep(.side-nav)` 随之
+  删除（组件高度契约 `.side-nav` 根本就带，无需替它操心）。
+- **页脚考察结论**：UiSiteFooter 是站点页脚（container 限宽 + 链接栏），
+  壳内一行页脚是装配层的（硬套会教错人）；边界段写明。
+- **UiSideNav 抽屉形态收编立项（排组件线，随快照待办）**：抽屉机制
+  （媒体查询 + fixed + transform + 遮罩 + Esc）在文档站 DocsSidebar 与
+  外壳块已各写一遍——抄两遍判据成立。组件 API 变更走组件流程独立
+  立项，v3.5.0 的外壳块保留装配层实现并在 ⑤ 边界说明。
+
+### 修改
+
+- **发布类新增 `.group-label`（组名一行小标）**：「抄两遍」判据首次由自家
+  仓库触发——表单块 `.purchase-form__group` 与详情块 `.detail-page__group`
+  逐字重复，升为发布类统一为 `.group-label`；两块改引用、scoped 规则
+  删除、页面代码块重生成。定义在 layout.css（.num 之后的「装配排版」位）。
+- **视觉完整度返工（维护者看过渲染推翻两拍板，详见存档同轮补充）**：
+  侧栏全高 + 壳定高（舞台 640px，复制方 100dvh）+ 内容区独立滚动；
+  新增顶栏（把手 + 当前页名 + 语言下拉 + UiBrandPicker + UiDarkModeToggle，
+  三件全是包内组件）；新增页脚；内容区内边距；工作台与设置页用
+  UiCard 分组，设置页实体化（两个 UiSwitch 偏好开关）。
+- **UiBackToTop 出局**（壳定高内容滚下监听 window 失效；取舍降格为
+  ⑤ 边界说明）；UiCard / UiSwitch / UiBrandPicker / UiDarkModeToggle
+  进资产清单。
+- 注册五处（check-blocks / vite PAGES / site.ts 后台外壳 layout-sidebar
+  图标 / DocsSidebar / demos/index.ts）；blocks.css 舞台改为固定高度
+  640px（壳是定高滚动形态，没有高度不成立）。
+
+### 删除
+
+-
