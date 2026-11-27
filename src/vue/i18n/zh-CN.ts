@@ -84,6 +84,7 @@ export const zhCN: UiMessages = {
 
   "sideNav.expand": "展开导航",
   "sideNav.collapse": "收起导航",
+  "sideNav.closeNav": "关闭导航",
 
   "darkMode.label": "明暗",
   "darkMode.light": "浅色",

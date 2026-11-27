@@ -3,6 +3,21 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.6.0] - 2026-11-27
+
+### 新增
+
+- **UiSideNav 新增抽屉形态**：`drawer` 属性让组件脱离文档流挂成 fixed
+  覆盖层（窄屏遮罩抽屉），`v-model:drawer-open` 控制滑入滑出。遮罩、
+  `Esc` 关闭、滑入时焦点进导航并 `Tab` 圈闭、关闭还原焦点、抽屉里点
+  导航项自动收抽屉——全部由组件接管，使用方只剩把手按钮与断点逻辑。
+  抽屉态恒以 full 形态渲染。新 i18n 键 `sideNav.closeNav`。
+  见「后台侧边导航」组件页 ② ③ ④ ⑥。
+- **UiSideNav 新增 `responsive` 内建状态机**：置 `true` 后组件按内建
+  断点自动切换三态（≥1024 展开、640–1023 图标栏、<640 遮罩抽屉），
+  当前档位经 `update:mode` 通知。`responsive` 态下不要再传 `mode`。
+  见「后台侧边导航」组件页 ②「responsive：三态自动」。
+
 ## [3.5.0] - 2026-11-27
 
 ### 新增

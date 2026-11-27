@@ -6302,3 +6302,50 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 ### 删除
 
 -
+
+## 2026-11-27 · UiSideNav抽屉形态收编
+
+**依据存档**：[archive/2026-11-27-UiSideNav抽屉形态收编.md](archive/2026-11-27-UiSideNav抽屉形态收编.md)
+
+### 新增
+
+- **UiSideNav 抽屉形态（组件能力，非破坏）**：`drawer`（fixed 挂载、
+  off-canvas，使用方断点驱动）+ `drawerOpen`（`v-model:drawer-open`，
+  滑入状态）。组件内接管：遮罩 Teleport 到 body（`sideNav.closeNav`
+  新 i18n 键）、`Esc` 关闭、滑入时焦点进导航 + `Tab` 圈闭、关闭还原
+  焦点、抽屉里点导航项顺手收抽屉（`navigate` 照发）。抽屉态恒以
+  full 形态渲染。`side-nav.spec.ts` 新增七用例。
+- 组件页（side-nav.md）：② 窄屏抽屉用法段、③ 属性 +2、④ 事件 +1、
+  ⑤ 边界三条（drawer ≠ hidden、遮罩 Teleport 理由、模态表面与把手
+  职责）、⑥ 抽屉键盘行为。
+- 「后台外壳」区块改用组件抽屉态与 responsive 状态机：装配层的媒体查询 / fixed /
+  transform / 遮罩 / Esc 全删（约 35 行 → 组件属性两行），代码块
+  重生成、五页同源过。
+
+### 修改
+
+- **同轮补充 · responsive 内建状态机**：`responsive` 属性（默认 false）——
+  ≥1024 full / 640–1023 mini / <640 drawer 自动切换，`mode` 由组件管理
+  （update:mode 通知，初值也发）、跨出抽屉档顺手收抽屉（仅开着才发）。
+  断点为组件常量 1024/640（取外壳参考实现）；覆盖属性不预建。
+  外壳块 matchMedia 状态机整段删除（约 25 行），只剩把手与内容切换。
+  测试替身陷阱入档：stub 的 matches 写静态属性会在 mount 时定格，
+  必须写 getter（实测表现为「fire 后档位不变」）。
+- **实测补记 · 关闭态遮罩拦截整页点击（维护者真机抓到）**：遮罩
+  `opacity: 0` 只是看不见，fixed 全屏的它仍把页内导航与演示按钮全拦了
+  （自动化测试用 JS click 绕过命中测试，没抓到）。修法：关闭态
+  `pointer-events: none`、打开态恢复 `auto`。真机复测：关闭态页内
+  导航可点、打开态拦截、关闭恢复。
+- **实测补记 · responsive 态遮罩未渲染（维护者真机抓到）**：遮罩的
+  渲染条件写成了手动档属性（`v-if="drawer"`），responsive 状态机的
+  drawer 档滑入后**没有遮罩**——空白区域点击关不掉抽屉。修法：渲染
+  条件改 `isDrawerForm`（手动档与 responsive 档共用）；测试补 responsive
+  态遮罩断言。真机复测：滑入有遮罩、空白点击关闭。
+- 双属性设计（`drawer` 形态 + `drawerOpen` 开合）的理由：transform
+  过渡要求组件在开合间保持 fixed 挂载，单属性「关=回文档流」会让滑入
+  动画变瞬移（完整论证见存档否掉表）。
+
+### 删除
+
+- 外壳块的装配层抽屉实现（媒体查询 fixed / transform / 遮罩样式 /
+  Esc 监听——收编的直接收益）。

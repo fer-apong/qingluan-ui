@@ -55,8 +55,8 @@
     <h2>02 全量清单</h2>
 
     <!-- CLASSES:BEGIN -->
-    <p class="cs-summary" data-total="800" data-undemo="284">
-      共 <b>800</b> 个类，其中 <b>516</b> 个在左侧各页有真实演示，
+    <p class="cs-summary" data-total="804" data-undemo="284">
+      共 <b>804</b> 个类，其中 <b>520</b> 个在左侧各页有真实演示，
       <b class="cs-none">284</b> 个暂无演示（标为「未演示」）。
       本表由 <span class="mono">scripts/build-class-index.mjs</span> 从样式表生成，
       与源码逐行对应。
@@ -119,7 +119,7 @@
           <li><a href="#g-card">Card —— 内容卡片</a> <span class="cs-none">10</span></li>
           <li><a href="#g-dark-panel">深色面 —— 局部深色区块（不是整页页脚）</a> <span class="cs-none">3</span></li>
           <li><a href="#g-tint-box">浅底高亮块 —— 推荐位、摘要、需要「跳出来」的一小段</a> <span class="cs-none">3</span></li>
-          <li><a href="#g-side-nav">后台侧边导航（UiSideNav）</a> <span class="cs-none">38</span></li>
+          <li><a href="#g-side-nav">后台侧边导航（UiSideNav）</a> <span class="cs-none">42</span></li>
         </ul>
       </div>
       <div class="cs-index__file">
@@ -4179,7 +4179,7 @@
       </table>
     </div>
 
-    <h3 class="cs-group" id="g-side-nav">后台侧边导航（UiSideNav） <span>38 个 · 组件</span></h3>
+    <h3 class="cs-group" id="g-side-nav">后台侧边导航（UiSideNav） <span>42 个 · 组件</span></h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="后台侧边导航（UiSideNav） 类名">
       <table class="cs-table table--cards">
         <caption class="u-sr-only">后台侧边导航（UiSideNav） 类名</caption>
@@ -4205,215 +4205,239 @@
           <td data-label="演示页" class="cs-demo"><span class="cs-none">未演示</span></td>
           <td data-label="来源" class="mono cs-src">components-structure.css:634</td>
         </tr>
+        <tr data-name="side-nav--drawer" data-note="抽屉形态窄屏覆盖层：fixed 挂载、off-canvas 隐藏，滑入由 --drawer-open 切换。恒以 full 形态渲染（宽度与内边距锁定 full 档），使用方断点驱动drawer / drawerOpen 两个属性。遮罩 Teleport 到 body（nav 的 transform 会劫持 fixed 后代），样式在本文件 side-nav__mask。">
+          <td data-label="类名" class="mono cs-name">.side-nav--drawer</td>
+          <td data-label="说明与写法" class="cs-note">抽屉形态窄屏覆盖层：fixed 挂载、off-canvas 隐藏，滑入由 --drawer-open 切换。恒以 full 形态渲染（宽度与内边距锁定 full 档），使用方断点驱动drawer / drawerOpen 两个属性。遮罩 Teleport 到 body（nav 的 transform 会劫持 fixed 后代），样式在本文件 side-nav__mask。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:646</td>
+        </tr>
+        <tr data-name="side-nav--drawer-open" data-note="抽屉形态窄屏覆盖层：fixed 挂载、off-canvas 隐藏，滑入由 --drawer-open 切换。恒以 full 形态渲染（宽度与内边距锁定 full 档），使用方断点驱动drawer / drawerOpen 两个属性。遮罩 Teleport 到 body（nav 的 transform 会劫持 fixed 后代），样式在本文件 side-nav__mask。">
+          <td data-label="类名" class="mono cs-name">.side-nav--drawer-open</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:658</td>
+        </tr>
+        <tr data-name="side-nav__mask" data-note="抽屉形态窄屏覆盖层：fixed 挂载、off-canvas 隐藏，滑入由 --drawer-open 切换。恒以 full 形态渲染（宽度与内边距锁定 full 档），使用方断点驱动drawer / drawerOpen 两个属性。遮罩 Teleport 到 body（nav 的 transform 会劫持 fixed 后代），样式在本文件 side-nav__mask。">
+          <td data-label="类名" class="mono cs-name">.side-nav__mask</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:663</td>
+        </tr>
+        <tr data-name="side-nav__mask--open" data-note="⚠️ 关闭态必须关掉指针事件：opacity:0 只是看不见，fixed 全屏的它仍会拦下整页的点击（页内导航、演示按钮全废）—— 实测踩过。打开态才恢复拦截。">
+          <td data-label="类名" class="mono cs-name">.side-nav__mask--open</td>
+          <td data-label="说明与写法" class="cs-note">⚠️ 关闭态必须关掉指针事件：opacity:0 只是看不见，fixed 全屏的它仍会拦下整页的点击（页内导航、演示按钮全废）—— 实测踩过。打开态才恢复拦截。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:675</td>
+        </tr>
         <tr data-name="side-nav__brand" data-note="品牌区">
           <td data-label="类名" class="mono cs-name">.side-nav__brand</td>
           <td data-label="说明与写法" class="cs-note">品牌区</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:642</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:681</td>
         </tr>
         <tr data-name="side-nav__brand-mark" data-note="与右侧工具条同高（--topbar-h），两条底边才对得齐。底部分割线保留：它是「应用标题」与「导航列表」之间唯一的分界，去掉后品牌名会和第一个分组标题挨在一起，两种标题层级难以区分。">
           <td data-label="类名" class="mono cs-name">.side-nav__brand-mark</td>
           <td data-label="说明与写法" class="cs-note">与右侧工具条同高（--topbar-h），两条底边才对得齐。底部分割线保留：它是「应用标题」与「导航列表」之间唯一的分界，去掉后品牌名会和第一个分组标题挨在一起，两种标题层级难以区分。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:657</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:696</td>
         </tr>
         <tr data-name="side-nav__brand-text" data-note="与右侧工具条同高（--topbar-h），两条底边才对得齐。底部分割线保留：它是「应用标题」与「导航列表」之间唯一的分界，去掉后品牌名会和第一个分组标题挨在一起，两种标题层级难以区分。">
           <td data-label="类名" class="mono cs-name">.side-nav__brand-text</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:665</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:704</td>
         </tr>
         <tr data-name="side-nav__scroll" data-note="滚动区">
           <td data-label="类名" class="mono cs-name">.side-nav__scroll</td>
           <td data-label="说明与写法" class="cs-note">滚动区</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:675</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:714</td>
         </tr>
         <tr data-name="side-nav__group" data-note="滚动区">
           <td data-label="类名" class="mono cs-name">.side-nav__group</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:684</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:723</td>
         </tr>
         <tr data-name="side-nav__group-title" data-note="滚动区">
           <td data-label="类名" class="mono cs-name">.side-nav__group-title</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:686</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:725</td>
         </tr>
         <tr data-name="side-nav__list" data-note="分组标题是导航的一部分，要读得出来 —— 层级靠字号与字重，不靠把颜色压到 3:1 以下。">
           <td data-label="类名" class="mono cs-name">.side-nav__list</td>
           <td data-label="说明与写法" class="cs-note">分组标题是导航的一部分，要读得出来 —— 层级靠字号与字重，不靠把颜色压到 3:1 以下。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:699</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:738</td>
         </tr>
         <tr data-name="side-nav__sublist" data-note="分组标题是导航的一部分，要读得出来 —— 层级靠字号与字重，不靠把颜色压到 3:1 以下。">
           <td data-label="类名" class="mono cs-name">.side-nav__sublist</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:699</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:738</td>
         </tr>
         <tr data-name="side-nav__item" data-note="单项">
           <td data-label="类名" class="mono cs-name">.side-nav__item</td>
           <td data-label="说明与写法" class="cs-note">单项</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:710</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:749</td>
         </tr>
         <tr data-name="side-nav__item--active" data-note="单项">
           <td data-label="类名" class="mono cs-name">.side-nav__item--active</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:738</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:777</td>
         </tr>
         <tr data-name="side-nav__item--parent" data-note="实心品牌块：底色与文字色成对取自自适应层（--action-primary text-on-primary）。自动判定模式下亮主色留 500 档、文字翻深；预置主题声明了固定白字，就是标准色 + 白字。为什么不是「品牌色文字 + 浅底」：深色下 --surface-tint 已经退化成中性灰（#4b4e4d），品牌色只剩文字那一处点缀，整块读起来像黑白灰。⚠️ 不加描边。导航里的层级与选中态各走一条通道：层级靠缩进，选中靠底色 + 文字色。再加一圈边框会和下一级的实心块叠在一起（父级也带 --active），看着像两个框打架。⚠️ 但深色模式下有四个预置的实心色几乎等于侧栏底（洒蓝 1.04:1、星灰绿 1.12:1、皇家紫 1.39:1、晶石紫 1.48:1），只靠底色看不出选中。补一条左侧指示条 —— 它是「标记」而不是「边框」：只占左边 3px、60% 高度，不构成第二个框。⚠️ 指示条只给「自己是选中项」的项，排除父级 —— 父级是透明底，在上面画白条等于凭空多出一根线。⚠️ 指示条带 45% 透明度。不透明的白条会和侧栏底同色（亮色下两者都是白的），看着像色块被挖掉一块；半透明后它变成色块上的浅色高亮。alpha 取 0.45 是量出来的：深色下它相对侧栏底仍有 5:1 以上（保底作用不丢），亮色下相对块色 1.4–2:1（读作高亮，不读作缺口）。">
           <td data-label="类名" class="mono cs-name">.side-nav__item--parent</td>
           <td data-label="说明与写法" class="cs-note">实心品牌块：底色与文字色成对取自自适应层（--action-primary text-on-primary）。自动判定模式下亮主色留 500 档、文字翻深；预置主题声明了固定白字，就是标准色 + 白字。为什么不是「品牌色文字 + 浅底」：深色下 --surface-tint 已经退化成中性灰（#4b4e4d），品牌色只剩文字那一处点缀，整块读起来像黑白灰。⚠️ 不加描边。导航里的层级与选中态各走一条通道：层级靠缩进，选中靠底色 + 文字色。再加一圈边框会和下一级的实心块叠在一起（父级也带 --active），看着像两个框打架。⚠️ 但深色模式下有四个预置的实心色几乎等于侧栏底（洒蓝 1.04:1、星灰绿 1.12:1、皇家紫 1.39:1、晶石紫 1.48:1），只靠底色看不出选中。补一条左侧指示条 —— 它是「标记」而不是「边框」：只占左边 3px、60% 高度，不构成第二个框。⚠️ 指示条只给「自己是选中项」的项，排除父级 —— 父级是透明底，在上面画白条等于凭空多出一根线。⚠️ 指示条带 45% 透明度。不透明的白条会和侧栏底同色（亮色下两者都是白的），看着像色块被挖掉一块；半透明后它变成色块上的浅色高亮。alpha 取 0.45 是量出来的：深色下它相对侧栏底仍有 5:1 以上（保底作用不丢），亮色下相对块色 1.4–2:1（读作高亮，不读作缺口）。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:768</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:807</td>
         </tr>
         <tr data-name="side-nav__item--disabled" data-note="父级「当前项在它下面」与「自己就是选中项」不是一回事。两者都带 --active：若都做实心，点开「组件」看某一篇文档时父级和子级会同时是两个实心块，视觉上重复。父级只加粗 + 品牌文字，不加底。text-brand 压侧栏底：浅色 6.72:1、深色 5.47:1，两种模式都达标。">
           <td data-label="类名" class="mono cs-name">.side-nav__item--disabled</td>
           <td data-label="说明与写法" class="cs-note">父级「当前项在它下面」与「自己就是选中项」不是一回事。两者都带 --active：若都做实心，点开「组件」看某一篇文档时父级和子级会同时是两个实心块，视觉上重复。父级只加粗 + 品牌文字，不加底。text-brand 压侧栏底：浅色 6.72:1、深色 5.47:1，两种模式都达标。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:806</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:845</td>
         </tr>
         <tr data-name="side-nav__item--depth-1" data-note="子级缩进。用 padding 而不是 margin：margin 会让 hover 底色跟着缩进，视觉上像&quot;悬空的块&quot;。">
           <td data-label="类名" class="mono cs-name">.side-nav__item--depth-1</td>
           <td data-label="说明与写法" class="cs-note">子级缩进。用 padding 而不是 margin：margin 会让 hover 底色跟着缩进，视觉上像&quot;悬空的块&quot;。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:814</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:853</td>
         </tr>
         <tr data-name="side-nav__text" data-note="子级缩进。用 padding 而不是 margin：margin 会让 hover 底色跟着缩进，视觉上像&quot;悬空的块&quot;。">
           <td data-label="类名" class="mono cs-name">.side-nav__text</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:816</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:855</td>
         </tr>
         <tr data-name="side-nav__badge" data-note="子级缩进。用 padding 而不是 margin：margin 会让 hover 底色跟着缩进，视觉上像&quot;悬空的块&quot;。">
           <td data-label="类名" class="mono cs-name">.side-nav__badge</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:823</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:862</td>
         </tr>
         <tr data-name="side-nav__chevron" data-note="选中项本身是实心品牌块，badge 若继续用 --action-primary 在浅色下就是同一个色，整个融掉。改为「同色系叠加」：底是半透明的黑（配白字时）或白（配深字时），字仍是选中项的文字色 —— 比值由叠加层决定，不与主块对称，主块临界时角标仍读得清。">
           <td data-label="类名" class="mono cs-name">.side-nav__chevron</td>
           <td data-label="说明与写法" class="cs-note">选中项本身是实心品牌块，badge 若继续用 --action-primary 在浅色下就是同一个色，整个融掉。改为「同色系叠加」：底是半透明的黑（配白字时）或白（配深字时），字仍是选中项的文字色 —— 比值由叠加层决定，不与主块对称，主块临界时角标仍读得清。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:845</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:884</td>
         </tr>
         <tr data-name="side-nav__item--open" data-note="选中项本身是实心品牌块，badge 若继续用 --action-primary 在浅色下就是同一个色，整个融掉。改为「同色系叠加」：底是半透明的黑（配白字时）或白（配深字时），字仍是选中项的文字色 —— 比值由叠加层决定，不与主块对称，主块临界时角标仍读得清。">
           <td data-label="类名" class="mono cs-name">.side-nav__item--open</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:849</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:888</td>
         </tr>
         <tr data-name="tooltip-ref" data-note="tooltip 的包裹盒：让它在 mini 下按图标尺寸成盒。默认 &lt;span&gt; 在 flex 行里宽度由内容决定 —— 里面没有内容时就是 0×0，hover 永远命中不了，tooltip 一次都不会出现。inline-flex 让它包住图标，尺寸与图标一致。">
           <td data-label="类名" class="mono cs-name">.tooltip-ref</td>
           <td data-label="说明与写法" class="cs-note">tooltip 的包裹盒：让它在 mini 下按图标尺寸成盒。默认 &lt;span&gt; 在 flex 行里宽度由内容决定 —— 里面没有内容时就是 0×0，hover 永远命中不了，tooltip 一次都不会出现。inline-flex 让它包住图标，尺寸与图标一致。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:861</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:900</td>
         </tr>
         <tr data-name="side-nav__parent" data-note="mini 浮层">
           <td data-label="类名" class="mono cs-name">.side-nav__parent</td>
           <td data-label="说明与写法" class="cs-note">mini 浮层</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:871</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:910</td>
         </tr>
         <tr data-name="side-nav__flyout-trigger" data-note="mini 浮层">
           <td data-label="类名" class="mono cs-name">.side-nav__flyout-trigger</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:873</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:912</td>
         </tr>
         <tr data-name="side-nav__flyout" data-note="⚠️ UiPopover 把 class 透传给它自己的 &lt;button&gt;，所以 .side-nav__flyout 落在**按钮**上而不是浮层面板。不显式清掉浏览器默认样式，这一格就是一个带 2px outset 边框的原生按钮 —— 视觉上像多出来的方块。（mini 模式下曾因此出现「多一个图标」：父项一个、这个按钮一个。）">
           <td data-label="类名" class="mono cs-name">.side-nav__flyout</td>
           <td data-label="说明与写法" class="cs-note">⚠️ UiPopover 把 class 透传给它自己的 &lt;button&gt;，所以 .side-nav__flyout 落在<b>按钮</b>上而不是浮层面板。不显式清掉浏览器默认样式，这一格就是一个带 2px outset 边框的原生按钮 —— 视觉上像多出来的方块。（mini 模式下曾因此出现「多一个图标」：父项一个、这个按钮一个。）</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:890</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:929</td>
         </tr>
         <tr data-name="side-nav__flyout-title" data-note="mini 下当前页在这个分组里：触发器自己带选中底。⚠️ 必须写在 button.side-nav__flyout 之后并带上 button 前缀 —— 通用 .side-nav__item--active 是 (0,1,0)，而 button.side-nav__flyout 是 (0,1,1)，后者会把底色改回 transparent，选中态整个消失。hover 同理：不显式写 hover，选中块一悬停就退回普通底色。">
           <td data-label="类名" class="mono cs-name">.side-nav__flyout-title</td>
           <td data-label="说明与写法" class="cs-note">mini 下当前页在这个分组里：触发器自己带选中底。⚠️ 必须写在 button.side-nav__flyout 之后并带上 button 前缀 —— 通用 .side-nav__item--active 是 (0,1,0)，而 button.side-nav__flyout 是 (0,1,1)，后者会把底色改回 transparent，选中态整个消失。hover 同理：不显式写 hover，选中块一悬停就退回普通底色。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:921</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:960</td>
         </tr>
         <tr data-name="side-nav__flyout-list" data-note="浮层内容（mini 模式）不设固定高度：高度由内容决定；只有超出视口可用空间时，才由 UiPopover 的 size 中间件压 max-height 并允许滚动。">
           <td data-label="类名" class="mono cs-name">.side-nav__flyout-list</td>
           <td data-label="说明与写法" class="cs-note">浮层内容（mini 模式）不设固定高度：高度由内容决定；只有超出视口可用空间时，才由 UiPopover 的 size 中间件压 max-height 并允许滚动。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:932</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:971</td>
         </tr>
         <tr data-name="side-nav__item--flyout" data-note="浮层内容（mini 模式）不设固定高度：高度由内容决定；只有超出视口可用空间时，才由 UiPopover 的 size 中间件压 max-height 并允许滚动。">
           <td data-label="类名" class="mono cs-name">.side-nav__item--flyout</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:939</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:978</td>
         </tr>
         <tr data-name="side-nav__flyout-chevron" data-note="有子级的项：右侧 chevron 提示还能再展开一层。⚠️ 用图标不用「&gt;」字符：字符的宽度与基线随字体漂，图标是固定尺寸。">
           <td data-label="类名" class="mono cs-name">.side-nav__flyout-chevron</td>
           <td data-label="说明与写法" class="cs-note">有子级的项：右侧 chevron 提示还能再展开一层。⚠️ 用图标不用「&gt;」字符：字符的宽度与基线随字体漂，图标是固定尺寸。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:985</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:1024</td>
         </tr>
         <tr data-name="side-nav__item--has-children" data-note="有子级的项：右侧 chevron 提示还能再展开一层。⚠️ 用图标不用「&gt;」字符：字符的宽度与基线随字体漂，图标是固定尺寸。">
           <td data-label="类名" class="mono cs-name">.side-nav__item--has-children</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:992</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:1031</td>
         </tr>
         <tr data-name="is-open" data-note="有子级的项：右侧 chevron 提示还能再展开一层。⚠️ 用图标不用「&gt;」字符：字符的宽度与基线随字体漂，图标是固定尺寸。">
           <td data-label="类名" class="mono cs-name">.is-open</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:992</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:1031</td>
         </tr>
         <tr data-name="side-nav__flyout-nested" data-note="嵌套层：靠左内边距递进，在同一面板里向下展开 —— 侧栏不动，鼠标也不必追着新窗口跑。">
           <td data-label="类名" class="mono cs-name">.side-nav__flyout-nested</td>
           <td data-label="说明与写法" class="cs-note">嵌套层：靠左内边距递进，在同一面板里向下展开 —— 侧栏不动，鼠标也不必追着新窗口跑。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:998</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:1037</td>
         </tr>
         <tr data-name="side-nav__foot" data-note="底部形态切换">
           <td data-label="类名" class="mono cs-name">.side-nav__foot</td>
           <td data-label="说明与写法" class="cs-note">底部形态切换</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:1003</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:1042</td>
         </tr>
         <tr data-name="side-nav__mode-btn" data-note="底部形态切换">
           <td data-label="类名" class="mono cs-name">.side-nav__mode-btn</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:1009</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:1048</td>
         </tr>
         <tr data-name="side-nav__mode-text" data-note="文字独占整行、真正居中。⚠️ 不要用 flex + gap + justify-content: center —— 那样居中的是「图标 + 间隙 + 文字」这个整体，文字本身会偏右 14px （实测按钮中心 110，文字中心 124）。图标改用绝对定位到左侧。">
           <td data-label="类名" class="mono cs-name">.side-nav__mode-text</td>
           <td data-label="说明与写法" class="cs-note">文字独占整行、真正居中。⚠️ 不要用 flex + gap + justify-content: center —— 那样居中的是「图标 + 间隙 + 文字」这个整体，文字本身会偏右 14px （实测按钮中心 110，文字中心 124）。图标改用绝对定位到左侧。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:1035</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:1074</td>
         </tr>
         <tr data-name="side-nav__item--depth-2" data-note="三级缩进：组件分类 → 组件页">
           <td data-label="类名" class="mono cs-name">.side-nav__item--depth-2</td>
           <td data-label="说明与写法" class="cs-note">三级缩进：组件分类 → 组件页</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:1048</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:1087</td>
         </tr>
         <tr data-name="site-footer--compact" data-note="紧凑形态：后台式页脚，只有一行与完整形态共用 .site-footer__bottom 的分隔线与字号，区别只是「品牌从上方移到行内」。不新造一套字号或间距。">
           <td data-label="类名" class="mono cs-name">.site-footer--compact</td>
           <td data-label="说明与写法" class="cs-note">紧凑形态：后台式页脚，只有一行与完整形态共用 .site-footer__bottom 的分隔线与字号，区别只是「品牌从上方移到行内」。不新造一套字号或间距。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:1057</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:1096</td>
         </tr>
         <tr data-name="site-footer__bottom--compact" data-note="compact 形态下的文字色：完整形态那套是为深底配的浅字，放在浅底上会看不见，必须整体换成语义文字色。">
           <td data-label="类名" class="mono cs-name">.site-footer__bottom--compact</td>
           <td data-label="说明与写法" class="cs-note">compact 形态下的文字色：完整形态那套是为深底配的浅字，放在浅底上会看不见，必须整体换成语义文字色。</td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:1086</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:1125</td>
         </tr>
         <tr data-name="site-footer__logo--inline" data-note="compact 形态下的文字色：完整形态那套是为深底配的浅字，放在浅底上会看不见，必须整体换成语义文字色。">
           <td data-label="类名" class="mono cs-name">.site-footer__logo--inline</td>
           <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
           <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
-          <td data-label="来源" class="mono cs-src">components-structure.css:1093</td>
+          <td data-label="来源" class="mono cs-src">components-structure.css:1132</td>
         </tr>
         </tbody>
       </table>

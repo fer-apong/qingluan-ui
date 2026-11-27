@@ -243,6 +243,108 @@ function onNavigate(item: { id: string; href?: string }) {
 **当前项在子级里时，祖先分组会自动展开**，`full` 与 `mini` 两种形态都
 生效；侧栏还会把当前项滚进视野，不必自己算滚动位置。
 
+### 窄屏抽屉
+
+`drawer` 置 `true` 后，组件脱离文档流挂成 fixed 覆盖层；`drawer-open`
+控制滑入滑出，遮罩、`Esc` 关闭、焦点进出（打开进导航并 `Tab` 圈闭、
+关闭还原）都在组件内。抽屉里点导航项会**顺手把抽屉收掉**（同时发
+`navigate`）——内容已切换，遮罩该撤了。
+
+<!-- demo: side-nav-drawer -->
+
+```vue
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from "vue";
+import { UiSideNav } from "ui-standards";
+import type { SideNavGroup } from "ui-standards";
+
+const groups: SideNavGroup[] = [
+  { id: "g", title: "工作", items: [{ id: "home", label: "工作台", icon: "dashboard" }] },
+];
+
+/* ── 断点在这里设：window.matchMedia（窄屏真值 = 抽屉形态）。
+   数值按你的布局定（我们的后台外壳用的 640）。──────────── */
+const isNarrow = ref(false);
+const drawerOpen = ref(false);
+let unbind: (() => void) | undefined;
+
+onMounted(() => {
+  const mq = window.matchMedia("(max-width: 639.98px)");
+  const apply = (): void => {
+    isNarrow.value = mq.matches;
+    if (!mq.matches) drawerOpen.value = false; /* 回宽屏顺手收抽屉 */
+  };
+  apply();
+  mq.addEventListener("change", apply);
+  unbind = () => mq.removeEventListener("change", apply);
+});
+onBeforeUnmount(() => unbind?.());
+</script>
+
+<template>
+  <!-- 把手必须在侧栏之外：侧栏收起后它是唯一的入口 -->
+  <button v-if="isNarrow" type="button" @click="drawerOpen = true">菜单</button>
+  <UiSideNav
+    :groups="groups"
+    :active-id="active"
+    :drawer="isNarrow"
+    :drawer-open="drawerOpen"
+    @update:drawer-open="drawerOpen = $event"
+    @navigate="onNavigate"
+  />
+</template>
+```
+
+「断点归你管」的意思：**组件不判断视口**，抽不抽由你传的 `drawer`
+决定——上面的 `matchMedia` 就是设断点的位置，照抄后改数值即可。
+抽屉里点导航项后收抽屉由组件完成，`navigate` 照常发出——在回调里做
+你的路由跳转。完整的后台壳接法（含状态机与把手）见「后台外壳」区块。
+
+### responsive：三态自动
+
+不想自己写断点时，`responsive` 让组件按**内建断点**自动切换三态：
+≥1024 展开（`full`）、640–1023 图标栏（`mini`）、<640 遮罩抽屉
+（`drawer`）。当前档位经 `update:mode` 通知——把手按钮「只在抽屉态
+显示」写成 `v-if="mode === 'drawer'"` 即可；断点切换跨档时抽屉自动收。
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiSideNav } from "ui-standards";
+import type { SideNavMode } from "ui-standards";
+
+/* responsive 态下 mode 由组件管理，不要自己传 mode——
+   两份真相会让形态切换按钮失灵 */
+const mode = ref<SideNavMode>("full");
+const drawerOpen = ref(false);
+</script>
+
+<template>
+  <button v-if="mode === 'drawer'" type="button" @click="drawerOpen = true">菜单</button>
+  <UiSideNav
+    :groups="groups"
+    :active-id="active"
+    responsive
+    :drawer-open="drawerOpen"
+    @update:mode="mode = $event"
+    @update:drawer-open="drawerOpen = $event"
+    @navigate="onNavigate"
+  />
+</template>
+```
+
+`responsive` 的演示就是**真实视口**：缩窄本页的浏览器窗口，上面的导航
+会现场切换三态。需要不同断点值时，退回手动档（`matchMedia` + `drawer`）
+自己定——默认值按「侧栏宽 + 正文最低可读」推导，覆盖属性不预建。
+
+<!-- demo: side-nav-responsive -->
+
+```vue
+<UiSideNav :groups="groups" :active-id="active" responsive :drawer-open="drawerOpen" />
+```
+
+组件不判断「什么算触摸设备」、不接管路由与权限——那些仍是你的事。
+
 ## ③ 属性
 
 | 属性 | 类型 | 默认 | 说明 |
@@ -254,6 +356,9 @@ function onNavigate(item: { id: string; href?: string }) {
 | `label` | `string` | `"主导航"` | 导航的可访问名称（`<nav aria-label>`） |
 | `showModeToggle` | `boolean` | `false` | 显示底部形态切换按钮，只在 `full` ↔ `mini` 间切换 |
 | `defaultIcon` | `string` | `"circle"` | 一级项没配 `icon` 时的兜底图标 |
+| `drawer` | `boolean` | `false` | 抽屉形态：组件脱离文档流挂成 fixed 覆盖层（off-canvas 隐藏），由你的视口断点驱动（窄屏置 `true`）。抽屉态恒以 `full` 形态渲染 |
+| `drawerOpen` | `boolean` | `false` | 抽屉是否滑入，配 `v-model:drawer-open`。仅 `drawer` 态有意义；遮罩点击 / `Esc` / 抽屉里点导航项时组件会把它置回 `false` |
+| `responsive` | `boolean` | `false` | 内建断点状态机：≥1024 `full`、640–1023 `mini`、<640 `drawer` 自动切换，`mode` 由组件管理（经 `update:mode` 通知）。置 `true` 后不要再传 `mode` |
 
 角标、禁用、链接、三级缩进同时出现时的样子：
 
@@ -330,6 +435,7 @@ interface SideNavGroup {
 |---|---|---|
 | `navigate` | `(item: SideNavItem) => void` | 点击叶子项。`href` 也在 payload 里，跳不跳由你定 |
 | `update:mode` | `(mode: SideNavMode) => void` | 点底部形态切换按钮时，只发 `"full"` 或 `"mini"` |
+| `update:drawer-open` | `(value: boolean) => void` | 抽屉态下遮罩点击 / `Esc` / 点导航项时发出 `false`——用 `v-model:drawer-open` 接住即可 |
 
 **方法**（通过模板 ref 调用）：
 
@@ -598,6 +704,17 @@ const groups: SideNavGroup[] = [
 - **`hidden` 态用宽度 0 + `inert`**，内部元素留在 DOM 里但不可聚焦、
   读屏跳过。需要彻底移除、或者反过来要在收起后保留可聚焦内容时，
   自己加 `v-if` 控制挂载。
+- **抽屉态（`drawer`）不是 `hidden` 的别名。** `hidden` 是「宽度 0 +
+  不可交互」的收起；抽屉是 fixed 覆盖层 + 遮罩的滑入滑出，两者互斥使用。
+  抽屉态恒以 `full` 形态渲染（宽度与内边距锁定 full 档），建议同时把
+  `mode` 置 `full`；`mini` 的图标浮层在 220px 抽屉里没有意义。
+- **抽屉的遮罩 Teleport 到 `body`。** 抽屉滑入靠 `transform` 过渡，
+  `transform` 祖先会劫持 fixed 后代的定位——遮罩放在 nav 里面会被拽歪，
+  所以它挂在 body 上，样式随组件样式表走。
+- **抽屉是模态表面**：滑入时焦点进导航并 `Tab` 圈闭，关闭后焦点还原到
+  打开前的元素；遮罩点击与 `Esc` 都由组件处理并发出
+  `update:drawer-open=false`。把手按钮（打开抽屉的那个）仍要在侧栏之外，
+  由你渲染——同 `hidden` 的唤出入口。
 - **`mini` 的子级在点击浮层里，不是悬停。** 触摸设备同样能用，但比内联
   列表多一步 —— 窄屏或触摸设备建议切回 `full`。组件不判断「什么算触摸
   设备」，那是产品决策。
@@ -633,6 +750,9 @@ const groups: SideNavGroup[] = [
 - **当前项**带 `aria-current="page"`，祖先父级带品牌色文字。`mini` 下
   叶子项不在 DOM 里，由所在分组的图标带选中底色与 `aria-current="true"`。
 - **`hidden` 态**整条导航带 `inert`：`Tab` 跳过、读屏忽略。
+- **抽屉态滑入时**焦点进导航（第一个可聚焦项）、`Tab` 在导航内圈闭
+  （`Shift+Tab` 回绕）；`Esc`、点遮罩、点导航项都会收抽屉，收起后焦点
+  还原到打开前的元素。遮罩带可访问名称（「关闭导航」），读屏可激活。
 - **读屏**：容器是 `<nav aria-label>`，`label` 可改；分组标题是纯文本，
   不是标题元素 —— 需要读屏按标题跳转时，把 `label` 写清楚。
 - **触摸**：单项最小高度 44px（`pointer: coarse` 或窄屏）。

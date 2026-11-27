@@ -27,6 +27,8 @@ import DemoTimeline from "./DemoTimeline.vue";
 import DemoDatePicker from "./DemoDatePicker.vue";
 import DemoCarousel from "./DemoCarousel.vue";
 import DemoSideNav from "./DemoSideNav.vue";
+import DemoSideNavDrawer from "./DemoSideNavDrawer.vue";
+import DemoSideNavResponsive from "./DemoSideNavResponsive.vue";
 import DemoFieldStructure from "./DemoFieldStructure.vue";
 import DemoModal from "./DemoModal.vue";
 import DemoDrawer from "./DemoDrawer.vue";
@@ -514,6 +516,8 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "side-nav-brand-compact": defineComponent({
     setup: () => () => h(DemoSideNav, { variant: "brand-compact" }),
   }),
+  "side-nav-drawer": DemoSideNavDrawer,
+  "side-nav-responsive": DemoSideNavResponsive,
   "side-nav-states": defineComponent({
     setup: () => () => h(DemoSideNav, { variant: "states" }),
   }),

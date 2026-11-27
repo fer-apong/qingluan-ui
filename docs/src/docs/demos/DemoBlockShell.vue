@@ -3,22 +3,21 @@
        这个壳就是托着那些页面跑的骨架）。
        侧栏全高；顶栏（语言 / 主色 / 深浅）；内容区独立滚动；页脚。
        真实项目里给壳根 100dvh（这里 100% 跟随演示舞台的高度）。 -->
-  <div class="shell-page" :class="{ 'shell-page--drawer': drawerOpen }">
-    <!-- 移动端遮罩：抽屉开着时盖住内容，点它或按 Esc 关闭 -->
-    <div v-if="drawerOpen" class="shell-page__mask" @click="closeDrawer"></div>
-
-    <!-- 侧栏容器：全高。窄屏变成 fixed 抽屉滑入滑出。
-         组件的 hidden 态是「0 宽收起 + 不可交互」，不用于抽屉。 -->
+  <div class="shell-page">
+    <!-- 侧栏容器：全高。responsive 三态（展开/图标栏/抽屉）由组件
+         内建状态机管理，装配层只剩把手（抽屉态才渲染）与内容切换。 -->
     <div class="shell-page__nav">
       <UiSideNav
         :groups="nav"
         :active-id="activeId"
-        :mode="mode"
+        responsive
+        :drawer-open="drawerOpen"
         brand="审批后台"
         :show-mode-toggle="!drawerOpen"
         label="主导航"
         @navigate="onNavigate"
         @update:mode="mode = $event"
+        @update:drawer-open="drawerOpen = $event"
       />
     </div>
 
@@ -26,15 +25,15 @@
       <!-- 顶栏：把手（移动端）+ 当前页名 + 语言 / 主色 / 深浅。
            三件都是包内组件：写 html[data-brand] / [data-theme] / 语言包上下文。 -->
       <header class="shell-page__topbar">
-        <button
-          v-if="isNarrow"
-          type="button"
-          class="icon-btn shell-page__menu"
-          aria-label="打开导航"
-          @click="drawerOpen = true"
-        >
-          <UiIcon name="menu-2" :size="20" />
-        </button>
+      <button
+        v-if="mode === 'drawer'"
+        type="button"
+        class="icon-btn shell-page__menu"
+        aria-label="打开导航"
+        @click="drawerOpen = true"
+      >
+        <UiIcon name="menu-2" :size="20" />
+      </button>
         <span class="shell-page__crumb">{{ crumb }}</span>
         <div class="shell-page__tools">
           <UiBrandPicker />
@@ -117,7 +116,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, ref } from "vue";
 import {
   UiBrandPicker,
   UiCard,
@@ -143,8 +142,8 @@ import type { SideNavGroup, SideNavItem, SideNavMode, UiLocaleName } from "@/vue
        需要接入预置主题，见「开始使用」）、UiDarkModeToggle 写
        html[data-theme]、语言切壳内的语言包上下文（provideUiLocale）
      · 侧栏状态机归装配层管：≥1024 展开（full）、640–1023 图标栏
-       （mini）、<640 遮罩抽屉（fixed 滑入滑出，装配层 CSS 写）。
-       组件的 hidden 态是「0 宽 + 不可交互」，不用于抽屉
+       （mini）、<640 遮罩抽屉——抽屉本体（fixed + 遮罩 + Esc + 焦点）
+       由组件 drawer / drawer-open 态接管，装配层只写断点与把手
      · 内容切换 = activeId + 条件渲染（壳内导航）；真实项目接
        vue-router 后把这三个 template 换成 RouterView，
        activeId 从路由取
@@ -195,58 +194,14 @@ const crumb = computed(
   () => ({ home: "工作台", approvals: "审批列表", settings: "设置" })[activeId.value] ?? "",
 );
 
-/* 侧栏形态：视口决定（≥1024 full / ≥640 mini / <640 抽屉里的 full），
-   showModeToggle 可在 full ↔ mini 间手动切；跨断点会被视口覆盖 */
+/* 侧栏形态由组件 responsive 状态机管理（update:mode 通知当前档位），
+   把手只在抽屉态渲染；drawer-open 的开合归使用方（把手在侧栏外），
+   收归组件（Esc / 遮罩 / 导航项） */
 const mode = ref<SideNavMode>("full");
 const drawerOpen = ref(false);
-const isNarrow = ref(false);
-
-let unbindMedia: (() => void) | undefined;
-let unbindKey: (() => void) | undefined;
-
-onMounted(() => {
-  const lg = window.matchMedia("(min-width: 1024px)");
-  const sm = window.matchMedia("(min-width: 640px)");
-  const apply = (): void => {
-    isNarrow.value = !sm.matches;
-    if (lg.matches) {
-      mode.value = "full";
-      drawerOpen.value = false;
-    } else if (sm.matches) {
-      mode.value = "mini";
-      drawerOpen.value = false;
-    } else {
-      /* 抽屉里显示完整侧栏（220px），不收成图标栏 */
-      mode.value = "full";
-    }
-  };
-  apply();
-  lg.addEventListener("change", apply);
-  sm.addEventListener("change", apply);
-  unbindMedia = () => {
-    lg.removeEventListener("change", apply);
-    sm.removeEventListener("change", apply);
-  };
-
-  const onKey = (e: KeyboardEvent): void => {
-    if (e.key === "Escape" && drawerOpen.value) closeDrawer();
-  };
-  window.addEventListener("keydown", onKey);
-  unbindKey = () => window.removeEventListener("keydown", onKey);
-});
-onBeforeUnmount(() => {
-  unbindMedia?.();
-  unbindKey?.();
-});
-
-function closeDrawer(): void {
-  drawerOpen.value = false;
-}
 
 function onNavigate(item: SideNavItem): void {
   activeId.value = item.id;
-  /* 抽屉里点完导航就收抽屉：内容已切换，遮罩该撤了 */
-  drawerOpen.value = false;
 }
 
 function goApprovals(): void {
@@ -374,34 +329,9 @@ const notifyPush = ref(false);
   font-size: var(--fs-ui);
 }
 
-/* 窄屏：侧栏容器变成 fixed 抽屉，滑入滑出由装配层写。
-   ⚠️ 这套媒体查询 + 遮罩 + Esc 已在文档站外壳与本块各写一遍——
-   「抄两遍」判据成立，组件线已排 UiSideNav 抽屉形态收编；
-   收编后这里的装配层实现随之简化。 */
+/* 窄屏：抽屉本体（fixed + 遮罩 + 滑入）由组件 drawer 态接管，
+   侧栏脱离文档流后第一列自动塌缩，装配层只剩内边距微调 */
 @media (max-width: 639.98px) {
-  .shell-page {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .shell-page__nav {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: var(--side-nav-width);
-    transform: translateX(-100%);
-    transition: transform var(--motion-move);
-    z-index: var(--z-modal);
-    box-shadow: var(--shadow-pop);
-  }
-  .shell-page--drawer .shell-page__nav {
-    transform: translateX(0);
-  }
-  .shell-page__mask {
-    position: fixed;
-    inset: 0;
-    z-index: calc(var(--z-modal) - 1);
-    background: rgba(10, 10, 10, .45);
-  }
   .shell-page__content {
     padding: var(--space-3) var(--space-4) var(--space-5);
   }

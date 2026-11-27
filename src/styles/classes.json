@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 800
+    "total": 804
   },
   "groups": [
     {
@@ -4416,6 +4416,34 @@
           "selector": ".side-nav--hidden",
           "kind": "组件",
           "note": "默认宽度来自公共令牌 —— 使用方的外框按同一个变量预留列宽，这里再写一次 220px 就会变成两份拷贝。",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "side-nav--drawer",
+          "selector": ".side-nav--drawer",
+          "kind": "组件",
+          "note": "抽屉形态窄屏覆盖层：fixed 挂载、off-canvas 隐藏，滑入由 --drawer-open 切换。恒以 full 形态渲染（宽度与内边距锁定 full 档），使用方断点驱动drawer / drawerOpen 两个属性。遮罩 Teleport 到 body（nav 的 transform 会劫持 fixed 后代），样式在本文件 side-nav__mask。",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "side-nav--drawer-open",
+          "selector": ".side-nav--drawer.side-nav--drawer-open",
+          "kind": "组件",
+          "note": "抽屉形态窄屏覆盖层：fixed 挂载、off-canvas 隐藏，滑入由 --drawer-open 切换。恒以 full 形态渲染（宽度与内边距锁定 full 档），使用方断点驱动drawer / drawerOpen 两个属性。遮罩 Teleport 到 body（nav 的 transform 会劫持 fixed 后代），样式在本文件 side-nav__mask。",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "side-nav__mask",
+          "selector": ".side-nav__mask",
+          "kind": "组件",
+          "note": "抽屉形态窄屏覆盖层：fixed 挂载、off-canvas 隐藏，滑入由 --drawer-open 切换。恒以 full 形态渲染（宽度与内边距锁定 full 档），使用方断点驱动drawer / drawerOpen 两个属性。遮罩 Teleport 到 body（nav 的 transform 会劫持 fixed 后代），样式在本文件 side-nav__mask。",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "side-nav__mask--open",
+          "selector": ".side-nav__mask--open",
+          "kind": "组件",
+          "note": "⚠️ 关闭态必须关掉指针事件：opacity:0 只是看不见，fixed 全屏的它仍会拦下整页的点击（页内导航、演示按钮全废）—— 实测踩过。打开态才恢复拦截。",
           "file": "components-structure.css"
         },
         {

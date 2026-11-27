@@ -1,10 +1,30 @@
 <template>
+  <!-- 抽屉遮罩：Teleport 到 body。抽屉态的 nav 带 transform（滑入滑出），
+       transform 祖先会劫持 fixed 后代的定位 —— 遮罩必须在 nav 之外。
+       渲染条件是 isDrawerForm：手动档（drawer）与 responsive 状态机的
+       drawer 档都要有遮罩——漏了 responsive 档，空白点击就关不掉。 -->
+  <Teleport to="body">
+    <div
+      v-if="isDrawerForm"
+      class="side-nav__mask"
+      :class="{ 'side-nav__mask--open': drawerOpen }"
+      :aria-label="t('sideNav.closeNav')"
+      @click="requestDrawerClose()"
+    ></div>
+  </Teleport>
   <nav
     ref="rootEl"
     class="side-nav"
-    :class="[`side-nav--${mode}`, { 'side-nav--collapsed': mode === 'hidden' }]"
+    :class="[
+      `side-nav--${effectiveMode}`,
+      {
+        'side-nav--collapsed': effectiveMode === 'hidden',
+        'side-nav--drawer': isDrawerForm,
+        'side-nav--drawer-open': isDrawerForm && drawerOpen,
+      },
+    ]"
     :aria-label="label"
-    :inert="mode === 'hidden'"
+    :inert="effectiveMode === 'hidden'"
   >
     <!-- 品牌区。
          mini 形态可用 #brand-compact 换一份方形素材 —— 整张横排字标缩进
@@ -40,7 +60,7 @@
               :default-icon="defaultIcon"
               :open-ids="openIds"
               :expanded-ids="expandedIds"
-              @navigate="emit('navigate', $event)"
+              @navigate="onNavigate"
               @toggle="onNodeToggle"
             />
           </li>
@@ -68,7 +88,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import UiIcon from "./UiIcon.vue";
 import SideNavNode from "./SideNavNode.vue";
 import { useUiLocale } from "../i18n";
@@ -127,7 +147,7 @@ export interface SideNavGroup {
   items: SideNavItem[];
 }
 
-export type SideNavMode = "full" | "mini" | "hidden";
+export type SideNavMode = "full" | "mini" | "hidden" | "drawer";
 
 const props = withDefaults(
   defineProps<{
@@ -148,6 +168,17 @@ const props = withDefaults(
      * mini 形态只剩图标，没有兜底就整栏空白 —— 也顺便提示使用者该配图标。
      */
     defaultIcon?: string;
+    /** 抽屉形态：组件脱离文档流挂成 fixed 覆盖层（off-canvas 隐藏），
+     *  由使用方的视口断点驱动（窄屏置 true）。抽屉态恒以 full 形态渲染，
+     *  建议同时把 mode 置 full。 */
+    drawer?: boolean;
+    /** 抽屉是否滑入（v-model:drawerOpen）。仅 drawer 态有意义；
+     *  遮罩点击 / Esc / 抽屉里点导航项都会把它置回 false。 */
+    drawerOpen?: boolean;
+    /** 响应式状态机：组件按内建断点自动切换三态（≥1024 full、
+     *  640–1023 mini、<640 drawer）。置 true 后 mode 由组件管理并经
+     *  update:mode 通知，不要再传 mode——两份真相会让形态按钮失灵。 */
+    responsive?: boolean;
   }>(),
   {
     activeId: "",
@@ -156,6 +187,9 @@ const props = withDefaults(
     label: "主导航",
     showModeToggle: false,
     defaultIcon: "circle",
+    drawer: false,
+    drawerOpen: false,
+    responsive: false,
   },
 );
 
@@ -164,6 +198,8 @@ const emit = defineEmits<{
   navigate: [item: SideNavItem];
   /** 形态变化（仅在 showModeToggle 时发出，只在 full ↔ mini 之间） */
   "update:mode": [mode: SideNavMode];
+  /** 抽屉滑入状态变化：遮罩点击 / Esc / 抽屉里点导航项时组件会请求关闭 */
+  "update:drawerOpen": [value: boolean];
 }>();
 
 const { t } = useUiLocale();
@@ -203,6 +239,131 @@ const modeButtonLabel = computed(() =>
 function toggleMode(): void {
   emit("update:mode", props.mode === "full" ? "mini" : "full");
 }
+
+/* ============================================================
+   抽屉：焦点与关闭
+   ------------------------------------------------------------
+   抽屉是带遮罩的模态表面：滑入时焦点进导航（第一个可聚焦项）、
+   Tab 在导航内圈闭；关闭（遮罩 / Esc / 点导航项）时焦点回到
+   打开抽屉的那个元素（一般是侧栏外的把手）。开合状态归使用方
+   （v-model:drawerOpen），组件只负责「请求关闭」。
+   ============================================================ */
+let previouslyFocused: HTMLElement | null = null;
+
+function requestDrawerClose(): void {
+  emit("update:drawerOpen", false);
+}
+
+function focusFirstItem(): void {
+  const root = rootEl.value;
+  if (!root) return;
+  const target =
+    root.querySelector<HTMLElement>(".side-nav__list a[href], .side-nav__list button:not([disabled])") ??
+    root.querySelector<HTMLElement>(".side-nav__mode-btn");
+  if (target) {
+    target.focus();
+    return;
+  }
+  if (!root.hasAttribute("tabindex")) root.setAttribute("tabindex", "-1");
+  root.focus();
+}
+
+function onDrawerKeydown(e: KeyboardEvent): void {
+  if (e.key === "Escape") {
+    requestDrawerClose();
+    return;
+  }
+  /* Tab 圈闭：遮罩后面的内容不该被 Tab 摸到 */
+  if (e.key !== "Tab") return;
+  const root = rootEl.value;
+  if (!root) return;
+  const focusables = [...root.querySelectorAll<HTMLElement>(
+    "a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex='-1'])",
+  )];
+  if (focusables.length === 0) return;
+  const first = focusables[0]!;
+  const last = focusables[focusables.length - 1]!;
+  const active = document.activeElement as HTMLElement | null;
+  if (e.shiftKey && (active === first || !root.contains(active))) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && (active === last || !root.contains(active))) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
+/* 抽屉里点导航项：导航照发，抽屉顺手收掉——内容已切换，遮罩该撤了 */
+function onNavigate(item: SideNavItem): void {
+  emit("navigate", item);
+  if (isDrawerForm.value && props.drawerOpen) emit("update:drawerOpen", false);
+}
+
+/* ============================================================
+   responsive 状态机：内建断点驱动三态
+   ------------------------------------------------------------
+   ≥1024 full、640–1023 mini、<640 drawer。置 responsive 后 mode
+   由组件管理（经 update:mode 通知），断点切换跨档时顺手收抽屉。
+   断点是常量不是属性——默认值组件可推导（侧栏宽 + 正文最低可读），
+   覆盖留给第二个真需要不同值的消费者（抄两遍判据）。
+   ============================================================ */
+const responsiveMode = ref<SideNavMode>("full");
+
+const effectiveMode = computed<SideNavMode>(() =>
+  props.responsive ? responsiveMode.value : props.mode,
+);
+
+/* 抽屉形态的两个入口：手动档（drawer 属性）或 responsive 状态机 */
+const isDrawerForm = computed(
+  () => props.drawer || effectiveMode.value === "drawer",
+);
+
+let unbindResponsive: (() => void) | undefined;
+
+onMounted(() => {
+  if (!props.responsive || typeof window === "undefined") return;
+  const lg = window.matchMedia("(min-width: 1024px)");
+  const sm = window.matchMedia("(min-width: 640px)");
+  const apply = (): void => {
+    const next: SideNavMode = lg.matches ? "full" : sm.matches ? "mini" : "drawer";
+    responsiveMode.value = next;
+    /* 跨出抽屉档时顺手收抽屉（仅当前开着才发，不给初值误发 false） */
+    if (next !== "drawer" && props.drawerOpen) emit("update:drawerOpen", false);
+    /* 初值也发：使用方不需要猜组件当前处于哪一档 */
+    emit("update:mode", next);
+  };
+  apply();
+  lg.addEventListener("change", apply);
+  sm.addEventListener("change", apply);
+  unbindResponsive = () => {
+    lg.removeEventListener("change", apply);
+    sm.removeEventListener("change", apply);
+  };
+});
+onBeforeUnmount(() => {
+  unbindResponsive?.();
+});
+
+watch(
+  () => isDrawerForm.value && props.drawerOpen,
+  (open) => {
+    if (typeof window === "undefined") return;
+    if (open) {
+      window.addEventListener("keydown", onDrawerKeydown);
+      previouslyFocused = document.activeElement as HTMLElement | null;
+      void nextTick().then(() => focusFirstItem());
+    } else {
+      window.removeEventListener("keydown", onDrawerKeydown);
+      previouslyFocused?.focus();
+      previouslyFocused = null;
+    }
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => {
+  if (typeof window !== "undefined") window.removeEventListener("keydown", onDrawerKeydown);
+});
+
 
 function toggleGroup(id: string): void {
   const index = expandedIds.value.indexOf(id);

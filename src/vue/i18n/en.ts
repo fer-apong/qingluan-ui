@@ -84,6 +84,7 @@ export const en: UiMessages = {
 
   "sideNav.expand": "Expand navigation",
   "sideNav.collapse": "Collapse navigation",
+  "sideNav.closeNav": "Close navigation",
 
   "darkMode.label": "Dark mode",
   "darkMode.light": "Light",

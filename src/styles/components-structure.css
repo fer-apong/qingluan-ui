@@ -638,6 +638,45 @@
   overflow: hidden;
 }
 
+/* ---------- 抽屉形态 ----------
+   窄屏覆盖层：fixed 挂载、off-canvas 隐藏，滑入由 --drawer-open 切换。
+   恒以 full 形态渲染（宽度与内边距锁定 full 档），使用方断点驱动
+   drawer / drawerOpen 两个属性。遮罩 Teleport 到 body（nav 的 transform
+   会劫持 fixed 后代），样式在本文件 side-nav__mask。 */
+.side-nav--drawer {
+  --side-nav-w: var(--side-nav-width);
+  --side-nav-pad: var(--space-3);
+  --side-nav-item-px: var(--space-2);
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-modal);
+  transform: translateX(-100%);
+  transition: transform var(--motion-move);
+}
+.side-nav--drawer.side-nav--drawer-open {
+  transform: translateX(0);
+  box-shadow: var(--shadow-pop);
+}
+
+.side-nav__mask {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-modal) - 1);
+  background: rgba(10, 10, 10, .45);
+  opacity: 0;
+  /* ⚠️ 关闭态必须关掉指针事件：opacity:0 只是看不见，
+     fixed 全屏的它仍会拦下整页的点击（页内导航、演示按钮全废）——
+     实测踩过。打开态才恢复拦截。 */
+  pointer-events: none;
+  transition: opacity var(--motion-move);
+}
+.side-nav__mask--open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 /* ---------- 品牌区 ---------- */
 .side-nav__brand {
   display: flex;

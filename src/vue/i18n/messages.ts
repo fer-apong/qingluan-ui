@@ -103,6 +103,7 @@ export interface UiMessages {
   /** 侧边导航 */
   "sideNav.expand": string;
   "sideNav.collapse": string;
+  "sideNav.closeNav": string;
 
   /** 明暗模式（UiDarkModeToggle，写 data-theme） */
   "darkMode.label": string;
