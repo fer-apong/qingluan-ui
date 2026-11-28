@@ -3,7 +3,7 @@
        这个壳就是托着那些页面跑的骨架）。
        侧栏全高；顶栏（语言 / 主色 / 深浅）；内容区独立滚动；页脚。
        真实项目里给壳根 100dvh（这里 100% 跟随演示舞台的高度）。 -->
-  <div class="shell-page">
+  <div class="shell-page h-full">
     <!-- 侧栏容器：全高。responsive 三态（展开/图标栏/抽屉）由组件
          内建状态机管理，装配层只剩把手（抽屉态才渲染）与内容切换。 -->
     <div class="shell-page__nav">
@@ -238,15 +238,15 @@ const notifyPush = ref(false);
 
 <style scoped>
 /* 壳骨架：侧栏全高；顶栏 / 内容 / 页脚三段，内容区独立滚动。
-   ⚠️ 行高必须锁定壳根（minmax(0, 100%)）：内容列若写 height:100%，
-   在 auto 行里是循环引用——浏览器按内容高解析，行会被内容撑破壳根
-   （grid item 的 min-height:auto 又放大它）。列不写高度，交给 stretch；
+   壳根的 h-full（高度链配方用词）在模板上；⚠️ 行高必须锁定壳根
+   （minmax(0, 100%)）：内容列若写 height:100%，在 auto 行里是循环
+   引用——浏览器按内容高解析，行会被内容撑破壳根（grid item 的
+   min-height:auto 又放大它）。列不写高度，交给 stretch；
    min-height:0 允许内容区收缩出滚动。 */
 .shell-page {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: minmax(0, 100%);
-  height: 100%;
 }
 .shell-page__nav {
   min-height: 0;
