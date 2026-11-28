@@ -79,10 +79,12 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- 工作区：v3.7.0 发版中——**发布类新增 `.h-full` / `.w-full`（撑满
-  父级的高 / 宽）+ 「布局」页壳高度教学节**，随本轮发版提交推送
-  （注解 tag 打在该提交上）。**基线迁移：基线自 v3.6.0 迁至 v3.7.0。**
-  发版前已验证：check:all 全绿（含 1200 组合视口回归与双模式对比度）。
+- 工作区：v3.7.1 **已发版推送**（措辞修正补丁，tag v3.7.1；基线内容
+  同 v3.7.0。check:all 全绿）。工作区干净。
+- 上一基线（补丁）`v3.7.1` —— 纯措辞：「布局」页 09 节类名补点、
+  配方表述统一用类名（「别给子项用 `.h-full`」）。维护者裁定出补丁号
+  （措辞修正撞上「tag 后无提交」规矩，tag 消掉 describe 落后）。
+  见 `CHANGELOG.md` 3.7.1。
 - 上一基线 `v3.6.0` —— **UiSideNav 抽屉形态收编 + responsive 状态机**：
   `drawer`（fixed 挂载 off-canvas）+ `drawerOpen`（`v-model:drawer-open`）
   + `responsive`（内建断点 1024/640 自动切 full/mini/drawer，`mode` 由
