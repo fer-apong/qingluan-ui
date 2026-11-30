@@ -89,6 +89,28 @@
   color: #fff;
 }
 
+/* overlay 的白字必须逐个落到链接上：logo 与导航链接都有自己的显式
+   color（继承翻不动它们），只写上面那条 color:#fff 时「文字转白」
+   只在继承链上成立 —— 实测 logo/链接保持近黑压深色 hero（1.2:1）。
+   hover 的浅灰底块在透明页头上换成半透明白；当前项的品牌色压深色
+   hero 对比度不稳（主色明度跨度大），改用半透明白底块承担强调。 */
+.site-header--overlay .site-header__logo,
+.site-header--overlay .site-nav__link {
+  color: #fff;
+}
+.site-header--overlay .site-nav__link:hover {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+.site-header--overlay .site-nav__link.is-active {
+  color: #fff;
+  background: rgb(255 255 255 / 0.2);
+}
+.site-header--overlay .site-nav__link.is-active:hover {
+  background: rgb(255 255 255 / 0.26);
+  color: #fff;
+}
+
 .site-header__inner {
   display: flex;
   align-items: center;

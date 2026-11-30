@@ -146,6 +146,15 @@ describe("三种形态", () => {
     expect(two.get("header").classes()).not.toContain("u-sticky");
     expect(two.get(".site-header__nav").classes()).toContain("u-sticky");
   });
+
+  it("overlay 挂 site-header--overlay 类", () => {
+    const w = track(mount(UiSiteHeader, { props: { links: LINKS, overlay: true } }));
+    expect(w.get("header").classes()).toContain("site-header--overlay");
+    /* 白字本身由 components-structure.css 的 .site-header--overlay
+       规则承担（jsdom 不加载样式表，计算色在这里测不了）——
+       logo 与导航链接必须逐个翻白，只靠继承翻不到它们，
+       对比度由 check-image-contrast 像素采样兜底（实测踩过）。 */
+  });
 });
 
 describe("插槽", () => {

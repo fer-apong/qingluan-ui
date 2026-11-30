@@ -142,6 +142,17 @@
       label="商品大图"
     />
   </div>
+
+  <!-- 08 控件适配：整组内容是暗色图，配 light（亮色控件）+ 按钮
+       压图（inside）——窄容器下内容最大化。图与容器明暗一致时
+       用默认 auto 与 outside 即可，不必传 -->
+  <div v-else-if="variant === 'tone'" class="crdemo">
+    <UiCarousel controls-tone="light" arrow-position="inside" :autoplay="false" label="夜景图集">
+      <UiCarouselItem v-for="g in nightGallery" :key="g.alt" :label="g.alt">
+        <img :src="g.src" :alt="g.alt" class="crdemo__tone-img" />
+      </UiCarouselItem>
+    </UiCarousel>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -249,6 +260,12 @@ const gallery: LightboxImage[] = [
   { src: svg(1200, 900, "包装", "#3a4a6b"), alt: "出厂包装照" },
 ];
 
+/* ---------- 08 控件明暗档 ---------- */
+const nightGallery = [
+  { src: svg(1200, 750, "夜景 · 一", "#141d2e"), alt: "深色底示意图一" },
+  { src: svg(1200, 750, "夜景 · 二", "#101828"), alt: "深色底示意图二" },
+];
+
 const thumbIndex = ref(0);
 const lightboxOpen = ref(false);
 const lightboxIndex = ref(0);
@@ -285,6 +302,10 @@ function openLightbox(image: LightboxImage): void {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.crdemo__tone-img {
+  display: block;
+  width: 100%;
 }
 
 /* 遮罩要压到文字区域够黑。p10 = 1.34 那次失败是「自有工厂」压在图里的

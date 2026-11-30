@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 806
+    "total": 809
   },
   "groups": [
     {
@@ -3946,21 +3946,70 @@
           "name": "carousel__arrow",
           "selector": ".carousel__arrow",
           "kind": "组件",
-          "note": "前后按钮⚠️ 定位基准是 .carousel__viewport（按钮在它内部），不是 .carousel。相对外层定位时纵向的「下」会落到指示点上（实测按钮 5593+40=5633、指示点从 5621 开始，压住 12px），横向则压住内容。⚠️ left / right 用负的槽宽，把按钮放进视口的 padding 槽里 —— 内容因此不会被挡。",
+          "note": "前后按钮 = 纯图标：无底、无边框、无阴影，颜色跟容器文字走（压浅底是深图标、压深底是白图标）。可点击区仍是整颗按钮尺寸，反馈靠颜色变化而不是底块——底块会遮住图上的内容。",
           "file": "components.css"
         },
         {
           "name": "carousel__arrow--prev",
           "selector": ".carousel__arrow--prev",
           "kind": "组件",
-          "note": "到头了：禁用而不是隐藏。按钮消失会让「还有没有下一张」变成猜的—— 而禁用态正好回答了这个问题。",
+          "note": "到头了：禁用而不是隐藏。按钮消失会让「还有没有下一张」变成猜的—— 而禁用态正好回答了这个问题。弱化用透明度不用换灰：按钮已改纯图标、颜色继承容器文字（深色底上是白），固定灰在深底上会整个隐身——透明度在浅深底上都成立。",
           "file": "components.css"
         },
         {
           "name": "carousel__arrow--next",
           "selector": ".carousel__arrow--next",
           "kind": "组件",
-          "note": "到头了：禁用而不是隐藏。按钮消失会让「还有没有下一张」变成猜的—— 而禁用态正好回答了这个问题。",
+          "note": "到头了：禁用而不是隐藏。按钮消失会让「还有没有下一张」变成猜的—— 而禁用态正好回答了这个问题。弱化用透明度不用换灰：按钮已改纯图标、颜色继承容器文字（深色底上是白），固定灰在深底上会整个隐身——透明度在浅深底上都成立。",
+          "file": "components.css"
+        },
+        {
+          "name": "carousel--arrow-inside",
+          "selector": ".carousel--arrow-inside",
+          "kind": "组件",
+          "note": "按钮位置（arrow-position）inside = 按钮贴图内缘：按钮槽收小，按钮压到画面上——窄容器下内容最大化；压图后图标明暗建议配 controls-tone 显式定，图上关键内容避开左右边缘。outside（默认）不挂类，槽保持全宽。",
+          "file": "components.css"
+        },
+        {
+          "name": "carousel--tone-light",
+          "selector": ".carousel--tone-light .carousel__arrow",
+          "kind": "组件",
+          "note": "控件明暗档（controls-tone）图的整体明暗由使用方选定：暗图配 light（亮色控件）、亮图配 dark。auto（默认，不挂类）跟容器文字色走。整组亮暗混一时不做—— 控件是同一套颜色，按主体内容选一边。",
+          "file": "components.css"
+        },
+        {
+          "name": "carousel__dot-mark",
+          "selector": ".carousel--tone-light .carousel__dot-mark",
+          "kind": "组件",
+          "note": "控件明暗档（controls-tone）图的整体明暗由使用方选定：暗图配 light（亮色控件）、亮图配 dark。auto（默认，不挂类）跟容器文字色走。整组亮暗混一时不做—— 控件是同一套颜色，按主体内容选一边。",
+          "file": "components.css"
+        },
+        {
+          "name": "carousel__dot",
+          "selector": ".carousel--tone-light .carousel__dot:hover .carousel__dot-mark",
+          "kind": "组件",
+          "note": "控件明暗档（controls-tone）图的整体明暗由使用方选定：暗图配 light（亮色控件）、亮图配 dark。auto（默认，不挂类）跟容器文字色走。整组亮暗混一时不做—— 控件是同一套颜色，按主体内容选一边。",
+          "file": "components.css"
+        },
+        {
+          "name": "carousel__dot--active",
+          "selector": ".carousel--tone-light .carousel__dot--active .carousel__dot-mark",
+          "kind": "组件",
+          "note": "控件明暗档（controls-tone）图的整体明暗由使用方选定：暗图配 light（亮色控件）、亮图配 dark。auto（默认，不挂类）跟容器文字色走。整组亮暗混一时不做—— 控件是同一套颜色，按主体内容选一边。",
+          "file": "components.css"
+        },
+        {
+          "name": "carousel__dot-progress",
+          "selector": ".carousel--tone-light .carousel__dot-progress",
+          "kind": "组件",
+          "note": "控件明暗档（controls-tone）图的整体明暗由使用方选定：暗图配 light（亮色控件）、亮图配 dark。auto（默认，不挂类）跟容器文字色走。整组亮暗混一时不做—— 控件是同一套颜色，按主体内容选一边。",
+          "file": "components.css"
+        },
+        {
+          "name": "carousel--tone-dark",
+          "selector": ".carousel--tone-dark .carousel__arrow",
+          "kind": "组件",
+          "note": "控件明暗档（controls-tone）图的整体明暗由使用方选定：暗图配 light（亮色控件）、亮图配 dark。auto（默认，不挂类）跟容器文字色走。整组亮暗混一时不做—— 控件是同一套颜色，按主体内容选一边。",
           "file": "components.css"
         },
         {
@@ -3968,34 +4017,6 @@
           "selector": ".carousel__dots",
           "kind": "组件",
           "note": "指示点",
-          "file": "components.css"
-        },
-        {
-          "name": "carousel__dot",
-          "selector": ".carousel__dot",
-          "kind": "组件",
-          "note": "⚠️ 命中区 24×24，视觉上的圆点是小一号的 .carousel__dot-mark。视觉尺寸与命中尺寸分开，不靠给圆点加 padding 蒙混（与 .tree__check 同一条做法）。",
-          "file": "components.css"
-        },
-        {
-          "name": "carousel__dot-mark",
-          "selector": ".carousel__dot-mark",
-          "kind": "组件",
-          "note": "⚠️ 命中区 24×24，视觉上的圆点是小一号的 .carousel__dot-mark。视觉尺寸与命中尺寸分开，不靠给圆点加 padding 蒙混（与 .tree__check 同一条做法）。",
-          "file": "components.css"
-        },
-        {
-          "name": "carousel__dot--active",
-          "selector": ".carousel__dot--active .carousel__dot-mark",
-          "kind": "组件",
-          "note": "当前项拉长成胶囊：宽度变化是「哪一个是当前」的主要信号。只换颜色的话，深色下两档亮度差得不够。",
-          "file": "components.css"
-        },
-        {
-          "name": "carousel__dot-progress",
-          "selector": ".carousel__dot-progress",
-          "kind": "组件",
-          "note": "自动播放的进度：在当前点里从左往右长。⚠️ 只画在当前点上，且模板里带 :key=\"current\" —— 每次换张都重挂，所以不需要 JS 去重置动画。暂停时 animation-play-state 停住，恢复后从停的地方继续（与计时器的「剩余毫秒」同一口径）。",
           "file": "components.css"
         },
         {
@@ -4069,10 +4090,31 @@
           "file": "components-structure.css"
         },
         {
+          "name": "site-header__logo",
+          "selector": ".site-header--overlay .site-header__logo, .site-header--overlay .site-nav__link",
+          "kind": "组件",
+          "note": "overlay 的白字必须逐个落到链接上：logo 与导航链接都有自己的显式color（继承翻不动它们），只写上面那条 color:#fff 时「文字转白」只在继承链上成立 —— 实测 logo/链接保持近黑压深色 hero（1.2:1）。hover 的浅灰底块在透明页头上换成半透明白；当前项的品牌色压深色hero 对比度不稳（主色明度跨度大），改用半透明白底块承担强调。",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "site-nav__link",
+          "selector": ".site-header--overlay .site-header__logo, .site-header--overlay .site-nav__link",
+          "kind": "组件",
+          "note": "overlay 的白字必须逐个落到链接上：logo 与导航链接都有自己的显式color（继承翻不动它们），只写上面那条 color:#fff 时「文字转白」只在继承链上成立 —— 实测 logo/链接保持近黑压深色 hero（1.2:1）。hover 的浅灰底块在透明页头上换成半透明白；当前项的品牌色压深色hero 对比度不稳（主色明度跨度大），改用半透明白底块承担强调。",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "is-active",
+          "selector": ".site-header--overlay .site-nav__link.is-active",
+          "kind": "组件",
+          "note": "overlay 的白字必须逐个落到链接上：logo 与导航链接都有自己的显式color（继承翻不动它们），只写上面那条 color:#fff 时「文字转白」只在继承链上成立 —— 实测 logo/链接保持近黑压深色 hero（1.2:1）。hover 的浅灰底块在透明页头上换成半透明白；当前项的品牌色压深色hero 对比度不稳（主色明度跨度大），改用半透明白底块承担强调。",
+          "file": "components-structure.css"
+        },
+        {
           "name": "site-header__inner",
           "selector": ".site-header__inner",
           "kind": "组件",
-          "note": "浮在 hero 上时（玻璃效果）：页头 absolute，背景透明",
+          "note": "overlay 的白字必须逐个落到链接上：logo 与导航链接都有自己的显式color（继承翻不动它们），只写上面那条 color:#fff 时「文字转白」只在继承链上成立 —— 实测 logo/链接保持近黑压深色 hero（1.2:1）。hover 的浅灰底块在透明页头上换成半透明白；当前项的品牌色压深色hero 对比度不稳（主色明度跨度大），改用半透明白底块承担强调。",
           "file": "components-structure.css"
         },
         {
@@ -4104,13 +4146,6 @@
           "file": "components-structure.css"
         },
         {
-          "name": "site-header__logo",
-          "selector": ".site-header__brand-row .site-header__logo",
-          "kind": "组件",
-          "note": "两行式 / 三层式的品牌行。字号比单行式大一档：这里品牌独占一行，是整块页头里最强的一层。",
-          "file": "components-structure.css"
-        },
-        {
           "name": "site-header__nav",
           "selector": ".site-header__nav",
           "kind": "组件",
@@ -4124,20 +4159,6 @@
       "kind": "组件",
       "file": "components-structure.css",
       "classes": [
-        {
-          "name": "site-nav__link",
-          "selector": ".site-nav__link",
-          "kind": "组件",
-          "note": "",
-          "file": "components-structure.css"
-        },
-        {
-          "name": "is-active",
-          "selector": ".site-nav__link.is-active",
-          "kind": "组件",
-          "note": "当前项：只换文字色，不加底块。⚠️ 原先是 surface-tint 底 + 8px 圆角。两/三层式里导航行上方紧贴一条分隔线，圆角的弧边与直线相接，视觉上像「贴纸压住了线」。改成品牌色文字 + 加粗：没有边角冲突，也仍然比未选中项明显。⚠️ 不要用下划线补强调：导航行下方就是页头底边，两条线会打架。⚠️ 必须补 :hover —— 通用的 hover 规则会把字色改成 heading，盖掉品牌色，「这是当前页」当场消失。",
-          "file": "components-structure.css"
-        },
         {
           "name": "site-nav--docs",
           "selector": ".site-nav--docs",

@@ -4299,6 +4299,9 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
    ⚠️ left / right 用负的槽宽，把按钮放进视口的 padding 槽里 ——
       内容因此不会被挡。 */
 
+/* 前后按钮 = 纯图标：无底、无边框、无阴影，颜色跟容器文字走
+   （压浅底是深图标、压深底是白图标）。可点击区仍是整颗按钮尺寸，
+   反馈靠颜色变化而不是底块——底块会遮住图上的内容。 */
 .carousel__arrow {
   position: absolute;
   top: 50%;
@@ -4310,21 +4313,14 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   width: var(--control-h);
   height: var(--control-h);
   padding: 0;
-  border: var(--border-width) solid var(--border-default);
-  border-radius: var(--radius-pill);
-  background: var(--surface-card);
-  color: var(--text-body);
+  border: 0;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
-  box-shadow: var(--shadow-card);
-  transition:
-    background-color var(--motion-color),
-    border-color var(--motion-color),
-    color var(--motion-color);
+  transition: color var(--motion-color);
 }
 
 .carousel__arrow:hover:not(:disabled) {
-  background: var(--surface-subtle);
-  border-color: var(--border-strong);
   color: var(--text-heading);
 }
 
@@ -4334,15 +4330,65 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 }
 
 /* 到头了：禁用而不是隐藏。按钮消失会让「还有没有下一张」变成猜的
-   —— 而禁用态正好回答了这个问题。 */
+   —— 而禁用态正好回答了这个问题。弱化用透明度不用换灰：按钮已改
+   纯图标、颜色继承容器文字（深色底上是白），固定灰在深底上会
+   整个隐身——透明度在浅深底上都成立。 */
 .carousel__arrow:disabled {
-  color: var(--text-muted);
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.45;
 }
 
 .carousel__arrow--prev { left: var(--space-1); }
 .carousel__arrow--next { right: var(--space-1); }
+
+/* ---------- 按钮位置（arrow-position） ----------
+   inside = 按钮贴图内缘：按钮槽收小，按钮压到画面上——窄容器下
+   内容最大化；压图后图标明暗建议配 controls-tone 显式定，
+   图上关键内容避开左右边缘。outside（默认）不挂类，槽保持全宽。 */
+.carousel--arrow-inside {
+  --carousel-gutter: var(--space-2);
+}
+
+/* ---------- 控件明暗档（controls-tone） ----------
+   图的整体明暗由使用方选定：暗图配 light（亮色控件）、亮图配 dark。
+   auto（默认，不挂类）跟容器文字色走。整组亮暗混一时不做——
+   控件是同一套颜色，按主体内容选一边。 */
+.carousel--tone-light .carousel__arrow {
+  color: rgb(255 255 255 / 0.85);
+}
+.carousel--tone-light .carousel__arrow:hover:not(:disabled) {
+  color: #fff;
+}
+.carousel--tone-light .carousel__dot-mark {
+  background: rgb(255 255 255 / 0.4);
+}
+.carousel--tone-light .carousel__dot:hover .carousel__dot-mark {
+  background: rgb(255 255 255 / 0.7);
+}
+.carousel--tone-light .carousel__dot--active .carousel__dot-mark {
+  background: #fff;
+}
+.carousel--tone-light .carousel__dot-progress {
+  background: rgb(0 0 0 / 0.55);
+}
+.carousel--tone-dark .carousel__arrow {
+  color: rgb(0 0 0 / 0.65);
+}
+.carousel--tone-dark .carousel__arrow:hover:not(:disabled) {
+  color: rgb(0 0 0 / 0.95);
+}
+.carousel--tone-dark .carousel__dot-mark {
+  background: rgb(0 0 0 / 0.3);
+}
+.carousel--tone-dark .carousel__dot:hover .carousel__dot-mark {
+  background: rgb(0 0 0 / 0.55);
+}
+.carousel--tone-dark .carousel__dot--active .carousel__dot-mark {
+  background: rgb(0 0 0 / 0.85);
+}
+.carousel--tone-dark .carousel__dot-progress {
+  background: rgb(255 255 255 / 0.8);
+}
 
 /* 纵向：按钮改到上下，坐标系跟着换。上下的留白由 padding-block 给 ——
    ⚠️ 纵向的下按钮不能落在 padding-inline 上（那是左右），

@@ -6,6 +6,9 @@
       `carousel--${effect}`,
       `carousel--${direction}`,
       { 'carousel--paused': !running, 'carousel--loop': loopEffective },
+      controlsTone === 'light' ? 'carousel--tone-light' : '',
+      controlsTone === 'dark' ? 'carousel--tone-dark' : '',
+      arrowPosition === 'inside' ? 'carousel--arrow-inside' : '',
     ]"
     role="region"
     aria-roledescription="carousel"
@@ -165,10 +168,18 @@ const props = withDefaults(
     perView?: 1 | 2 | 3 | 4 | 5;
     /** 显示前后按钮 */
     arrow?: boolean;
+    /** 前后按钮在画面外（默认：两侧留按钮槽，不遮挡内容）还是
+        画面内（贴图内缘，窄容器下内容最大化）。inside 时按钮压图，
+        建议配 controls-tone 显式定明暗；图上关键内容避开左右边缘 */
+    arrowPosition?: "outside" | "inside";
     /** 显示指示点。多张并排时默认关 */
     indicators?: boolean;
     /** 触摸滑动。不传时按方向定：横向开、纵向关 */
     swipe?: boolean;
+    /** 控件（前后按钮与指示点）的明暗档。auto 跟随容器文字色；
+        图是暗的配 light（亮色控件）、图是亮的配 dark。整组内容
+        亮暗混一时不支持，由使用方按主体内容选定 */
+    controlsTone?: "auto" | "light" | "dark";
     /** 这一组内容的名称（读屏用） */
     label?: string;
   }>(),
@@ -182,8 +193,10 @@ const props = withDefaults(
     effect: "slide",
     perView: 1,
     arrow: true,
+    arrowPosition: "outside",
     indicators: undefined,
     swipe: undefined,
+    controlsTone: "auto",
     label: "",
   },
 );

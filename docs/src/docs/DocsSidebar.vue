@@ -24,7 +24,15 @@
     show-mode-toggle
     @update:mode="setSidebarMode($event)"
     @navigate="onNavigate"
-  />
+  >
+    <!-- 品牌区放青鸾 logo：浅色主题用彩版，深色主题切反白版
+         （两张 img 各带 aria，读屏只念第一张）。mini 窄条下靠
+         max-width 自缩；不传 #brand-compact，回退用 #brand。 -->
+    <template #brand>
+      <img class="sidebar-logo" :src="logoNormal" alt="青鸾 QINGLUAN · 通用 UI 规范" />
+      <img class="sidebar-logo sidebar-logo--inverse" :src="logoInverse" alt="" aria-hidden="true" />
+    </template>
+  </UiSideNav>
 </template>
 
 <script setup lang="ts">
@@ -32,6 +40,8 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { UiSideNav } from "@/vue";
 import { NAV_LINKS } from "./site";
 import { COMPONENT_NAV } from "./component-nav";
+import logoNormal from "../../demo/qingluan-logo.svg";
+import logoInverse from "../../demo/qingluan-logo-inverse.svg";
 import {
   closeSidebar,
   currentFile,
@@ -81,7 +91,7 @@ const GROUPS: Array<{ id: string; title: string; files: string[] }> = [
     title: "组件",
     files: ["form.html", "components.html", "icon-picker.html", "classes.html"],
   },
-  { id: "blocks", title: "区块", files: ["blocks.html", "block-form.html", "block-login.html", "block-list.html", "block-detail.html", "block-shell.html"] },
+  { id: "blocks", title: "区块", files: ["blocks.html", "block-form.html", "block-login.html", "block-list.html", "block-detail.html", "block-shell.html", "block-hero.html"] },
   { id: "guide", title: "指南", files: ["i18n.html", "images.html", "pages.html", "patterns.html"] },
 ];
 
@@ -182,3 +192,37 @@ function onNavigate(item: { href?: string }): void {
   if (item.href && sidebarIsOverlay.value) closeSidebar();
 }
 </script>
+
+<style scoped>
+@layer shell {
+  /* 品牌区青鸾 logo：浅色彩版 / 深色反白版，随 html[data-theme] 切换。
+     两张 img 各自带 aria，读屏只念第一张。max-width 兜 mini 窄条自缩。 */
+  .sidebar-logo {
+    display: block;
+    max-width: 100%;
+    height: 24px;
+    width: auto;
+  }
+  .sidebar-logo--inverse {
+    display: none;
+  }
+  /* :global 必须包住整个选择器——混合写法编译不出预期规则。
+     深色有两半：显式 data-theme="dark"；跟随系统（属性被移除）
+     时看 prefers-color-scheme——缺后者，系统深色下彩版字压深底
+     （实测踩到）。显式浅色不受媒体查询影响，彩版不动。 */
+  :global(html[data-theme="dark"] .sidebar-logo) {
+    display: none;
+  }
+  :global(html[data-theme="dark"] .sidebar-logo--inverse) {
+    display: block;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme]) .sidebar-logo) {
+      display: none;
+    }
+    :global(html:not([data-theme]) .sidebar-logo--inverse) {
+      display: block;
+    }
+  }
+}
+</style>

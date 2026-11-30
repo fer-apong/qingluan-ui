@@ -66,6 +66,29 @@ export const MEASURE = () => {
   const overlaps = (a, b) =>
     a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
+  /* img 的可视矩形：沿祖先把 overflow:hidden / clip 的裁剪套上去，
+     返回相交部分；完全被裁掉（轮播里非当前张溢出在 frame 外）返回 null。
+     DOM 矩形重叠 ≠ 像素可见 —— 被裁掉的图不垫底（假阳性实测踩到：
+     轮播代码块被自己的第二张图「垫」了，拉进图上压字误判）。 */
+  const visibleRect = (el) => {
+    let r = el.getBoundingClientRect();
+    let node = el.parentElement;
+    while (node && node !== document.documentElement) {
+      const cs = getComputedStyle(node);
+      if (/(hidden|clip)/.test(cs.overflow + cs.overflowX + cs.overflowY)) {
+        const pr = node.getBoundingClientRect();
+        const left = Math.max(r.left, pr.left);
+        const right = Math.min(r.right, pr.right);
+        const top = Math.max(r.top, pr.top);
+        const bottom = Math.min(r.bottom, pr.bottom);
+        if (right <= left || bottom <= top) return null;
+        r = { left, right, top, bottom };
+      }
+      node = node.parentElement;
+    }
+    return r;
+  };
+
   const hasImageBehind = (el) => {
     const rect = el.getBoundingClientRect();
     let node = el;
@@ -78,17 +101,21 @@ export const MEASURE = () => {
          祖先链上，也不在同一个父级里，而是上一层的兄弟。
          所以每往上一层都要扫一遍。
 
-         ⚠️ 两个限定缺一不可，否则会把整页图片都当成「背景」：
+         ⚠️ 三个限定缺一不可，否则会把整页图片都当成「背景」：
             · 图片必须在文字**之前**（DOM 顺序）—— 之后绘制的图不会垫在
               文字下面，那属于遮挡，不是背景
-            · 必须与文字矩形重叠 */
+            · 必须与文字矩形重叠
+            · 必须真的可见（overflow 裁剪后剩下相交部分）—— 被裁到
+              可视区外的溢出图不是背景 */
       const scope = node.parentElement;
       if (scope) {
         for (const img of scope.querySelectorAll("img, video, canvas, picture")) {
           if (node.contains(img)) continue;
           /* el 在 img 之后 ⇒ 图片先绘制 */
           if (!(img.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
-          if (overlaps(rect, img.getBoundingClientRect())) return true;
+          const vis = visibleRect(img);
+          if (!vis) continue;
+          if (overlaps(rect, vis)) return true;
         }
       }
       node = node.parentElement;

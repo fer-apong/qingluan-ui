@@ -7,6 +7,7 @@ import DemoDataTable from "./DemoDataTable.vue";
 import DemoBlockList from "./DemoBlockList.vue";
 import DemoBlockDetail from "./DemoBlockDetail.vue";
 import DemoBlockShell from "./DemoBlockShell.vue";
+import DemoBlockHero from "./DemoBlockHero.vue";
 import DemoTable from "./DemoTable.vue";
 import DemoTableCss from "./DemoTableCss.vue";
 import DemoPageShapes from "./DemoPageShapes.vue";
@@ -756,6 +757,7 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "carousel-vertical": carouselVariant("vertical"),
   "carousel-autoplay": carouselVariant("autoplay"),
   "carousel-thumbs": carouselVariant("thumbs"),
+  "carousel-tone": carouselVariant("tone"),
 
   /* 图表。⚠️ 整个演示组件走异步加载：echarts 约 172 KB gzip，
      静态引入会让 17 个页面全部下载（构建不报错，只是全站变慢）。
@@ -775,4 +777,5 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "block-list": DemoBlockList,
   "block-detail": DemoBlockDetail,
   "block-shell": DemoBlockShell,
+  "block-hero": DemoBlockHero,
 };

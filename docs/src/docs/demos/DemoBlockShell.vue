@@ -277,6 +277,12 @@ const notifyPush = ref(false);
 .shell-page__crumb {
   color: var(--text-secondary);
   font-size: var(--fs-ui);
+  /* 允许收缩：极窄视口（320）下顶栏三件套的固有宽和会超过视口，
+     当前页名让路收省略号——不收缩时整条顶栏把页面撑出横向滚动 */
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .shell-page__tools {
   margin-left: auto;
@@ -334,6 +340,13 @@ const notifyPush = ref(false);
 @media (max-width: 639.98px) {
   .shell-page__content {
     padding: var(--space-3) var(--space-4) var(--space-5);
+  }
+}
+/* 极窄视口（≤359.98）藏语言下拉：三件套的固有宽和超过 320 视口，
+   语言切换让路——真实项目收进抽屉或设置页 */
+@media (max-width: 359.98px) {
+  .shell-page__lang {
+    display: none;
   }
 }
 </style>

@@ -2807,7 +2807,7 @@ async function main() {
            顶层块的页（通栏舞台 + 独立 section）—— 软导航只换第一个
            .container 的实现会把 02 之后的章节截丢，这里按 h2 全量对账；
            再从它切走一次，确认旧顶层块被清干净、没有内容残留。 */
-        { from: "index", to: "layout", expect: "布局", multi: true, h2Count: 9 },
+        { from: "index", to: "layout", expect: "布局", multi: true, h2Count: 10 },
         { from: "layout", to: "colors", expect: "颜色系统", noStale: "垂直节奏" },
       ];
 

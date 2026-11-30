@@ -245,6 +245,32 @@ const lightboxIndex = ref(0);
 用 `v-model:index` 把轮播的当前页接到自己的缩略图上 —— 内置的指示点只是
 「一条小圆点」，商品图需要的是能看清内容的缩略图，自己写反而更好。
 
+### 控件适配：明暗档与按钮位置
+
+图是暗色的（夜景、深色渲染图）时，默认控件跟容器文字色走，压在暗图上就
+看不清了 —— `controls-tone` 把整套控件（前后按钮 + 指示点）换成亮色。
+亮色图配 `"dark"`；图与容器明暗一致时用默认 `auto`，不必传。
+
+按钮默认在画面**外**（两侧留槽，不遮挡内容）；`arrow-position="inside"`
+让按钮贴到画面内缘 —— 窄容器下内容最大化，代价是按钮压图，
+所以两者常配对出现：inside 压图 + `controls-tone` 定明暗。
+
+<!-- demo-layout: stack -->
+<!-- demo: carousel-tone -->
+
+```vue
+<template>
+  <UiCarousel controls-tone="light" arrow-position="inside" label="夜景图集">
+    <UiCarouselItem label="夜景一">
+      <img src="/img/night-1.jpg" alt="城市夜景" />
+    </UiCarouselItem>
+    <UiCarouselItem label="夜景二">
+      <img src="/img/night-2.jpg" alt="星空延时" />
+    </UiCarouselItem>
+  </UiCarousel>
+</template>
+```
+
 ## ② 基础用法
 
 ```vue
@@ -321,8 +347,10 @@ const carousel = ref<InstanceType<typeof UiCarousel> | null>(null);
 | `effect` | `"slide" \| "fade" \| "card"` | `"slide"` | 切换效果 |
 | `per-view` | `1 \| 2 \| 3 \| 4 \| 5` | `1` | 一屏最多几张。**实际看容器宽度**，见下 |
 | `arrow` | `boolean` | `true` | 显示前后按钮 |
+| `arrow-position` | `"outside" \| "inside"` | `"outside"` | 前后按钮在画面外（默认，两侧留槽不遮挡内容）还是画面内（贴图内缘，窄容器下内容最大化）。inside 时按钮压图，**建议配 `controls-tone` 显式定明暗**；图上关键内容避开左右边缘 |
 | `indicators` | `boolean` | 多张时 `false`，否则 `true` | 显示指示点 |
 | `swipe` | `boolean` | 横向 `true`、纵向 `false` | 触摸滑动 |
+| `controls-tone` | `"auto" \| "light" \| "dark"` | `"auto"` | 控件（前后按钮 + 指示点）的明暗档。`auto` 跟容器文字色；**暗图配 `light`、亮图配 `dark`** |
 | `label` | `string` | `"轮播图"` | 这一组内容的名称（读屏用） |
 
 **`per-view` 是上限，不是承诺。** 容器宽 900px 时写 4 也只显示 3 张 ——
@@ -382,6 +410,15 @@ const carousel = ref<InstanceType<typeof UiCarousel> | null>(null);
 
 ## ⑤ 边界
 
+- **`arrow-position="inside"` 时按钮压在画面上。** 组件默认把按钮放在
+  两侧的槽里（不遮挡内容）是有实测理由的：压图的按钮曾挡住图上的标题
+  （重叠约 20px）才改成留槽。inside 把选择权交回使用方——窄容器下
+  内容最大化，代价是图上左右边缘不要放关键内容，且**建议配
+  `controls-tone`**（按钮明暗继承容器文字色，压在明暗相反的图上会看不清）。
+- **控件明暗是整组一档，不做逐张自适应。** `controls-tone` 由使用方按
+  整组内容的主体明暗选定（维护者裁定：亮暗混杂的一组图不支持）——
+  控件是同一套颜色，只能顾一头；明暗混排的图组自己挑一档或在图上垫
+  半透明底（见「图片」页压字的做法）。
 - **没有暂停按钮。** 自动播放时，视觉上的停止入口靠「鼠标移上去」和
   「键盘焦点进去」。**纯读屏用户、不移动焦点、不悬停鼠标时没有可见的停止
   入口** —— 项目要求 WCAG A 级合规时，自己放一个按钮调 `pause()`

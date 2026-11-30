@@ -105,6 +105,28 @@ describe("UiCarousel 结构", () => {
     expect(w.find(".carousel__arrow").exists()).toBe(false);
     expect(w.find(".carousel__dot").exists()).toBe(false);
   });
+
+  it("controlsTone 挂对应档位类，auto 不挂", async () => {
+    const auto = await mountCarousel({ controlsTone: "auto" });
+    expect(auto.find(".carousel").classes()).not.toContain("carousel--tone-light");
+    expect(auto.find(".carousel").classes()).not.toContain("carousel--tone-dark");
+
+    const light = await mountCarousel({ controlsTone: "light" });
+    expect(light.find(".carousel").classes()).toContain("carousel--tone-light");
+    expect(light.find(".carousel").classes()).not.toContain("carousel--tone-dark");
+
+    const dark = await mountCarousel({ controlsTone: "dark" });
+    expect(dark.find(".carousel").classes()).toContain("carousel--tone-dark");
+    /* 控件色由 CSS 变量档承担（jsdom 不加载样式表），类是唯一挂点 */
+  });
+
+  it("arrowPosition 默认 outside 不挂类，inside 挂", async () => {
+    const def = await mountCarousel({ arrowPosition: "outside" });
+    expect(def.find(".carousel").classes()).not.toContain("carousel--arrow-inside");
+
+    const inside = await mountCarousel({ arrowPosition: "inside" });
+    expect(inside.find(".carousel").classes()).toContain("carousel--arrow-inside");
+  });
 });
 
 /* ---------- inert：看不见的不能 Tab 进去 ---------- */

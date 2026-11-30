@@ -33,8 +33,7 @@
       <div class="blockdemo__shell"><div data-demo="block-shell"></div></div>
     </div>
 
-    <pre data-block-source="DemoBlockShell.vue">
-&lt;template&gt;
+    <pre data-block-source="DemoBlockShell.vue">&lt;template&gt;
   &lt;!-- 后台外壳（演示数据：审批后台，与「列表页」「详情页」「表单页」区块同一叙事宇宙——
        这个壳就是托着那些页面跑的骨架）。
        侧栏全高；顶栏（语言 / 主色 / 深浅）；内容区独立滚动；页脚。
@@ -313,6 +312,12 @@ const notifyPush = ref(false);
 .shell-page__crumb {
   color: var(--text-secondary);
   font-size: var(--fs-ui);
+  /* 允许收缩：极窄视口（320）下顶栏三件套的固有宽和会超过视口，
+     当前页名让路收省略号——不收缩时整条顶栏把页面撑出横向滚动 */
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .shell-page__tools {
   margin-left: auto;
@@ -372,13 +377,20 @@ const notifyPush = ref(false);
     padding: var(--space-3) var(--space-4) var(--space-5);
   }
 }
+/* 极窄视口（≤359.98）藏语言下拉：三件套的固有宽和超过 320 视口，
+   语言切换让路——真实项目收进抽屉或设置页 */
+@media (max-width: 359.98px) {
+  .shell-page__lang {
+    display: none;
+  }
+}
 &lt;/style&gt;
 </pre>
   </section>
 
   <section>
     <h2>② 复制用法</h2>
-    <p class="sub"><span class="mono">①</span> 的代码块就是这个区块的<b>完整单文件组件</b>，导入已按包名
+    <p class="sub"><span class="mono sec-ref">①</span> 的代码块就是这个区块的<b>完整单文件组件</b>，导入已按包名
       <span class="mono">ui-standards</span> 写好，复制进项目注册路由即可用。菜单树在
       <span class="mono">nav</span> 里，简版列表数据在 <span class="mono">rows</span> 里。</p>
     <div class="note"><b>复制之前先读代码里的两处接缝注释。</b><span class="mono">nav</span>

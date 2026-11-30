@@ -1,5 +1,8 @@
 const http = require("http"), fs = require("fs"), path = require("path");
-const ROOT = path.resolve(__dirname, "..");
+/* 服务构建产物（dist-docs）：页面在 /docs/ 子路径、资源在 /assets/，
+   与部署结构一致。预览前先 npm run build:docs —— 这里不回源码：
+   源码页面的 .ts 入口浏览器执行不了，外壳与演示岛全空。 */
+const ROOT = path.resolve(__dirname, "..", "dist-docs");
 const TYPES = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".svg":"image/svg+xml", ".webp":"image/webp" };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split("?")[0]);
