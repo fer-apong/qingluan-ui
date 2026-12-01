@@ -13,6 +13,8 @@ import { __resetToasts, useToast } from "../composables/useToast";
      · 单行提示与两段式（标题 + 说明）的渲染差异
      · 错误语气用 role="alert"，其余是 role="status"
      · 键盘关掉一条提示后，焦点不会掉到 body
+     · 多容器并存：队列只渲染一份（最早挂载的容器）；
+       最后一个容器卸载时队列自动清空
 
    ⚠️ 容器 Teleport 到 body，所以断言要用 document 查询，
       wrapper.get() 只能看到 teleport 占位注释。
@@ -204,6 +206,73 @@ describe("UiToast 悬停暂停", () => {
     await nextTick();
     await sleep(150);
     expect(toastEls().length).toBe(1);
+  });
+});
+
+/* ---------- 多容器 ----------
+   ⚠️ 这一组守的是曾经的实际事故：文档站一页 4 个演示岛各挂一个
+      容器，点一次按钮出来 3 条一模一样的提示。注册表规则（只让
+      最早挂载的容器渲染、末容器卸载清空队列）见 useToast.ts。 */
+
+describe("UiToast 多容器", () => {
+  it("同一页挂多个容器，一条提示只渲染一份", async () => {
+    mountToast();
+    mountToast();
+    mountToast();
+    useToast().success("已保存");
+    await nextTick();
+
+    /* 非渲染者连空的 .toast-region 都不留 —— 那会让读屏多出一个
+       同名区域。整页只有一个区域、一份提示。 */
+    expect(document.body.querySelectorAll(".toast-region")).toHaveLength(1);
+    expect(toastEls()).toHaveLength(1);
+  });
+
+  it("最早的容器卸载后，由仍在的容器接管渲染", async () => {
+    const first = mountToast();
+    mountToast();
+    useToast().error("常驻", { duration: 0 });
+    await nextTick();
+    expect(toastEls()).toHaveLength(1);
+
+    first.unmount();
+    await nextTick();
+    /* 提示不丢：接管容器把它重新渲染出来，仍然只有一份 */
+    expect(toastEls()).toHaveLength(1);
+    useToast().info("再来一条");
+    await nextTick();
+    expect(toastEls()).toHaveLength(2);
+  });
+
+  it("卸载的容器不是渲染者时，队列照常显示", async () => {
+    mountToast(); // 渲染者：最早挂载
+    const bystander = mountToast(); // 非渲染者
+    await nextTick();
+    bystander.unmount();
+    await nextTick();
+
+    useToast().success("不受影响");
+    await nextTick();
+    expect(document.body.querySelectorAll(".toast-region")).toHaveLength(1);
+    expect(toastEls()).toHaveLength(1);
+    expect(useToast().items.value).toHaveLength(1);
+  });
+
+  it("最后一个容器卸载时清空队列与定时器", async () => {
+    const only = mountToast();
+    /* duration 0：不会被定时器自己关掉，残留只能靠末容器卸载来清 */
+    useToast().error("常驻", { duration: 0 });
+    await nextTick();
+    expect(toastEls()).toHaveLength(1);
+
+    only.unmount();
+    expect(useToast().items.value).toHaveLength(0);
+
+    /* 定时器清干净了：新容器挂载后队列照常工作 */
+    mountToast();
+    useToast().success("新的一条");
+    await nextTick();
+    expect(toastEls()).toHaveLength(1);
   });
 });
 

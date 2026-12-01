@@ -1,4 +1,4 @@
-import { readonly, ref, type Ref } from "vue";
+import { computed, onScopeDispose, readonly, ref, type Ref } from "vue";
 
 /* ============================================================
    useToast —— 轻提示队列
@@ -6,6 +6,9 @@ import { readonly, ref, type Ref } from "vue";
    为什么做成「全局队列」而不是每个组件各管各的：
    同时出现两条 Toast 时会互相遮挡，而且位置会跳。统一到一个
    容器里按顺序排，最多同时 3 条。
+
+   容器（<UiToast>）挂多个时队列只渲染一份 —— 谁渲染由本模块的
+   容器注册表决定（见下方「容器注册」），推荐仍是整页放一个。
 
    用法：
      const toast = useToast()
@@ -132,6 +135,52 @@ function push(message: string, tone: ToastTone, options: ToastOptions = {}): num
   return id;
 }
 
+/* ---------- 容器注册 ----------
+   队列是模块级单例，容器却可能挂多个。此前每个容器都把整个队列
+   渲染一遍 —— 文档站一页 4 个演示岛各挂一个容器时，点一次按钮
+   出来 3 条一模一样的提示，而代码里只调了一次 success()。
+
+   规则：只有**最早挂载且仍在**的容器渲染队列（挂载顺序数组的
+   第一个，computed 挂在它身上）；它卸载时下一个自动顶上，最后
+   一个也卸载时清空队列。「整页一个容器、放根布局」仍是推荐用法
+   —— 多容器并存不再渲染多份，只是提示只从最早的那个里出来。
+
+   ⚠️ 末容器卸载必须清空队列（连同定时器）：提示是几秒钟的界面
+      反馈，不该活在容器之外 —— 否则软导航切页后残留的提示，会在
+      下一个容器挂载时突然冒出来。清定时器是防稍后再触发一次
+      remove（虽然 filter 找不到目标时无害，但 Map 会留到那时）。 */
+const containerIds = ref<number[]>([]);
+let nextContainerId = 1;
+
+export interface ToastContainerHandle {
+  /** 本容器是否是当前的渲染者。多容器并存时只有一个为 true */
+  isActive: Readonly<Ref<boolean>>;
+}
+
+/** 仅供 <UiToast> 内部使用：登记一个渲染容器，作用域销毁时自动注销 */
+export function useToastContainer(): ToastContainerHandle {
+  const id = nextContainerId++;
+  containerIds.value = [...containerIds.value, id];
+  const isActive = computed(
+    () =>
+      /* SSR（无 document）时不参与竞选、照常渲染 —— 竞选只在浏览器
+         里进行，服务端的渲染行为与引入注册表之前一致 */
+      typeof document === "undefined" || containerIds.value[0] === id,
+  );
+  onScopeDispose(() => {
+    containerIds.value = containerIds.value.filter((x) => x !== id);
+    /* 我是最后一个容器：队列与定时器一起清 */
+    if (containerIds.value.length === 0) {
+      for (const timer of timers.values()) {
+        if (timer.handle !== null) clearTimeout(timer.handle);
+      }
+      timers.clear();
+      items.value = [];
+    }
+  });
+  return { isActive };
+}
+
 export interface UseToastReturn {
   /** 当前展示中的提示（只读） */
   items: Readonly<Ref<ToastItem[]>>;
@@ -174,4 +223,6 @@ export function __resetToasts(): void {
   timers.clear();
   items.value = [];
   nextId = 1;
+  containerIds.value = [];
+  nextContainerId = 1;
 }

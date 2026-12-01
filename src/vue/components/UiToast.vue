@@ -1,5 +1,8 @@
 <template>
-  <Teleport to="body">
+  <!-- 非当前渲染者时不挂载：多容器并存时只有最早的容器渲染队列
+       （注册表见 useToast），其余容器在 DOM 里不留任何东西 ——
+       包括空的 .toast-region，那会让读屏多出一个同名区域。 -->
+  <Teleport v-if="isActive" to="body">
     <!-- tabindex="-1"：关闭提示后把焦点收回到区域。
          提示条被移除时，焦点会掉到 body —— 键盘用户再按 Tab 从页面开头
          重新走一遍。区域本身不在 Tab 顺序里（-1），只是可编程聚焦。 -->
@@ -59,7 +62,7 @@
 <script setup lang="ts">
 import { nextTick, ref } from "vue";
 import UiIcon from "./UiIcon.vue";
-import { useToast } from "../composables/useToast";
+import { useToast, useToastContainer } from "../composables/useToast";
 
 /* ============================================================
    UiToast —— 轻提示容器
@@ -67,8 +70,10 @@ import { useToast } from "../composables/useToast";
    在应用根布局里放**一次**即可。之后任何地方调
    useToast().success(...) 都会往这里推。
 
-   ⚠️ 不要每个页面各放一个 —— 会出现多条容器叠加、
-      以及卸载后提示丢在队列里的问题。
+   挂多个容器不会再渲染多份 —— 队列只由最早挂载且仍在的容器
+   渲染（注册表在 useToast 里）；它卸载时下一个顶上，最后一个
+   卸载时队列自动清空。「整页一个」仍是推荐用法：多容器并存时
+   提示只会从最早的那个里出来，位置未必是使用方想要的。
 
    aria-live 用 polite：Toast 是「顺带告知」，不该打断用户。
    错误级用 role="alert" 单独提升，这是唯一需要打断的场景。
@@ -98,6 +103,7 @@ withDefaults(
 );
 
 const toast = useToast();
+const { isActive } = useToastContainer();
 const regionEl = ref<HTMLElement | null>(null);
 
 /* 关闭一条提示。用键盘（Enter / Space）关掉时，按钮随提示一起消失，
