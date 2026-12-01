@@ -106,6 +106,10 @@
 .monopair__why{font-size:var(--fs-sm);color:var(--text-secondary)}
 @media(max-width:900px){
   .monopair{grid-template-columns:22px 1fr;gap:6px 10px}
+  /* 样张与说明都要显式落到第二列：四个子项里只有 why 显式放置时，
+     sample 会按自动流掉进 22px 的图标列 —— 一字一行竖排
+     （真机 390 实测踩到；宽屏四列无此问题）。 */
+  .monopair__sample{grid-column:2}
   .monopair__why{grid-column:2}
 }
 
