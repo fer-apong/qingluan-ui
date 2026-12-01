@@ -102,8 +102,13 @@ const PAGES = [
    结构不符时明确警告并原样返回 —— 不要静默产出一个没外壳的页面。
    ============================================================ */
 
-/* 首帧前把侧栏形态写到 <html data-sidebar-mode>，CSS 据此定列宽 */
-const SIDEBAR_MODE_SCRIPT = `(function(){try{var m=localStorage.getItem("docs-sidebar-mode");var d=document.documentElement;if(m==="mini"||m==="hidden"){d.setAttribute("data-sidebar-mode",m);}else{d.setAttribute("data-sidebar-mode","full");}}catch(e){}})();`;
+/* 首帧前把侧栏档位预测到 <html data-sidebar-mode>，CSS 据此定列宽。
+   ⚠️ 这里的 1024/640 是 UiSideNav responsive 断点的镜像，只为首帧
+      不跳而存在：侧栏挂载当帧组件会发真实档位覆盖它，行为与档位的
+      唯一真相在组件里。镜像漂移会被 check:overflow 的 16 档视口扫出。
+      旧的 localStorage 记忆已随 responsive 迁移删除 —— 组件管理形态，
+      不再接受外部指定的档位。 */
+const SIDEBAR_MODE_SCRIPT = `(function(){try{var d=document.documentElement,m=window.matchMedia;d.setAttribute("data-sidebar-mode",m("(min-width: 1024px)").matches?"full":m("(min-width: 640px)").matches?"mini":"drawer");}catch(e){document.documentElement.setAttribute("data-sidebar-mode","full")}})();`;
 
 /* 侧栏占位：首帧就画出品牌与导航群的形状。
    ⚠️ 形状要像导航，不能是一整块灰矩形 —— 一整块灰块看起来像「导航
@@ -299,10 +304,9 @@ function injectShell(html: string, warn: (msg: string) => void, relPath = ""): s
     );
   }
 
-  /* 侧栏三态：这个脚本常量一直存在但从未被注入，属性要等 shell-state.ts
-     在模块加载时才写 —— 那时首帧已经画过。没有 data-sidebar-mode 时栅格
-     拿不到三态列宽，宽屏首帧会塌成单列（表现为「左侧导航闪一下才出现」）。
-     与主题脚本一起写进 <head>，在内容之前。 */
+  /* 侧栏档位：首帧预测（断点镜像组件，见 SIDEBAR_MODE_SCRIPT 注释）。
+     与主题脚本一起写进 <head>，在内容之前。侧栏挂载当帧，UiSideNav
+     responsive 会发真实档位（含初值）覆盖它。 */
   if (!out.includes("docs-sidebar-mode") && out.includes("</head>")) {
     out = out.replace("</head>", `  <script>${SIDEBAR_MODE_SCRIPT}</script>\n</head>`);
   }

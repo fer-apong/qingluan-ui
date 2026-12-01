@@ -159,6 +159,52 @@ describe("UiSideNav responsive 状态机", () => {
     expect(wrapper.emitted("update:drawerOpen")).toEqual([[false], [false]]);
   });
 
+  it("mini 档渲染跟随档位：分组标题不再渲染", async () => {
+    const bp = stubBreakpoints();
+    const wrapper = mountNav({
+      responsive: true,
+      groups: [
+        {
+          id: "g",
+          title: "运营",
+          items: [{ id: "home", label: "工作台" }],
+        },
+      ],
+    });
+    await nextTick();
+    /* full 档：分组标题渲染 */
+    expect(wrapper.find(".side-nav__group-title").exists()).toBe(true);
+
+    bp.set("sm"); bp.fire(); await nextTick();
+    /* mini 档：栏宽只剩图标位，标题读 props.mode（停在默认 full）时
+       会照常渲染进窄栏 —— 判档必须读组件实际所处的档位。 */
+    expect(wrapper.find(".side-nav__group-title").exists()).toBe(false);
+  });
+
+  it("形态按钮在 responsive 宽档下真正生效；断点跨越重置偏好", async () => {
+    const bp = stubBreakpoints();
+    const wrapper = mountNav({ responsive: true, showModeToggle: true });
+    await nextTick(); // lg → full
+    wrapper.find(".side-nav__mode-btn").trigger("click");
+    await nextTick();
+    /* 此前按钮只发事件不写状态机 —— 类名停在 full，点了等于没点 */
+    expect(wrapper.find(".side-nav").classes()).toContain("side-nav--mini");
+    expect(wrapper.emitted("update:mode")?.at(-1)).toEqual(["mini"]);
+
+    /* 断点跨越重新定档：用户偏好让位（跟手不如跟窗） */
+    bp.set("lg"); bp.fire(); await nextTick();
+    expect(wrapper.find(".side-nav").classes()).toContain("side-nav--full");
+  });
+
+  it("抽屉档没有形态切换按钮（点不动的按钮比没有按钮更糟）", async () => {
+    const bp = stubBreakpoints();
+    const wrapper = mountNav({ responsive: true, showModeToggle: true, drawerOpen: true });
+    await nextTick();
+    bp.set("xs"); bp.fire(); await nextTick();
+    expect(wrapper.find(".side-nav").classes()).toContain("side-nav--drawer");
+    expect(wrapper.find(".side-nav__mode-btn").exists()).toBe(false);
+  });
+
   it("非 responsive：不挂断点监听，mode 仍由属性驱动", async () => {
     const matchMediaSpy = vi.fn(() => ({
       matches: false,

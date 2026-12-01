@@ -187,7 +187,8 @@ const groups: SideNavGroup[] = [
 
 **底部的形态切换按钮只在 `full` ↔ `mini` 之间往返**，不进入 `hidden`。
 进入 `hidden` 之后侧栏已经不可见，按钮跟着一起消失；由使用方在外部
-提供的入口负责唤出。
+提供的入口负责唤出。抽屉形态下按钮不渲染——抽屉里没有 full / mini
+之分，没有可切的档位。
 
 ## ② 基础用法
 
@@ -307,6 +308,10 @@ onBeforeUnmount(() => unbind?.());
 （`drawer`）。当前档位经 `update:mode` 通知——把手按钮「只在抽屉态
 显示」写成 `v-if="mode === 'drawer'"` 即可；断点切换跨档时抽屉自动收。
 
+配 `show-mode-toggle` 时，宽档内展开 / 收窄由组件自己切换（断点决定
+档位，宽档内的展开与否是用户偏好）；断点跨越时回到断点档，偏好让位。
+抽屉档下该按钮不渲染。
+
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
@@ -354,7 +359,7 @@ const drawerOpen = ref(false);
 | `mode` | `"full" \| "mini" \| "hidden"` | `"full"` | 形态，配 `v-model:mode` |
 | `brand` | `string` | `""` | 品牌名；也可用 `#brand` / `#brand-compact` 插槽 |
 | `label` | `string` | `"主导航"` | 导航的可访问名称（`<nav aria-label>`） |
-| `showModeToggle` | `boolean` | `false` | 显示底部形态切换按钮，只在 `full` ↔ `mini` 间切换 |
+| `showModeToggle` | `boolean` | `false` | 显示底部形态切换按钮，只在 `full` ↔ `mini` 间切换；抽屉形态下不渲染 |
 | `defaultIcon` | `string` | `"circle"` | 一级项没配 `icon` 时的兜底图标 |
 | `drawer` | `boolean` | `false` | 抽屉形态：组件脱离文档流挂成 fixed 覆盖层（off-canvas 隐藏），由你的视口断点驱动（窄屏置 `true`）。抽屉态恒以 `full` 形态渲染 |
 | `drawerOpen` | `boolean` | `false` | 抽屉是否滑入，配 `v-model:drawer-open`。仅 `drawer` 态有意义；遮罩点击 / `Esc` / 抽屉里点导航项时组件会把它置回 `false` |
@@ -434,7 +439,7 @@ interface SideNavGroup {
 | 事件 | 参数 | 触发时机 |
 |---|---|---|
 | `navigate` | `(item: SideNavItem) => void` | 点击叶子项。`href` 也在 payload 里，跳不跳由你定 |
-| `update:mode` | `(mode: SideNavMode) => void` | 点底部形态切换按钮时，只发 `"full"` 或 `"mini"` |
+| `update:mode` | `(mode: SideNavMode) => void` | 点底部形态切换按钮时发 `"full"` 或 `"mini"`；`responsive` 态下档位变化（含挂载初值）也经它通知 |
 | `update:drawer-open` | `(value: boolean) => void` | 抽屉态下遮罩点击 / `Esc` / 点导航项时发出 `false`——用 `v-model:drawer-open` 接住即可 |
 
 **方法**（通过模板 ref 调用）：

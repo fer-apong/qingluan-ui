@@ -764,10 +764,12 @@ img.<span class="k">addEventListener</span>(<span class="k">'load'</span>, () =&
         <div class="demo__item">
           <span class="demo__lab">居中（整图作背景，不压图）</span>
           <div class="img-frame img-frame--4x3">
-            <!-- 居中档不压图、只靠文字阴影，所以必须挑一张**主体偏暗**的图：
-                 这张的中间是深色显示器，白字压得住。换成亮背景的图，
-                 文字会散掉 —— 文档正文写明了「这种情况应更换图片，不要加遮罩」。 -->
-            <img src="demo/hero-baked-demo.webp" alt="">
+            <!-- 居中档不压图、只靠文字阴影 —— 阴影只影响笔画边缘，救不了
+                 文字下方的亮部，所以图必须是「任意裁切下中心都暗」的。
+                 这里用深色渐变示意：中心亮度是常量，不随列宽漂移；
+                 真实项目换暗调照片。亮背景的图文字会散掉 ——
+                 正文写明了「这种情况应更换图片，不要加遮罩」。 -->
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='720'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='46%25' r='75%25'%3E%3Cstop offset='0' stop-color='%23333a46'/%3E%3Cstop offset='.55' stop-color='%23232833'/%3E%3Cstop offset='1' stop-color='%23141821'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='960' height='720' fill='url(%23g)'/%3E%3C/svg%3E" alt="" width="960" height="720">
             <div class="img-caption img-caption--center">
               <div class="img-caption__title">把复杂留给系统</div>
               <div class="img-caption__desc">三步完成配置</div>
@@ -838,8 +840,9 @@ img.<span class="k">addEventListener</span>(<span class="k">'load'</span>, () =&
       <br><br>
       <b>文字居中时不压图，改用文字阴影。</b>居中没有「哪一侧」，任何渐变方向都不适用；
       整图均匀压暗则会把图片蒙成灰纱，用户看不到图。
-      需要压暗的实际只是文字周围的小面积，不是整张图：
-      <code>.img-caption--center</code> 自带文字阴影，适用于任意图片。
+      <code>.img-caption--center</code> 自带的文字阴影只影响笔画边缘，
+      救不了文字下方的亮部 —— 居中档对图有要求：选「中心暗、且任意
+      裁切下都暗」的图（见上方演示的深色渐变），不是任意图片都压得住。
       <br><br>
       <b>文字块只负责定位、白字与内边距。</b>需要在标题旁放按钮或排成两栏时，
       在 <code>.img-caption</code> 内自行嵌套 flex 容器，其内部结构不受限制。

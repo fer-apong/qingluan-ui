@@ -268,7 +268,13 @@ const MEASURE = () => {
      ⚠️ 宽度必须在**滚动之前**量：滚动后会多出纵向滚动条，
         可用宽少 13–17px，侧栏被压到 168–188px，看起来像列宽错了。 */
   const sidebar = document.querySelector(".docs-root__sidebar");
-  const sidebarWidth = sidebar ? Math.round(sidebar.getBoundingClientRect().width) : 0;
+  /* 宽度量 .side-nav（真正的侧栏条，宽度由组件形态类决定），
+     不量容器 —— 容器自 v3.8.4 起是恒 0 宽的栅格占位（抽屉档组件
+     自己 fixed 脱流；full/mini 档宽度由内部 .side-nav 决定）。
+     吸顶仍量容器：position: sticky 写在容器上。 */
+  const rail = document.querySelector(".docs-root__sidebar .side-nav");
+  const sidebarWidth = rail ? Math.round(rail.getBoundingClientRect().width) : 0;
+  const sidebarMode = document.documentElement.getAttribute("data-sidebar-mode") ?? "";
 
   const scrollYBefore = window.scrollY;
   window.scrollTo(0, 1200);
@@ -281,6 +287,7 @@ const MEASURE = () => {
     scrollWidth: document.documentElement.scrollWidth,
     innerWidth: iw,
     sidebarWidth,
+    sidebarMode,
     sidebarTopAfterScroll,
     /* v2 起顶部横导航已删除，页头换成了左栏侧导航 + 工具条。
        这里检查新的外壳结构：侧导航、工具条、页脚。 */
@@ -754,16 +761,33 @@ async function main() {
             });
           }
         }
-        /* 宽档下侧栏必须真的在、且吸顶。
+        /* 展开档与图标栏档下侧栏必须真的在、且吸顶。
            两种情况都会让「左侧导航消失」而任何既有断言都不报：
-             · 列宽塌成 0（这里查宽度）
-             · position: sticky 没生效，跟着页面滚走（查滚动后 top） */
-        if (width >= 880) {
+             · 列宽塌成 0（这里查侧栏条宽度）
+             · position: sticky 没生效，跟着页面滚走（查滚动后 top）
+           断点跟组件的 responsive 档位走（≥1024 full、640–1023 mini），
+           不在探针里另立一份断点真相；抽屉档（<640）是覆盖层不占栅格，
+           不在此列。 */
+        if (width >= 1024) {
           if (m.sidebarWidth < 200) {
             failures.push({
               page: name,
               width,
-              reason: `侧栏宽度异常（${m.sidebarWidth}px，应约 220）—— 栅格列宽可能没生效`,
+              reason: `侧栏宽度异常（${m.sidebarWidth}px，应约 220）—— 展开档列宽可能没生效（档位：${m.sidebarMode || "无"}）`,
+            });
+          } else if (m.sidebarTopAfterScroll !== 0) {
+            failures.push({
+              page: name,
+              width,
+              reason: `侧栏没有吸顶（滚动 1200px 后 top=${m.sidebarTopAfterScroll}）—— position: sticky 未生效`,
+            });
+          }
+        } else if (width >= 640) {
+          if (m.sidebarWidth < 40 || m.sidebarWidth > 80) {
+            failures.push({
+              page: name,
+              width,
+              reason: `图标栏宽度异常（${m.sidebarWidth}px，应约 56）—— mini 档列宽可能没生效（档位：${m.sidebarMode || "无"}）`,
             });
           } else if (m.sidebarTopAfterScroll !== 0) {
             failures.push({

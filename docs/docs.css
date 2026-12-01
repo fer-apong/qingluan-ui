@@ -760,86 +760,86 @@ span.mid {
   font-weight: var(--fw-medium);
 }
 
-/* ---------- 窄屏 / 宽屏：侧栏的两种存在方式 ----------
-   mobile-first：基础档写「窄屏」，min-width 之后才变回三态栅格。
+/* ---------- 侧栏栅格：布局跟随组件档位，不再有自己的媒体查询 ----------
+   侧栏（UiSideNav responsive）是断点的唯一真相：≥1024 full、
+   640–1023 mini、<640 drawer。档位经 shell-state 写到
+   html[data-sidebar-mode]，这里按属性值切栅格 —— 属性只在组件真的
+   处于那一档时才是那个值，所以不需要 media query，也就不存在
+   「视觉断点与行为断点两份真相」（旧的 880 媒体查询已删）。
 
-   ⚠️ 这里有个必须带属性前缀的原因：宽屏的三态列宽规则
-      （html[data-sidebar-mode="hidden"] .docs-root，权重 0,2,1）
-      会赢过裸的 .docs-root（0,1,0）。窄屏下侧栏是 position: fixed
-      不占栅格，一旦 first column 仍是 0，正文会被塞进 0 宽那一列，
-      整页塌成一条竖线（实测过的错误）。所以基础档也带属性前缀，
-      靠源码顺序压过三态规则。
+   ⚠️ 属性规则（0,2,1）压过裸的 .docs-root（0,1,0），基础档不用带
+      属性前缀，靠它兜住首帧（属性落地前的安全默认：单列 + 抽屉档）。
+   ⚠️ 想改侧栏收起的时机，改的是组件的断点，不是这里的样式 ——
+      这里不出现任何断点值。 */
 
-   ⚠️ 断点 880 不是栅格档位。它由「侧栏 220 + 正文最低可读宽」
-      推出来，与 sm/md/lg/xl/xxl 没有对应关系，不要改成一个漂亮的
-      整数去「对齐栅格」。 */
-/* 基础档（窄屏）：单列，侧栏变覆盖层。
-   ⚠️ 这条选择器要压过第一个 .docs-root 的默认列宽（同为 0,1,0 类），
-      所以必须靠源码顺序 —— 它是后写的，同权重后者赢。 */
+/* 基础档（= 抽屉档，<640）：单列；侧栏容器只是栅格占位。
+   组件的 .side-nav--drawer 自己是 fixed 覆盖层（off-canvas、遮罩、
+   阴影都是组件的），容器收成 0 宽、去阴影，不参与视觉。
+   ⚠️ 容器必须保持脱流（position: fixed）—— 它是 .docs-root 的
+      第一个栅格子项，留在流里会把正文挤到第二行。
+   ⚠️ 首帧（属性未落地）也是这一档的样子：正文占满整宽，侧栏
+      空占位不可见。组件挂载当帧写入真实档位，栅格随之修正。 */
 .docs-root {
   grid-template-columns: minmax(0, 1fr);
 }
 
 .docs-root__sidebar {
   position: fixed;
-  inset: 0 auto 0 0;
-  height: 100vh;
-  z-index: var(--z-modal);
-  box-shadow: var(--shadow-pop);
+  width: 0;
+  overflow: visible;
+  box-shadow: none;
 }
 
-/* 窄屏：侧栏是覆盖层，主内容占满整宽 */
+/* 抽屉档不需要「正文窄、数据宽」的参差 —— 可用宽本来就接近正文行宽，
+   再限宽会让段落和表格边缘对不齐，反而更乱。 */
 .docs-columns {
   --docs-gutter: var(--space-6);
   max-width: none;
 }
 
-/* 窄屏不需要「正文窄、数据宽」的参差 —— 可用宽本来就接近正文行宽，
-   再限宽会让段落和表格边缘对不齐，反而更乱。 */
 /* ⚠️ 这条只是把限宽取消，但同样要排除演示区 —— 保持五处规则口径一致，
    否则将来某处改成 max-width: 某值 时会悄悄污染组件。 */
 .docs-columns > .container :is(p, ul:not(.md-list), ol:not(.md-list), .note, .lead, .sub):not([data-demo] *) {
   max-width: none;
 }
 
-/* ---------- 宽屏：侧栏回到栅格，正文恢复限宽 ---------- */
-@media (min-width: 880px) {
-  html[data-sidebar-mode] .docs-root {
-    grid-template-columns: var(--side-nav-width) minmax(0, 1fr);
-    max-width: none;
-  }
-  html[data-sidebar-mode="mini"] .docs-root {
-    grid-template-columns: var(--side-nav-width-mini) minmax(0, 1fr);
-  }
-  html[data-sidebar-mode="hidden"] .docs-root {
-    grid-template-columns: 0 minmax(0, 1fr);
-  }
+/* ---------- 展开档（full，≥1024）与图标栏档（mini，640–1023）：
+   侧栏回到栅格，正文恢复限宽 ---------- */
+html[data-sidebar-mode="full"] .docs-root {
+  grid-template-columns: var(--side-nav-width) minmax(0, 1fr);
+  max-width: none;
+}
+html[data-sidebar-mode="mini"] .docs-root {
+  grid-template-columns: var(--side-nav-width-mini) minmax(0, 1fr);
+}
 
-  .docs-root__sidebar {
-    /* ⚠️ 不能用 `inset: auto` 去「清掉」窄屏的 inset ——
-       它是 top/right/bottom/left 的简写，会连 top: 0 一起清掉。
-       sticky 没有 top 偏移就退化成普通元素，侧栏跟着页面滚走
-       （实测滚动 2400px 后 top: -2400，视觉上就是「左侧导航没了」）。
-       窄屏设的是 `inset: 0 auto 0 0`，这里逐项覆盖回去。 */
-    position: sticky;
-    inset: 0 auto auto 0;
-    height: 100vh;
-    z-index: var(--z-sticky);
-    box-shadow: none;
-  }
+html[data-sidebar-mode="full"] .docs-root__sidebar,
+html[data-sidebar-mode="mini"] .docs-root__sidebar {
+  /* ⚠️ 不能用 `inset: auto` 去「清掉」基座的 inset ——
+     它是 top/right/bottom/left 的简写，会连 top: 0 一起清掉。
+     sticky 没有 top 偏移就退化成普通元素，侧栏跟着页面滚走
+     （实测滚动 2400px 后 top: -2400，视觉上就是「左侧导航没了」）。
+     基座是 position: fixed，这里逐项覆盖回 sticky 栅格项。 */
+  position: sticky;
+  inset: 0 auto auto 0;
+  height: 100vh;
+  z-index: var(--z-sticky);
+  box-shadow: none;
+}
 
-  .docs-columns {
-    --docs-gutter: var(--space-10);
-    max-width: calc(
-      var(--docs-content-max) + var(--docs-toc-gap) + var(--docs-toc-w) +
-      2 * var(--docs-gutter) + var(--space-20)
-    );
-  }
+html[data-sidebar-mode="full"] .docs-columns,
+html[data-sidebar-mode="mini"] .docs-columns {
+  --docs-gutter: var(--space-10);
+  max-width: calc(
+    var(--docs-content-max) + var(--docs-toc-gap) + var(--docs-toc-w) +
+    2 * var(--docs-gutter) + var(--space-20)
+  );
+}
 
-  /* 与基础档同一套排除，见上文 */
-  .docs-columns > .container :is(p, ul:not(.md-list), ol:not(.md-list), .note, .lead, .sub):not([data-demo] *) {
-    max-width: var(--docs-prose-max);
-  }
+/* 与抽屉档同一套排除，见上文 */
+html[data-sidebar-mode="full"] .docs-columns > .container :is(p, ul:not(.md-list), ol:not(.md-list), .note, .lead, .sub):not([data-demo] *),
+html[data-sidebar-mode="mini"] .docs-columns > .container :is(p, ul:not(.md-list), ol:not(.md-list), .note, .lead, .sub):not([data-demo] *) {
+  max-width: var(--docs-prose-max);
 }
 
 /* ---------- 页脚（后台式，贴在右侧内容列底部） ----------
@@ -857,14 +857,5 @@ span.mid {
   max-width: none;
   margin-inline: 0;
   padding-inline: var(--docs-gutter, var(--space-6));
-}
-
-
-/* 窄屏侧栏覆盖层的遮罩（由 DocsSidebar 渲染） */
-.docs-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: calc(var(--z-modal) - 1);
-  background: rgba(10, 10, 10, .45);
 }
 }

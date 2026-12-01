@@ -1,29 +1,21 @@
 <template>
-  <!-- 窄屏覆盖层：点遮罩关闭。
-       ⚠️ 必须 Teleport 到 body。本组件的挂载点是 .docs-root__sidebar，
-          它 position: fixed + width: 220px + overflow: hidden ——
-          遮罩留在这里会被裁到 220px 宽：右侧区域视觉上没有变暗，
-          点上去也不会关闭导航（实测 390 视口只画到 220）。
-          挂到 body 后它按视口铺满，与侧栏的裁剪无关。 -->
-  <Teleport to="body">
-    <div
-      v-if="sidebarIsOverlay"
-      class="docs-overlay"
-      aria-hidden="true"
-      @click="closeSidebar"
-    ></div>
-  </Teleport>
-
+  <!-- 三态与抽屉全由 UiSideNav 的 responsive 状态机管理
+       （≥1024 full、640–1023 mini、<640 drawer，断点唯一真相在组件）。
+       遮罩、Esc、点导航收抽屉、焦点圈闭与还原都是组件能力，
+       这里只桥接两个跨实例的影子状态（见 shell-state）：
+         drawerOpen   工具条把手写它，组件的关闭请求写回来
+         sidenavMode  档位写到 <html data-sidebar-mode>，栅格列宽读它 -->
   <UiSideNav
     ref="sideNavRef"
     :groups="groups"
     :active-id="activeId"
-    :mode="sidebarMode"
+    responsive
+    :drawer-open="drawerOpen"
     brand="通用 UI 规范"
     label="规范目录"
-    show-mode-toggle
-    @update:mode="setSidebarMode($event)"
-    @navigate="onNavigate"
+    :show-mode-toggle="!drawerOpen"
+    @update:drawer-open="setDrawerOpen($event)"
+    @update:mode="setSidenavMode($event)"
   >
     <!-- 品牌区放青鸾 logo：浅色主题用彩版，深色主题切反白版
          （两张 img 各带 aria，读屏只念第一张）。mini 窄条下靠
@@ -36,18 +28,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { UiSideNav } from "@/vue";
 import { NAV_LINKS } from "./site";
 import { COMPONENT_NAV } from "./component-nav";
 import logoNormal from "../../demo/qingluan-logo.svg";
 import logoInverse from "../../demo/qingluan-logo-inverse.svg";
 import {
-  closeSidebar,
   currentFile,
-  setSidebarMode,
-  sidebarIsOverlay,
-  sidebarMode,
+  drawerOpen,
+  setDrawerOpen,
+  setSidenavMode,
 } from "./shell-state";
 
 /* ============================================================
@@ -63,12 +54,16 @@ import {
       site.ts 的 NAV_LINKS、vite.config.ts 的 PAGES、这里的 GROUPS。
       `scripts/check-docs-nav.mjs` 守着三者一致，漏一处就失败。
 
-   ⚠️ 用框架自己的 UiSideNav —— 文档站是它的第一个使用方，
-      三态（full / mini / hidden）与分级展开都是组件能力，
-      不在这里重复实现。
+   ⚠️ 形态与抽屉用 UiSideNav 的 responsive 状态机 —— 文档站是它的
+      使用方，三态切换、遮罩、Esc、点导航收抽屉、焦点圈闭都是
+      组件能力，不在这里重复实现。旧的私有实现（880 媒体查询 +
+      Teleport 遮罩 + document 级 Esc 监听）已随迁移删除。
 
    ⚠️ 当前页来自 shell-state 的共享 ref，不靠 props：软导航只换右侧
       内容，侧栏实例不重建。props 只在挂载时传一次，切页后就过期了。
+
+   ⚠️ 侧栏链接是 <a href>，跳转由 docs-nav.ts 全局拦截走软导航；
+      组件的 navigate 事件这里不需要接（抽屉态的收抽屉由组件完成）。
    ============================================================ */
 
 /** 分组边界用文件名划定。改导航顺序时这里同步改一次。 */
@@ -112,14 +107,6 @@ watch(
   },
   { immediate: true },
 );
-
-/* Esc 关闭覆盖层 */
-function onKeydown(event: KeyboardEvent): void {
-  if (event.key === "Escape" && sidebarIsOverlay.value) closeSidebar();
-}
-
-onMounted(() => document.addEventListener("keydown", onKeydown));
-onUnmounted(() => document.removeEventListener("keydown", onKeydown));
 
 /* 当前页在 NAV_LINKS 里没有 id，用文件名当 id —— 与 activeId 对齐。
    组件页的 id 带 components/ 前缀，与子项 id 对齐。 */
@@ -181,16 +168,6 @@ const groups = computed(() =>
     }),
   })).filter((g) => g.items.length > 0),
 );
-
-function onNavigate(item: { href?: string }): void {
-  /* 跳转不在这里做：文档站所有内部链接由 docs-nav.ts 统一拦截，
-     走「只换右侧内容」的软导航。
-
-     ⚠️ 只有窄屏覆盖层才需要收起。宽屏下无条件 closeSidebar() 会把
-        整条侧栏设成 hidden —— 点一次导航导航就没了，看起来像跳转把
-        界面弄坏了（实测踩到）。 */
-  if (item.href && sidebarIsOverlay.value) closeSidebar();
-}
 </script>
 
 <style scoped>

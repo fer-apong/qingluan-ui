@@ -34,7 +34,7 @@
            · 只给 #brand-compact    → full 也用它
            · 都没给、只传 brand 字符串 → 用默认色块 + 文字，mini 下文字隐藏 -->
     <div v-if="$slots.brand || $slots['brand-compact'] || brand" class="side-nav__brand">
-      <slot v-if="mode === 'mini' && $slots['brand-compact']" name="brand-compact" />
+      <slot v-if="effectiveMode === 'mini' && $slots['brand-compact']" name="brand-compact" />
       <slot v-else-if="$slots.brand" name="brand" />
       <slot v-else-if="$slots['brand-compact']" name="brand-compact" />
       <template v-else>
@@ -46,7 +46,10 @@
     <!-- 分组 -->
     <div class="side-nav__scroll">
       <div v-for="group in groups" :key="group.id" class="side-nav__group">
-        <span v-if="group.title && mode === 'full'" class="side-nav__group-title">
+        <!-- ⚠️ 判档用 effectiveMode 而不是 mode：responsive 态下 mode
+             归组件管（props.mode 停在默认值），分组标题 / 节点形态若读
+             mode，图标栏档会出现「栏已收窄、内容还是展开态」的两份真相。 -->
+        <span v-if="group.title && effectiveMode === 'full'" class="side-nav__group-title">
           {{ group.title }}
         </span>
 
@@ -56,7 +59,7 @@
               :item="item"
               :depth="0"
               :active-id="activeId"
-              :mode="mode"
+              :mode="effectiveMode"
               :default-icon="defaultIcon"
               :open-ids="openIds"
               :expanded-ids="expandedIds"
@@ -68,8 +71,10 @@
       </div>
     </div>
 
-    <!-- 底部：模式切换（可选） -->
-    <div v-if="showModeToggle" class="side-nav__foot">
+    <!-- 底部：模式切换（可选）。
+         抽屉形态不渲染：抽屉里没有 full / mini 之分，一个点不动的
+         按钮比没有按钮更糟。 -->
+    <div v-if="showModeToggle && !isDrawerForm" class="side-nav__foot">
       <button
         type="button"
         class="side-nav__mode-btn"
@@ -77,8 +82,8 @@
         :title="modeButtonLabel"
         @click="toggleMode"
       >
-        <UiIcon :name="mode === 'mini' ? 'layout-sidebar-left-expand' : 'layout-sidebar-left-collapse'" :size="20" />
-        <span v-if="mode === 'full'" class="side-nav__mode-text">{{ modeLabel }}</span>
+        <UiIcon :name="effectiveMode === 'mini' ? 'layout-sidebar-left-expand' : 'layout-sidebar-left-collapse'" :size="20" />
+        <span v-if="effectiveMode === 'full'" class="side-nav__mode-text">{{ modeLabel }}</span>
       </button>
     </div>
 
@@ -222,12 +227,14 @@ const expandedIds = ref<string[]>(props.groups.map((g) => g.id));
 /** mini 模式浮层里打开的子级父项 —— 由 SideNavNode 控制 */
 const openIds = ref<string[]>([]);
 
+/* ⚠️ 按钮文案读 effectiveMode：responsive 态下档位归组件管，
+   读 props.mode 会停在默认值，图标栏档下按钮文字是错的。 */
 const modeLabel = computed(() =>
-  props.mode === "mini" ? t("sideNav.expand") : t("sideNav.collapse"),
+  effectiveMode.value === "mini" ? t("sideNav.expand") : t("sideNav.collapse"),
 );
 
 const modeButtonLabel = computed(() =>
-  props.mode === "mini" ? t("sideNav.expand") : t("sideNav.collapse"),
+  effectiveMode.value === "mini" ? t("sideNav.expand") : t("sideNav.collapse"),
 );
 
 /* 只在 full ↔ mini 之间切换。
@@ -235,9 +242,18 @@ const modeButtonLabel = computed(() =>
    用户没有任何入口把它叫回来。hidden 的唤出入口必须由使用方放在
    侧栏之外（工具条、悬浮把手），所以这里不越界代办。
    同时按钮的文字与动作才对得上 —— 它在 mini 下写着「展开导航」，
-   就应该展开回 full，而不是继续收成 hidden。 */
+   就应该展开回 full，而不是继续收成 hidden。
+
+   responsive 态下档位归组件管，只发事件等于没发（按钮失灵）——
+   这里把宽档内的 full ↔ mini 直接写回状态机：断点决定「哪一档」，
+   宽档内展开还是收窄是用户偏好，两者叠加；断点跨越时 apply() 会
+   重写回断点档，偏好随之让位（这是刻意的设计：跟手不如跟窗）。
+   抽屉态没有 full / mini 之分，整段不响应。 */
 function toggleMode(): void {
-  emit("update:mode", props.mode === "full" ? "mini" : "full");
+  if (isDrawerForm.value) return;
+  const next = effectiveMode.value === "full" ? "mini" : "full";
+  if (props.responsive) responsiveMode.value = next;
+  emit("update:mode", next);
 }
 
 /* ============================================================
@@ -380,9 +396,11 @@ function toggleFlyout(id: string): void {
   else openIds.value = openIds.value.filter((x) => x !== id);
 }
 
-/** SideNavNode 的 toggle 事件：full 下是内联展开，mini 下是浮层内展开 */
+/** SideNavNode 的 toggle 事件：full 下是内联展开，mini 下是浮层内展开。
+    ⚠️ 判档用 effectiveMode —— responsive 的图标栏档里 props.mode
+    停在默认值，读它会把「该弹浮层」判成「内联展开」，子级撑破窄栏。 */
 function onNodeToggle(id: string): void {
-  if (props.mode === "mini") toggleFlyout(id);
+  if (effectiveMode.value === "mini") toggleFlyout(id);
   else toggleGroup(id);
 }
 

@@ -6505,3 +6505,51 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 -
 
+## 2026-12-01 · 文档站外壳迁移抽屉态与responsive一致性修复
+
+**依据存档**：[archive/2026-12-01-文档站外壳迁移抽屉态与responsive一致性修复.md](archive/2026-12-01-文档站外壳迁移抽屉态与responsive一致性修复.md)
+
+### 新增
+
+- `UiSideNav` responsive 态下宽档的形态切换真正生效：组件把
+  full ↔ mini 写回自己的状态机（此前只 emit、组件不消费，点了等于
+  没点）。语义：断点决定档位，宽档内展开/收窄是用户偏好；断点跨越
+  时回到断点档，偏好让位。抽屉形态下该按钮不再渲染。
+- `side-nav.spec.ts` 补 3 个 responsive 一致性用例：mini 档分组标题
+  不渲染 / 形态按钮写回状态机 / 抽屉档无按钮。此前只断言类名与事件，
+  测不出渲染分叉。
+- 文档站抽屉把手进工具条（只在抽屉档渲染），替代原「展开导航」
+  按钮；跨实例开合走 `shell-state.ts` 的模块级 `drawerOpen` 影子状态。
+
+### 修改
+
+- **`UiSideNav` responsive 一致性修复（v3.6.0 自带缺陷）**：模板与
+  交互判档从 `props.mode` 改为 `effectiveMode`（分组标题、节点形态、
+  mini 判定、按钮文案）——responsive 下 `props.mode` 停在默认值，
+  图标栏档「栏已收窄、内容还是展开态」（父级点击内联展开撑破窄栏、
+  无 tooltip）。手动档语义不变（两值相等，纯等价替换）。
+- **文档站侧栏迁移到 `responsive` 状态机**（待办 7 销账）：私有实现
+  整组删除——880 媒体查询状态机、Teleport 遮罩、document 级 Esc
+  监听、导航后手动收起。栅格列宽改按 `data-sidebar-mode` 属性切
+  （断点唯一真相在组件，docs.css 不再出现断点值）；首帧脚本改为
+  组件断点的镜像预测，挂载当帧被组件真实档位覆盖。产品决策：
+  抽屉断点 880→640；放弃 hidden 档与 full/mini 的 localStorage
+  记忆（responsive 契约不接受外部 mode）。
+- 组件页 `side-nav.md`：responsive 节补形态按钮语义；③ 表
+  `showModeToggle` 与 `update:mode` 行对齐新行为。
+- **探针抓到迁移的真回归并修复**：640–1023 档正文变窄后，「图片」页
+  居中图注演示的裁切构图漂移，说明文字压到亮部（p10 1.83）。加深
+  文字阴影的尝试被探针机理否掉（阴影只影响笔画边缘），按页面判据
+  「更换图片，不要加遮罩」换成深色渐变内联 SVG（中心亮度不随裁切
+  漂移）；正文「文字阴影适用于任意图片」的过强表述一并修正。
+- `check-overflow.mjs` 侧栏断言更新：宽度量 `.side-nav` 侧栏条
+  （容器自本轮起是恒 0 宽占位），断点跟组件档位（≥1024 约 220、
+  640–1023 图标栏约 56——图标栏档断言为本轮新增），不在探针里
+  另立断点真相。
+
+### 删除
+
+- 文档站私有抽屉实现：`shell-state.ts` 的断点状态机 / localStorage /
+  matchMedia 监听，`DocsSidebar.vue` 的遮罩 Teleport 与 Esc 监听，
+  `docs.css` 的 `.docs-overlay` 与 880 媒体查询栅格，工具条的
+  full↔hidden 收起按钮。
