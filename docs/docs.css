@@ -788,6 +788,15 @@ span.mid {
   width: 0;
   overflow: visible;
   box-shadow: none;
+  /* ⚠️ 抽屉档容器必须压过遮罩（--z-modal - 1）。组件把 nav 定为
+     --z-modal、遮罩低一档，但 nav 在本容器**里面**：容器带着基座
+     sticky 规则的 z-index: var(--z-sticky)（100）加 position: fixed
+     会形成层叠上下文，把整条 nav 钉在 100 层 —— 遮罩（119）盖在
+     菜单上面，看得见点不着，一点就被遮罩收掉（手机实测踩到；
+     滑入动画正常，因为 transform 在自己的层叠上下文里照常跑）。
+     容器提到 --z-modal，nav 随之整个上到遮罩之上。
+     旧实现（私有遮罩时代）的窄屏容器正是这个值。 */
+  z-index: var(--z-modal);
 }
 
 /* 抽屉档不需要「正文窄、数据宽」的参差 —— 可用宽本来就接近正文行宽，
