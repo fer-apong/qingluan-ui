@@ -298,7 +298,7 @@ onBeforeUnmount(() =&gt; toast.clear());
   <section>
     <h2>③ 组成与数据入口</h2>
     <div class="tablewrap" tabindex="0" role="region" aria-label="官网首屏区块的组成与接缝">
-      <table>
+      <table class="table table--cards">
         <caption>官网首屏区块的组成件、职责与要替换的接缝</caption>
         <thead>
           <tr>
@@ -309,56 +309,56 @@ onBeforeUnmount(() =&gt; toast.clear());
         </thead>
         <tbody>
           <tr>
-            <th scope="row">UiSiteHeader（overlay）</th>
-            <td>玻璃浮层白字页头：<span class="mono">#logo</span> 插槽放反白 logo 图 + 主导航 +
+            <th scope="row" data-label="装配件">UiSiteHeader（overlay）</th>
+            <td data-label="装配件">玻璃浮层白字页头：<span class="mono">#logo</span> 插槽放反白 logo 图 + 主导航 +
               登录与轻 CTA。overlay 只改视觉（绝对定位、透明底、文字转白），
               浅色 hero 上会看不清——对比度是使用方的责任（组件页边界明写）；
               深色底配<b>反白版 logo</b>，浅底页头用正常版</td>
-            <td>logo 的 import 换成你的文件；<span class="mono">links</span> 换成你的栏目；
+            <td data-label="职责">logo 的 import 换成你的文件；<span class="mono">links</span> 换成你的栏目；
               登录与轻 CTA 的点击行为换成真实入口</td>
           </tr>
           <tr>
-            <th scope="row">两栏栅格</th>
-            <td>发布类栅格分列：<span class="mono">grid-12</span> 容器 +
+            <th scope="row" data-label="装配件">两栏栅格</th>
+            <td data-label="装配件">发布类栅格分列：<span class="mono">grid-12</span> 容器 +
               <span class="mono">g-12 g-lg-7 / g-lg-5</span>——窄屏各占满一行（堆叠），
               ≥1024 起平分（6:6，列比可调），断点行为由栅格类承担，装配里不写两栏媒体查询</td>
-            <td>列比（7/5）按你的文案长度调整；对齐与避让是分列之外的排印，见样式注释</td>
+            <td data-label="职责">列比（7/5）按你的文案长度调整；对齐与避让是分列之外的排印，见样式注释</td>
           </tr>
           <tr>
-            <th scope="row">hero 根</th>
-            <td><span class="mono">position: relative</span> 是浮层的定位基准；
+            <th scope="row" data-label="装配件">hero 根</th>
+            <td data-label="装配件"><span class="mono">position: relative</span> 是浮层的定位基准；
               深色底是白字页头的前提。背景三层：纯色兜底 + 主色光斑（<span class="mono">color-mix</span>
               掺令牌色，换主色跟着变）+ 纵向渐变</td>
-            <td>换品牌色只动令牌，不用改结构；要浅色首屏就换普通页头形态（见 ⑤）</td>
+            <td data-label="职责">换品牌色只动令牌，不用改结构；要浅色首屏就换普通页头形态（见 ⑤）</td>
           </tr>
           <tr>
-            <th scope="row">文案区</th>
-            <td>眉题（主色浅阶 + 字距）→ 大标题 → 导语 → 信任行；
+            <th scope="row" data-label="装配件">文案区</th>
+            <td data-label="装配件">眉题（主色浅阶 + 字距）→ 大标题 → 导语 → 信任行；
               标题字号 <span class="mono">clamp()</span> 收放，窄屏不破行</td>
-            <td>全部话术换成你的产品文案；信任行写真实承诺，别把演示文案当承诺上线</td>
+            <td data-label="职责">全部话术换成你的产品文案；信任行写真实承诺，别把演示文案当承诺上线</td>
           </tr>
           <tr>
-            <th scope="row">CTA 组</th>
-            <td>主按钮 <span class="mono">btn--primary btn--lg</span>、次按钮
+            <th scope="row" data-label="装配件">CTA 组</th>
+            <td data-label="装配件">主按钮 <span class="mono">btn--primary btn--lg</span>、次按钮
               <span class="mono">btn--ghost btn--lg</span>（白字半透明底，天生配深色底）；
               页头再放一个 <span class="mono">btn--sm</span> 轻 CTA——大小档重复出现是官网常态。
               <span class="mono">flex-wrap</span> 兜窄屏换行</td>
-            <td>点击行为（演示里是 <span class="mono">note()</span> 提示）换成真实入口；
+            <td data-label="职责">点击行为（演示里是 <span class="mono">note()</span> 提示）换成真实入口；
               按钮文案与档位按你的转化策略调整</td>
           </tr>
           <tr>
-            <th scope="row">截图轮播 UiCarousel</th>
-            <td>默认形态（一屏一张、纯图标翻页钮）：四屏文档站截图，
+            <th scope="row" data-label="装配件">截图轮播 UiCarousel</th>
+            <td data-label="装配件">默认形态（一屏一张、纯图标翻页钮）：四屏文档站截图，
               边框圆角阴影浮在深底上。截图 16:10 定高
               （<span class="mono">aspect-ratio</span>）——高度不随图片加载跳动（轮播组件页 ⑤ 段）；
               两列底对齐，图挂在文案块底部</td>
-            <td><span class="mono">slides</span> 的图、标题与 <span class="mono">alt</span>
+            <td data-label="职责"><span class="mono">slides</span> 的图、标题与 <span class="mono">alt</span>
               换成你的产品截图（import 是必换接缝）；统一比例</td>
           </tr>
           <tr>
-            <th scope="row">UiToast + useToast</th>
-            <td>CTA 点击的反馈（演示里提示「未接入」）；容器整块只挂一个</td>
-            <td>接真实入口后可整个删掉</td>
+            <th scope="row" data-label="装配件">UiToast + useToast</th>
+            <td data-label="装配件">CTA 点击的反馈（演示里提示「未接入」）；容器整块只挂一个</td>
+            <td data-label="职责">接真实入口后可整个删掉</td>
           </tr>
         </tbody>
       </table>

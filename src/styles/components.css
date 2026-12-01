@@ -2202,14 +2202,15 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
       padding: 0;
     }
 
-    /* 字段是「标签：值」的 flex 行。
-       ⚠️ 顶部对齐（flex-start）是默认值，不要改成 space-between：
-          表格转卡片后读者要横向比较同一字段，末行一旦贴底就比不了了。 */
+    /* 字段是「标签：值」的流式段落。
+       ⚠️ 不要改成 display: flex 排「标签 | 值」：flex 会把单元格里的
+          inline 内容（span / b / 文本段）各自拆成独立 item 且默认
+          nowrap，长值被压缩到 min-content —— 一字一行竖排
+          （真机实测：卡片化表格几乎全部单元格都带 inline 标记）。
+          流式布局下标签是 inline 伪元素，随文本自然折行。 */
     & th,
     & td {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-2);
+      display: block;
       padding: 2px 0;
       border: 0;
       text-align: left;
@@ -2227,7 +2228,11 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 
     & [data-label]::before {
       content: attr(data-label) "：";
-      flex: none;
+      /* 标签本身不折行（「装配
+件：」比值竖排更难读），与值的
+         间隔用右边距——inline 伪元素没有 gap 可用 */
+      white-space: nowrap;
+      margin-right: var(--space-2);
       color: var(--text-secondary);
     }
 

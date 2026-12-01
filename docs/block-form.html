@@ -292,7 +292,7 @@ onBeforeUnmount(() =&gt; toast.clear());
   <section>
     <h2>③ 组成与数据入口</h2>
     <div class="tablewrap" tabindex="0" role="region" aria-label="表单区块的组成与接缝">
-      <table>
+      <table class="table table--cards">
         <caption>表单区块的组成件、职责与要替换的接缝</caption>
         <thead>
           <tr>
@@ -303,42 +303,42 @@ onBeforeUnmount(() =&gt; toast.clear());
         </thead>
         <tbody>
           <tr>
-            <th scope="row">UiPageHead（compact）</th>
-            <td>页头：标题、导语、元信息</td>
-            <td>标题与导语换成业务文案</td>
+            <th scope="row" data-label="装配件">UiPageHead（compact）</th>
+            <td data-label="装配件">页头：标题、导语、元信息</td>
+            <td data-label="职责">标题与导语换成业务文案</td>
           </tr>
           <tr>
-            <th scope="row">UiInput / UiSelect / UiCheckboxGroup</th>
-            <td>「申请信息」分组：申请标题、采购类型、申请人（默认当前登录人）、配套需求（多选）</td>
-            <td><span class="mono">form</span> 初值；类型与申请人的 <span class="mono">options</span> 换字典接口</td>
+            <th scope="row" data-label="装配件">UiInput / UiSelect / UiCheckboxGroup</th>
+            <td data-label="装配件">「申请信息」分组：申请标题、采购类型、申请人（默认当前登录人）、配套需求（多选）</td>
+            <td data-label="职责"><span class="mono">form</span> 初值；类型与申请人的 <span class="mono">options</span> 换字典接口</td>
           </tr>
           <tr>
-            <th scope="row">UiTextarea</th>
-            <td>「申请内容」分组：申请事由长文本 + 字数上限与计数</td>
-            <td>富文本编辑器自行替换该字段（见 ⑤）</td>
+            <th scope="row" data-label="装配件">UiTextarea</th>
+            <td data-label="装配件">「申请内容」分组：申请事由长文本 + 字数上限与计数</td>
+            <td data-label="职责">富文本编辑器自行替换该字段（见 ⑤）</td>
           </tr>
           <tr>
-            <th scope="row">UiUpload</th>
-            <td>「附件与偏好」分组：报价附件的选择与拖入（<span class="mono">size="sm"</span> 嵌表单）；
+            <th scope="row" data-label="装配件">UiUpload</th>
+            <td data-label="装配件">「附件与偏好」分组：报价附件的选择与拖入（<span class="mono">size="sm"</span> 嵌表单）；
               组件只管选择，不发请求</td>
-            <td><span class="mono">@select</span> 回调里拿到 <span class="mono">File[]</span>，
+            <td data-label="职责"><span class="mono">@select</span> 回调里拿到 <span class="mono">File[]</span>，
               换成你的上传请求；<span class="mono">accept</span> / 大小限制按业务调整</td>
           </tr>
           <tr>
-            <th scope="row">UiDatePicker / UiSwitch</th>
-            <td>「附件与偏好」一行三件：期望到货 + 加急 / 无需比价；日期字段半宽（短值控件不全宽），
+            <th scope="row" data-label="装配件">UiDatePicker / UiSwitch</th>
+            <td data-label="装配件">「附件与偏好」一行三件：期望到货 + 加急 / 无需比价；日期字段半宽（短值控件不全宽），
               整表字段横排（<span class="mono">fields--h</span>，见字段组件页）</td>
-            <td>日期格式按接口约定调整；开关语义按你的业务调整</td>
+            <td data-label="职责">日期格式按接口约定调整；开关语义按你的业务调整</td>
           </tr>
           <tr>
-            <th scope="row">.btn 操作行</th>
-            <td>提交申请（提交中锁定）/ 存草稿 / 取消，靠右对齐（<span class="mono">.row--end</span>），各有真实行为</td>
-            <td><span class="mono">onSubmit</span> 的 <span class="mono">setTimeout</span> 换接口；草稿与取消接你的路由</td>
+            <th scope="row" data-label="装配件">.btn 操作行</th>
+            <td data-label="装配件">提交申请（提交中锁定）/ 存草稿 / 取消，靠右对齐（<span class="mono">.row--end</span>），各有真实行为</td>
+            <td data-label="职责"><span class="mono">onSubmit</span> 的 <span class="mono">setTimeout</span> 换接口；草稿与取消接你的路由</td>
           </tr>
           <tr>
-            <th scope="row">UiToast + useToast</th>
-            <td>成功、失败、草稿三类反馈；容器整页只挂一个</td>
-            <td>无需替换</td>
+            <th scope="row" data-label="装配件">UiToast + useToast</th>
+            <td data-label="装配件">成功、失败、草稿三类反馈；容器整页只挂一个</td>
+            <td data-label="职责">无需替换</td>
           </tr>
         </tbody>
       </table>

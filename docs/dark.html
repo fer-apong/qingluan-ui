@@ -46,7 +46,7 @@
     </div>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="开启方式">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">开启方式</caption>
         <thead><tr><th scope="col">状态</th><th scope="col">页面属性</th><th scope="col">说明</th></tr></thead>
         <tbody>
@@ -69,7 +69,7 @@ import { UiDarkModeToggle } from <span class="k">"ui-standards"</span>;
 &lt;/template&gt;</pre>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="用组件">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">用组件</caption>
         <thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead>
         <tbody>
@@ -122,7 +122,7 @@ const OPTIONS: { value: ThemeMode; label: string }[] = [
 &lt;/template&gt;</pre>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="自己搭切换 UI">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">自己搭切换 UI</caption>
         <thead><tr><th scope="col">返回值</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead>
         <tbody>
@@ -163,7 +163,7 @@ const OPTIONS: { value: ThemeMode; label: string }[] = [
     <h2>02 深色取值一览</h2>
     <p class="sub">每个语义角色在深色模式下的取值与对比度。表格随主色实时重算。</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="深色取值一览">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">深色取值一览</caption>
         <thead><tr><th scope="col">角色</th><th scope="col" class="mono">深色取值</th><th scope="col" class="mono">压页面</th><th scope="col" class="mono">压卡片</th><th scope="col" class="mono">浅色取值</th></tr></thead>
         <tbody id="fullTable"></tbody>
@@ -180,7 +180,7 @@ const OPTIONS: { value: ThemeMode; label: string }[] = [
     <p class="sub">三档中性表面承载画布与卡片，品牌暗面 ink 用于有界色块，边框换成半透明白。</p>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="表面、边框与层级">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">表面、边框与层级</caption>
         <thead><tr><th scope="col">语义 token</th><th scope="col" class="mono">浅色取值</th><th scope="col" class="mono">深色取值</th><th scope="col">用途</th></tr></thead>
         <tbody>
@@ -206,7 +206,7 @@ const OPTIONS: { value: ThemeMode; label: string }[] = [
     <div class="steps" id="inkSteps"></div>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="品牌暗面 ink">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">品牌暗面 ink</caption>
         <thead><tr><th scope="col">用法</th><th scope="col">浅色模式</th><th scope="col">深色模式</th></tr></thead>
         <tbody>
@@ -227,7 +227,7 @@ const OPTIONS: { value: ThemeMode; label: string }[] = [
     <h2>04 文字</h2>
     <p class="sub">文字色取中性灰阶的亮端，压卡片全部达标。</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="文字">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">文字</caption>
         <thead><tr><th scope="col">角色</th><th scope="col" class="mono">浅色取值</th><th scope="col" class="mono">深色取值</th><th scope="col" class="mono">压卡片</th><th scope="col">用途</th></tr></thead>
         <tbody>
@@ -249,7 +249,7 @@ const OPTIONS: { value: ThemeMode; label: string }[] = [
     <p class="sub">深色底上品牌色取提亮后的档位；实心按钮的文字色由生成器按主色算好，不需要自己判断。</p>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="品牌色与实心按钮">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">品牌色与实心按钮</caption>
         <thead><tr><th scope="col">用途</th><th scope="col" class="mono">取值</th><th scope="col" class="mono">压卡片</th><th scope="col">说明</th></tr></thead>
         <tbody>
@@ -320,7 +320,7 @@ const OPTIONS: { value: ThemeMode; label: string }[] = [
     <h2>06 语义色</h2>
     <p class="sub">四组语义色各有固定色相，不参与主色推导。</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="语义色">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">语义色</caption>
         <thead><tr><th scope="col">角色</th><th scope="col" class="mono">深色 main / text</th><th scope="col" class="mono">深色 bg</th><th scope="col" class="mono">文字压底</th></tr></thead>
         <tbody id="semanticRows"></tbody>
@@ -336,7 +336,7 @@ const OPTIONS: { value: ThemeMode; label: string }[] = [
     <h2>07 组件差异</h2>
     <p class="sub">大部分组件不需要改 —— 它们引用语义变量，换一组值就换了主题。以下是需要留意的部分。</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="组件差异">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">组件差异</caption>
         <thead><tr><th scope="col">组件</th><th scope="col">深色下的取值</th></tr></thead>
         <tbody>
@@ -357,7 +357,7 @@ const OPTIONS: { value: ThemeMode; label: string }[] = [
     <h2>08 图片与媒体</h2>
     <p class="sub">图片本身不改，按类型分别处理。</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="图片与媒体">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">图片与媒体</caption>
         <thead><tr><th scope="col">情况</th><th scope="col">处理</th></tr></thead>
         <tbody>
@@ -379,28 +379,27 @@ const OPTIONS: { value: ThemeMode; label: string }[] = [
 
     <h3>验收清单</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="验收清单">
-      <table>
-<caption class="u-sr-only">验收清单</caption>
+      <caption class="u-sr-only">验收清单</caption>
         <thead><tr><th scope="col">检查项</th><th scope="col">要求</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>正文</td><td>压页面与卡片均 ≥4.5:1</td></tr>
-          <tr class="hl"><td>次要文字</td><td>压卡片 ≥4.5:1（<b>最容易漏的一项</b> —— 只验页面会漏掉卡片）</td></tr>
-          <tr><td>标题</td><td>压卡片 ≥7:1</td></tr>
-          <tr><td>品牌文字 / 链接</td><td>压卡片 ≥4.5:1</td></tr>
-          <tr><td>实心主色上的文字</td><td>≥4.35:1（翻转后的结果）</td></tr>
-          <tr><td>动作色与卡片</td><td>≥3:1（按钮要能看出是个按钮）</td></tr>
-          <tr><td>强调边框 / 焦点环</td><td>压卡片 ≥3:1</td></tr>
-          <tr><td>语义色</td><td>文字压各自底色 ≥4.5:1</td></tr>
-          <tr><td>ink 三档</td><td>明度严格递减，相邻可辨</td></tr>
-          <tr><td>图片与 logo</td><td>白底图有描边处理、深色 logo 有反白版</td></tr>
-          <tr><td>原生控件</td><td>已设 <span class="mono">color-scheme</span>，滚动条与表单跟着变</td></tr>
+          <tr><td data-label="检查项">正文</td><td data-label="要求">压页面与卡片均 ≥4.5:1</td></tr>
+          <tr><td data-label="检查项">次要文字</td><td data-label="要求">压卡片 ≥4.5:1（<b>最容易漏的一项</b> —— 只验页面会漏掉卡片）</td></tr>
+          <tr><td data-label="检查项">标题</td><td data-label="要求">压卡片 ≥7:1</td></tr>
+          <tr><td data-label="检查项">品牌文字 / 链接</td><td data-label="要求">压卡片 ≥4.5:1</td></tr>
+          <tr><td data-label="检查项">实心主色上的文字</td><td data-label="要求">≥4.35:1（翻转后的结果）</td></tr>
+          <tr><td data-label="检查项">动作色与卡片</td><td data-label="要求">≥3:1（按钮要能看出是个按钮）</td></tr>
+          <tr><td data-label="检查项">强调边框 / 焦点环</td><td data-label="要求">压卡片 ≥3:1</td></tr>
+          <tr><td data-label="检查项">语义色</td><td data-label="要求">文字压各自底色 ≥4.5:1</td></tr>
+          <tr><td data-label="检查项">ink 三档</td><td data-label="要求">明度严格递减，相邻可辨</td></tr>
+          <tr><td data-label="检查项">图片与 logo</td><td data-label="要求">白底图有描边处理、深色 logo 有反白版</td></tr>
+          <tr><td data-label="检查项">原生控件</td><td data-label="要求">已设 <span class="mono">color-scheme</span>，滚动条与表单跟着变</td></tr>
         </tbody>
-      </table>
+      
     </div>
 
     <h3>常见错误</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="常见错误">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">常见错误</caption>
         <thead><tr><th scope="col">错误</th><th scope="col">表现</th><th scope="col">正确做法</th></tr></thead>
         <tbody>

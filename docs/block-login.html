@@ -310,7 +310,7 @@ onBeforeUnmount(() =&gt; toast.clear());
   <section>
     <h2>③ 组成与数据入口</h2>
     <div class="tablewrap" tabindex="0" role="region" aria-label="登录区块的组成与接缝">
-      <table>
+      <table class="table table--cards">
         <caption>登录区块的组成件、职责与要替换的接缝</caption>
         <thead>
           <tr>
@@ -321,39 +321,39 @@ onBeforeUnmount(() =&gt; toast.clear());
         </thead>
         <tbody>
           <tr>
-            <th scope="row">.login-page + .login-card</th>
-            <td>页面装配：卡片居中、限宽 400px；卡片用 <span class="mono">card card--pad</span></td>
-            <td>页面高度、背景、品牌标题文案</td>
+            <th scope="row" data-label="装配件">.login-page + .login-card</th>
+            <td data-label="装配件">页面装配：卡片居中、限宽 400px；卡片用 <span class="mono">card card--pad</span></td>
+            <td data-label="职责">页面高度、背景、品牌标题文案</td>
           </tr>
           <tr>
-            <th scope="row">UiInput × 2</th>
-            <td>账号、密码（<span class="mono">type="password"</span> + <span class="mono">password-toggle</span> 密码可见切换），带必填验证与标错</td>
-            <td>账号口径（用户名 / 手机 / 邮箱）按你的登录方式调整</td>
+            <th scope="row" data-label="装配件">UiInput × 2</th>
+            <td data-label="装配件">账号、密码（<span class="mono">type="password"</span> + <span class="mono">password-toggle</span> 密码可见切换），带必填验证与标错</td>
+            <td data-label="职责">账号口径（用户名 / 手机 / 邮箱）按你的登录方式调整</td>
           </tr>
           <tr>
-            <th scope="row">UiField + 验证码行</th>
-            <td>标签、错误行与读屏连线由 <span class="mono">UiField</span> 接好；行内是输入框 + 占位图 + 刷新按钮，图与刷新都能换一张</td>
-            <td><b>图与判定都在后端</b>：占位图名单换成验证码接口，「验证码错误」分支对准后端响应</td>
+            <th scope="row" data-label="装配件">UiField + 验证码行</th>
+            <td data-label="装配件">标签、错误行与读屏连线由 <span class="mono">UiField</span> 接好；行内是输入框 + 占位图 + 刷新按钮，图与刷新都能换一张</td>
+            <td data-label="职责"><b>图与判定都在后端</b>：占位图名单换成验证码接口，「验证码错误」分支对准后端响应</td>
           </tr>
           <tr>
-            <th scope="row">UiCheckboxGroup（单选项）</th>
-            <td>「7 天内免登录」：单选项不带组标签的用法</td>
-            <td>勾选值的存储（cookie / localStorage）自己接</td>
+            <th scope="row" data-label="装配件">UiCheckboxGroup（单选项）</th>
+            <td data-label="装配件">「7 天内免登录」：单选项不带组标签的用法</td>
+            <td data-label="职责">勾选值的存储（cookie / localStorage）自己接</td>
           </tr>
           <tr>
-            <th scope="row">.btn--block</th>
-            <td>整行宽提交按钮；提交中 <span class="mono">btn--loading</span> + 禁用防双击</td>
-            <td><span class="mono">onSubmit</span> 的 <span class="mono">setTimeout</span> 换接口；成功后跳转</td>
+            <th scope="row" data-label="装配件">.btn--block</th>
+            <td data-label="装配件">整行宽提交按钮；提交中 <span class="mono">btn--loading</span> + 禁用防双击</td>
+            <td data-label="职责"><span class="mono">onSubmit</span> 的 <span class="mono">setTimeout</span> 换接口；成功后跳转</td>
           </tr>
           <tr>
-            <th scope="row">底部链接行</th>
-            <td>忘记密码 / 注册账号的占位链接</td>
-            <td>两个 <span class="mono">href</span> 地址</td>
+            <th scope="row" data-label="装配件">底部链接行</th>
+            <td data-label="装配件">忘记密码 / 注册账号的占位链接</td>
+            <td data-label="职责">两个 <span class="mono">href</span> 地址</td>
           </tr>
           <tr>
-            <th scope="row">UiToast + useToast</th>
-            <td>验证拦截与登录结果的反馈；容器整页只挂一个</td>
-            <td>无需替换</td>
+            <th scope="row" data-label="装配件">UiToast + useToast</th>
+            <td data-label="装配件">验证拦截与登录结果的反馈；容器整页只挂一个</td>
+            <td data-label="职责">无需替换</td>
           </tr>
         </tbody>
       </table>

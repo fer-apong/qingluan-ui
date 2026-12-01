@@ -47,7 +47,7 @@
     </div>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="预置主题">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">预置主题</caption>
         <thead><tr><th scope="col">操作</th><th scope="col">结果</th></tr></thead>
         <tbody>
@@ -102,7 +102,7 @@
     <p class="sub">当前主色的十个档位。500 档永远等于配置的主色，其余九档由它推导；换主色或换预置后整条重算。</p>
     <div class="scale" id="scale"></div>
     <div class="tablewrap" tabindex="0" role="region" aria-label="主色阶">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">主色阶</caption>
         <thead><tr><th scope="col">档位</th><th scope="col">色值</th><th scope="col">白字对比</th><th scope="col">用途</th></tr></thead>
         <tbody id="scaleTable"></tbody>
@@ -142,7 +142,7 @@
 }</pre>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="设置主色">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">设置主色</caption>
         <thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">说明</th></tr></thead>
         <tbody>
@@ -156,7 +156,7 @@
     <h3 class="subhead">onPrimary：实心面上的文字色</h3>
     <p class="sub">决定主色块上的字用什么颜色。写了就固定，不写则由对比度决定。</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="onPrimary：实心面上的文字色">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">onPrimary：实心面上的文字色</caption>
         <thead><tr><th scope="col">取值</th><th scope="col">实心底</th><th scope="col">文字</th><th scope="col">hover / active</th></tr></thead>
         <tbody>
@@ -185,7 +185,7 @@
 &lt;script&gt;<span class="c">/* THEME_BRAND_INIT_SCRIPT 的内容 */</span>&lt;/script&gt;</pre>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="主题选择器组件">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">主题选择器组件</caption>
         <thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead>
         <tbody>
@@ -195,7 +195,7 @@
       </table>
     </div>
     <div class="tablewrap" tabindex="0" role="region" aria-label="主题选择器组件">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">主题选择器组件</caption>
         <thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead>
         <tbody>
@@ -206,7 +206,7 @@
 
     <p class="sub"><span class="mono">ThemePreset</span> 的字段：</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="主题选择器组件">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">主题选择器组件</caption>
         <thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">说明</th></tr></thead>
         <tbody>
@@ -244,7 +244,7 @@ function onChange(preset: ThemePreset | null) {
     </div>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="主题选择器组件">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">主题选择器组件</caption>
         <thead><tr><th scope="col">项</th><th scope="col">位置</th><th scope="col">说明</th></tr></thead>
         <tbody>
@@ -259,7 +259,7 @@ function onChange(preset: ThemePreset | null) {
     <h3 class="subhead">「默认」槽</h3>
     <p class="sub">菜单第一项，代表项目自己生成的那个主色，与十三套预置并列。</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="「默认」槽">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">「默认」槽</caption>
         <thead><tr><th scope="col">状态</th><th scope="col">页面属性</th><th scope="col">色值来源</th></tr></thead>
         <tbody>
@@ -293,7 +293,7 @@ root.classList.add(<span class="k">"theme-switching"</span>);
 root.classList.remove(<span class="k">"theme-switching"</span>);</pre>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="运行时切换">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">运行时切换</caption>
         <thead><tr><th scope="col">要点</th><th scope="col">做法</th></tr></thead>
         <tbody>
@@ -309,22 +309,22 @@ root.classList.remove(<span class="k">"theme-switching"</span>);</pre>
     <h2>06 生成器校验</h2>
     <p class="sub">生成器写文件前跑二十二项检查（10 浅色 + 12 深色）。任一项不通过就退出并说明原因，不写出文件。</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="生成器校验">
-      <table>
+      <table class="table table--cards">
 <caption class="u-sr-only">生成器校验</caption>
         <thead><tr><th scope="col">检查项</th><th scope="col">不通过时</th></tr></thead>
         <tbody>
-          <tr><td>500 档等于配置的主色</td><td>失败 —— 配置值必须原样落地</td></tr>
-          <tr><td>色阶从浅到深单调</td><td>失败 —— 600–900 反向变亮，深色底不可用</td></tr>
-          <tr><td>色阶无塌缩</td><td>失败 —— 浅色档两两同色，色阶条出现重复块</td></tr>
-          <tr><td>主色明度在可用带内（40%–80%）</td><td>失败 —— 浅档或深档退化</td></tr>
-          <tr><td>实心动作色可承载文字（≥4.35:1）</td><td>失败；声明了 <span class="mono">onPrimary</span> 时只提示</td></tr>
-          <tr><td>700 档作正文色 ≥4.5:1</td><td>失败 —— 品牌文字在浅底上不够清楚</td></tr>
-          <tr><td>900 档可用作深色底 ≥7:1</td><td>失败 —— 深色区块上的白字不够清楚</td></tr>
-          <tr><td>白字压品牌暗面 ≥7:1</td><td>失败 —— 页脚一类深色区域读不清</td></tr>
-          <tr><td>色阶明度步进比 ≤1.8</td><td>警告，不阻断；单调、不塌缩、文字色达标即视为可用</td></tr>
-          <tr><td>中性灰阶与 <span class="mono">tokens.css</span> 一致</td><td>失败 —— 固定刻度两处不一致</td></tr>
-          <tr><td>文字色与 <span class="mono">tokens.css</span> 一致</td><td>失败 —— 逐项比对 heading / body / secondary</td></tr>
-          <tr><td>深色：正文 / 次要文字 / 标题 / 品牌文字 / 边框 / 动作色 / 语义色 / 表面彩度</td><td>失败，逐项见「深色」页第 09 节</td></tr>
+          <tr><td data-label="检查项">500 档等于配置的主色</td><td data-label="不通过时">失败 —— 配置值必须原样落地</td></tr>
+          <tr><td data-label="检查项">色阶从浅到深单调</td><td data-label="不通过时">失败 —— 600–900 反向变亮，深色底不可用</td></tr>
+          <tr><td data-label="检查项">色阶无塌缩</td><td data-label="不通过时">失败 —— 浅色档两两同色，色阶条出现重复块</td></tr>
+          <tr><td data-label="检查项">主色明度在可用带内（40%–80%）</td><td data-label="不通过时">失败 —— 浅档或深档退化</td></tr>
+          <tr><td data-label="检查项">实心动作色可承载文字（≥4.35:1）</td><td data-label="不通过时">失败；声明了 <span class="mono">onPrimary</span> 时只提示</td></tr>
+          <tr><td data-label="检查项">700 档作正文色 ≥4.5:1</td><td data-label="不通过时">失败 —— 品牌文字在浅底上不够清楚</td></tr>
+          <tr><td data-label="检查项">900 档可用作深色底 ≥7:1</td><td data-label="不通过时">失败 —— 深色区块上的白字不够清楚</td></tr>
+          <tr><td data-label="检查项">白字压品牌暗面 ≥7:1</td><td data-label="不通过时">失败 —— 页脚一类深色区域读不清</td></tr>
+          <tr><td data-label="检查项">色阶明度步进比 ≤1.8</td><td data-label="不通过时">警告，不阻断；单调、不塌缩、文字色达标即视为可用</td></tr>
+          <tr><td data-label="检查项">中性灰阶与 <span class="mono">tokens.css</span> 一致</td><td data-label="不通过时">失败 —— 固定刻度两处不一致</td></tr>
+          <tr><td data-label="检查项">文字色与 <span class="mono">tokens.css</span> 一致</td><td data-label="不通过时">失败 —— 逐项比对 heading / body / secondary</td></tr>
+          <tr><td data-label="检查项">深色：正文 / 次要文字 / 标题 / 品牌文字 / 边框 / 动作色 / 语义色 / 表面彩度</td><td data-label="不通过时">失败，逐项见「深色」页第 09 节</td></tr>
         </tbody>
       </table>
     </div>

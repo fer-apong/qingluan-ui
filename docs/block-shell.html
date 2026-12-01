@@ -409,7 +409,7 @@ const notifyPush = ref(false);
   <section>
     <h2>③ 组成与数据入口</h2>
     <div class="tablewrap" tabindex="0" role="region" aria-label="后台外壳区块的组成与接缝">
-      <table>
+      <table class="table table--cards">
         <caption>后台外壳区块的组成件、职责与要替换的接缝</caption>
         <thead>
           <tr>
@@ -420,75 +420,76 @@ const notifyPush = ref(false);
         </thead>
         <tbody>
           <tr>
-            <th scope="row">UiSideNav</th>
-            <td>侧栏：展开 / 图标栏两态、树形菜单、品牌区、底部形态切换按钮；
+            <th data-label="装配件" scope="row">UiSideNav</th>
+            <td data-label="装配件">侧栏：展开 / 图标栏两态、树形菜单、品牌区、底部形态切换按钮；
               点导航发 <span class="mono">navigate</span> 事件，跳不跳由装配层定</td>
-            <td><span class="mono">nav</span> 菜单树换成接口返回的、<b>已按权限裁剪好的</b>结果；
+            <td data-label="职责"><span class="mono">nav</span> 菜单树换成接口返回的、<b>已按权限裁剪好的</b>结果；
               <span class="mono">brand</span> 换你的产品名</td>
           </tr>
           <tr>
-            <th scope="row">侧栏状态机（装配层）</th>
-            <td><span class="mono">matchMedia</span> 视口断点（1024 / 640）驱动三态降级；
+            <th data-label="装配件" scope="row">侧栏状态机（装配层）</th>
+            <td data-label="装配件"><span class="mono">matchMedia</span> 视口断点（1024 / 640）驱动三态降级；
               跨断点会覆盖手动切换的形态（真实项目由布局系统统一管）</td>
-            <td>断点数值按你的布局调整</td>
+            <td data-label="职责">断点数值按你的布局调整</td>
           </tr>
           <tr>
-            <th scope="row">遮罩抽屉（装配层 CSS）</th>
-            <td>窄屏 fixed 滑入滑出 + 遮罩；Esc / 点遮罩 / 点导航项都关闭；
+            <th data-label="装配件" scope="row">遮罩抽屉（装配层 CSS）</th>
+            <td data-label="装配件">窄屏 fixed 滑入滑出 + 遮罩；Esc / 点遮罩 / 点导航项都关闭；
               唤出把手在侧栏<b>之外</b>（组件把这条定为使用方职责）；
               组件的 hidden 态是「0 宽 + 不可交互」，不用于抽屉</td>
-            <td>无需替换（滑入动效时长可调）</td>
+            <td data-label="职责">无需替换（滑入动效时长可调）</td>
           </tr>
           <tr>
-            <th scope="row">内容切换（装配层）</th>
-            <td><span class="mono">activeId</span> + 条件渲染，当前项高亮与页头同步；
+            <th data-label="装配件" scope="row">内容切换（装配层）</th>
+            <td data-label="装配件"><span class="mono">activeId</span> + 条件渲染，当前项高亮与页头同步；
               「去处理」按钮是壳内导航的演示</td>
-            <td>接 vue-router：<span class="mono">activeId</span> 从路由取，
+            <td data-label="职责">接 vue-router：<span class="mono">activeId</span> 从路由取，
               <span class="mono">navigate</span> 里 <span class="mono">router.push</span></td>
           </tr>
           <tr>
-            <th scope="row">工作台页</th>
-            <td>极简页：欢迎语 + 待办摘要（与列表数据对得上）+ 去处理按钮</td>
-            <td>换成你的工作台内容</td>
+            <th data-label="装配件" scope="row">工作台页</th>
+            <td data-label="装配件">极简页：欢迎语 + 待办摘要（与列表数据对得上）+ 去处理按钮</td>
+            <td data-label="职责">换成你的工作台内容</td>
           </tr>
           <tr>
-            <th scope="row">审批列表页（UiDataTable 简版）</th>
-            <td>纯表格 + 分页 + 状态胶囊；<b>完整装配见「列表页」区块</b>，
+            <th data-label="装配件" scope="row">审批列表页（UiDataTable 简版）</th>
+            <td data-label="装配件">纯表格 + 分页 + 状态胶囊；<b>完整装配见「列表页」区块</b>，
               这里只是壳的示例内容</td>
-            <td><span class="mono">rows / columns</span> 换你的数据</td>
+            <td data-label="职责"><span class="mono">rows / columns</span> 换你的数据</td>
           </tr>
           <tr>
-            <th scope="row">设置页</th>
-            <td>占位页：演示三个内容页的切换与高亮</td>
-            <td>换成你的配置面板</td>
+            <th data-label="装配件" scope="row">设置页</th>
+            <td data-label="装配件">占位页：演示三个内容页的切换与高亮</td>
+            <td data-label="职责">换成你的配置面板</td>
           </tr>
           <tr>
-            <th scope="row">顶栏（装配层）</th>
-            <td>把手（移动端）+ 当前页名 + 三件包内组件：
+            <th data-label="装配件" scope="row">顶栏（装配层）</th>
+            <td data-label="装配件">把手（移动端）+ 当前页名 + 三件包内组件：
               <span class="mono">UiBrandPicker</span>（写 <span class="mono">html[data-brand]</span> 换主色）、
               <span class="mono">UiDarkModeToggle</span>（写 <span class="mono">html[data-theme]</span> 换深浅）、
               语言下拉（切语言包上下文）。顶栏高度与侧栏品牌区同高
               （<span class="mono">--topbar-h</span>），两条底边对得齐</td>
-            <td>语言下拉在真实项目里用 <span class="mono">app.use(uiI18n)</span> 全局接；
+            <td data-label="职责">语言下拉在真实项目里用 <span class="mono">app.use(uiI18n)</span> 全局接；
               主色切换需要接入预置主题（见「开始使用」）；工具项按你的业务增删</td>
           </tr>
           <tr>
-            <th scope="row">UiCard（内容分组）</th>
-            <td>工作台与设置页的卡片：待办、公告、通知偏好 —— 「卡片只留给页里
+            <th data-label="装配件" scope="row">UiCard（内容分组）</th>
+            <td data-label="装配件">工作台与设置页的卡片：待办、公告、通知偏好 —— 「卡片只留给页里
               的一块」的用法；内容区有内边距，页面不贴边</td>
-            <td>换成你的内容；不需要卡片就摊平 + 分割线</td>
+            <td data-label="职责">换成你的内容；不需要卡片就摊平 + 分割线</td>
           </tr>
           <tr>
-            <th scope="row">页脚（装配层）</th>
-            <td>内容区滚动的收尾：产品名与版本，弱化色</td>
-            <td>文案按你的产品写；不需要就删</td>
+            <th data-label="装配件" scope="row">页脚（装配层）</th>
+            <td data-label="装配件">内容区滚动的收尾：产品名与版本，弱化色</td>
+            <td data-label="职责">文案按你的产品写；不需要就删</td>
           </tr>
           <tr>
-            <th scope="row">UiPageHead（fluid）</th>
-            <td>每个内容页的标题与导语；页头随内容切换</td>
-            <td>各页文案按你的业务写</td>
+            <th data-label="装配件" scope="row">UiPageHead（fluid）</th>
+            <td data-label="装配件">每个内容页的标题与导语；页头随内容切换</td>
+            <td data-label="职责">各页文案按你的业务写</td>
           </tr>
         </tbody>
+              <caption>后台外壳区块的组成件、职责与要替换的接缝</caption>
       </table>
     </div>
   </section>

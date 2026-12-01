@@ -115,7 +115,7 @@
 
     <h3>状态一览</h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="状态一览">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">状态一览</caption>
         <thead><tr><th scope="col">状态</th><th scope="col">边框</th><th scope="col">阴影</th><th scope="col">说明</th></tr></thead>
         <tbody>
@@ -1155,22 +1155,21 @@ range2.style.setProperty(<span class="k">'--range-to'</span>, (1 - high / max) *
   <section>
     <h2>17 移动端与无障碍</h2>
     <div class="tablewrap" tabindex="0" role="region" aria-label="移动端与无障碍">
-      <table>
-<caption class="u-sr-only">移动端与无障碍</caption>
+      <caption class="u-sr-only">移动端与无障碍</caption>
         <thead><tr><th scope="col">要点</th><th scope="col">做法</th><th scope="col">为什么</th></tr></thead>
         <tbody>
-          <tr><td>行内小按钮的折中</td><td>标签里的删除按钮视觉 14px，点击区撑到 <b>24×24</b>（WCAG 2.2 底线）</td><td>做到 44px 会盖住相邻标签，反而更容易误触。这类行内删除按钮用 24px，表单主体控件仍按 40/44px</td></tr>
-          <tr class="hl"><td>触摸目标 ≥44px</td><td><code>@media (max-width:767px), (pointer:coarse)</code></td><td>苹果人机界面指南的底线。用<b>双条件</b>而不仅是宽度——iPad 有 768/1024px 宽，但一样是用手指点，只按宽度判断会漏掉它。输入框、按钮、步进器、开关、图标按钮都会提到 44px，大号 48px 控件保持不变</td></tr>
-          <tr><td>软键盘类型</td><td>手机号用 <code>type="tel"</code>，邮箱 <code>type="email"</code>，数字 <code>inputmode="numeric"</code></td><td>唤起对应键盘，减少输入错误</td></tr>
-          <tr><td>字号不小于 16px</td><td>手机端输入框字号 ≥16px</td><td>iOS Safari 在字号小于 16px 时会自动放大页面</td></tr>
-          <tr><td>自动填充属性</td><td><code>autocomplete="name" / "tel" / "email"</code></td><td>让浏览器和密码管理器能填，用户少打字</td></tr>
-          <tr><td>错误提示用文字</td><td>不能只靠红色边框表示错误</td><td>色盲用户分辨不出，必须配文字说明</td></tr>
-          <tr><td>焦点可见</td><td>不要 <code>outline: none</code> 而不给替代</td><td>键盘用户会完全迷失位置</td></tr>
-          <tr><td>标签关联</td><td><code>&lt;label for="id"&gt;</code> 或把 input 包在 label 里</td><td>点标签能聚焦输入框，读屏软件也能正确朗读。表单里每个 <code>label</code> 都要能对上 <code>id</code>，只写文字不算关联</td></tr>
-          <tr><td>按钮显式声明 type</td><td>所有非提交按钮写 <code>type="button"</code></td><td><code>&lt;button&gt;</code> 在 <code>&lt;form&gt;</code> 里默认是 <code>type="submit"</code>——删除文件、清除输入这类按钮会顺手提交整张表单</td></tr>
-          <tr><td>必填与错误</td><td><code>required</code> / <code>aria-invalid</code> / <code>aria-describedby</code></td><td>读屏软件需要这些属性才能播报状态</td></tr>
+          <tr><td data-label="要点">行内小按钮的折中</td><td data-label="做法">标签里的删除按钮视觉 14px，点击区撑到 <b>24×24</b>（WCAG 2.2 底线）</td><td data-label="为什么">做到 44px 会盖住相邻标签，反而更容易误触。这类行内删除按钮用 24px，表单主体控件仍按 40/44px</td></tr>
+          <tr><td data-label="要点">触摸目标 ≥44px</td><td data-label="做法"><code>@media (max-width:767px), (pointer:coarse)</code></td><td data-label="为什么">苹果人机界面指南的底线。用<b>双条件</b>而不仅是宽度——iPad 有 768/1024px 宽，但一样是用手指点，只按宽度判断会漏掉它。输入框、按钮、步进器、开关、图标按钮都会提到 44px，大号 48px 控件保持不变</td></tr>
+          <tr><td data-label="要点">软键盘类型</td><td data-label="做法">手机号用 <code>type="tel"</code>，邮箱 <code>type="email"</code>，数字 <code>inputmode="numeric"</code></td><td data-label="为什么">唤起对应键盘，减少输入错误</td></tr>
+          <tr><td data-label="要点">字号不小于 16px</td><td data-label="做法">手机端输入框字号 ≥16px</td><td data-label="为什么">iOS Safari 在字号小于 16px 时会自动放大页面</td></tr>
+          <tr><td data-label="要点">自动填充属性</td><td data-label="做法"><code>autocomplete="name" / "tel" / "email"</code></td><td data-label="为什么">让浏览器和密码管理器能填，用户少打字</td></tr>
+          <tr><td data-label="要点">错误提示用文字</td><td data-label="做法">不能只靠红色边框表示错误</td><td data-label="为什么">色盲用户分辨不出，必须配文字说明</td></tr>
+          <tr><td data-label="要点">焦点可见</td><td data-label="做法">不要 <code>outline: none</code> 而不给替代</td><td data-label="为什么">键盘用户会完全迷失位置</td></tr>
+          <tr><td data-label="要点">标签关联</td><td data-label="做法"><code>&lt;label for="id"&gt;</code> 或把 input 包在 label 里</td><td data-label="为什么">点标签能聚焦输入框，读屏软件也能正确朗读。表单里每个 <code>label</code> 都要能对上 <code>id</code>，只写文字不算关联</td></tr>
+          <tr><td data-label="要点">按钮显式声明 type</td><td data-label="做法">所有非提交按钮写 <code>type="button"</code></td><td data-label="为什么"><code>&lt;button&gt;</code> 在 <code>&lt;form&gt;</code> 里默认是 <code>type="submit"</code>——删除文件、清除输入这类按钮会顺手提交整张表单</td></tr>
+          <tr><td data-label="要点">必填与错误</td><td data-label="做法"><code>required</code> / <code>aria-invalid</code> / <code>aria-describedby</code></td><td data-label="为什么">读屏软件需要这些属性才能播报状态</td></tr>
         </tbody>
-      </table>
+      
     </div>
   </section>
 
@@ -1204,7 +1203,7 @@ range2.style.setProperty(<span class="k">'--range-to'</span>, (1 - high / max) *
     <h3>已由 Vue 组件实现</h3>
     <p class="sub">这些控件的视觉与行为在组件库中，不需要在本页重画一遍。</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="已由 Vue 组件实现">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">已由 Vue 组件实现</caption>
         <thead><tr><th scope="col">控件</th><th scope="col">组件</th><th scope="col">说明</th></tr></thead>
         <tbody>

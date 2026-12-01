@@ -18,7 +18,7 @@ export interface NavLink {
 }
 
 /** 包版本与规范定稿日期。改版时只改这一处。 */
-export const VERSION = "v3.8.1 · 2026-12-01";
+export const VERSION = "v3.8.2 · 2026-12-01";
 
 /** 总览即「开始使用」—— 定位、环境、接入、分发都在这一页。 */
 export const HOME: NavLink = { file: "index.html", label: "开始使用" };

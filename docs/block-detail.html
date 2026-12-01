@@ -418,7 +418,7 @@ onBeforeUnmount(() =&gt; toast.clear());
   <section>
     <h2>③ 组成与数据入口</h2>
     <div class="tablewrap" tabindex="0" role="region" aria-label="详情区块的组成与接缝">
-      <table>
+      <table class="table table--cards">
         <caption>详情区块的组成件、职责与要替换的接缝</caption>
         <thead>
           <tr>
@@ -429,75 +429,75 @@ onBeforeUnmount(() =&gt; toast.clear());
         </thead>
         <tbody>
           <tr>
-            <th scope="row">UiBreadcrumb</th>
-            <td>「在哪一层」的语境；最后一项是当前页，组件不给链接（当前页不能点自己）</td>
-            <td>「审批列表」一项的地址按你的路由替换；标题与面包屑别写同一串文字</td>
+            <th scope="row" data-label="装配件">UiBreadcrumb</th>
+            <td data-label="装配件">「在哪一层」的语境；最后一项是当前页，组件不给链接（当前页不能点自己）</td>
+            <td data-label="职责">「审批列表」一项的地址按你的路由替换；标题与面包屑别写同一串文字</td>
           </tr>
           <tr>
-            <th scope="row">UiPageHead（fluid）</th>
-            <td>标题是事项名，导语放单号与提交时间，meta 放状态胶囊与单号同排可见</td>
-            <td>标题、单号、状态都来自详情接口</td>
+            <th scope="row" data-label="装配件">UiPageHead（fluid）</th>
+            <td data-label="装配件">标题是事项名，导语放单号与提交时间，meta 放状态胶囊与单号同排可见</td>
+            <td data-label="职责">标题、单号、状态都来自详情接口</td>
           </tr>
           <tr>
-            <th scope="row">演示视角（装置）</th>
-            <td><span class="mono">UiSegmented</span> 切正常 / 加载失败 / 无此单，只服务演示</td>
-            <td>删除（模板一处 + 脚本 <span class="mono">view / viewOptions</span>）</td>
+            <th scope="row" data-label="装配件">演示视角（装置）</th>
+            <td data-label="装配件"><span class="mono">UiSegmented</span> 切正常 / 加载失败 / 无此单，只服务演示</td>
+            <td data-label="职责">删除（模板一处 + 脚本 <span class="mono">view / viewOptions</span>）</td>
           </tr>
           <tr>
-            <th scope="row">UiSkeleton（加载态）</th>
-            <td>加载中用段落骨架整页替代内容，800 毫秒</td>
-            <td>无需替换（时长随你的接口体验调整）</td>
+            <th scope="row" data-label="装配件">UiSkeleton（加载态）</th>
+            <td data-label="装配件">加载中用段落骨架整页替代内容，800 毫秒</td>
+            <td data-label="职责">无需替换（时长随你的接口体验调整）</td>
           </tr>
           <tr>
-            <th scope="row">信息区 UiDescList</th>
-            <td>字段两列、按语义分组（组名一行小标）；字段为空显示占位符而不是留白</td>
-            <td><span class="mono">infoFields</span> 换成接口返回的字段；
+            <th scope="row" data-label="装配件">信息区 UiDescList</th>
+            <td data-label="装配件">字段两列、按语义分组（组名一行小标）；字段为空显示占位符而不是留白</td>
+            <td data-label="职责"><span class="mono">infoFields</span> 换成接口返回的字段；
               组数按你的单据调整</td>
           </tr>
           <tr>
-            <th scope="row">附件清单</th>
-            <td>只读清单：文件名可点（下载），大小弱化——详情页只管查看与下载，上传是表单页的事</td>
-            <td><span class="mono">files</span> 换成接口返回的附件；
+            <th scope="row" data-label="装配件">附件清单</th>
+            <td data-label="装配件">只读清单：文件名可点（下载），大小弱化——详情页只管查看与下载，上传是表单页的事</td>
+            <td data-label="职责"><span class="mono">files</span> 换成接口返回的附件；
               下载地址接你的文件服务</td>
           </tr>
           <tr>
-            <th scope="row">流转记录 UiTimeline</th>
-            <td>右侧栏时间线；审批人与意见在节点里（<span class="mono">author / desc</span>），
+            <th scope="row" data-label="装配件">流转记录 UiTimeline</th>
+            <td data-label="装配件">右侧栏时间线；审批人与意见在节点里（<span class="mono">author / desc</span>），
               没人签字的节点不写 author；<span class="mono">tone</span> 标节点语义色（圆点）；
               窄屏折到信息区下方</td>
-            <td><span class="mono">records</span> 换成流转接口返回；审批动作产生的
+            <td data-label="职责"><span class="mono">records</span> 换成流转接口返回；审批动作产生的
               新节点以接口返回为准，author 给当前登录人</td>
           </tr>
           <tr>
-            <th scope="row">采购明细 UiTable</th>
-            <td>账单式<b>全宽</b>表格：行项目 + <span class="mono">tfoot</span> 合计行
+            <th scope="row" data-label="装配件">采购明细 UiTable</th>
+            <td data-label="装配件">账单式<b>全宽</b>表格：行项目 + <span class="mono">tfoot</span> 合计行
               （重上边框是「这一列汇总完了」的分界线）；金额列 <span class="mono">.num</span>
               右对齐 + 等宽数字；单元格带 <span class="mono">data-label</span>，窄容器卡片化时当列名显示。
               行项目虽是同构数据，但没有排序 / 分页 / 勾选需求——是<b>文档表</b>不是数据表，
               选型边界见表格组件页</td>
-            <td><span class="mono">billItems</span> 换成接口返回的行项目；
+            <td data-label="职责"><span class="mono">billItems</span> 换成接口返回的行项目；
               合计金额由接口返回或前端汇总，别算错账</td>
           </tr>
           <tr>
-            <th scope="row">操作区</th>
-            <td>状态驱动：仅「待审」渲染，靠右排布；通过直接提交，驳回走弹窗</td>
-            <td><span class="mono">approve / rejectSubmit</span> 换成审批接口；
+            <th scope="row" data-label="装配件">操作区</th>
+            <td data-label="装配件">状态驱动：仅「待审」渲染，靠右排布；通过直接提交，驳回走弹窗</td>
+            <td data-label="职责"><span class="mono">approve / rejectSubmit</span> 换成审批接口；
               你的单据有别的状态就把分支与按钮一并调整</td>
           </tr>
           <tr>
-            <th scope="row">驳回弹窗（UiModal + UiField + UiTextarea）</th>
-            <td>意见必填，为空提交不出去；确认按钮用危险色（<span class="mono">ok-type="danger"</span>）</td>
-            <td>意见内容随审批接口提交；不需要意见就删掉校验分支</td>
+            <th scope="row" data-label="装配件">驳回弹窗（UiModal + UiField + UiTextarea）</th>
+            <td data-label="装配件">意见必填，为空提交不出去；确认按钮用危险色（<span class="mono">ok-type="danger"</span>）</td>
+            <td data-label="职责">意见内容随审批接口提交；不需要意见就删掉校验分支</td>
           </tr>
           <tr>
-            <th scope="row">UiEmpty（失败 / 无此单）</th>
-            <td>整页替换：说明 + 重试 / 返回列表两条出路</td>
-            <td>走哪个分支由接口结果决定（失败 / 404）</td>
+            <th scope="row" data-label="装配件">UiEmpty（失败 / 无此单）</th>
+            <td data-label="装配件">整页替换：说明 + 重试 / 返回列表两条出路</td>
+            <td data-label="职责">走哪个分支由接口结果决定（失败 / 404）</td>
           </tr>
           <tr>
-            <th scope="row">UiToast + useToast</th>
-            <td>审批动作的反馈；容器整页只挂一个</td>
-            <td>无需替换</td>
+            <th scope="row" data-label="装配件">UiToast + useToast</th>
+            <td data-label="装配件">审批动作的反馈；容器整页只挂一个</td>
+            <td data-label="职责">无需替换</td>
           </tr>
         </tbody>
       </table>

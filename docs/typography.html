@@ -110,7 +110,7 @@
       400–700，原因见第 06 节。实测 400/500/600 的墨量依次递增）。
       <b>原因是汉字把 6–20 笔塞进同一个字面框</b>，拉丁字母通常只有 1–4 笔，所以同一字号下每笔必然更细。</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="为什么中文看起来比英文「虚」">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">为什么中文看起来比英文「虚」</caption>
         <thead><tr><th scope="col">字重</th><th scope="col" class="num">中文竖笔 / em</th><th scope="col" class="num">Geist 竖笔 / em</th><th scope="col">差距</th></tr></thead>
         <tbody>
@@ -153,7 +153,7 @@
       不必引入任何类。
     </div>
     <div class="tablewrap" tabindex="0" role="region" aria-label="为什么中文看起来比英文「虚」">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">为什么中文看起来比英文「虚」</caption>
         <thead><tr><th scope="col">场景</th><th scope="col">中文</th><th scope="col">拉丁</th><th scope="col">依据</th></tr></thead>
         <tbody>
@@ -184,7 +184,7 @@
   <section>
     <h2>03 中文字体：为什么是思源黑体</h2>
     <div class="tablewrap" tabindex="0" role="region" aria-label="中文字体：为什么是思源黑体">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">中文字体：为什么是思源黑体</caption>
         <thead><tr><th scope="col">方案</th><th scope="col" class="num">首次下载</th><th scope="col">字重</th><th scope="col">授权</th><th scope="col">结论</th></tr></thead>
         <tbody>
@@ -221,7 +221,7 @@
     <h2>04 苹方：能写进栈，不能自托管</h2>
     <p class="sub">这件事要分成两件不同的事来看——很多团队在这里卡住，是因为把「引用系统字体」和「嵌入字体文件」混为一件。</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="苹方：能写进栈，不能自托管">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">苹方：能写进栈，不能自托管</caption>
         <thead><tr><th scope="col">做法</th><th scope="col">能不能</th><th scope="col">原因</th></tr></thead>
         <tbody>
@@ -263,22 +263,21 @@
     <p class="sub">拿候选字体与目标商业字体做度量对比，两项差最小的胜出。这个方法可以直接复用——
       <b>cap 高度</b>决定大写字母和汉字的视觉大小是否一致，<b>笔画覆盖率</b>决定混排时英文会不会发虚。</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="选型是怎么做的：度量对比">
-      <table>
-<caption class="u-sr-only">选型是怎么做的：度量对比</caption>
+      <caption class="u-sr-only">选型是怎么做的：度量对比</caption>
         <thead><tr><th scope="col">字体</th><th scope="col" class="num">cap</th><th scope="col" class="num">x-height</th><th scope="col" class="num">cap 差</th><th scope="col" class="num">笔画</th><th scope="col">授权</th><th scope="col">与基准的关系</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>Suisse Int'l ★基准</td><td class="num">0.725</td><td class="num">0.538</td><td class="num">—</td><td class="num">27.7%</td><td class="no">商业</td><td>该网站在用</td></tr>
-          <tr class="hl"><td><b>Geist</b></td><td class="num">0.710</td><td class="num">0.530</td><td class="num ok">-0.015</td><td class="num ok">27.3%</td><td class="ok">SIL OFL</td><td class="ok"><b>整体最接近 · 已采纳</b></td></tr>
-          <tr><td>Switzer</td><td class="num">0.685</td><td class="num">0.522</td><td class="num no">-0.040</td><td class="num ok">27.4%</td><td class="ok">免费商用</td><td>笔画几乎一致，cap 偏矮</td></tr>
-          <tr><td>Archivo</td><td class="num">0.686</td><td class="num">0.526</td><td class="num no">-0.039</td><td class="num ok">27.1%</td><td class="ok">SIL OFL</td><td>笔画接近，cap 偏矮</td></tr>
-          <tr><td>Public Sans</td><td class="num">0.723</td><td class="num">0.517</td><td class="num ok">-0.002</td><td class="num mid">24.6%</td><td class="ok">SIL OFL</td><td>cap 一致，笔画略轻</td></tr>
-          <tr><td>Noto Sans</td><td class="num">0.714</td><td class="num">0.536</td><td class="num ok">-0.011</td><td class="num mid">22.5%</td><td class="ok">SIL OFL</td><td>与思源同族</td></tr>
-          <tr><td>Manrope</td><td class="num">0.720</td><td class="num">0.540</td><td class="num ok">-0.005</td><td class="num no">21.6%</td><td class="ok">SIL OFL</td><td>度量近，笔画最轻</td></tr>
-          <tr><td>Hanken Grotesk</td><td class="num">0.697</td><td class="num">0.493</td><td class="num no">-0.028</td><td class="num mid">23.5%</td><td class="ok">SIL OFL</td><td>偏小</td></tr>
-          <tr><td>Source Sans 3</td><td class="num">0.660</td><td class="num">0.478</td><td class="num no">-0.065</td><td class="num mid">22.6%</td><td class="ok">SIL OFL</td><td>差最远</td></tr>
-          <tr style="border-top:2px solid var(--border-default)"><td>思源黑体（中文基准）</td><td class="num">0.726</td><td class="num">0.527</td><td class="num ok">+0.001</td><td class="num">33.6%</td><td class="ok">SIL OFL</td><td>—</td></tr>
+          <tr><td data-label="字体">Suisse Int'l ★基准</td><td data-label="cap" class="num">0.725</td><td data-label="x-height" class="num">0.538</td><td data-label="cap 差" class="num">—</td><td data-label="笔画" class="num">27.7%</td><td data-label="授权" class="no">商业</td><td data-label="与基准的关系">该网站在用</td></tr>
+          <tr><td data-label="字体"><b>Geist</b></td><td data-label="cap" class="num">0.710</td><td data-label="x-height" class="num">0.530</td><td data-label="cap 差" class="num ok">-0.015</td><td data-label="笔画" class="num ok">27.3%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="与基准的关系" class="ok"><b>整体最接近 · 已采纳</b></td></tr>
+          <tr><td data-label="字体">Switzer</td><td data-label="cap" class="num">0.685</td><td data-label="x-height" class="num">0.522</td><td data-label="cap 差" class="num no">-0.040</td><td data-label="笔画" class="num ok">27.4%</td><td data-label="授权" class="ok">免费商用</td><td data-label="授权">笔画几乎一致，cap 偏矮</td></tr>
+          <tr><td data-label="字体">Archivo</td><td data-label="cap" class="num">0.686</td><td data-label="x-height" class="num">0.526</td><td data-label="cap 差" class="num no">-0.039</td><td data-label="笔画" class="num ok">27.1%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="授权">笔画接近，cap 偏矮</td></tr>
+          <tr><td data-label="字体">Public Sans</td><td data-label="cap" class="num">0.723</td><td data-label="x-height" class="num">0.517</td><td data-label="cap 差" class="num ok">-0.002</td><td data-label="笔画" class="num mid">24.6%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="授权">cap 一致，笔画略轻</td></tr>
+          <tr><td data-label="字体">Noto Sans</td><td data-label="cap" class="num">0.714</td><td data-label="x-height" class="num">0.536</td><td data-label="cap 差" class="num ok">-0.011</td><td data-label="笔画" class="num mid">22.5%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="授权">与思源同族</td></tr>
+          <tr><td data-label="字体">Manrope</td><td data-label="cap" class="num">0.720</td><td data-label="x-height" class="num">0.540</td><td data-label="cap 差" class="num ok">-0.005</td><td data-label="笔画" class="num no">21.6%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="授权">度量近，笔画最轻</td></tr>
+          <tr><td data-label="字体">Hanken Grotesk</td><td data-label="cap" class="num">0.697</td><td data-label="x-height" class="num">0.493</td><td data-label="cap 差" class="num no">-0.028</td><td data-label="笔画" class="num mid">23.5%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="授权">偏小</td></tr>
+          <tr><td data-label="字体">Source Sans 3</td><td data-label="cap" class="num">0.660</td><td data-label="x-height" class="num">0.478</td><td data-label="cap 差" class="num no">-0.065</td><td data-label="笔画" class="num mid">22.6%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="授权">差最远</td></tr>
+          <tr><td data-label="字体">思源黑体（中文基准）</td><td data-label="cap" class="num">0.726</td><td data-label="x-height" class="num">0.527</td><td data-label="cap 差" class="num ok">+0.001</td><td data-label="笔画" class="num">33.6%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="与基准的关系">—</td></tr>
         </tbody>
-      </table>
+      
     </div>
     <pre><span class="c">&lt;!-- Geist 随 index.css 一起加载，页面侧同样不需要额外操作 --&gt;</span>
 &lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"/src/styles/index.css"</span>&gt;
@@ -400,7 +399,7 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
       分别对应「有现成标签」「有现成组件类」「两者都没有」。</p>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="三种写法，按场景选">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">三种写法，按场景选</caption>
         <thead><tr><th scope="col">场景</th><th scope="col">写法</th><th scope="col">例子</th></tr></thead>
         <tbody>
@@ -495,7 +494,7 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
 
 &lt;p&gt;订单号 &lt;span class=<span class="k">"text-mono"</span>&gt;SO-2026-1042&lt;/span&gt; 已发货。&lt;/p&gt;</pre>
     <div class="tablewrap" tabindex="0" role="region" aria-label="一行里强调几个字">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">一行里强调几个字</caption>
         <thead><tr><th scope="col">类</th><th scope="col">效果</th><th scope="col">用在哪</th></tr></thead>
         <tbody>
@@ -532,7 +531,7 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
 
 &lt;p&gt;发货截止 &lt;mark&gt;10 月 24 日 18:00&lt;/mark&gt;，逾期顺延至下个工作日。&lt;/p&gt;</pre>
     <div class="tablewrap" tabindex="0" role="region" aria-label="语义标签已接管默认样式">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">语义标签已接管默认样式</caption>
         <thead><tr><th scope="col">标签</th><th scope="col">浏览器默认</th><th scope="col">本规范</th></tr></thead>
         <tbody>
@@ -612,7 +611,7 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
 <span class="c">/* 后两项不要用 —— 声明范围 400–700 之外的值会被浏览器静默夹到边界，
    看到的效果与写的数字不符。 */</span></pre>
     <div class="tablewrap" tabindex="0" role="region" aria-label="为什么不把中文声明为 100–900">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">为什么不把中文声明为 100–900</caption>
         <thead><tr><th scope="col">写法</th><th scope="col" class="num">实测墨量</th><th scope="col">实际生效</th></tr></thead>
         <tbody>
@@ -746,7 +745,7 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
     </div>
 
     <div class="tablewrap" tabindex="0" role="region" aria-label="四档字重分别落在哪些控件上">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">四档字重分别落在哪些控件上</caption>
         <thead><tr><th scope="col">字重</th><th scope="col">token</th><th scope="col">承担它的元素与类</th><th scope="col">什么时候直接写</th></tr></thead>
         <tbody>
@@ -792,7 +791,7 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
 <span class="c">     按 unicode-range 自动按需下载 --&gt;</span>
 &lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"/src/styles/index.css"</span>&gt;</pre>
     <div class="tablewrap" tabindex="0" role="region" aria-label="四档字重分别落在哪些控件上">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">加载策略</caption>
         <thead><tr><th scope="col">规则</th><th scope="col">做法</th><th scope="col">原因</th></tr></thead>
         <tbody>
@@ -817,7 +816,7 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
       <div class="s"><div class="k">字体总下载</div><div class="v">约 1.2 MB</div><div class="d">首访，含斜体</div></div>
     </div>
     <div class="tablewrap" tabindex="0" role="region" aria-label="加载策略">
-      <table class="table--cards">
+      <table class="table table--cards">
 <caption class="u-sr-only">生产环境验证</caption>
         <thead><tr><th scope="col">检查项</th><th scope="col">期望</th><th scope="col">实测</th><th scope="col">结果</th></tr></thead>
         <tbody>
