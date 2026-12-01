@@ -365,7 +365,10 @@ function renderMarkdown(markdown) {
 
       html.push(
         `<div class="tablewrap" tabindex="0" role="region" aria-label="${escapeAttr(captionText)}">` +
-          `<table${cards ? ' class="table table--cards"' : ""}>` +
+          // ≥10 行不给 table--cards（卡片化闸门在 CSS 里同条件关闭），
+          // 但 .table 基座钩子必须有：窄容器滚动保底（min-width 640）
+          // 挂在这个类上，裸表会被中文长文本列压成一字宽竖排。
+          `<table class="table${cards ? " table--cards" : ""}">` +
           `<caption class="u-sr-only">${captionText}</caption>` +
           `${thead}<tbody>${tbody}</tbody></table></div>`,
       );
