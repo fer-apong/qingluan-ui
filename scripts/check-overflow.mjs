@@ -670,6 +670,66 @@ async function main() {
             reason: `章节标题贴住了上文（应离上文更远、离下文更近）：${sample}`,
           });
         }
+        /* 演示岛空壳：挂载点还在但组件没挂出内容（组件解析失败、
+           注册名对不上运行时的名字）——结构检查全绿、页面不报错，
+           读者看到的是一块空白。静态对账（挂载点 ↔ 注册表）抓不到
+           它，只有运行时 DOM 能回答「挂出来了吗」。慢加载的图表
+           给二次确认：先量一遍，为空的等 800ms 再量，仍空才失败。 */
+        if (width === PRIMARY_WIDTH) {
+          const emptyDemos = await page.evaluate(() =>
+            [...document.querySelectorAll("[data-demo]")]
+              .filter((el) => el.children.length === 0 && !el.textContent.trim())
+              .map((el) => el.getAttribute("data-demo")),
+          );
+          let confirmed = emptyDemos;
+          if (emptyDemos.length) {
+            await page.waitForTimeout(800);
+            confirmed = await page.evaluate((names) =>
+              names.filter((n) => {
+                const el = document.querySelector(`[data-demo="${n}"]`);
+                return !el || (el.children.length === 0 && !el.textContent.trim());
+              }),
+            emptyDemos);
+          }
+          if (confirmed.length) {
+            failures.push({
+              page: name,
+              width,
+              reason: `演示岛空壳（挂载点存在但组件未挂出内容）：${[...new Set(confirmed)].join("、")}`,
+            });
+          }
+        }
+        /* 区块舞台的静态流内容不得超出舞台底缘。浮层（absolute/fixed
+           的日历面板、弹窗）伸出舞台是设计的一部分，不在此列——
+           只抓「内容流把舞台撑破」这一种：舞台是内容尺寸的上界，
+           撑破 = 装配高度失控，视觉直接压到下一节（垂直溢出此前
+           完全不在自动检查里，2026-11-25 登录舞台实测发现）。 */
+        if (width === PRIMARY_WIDTH && name.startsWith("block-")) {
+          const broken = await page.evaluate(() => {
+            const out = [];
+            for (const stage of document.querySelectorAll(".blockdemo")) {
+              const sr = stage.getBoundingClientRect();
+              const spill = [...stage.querySelectorAll("*")].find((el) => {
+                const cs = getComputedStyle(el);
+                if (cs.position === "absolute" || cs.position === "fixed") return false;
+                const r = el.getBoundingClientRect();
+                return r.height > 0 && r.bottom > sr.bottom + 1;
+              });
+              if (spill) {
+                const over = Math.round(spill.getBoundingClientRect().bottom - sr.bottom);
+                out.push(`${stage.className.split(" ")[0]} 内 ${spill.tagName.toLowerCase()}${spill.className ? "." + spill.className.toString().split(" ")[0] : ""} 超出底缘 ${over}px`);
+              }
+            }
+            return out;
+          });
+          if (broken.length) {
+            failures.push({
+              page: name,
+              width,
+              reason: `区块舞台被内容撑破（静态流内容超出舞台底缘）：${broken.join("；")}`,
+            });
+          }
+        }
         /* 文档站样式有没有漏进演示区。
            只在组件页、最大档、每页一次 —— 这是「样式作用域」问题，
            与视口宽度无关，跑 15 遍纯属浪费。

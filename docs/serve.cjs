@@ -1,4 +1,4 @@
-const http = require("http"), fs = require("fs"), path = require("path");
+const http = require("http"), fs = require("fs"), path = require("path"), os = require("os");
 /* 服务构建产物（dist-docs）：页面在 /docs/ 子路径、资源在 /assets/，
    与部署结构一致。预览前先 npm run build:docs —— 这里不回源码：
    源码页面的 .ts 入口浏览器执行不了，外壳与演示岛全空。 */
@@ -29,4 +29,14 @@ server.on("error", (err) => {
   throw err;
 });
 
-server.listen(5189, "127.0.0.1", () => console.log("serving http://127.0.0.1:5189/"));
+/* 监听所有接口：手机同 WiFi 访问打印的局域网地址，可做真机验证
+   （轮播触摸滑动、窄屏观感——自动化模拟不了真机）。仅限内网预览。 */
+server.listen(5189, () => {
+  console.log("serving http://127.0.0.1:5189/");
+  const nets = os.networkInterfaces();
+  for (const addrs of Object.values(nets)) {
+    for (const a of addrs || []) {
+      if (a.family === "IPv4" && !a.internal) console.log(`局域网访问  http://${a.address}:5189/`);
+    }
+  }
+});
