@@ -30,7 +30,12 @@ tr.ours td{background:var(--surface-tint-2)}
 tr.ours td:first-child{color:var(--text-on-tint);font-weight:600}
 
 /* 色阶 */
-.scale{display:grid;grid-template-columns:repeat(10,1fr);border-radius:12px;overflow:hidden;margin-top:20px;border:1px solid var(--border-subtle)}
+/* ⚠️ 列数不写死：repeat(10,1fr) 在手机上每格只剩三十来像素，
+   hex 标签伸出格子被 overflow:hidden 剪掉（真机 390 实测）。
+   auto-fit + minmax(min(68px,100%),1fr) 让列数跟着容器走 ——
+   390 下 5 列两行，宽屏仍是 10 列一行。68 按最长标签
+   （7 位 hex 加内边距）量的。 */
+.scale{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(68px,100%),1fr));border-radius:12px;overflow:hidden;margin-top:20px;border:1px solid var(--border-subtle)}
 .scale div{height:96px;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 7px;gap:1px}
 .scale .lbl{font-size:var(--fs-xs);font-weight:600;opacity:.9}
 .scale .hex{font-family:var(--font-mono);font-size:var(--fs-xs);opacity:.72}

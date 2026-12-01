@@ -90,6 +90,13 @@
 /* 对分示例：两格贴在一起时去掉内侧边框，看起来是一张卡的两半 */
 .lay-cell--flush > div:first-child{border-radius:12px 0 0 12px}
 .lay-cell--flush > div:last-child{border-radius:0 12px 12px 0;border-left:0}
+/* 窄屏收编：六等分格在手机上每格只剩几十像素，正文一字一行
+   （真机 390 实测），收成整行宽。三等分（.g-4）窄屏仍有约三倍宽
+   不用收；对分与比例两块教的正是「并排」，也不收；
+   主内容/侧栏块用的 .g-12 自身就会整行。 */
+@media(max-width:700px){
+  .lay-cell > .g-2{grid-column:1/-1}
+}
 
 /* 节奏 */
 .rhythm{margin-top:16px;border:1px solid var(--border-subtle);border-radius:12px;overflow:hidden}
