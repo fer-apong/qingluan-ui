@@ -18,7 +18,6 @@
     >
       <UiIcon name="menu-2" :size="20" />
     </button>
-    <span class="docs-toolbar__version">{{ version }}</span>
     <UiBrandPicker />
     <UiDarkModeToggle />
   </div>
@@ -26,20 +25,17 @@
 
 <script setup lang="ts">
 import { UiBrandPicker, UiDarkModeToggle, UiIcon } from "@/vue";
-import { VERSION } from "./site";
 import { setDrawerOpen, sidenavMode } from "./shell-state";
 
 /* ============================================================
    右栏顶部工具条
    ------------------------------------------------------------
-   版本号 + 主色选择 + 明暗模式切换。顶部横导航删掉后，这几样移到这里。
+   主色选择 + 明暗模式切换。顶部横导航删掉后，这几样移到这里。
 
    两条轴互不干扰：
      UiBrandPicker        换主色，写 <html data-brand>
      UiDarkModeToggle  换明暗，写 <html data-theme>
 
-   ⚠️ 版本号来自 site.ts，不要在页面里再写一份。
+   ⚠️ 版本号不放在工具条：整站只保留页脚一处（site.ts）。
    ============================================================ */
-
-const version = VERSION;
 </script>
