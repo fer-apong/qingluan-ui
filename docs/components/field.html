@@ -119,7 +119,7 @@ const error = ref(&quot;&quot;);
 &lt;/template&gt;</pre>
 <p class="sub">改的只是模板里的局部变量名，组件产出的 id 与属性值不变。用不到的可以不取。</p>
 <h3 id="h3-横排形态-容器加-fields-h">横排形态：容器加 <code>fields--h</code></h3>
-<p class="sub">标签与控件同行（label 左、控件右）是后台高密度表单的常用排法。它<b>不做在 UiField 的属性上</b>，而是容器级预设：给表单容器加 <code>fields--h</code> 类，容器里所有带标签的字段——现成组件与 <code>UiField</code> 自绘都算——统一变两列：</p>
+<p class="sub">标签与控件同行（label 左、控件右）是后台高密度表单的常用排法。它<b>不做在 UiField 的属性上</b>，而是容器级预设：给表单容器加 <code>fields--h</code> 类，容器里所有带标签的字段（现成组件与 <code>UiField</code> 自绘都算）统一变两列：</p>
 <ul class="md-list"><li>标签列宽走 <code>--field-label-w</code> 令牌（默认 96px，约 6 个汉字；在表单容器上覆盖该变量即可整组调整）；</li><li>标签<b>右对齐</b>、超宽<b>自动换行</b>——对齐由列格线保证，换行不会破坏同组其它字段的控件对齐。写作纪律：标签 ≤ 6 字，更长的说明放到 <code>hint</code>；</li><li><code>hint</code> / <code>error</code> 落在控件列下方左对齐；</li><li>标签以<b>控件带的中心垂直居中</b>：多字标签换行时向上下对称展开（顶约高出一行），不会被 hint / error 拖低；</li><li><b>≥ 768 生效</b>，窄屏自动退回竖排；开关这类自带标签的控件不进标签列，按自然流排布。</li></ul>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="field-h-wrap"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;div class=&quot;fields--h&quot;&gt;
   &lt;UiField label=&quot;内容审核通过后的定时发布时间&quot; hint=&quot;标签超过列宽自动换行&quot;&gt;

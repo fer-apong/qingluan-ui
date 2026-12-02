@@ -115,7 +115,7 @@ onMounted(async () =&gt; {
 &lt;/template&gt;</pre></div></div>
 <pre class="lang-css">ul { margin: var(--space-2) 0 0; padding-left: 1.2em; font-size: var(--fs-sm); color: var(--text-secondary); }</pre>
 <p class="sub">三件事值得注意：</p>
-<ul class="md-list"><li><b><code>#[step.id]</code> 是动态插槽名。</b> <code>steps</code> 有几项就生成几个插槽，增删步骤不用改模板 —— 这正是数据驱动场景要的。</li><li><b><code>steps</code> 为空时组件什么都不渲染。</b> 加载中要自己给占位（上面的 <code>v-if=&quot;loading&quot;</code>），否则用户看到的是一片空白。</li><li><b><code>active</code> 可以先于数据到达。</b> 传了一个 <code>steps</code> 里还不存在的 id 时，组件回退到第一项而不是整组空白；数据到了之后如果那个 id 在列表里，会自动切回它。下面演示里当前步就是先设为「审批」、数据 700ms 后才到。</li></ul>
+<ul class="md-list"><li><b><code>#[step.id]</code> 是动态插槽名。</b> <code>steps</code> 有几项就生成几个插槽，增删步骤不用改模板，数据驱动场景要的就是这一点。</li><li><b><code>steps</code> 为空时组件什么都不渲染。</b> 加载中要自己给占位（上面的 <code>v-if=&quot;loading&quot;</code>），否则用户看到的是一片空白。</li><li><b><code>active</code> 可以先于数据到达。</b> 传了一个 <code>steps</code> 里还不存在的 id 时，组件回退到第一项而不是整组空白；数据到了之后如果那个 id 在列表里，会自动切回它。下面演示里当前步就是先设为「审批」、数据 700ms 后才到。</li></ul>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;

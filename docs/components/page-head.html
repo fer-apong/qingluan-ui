@@ -41,7 +41,7 @@
 <p class="sub">内页用 <code>compact</code>：上方留白从 48px 降到 32px。适合「列表 → 详情」这类已经在页面中段的标题区。</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head-compact"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPageHead compact title=&quot;订单详情&quot; lead=&quot;查看与修改单条订单。&quot; /&gt;</pre></div></div>
 <h3 id="h3-已经在容器里时用-fluid">已经在容器里时用 <code>fluid</code></h3>
-<p class="sub">组件默认自带一层 <code>.container</code>（限宽居中）。如果它已经在一个有内边距的容器里 —— SPA 应用壳、文档正文列、卡片 —— 再套一层会<b>多缩进一次</b>。此时传 <code>fluid</code>，组件只渲染内容，不再包容器。</p>
+<p class="sub">组件默认自带一层 <code>.container</code>（限宽居中）。如果它已经在一个有内边距的容器里（SPA 应用壳、文档正文列、卡片）再套一层会<b>多缩进一次</b>。此时传 <code>fluid</code>，组件只渲染内容，不再包容器。</p>
 <p class="sub"><b>页面级装配（页头与字段、面包屑、描述列表等平铺混排）一律用 <code>fluid</code></b>：这些组件都贴容器左缘，默认形态的内层缩进会让页头与内容参差 —— 页头与内容共享同一条左缘，间距由装配层统一给。</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head-fluid"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;div class=&quot;app-main&quot;&gt;
   &lt;UiPageHead fluid title=&quot;页面标题&quot; lead=&quot;外层已经是容器，这里不再套一层。&quot;&gt;
