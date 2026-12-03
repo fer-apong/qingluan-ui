@@ -1,0 +1,58 @@
+name: Deploy docs site
+
+# 文档站（dist-docs/）发布到 GitHub Pages。
+# 只在 GitHub 远端跑；导出仓推 main 即触发，也可在 Actions 页手动跑
+# （首次要在仓库 Settings → Pages → Source 选「GitHub Actions」）。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Pages 同一时间只允许一个部署，重复推送取消旧的
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # 仓库默认 Pages 地址是 /qingluan-ui/ 子路径 —— 与 DEPLOY.md 第三节
+      # 同一条机制；Linux 上没有 Git Bash 的路径转换坑，无需 MSYS_NO_PATHCONV
+      - name: Build docs
+        run: DOCS_BASE=/qingluan-ui/ npm run build:docs
+
+      # nginx.conf 里的 `/ → /docs/index.html` 302 在静态托管上没有对应物，
+      # 用 meta 跳转对齐：打开 /qingluan-ui/ 落到开始使用页
+      - name: Root redirect (mirrors nginx 302)
+        run: |
+          printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=docs/index.html"><title>Qingluan UI docs</title>' \
+            > dist-docs/index.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-docs
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

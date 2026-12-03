@@ -107,6 +107,11 @@ passed in as props and never enters the language packs.
 
 ## Documentation site
 
+**Read online**: <https://fer-apong.github.io/qingluan-ui/> (GitHub Pages;
+switch between Chinese and English from the toolbar).
+
+Run it locally:
+
 ```bash
 git clone https://gitee.com/D_apong/qingluan-ui.git
 cd qingluan-ui && npm install
