@@ -767,6 +767,9 @@ npm run check                              # 含 check-docs-truth 与 check-comp
 - 区块页契约 → `scripts/check-blocks.mjs`：五段齐全、`data-block-source`
   指向真实存在的演示 SFC、页面代码块与演示源码逐字符同源
   （导入行 `@/vue` ↔ `ui-standards` 归一后比对）
+- 页面双语字典 → `scripts/check-docs-i18n.mjs`：标了 `data-i18n` 的页面
+  必须带 `.container` 内的字典，页面引用的键与字典键双向对账、
+  英文值非空（见 §11「i18n」的站点双语）
 - 主题可用性（22 项）→ `src/theme/build-theme.mjs` 内置校验；预置主题的
   数据完整性（id 合法、色值不重复、色阶与文字色达标）→
   `scripts/build-theme-presets.mjs`
@@ -944,11 +947,36 @@ import "ui-standards/styles";
 - 内置 `zh-CN` / `en`；其他语言用 `registerUiLocale()`。
 - **CSS 里不能写会被翻译的文字**（`content: "选填"` 已改为组件渲染）。
 
+**站点双语（文档站自身的「壳 + 核心页」）叠在库 API 之上，分两层：**
+
+- **状态源只有一个**：库的模块级语言（`setUiLocale()`）。站点壳文案字典在
+  `docs/src/docs/site-i18n.ts`（en 缺键由 TS 编译挡），组件内置文案走
+  `src/vue/i18n` —— 同一状态源驱动，不会出现界面英文、组件中文的拼盘。
+- **存储键 `ui-docs-lang` 三处共用**：`DocsLangToggle.vue`（写）、
+  `main.ts` 顶部（恢复）、`docs/page-i18n.js`（读）。改名要三处同步 ——
+  键名分裂的教训见主题运行时（`ui-theme-mode` 与 `ui-color-mode` 两套并存）。
+- **页面正文双语**：元素标 `data-i18n`（纯文本）/ `-html`（含行内标记）/
+  `-label`（表格 data-label 简写）/ `-attrs`（任意属性），页尾 `.container`
+  内放一份 `application/json` 的 `data-page-i18n` 字典（只存英文值，
+  中文就是 DOM 现文本）。`check-docs-i18n.mjs` 做键的双向对账。
+- **字典必须在 `.container` 里。** 放容器外（比如页尾 footer 旁）它不会
+  跟着软导航换掉，上一页的字典会残留并让后续页误判「已翻译」——
+  未译横幅被压掉、英文模式读到的键也是错的（实测踩到）。
+- **改站点文案必须 zh / en 双份改。** 中文是 DOM 源文本，英文在字典里；
+  只改一处就是单语漂移。键的对账由检查兜住，译文对错兜不住。
+- **未译页面不标 `data-i18n`**，英文模式由运行时在 `.container` 顶部挂
+  横幅说明正文仍是中文。首批已译：index / components / blocks / layout。
+
 ### 文档站
 
 - 独立包：`docs/package.json`，`file:..` 依赖框架。
 - 演示由 `demos/` 下的真实组件渲染；代码块运行时注入复制按钮。
 - 点导航只换右侧内容，外壳不重建（见 §11「软导航」）。
+- 语言切换按钮在工具条最右（`DocsLangToggle.vue`），两态循环 zh-CN ↔ en：
+  写 `ui-docs-lang` + `<html lang>` + `setUiLocale()`，再调
+  `window.DocsI18n.apply()` 换正文、派发 `docs:langchange` 让 main.ts
+  重建复制按钮 / 组件索引 / 页内目录。layout 页的生成文字（实测表、
+  提示行）自听这个事件重画，英文值在页面字典的 `script` 节。
 
 ### 文档站外壳（后台式）
 

@@ -304,6 +304,16 @@ function injectShell(html: string, warn: (msg: string) => void, relPath = ""): s
     );
   }
 
+  /* 页面正文双语运行时：head 同步执行，先把 <html lang> 定下来；
+     正文翻译在 DOMContentLoaded 后应用（见 docs/page-i18n.js）。 */
+  if (!out.includes("page-i18n.js") && out.includes("</head>")) {
+    const prefix = browserScriptPrefix(relPath);
+    out = out.replace(
+      "</head>",
+      `  <script src="${prefix}page-i18n.js"></script>\n</head>`,
+    );
+  }
+
   /* 侧栏档位：首帧预测（断点镜像组件，见 SIDEBAR_MODE_SCRIPT 注释）。
      与主题脚本一起写进 <head>，在内容之前。侧栏挂载当帧，UiSideNav
      responsive 会发真实档位（含初值）覆盖它。 */
@@ -513,6 +523,7 @@ export default defineConfig({
           "theme-live.js",
           "theme-boot.js",
           "page-runtime.js",
+          "page-i18n.js",
         ]) {
           const from = path.join(repoRoot, "docs", file);
           if (!fs.existsSync(from)) {

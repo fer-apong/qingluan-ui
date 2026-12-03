@@ -173,6 +173,9 @@ function parsePage(html: string, url: URL): PagePayload {
 
     const code = script.textContent ?? "";
     if (!code.trim()) continue;
+    /* 字典数据不是代码：application/json 的脚本被重放会按 JS 执行，
+       直接报语法错（页面双语字典见 docs/page-i18n.js） */
+    if (type === "application/json") continue;
     if (SHELL_SCRIPT_MARKERS.some((marker) => code.includes(marker))) continue;
     steps.push({ kind: "inline", code });
   }

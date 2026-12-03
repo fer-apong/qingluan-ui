@@ -33,7 +33,7 @@ if needs_truth_check; then
   node scripts/check-docs-truth.mjs || {
     echo ""
     echo "✗ 参考文档检查未通过，提交已中止。"
-    echo "  规则见 DEVELOPMENT.md §9；确有必要跳过用：git commit --no-verify"
+    echo "  规则见仓库维护文档「文档怎么记」；确有必要跳过用：git commit --no-verify"
     exit 1
   }
   node scripts/gen-dev-inventory.mjs --check || exit 1

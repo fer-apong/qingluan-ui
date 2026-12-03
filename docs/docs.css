@@ -877,4 +877,19 @@ body .back-to-top {
   margin-inline: 0;
   padding-inline: var(--docs-gutter, var(--space-6));
 }
+
+/* ------------------------------------------------------------
+   语言横幅（docs-lang-notice，由 docs/page-i18n.js 插入）
+   ------------------------------------------------------------
+   英文模式下，未翻译页面的正文仍是中文 —— 横幅在 .container 顶部
+   说明这一点。配方与 .note 一致（tint 底 + 主色浅边），不用语义色：
+   这不是错误，只是状态说明。
+   ------------------------------------------------------------ */
+.docs-lang-notice {
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface-tint);
+  border: var(--border-width) solid var(--color-primary-100);
+  border-radius: var(--radius-xl);
+}
 }

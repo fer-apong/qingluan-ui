@@ -2,7 +2,7 @@
   <!-- ⚠️ 横向时容器要可聚焦：横向滚动是「看到后面几项」的唯一方式，
        键盘用户没有 tabindex 就永远看不到。
        纵向不需要 —— 页面本身就是纵向滚动的。
-       与 .tablewrap 同一条硬规则（见 AGENTS.md）。 -->
+       与 .tablewrap 同一条硬规则。 -->
   <ol
     v-if="displayItems.length > 0"
     class="timeline"

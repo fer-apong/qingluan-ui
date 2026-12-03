@@ -42,7 +42,7 @@ import UiIcon from "./UiIcon.vue";
       于是「有时生效」：纯图标时忘给 label 不会报错，只是读屏用户点不到。
       分开时类型层面就挡住了。
 
-   尺寸与色调与 UiIconButton 对齐（AGENTS.md 的约定）：
+   尺寸与色调与 UiIconButton 对齐：
      size  sm / md / lg       ← IconButton 只有 sm / md
      tone  primary / secondary / outline / text / danger / ghost
                               ← IconButton 只有 neutral / danger

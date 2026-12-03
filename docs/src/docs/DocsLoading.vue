@@ -1,6 +1,6 @@
 <template>
   <div class="docs-loading" role="status" aria-live="polite">
-    <span class="u-sr-only">页面加载中</span>
+    <span class="u-sr-only">{{ t("loading.page") }}</span>
 
     <div class="docs-loading__head">
       <UiSkeleton width="46%" height="40px" radius="md" />
@@ -23,6 +23,9 @@
 
 <script setup lang="ts">
 import { UiSkeleton } from "@/vue";
+import { useSiteT } from "./site-i18n";
+
+const { t } = useSiteT();
 
 /* ============================================================
    文档站切页骨架

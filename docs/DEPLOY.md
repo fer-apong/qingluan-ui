@@ -16,7 +16,7 @@ dist-docs/
 ├── docs/            ← 所有页面都在这里
 │   ├── index.html   ← 首页
 │   ├── colors.html
-│   ├── components/  组件页（48 个）
+│   ├── components/  组件页
 │   ├── icon-data/   图标选择器的分片数据
 │   ├── theme-boot.js / page-runtime.js / theme-live.js …
 │   └── …
@@ -231,5 +231,3 @@ npm run serve      # http://127.0.0.1:5189/docs/index.html
 
 npm 包发布的是**组件库本身**：`dist/`（构建后的 JS）、`src/styles/`、`src/theme/`、
 `src/icons/`、`assets/fonts/`。文档站是展示与规范说明，与使用方的依赖无关。
-
-发版流程见 `DEVELOPMENT.md` §7。

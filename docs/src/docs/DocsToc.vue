@@ -1,6 +1,6 @@
 <template>
-  <nav v-if="items.length > 1" class="docs-toc" aria-label="本页目录">
-    <span class="docs-toc__title">本页</span>
+  <nav v-if="items.length > 1" class="docs-toc" :aria-label="t('toc.label')">
+    <span class="docs-toc__title">{{ t("toc.title") }}</span>
     <ul class="docs-toc__list">
       <li
         v-for="item in items"
@@ -19,6 +19,9 @@
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
+import { useSiteT } from "./site-i18n";
+
+const { t } = useSiteT();
 
 /* ============================================================
    右页内导航

@@ -3,10 +3,23 @@ import DocsFooter from "./DocsFooter.vue";
 import DocsSidebar from "./DocsSidebar.vue";
 import DocsToolbar from "./DocsToolbar.vue";
 import DocsToc from "./DocsToc.vue";
-import { UiBackToTop } from "@/vue";
+import { getUiLocale, setUiLocale, UiBackToTop } from "@/vue";
 import { FORM_DEMOS } from "./demos";
 import { COMPONENT_NAV } from "./component-nav";
 import { initDocsNav } from "./docs-nav";
+import { componentEnLabel, siteKey, siteT } from "./site-i18n";
+
+/* ------------------------------------------------------------
+   语言恢复：先于一切挂载。壳组件、页内目录、演示岛的首帧都要用对
+   语言；main.ts 是模块脚本，这段在 DOMContentLoaded 之前执行。
+   存储键与 DocsLangToggle.vue、docs/page-i18n.js 三处共用。
+   ------------------------------------------------------------ */
+try {
+  const saved = localStorage.getItem("ui-docs-lang");
+  if (saved === "zh-CN" || saved === "en") setUiLocale(saved);
+} catch {
+  /* 读不了存储（隐私模式等）就保持默认中文 */
+}
 
 /* ============================================================
    规范站入口
@@ -94,9 +107,6 @@ function mountDemoIslands(): void {
       标了关键字，复制 HTML 会把标签一起带出去，粘到编辑器里是废的。
    ============================================================ */
 
-const COPY_LABEL = "复制";
-const COPIED_LABEL = "已复制";
-
 async function copyText(text: string): Promise<boolean> {
   /* 优先 Clipboard API。localhost 与 https 下可用；
      非安全上下文（局域网 http）会被拒绝。 */
@@ -141,13 +151,13 @@ function mountCopyButtons(): void {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "code-copy";
-    btn.textContent = COPY_LABEL;
-    btn.setAttribute("aria-label", "复制这段代码");
+    btn.textContent = siteT("copy.label");
+    btn.setAttribute("aria-label", siteT("copy.aria"));
 
     btn.addEventListener("click", async () => {
       const ok = await copyText(pre.textContent ?? "");
       btn.dataset.copied = ok ? "true" : "false";
-      btn.textContent = ok ? COPIED_LABEL : "请手动复制";
+      btn.textContent = ok ? siteT("copy.copied") : siteT("copy.fail");
       if (!ok) {
         /* 内嵌浏览器或非安全上下文会拒绝写剪贴板。把文本选中，
            用户可以直接 Ctrl+C —— 比只报"失败"有用。 */
@@ -159,11 +169,20 @@ function mountCopyButtons(): void {
       }
       window.setTimeout(() => {
         btn.dataset.copied = "false";
-        btn.textContent = COPY_LABEL;
+        btn.textContent = siteT("copy.label");
       }, 1600);
     });
 
     wrap.appendChild(btn);
+  }
+}
+
+/* 语言切换后更新已挂出的复制按钮（docs:langchange 由 DocsLangToggle 派发） */
+function refreshCopyButtons(): void {
+  for (const btn of document.querySelectorAll<HTMLButtonElement>(".code-copy")) {
+    btn.textContent =
+      btn.dataset.copied === "true" ? siteT("copy.copied") : siteT("copy.label");
+    btn.setAttribute("aria-label", siteT("copy.aria"));
   }
 }
 
@@ -214,13 +233,16 @@ function mountComponentIndex(): void {
   const host = document.getElementById("comp-index");
   if (!host) return;
 
+  /* 清空后再建：语言切换时会原地重渲染（见 mountShell 的 langchange 监听） */
+  host.textContent = "";
+
   const frag = document.createDocumentFragment();
   for (const group of COMPONENT_NAV) {
     const block = document.createElement("div");
     block.className = "comp-index__group";
 
     const title = document.createElement("h3");
-    title.textContent = group.title;
+    title.textContent = siteT(siteKey(`cat.${group.id}`));
     block.appendChild(title);
 
     const list = document.createElement("div");
@@ -229,7 +251,8 @@ function mountComponentIndex(): void {
       const link = document.createElement("a");
       link.className = "comp-index__item";
       link.href = `components/${item.slug}.html`;
-      link.textContent = item.title;
+      link.textContent =
+        getUiLocale() === "en" ? componentEnLabel(item.slug) : item.title;
       list.appendChild(link);
     }
     block.appendChild(list);
@@ -299,6 +322,9 @@ function unmountPageContent(): void {
 
 function mountPageContent(): void {
   assignHeadingIds();
+  /* 正文翻译要赶在页内目录之前：目录读标题文本，读到什么语言算什么。
+     首次加载时 page-i18n.js 自己已经跑过一遍，这里是软导航后的重放。 */
+  (window as unknown as { DocsI18n?: { apply(): void } }).DocsI18n?.apply();
   mountDemoIslands();
   mountComponentIndex();
   mountCopyButtons();
@@ -312,6 +338,17 @@ function mountShell(): void {
   mountLayout();
   mountPageContent();
   mountBackToTop();
+
+  /* 语言切换的善后：复制按钮文案、组件索引、页内目录按新语言重建。
+     DocsLangToggle 先调 DocsI18n.apply() 再派发事件，到这里时正文
+     已经是目标语言，目录读到的文本是对的。 */
+  document.addEventListener("docs:langchange", () => {
+    refreshCopyButtons();
+    mountComponentIndex();
+    tocApp?.unmount();
+    tocApp = null;
+    mountToc();
+  });
 
   initDocsNav({ unmount: unmountPageContent, mount: mountPageContent });
 }

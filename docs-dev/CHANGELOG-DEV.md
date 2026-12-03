@@ -6680,3 +6680,51 @@ API 与令牌。）
 - 体检结论：词层面本就干净（优雅 / 丝滑 / 强大 / 值得注意的是等
   经典 AI 词全站 0 处），AI 味集中在句法节奏——破折号密度与
   段尾升华是仅有的两处系统性信号，本轮处理完毕。
+
+## 2026-12-03 · 开源发布与文档站双语
+
+**依据存档**：[archive/2026-12-03-开源发布与文档站双语.md](archive/2026-12-03-开源发布与文档站双语.md)
+
+### 新增
+
+| 项 | 作用 |
+|---|---|
+| `LICENSE` | MIT（版权行：青鸾UI框架），开源发布的硬前提 |
+| `README.en.md` | 英文版项目总览；与中文 README 互挂链接 |
+| `docs/page-i18n.js` | 页面正文双语运行时（head 注入）：定 `<html lang>`、应用 data-i18n 标记、未译页横幅；软导航由 main.ts 的 mountPageContent 重放调用 |
+| `docs/src/docs/DocsLangToggle.vue` | 工具条语言切换按钮：写 `ui-docs-lang` + `<html lang>` + `setUiLocale()`，调 DocsI18n.apply 并派发 `docs:langchange` |
+| `docs/src/docs/site-i18n.ts` | 站点壳文案字典（zh 21 键 / en 全量，TS 约束防漏键）+ 组件页英文名 slug 派生 |
+| `scripts/check-docs-i18n.mjs` | 页面双语字典双向对账（键引用 ↔ 字典、空值、形状、半成品），挂进 check 链 |
+| `scripts/export-public.mjs` | 公开仓库导出：git ls-files 白名单 ∖ 内部黑名单 → 仓库外兄弟目录独立 git（实现见本轮后续提交） |
+
+### 修改
+
+- 壳文案迁入 site-i18n：`site.ts`（NavLink 加 labelEn）、`DocsSidebar` /
+  `DocsToolbar` / `DocsFooter` / `DocsToc` / `DocsLoading` / `main.ts`
+  （复制按钮、组件索引、语言恢复、langchange 善后）；品牌文案
+  「通用 UI 规范」→ 青鸾UI框架 / Qingluan UI，页脚版权加 MIT。
+- `docs-nav.ts`：parsePage 跳过 `application/json` 内联脚本（字典不是代码，
+  重放会报语法错）；`vite.config.ts`：注入 page-i18n.js + 构建清单拷贝加同名；
+  `docs.css` 加 `.docs-lang-notice`。
+- 四个核心页双语（index / components / blocks / layout）：data-i18n 契约 +
+  页内字典；layout 的生成文字（实测表 / 提示行）改走页面字典 `script` 节并
+  自听 `docs:langchange` 重画。**踩坑**：字典放容器外会被软导航残留，
+  已挪进 `.container` 并把两处字典查找收窄到容器内（详见存档）。
+- i18n.html 口径对齐语言包实况（80 条 / 21 命名空间，02 节整表重写），
+  06 节补「持久化与正文翻译属站点层」的说明。
+- 内部指针清洗 20+ 处（scripts/ 与 docs-dev/components 首轮侦察漏扫，
+  全量 grep 补齐）：src/vue 三处 CHANGELOG-DEV 简写、scripts/ 悬空 § 指针、
+  ARCHITECTURE / DEPLOY / docs/README / index.html 的 DEVELOPMENT.md 引用、
+  UiButton / UiTimeline / UiCarousel / blocks.css / chart-theme.ts 注释。
+- `gen-dev-inventory` 与 `check-docs-truth` 对 DEVELOPMENT.md / AGENTS.md 的
+  依赖改优雅降级（文件缺失则跳过），公开仓库 check 链可整链跑通。
+- starter 安装串 `git+ssh` → `git+https`（匿名可装）；README/ARCHITECTURE/
+  starter/docs-README 钉版随 3.9.0 联动；check-version 的 TAG_FILES 加
+  `docs/index.html`（页面上的安装命令带钉版，也要机器守）。
+- `DEVELOPMENT.md` §10 登记 check-docs-i18n；§11「i18n」增补站点双语纪律
+  （状态源、键三处共用、字典契约、必须 zh/en 双份改）。
+
+### 删除
+
+- 临时端到端验证脚本（`.tmp-verify-lang.mjs`，跑完即删，不入库）。
+ 

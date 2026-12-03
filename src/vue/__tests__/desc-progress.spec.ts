@@ -306,7 +306,7 @@ describe("UiProgress 档位与色调", () => {
 
 /* ---------- 堆叠模式的间距方向（浏览器实测） ----------
    ⚠️ happy-dom 没有布局，量不到真实间距 —— 这一条只能验类名与结构，
-      真实数值由 check:overflow 之外的人工实测覆盖（见 CHANGELOG-DEV）。
+      真实数值由 check:overflow 之外的人工实测覆盖。
       这里守住的是「结构允许 CSS 把组内压紧、组间拉开」：
       组内是同一行里的 dt + dd，组间是相邻两个 .desc-list__row。
       一旦有人把每对 dt/dd 拆成两个 .desc-list__row，

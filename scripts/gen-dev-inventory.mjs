@@ -96,6 +96,13 @@ function newlineOf(text) {
 const { rows, missing, orphans } = collectInventory();
 const block = buildBlock(rows);
 
+/* 优雅降级：公开导出里没有维护文档 —— 跳过而不是崩掉，
+   公开仓库的 `npm run check` 才能整链跑通。 */
+if (!fs.existsSync(TARGET)) {
+  console.log("· 维护文档不在仓库里（公开导出），跳过组件清单对账");
+  process.exit(0);
+}
+
 const text = fs.readFileSync(TARGET, "utf8");
 const nl = newlineOf(text);
 const blockWithNl = block.split("\n").join(nl);

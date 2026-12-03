@@ -76,7 +76,13 @@ function lineOf(text, index) {
 /* ---------- ① 生成块最新 ---------- */
 
 function checkGeneratedBlocks() {
-  const dev = fs.readFileSync(path.join(ROOT, "DEVELOPMENT.md"), "utf8");
+  const devPath = path.join(ROOT, "DEVELOPMENT.md");
+  /* 公开导出里没有维护文档 —— 这一节随之跳过 */
+  if (!fs.existsSync(devPath)) {
+    notes.push("① 生成块：维护文档不在仓库里，跳过");
+    return;
+  }
+  const dev = fs.readFileSync(devPath, "utf8");
   const hasBlock = dev.includes("<!-- gen:inventory:start -->");
   notes.push(`① 生成块：DEVELOPMENT.md ${hasBlock ? "有" : "无"} gen:inventory 标记`);
   if (!hasBlock) {
@@ -269,7 +275,7 @@ if (EXPLAIN) {
 if (errors.length) {
   console.error(`\n✗ 参考文档的可信度检查未通过（${errors.length} 项）：`);
   for (const e of errors) console.error(`  · ${e}`);
-  console.error("\n规则见 DEVELOPMENT.md §9。\n");
+  console.error("\n规则见仓库维护文档「文档怎么记」。\n");
   process.exit(1);
 }
 

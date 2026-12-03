@@ -11,8 +11,8 @@
     :active-id="activeId"
     responsive
     :drawer-open="drawerOpen"
-    brand="通用 UI 规范"
-    label="规范目录"
+    :brand="t('brand.name')"
+    :label="t('nav.label')"
     :show-mode-toggle="!drawerOpen"
     @update:drawer-open="setDrawerOpen($event)"
     @update:mode="setSidenavMode($event)"
@@ -21,7 +21,7 @@
          （两张 img 各带 aria，读屏只念第一张）。mini 窄条下靠
          max-width 自缩；不传 #brand-compact，回退用 #brand。 -->
     <template #brand>
-      <img class="sidebar-logo" :src="logoNormal" alt="青鸾 QINGLUAN · 通用 UI 规范" />
+      <img class="sidebar-logo" :src="logoNormal" :alt="t('brand.logoAlt')" />
       <img class="sidebar-logo sidebar-logo--inverse" :src="logoInverse" alt="" aria-hidden="true" />
     </template>
   </UiSideNav>
@@ -40,6 +40,9 @@ import {
   setDrawerOpen,
   setSidenavMode,
 } from "./shell-state";
+import { componentEnLabel, siteKey, useSiteT } from "./site-i18n";
+
+const { t, locale } = useSiteT();
 
 /* ============================================================
    规范站侧栏
@@ -127,7 +130,8 @@ const OTHER_GROUPS = COMPONENT_NAV.filter((g) => g.id !== "form");
 function componentItem(item: { slug: string; title: string }) {
   return {
     id: `components/${item.slug}.html`,
-    label: item.title,
+    /* 英文模式下用 slug 派生的组件英文名；正文本轮不翻译，导航先跟上 */
+    label: locale.value === "en" ? componentEnLabel(item.slug) : item.title,
     href: `${prefix.value}components/${item.slug}.html`,
   };
 }
@@ -135,11 +139,11 @@ function componentItem(item: { slug: string; title: string }) {
 const groups = computed(() =>
   GROUPS.map((g) => ({
     id: g.id,
-    title: g.title,
+    title: t(siteKey(`group.${g.id}`)),
     items: NAV_LINKS.filter((link) => g.files.includes(link.file)).map((link) => {
       const base = {
         id: link.file,
-        label: link.label,
+        label: locale.value === "en" ? (link.labelEn ?? link.label) : link.label,
         icon: link.icon,
         href: `${prefix.value}${link.file}`,
       };
@@ -158,7 +162,7 @@ const groups = computed(() =>
           ...base,
           children: OTHER_GROUPS.map((cat) => ({
             id: `cat-${cat.id}`,
-            label: cat.title,
+            label: t(siteKey(`cat.${cat.id}`)),
             children: cat.items.map(componentItem),
           })),
         };

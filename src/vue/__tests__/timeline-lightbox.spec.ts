@@ -10,8 +10,7 @@ import type { TimelineItem } from "../components/UiTimeline.vue";
    时间线 / 灯箱 / 步骤条纵向
    ------------------------------------------------------------
    三组都验证「结构 + 语义」，不断言像素 —— happy-dom 没有布局。
-   真实几何（图片比例、滚动条、backdrop 亮度）由浏览器实测覆盖，
-   数值记在 docs-dev/CHANGELOG-DEV.md。
+   真实几何（图片比例、滚动条、backdrop 亮度）由浏览器实测覆盖。
    ============================================================ */
 
 const mounted: VueWrapper[] = [];

@@ -145,7 +145,7 @@ if (LIST_ONLY) {
 if (errors.length) {
   console.error(`✗ 演示样式的层归属有问题（${errors.length} 项）：`);
   for (const e of errors) console.error(`  · ${e}`);
-  console.error("\n规则见 docs-dev/CHANGELOG-DEV.md「演示样式没有进 @layer」那一条。");
+  console.error("\n规则：所有演示样式必须落在 @layer demo 里。");
   process.exit(1);
 }
 

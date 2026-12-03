@@ -12,7 +12,7 @@ import UiCarouselItem from "../components/UiCarouselItem.vue";
    所以每屏张数在测试里恒为 1。
 
    ⚠️ 这正好是要防的假绿：真实宽度下的分栏、位移、可见区间由浏览器
-      实测覆盖（数值记在 CHANGELOG-DEV）。测试里能钉的是：
+      实测覆盖。测试里能钉的是：
         · 语义角色与可访问名称
         · 不可见的张被 inert（Tab 进不去）
         · 受控 / 非受控

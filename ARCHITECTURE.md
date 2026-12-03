@@ -116,7 +116,7 @@
 │  ├─ build-icon-data.mjs     sprite → 组件内置数据
 │  ├─ build-icon-catalog.mjs  图标选择器分片
 │  ├─ build-package.mjs       发布包 + zip
-│  ├─ check-version.mjs       版本号与 AGENTS.md 快照对账
+│  ├─ check-version.mjs       版本号一致性对账
 │  └─ check-overflow.mjs      视口回归（逐页逐档，覆盖到容器上限所在的宽档）
 │
 └─ assets/fonts/           字体（发布）
@@ -346,7 +346,7 @@ npm **不支持**从 git 仓库的子目录安装（只有 `#<commit-ish>` / `#s
 
 ```json
 "dependencies": {
-  "ui-standards": "git+ssh://git@gitee.com/D_apong/ui-design-standards.git#v3.8.9"
+  "ui-standards": "git+https://gitee.com/D_apong/qingluan-ui.git#v3.9.0"
 }
 ```
 
