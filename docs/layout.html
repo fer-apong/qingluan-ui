@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>布局 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/layout.css">
+</head>
+<body>
+
+
+
+<div class="container">
+
+  <div class="head">
+    <h1 data-i18n="ly.h1">布局</h1>
+    <p class="lead" data-i18n-html="ly.lead">容器、栅格、断点、壳的高度与滚动、垂直节奏。核心做法是<b>用 <code>clamp()</code> 控制容器宽度、用媒体查询只换结构</b>。
+      两者对「宽度」的口径不同：媒体查询含滚动条，百分比不含。混用会在断点边界错位，这一节把这件事讲清楚。</p>
+  </div>
+
+  <section>
+    <h2 data-i18n="ly.s01.h2">01 容器</h2>
+    <p class="sub" data-i18n="ly.s01.sub">一行动态计算，覆盖从手机到 4K 的全部视口。</p>
+    <pre><span class="k">.container</span> {
+  width: 100%;
+  <span class="c">/* 1280 以下撑满全屏；往上平滑增长；1600 封顶 */</span>
+  <span class="k">max-width</span>: clamp(1280px, 100% - 320px, 1600px);
+  margin-inline: auto;
+  <span class="k">padding-inline</span>: 24px;
+}</pre>
+
+    <div class="note warn" data-i18n-html="ly.s01.warn1">
+      <b>媒体查询与容器宽度的口径不同，这是一个高频错误。</b>
+      以 Chromium、默认滚动条 15px、窗口宽 1920 为例：
+    </div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="容器" data-i18n-attrs="aria-label:ly.s01.t1.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s01.t1.cap">容器</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s01.t1.th1">取哪个宽度</th><th scope="col" class="num" data-i18n="ly.s01.t1.th2">值</th><th scope="col" data-i18n="ly.s01.t1.th3">说明</th></tr></thead>
+        <tbody>
+          <tr><td class="k" data-label="取哪个宽度" data-i18n-label="ly.s01.t1.th1">window.innerWidth</td><td class="num" data-label="值" data-i18n-label="ly.s01.t1.th2">1920</td><td data-label="说明" data-i18n-label="ly.s01.t1.th3" data-i18n-html="ly.s01.t1.r1c3"><b>含</b>滚动条</td></tr>
+          <tr><td class="k" data-label="取哪个宽度" data-i18n-label="ly.s01.t1.th1">documentElement.clientWidth</td><td class="num" data-label="值" data-i18n-label="ly.s01.t1.th2">1905</td><td data-label="说明" data-i18n-label="ly.s01.t1.th3" data-i18n-html="ly.s01.t1.r2c3"><b>不含</b>滚动条，即真正能放内容的宽度</td></tr>
+          <tr class="hl"><td class="k" data-label="取哪个宽度" data-i18n-label="ly.s01.t1.th1" data-i18n="ly.s01.t1.r3c1">媒体查询的判定依据</td><td class="num" data-label="值" data-i18n-label="ly.s01.t1.th2">1920</td><td data-label="说明" data-i18n-label="ly.s01.t1.th3" data-i18n-html="ly.s01.t1.r3c3"><code>(min-width:1920px)</code> <b>会命中</b></td></tr>
+          <tr class="hl"><td class="k" data-label="取哪个宽度" data-i18n-label="ly.s01.t1.th1" data-i18n-html="ly.s01.t1.r4c1">clamp 里 <code>100%</code> 的基准</td><td class="num" data-label="值" data-i18n-label="ly.s01.t1.th2">1905</td><td data-label="说明" data-i18n-label="ly.s01.t1.th3" data-i18n="ly.s01.t1.r4c3">取的是父容器内容盒，即可用宽度</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" data-i18n-html="ly.s01.note1">
+      <b>两者口径不同，这才是真问题。</b>媒体查询用含滚动条的长度判定，而容器宽度按不含滚动条的长度计算 ——
+      差一个滚动条宽度。在断点边界上混用这两套口径，就会出现「断点命中了、宽度却差 15px」的错位。
+      <br><br>
+      <b>所以容器宽度用 clamp，理由有三条：</b>
+      <br>① 布局要的是「能放内容的宽度」（不含滚动条），百分比天然取的就是它，媒体查询取的是另一个；
+      <br>② 宽度连续变化，不需要为每个视口宽度写断点，也就没有「断点值」和「容器宽度」两处需要同时校准；
+      <br>③ 滚动条宽度随平台与缩放变化（Windows 常见 15–17px，macOS 的覆盖式滚动条是 0px）。
+      按某个假设值写死媒体查询补偿，换个平台就错；百分比基准对此免疫。
+      <br><br>
+      <b>注意实际生效的宽度是 <code>min(可用宽, clamp(…))</code>。</b><code>width:100%</code> 在低于下限时才是生效的那个 ——
+      只写 clamp 会以为手机上容器是 1280px，实际是撑满。
+    </div>
+    <div class="note" data-i18n-html="ly.s01.note2">
+      <b>为什么减 320：</b>这个常数决定增长曲线 —— 可用宽每增加 1px，容器宽也增加 1px，
+      两侧留白保持不变，不会突变。要注意的是<b>封顶点在窗口约 1935px 处，不是 1920</b>：
+      容器按可用宽算，1920 的窗口可用宽是 1905，此时容器是 1585、还没封顶。表里能看到这一格。
+      <br><br>
+      <b>为什么封顶 1600：</b>再宽下去卡片会被拉松散，视线横向移动也过长。正文另有 720px 窄容器兜底，不受影响。
+    </div>
+
+    <h3 data-i18n="ly.s01.h3">为什么最小宽度是 1280</h3>
+    <p class="sub" data-i18n-html="ly.s01.h3sub">容器宽度不能照搬英文排版。<b>拉丁字母平均占宽约 0.5em，而中文是方块字、每字固定 1em</b>——
+      同一字号下，中文一行能容纳的「信息单元」只有英文的一半。按英文校准的
+      1100px 容器、1.5 行高，搬到中文站会显得极窄、行读串、列分不开。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="为什么最小宽度是 1280" data-i18n-attrs="aria-label:ly.s01.t2.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s01.t2.cap">为什么最小宽度是 1280</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s01.t2.th1">项目</th><th scope="col" data-i18n="ly.s01.t2.th2">本规范</th><th scope="col" data-i18n="ly.s01.t2.th3">为什么是这个值</th></tr></thead>
+        <tbody>
+          <tr><td data-label="项目" data-i18n-label="ly.s01.t2.th1" data-i18n="ly.s01.t2.r1c1">容器最大宽</td><td class="num" data-label="本规范" data-i18n-label="ly.s01.t2.th2" data-i18n="ly.s01.t2.r1c2">1600px（起 1280）</td><td data-label="为什么是这个值" data-i18n-label="ly.s01.t2.th3" data-i18n="ly.s01.t2.r1c3">中文一行约 40 字，容器窄于 1280 就只能塞下两三栏</td></tr>
+          <tr><td data-label="项目" data-i18n-label="ly.s01.t2.th1" data-i18n="ly.s01.t2.r2c1">正文窄容器</td><td class="num" data-label="本规范" data-i18n-label="ly.s01.t2.th2">720px</td><td data-label="为什么是这个值" data-i18n-label="ly.s01.t2.th3" data-i18n="ly.s01.t2.r2c3">720px ≈ 中文 40 字/行，是舒适阅读上限</td></tr>
+          <tr><td data-label="项目" data-i18n-label="ly.s01.t2.th1" data-i18n="ly.s01.t2.r3c1">列间距</td><td class="num" data-label="本规范" data-i18n-label="ly.s01.t2.th2">24px</td><td data-label="为什么是这个值" data-i18n-label="ly.s01.t2.th3" data-i18n="ly.s01.t2.r3c3">中文字面密度高，需要更明确的列间分隔</td></tr>
+          <tr class="hl"><td data-label="项目" data-i18n-label="ly.s01.t2.th1" data-i18n="ly.s01.t2.r4c1">正文行高</td><td class="num" data-label="本规范" data-i18n-label="ly.s01.t2.th2">1.75</td><td data-label="为什么是这个值" data-i18n-label="ly.s01.t2.th3" data-i18n="ly.s01.t2.r4c3">汉字笔画密度高，行距紧会成块、难以逐行锁定</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" data-i18n-html="ly.s01.note3">
+      <b>这四条是同一件事的四个面：中文的字面密度比英文高。</b>直接拿英文站的数值做中文站，
+      结果必然是「内容挤在一起、行读串、列分不开」。
+      <br><br>
+      <b>反过来也要注意：</b>中文站容器虽然通常更宽，但<b>正文行宽不能跟着放大</b>——
+      一行超过约 40 个汉字，眼睛回扫时容易串行。所以正文用独立的 720px 窄容器，与页面容器宽度解耦。
+    </div>
+  </section>
+
+  </div>
+
+  <section>
+    <div class="container">
+      <h2 data-i18n="ly.s02.h2">02 实测与交互演示</h2>
+      <p class="sub" data-i18n-html="ly.s02.sub">切换按钮或在窄窗口里拖动浏览器边缘，看容器如何变化。<span class="mono">两条实线是当前容器的左右边界，虚线是「定宽 1280」的对称位置。</span></p>
+
+      <!-- 工具栏与提示行留在内容容器里：它们是页面内容，不该通栏 -->
+      <div class="demo">
+        <div class="bar">
+          <span class="k" data-i18n="ly.s02.k1">可用宽度</span><span class="v" id="vw">—</span>
+          <span class="k" data-i18n="ly.s02.k2">容器宽度</span><span class="v" id="cw">—</span>
+          <span class="k" data-i18n="ly.s02.k3">两侧留白</span><span class="v" id="mg">—</span>
+          <span class="k" data-i18n="ly.s02.k4">产品格</span><span class="v" id="cols">—</span>
+          <span style="flex:1"></span>
+          <button class="demo__toggle is-on" id="btnA" aria-pressed="true" data-i18n="ly.s02.btnA">规范容器</button>
+          <button class="demo__toggle" id="btnB" aria-pressed="false" data-i18n="ly.s02.btnB">定宽 1280（对比）</button>
+        </div>
+        <p class="demo__hint" id="demoHint"></p>
+      </div>
+    </div>
+
+    <!-- 只有这一块通栏：它要按视口宽度演示 .container 的行为。
+         嵌进页面容器后 100% 会变成父容器宽度，到 1280 就涨不上去，
+         1600 封顶与 1920 加宽这两段行为根本演示不出来。 -->
+    <div class="stage" id="stage">
+      <div class="container" id="demoC">
+        <div class="grid-products" id="demoGrid">
+          <div class="tile"><div class="t" data-i18n="ly.s02.tile1">笔记本电脑</div><div class="d" data-i18n="ly.s02.tile1d">型号 A1 · 标准版</div><div class="m">Laptop</div></div>
+          <div class="tile"><div class="t" data-i18n="ly.s02.tile2">显示器</div><div class="d" data-i18n="ly.s02.tile2d">标准版 · 专业版</div><div class="m">Monitor</div></div>
+          <div class="tile"><div class="t" data-i18n="ly.s02.tile3">键盘</div><div class="d" data-i18n="ly.s02.tile3d">轻量版 · 旗舰版</div><div class="m">Keyboard</div></div>
+          <div class="tile"><div class="t" data-i18n="ly.s02.tile4">鼠标</div><div class="d" data-i18n="ly.s02.tile4d">家用版 · 商用版</div><div class="m">Mouse</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+    <div class="note" data-i18n-html="ly.s02.note">
+      <b>只有中间那条色带（演示舞台）脱离了页面容器，所以「容器宽度」按视口算</b> —— 和真实页面里
+      <span class="mono">body &gt; .container</span> 的行为一致。若把它嵌进页面自己的容器里，
+      它的 <span class="mono">100%</span> 会变成父容器宽度，到 1600 就再也涨不上去，
+      1920 / 2560 的封顶行为根本演示不出来。
+      <br><br>
+      上面的工具栏与提示行<b>仍在内容容器里</b> —— 它们是页面内容，不是演示的一部分，
+      所以不会跟着通栏。这也是为什么舞台上下各有一条描边：用来标明「这里是刻意通栏的边界」。
+    </div>
+
+    <h3 data-i18n="ly.s02.h3">当前视口实测</h3>
+    <p class="sub" data-i18n-html="ly.s02.h3sub">下表的数值由脚本按「当前浏览器的实际可用宽度」实时算出 ——
+      同一套公式（<span class="mono">clamp(1280, 可用宽 − 320, 1600)</span>），
+      在不同滚动条宽度下都对得上。改窗口宽度，整张表会跟着变。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="当前视口实测" data-i18n-attrs="aria-label:ly.s02.t.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s02.t.cap">当前视口实测</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s02.t.th1">视口</th><th scope="col" class="num" data-i18n="ly.s02.t.th2">可用宽</th><th scope="col" class="num" data-i18n="ly.s02.t.th3">容器宽</th><th scope="col" class="num" data-i18n="ly.s02.t.th4">两侧留白</th><th scope="col" class="num" data-i18n="ly.s02.t.th5">产品卡</th><th scope="col" data-i18n="ly.s02.t.th6">说明</th></tr></thead>
+        <tbody id="vpTable"></tbody>
+      </table>
+    </div>
+      <p class="sub" id="vpNote"></p>
+    </div>
+  </section>
+
+  <div class="container">
+
+  <section>
+    <h2 data-i18n="ly.s03.h2">03 三档容器</h2>
+    <p class="sub" data-i18n="ly.s03.sub">区块背景可以全出血，但里面的内容永远在这三档里。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="三档容器" data-i18n-attrs="aria-label:ly.s03.t.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s03.t.cap">三档容器</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s03.t.th1">类名</th><th scope="col" data-i18n="ly.s03.t.th2">宽度</th><th scope="col" data-i18n="ly.s03.t.th3">用途</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="类名" data-i18n-label="ly.s03.t.th1">.container</td><td data-label="宽度" data-i18n-label="ly.s03.t.th2">clamp 1280→1600</td><td data-label="用途" data-i18n-label="ly.s03.t.th3" data-i18n="ly.s03.t.r1c3">产品网格、新闻列表、图文大卡、页脚</td></tr>
+          <tr><td data-label="类名" data-i18n-label="ly.s03.t.th1">.container--narrow</td><td data-label="宽度" data-i18n-label="ly.s03.t.th2">720px 固定</td><td data-label="用途" data-i18n-label="ly.s03.t.th3" data-i18n="ly.s03.t.r2c3">正文段落、公司简介、表单</td></tr>
+          <tr><td data-label="类名" data-i18n-label="ly.s03.t.th1">.container--full</td><td data-label="宽度" data-i18n-label="ly.s03.t.th2">100%</td><td data-label="用途" data-i18n-label="ly.s03.t.th3" data-i18n="ly.s03.t.r3c3">hero 大图、通栏背景（内容仍需内部容器约束）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="ly.s04.h2">04 栅格系统：四类</h2>
+    <p class="sub" data-i18n-html="ly.s04.sub">布局原语按两个维度分成四类：<b>方向</b>（横向 / 纵向）与
+      <b>切分方式</b>（固定 12 等分 / 任意等分或按内容）。先看总览，再按需跳到对应小节。</p>
+
+    <h3 data-i18n="ly.s04.h3a">四类一览</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="四类一览" data-i18n-attrs="aria-label:ly.s04.ta.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s04.ta.cap">四类一览</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s04.ta.th1">类别</th><th scope="col" data-i18n="ly.s04.ta.th2">容器类</th><th scope="col" data-i18n="ly.s04.ta.th3">子项类</th><th scope="col" data-i18n="ly.s04.ta.th4">典型场景</th><th scope="col" data-i18n="ly.s04.ta.th5">窄屏行为</th></tr></thead>
+        <tbody>
+          <tr class="hl">
+            <td data-label="类别" data-i18n-label="ly.s04.ta.th1" data-i18n-html="ly.s04.ta.r1c1"><b>① 横向 12 栏</b></td>
+            <td class="mono" data-label="容器类" data-i18n-label="ly.s04.ta.th2">.grid-12</td>
+            <td class="mono" data-label="子项类" data-i18n-label="ly.s04.ta.th3">.g-1 … .g-12</td>
+            <td data-label="典型场景" data-i18n-label="ly.s04.ta.th4" data-i18n="ly.s04.ta.r1c4">页面主分栏、卡片行、8+4 侧栏</td>
+            <td data-label="窄屏行为" data-i18n-label="ly.s04.ta.th5" data-i18n-html="ly.s04.ta.r1c5">列数不变（始终 12），用 <span class="mono">.g-md-*</span> 等前缀覆盖占比</td>
+          </tr>
+          <tr class="hl">
+            <td data-label="类别" data-i18n-label="ly.s04.ta.th1" data-i18n-html="ly.s04.ta.r2c1"><b>② 横向任意等分 / 自适应</b></td>
+            <td class="mono" data-label="容器类" data-i18n-label="ly.s04.ta.th2">.row</td>
+            <td class="mono" data-label="子项类" data-i18n-label="ly.s04.ta.th3">.col · .col-auto · .col-grow-*</td>
+            <td data-label="典型场景" data-i18n-label="ly.s04.ta.th4" data-i18n-html="ly.s04.ta.r2c4">5 / 7 / 9 等分、标签+输入框+按钮、<b>30:70 这类精确比例</b>（见第 05 节）</td>
+            <td data-label="窄屏行为" data-i18n-label="ly.s04.ta.th5" data-i18n-html="ly.s04.ta.r2c5">可整行堆叠（<span class="mono">.row--stack</span>）</td>
+          </tr>
+          <tr>
+            <td data-label="类别" data-i18n-label="ly.s04.ta.th1" data-i18n-html="ly.s04.ta.r3c1"><b>③ 纵向 12 行</b></td>
+            <td class="mono" data-label="容器类" data-i18n-label="ly.s04.ta.th2">.grid-rows-12</td>
+            <td class="mono" data-label="子项类" data-i18n-label="ly.s04.ta.th3">.r-1 … .r-12</td>
+            <td data-label="典型场景" data-i18n-label="ly.s04.ta.th4" data-i18n-html="ly.s04.ta.r3c4"><b>BI 大屏</b>、监控看板、整屏演示</td>
+            <td data-label="窄屏行为" data-i18n-label="ly.s04.ta.th5" data-i18n="ly.s04.ta.r3c5">行高回收为内容高，顺序堆叠</td>
+          </tr>
+          <tr>
+            <td data-label="类别" data-i18n-label="ly.s04.ta.th1" data-i18n-html="ly.s04.ta.r4c1"><b>④ 纵向任意等分 / 自适应</b></td>
+            <td class="mono" data-label="容器类" data-i18n-label="ly.s04.ta.th2">.stack</td>
+            <td class="mono" data-label="子项类" data-i18n-label="ly.s04.ta.th3">.stack__item · .stack__auto</td>
+            <td data-label="典型场景" data-i18n-label="ly.s04.ta.th4" data-i18n="ly.s04.ta.r4c4">大屏右栏等高面板、标题 + 自适应图表 + 图例</td>
+            <td data-label="窄屏行为" data-i18n-label="ly.s04.ta.th5" data-i18n="ly.s04.ta.r4c5">间距收窄，仍为纵向</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" data-i18n-html="ly.s04.ta.note">
+      <b>纵向两类（③④）只用于「容器高度已确定」的场景。</b>
+      普通网站页面高度由内容决定，纵向切分没有意义 —— 内容一变，比例就全乱了。
+      BI 大屏、监控看板这类整屏固定高度的界面才需要它。
+    </div>
+
+    <h3 data-i18n="ly.s04.h3b">① 横向 12 栏</h3>
+    <p class="sub" data-i18n-html="ly.s04.h3bsub">最常用的一套。<b>列数恒为 12，任何宽度都不变</b> —— 所以
+      <span class="mono">.g-6</span> 永远是 50%。要换某个档位的占比，加带前缀的类覆盖。</p>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n="ly.s04.gcap1"><b>12 列 · 任何视口都一样</b></span><span data-i18n="ly.s04.gcap1d">列间距随视口放大：16 → 20 → 24</span></div>
+      <div class="grid-12 gv" id="gvDesktop"></div>
+    </div>
+
+    <pre><span class="c">&lt;!-- 8 + 4 分栏，任何宽度都是这个比例 --&gt;</span>
+&lt;div class=<span class="k">"grid-12"</span>&gt;
+  &lt;div class=<span class="k">"g-8"</span>&gt;主内容&lt;/div&gt;   <span class="c">/* 8/12 = 66.7% */</span>
+  &lt;div class=<span class="k">"g-4"</span>&gt;侧栏&lt;/div&gt;     <span class="c">/* 4/12 = 33.3% */</span>
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 手机上改为上下堆叠：基础类给整行，从 md 起才分成两栏 --&gt;</span>
+&lt;div class=<span class="k">"grid-12"</span>&gt;
+  &lt;div class=<span class="k">"g-12 g-md-8"</span>&gt;主内容&lt;/div&gt;
+  &lt;div class=<span class="k">"g-12 g-md-4"</span>&gt;侧栏&lt;/div&gt;
+&lt;/div&gt;</pre>
+
+    <h4 data-i18n="ly.s04.h4a">断点前缀：从窄到宽，逐档覆盖</h4>
+    <p class="sub" data-i18n-html="ly.s04.h4asub">基础类（不带前缀）在所有宽度生效；带前缀的类在<b>该档及以上</b>生效。
+      多个前缀同时命中时后写的赢。mobile-first 就是这条规则：只往上加，不往回退。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="① 横向 12 栏" data-i18n-attrs="aria-label:ly.s04.tb.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s04.tb.cap">① 横向 12 栏</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s04.tb.th1">前缀</th><th scope="col" class="num" data-i18n="ly.s04.tb.th2">起始宽度</th><th scope="col" data-i18n="ly.s04.tb.th3">常见设备</th><th scope="col" class="mono" data-i18n="ly.s04.tb.th4">示例</th></tr></thead>
+        <tbody>
+          <tr><td data-label="前缀" data-i18n-label="ly.s04.tb.th1" data-i18n="ly.s04.tb.r1c1">（无）</td><td class="num" data-label="起始宽度" data-i18n-label="ly.s04.tb.th2">0</td><td data-label="常见设备" data-i18n-label="ly.s04.tb.th3" data-i18n="ly.s04.tb.r1c3">手机竖屏</td><td class="mono" data-label="示例" data-i18n-label="ly.s04.tb.th4">.g-12</td></tr>
+          <tr class="hl"><td class="mono" data-label="前缀" data-i18n-label="ly.s04.tb.th1">sm</td><td class="num" data-label="起始宽度" data-i18n-label="ly.s04.tb.th2">640px</td><td data-label="常见设备" data-i18n-label="ly.s04.tb.th3" data-i18n="ly.s04.tb.r2c3">手机横屏、小平板</td><td class="mono" data-label="示例" data-i18n-label="ly.s04.tb.th4">.g-sm-6</td></tr>
+          <tr class="hl"><td class="mono" data-label="前缀" data-i18n-label="ly.s04.tb.th1">md</td><td class="num" data-label="起始宽度" data-i18n-label="ly.s04.tb.th2">768px</td><td data-label="常见设备" data-i18n-label="ly.s04.tb.th3" data-i18n="ly.s04.tb.r3c3">平板竖屏</td><td class="mono" data-label="示例" data-i18n-label="ly.s04.tb.th4">.g-md-6</td></tr>
+          <tr class="hl"><td class="mono" data-label="前缀" data-i18n-label="ly.s04.tb.th1">lg</td><td class="num" data-label="起始宽度" data-i18n-label="ly.s04.tb.th2">1024px</td><td data-label="常见设备" data-i18n-label="ly.s04.tb.th3" data-i18n="ly.s04.tb.r4c3">笔记本、平板横屏</td><td class="mono" data-label="示例" data-i18n-label="ly.s04.tb.th4">.g-lg-4</td></tr>
+          <tr><td class="mono" data-label="前缀" data-i18n-label="ly.s04.tb.th1">xl</td><td class="num" data-label="起始宽度" data-i18n-label="ly.s04.tb.th2">1280px</td><td data-label="常见设备" data-i18n-label="ly.s04.tb.th3" data-i18n="ly.s04.tb.r5c3">桌面</td><td class="mono" data-label="示例" data-i18n-label="ly.s04.tb.th4">.g-xl-3</td></tr>
+          <tr><td class="mono" data-label="前缀" data-i18n-label="ly.s04.tb.th1">xxl</td><td class="num" data-label="起始宽度" data-i18n-label="ly.s04.tb.th2">1440px</td><td data-label="常见设备" data-i18n-label="ly.s04.tb.th3" data-i18n="ly.s04.tb.r6c3">宽屏</td><td class="mono" data-label="示例" data-i18n-label="ly.s04.tb.th4">.g-xxl-2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" data-i18n-html="ly.s04.tb.note">
+      <b>每一档都有 <span class="mono">.g-{档}-1</span> 到 <span class="mono">.g-{档}-12</span> 十二个值</b>，
+      另有 <span class="mono">.g-{档}-start-1…11</span> 控制起始列。按需组合，不需要的档位不写。
+      <br><br>
+      起始位置也在断点处自动复位：窄屏下的 <span class="mono">.g-start-7</span> 到 md 之后可以
+      用 <span class="mono">.g-md-start-1</span> 拉回来。
+    </div>
+
+    <div class="note warn" data-i18n-html="ly.s04.warn1">
+      <b>和 Bootstrap 的写法一样，可以直接套。</b>
+      <span class="mono">.g-12.g-md-6</span> = 手机整行、≥768 两栏；
+      <span class="mono">.g-6.g-lg-4</span> = 默认一半、≥1024 三分之一。
+      方向一致、列数一致，不需要换算。
+    </div>
+
+    <div class="note" data-i18n-html="ly.s04.note1">
+      <b>为什么用 <span class="mono">minmax(0, 1fr)</span> 而不是 <span class="mono">1fr</span>。</b>
+      <span class="mono">1fr</span> 的隐含最小尺寸是 <span class="mono">auto</span>，
+      格子里放一段长中文（或一个 <span class="mono">&lt;pre&gt;</span>）就会把整行撑破、页面横向溢出。
+      本规范所有栅格都写成 <span class="mono">minmax(0, 1fr)</span>。
+    </div>
+
+    <h3 data-i18n="ly.s04.h3c">② 横向任意等分 / 内容自适应</h3>
+    <p class="sub" data-i18n-html="ly.s04.h3csub">12 栅格表达不了 5 等分、7 等分 —— 12 与 5、7 互质，任何跨列组合都拼不出来。
+      这一套用 flex：<b>写几个 <span class="mono">.col</span> 就是几等分</b>，不数份数。
+      各项比例不同时，用系数类，见第 05 节。</p>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n-html="ly.s04.gcap2"><b>五等分</b> — <span class="mono">.row &gt; .col × 5</span></span><span data-i18n="ly.s04.gcap2d">数量凑不成 12 时用</span></div>
+      <div class="row lay-cell">
+        <div class="col"><span class="t" data-i18n="ly.s04.item1">项目一</span><span class="m">.col</span></div>
+        <div class="col"><span class="t" data-i18n="ly.s04.item2">项目二</span><span class="m">.col</span></div>
+        <div class="col"><span class="t" data-i18n="ly.s04.item3">项目三</span><span class="m">.col</span></div>
+        <div class="col"><span class="t" data-i18n="ly.s04.item4">项目四</span><span class="m">.col</span></div>
+        <div class="col"><span class="t" data-i18n="ly.s04.item5">项目五</span><span class="m">.col</span></div>
+      </div>
+    </div>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n-html="ly.s04.gcap3"><b>按内容宽 + 吃掉剩余</b> — <span class="mono">.col-auto + .col</span></span><span data-i18n="ly.s04.gcap3d">标签 + 输入框 + 按钮</span></div>
+      <div class="row lay-cell">
+        <div class="col-auto" style="display:flex;align-items:center"><span class="t" data-i18n="ly.s04.label1">收货地址</span></div>
+        <div class="col"><span class="t" data-i18n="ly.s04.input1">输入框 · 吃掉剩余宽度</span><span class="m">.col</span></div>
+        <div class="col-auto"><span class="t" data-i18n="ly.s04.query1">查询</span><span class="m">.col-auto</span></div>
+      </div>
+      <p class="sub" data-i18n-html="ly.s04.colautosub"><span class="mono">.col-auto</span> 按内容宽度、不参与等分；
+        <span class="mono">.col</span> 吸收两者之外的剩余空间。窗口变宽时，只有中间那格变宽。</p>
+      <div class="note" data-i18n-html="ly.s04.colautonote">
+        <b>这个组合不需要额外的修饰类。</b><span class="mono">.col</span> 本身就是
+        <span class="mono">flex: 1 1 0</span>，天然吃掉剩余空间；两侧用
+        <span class="mono">.col-auto</span> 固定内容宽即可。只有想改变中间那格的占比时，
+        才给它加 <span class="mono">.col-grow-*</span>。
+      </div>
+    </div>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="② 横向任意等分 / 内容自适应" data-i18n-attrs="aria-label:ly.s04.tc.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s04.tc.cap">② 横向任意等分 / 内容自适应</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s04.tc.th1">你要的排布</th><th scope="col" data-i18n="ly.s04.tc.th2">写法</th><th scope="col" data-i18n="ly.s04.tc.th3">说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="你要的排布" data-i18n-label="ly.s04.tc.th1" data-i18n="ly.s04.tc.r1c1">5 / 7 / 9 等分</td><td class="mono" data-label="写法" data-i18n-label="ly.s04.tc.th2">.row &gt; .col × N</td><td data-label="说明" data-i18n-label="ly.s04.tc.th3" data-i18n="ly.s04.tc.r1c3">写几个就是几等分</td></tr>
+          <tr><td data-label="你要的排布" data-i18n-label="ly.s04.tc.th1" data-i18n="ly.s04.tc.r2c1">比例凑不成 12 的整数份</td><td class="mono" data-label="写法" data-i18n-label="ly.s04.tc.th2">.row &gt; .col.col-grow-N</td><td data-label="说明" data-i18n-label="ly.s04.tc.th3" data-i18n="ly.s04.tc.r2c3">见第 05 节「任意比例」</td></tr>
+          <tr class="hl"><td data-label="你要的排布" data-i18n-label="ly.s04.tc.th1" data-i18n="ly.s04.tc.r3c1">按内容宽度</td><td class="mono" data-label="写法" data-i18n-label="ly.s04.tc.th2">.row &gt; .col-auto</td><td data-label="说明" data-i18n-label="ly.s04.tc.th3" data-i18n="ly.s04.tc.r3c3">标签、图标按钮这类不参与等分的项</td></tr>
+          <tr><td data-label="你要的排布" data-i18n-label="ly.s04.tc.th1" data-i18n="ly.s04.tc.r4c1">内容宽 + 吃掉剩余</td><td class="mono" data-label="写法" data-i18n-label="ly.s04.tc.th2">.row &gt; .col-auto + .col + .col-auto</td><td data-label="说明" data-i18n-label="ly.s04.tc.th3" data-i18n="ly.s04.tc.r4c3">「标签 + 输入框 + 按钮」</td></tr>
+          <tr><td data-label="你要的排布" data-i18n-label="ly.s04.tc.th1" data-i18n="ly.s04.tc.r5c1">手机端自动堆叠</td><td class="mono" data-label="写法" data-i18n-label="ly.s04.tc.th2">.row--stack</td><td data-label="说明" data-i18n-label="ly.s04.tc.th3" data-i18n="ly.s04.tc.r5c3">只在窄屏堆叠，宽屏保持等分</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 data-i18n="ly.s04.h3d">③ 纵向 12 行（BI 大屏）</h3>
+    <p class="sub" data-i18n-html="ly.s04.h3dsub">容器高度固定时，用 <span class="mono">.grid-rows-12</span> 把高度分成 12 份，
+      子项用 <span class="mono">.r-*</span> 跨行。与横向的 <span class="mono">.grid-12</span> 完全对称。</p>
+
+    <div class="note warn" data-i18n-html="ly.s04.warn2">
+      <b>命名说明：为什么叫 <span class="mono">rows</span>，不叫 <span class="mono">column</span>。</b>
+      CSS Grid 的两个轴向术语和中文直觉正好相反，这是最容易记反的一处：
+      <br><br>
+      · <span class="mono">grid-template-columns</span> —— <b>横向</b>分栏，所以横向 12 栏用
+        <span class="mono">.g-*</span>（内部就是 <span class="mono">grid-column: span N</span>）
+      <br>
+      · <span class="mono">grid-template-rows</span> —— <b>纵向</b>分行，所以纵向 12 行用
+        <span class="mono">.grid-rows-12</span> + <span class="mono">.r-*</span>
+      <br><br>
+      如果纵向容器叫 <span class="mono">.grid-column-12</span>，名字里是 column 但实际做的是纵向，
+      会和横向的 <span class="mono">.grid-12</span> 撞语义 —— <b>恰好制造误解，而不是消除它</b>。
+      <br><br>
+      <b>记法：</b><span class="mono">rows</span> = 行 = 从上往下 = 纵向；
+      <span class="mono">columns</span> = 列 = 从左往右 = 横向。
+      中文里「一行字」也是横向的，所以别看中文，看 CSS 属性名。
+    </div>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n-html="ly.s04.gcap4"><b>纵向 12 等分</b> — <span class="mono">.grid-rows-12</span></span><span data-i18n="ly.s04.gcap4d">容器高 300px · 每行约 18px（gap 6px）</span></div>
+      <div class="gvr">
+        <div class="grid-rows-12" id="gvRows"></div>
+      </div>
+    </div>
+
+    <pre><span class="c">&lt;!-- 纵向 12 行：容器必须有确定高度 --&gt;</span>
+&lt;div class=<span class="k">"grid-rows-12 board"</span>&gt;
+  &lt;div class=<span class="k">"r-2"</span>&gt;顶部标题条 · 占 2 行&lt;/div&gt;
+  &lt;div class=<span class="k">"r-7"</span>&gt;主图表 · 占 7 行&lt;/div&gt;
+  &lt;div class=<span class="k">"r-3"</span>&gt;底部明细 · 占 3 行&lt;/div&gt;
+&lt;/div&gt;</pre>
+    <pre><span class="c">/* 高度必须由容器自己给出 —— 1fr 分的是「剩余空间」，
+   父级不定高时剩余空间为 0，所有行会塌成内容高。
+   写成类而不是行内 height，换场景只改这一处。 */</span>
+<span class="k">.board</span> { height: 600px; }   <span class="c">/* 整屏大屏用 100vh / 100svh */</span></pre>
+
+    <div class="note warn" data-i18n-html="ly.s04.warn3">
+      <b>没有确定高度的容器，纵向 12 等分不成立。</b>
+      <span class="mono">1fr</span> 分的是「剩余空间」，容器高度由内容撑开时剩余空间为 0，
+      所有行会塌成内容高 —— 看起来像没生效。三种给高度的方法：
+      <br>
+      · 整屏大屏 → <span class="mono">height: 100vh</span>（移动端用 <span class="mono">100svh</span>）
+      <br>
+      · 嵌在页面某个区块里 → 父级给固定高度，子级 <span class="mono">height: 100%</span>
+      <br>
+      · 已经在别的 grid 里 → 子项默认 stretch，直接可用
+    </div>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="③ 纵向 12 行（BI 大屏）" data-i18n-attrs="aria-label:ly.s04.td.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s04.td.cap">③ 纵向 12 行（BI 大屏）</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s04.td.th1">类</th><th scope="col" data-i18n="ly.s04.td.th2">作用</th><th scope="col" data-i18n="ly.s04.td.th3">对应横向的</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="mono" data-label="类" data-i18n-label="ly.s04.td.th1">.grid-rows-12</td><td data-label="作用" data-i18n-label="ly.s04.td.th2" data-i18n="ly.s04.td.r1c2">12 等分容器（需确定高度）</td><td class="mono" data-label="对应横向的" data-i18n-label="ly.s04.td.th3">.grid-12</td></tr>
+          <tr><td class="mono" data-label="类" data-i18n-label="ly.s04.td.th1">.r-1 … .r-12</td><td data-label="作用" data-i18n-label="ly.s04.td.th2" data-i18n="ly.s04.td.r2c2">跨行份数</td><td class="mono" data-label="对应横向的" data-i18n-label="ly.s04.td.th3">.g-1 … .g-12</td></tr>
+          <tr><td class="mono" data-label="类" data-i18n-label="ly.s04.td.th1">.r-start-1/2/3/4/7/9</td><td data-label="作用" data-i18n-label="ly.s04.td.th2" data-i18n="ly.s04.td.r3c2">起始行偏移（仅这六档）</td><td class="mono" data-label="对应横向的" data-i18n-label="ly.s04.td.th3">.g-start-1/2/3/4/7/9</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" data-i18n="ly.s04.rowsnarrowsub">窄屏（&lt;768px）下纵向等分自动失效：行高回收为内容高，按顺序逐块堆叠。
+      大屏页面在手机上本来就需要滚动，硬保留 12 等分只会把每块压扁。</p>
+
+    <h3 data-i18n="ly.s04.h3e">④ 纵向任意等分 / 内容自适应</h3>
+    <p class="sub" data-i18n-html="ly.s04.h3esub">高度凑不成 12 份，或者要让某几块固定、其余均分时，用 <span class="mono">.stack</span>。
+      与横向的 <span class="mono">.row</span> 对称。</p>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n-html="ly.s04.gcap5"><b>固定头尾 + 中间自适应</b> — <span class="mono">.stack__auto + .stack__item</span></span><span data-i18n="ly.s04.gcap5d">容器高 300px</span></div>
+      <div class="stackdemo">
+        <div class="stack" style="height:100%">
+          <div class="stack__auto pane pane--auto"><span class="t" data-i18n="ly.s04.stack1">标题条</span><span class="m">.stack__auto</span></div>
+          <div class="stack__item stack-grow-2 pane"><span class="t" data-i18n="ly.s04.stack2">主图表 · 占 2 份</span><span class="m">.stack__item .stack-grow-2</span></div>
+          <div class="stack__item pane"><span class="t" data-i18n="ly.s04.stack3">次要面板 · 占 1 份</span><span class="m">.stack__item</span></div>
+          <div class="stack__auto pane pane--auto"><span class="t" data-i18n="ly.s04.stack4">图例</span><span class="m">.stack__auto</span></div>
+        </div>
+      </div>
+      <p class="sub" data-i18n="ly.s04.stacksub">上下两条按内容高固定，中间两块按 2:1 分掉剩余高度。
+        窗口变高时，只有中间两块变高。</p>
+    </div>
+
+    <pre><span class="c">&lt;!-- 纵向：固定头尾 + 中间按比例分 --&gt;</span>
+&lt;div class=<span class="k">"stack fill-parent"</span>&gt;
+  &lt;div class=<span class="k">"stack__auto"</span>&gt;标题条&lt;/div&gt;
+  &lt;div class=<span class="k">"stack__item stack-grow-2"</span>&gt;主图表&lt;/div&gt;
+  &lt;div class=<span class="k">"stack__item"</span>&gt;次要面板&lt;/div&gt;
+  &lt;div class=<span class="k">"stack__auto"</span>&gt;图例&lt;/div&gt;
+&lt;/div&gt;</pre>
+    <pre><span class="c">/* 父级已定高时，容器撑满即可 —— 这个类在各页面都要用，值得定义一次 */</span>
+<span class="k">.fill-parent</span> { height: 100%; }</pre>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="④ 纵向任意等分 / 内容自适应" data-i18n-attrs="aria-label:ly.s04.te.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s04.te.cap">④ 纵向任意等分 / 内容自适应</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s04.te.th1">类</th><th scope="col" data-i18n="ly.s04.te.th2">行为</th><th scope="col" data-i18n="ly.s04.te.th3">对应横向的</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="mono" data-label="类" data-i18n-label="ly.s04.te.th1">.stack</td><td data-label="行为" data-i18n-label="ly.s04.te.th2" data-i18n="ly.s04.te.r1c2">纵向容器，等分剩余高度</td><td class="mono" data-label="对应横向的" data-i18n-label="ly.s04.te.th3">.row</td></tr>
+          <tr><td class="mono" data-label="类" data-i18n-label="ly.s04.te.th1">.stack__item</td><td data-label="行为" data-i18n-label="ly.s04.te.th2" data-i18n-html="ly.s04.te.r2c2">参与等分；<span class="mono">.stack-grow-2</span> 给比例</td><td class="mono" data-label="对应横向的" data-i18n-label="ly.s04.te.th3">.col + .col-grow-*</td></tr>
+          <tr class="hl"><td class="mono" data-label="类" data-i18n-label="ly.s04.te.th1">.stack__auto</td><td data-label="行为" data-i18n-label="ly.s04.te.th2" data-i18n="ly.s04.te.r3c2">按内容高度，不参与等分</td><td class="mono" data-label="对应横向的" data-i18n-label="ly.s04.te.th3">.col-auto</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn" data-i18n-html="ly.s04.warn4">
+      <b>用了比例系数的项，上下内边距必须为 0。</b>
+      <span class="mono">flex-basis: 0</span> 在 <span class="mono">border-box</span> 下，
+      计算基数取的是「内边距 + 边框」，所以上下 padding 会让比例失真 ——
+      实测上下各 10px 内边距时，标称 2:1 的分配实际是 <b>1.58:1</b>（87 / 55）。
+      <br><br>
+      两种正确做法：内边距只放水平方向（<span class="mono">padding: 0 12px</span>），
+      或者让内层元素承担内边距、<span class="mono">.stack__item</span> 本身保持无 padding。
+      <br><br>
+      横向的 <span class="mono">.col</span> 有同样的问题：<span class="mono">flex-basis: 0</span> 配左右内边距，
+      标称的等分也会偏。只是横向通常由内层卡片承担内边距，不容易踩到。
+    </div>
+
+    <h3 data-i18n="ly.s04.h3f">⑤ 行的对齐与分隔线</h3>
+    <p class="sub" data-i18n-html="ly.s04.h3fsub">行的对齐是一套两个轴，命名规则统一：<b>主轴（水平）不加前缀</b>，
+      <b>交叉轴（垂直）带 <span class="mono">v-</span></b>；不写类的默认是「从左排、从顶排」。</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="行的对齐类一览" data-i18n-attrs="aria-label:ly.s04.tf.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s04.tf.cap">行的对齐类一览</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s04.tf.th1">轴</th><th scope="col" data-i18n="ly.s04.tf.th2">默认</th><th scope="col" data-i18n="ly.s04.tf.th3">居中</th><th scope="col" data-i18n="ly.s04.tf.th4">靠右 / 靠底</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="轴" data-i18n-label="ly.s04.tf.th1" data-i18n="ly.s04.tf.r1c1"><b>水平（主轴）</b></td><td data-label="默认" data-i18n-label="ly.s04.tf.th2" data-i18n="ly.s04.tf.r1c2">从左排（不写类）</td><td class="mono" data-label="居中" data-i18n-label="ly.s04.tf.th3">.row--center</td><td class="mono" data-label="靠右 / 靠底" data-i18n-label="ly.s04.tf.th4">.row--end</td></tr>
+          <tr><td data-label="轴" data-i18n-label="ly.s04.tf.th1" data-i18n="ly.s04.tf.r2c1"><b>垂直（交叉轴）</b></td><td data-label="默认" data-i18n-label="ly.s04.tf.th2" data-i18n="ly.s04.tf.r2c2">从顶排（不写类）</td><td class="mono" data-label="居中" data-i18n-label="ly.s04.tf.th3">.row--v-center</td><td class="mono" data-label="靠右 / 靠底" data-i18n-label="ly.s04.tf.th4">.row--v-end</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n-html="ly.s04.gcap6"><b>水平三档</b> — 默认居左 / <span class="mono">.row--center</span> / <span class="mono">.row--end</span></span><span data-i18n="ly.s04.gcap6d">操作行靠右是最常见的用法</span></div>
+      <div class="row lay-cell">
+        <div class="col-auto"><span class="t" data-i18n="ly.s04.align1">从左排</span><span class="m" data-i18n="ly.s04.aligndefault1">不写类</span></div>
+      </div>
+      <div class="row row--center lay-cell">
+        <div class="col-auto"><span class="t" data-i18n="ly.s04.align2">水平居中</span><span class="m">.row--center</span></div>
+      </div>
+      <div class="row row--end lay-cell">
+        <div class="col-auto"><span class="t" data-i18n="ly.s04.align3">取消</span><span class="m">btn--text</span></div>
+        <div class="col-auto"><span class="t" data-i18n="ly.s04.align4">存草稿</span><span class="m">btn--outline</span></div>
+        <div class="col-auto"><span class="t" data-i18n="ly.s04.align5">发布</span><span class="m">btn--primary</span></div>
+      </div>
+    </div>
+
+    <pre><span class="c">&lt;!-- 操作行靠右：主操作在右手侧，鼠标移动距离最短 --&gt;</span>
+&lt;<span class="k">div</span> class=<span class="s">"row row--end"</span>&gt;
+  &lt;<span class="k">button</span> class=<span class="s">"btn btn--text"</span>&gt;取消&lt;/<span class="k">button</span>&gt;
+  &lt;<span class="k">button</span> class=<span class="s">"btn btn--outline"</span>&gt;存草稿&lt;/<span class="k">button</span>&gt;
+  &lt;<span class="k">button</span> class=<span class="s">"btn btn--primary"</span>&gt;发布&lt;/<span class="k">button</span>&gt;
+&lt;/<span class="k">div</span>&gt;
+
+<span class="c">&lt;!-- 整行水平居中 --&gt;</span>
+&lt;<span class="k">div</span> class=<span class="s">"row row--center"</span>&gt; … &lt;/<span class="k">div</span>&gt;</pre>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n-html="ly.s04.gcap7"><b>垂直三档</b> — 默认居顶 / <span class="mono">.row--v-center</span> / <span class="mono">.row--v-end</span></span><span data-i18n="ly.s04.gcap7d">一行里高低不齐的项（输入框 + 按钮、标签 + 多行文本）</span></div>
+      <div class="row lay-cell">
+        <div class="col-auto"><span class="t" data-i18n="ly.s04.valign1">矮项</span><span class="m" data-i18n="ly.s04.valigndefault1">默认 · 从顶排</span></div>
+        <div class="col-auto"><span class="t" data-i18n="ly.s04.valign2">高项</span><span class="m" data-i18n="ly.s04.valign2d">两行文字把盒子撑高</span></div>
+      </div>
+      <div class="row row--v-center lay-cell">
+        <div class="col-auto"><span class="t" data-i18n="ly.s04.valign1">矮项</span><span class="m" data-i18n="ly.s04.valign3d">.row--v-center · 垂直居中</span></div>
+        <div class="col-auto"><span class="t" data-i18n="ly.s04.valign2">高项</span><span class="m" data-i18n="ly.s04.valign2d">两行文字把盒子撑高</span></div>
+      </div>
+      <div class="row row--v-end lay-cell">
+        <div class="col-auto"><span class="t" data-i18n="ly.s04.valign1">矮项</span><span class="m" data-i18n="ly.s04.valign4d">.row--v-end · 靠底</span></div>
+        <div class="col-auto"><span class="t" data-i18n="ly.s04.valign2">高项</span><span class="m" data-i18n="ly.s04.valign2d">两行文字把盒子撑高</span></div>
+      </div>
+    </div>
+
+    <pre><span class="c">&lt;!-- 输入框 + 分隔符 + 按钮：高低不齐，垂直居中 --&gt;</span>
+&lt;<span class="k">div</span> class=<span class="s">"row row--v-center"</span>&gt;
+  &lt;<span class="k">input</span> class=<span class="s">"input col"</span>&gt;
+  &lt;<span class="k">span</span> class=<span class="s">"col-auto"</span>&gt;→&lt;/<span class="k">span</span>&gt;
+  &lt;<span class="k">button</span> class=<span class="s">"btn btn--outline col-auto"</span>&gt;查询&lt;/<span class="k">button</span>&gt;
+&lt;/<span class="k">div</span>&gt;</pre>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n-html="ly.s04.gcap8"><b>组间分隔</b> — <span class="mono">&lt;hr class="divider"&gt;</span></span><span data-i18n="ly.s04.gcap8d">页面级装配里给字段组分隔，不套卡片</span></div>
+      <div class="stack">
+        <span class="t" data-i18n="ly.s04.div1">基础信息 —— 标题 / 频道 / 作者 / 标签</span>
+        <hr class="divider">
+        <span class="t" data-i18n="ly.s04.div2">发布设置 —— 定时发布 / 置顶 / 允许评论</span>
+      </div>
+    </div>
+
+    <pre>&lt;<span class="k">hr</span> class=<span class="s">"divider"</span>&gt;   <span class="c">/* 语义是 &lt;hr&gt;：读屏当分隔符，描边走令牌 */</span>
+
+<span class="c">&lt;!-- 表单页装配里的真实用法：整页平铺，组与组之间一条分割线 --&gt;</span>
+&lt;<span class="k">form</span> class=<span class="s">"stack"</span>&gt;
+  &lt;<span class="k">p</span>&gt;基础信息&lt;/<span class="k">p</span>&gt;  &lt;<span class="k">UiInput</span> … /&gt;
+  &lt;<span class="k">hr</span> class=<span class="s">"divider"</span> /&gt;
+  &lt;<span class="k">p</span>&gt;发布设置&lt;/<span class="k">p</span>&gt;  &lt;<span class="k">UiSwitch</span> … /&gt;
+&lt;/<span class="k">form</span>&gt;</pre>
+
+    <h3 data-i18n="ly.s04.h3g">混用：只能嵌套，不能同层</h3>
+    <p class="sub" data-i18n-html="ly.s04.h3gsub">四套原语的参照系不同，<b>同一个容器里只能出现一套</b>。
+      要混，就在子项里再开一个容器 —— 嵌套是唯一合法的方式。</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="混用：只能嵌套，不能同层" data-i18n-attrs="aria-label:ly.s04.tg.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s04.tg.cap">混用：只能嵌套，不能同层</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s04.tg.th1">做法</th><th scope="col" data-i18n="ly.s04.tg.th2">结果</th><th scope="col" data-i18n="ly.s04.tg.th3">为什么</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="做法" data-i18n-label="ly.s04.tg.th1" data-i18n-html="ly.s04.tg.r1c1"><b>外层 .grid-12，某一格内再放 .row</b></td><td class="ok" data-label="结果" data-i18n-label="ly.s04.tg.th2" data-i18n="ly.s04.tg.ok1">合法</td><td data-label="为什么" data-i18n-label="ly.s04.tg.th3" data-i18n="ly.s04.tg.r1c3">两套各管自己的容器，参照系互不干扰</td></tr>
+          <tr class="hl"><td data-label="做法" data-i18n-label="ly.s04.tg.th1" data-i18n-html="ly.s04.tg.r2c1"><b>外层 .row，某一列内再放 .grid-12</b></td><td class="ok" data-label="结果" data-i18n-label="ly.s04.tg.th2" data-i18n="ly.s04.tg.ok1">合法</td><td data-label="为什么" data-i18n-label="ly.s04.tg.th3" data-i18n="ly.s04.tg.r2c3">同上</td></tr>
+          <tr class="hl"><td data-label="做法" data-i18n-label="ly.s04.tg.th1" data-i18n-html="ly.s04.tg.r3c1"><b>.grid-12 同时加 .grid-rows-12</b></td><td class="ok" data-label="结果" data-i18n-label="ly.s04.tg.th2" data-i18n="ly.s04.tg.ok1">合法</td><td data-label="为什么" data-i18n-label="ly.s04.tg.th3" data-i18n-html="ly.s04.tg.r3c3">一个设列、一个设行，得到 12×12；子项用 <span class="mono">.g-*</span> + <span class="mono">.r-*</span></td></tr>
+          <tr class="no"><td data-label="做法" data-i18n-label="ly.s04.tg.th1" data-i18n="ly.s04.tg.r4c1">.grid-12 里写 .col / .col-auto</td><td class="no" data-label="结果" data-i18n-label="ly.s04.tg.th2" data-i18n="ly.s04.tg.no1">静默失效</td><td data-label="为什么" data-i18n-label="ly.s04.tg.th3" data-i18n="ly.s04.tg.r4c3">flex 属性被忽略，那格退化成 1 个轨道</td></tr>
+          <tr class="no"><td data-label="做法" data-i18n-label="ly.s04.tg.th1" data-i18n="ly.s04.tg.r5c1">.row 里写 .g-4</td><td class="no" data-label="结果" data-i18n-label="ly.s04.tg.th2" data-i18n="ly.s04.tg.no1">静默失效</td><td data-label="为什么" data-i18n-label="ly.s04.tg.th3" data-i18n="ly.s04.tg.r5c3">没有 grid 轨道，跨列无意义</td></tr>
+          <tr class="no"><td data-label="做法" data-i18n-label="ly.s04.tg.th1" data-i18n="ly.s04.tg.r6c1">.grid-rows-12 里写 .stack__item</td><td class="no" data-label="结果" data-i18n-label="ly.s04.tg.th2" data-i18n="ly.s04.tg.no1">静默失效</td><td data-label="为什么" data-i18n-label="ly.s04.tg.th3" data-i18n="ly.s04.tg.r6c3">同上，纵向的 flex 属性在 grid 里不生效</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn" data-i18n-html="ly.s04.warn5">
+      <b>混错的后果是静默的，而且结果取决于 CSS 的加载顺序。</b>
+      拿这个写法实测（1200px 容器）：
+      <pre>&lt;div class=<span class="k">"grid-12 row"</span>&gt;
+  &lt;div class=<span class="k">"g-4"</span>&gt;&lt;/div&gt;
+  &lt;div class=<span class="k">"col"</span>&gt;&lt;/div&gt;
+  &lt;div class=<span class="k">"g-1"</span>&gt;&lt;/div&gt;
+&lt;/div&gt;</pre>
+      两种结果，都不是你要的：
+      <br><br>
+      <b>① 当前源码顺序（<span class="mono">.row</span> 在 <span class="mono">.grid-12</span> 之后）</b> ——
+      <span class="mono">display: flex</span> 赢，grid 的 12 个轨道白设了。
+      <span class="mono">.g-4</span> 退化成普通 flex 项，宽度 = 内容宽 <b>26px</b>；
+      <span class="mono">.col</span> 吃掉 <b>1104px</b>；<span class="mono">.g-1</span> 是 <b>22px</b>。
+      <br>
+      <b>② 若顺序反过来</b> —— <span class="mono">display: grid</span> 赢，
+      <span class="mono">.g-4</span> 正常 384px，但 <span class="mono">.col</span> 只占 1 个轨道 <b>78px</b>
+      （本应是三分之一），<span class="mono">.g-1</span> 也是 78px。
+      <br><br>
+      <b>不报错、不警告</b>，只是某一天调整了 CSS 顺序，布局就整体变了样。
+      所以「同一容器只能有一套」是硬规则，不是建议。
+    </div>
+
+    <h3 data-i18n="ly.s04.h3nest">嵌套混用示例</h3>
+    <pre><span class="c">&lt;!-- 外层 12 栅格分主次栏，右栏内部再纵向分配 --&gt;</span>
+&lt;div class=<span class="k">"grid-12"</span>&gt;
+  &lt;div class=<span class="k">"g-8"</span>&gt;
+    &lt;!-- 主内容区：内部可以再用 12 栅格或等分 --&gt;
+    &lt;div class=<span class="k">"row"</span>&gt;
+      &lt;div class=<span class="k">"col-auto"</span>&gt;筛选&lt;/div&gt;
+      &lt;div class=<span class="k">"col"</span>&gt;列表&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=<span class="k">"g-4"</span>&gt;
+    &lt;!-- 侧栏：内部纵向堆叠，头尾固定、中间自适应 --&gt;
+    &lt;div class=<span class="k">"stack"</span>&gt;
+      &lt;div class=<span class="k">"stack__auto"</span>&gt;标题&lt;/div&gt;
+      &lt;div class=<span class="k">"stack__item"</span>&gt;面板&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+
+    <h3 data-i18n="ly.s04.h3two">二维：横向 12 栏 + 纵向 12 行</h3>
+    <p class="sub" data-i18n-html="ly.s04.h3twosub">两个类同时加，一个设列、一个设行。子项用 <span class="mono">.g-*</span> 跨列、
+      <span class="mono">.r-*</span> 跨行 —— 这是 BI 大屏的标准做法。</p>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n="ly.s04.gcap9"><b>12×12 网格 · 大屏分区</b></span><span data-i18n="ly.s04.gcap9d">容器高 320px · KPI 条 2 行 / 主图 5 行 / 明细 5 行</span></div>
+      <div class="bimock">
+        <div class="grid-12 grid-rows-12">
+          <div class="cell cell--kpi g-12 r-2"><span class="t" data-i18n="ly.s04.bi1">KPI 条</span><span class="m">.g-12 .r-2</span></div>
+          <div class="cell g-8 r-5"><span class="t" data-i18n="ly.s04.bi2">主图表</span><span class="m">.g-8 .r-5</span></div>
+          <div class="cell g-4 r-5"><span class="t" data-i18n="ly.s04.bi3">排行列表</span><span class="m">.g-4 .r-5</span></div>
+          <div class="cell g-12 r-5"><span class="t" data-i18n="ly.s04.bi4">明细表</span><span class="m">.g-12 .r-5</span></div>
+        </div>
+      </div>
+      <p class="sub" data-i18n="ly.s04.bisub">2 + 5 + 5 = 12 行，8 + 4 = 12 列，一次声明就得到完整分区。</p>
+    </div>
+
+    <pre>&lt;div class=<span class="k">"grid-12 grid-rows-12 board board--screen"</span>&gt;
+  &lt;div class=<span class="k">"g-12 r-2"</span>&gt;KPI 条&lt;/div&gt;
+  &lt;div class=<span class="k">"g-8 r-5"</span>&gt;主图表&lt;/div&gt;
+  &lt;div class=<span class="k">"g-4 r-5"</span>&gt;排行列表&lt;/div&gt;
+  &lt;div class=<span class="k">"g-12 r-5"</span>&gt;明细表&lt;/div&gt;
+&lt;/div&gt;</pre>
+    <pre><span class="c">/* 整屏大屏：高度取视口。移动端用 svh —— vh 会把地址栏算进去，
+   底部内容被遮住。 */</span>
+<span class="k">.board--screen</span> { height: 100vh; height: 100svh; }</pre>
+
+    <div class="note" data-i18n-html="ly.s04.gapnote">
+      <b>同样 4:7:1，grid 与 flex 算出的宽度并不相同。</b>实测 1200px 容器 · gap 24：
+      <br>
+      · <span class="mono">.g-4 .g-7 .g-1</span>（grid）→ <span class="mono">384 / 690 / 78</span>
+      <br>
+      · <span class="mono">.row</span> + <span class="mono">.col-grow-*</span>（flex）→ <span class="mono">384 / 672 / 96</span>
+      <br><br>
+      差在 gap：grid 有 12 个轨道、跨 7 格的元素内部含 6 条间隙；flex 只有 2 条元素间间隙，是纯比例切分。
+      <b>等分时两者完全一致</b>（3 等分都是 384 / 384 / 384），非等分时 grid 更宽。
+      <br><br>
+      <b>但这不代表两种都能随便用。</b>4:7:1 之和为 12，本身就是栅格的整数份，
+      优先用 <span class="mono">.g-*</span>；<span class="mono">.col-grow-*</span>
+      只在比例凑不成 12 的整数份（如 2:3:5）时才需要，那时也没有 grid 方案可选。
+    </div>
+
+    <h3 data-i18n="ly.s04.h3sel">选型速查</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="选型速查" data-i18n-attrs="aria-label:ly.s04.th.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s04.th.cap">选型速查</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s04.th.th1">你要的排布</th><th scope="col" data-i18n="ly.s04.th.th2">用哪一类</th><th scope="col" data-i18n="ly.s04.th.th3">写法</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="你要的排布" data-i18n-label="ly.s04.th.th1" data-i18n="ly.s04.th.r1c1">8 + 4、6 + 6、3 + 9</td><td data-label="用哪一类" data-i18n-label="ly.s04.th.th2" data-i18n="ly.s04.th.r1c2">① 横向 12 栏</td><td class="mono" data-label="写法" data-i18n-label="ly.s04.th.th3">.grid-12 &gt; .g-8 .g-4</td></tr>
+          <tr><td data-label="你要的排布" data-i18n-label="ly.s04.th.th1" data-i18n="ly.s04.th.r2c1">5 / 7 / 9 等分</td><td data-label="用哪一类" data-i18n-label="ly.s04.th.th2" data-i18n="ly.s04.th.r2c2">② 横向任意等分</td><td class="mono" data-label="写法" data-i18n-label="ly.s04.th.th3">.row &gt; .col × N</td></tr>
+          <tr class="hl"><td data-label="你要的排布" data-i18n-label="ly.s04.th.th1" data-i18n="ly.s04.th.r3c1">客户要 30:70 这类精确比例</td><td data-label="用哪一类" data-i18n-label="ly.s04.th.th2" data-i18n="ly.s04.th.r3c2">第 05 节 任意比例</td><td class="mono" data-label="写法" data-i18n-label="ly.s04.th.th3">.row &gt; .col.col-grow-N</td></tr>
+          <tr><td data-label="你要的排布" data-i18n-label="ly.s04.th.th1" data-i18n="ly.s04.th.r4c1">标签 + 输入框 + 按钮</td><td data-label="用哪一类" data-i18n-label="ly.s04.th.th2" data-i18n="ly.s04.th.r4c2">② 横向自适应</td><td class="mono" data-label="写法" data-i18n-label="ly.s04.th.th3">.row &gt; .col-auto + .col + .col-auto</td></tr>
+          <tr class="hl"><td data-label="你要的排布" data-i18n-label="ly.s04.th.th1" data-i18n="ly.s04.th.r5c1">大屏上中下按比例分区</td><td data-label="用哪一类" data-i18n-label="ly.s04.th.th2" data-i18n="ly.s04.th.r5c2">③ 纵向 12 行</td><td class="mono" data-label="写法" data-i18n-label="ly.s04.th.th3">.grid-rows-12 &gt; .r-2 .r-7 .r-3</td></tr>
+          <tr><td data-label="你要的排布" data-i18n-label="ly.s04.th.th1" data-i18n="ly.s04.th.r6c1">固定头尾 + 中间自适应</td><td data-label="用哪一类" data-i18n-label="ly.s04.th.th2" data-i18n="ly.s04.th.r6c2">④ 纵向自适应</td><td class="mono" data-label="写法" data-i18n-label="ly.s04.th.th3">.stack &gt; .stack__auto + .stack__item</td></tr>
+          <tr class="hl"><td data-label="你要的排布" data-i18n-label="ly.s04.th.th1" data-i18n="ly.s04.th.r7c1">大屏完整分区</td><td data-label="用哪一类" data-i18n-label="ly.s04.th.th2" data-i18n="ly.s04.th.r7c2">③ + ① 同时用</td><td class="mono" data-label="写法" data-i18n-label="ly.s04.th.th3">.grid-12.grid-rows-12 &gt; .g-* .r-*</td></tr>
+          <tr><td data-label="你要的排布" data-i18n-label="ly.s04.th.th1" data-i18n="ly.s04.th.r8c1">列数随容器自动增减</td><td data-label="用哪一类" data-i18n-label="ly.s04.th.th2" data-i18n="ly.s04.th.r8c2">预设</td><td class="mono" data-label="写法" data-i18n-label="ly.s04.th.th3">.grid-auto</td></tr>
+          <tr><td data-label="你要的排布" data-i18n-label="ly.s04.th.th1" data-i18n="ly.s04.th.r9c1">列表 / 卡片行</td><td data-label="用哪一类" data-i18n-label="ly.s04.th.th2" data-i18n="ly.s04.th.r9c2">预设</td><td class="mono" data-label="写法" data-i18n-label="ly.s04.th.th3">.grid-products / .grid-news / .grid-split</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="ly.s05.h2">05 任意比例：不按列数切</h2>
+    <p class="sub" data-i18n-html="ly.s05.sub">12 栅格的每一格是 8.33%。客户要 <b>30 : 70</b> 这类比例时，用栅格只能取
+      33.3 : 66.7（8 + 4）或 25 : 75（9 + 3），<b>缩一格就跳了 8 个百分点</b>，
+      常常两边都不合适。这一节的原语不按列数切，直接按系数分配宽度。</p>
+
+    <h3 data-i18n="ly.s05.h3a">怎么理解</h3>
+    <p class="sub" data-i18n-html="ly.s05.h3asub">外层 <span class="mono">.row</span> 只负责「横向排列 + 统一间距」，
+      <b>不预设任何列数</b>。子项 <span class="mono">.col</span> 的系数是相对的：
+      2 : 3 : 5 和 20 : 30 : 50 算出的宽度完全一样。</p>
+    <div class="note" data-i18n-html="ly.s05.note1">
+      <b>不是「先把容器分成 10 等分，再各占 2 / 3 / 5 列」。</b>
+      中间没有「等分」这一步，也没有「第几列」的概念 ——
+      浏览器直接把可用宽度按 2 : 3 : 5 切开，所以任何比例都能整除，不存在余数。
+      <br><br>
+      <b>只有一项时</b>不需要系数：<span class="mono">.row &gt; .col</span> 就会占满整行。
+    </div>
+
+    <h3 data-i18n="ly.s05.h3b">客户要 30 : 70</h3>
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n-html="ly.s05.gcap1"><b>3 : 7</b> — <span class="mono">.col-grow-3 + .col-grow-7</span></span><span data-i18n="ly.s05.gcap1d">侧栏 30% / 主区 70%</span></div>
+      <!-- ⚠️ 内边距放在内层，不要加在 .col 上 —— 见本节「两个使用限制」 -->
+      <div class="row lay-cell lay-cell--ratio">
+        <div class="col col-grow-3"><div class="pad"><span class="t" data-i18n="ly.s05.side1">侧栏 · 30%</span><span class="m">.col-grow-3</span></div></div>
+        <div class="col col-grow-7"><div class="pad"><span class="t" data-i18n="ly.s05.main1">主内容 · 70%</span><span class="m">.col-grow-7</span></div></div>
+      </div>
+      <pre>&lt;div class=<span class="k">"row"</span>&gt;
+  &lt;aside class=<span class="k">"col col-grow-3"</span>&gt;侧栏&lt;/aside&gt;
+  &lt;main class=<span class="k">"col col-grow-7"</span>&gt;主内容&lt;/main&gt;
+&lt;/div&gt;</pre>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="客户要 30 : 70" data-i18n-attrs="aria-label:ly.s05.t1.cap">
+        <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s05.t1.cap">客户要 30 : 70</caption>
+          <thead><tr><th scope="col" data-i18n="ly.s05.t1.th1">写法</th><th scope="col" class="num" data-i18n="ly.s05.t1.th2">实际比例</th><th scope="col" data-i18n="ly.s05.t1.th3">结论</th></tr></thead>
+          <tbody>
+            <tr class="hl"><td class="mono" data-label="写法" data-i18n-label="ly.s05.t1.th1">.col-grow-3 + .col-grow-7</td><td class="num" data-label="实际比例" data-i18n-label="ly.s05.t1.th2">30 : 70</td><td class="ok" data-label="结论" data-i18n-label="ly.s05.t1.th3" data-i18n="ly.s05.t1.r1c3">精确命中</td></tr>
+            <tr><td class="mono" data-label="写法" data-i18n-label="ly.s05.t1.th1">.g-4 + .g-8</td><td class="num" data-label="实际比例" data-i18n-label="ly.s05.t1.th2">33.3 : 66.7</td><td class="no" data-label="结论" data-i18n-label="ly.s05.t1.th3" data-i18n="ly.s05.t1.r2c3">侧栏宽了 3.3 个点</td></tr>
+            <tr><td class="mono" data-label="写法" data-i18n-label="ly.s05.t1.th1">.g-3 + .g-9</td><td class="num" data-label="实际比例" data-i18n-label="ly.s05.t1.th2">25 : 75</td><td class="no" data-label="结论" data-i18n-label="ly.s05.t1.th3" data-i18n="ly.s05.t1.r3c3">主区窄了 5 个点</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3 data-i18n="ly.s05.h3c">和 12 栅格的差异</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="和 12 栅格的差异" data-i18n-attrs="aria-label:ly.s05.t2.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s05.t2.cap">和 12 栅格的差异</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s05.t2.th1">维度</th><th scope="col" data-i18n-html="ly.s05.t2.th2">12 栅格 <span class="mono">.grid-12</span></th><th scope="col" data-i18n-html="ly.s05.t2.th3">系数 <span class="mono">.row</span> + <span class="mono">.col-grow-*</span></th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="维度" data-i18n-label="ly.s05.t2.th1" data-i18n="ly.s05.t2.r1c1">有没有列</td><td data-label="12 栅格 .grid-12" data-i18n-label="ly.s05.t2.th2" data-i18n="ly.s05.t2.r1c2">有，固定 12 条轨道</td><td data-label="系数 .row + .col-grow-*" data-i18n-label="ly.s05.t2.th3" data-i18n-html="ly.s05.t2.r1c3"><b>没有</b>，按系数直接切</td></tr>
+          <tr class="hl"><td data-label="维度" data-i18n-label="ly.s05.t2.th1" data-i18n="ly.s05.t2.r2c1">粒度和可选比例</td><td data-label="12 栅格 .grid-12" data-i18n-label="ly.s05.t2.th2" data-i18n="ly.s05.t2.r2c2">每格 8.33%，只能表达「各项和整除 12」的比例</td><td data-label="系数 .row + .col-grow-*" data-i18n-label="ly.s05.t2.th3" data-i18n-html="ly.s05.t2.r2c3">任意比例，<b>粒度只受系数精度限制</b></td></tr>
+          <tr><td data-label="维度" data-i18n-label="ly.s05.t2.th1" data-i18n="ly.s05.t2.r3c1">边缘是否对齐 12 栏节奏</td><td data-label="12 栅格 .grid-12" data-i18n-label="ly.s05.t2.th2" data-i18n="ly.s05.t2.r3c2">是，与页面上其他栅格区对齐</td><td data-label="系数 .row + .col-grow-*" data-i18n-label="ly.s05.t2.th3" data-i18n="ly.s05.t2.r3c3">否，只与同容器的兄弟项成比例</td></tr>
+          <tr><td data-label="维度" data-i18n-label="ly.s05.t2.th1" data-i18n="ly.s05.t2.r4c1">跨行对齐（row-span）</td><td data-label="12 栅格 .grid-12" data-i18n-label="ly.s05.t2.th2" data-i18n="ly.s05.t2.r4c2">支持</td><td data-label="系数 .row + .col-grow-*" data-i18n-label="ly.s05.t2.th3" data-i18n="ly.s05.t2.r4c3">不支持</td></tr>
+          <tr><td data-label="维度" data-i18n-label="ly.s05.t2.th1" data-i18n="ly.s05.t2.r5c1">起始列偏移</td><td data-label="12 栅格 .grid-12" data-i18n-label="ly.s05.t2.th2" data-i18n-html="ly.s05.t2.r5c2">支持（<span class="mono">.g-start-*</span>）</td><td data-label="系数 .row + .col-grow-*" data-i18n-label="ly.s05.t2.th3" data-i18n="ly.s05.t2.r5c3">不支持</td></tr>
+          <tr><td data-label="维度" data-i18n-label="ly.s05.t2.th1" data-i18n="ly.s05.t2.r6c1">响应式</td><td data-label="12 栅格 .grid-12" data-i18n-label="ly.s05.t2.th2" data-i18n-html="ly.s05.t2.r6c2">固定 12 列，<span class="mono">.g-md-*</span> 等前缀按断点覆盖</td><td data-label="系数 .row + .col-grow-*" data-i18n-label="ly.s05.t2.th3" data-i18n-html="ly.s05.t2.r6c3">比例在任何宽度都不变；堆叠用 <span class="mono">.g-12</span> 打底</td></tr>
+          <tr><td data-label="维度" data-i18n-label="ly.s05.t2.th1" data-i18n="ly.s05.t2.r7c1">等分（5 / 7 / 9 份）</td><td data-label="12 栅格 .grid-12" data-i18n-label="ly.s05.t2.th2" data-i18n="ly.s05.t2.r7c2">做不到</td><td data-label="系数 .row + .col-grow-*" data-i18n-label="ly.s05.t2.th3" data-i18n-html="ly.s05.t2.r7c3">放几个 <span class="mono">.col</span> 就是几等分，不用系数</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" data-i18n-html="ly.s05.note2">
+      <b>一句话选型：</b>要「和页面其他区块边缘对齐」用 12 栅格；
+      要「精确的宽度比例」用系数。<b>两者都不满足时优先 12 栅格</b> ——
+      视觉上对不齐比差 3 个点更明显。
+    </div>
+
+    <h3 data-i18n="ly.s05.h3d">什么比例该用哪个</h3>
+    <p class="sub" data-i18n-html="ly.s05.h3dsub">判断只需一步：把比例化成最简整数比，<b>各项之和能整除 12</b>（或放大整数倍后能）就用栅格，否则用系数。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="什么比例该用哪个" data-i18n-attrs="aria-label:ly.s05.t3.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s05.t3.cap">什么比例该用哪个</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s05.t3.th1">比例</th><th scope="col" class="num" data-i18n="ly.s05.t3.th2">化简后之和</th><th scope="col" data-i18n="ly.s05.t3.th3">能否用 12 栅格</th><th scope="col" data-i18n="ly.s05.t3.th4">该用哪个</th></tr></thead>
+        <tbody>
+          <tr><td class="mono" data-label="比例" data-i18n-label="ly.s05.t3.th1">6 : 6</td><td class="num" data-label="化简后之和" data-i18n-label="ly.s05.t3.th2">12</td><td class="ok" data-label="能否用 12 栅格" data-i18n-label="ly.s05.t3.th3" data-i18n="ly.s05.t3.r1c3">能 → .g-6 .g-6</td><td data-label="该用哪个" data-i18n-label="ly.s05.t3.th4" data-i18n="ly.s05.t3.r1c4">栅格</td></tr>
+          <tr><td class="mono" data-label="比例" data-i18n-label="ly.s05.t3.th1">8 : 4</td><td class="num" data-label="化简后之和" data-i18n-label="ly.s05.t3.th2">12</td><td class="ok" data-label="能否用 12 栅格" data-i18n-label="ly.s05.t3.th3" data-i18n="ly.s05.t3.r2c3">能 → .g-8 .g-4</td><td data-label="该用哪个" data-i18n-label="ly.s05.t3.th4" data-i18n="ly.s05.t3.r2c4">栅格</td></tr>
+          <tr><td class="mono" data-label="比例" data-i18n-label="ly.s05.t3.th1">1 : 2</td><td class="num" data-label="化简后之和" data-i18n-label="ly.s05.t3.th2">3</td><td class="ok" data-label="能否用 12 栅格" data-i18n-label="ly.s05.t3.th3" data-i18n="ly.s05.t3.r3c3">能 → .g-4 .g-8</td><td data-label="该用哪个" data-i18n-label="ly.s05.t3.th4" data-i18n="ly.s05.t3.r3c4">栅格（×4）</td></tr>
+          <tr><td class="mono" data-label="比例" data-i18n-label="ly.s05.t3.th1">1 : 2 : 3</td><td class="num" data-label="化简后之和" data-i18n-label="ly.s05.t3.th2">6</td><td class="ok" data-label="能否用 12 栅格" data-i18n-label="ly.s05.t3.th3" data-i18n="ly.s05.t3.r4c3">能 → .g-2 .g-4 .g-6</td><td data-label="该用哪个" data-i18n-label="ly.s05.t3.th4" data-i18n="ly.s05.t3.r4c4">栅格（×2）</td></tr>
+          <tr><td class="mono" data-label="比例" data-i18n-label="ly.s05.t3.th1">3 : 4 : 5</td><td class="num" data-label="化简后之和" data-i18n-label="ly.s05.t3.th2">12</td><td class="ok" data-label="能否用 12 栅格" data-i18n-label="ly.s05.t3.th3" data-i18n="ly.s05.t3.r5c3">能 → .g-3 .g-4 .g-5</td><td data-label="该用哪个" data-i18n-label="ly.s05.t3.th4" data-i18n="ly.s05.t3.r5c4">栅格</td></tr>
+          <tr class="hl"><td class="mono" data-label="比例" data-i18n-label="ly.s05.t3.th1">3 : 7</td><td class="num" data-label="化简后之和" data-i18n-label="ly.s05.t3.th2">10</td><td class="no" data-label="能否用 12 栅格" data-i18n-label="ly.s05.t3.th3" data-i18n="ly.s05.t3.r6c3">不能</td><td data-label="该用哪个" data-i18n-label="ly.s05.t3.th4" data-i18n-html="ly.s05.t3.r6c4"><b>系数</b>（30 : 70）</td></tr>
+          <tr class="hl"><td class="mono" data-label="比例" data-i18n-label="ly.s05.t3.th1">2 : 3 : 5</td><td class="num" data-label="化简后之和" data-i18n-label="ly.s05.t3.th2">10</td><td class="no" data-label="能否用 12 栅格" data-i18n-label="ly.s05.t3.th3" data-i18n="ly.s05.t3.r7c3">不能</td><td data-label="该用哪个" data-i18n-label="ly.s05.t3.th4" data-i18n-html="ly.s05.t3.r7c4"><b>系数</b></td></tr>
+          <tr class="hl"><td class="mono" data-label="比例" data-i18n-label="ly.s05.t3.th1">1 : 3 : 4</td><td class="num" data-label="化简后之和" data-i18n-label="ly.s05.t3.th2">8</td><td class="no" data-label="能否用 12 栅格" data-i18n-label="ly.s05.t3.th3" data-i18n="ly.s05.t3.r8c3">不能（12 ÷ 8 非整）</td><td data-label="该用哪个" data-i18n-label="ly.s05.t3.th4" data-i18n-html="ly.s05.t3.r8c4"><b>系数</b></td></tr>
+          <tr><td class="mono" data-label="比例" data-i18n-label="ly.s05.t3.th1" data-i18n="ly.s05.t3.r9c1">5 等分</td><td class="num" data-label="化简后之和" data-i18n-label="ly.s05.t3.th2">5</td><td class="no" data-label="能否用 12 栅格" data-i18n-label="ly.s05.t3.th3" data-i18n="ly.s05.t3.r9c3">不能</td><td data-label="该用哪个" data-i18n-label="ly.s05.t3.th4" data-i18n-html="ly.s05.t3.r9c4">5 个 <span class="mono">.col</span>（不用系数）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 data-i18n="ly.s05.h3e">系数大于 12 怎么办</h3>
+    <p class="sub" data-i18n-html="ly.s05.h3esub">预定义的系数类只到 <code>12</code>。遇到更大的数值，<b>先约分</b>：</p>
+    <pre><span class="c">/* 约分后落在 1–12 内，直接用现成的类 */</span>
+100 : 200  →  1 : 2   →  .col-grow-1 + .col-grow-2
+15 : 20    →  3 : 4   →  .col-grow-3 + .col-grow-4
+
+<span class="c">/* 约不动（13 : 17）时，为这个比例定义一组类，而不是写行内变量 */</span>
+&lt;div class=<span class="k">"row"</span>&gt;
+  &lt;div class=<span class="k">"col grow-13"</span>&gt;13&lt;/div&gt;
+  &lt;div class=<span class="k">"col grow-17"</span>&gt;17&lt;/div&gt;
+&lt;/div&gt;
+
+<span class="k">.grow-13</span> { --col-grow: 13; }
+<span class="k">.grow-17</span> { --col-grow: 17; }</pre>
+    <div class="note" data-i18n-html="ly.s05.note3">
+      <b>系数是相对值，能约分就约分。</b>13 : 17 约不动，只能取原值；
+      15 : 20 约成 3 : 4，就能用现成的类。绝大多数业务比例都能约到 1–12 内。
+      <br><br>
+      <b>固定比例一律写成类，变量只留给运行时算出来的值。</b>
+      行内样式在启用 CSP（<span class="mono">style-src</span> 不含
+      <span class="mono">unsafe-inline</span>）的项目里会被拦截，布局直接失效；
+      而比例一旦固定，加一个类就能避开这个问题。
+    </div>
+
+    <h3 data-i18n="ly.s05.h3f">两个使用限制</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="两个使用限制" data-i18n-attrs="aria-label:ly.s05.t4.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s05.t4.cap">两个使用限制</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s05.t4.th1">限制</th><th scope="col" data-i18n="ly.s05.t4.th2">原因</th><th scope="col" data-i18n="ly.s05.t4.th3">怎么办</th></tr></thead>
+        <tbody>
+          <tr class="hl">
+            <td data-label="限制" data-i18n-label="ly.s05.t4.th1" data-i18n="ly.s05.t4.r1c1">子项不能加左右内边距</td>
+            <td data-label="原因" data-i18n-label="ly.s05.t4.th2" data-i18n-html="ly.s05.t4.r1c2"><span class="mono">flex-basis: 0</span> 在 <span class="mono">border-box</span> 下基数取「内边距 + 边框」，这部分不参与比例分配。实测 1 : 2 加 60px 内边距后变成 1.67 : 1</td>
+            <td data-label="怎么办" data-i18n-label="ly.s05.t4.th3" data-i18n-html="ly.s05.t4.r1c3">内边距交给内层元素，<span class="mono">.col</span> 保持无 padding</td>
+          </tr>
+          <tr class="hl">
+            <td data-label="限制" data-i18n-label="ly.s05.t4.th1" data-i18n="ly.s05.t4.r2c1">没有跨行与偏移</td>
+            <td data-label="原因" data-i18n-label="ly.s05.t4.th2" data-i18n="ly.s05.t4.r2c2">flex 没有轨道概念，无法表达「从第 7 栏开始」</td>
+            <td data-label="怎么办" data-i18n-label="ly.s05.t4.th3" data-i18n-html="ly.s05.t4.r2c3">需要这些能力时用 <span class="mono">.grid-12</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" data-i18n-html="ly.s05.stacksub">手机上要保持比例不变，什么都不用做；要让它们上下堆叠，给外层加
+      <span class="mono">.row--stack</span>。</p>
+  </section>
+
+  <section>
+    <h2 data-i18n="ly.s06.h2">06 常用布局</h2>
+    <p class="sub" data-i18n-html="ly.s06.sub">常用排布都是在 12 栅格上跨列得到的。卡片宽度按 1440 视口的 1280 容器标注；
+      <b>每种排布都配了可直接复制的结构</b>，代码里的类名与上面演示的完全一致。</p>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n="ly.s06.gcap1"><b>六等分</b> — 每项跨 2</span><span data-i18n="ly.s06.gcap1d">6 项铺满一行 · 也用于分类导航</span></div>
+      <div class="grid-12 lay-cell">
+        <div class="g-2"><span class="t" data-i18n="ly.s02.tile1">笔记本电脑</span><span class="m">.g-2</span></div>
+        <div class="g-2"><span class="t" data-i18n="ly.s02.tile2">显示器</span><span class="m">.g-2</span></div>
+        <div class="g-2"><span class="t" data-i18n="ly.s02.tile5">键鼠外设</span><span class="m">.g-2</span></div>
+        <div class="g-2"><span class="t" data-i18n="ly.s02.tile6">存储设备</span><span class="m">.g-2</span></div>
+        <div class="g-2"><span class="t" data-i18n="ly.s02.tile7">网络设备</span><span class="m">.g-2</span></div>
+        <div class="g-2"><span class="t" data-i18n="ly.s02.tile8">配件周边</span><span class="m">.g-2</span></div>
+      </div>
+      <pre>&lt;div class=<span class="k">"grid-12"</span>&gt;
+  &lt;div class=<span class="k">"g-2"</span>&gt;笔记本电脑&lt;/div&gt;
+  &lt;div class=<span class="k">"g-2"</span>&gt;显示器&lt;/div&gt;
+  &lt;div class=<span class="k">"g-2"</span>&gt;键鼠外设&lt;/div&gt;
+  &lt;div class=<span class="k">"g-2"</span>&gt;存储设备&lt;/div&gt;
+  &lt;div class=<span class="k">"g-2"</span>&gt;网络设备&lt;/div&gt;
+  &lt;div class=<span class="k">"g-2"</span>&gt;配件周边&lt;/div&gt;
+&lt;/div&gt;</pre>
+      <p class="sub" data-i18n="ly.s06.sub1">6 个并列项正好铺满一行。若别处（如二级菜单）也用同一组分类，
+        两处列数要保持一致；分类增减时一起改。</p>
+    </div>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n="ly.s06.gcap2"><b>三等分</b> — 每项跨 4</span><span data-i18n="ly.s06.gcap2d">列表页的卡片行</span></div>
+      <div class="grid-12 lay-cell">
+        <div class="g-4" style="min-height:104px"><span class="t" data-i18n="ly.s06.title1">内容标题</span><span class="m">.g-4</span></div>
+        <div class="g-4" style="min-height:104px"><span class="t" data-i18n="ly.s06.title1">内容标题</span><span class="m">.g-4</span></div>
+        <div class="g-4" style="min-height:104px"><span class="t" data-i18n="ly.s06.title1">内容标题</span><span class="m">.g-4</span></div>
+      </div>
+      <pre>&lt;div class=<span class="k">"grid-12"</span>&gt;
+  &lt;article class=<span class="k">"g-4"</span>&gt;…&lt;/article&gt;
+  &lt;article class=<span class="k">"g-4"</span>&gt;…&lt;/article&gt;
+  &lt;article class=<span class="k">"g-4"</span>&gt;…&lt;/article&gt;
+&lt;/div&gt;</pre>
+    </div>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n="ly.s06.gcap3"><b>左右对分</b> — 各跨 6</span><span data-i18n="ly.s06.gcap3d">图文大卡</span></div>
+      <div class="grid-12 lay-cell lay-cell--flush">
+        <div class="g-6" style="min-height:128px;background:var(--surface-tint)"><span class="t" data-i18n="ly.s06.textpanel">文字面板</span><span class="m">.g-6</span></div>
+        <div class="g-6" style="min-height:128px"><span class="t" data-i18n="ly.s06.image">图片</span><span class="m">.g-6</span></div>
+      </div>
+      <pre>&lt;div class=<span class="k">"grid-12"</span>&gt;
+  &lt;div class=<span class="k">"g-6"</span>&gt;文字面板&lt;/div&gt;
+  &lt;div class=<span class="k">"g-6"</span>&gt;图片&lt;/div&gt;
+&lt;/div&gt;</pre>
+    </div>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n="ly.s06.gcap4"><b>不对称分栏</b> — 8 + 4</span><span data-i18n="ly.s06.gcap4d">主内容 + 侧栏，侧栏可整体去掉</span></div>
+      <div class="grid-12 lay-cell">
+        <div class="g-12 g-md-8" style="min-height:120px"><span class="t" data-i18n="ly.s06.main">主内容</span><span class="m">.g-12 .g-md-8</span></div>
+        <div class="g-12 g-md-4" style="min-height:120px"><span class="t" data-i18n="ly.s06.side">侧栏</span><span class="m">.g-12 .g-md-4</span></div>
+      </div>
+      <pre>&lt;div class=<span class="k">"grid-12"</span>&gt;
+  &lt;div class=<span class="k">"g-12 g-md-8"</span>&gt;主内容&lt;/div&gt;
+  &lt;div class=<span class="k">"g-12 g-md-4"</span>&gt;侧栏&lt;/div&gt;  <span class="c">&lt;!-- 手机上各占整行 --&gt;</span>
+&lt;/div&gt;</pre>
+    </div>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n-html="ly.s04.gcap2"><b>五等分</b> — <span class="mono">.row &gt; .col × 5</span></span><span data-i18n="ly.s06.gcap5d">数量凑不成 12 时用等分原语</span></div>
+      <div class="row lay-cell">
+        <div class="col"><span class="t" data-i18n="ly.s04.item1">项目一</span><span class="m">.col</span></div>
+        <div class="col"><span class="t" data-i18n="ly.s04.item2">项目二</span><span class="m">.col</span></div>
+        <div class="col"><span class="t" data-i18n="ly.s04.item3">项目三</span><span class="m">.col</span></div>
+        <div class="col"><span class="t" data-i18n="ly.s04.item4">项目四</span><span class="m">.col</span></div>
+        <div class="col"><span class="t" data-i18n="ly.s04.item5">项目五</span><span class="m">.col</span></div>
+      </div>
+      <pre>&lt;div class=<span class="k">"row"</span>&gt;
+  &lt;div class=<span class="k">"col"</span>&gt;项目一&lt;/div&gt;
+  &lt;div class=<span class="k">"col"</span>&gt;项目二&lt;/div&gt;
+  &lt;div class=<span class="k">"col"</span>&gt;项目三&lt;/div&gt;
+  &lt;div class=<span class="k">"col"</span>&gt;项目四&lt;/div&gt;
+  &lt;div class=<span class="k">"col"</span>&gt;项目五&lt;/div&gt;
+&lt;/div&gt;</pre>
+      <p class="sub" data-i18n-html="ly.s06.sub5">写 5 个 <span class="mono">.col</span> 就是 5 等分，改成 7 个就是 7 等分 ——
+        不需要数份数，也不需要新的类。这是 12 栅格做不到的。</p>
+    </div>
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n-html="ly.s04.gcap3"><b>按内容宽 + 吃掉剩余</b> — <span class="mono">.col-auto + .col</span></span><span data-i18n="ly.s04.gcap3d">标签 + 输入框 + 按钮</span></div>
+      <div class="row lay-cell">
+        <div class="col-auto" style="display:flex;align-items:center"><span class="t" data-i18n="ly.s04.label1">收货地址</span></div>
+        <div class="col"><span class="t" data-i18n="ly.s04.input1">输入框 · 吃掉剩余宽度</span><span class="m">.col</span></div>
+        <div class="col-auto"><span class="t" data-i18n="ly.s04.query1">查询</span><span class="m">.col-auto</span></div>
+      </div>
+      <pre><span class="c">&lt;!-- 标签与按钮包 .col-auto，中间的输入框用 .col 吃掉剩余 --&gt;</span>
+&lt;form class=<span class="k">"row"</span>&gt;
+  &lt;label class=<span class="k">"col-auto"</span>&gt;收货地址&lt;/label&gt;
+  &lt;div class=<span class="k">"col"</span>&gt;
+    &lt;input class=<span class="k">"input"</span> placeholder=<span class="k">"请输入详细地址"</span>&gt;
+  &lt;/div&gt;
+  &lt;div class=<span class="k">"col-auto"</span>&gt;
+    &lt;button class=<span class="k">"btn btn--primary"</span> type=<span class="k">"submit"</span>&gt;查询&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/form&gt;</pre>
+      <p class="sub" data-i18n-html="ly.s04.colautosub"><span class="mono">.col-auto</span> 按内容宽度、不参与等分；
+        <span class="mono">.col</span> 吸收两者之外的剩余空间。窗口变宽时，只有中间那格变宽。</p>
+      <div class="note" data-i18n-html="ly.s04.colautonote">
+        <b>这个组合不需要额外的修饰类。</b><span class="mono">.col</span> 本身就是
+        <span class="mono">flex: 1 1 0</span>，天然吃掉剩余空间；两侧用
+        <span class="mono">.col-auto</span> 固定内容宽即可。只有想改变中间那格的占比时，
+        才给它加 <span class="mono">.col-grow-*</span>。
+      </div>
+    </div>
+
+
+    <div class="card card--pad gblock">
+      <div class="gcap"><span data-i18n="ly.s06.gcap6"><b>窄文本容器</b></span><span data-i18n="ly.s06.gcap6d">720px · 中文约 40 字/行</span></div>
+      <div class="container--narrow" style="background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:18px">
+        <p style="font-size:var(--fs-body);line-height:1.75" data-i18n="ly.s06.sampletext">
+          示例科技主要从事企业软件产品的筛选、集成与推广工作。作为一家专业的信息技术企业，我们拥有多位行业内资深产品专家，在协作平台、数据服务等项目上深耕多年。
+        </p>
+      </div>
+      <pre>&lt;div class=<span class="k">"container--narrow"</span>&gt;
+  &lt;p&gt;示例科技主要从事企业软件产品的筛选、集成与推广工作。……&lt;/p&gt;
+&lt;/div&gt;</pre>
+      <p class="sub" data-i18n-html="ly.s06.narrowsub">
+        <span class="mono">.container--narrow</span> 是固定 720px 的正文容器，自带
+        <span class="mono">margin-inline: auto</span> 水平居中，两侧保留
+        <span class="mono">--container-pad</span>。它<b>不是</b>栅格的一部分：
+        栅格管「一屏怎么分」，它管「一段字多宽」。两者可以嵌套，
+        比如在 <span class="mono">.g-8</span> 里再放一个窄容器。
+      </p>
+      <div class="note" data-i18n-html="ly.s06.narrownote">
+        <b>长文本不要直接铺满 12 栅格。</b>1280px 容器下满宽约 1232px，
+        中文一行能排 70 字以上，眼睛回扫会串行。正文一律走
+        <span class="mono">.container--narrow</span> 或
+        <span class="mono">.prose</span>（同样的 720px 约束，见「组件」页）。
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="ly.s07.h2">07 断点表</h2>
+    <p class="sub" data-i18n-html="ly.s07.sub"><b>断点只用于「换结构」，不用于「调宽度」。</b>宽度交给 <code>clamp</code> 与
+      <code>auto-fit</code>。下表是全部断点，跨列前缀与之对应（写法见第 08 节）。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="断点表" data-i18n-attrs="aria-label:ly.s07.t.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s07.t.cap">断点表</caption>
+        <thead><tr><th scope="col" class="mono" data-i18n="ly.s07.t.th1">前缀</th><th scope="col" class="num" data-i18n="ly.s07.t.th2">起始宽度</th><th scope="col" data-i18n="ly.s07.t.th3">设备</th><th scope="col" class="mono" data-i18n="ly.s07.t.th4">栅格 gap</th><th scope="col" data-i18n="ly.s07.t.th5">预设排布的变化</th></tr></thead>
+        <tbody>
+          <tr><td data-label="前缀" data-i18n-label="ly.s07.t.th1" data-i18n="ly.s07.t.r1c1">（无）</td><td class="num" data-label="起始宽度" data-i18n-label="ly.s07.t.th2">0</td><td data-label="设备" data-i18n-label="ly.s07.t.th3" data-i18n="ly.s07.t.r1c3">手机竖屏</td><td class="mono" data-label="栅格 gap" data-i18n-label="ly.s07.t.th4">16px</td><td data-label="预设排布的变化" data-i18n-label="ly.s07.t.th5" data-i18n="ly.s07.t.r1c5">产品 2 列，新闻单列，图文上下堆叠</td></tr>
+          <tr><td class="mono" data-label="前缀" data-i18n-label="ly.s07.t.th1">sm</td><td class="num" data-label="起始宽度" data-i18n-label="ly.s07.t.th2">640px</td><td data-label="设备" data-i18n-label="ly.s07.t.th3" data-i18n="ly.s07.t.r2c3">手机横屏</td><td class="mono" data-label="栅格 gap" data-i18n-label="ly.s07.t.th4">16px</td><td data-label="预设排布的变化" data-i18n-label="ly.s07.t.th5" data-i18n="ly.s07.t.r2c5">不变</td></tr>
+          <tr class="hl"><td class="mono" data-label="前缀" data-i18n-label="ly.s07.t.th1">md</td><td class="num" data-label="起始宽度" data-i18n-label="ly.s07.t.th2">768px</td><td data-label="设备" data-i18n-label="ly.s07.t.th3" data-i18n="ly.s07.t.r3c3">平板竖屏</td><td class="mono" data-label="栅格 gap" data-i18n-label="ly.s07.t.th4">20px</td><td data-label="预设排布的变化" data-i18n-label="ly.s07.t.th5" data-i18n="ly.s07.t.r3c5">新闻 2 列，图文左右对分</td></tr>
+          <tr class="hl"><td class="mono" data-label="前缀" data-i18n-label="ly.s07.t.th1">lg</td><td class="num" data-label="起始宽度" data-i18n-label="ly.s07.t.th2">1024px</td><td data-label="设备" data-i18n-label="ly.s07.t.th3" data-i18n="ly.s07.t.r4c3">笔记本</td><td class="mono" data-label="栅格 gap" data-i18n-label="ly.s07.t.th4">24px</td><td data-label="预设排布的变化" data-i18n-label="ly.s07.t.th5" data-i18n="ly.s07.t.r4c5">产品 4 列，新闻 3 列</td></tr>
+          <tr><td class="mono" data-label="前缀" data-i18n-label="ly.s07.t.th1">xl</td><td class="num" data-label="起始宽度" data-i18n-label="ly.s07.t.th2">1280px</td><td data-label="设备" data-i18n-label="ly.s07.t.th3" data-i18n="ly.s07.t.r5c3">桌面</td><td class="mono" data-label="栅格 gap" data-i18n-label="ly.s07.t.th4">24px</td><td data-label="预设排布的变化" data-i18n-label="ly.s07.t.th5" data-i18n="ly.s07.t.r5c5">不变</td></tr>
+          <tr><td class="mono" data-label="前缀" data-i18n-label="ly.s07.t.th1">xxl</td><td class="num" data-label="起始宽度" data-i18n-label="ly.s07.t.th2">1440px</td><td data-label="设备" data-i18n-label="ly.s07.t.th3" data-i18n="ly.s07.t.r6c3">宽屏</td><td class="mono" data-label="栅格 gap" data-i18n-label="ly.s07.t.th4">24px</td><td data-label="预设排布的变化" data-i18n-label="ly.s07.t.th5" data-i18n="ly.s07.t.r6c5">不变</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" data-i18n-html="ly.s07.note">
+      <b>栅格列数在任何宽度都是 12。</b>上表里「产品 4 列 / 新闻 3 列」说的是
+      <span class="mono">.grid-products</span> / <span class="mono">.grid-news</span> 这几个
+      <b>预设排布</b>的列数 —— 它们按断点变，因为语义固定；而 12 栅格本身不变，
+      <span class="mono">.g-6</span> 永远是 50%。
+    </div>
+
+  </section>
+
+  <section>
+    <h2 data-i18n="ly.s08.h2">08 怎么写响应式</h2>
+    <p class="sub" data-i18n="ly.s08.sub">先按场景查表。能不断点就不断点 —— 断点是最后手段，只在「结构真的变了」时用。</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="怎么写响应式" data-i18n-attrs="aria-label:ly.s08.t.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s08.t.cap">怎么写响应式</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s08.t.th1">你要的效果</th><th scope="col" data-i18n="ly.s08.t.th2">写这个</th><th scope="col" data-i18n="ly.s08.t.th3">说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="你要的效果" data-i18n-label="ly.s08.t.th1" data-i18n="ly.s08.t.r1c1">一行几等分（项数固定）</td><td data-label="写这个" data-i18n-label="ly.s08.t.th2"><code>.row &gt; .col</code></td><td data-label="说明" data-i18n-label="ly.s08.t.th3" data-i18n-html="ly.s08.t.r1c3">放几个 <code>.col</code> 就是几等分，不必算份数</td></tr>
+          <tr class="hl"><td class="k" data-label="你要的效果" data-i18n-label="ly.s08.t.th1" data-i18n="ly.s08.t.r2c1">12 栅格里的固定比例</td><td data-label="写这个" data-i18n-label="ly.s08.t.th2"><code>.grid-12 &gt; .g-6</code></td><td data-label="说明" data-i18n-label="ly.s08.t.th3" data-i18n="ly.s08.t.r2c3">永远是 6/12 = 50%，任何宽度都不变</td></tr>
+          <tr class="hl"><td class="k" data-label="你要的效果" data-i18n-label="ly.s08.t.th1" data-i18n="ly.s08.t.r3c1">某个宽度起换占比</td><td data-label="写这个" data-i18n-label="ly.s08.t.th2"><code>.g-12.g-md-6</code></td><td data-label="说明" data-i18n-label="ly.s08.t.th3" data-i18n="ly.s08.t.r3c3">手机整行、≥768 两栏。见下方断点表</td></tr>
+          <tr><td class="k" data-label="你要的效果" data-i18n-label="ly.s08.t.th1" data-i18n="ly.s08.t.r4c1">卡片数量随宽自动增减</td><td data-label="写这个" data-i18n-label="ly.s08.t.th2"><code>.grid-auto</code></td><td data-label="说明" data-i18n-label="ly.s08.t.th3" data-i18n="ly.s08.t.r4c3">不写死列数，容器够宽就多排</td></tr>
+          <tr><td class="k" data-label="你要的效果" data-i18n-label="ly.s08.t.th1" data-i18n="ly.s08.t.r5c1">品类卡 4→2→2 列</td><td data-label="写这个" data-i18n-label="ly.s08.t.th2"><code>.grid-products</code></td><td data-label="说明" data-i18n-label="ly.s08.t.th3" data-i18n="ly.s08.t.r5c3">按断点变列数的预设，见第 06 节</td></tr>
+          <tr><td class="k" data-label="你要的效果" data-i18n-label="ly.s08.t.th1" data-i18n="ly.s08.t.r6c1">新闻列表 3→2→1 列</td><td data-label="写这个" data-i18n-label="ly.s08.t.th2"><code>.grid-news</code></td><td data-label="说明" data-i18n-label="ly.s08.t.th3" data-i18n="ly.s08.t.r6c3">同上</td></tr>
+          <tr><td class="k" data-label="你要的效果" data-i18n-label="ly.s08.t.th1" data-i18n="ly.s08.t.r7c1">图文卡 左右→上下</td><td data-label="写这个" data-i18n-label="ly.s08.t.th2"><code>.grid-split</code></td><td data-label="说明" data-i18n-label="ly.s08.t.th3" data-i18n="ly.s08.t.r7c3">同上</td></tr>
+          <tr><td class="k" data-label="你要的效果" data-i18n-label="ly.s08.t.th1" data-i18n-html="ly.s08.t.r8c1">结构真的变（导航收抽屉、表格变卡片）</td><td data-label="写这个" data-i18n-label="ly.s08.t.th2" data-i18n-html="ly.s08.t.r8c2">自己写 <code>@media</code></td><td data-label="说明" data-i18n-label="ly.s08.t.th3" data-i18n="ly.s08.t.r8c3">这类没法用类表达，见下方写法</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 data-i18n="ly.s08.h3a">覆盖占比的写法</h3>
+    <p class="sub" data-i18n-html="ly.s08.h3asub">基础类写在前面（最窄屏），带前缀的类按宽度递增写在后面。
+      多个前缀同时命中时<b>后写的赢</b>，所以顺序就是优先级。</p>
+    <pre><span class="c">&lt;!-- 手机整行 → ≥768 两栏 → ≥1024 三栏 --&gt;</span>
+&lt;div class=<span class="k">"grid-12"</span>&gt;
+  &lt;div class=<span class="k">"g-12 g-md-6 g-lg-4"</span>&gt;…&lt;/div&gt;
+  &lt;div class=<span class="k">"g-12 g-md-6 g-lg-4"</span>&gt;…&lt;/div&gt;
+  &lt;div class=<span class="k">"g-12 g-md-12 g-lg-4"</span>&gt;…&lt;/div&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 起始列也能按档位改：窄屏从第 1 列开始，宽屏挪到第 7 列 --&gt;</span>
+&lt;div class=<span class="k">"g-12 g-lg-6 g-lg-start-7"</span>&gt;侧栏&lt;/div&gt;</pre>
+
+    <h3 data-i18n="ly.s08.h3b">自己写断点时</h3>
+    <p class="sub" data-i18n-html="ly.s08.h3bsub">本库全部是 <b>mobile-first</b>：基础样式写最窄屏，<code>min-width</code> 往上加。
+      不要用 <code>max-width</code> 写「桌面样式 + 窄屏覆盖」，两套方向混在一起时，
+      谁的规则生效几乎无法预测。</p>
+    <pre><span class="c">/* 对：先写手机，再按宽度加 */</span>
+.card        { padding: 16px; }
+<span class="k">@media</span> (min-width: 768px)  { .card { padding: 20px; } }
+<span class="k">@media</span> (min-width: 1024px) { .card { padding: 24px; } }
+
+<span class="c">/* 错：max-width 是「桌面优先」，与本库方向相反。
+   两种写法混用时，窄屏到底听谁的取决于源码顺序，非常难排查 */</span>
+<span class="x">.card        { padding: 24px; }</span>
+<span class="x">@media (max-width: 767px) { .card { padding: 16px; } }</span></pre>
+
+    <h3 data-i18n="ly.s08.h3c">两个不要省的地方</h3>
+    <div class="note warn" data-i18n-html="ly.s08.warn">
+      <b>① <code>min(200px, 100%)</code> 那一层不能省。</b>只写 <code>minmax(200px, 1fr)</code> 时，
+      容器窄于 200px 就会横向溢出；套上 <code>min()</code> 后下限自动降到容器宽度。
+      <br><br>
+      <b>② 字号不跟着视口缩放。</b>本库的字号是固定阶梯（<code>--fs-*</code>），
+      正文与控件字号必须固定 —— 随视口变化会让阅读体验不稳定，也破坏与图标、
+      触摸目标的比例关系。显示级标题在窄屏降一档，靠断点做，不用 <code>clamp()</code>。
+    </div>
+
+    <div class="note" data-i18n-html="ly.s08.note">
+      <b>断点不是越多越好。</b>每加一档，就多一处需要在两种宽度口径间校准的地方（见第 01 节），
+      而且断点两侧永远存在一个「刚好跨过边界」的视口宽度，那里的错位最容易被发现。
+      能用流式（<code>clamp</code> / <code>auto-fit</code>）解决就不要加断点。
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="ly.s09.h2">09 做后台壳：高度与滚动</h2>
+    <p class="sub" data-i18n-html="ly.s09.sub">「侧栏接屏底、顶栏页脚固定、中间自己滚」的后台壳，高度要<b>从页面一路供给到最里层</b>——
+      断一环就静默退化：侧栏不接底、页脚被顶飞，还不报错。三条配方照抄即可（完整可复制的成品见
+      <a href="block-shell.html">「区块 · 后台外壳」</a>）：</p>
+    <ol>
+      <li data-i18n-html="ly.s09.li1"><b>每一层都要有高度。</b>中间哪怕只是个透明的挂载层，也要补
+        <code>.h-full</code>（即 <code>height: 100%</code>）——
+        里层的「填满」以它为基准，它没有高度，填满就是空话。</li>
+      <li data-i18n-html="ly.s09.li2"><b>栅格 / 弹性容器里，别给子项用 <code>.h-full</code>。</b>行高没定死时这是循环引用，
+        浏览器按内容算高度，行会被内容撑破容器。锁行高交给容器的声明，子项交给自动拉伸。</li>
+      <li data-i18n-html="ly.s09.li3"><b>要内部滚动的那层，必须「允许被压缩」。</b>它默认拒绝变小——不写这条许可，
+        架子直接被撑爆。写上之后它才会在自己内部滚。</li>
+    </ol>
+    <div class="note" data-i18n-html="ly.s09.note"><b>代价说在前头。</b>这种「壳定高」形态下，挂在浏览器窗口上的悬浮件
+      （比如回到顶部按钮）会失效——它们只看得到整页滚动。整页照常滚动的页面不受影响。</div>
+  </section>
+
+  <section>
+    <h2 data-i18n="ly.s10.h2">10 垂直节奏</h2>
+    <p class="sub" data-i18n="ly.s10.sub">区块之间的呼吸感。桌面 120px、平板 80、手机 56 —— 三档都落在 4px 刻度上，与间距体系同源。</p>
+    <div class="rhythm">
+      <div class="b" style="height:120px"><span class="n" data-i18n="ly.s10.r1">区块上下留白 · 桌面</span><span class="v">--space-section · 120px</span></div>
+      <div class="b" style="height:80px"><span class="n" data-i18n="ly.s10.r2">区块上下留白 · 平板</span><span class="v">--space-section-md · 80px</span></div>
+      <div class="b" style="height:56px"><span class="n" data-i18n="ly.s10.r3">区块上下留白 · 手机</span><span class="v">--space-section-sm · 56px</span></div>
+    </div>
+    <p class="sub" data-i18n-html="ly.s10.sub2">这三档由 <span class="mono">layout.css</span> 定义，跟着断点自动切换，写 <span class="mono">.section</span> 就有。
+      区块<b>内部</b>的两处间距用值域描述会落不到 token 上，这里是它们的准确取值：</p>
+    <div class="tablewrap" style="margin-top:var(--space-3)" tabindex="0" role="region" aria-label="垂直节奏" data-i18n-attrs="aria-label:ly.s10.t.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="ly.s10.t.cap">垂直节奏</caption>
+        <thead><tr><th scope="col" data-i18n="ly.s10.t.th1">位置</th><th scope="col" data-i18n="ly.s10.t.th2">Token</th><th scope="col" class="num" data-i18n="ly.s10.t.th3">值</th><th scope="col" data-i18n="ly.s10.t.th4">谁在用</th></tr></thead>
+        <tbody>
+          <tr><td data-label="位置" data-i18n-label="ly.s10.t.th1" data-i18n="ly.s10.t.r1c1">卡片内边距</td><td class="mono" data-label="Token" data-i18n-label="ly.s10.t.th2">--space-card</td><td class="num" data-label="值" data-i18n-label="ly.s10.t.th3">24</td><td data-label="谁在用" data-i18n-label="ly.s10.t.th4"><code>.card--pad</code></td></tr>
+          <tr><td data-label="位置" data-i18n-label="ly.s10.t.th1" data-i18n="ly.s10.t.r2c1">标题到正文、段落之间</td><td class="mono" data-label="Token" data-i18n-label="ly.s10.t.th2">--space-4</td><td class="num" data-label="值" data-i18n-label="ly.s10.t.th3">16</td><td data-label="谁在用" data-i18n-label="ly.s10.t.th4" data-i18n-html="ly.s10.t.r2c4"><code>.prose</code> 的 <code>* + *</code></td></tr>
+          <tr><td data-label="位置" data-i18n-label="ly.s10.t.th1" data-i18n="ly.s10.t.r3c1">标题前的留白（h2 / h3 / h4）</td><td class="mono" data-label="Token" data-i18n-label="ly.s10.t.th2">--space-10 / -8 / -6</td><td class="num" data-label="值" data-i18n-label="ly.s10.t.th3">40 / 32 / 24</td><td data-label="谁在用" data-i18n-label="ly.s10.t.th4" data-i18n-html="ly.s10.t.r3c4"><code>.prose</code> 的标题规则</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre><span class="c">&lt;!-- 区块间距不用自己写，套 .section 即可 --&gt;</span>
+&lt;section class=<span class="k">"section"</span>&gt;
+  &lt;div class=<span class="k">"container"</span>&gt;…&lt;/div&gt;
+&lt;/section&gt;
+
+<span class="c">&lt;!-- 区块内部：卡片内边距用 .card--pad --&gt;</span>
+&lt;div class=<span class="k">"card card--pad"</span>&gt;…&lt;/div&gt;
+
+<span class="c">&lt;!-- 长文直接用 .prose，标题与段落的间距已按上面三档排好 --&gt;</span>
+&lt;div class=<span class="k">"prose"</span>&gt;
+  &lt;h2&gt;小标题&lt;/h2&gt;
+  &lt;p&gt;正文段落&lt;/p&gt;
+&lt;/div&gt;</pre>
+  </section>
+
+
+
+<script type="application/json" data-page-i18n>
+{
+  "strings": {
+    "ly.h1": "Layout",
+    "ly.lead": "Containers, grids, breakpoints, shell height and scrolling, vertical rhythm. The core technique is <b>clamp() for container width, media queries only for structure</b>. The two measure \"width\" differently: media queries include the scrollbar, percentages do not. Mixing them misaligns at breakpoint edges; this page explains exactly that.",
+    "ly.s01.h2": "01 Containers",
+    "ly.s01.sub": "One dynamically computed line covers every viewport from phone to 4K.",
+    "ly.s01.warn1": "<b>Media queries and container width measure different things — this is a frequent mistake.</b> Take Chromium, default 15px scrollbar, window width 1920:",
+    "ly.s01.t1.cap": "Containers",
+    "ly.s01.t1.th1": "Which width",
+    "ly.s01.t1.th2": "Value",
+    "ly.s01.t1.th3": "Notes",
+    "ly.s01.t1.r1c3": "<b>Includes</b> the scrollbar",
+    "ly.s01.t1.r2c3": "<b>Excludes</b> the scrollbar — the width that can actually hold content",
+    "ly.s01.t1.r3c1": "What media queries test",
+    "ly.s01.t1.r3c3": "<code>(min-width:1920px)</code> <b>does match</b>",
+    "ly.s01.t1.r4c1": "What <code>100%</code> resolves against in clamp",
+    "ly.s01.t1.r4c3": "The parent's content box, i.e. the available width",
+    "ly.s01.note1": "<b>The different scales are the real problem.</b> Media queries test a length that includes the scrollbar, while container width is computed from a length that excludes it — off by one scrollbar. Mixing the two scales at a breakpoint edge produces \"the query matched but the width is 15px short\" misalignment.<br><br><b>So container width uses clamp, for three reasons:</b><br>① Layout wants \"the width that can hold content\" (no scrollbar); percentages naturally resolve to it, media queries test the other one.<br>② Width changes continuously; no per-viewport breakpoints are needed, so there are no two places (\"breakpoint value\" and \"container width\") to keep calibrated.<br>③ Scrollbar width varies by platform and zoom (commonly 15–17px on Windows, 0px with macOS overlay scrollbars). Hard-coding a media-query compensation for an assumed value breaks on another platform; the percentage basis is immune.<br><br><b>Note the effective width is <code>min(available, clamp(…))</code>.</b> <code>width:100%</code> is the winning value below the floor — with clamp alone you would assume a 1280px container on phones, when it is actually full-width.",
+    "ly.s01.note2": "<b>Why subtract 320:</b> this constant sets the growth curve — for every extra pixel of available width the container grows one pixel, side margins stay constant, no jumps. Note that <b>the cap is reached at a window width of about 1935px, not 1920</b>: containers compute from available width, and a 1920 window has 1905 available, where the container is 1585 — not yet capped. The table shows that cell.<br><br><b>Why cap at 1600:</b> any wider and cards loosen up and the eye travels too far horizontally. Body text has the separate 720px narrow container as a floor and is unaffected.",
+    "ly.s01.h3": "Why the minimum width is 1280",
+    "ly.s01.h3sub": "Container width cannot be copied from English typography. <b>Latin letters average about 0.5em in width; Chinese characters are square and occupy a fixed 1em each</b> — at the same font size, one line of Chinese holds half the \"information units\" of English. An 1100px container calibrated for English with 1.5 line height, moved to a Chinese site, feels extremely narrow, lines smear together, and columns fail to separate.",
+    "ly.s01.t2.cap": "Why the minimum width is 1280",
+    "ly.s01.t2.th1": "Item",
+    "ly.s01.t2.th2": "This spec",
+    "ly.s01.t2.th3": "Why this value",
+    "ly.s01.t2.r1c1": "Container max width",
+    "ly.s01.t2.r1c2": "1600px (from 1280)",
+    "ly.s01.t2.r1c3": "A line of Chinese runs about 40 characters; below 1280 only two or three columns fit",
+    "ly.s01.t2.r2c1": "Body narrow container",
+    "ly.s01.t2.r2c3": "720px ≈ 40 Chinese characters per line — the comfortable reading ceiling",
+    "ly.s01.t2.r3c1": "Column gap",
+    "ly.s01.t2.r3c3": "Chinese glyph density is high; columns need clearer separation",
+    "ly.s01.t2.r4c1": "Body line height",
+    "ly.s01.t2.r4c3": "Han strokes are dense; tight leading merges into blocks that are hard to track line by line",
+    "ly.s01.note3": "<b>These four lines are four faces of one fact: Chinese glyph density is higher than English's.</b> Applying English-site numbers to a Chinese site inevitably produces \"content crammed together, lines smearing, columns failing to separate\".<br><br><b>The reverse also applies:</b> Chinese-site containers are usually wider, but <b>body line length must not grow with them</b> — beyond roughly 40 Han characters per line, the eye smears on its return sweep. Body text therefore uses the separate 720px narrow container, decoupled from page container width.",
+    "ly.s02.h2": "02 Live measurement and interactive demo",
+    "ly.s02.sub": "Toggle the buttons, or drag the browser edge in a narrow window, and watch the container react. <span class=\"mono\">The two solid lines are the current container's edges; the dashed line is the mirrored position of \"fixed 1280\".</span>",
+    "ly.s02.k1": "Available width",
+    "ly.s02.k2": "Container width",
+    "ly.s02.k3": "Side margins",
+    "ly.s02.k4": "Product grid",
+    "ly.s02.btnA": "Spec container",
+    "ly.s02.btnB": "Fixed 1280 (compare)",
+    "ly.s02.tile1": "Laptops",
+    "ly.s02.tile1d": "Model A1 · Standard",
+    "ly.s02.tile2": "Monitors",
+    "ly.s02.tile2d": "Standard · Pro",
+    "ly.s02.tile3": "Keyboards",
+    "ly.s02.tile3d": "Lite · Flagship",
+    "ly.s02.tile4": "Mice",
+    "ly.s02.tile4d": "Home · Business",
+    "ly.s02.note": "<b>Only the middle band (the demo stage) escapes the page container, so \"container width\" is computed against the viewport</b> — the same behavior as <span class=\"mono\">body &gt; .container</span> in a real page. Embed it in the page's own container and its <span class=\"mono\">100%</span> becomes the parent's width: it would stop growing at 1280, and the 1600 cap and 1920+ growth could not be demonstrated at all.<br><br>The toolbar and hint line above <b>stay inside the content container</b> — they are page content, not part of the demo, so they do not go full-bleed. That is also why the stage has a border above and below: to mark \"this full-bleed is deliberate\".",
+    "ly.s02.h3": "Live measurement of the current viewport",
+    "ly.s02.h3sub": "The values below are computed live by a script from \"the current browser's actual available width\" — the same formula (<span class=\"mono\">clamp(1280, available − 320, 1600)</span>) matches across scrollbar widths. Resize the window and the whole table follows.",
+    "ly.s02.t.cap": "Live measurement of the current viewport",
+    "ly.s02.t.th1": "Viewport",
+    "ly.s02.t.th2": "Available",
+    "ly.s02.t.th3": "Container",
+    "ly.s02.t.th4": "Margins",
+    "ly.s02.t.th5": "Product card",
+    "ly.s02.t.th6": "Notes",
+    "ly.s03.h2": "03 Three container tiers",
+    "ly.s03.sub": "Section backgrounds may bleed full width, but the content inside always lives in one of these three tiers.",
+    "ly.s03.t.cap": "Three container tiers",
+    "ly.s03.t.th1": "Class",
+    "ly.s03.t.th2": "Width",
+    "ly.s03.t.th3": "Used for",
+    "ly.s03.t.r1c3": "Product grids, news lists, large image+text cards, footers",
+    "ly.s03.t.r2c3": "Body paragraphs, company profiles, forms",
+    "ly.s03.t.r3c3": "Hero images, full-bleed backgrounds (content still needs an inner container)",
+    "ly.s04.h2": "04 The grid system: four kinds",
+    "ly.s04.sub": "Layout primitives divide along two dimensions into four kinds: <b>direction</b> (horizontal / vertical) and <b>how they split</b> (fixed 12 parts / any count or content-driven). Read the overview first, then jump to the section you need.",
+    "ly.s04.h3a": "The four at a glance",
+    "ly.s04.ta.cap": "The four at a glance",
+    "ly.s04.ta.th1": "Kind",
+    "ly.s04.ta.th2": "Container class",
+    "ly.s04.ta.th3": "Child classes",
+    "ly.s04.ta.th4": "Typical use",
+    "ly.s04.ta.th5": "Narrow-screen behavior",
+    "ly.s04.ta.r1c1": "<b>① Horizontal 12 columns</b>",
+    "ly.s04.ta.r1c4": "Page main split, card rows, 8+4 sidebar",
+    "ly.s04.ta.r1c5": "Column count unchanged (always 12); override spans with prefixed classes like <span class=\"mono\">.g-md-*</span>",
+    "ly.s04.ta.r2c1": "<b>② Horizontal any-count / adaptive</b>",
+    "ly.s04.ta.r2c4": "5 / 7 / 9 equal parts, label+input+button, <b>precise ratios like 30:70</b> (see section 05)",
+    "ly.s04.ta.r2c5": "Can stack into full-width rows (<span class=\"mono\">.row--stack</span>)",
+    "ly.s04.ta.r3c1": "<b>③ Vertical 12 rows</b>",
+    "ly.s04.ta.r3c4": "<b>BI dashboards</b>, monitoring walls, full-screen demos",
+    "ly.s04.ta.r3c5": "Row heights collapse to content height, stacked in order",
+    "ly.s04.ta.r4c1": "<b>④ Vertical any-count / adaptive</b>",
+    "ly.s04.ta.r4c4": "Equal-height right-rail panels on dashboards, title + adaptive chart + legend",
+    "ly.s04.ta.r4c5": "Gap narrows; stays vertical",
+    "ly.s04.ta.note": "<b>The two vertical kinds (③④) are only for \"container height already fixed\" scenarios.</b> On ordinary web pages the height is content-driven; a vertical split makes no sense — content changes and the ratios fall apart. BI dashboards and monitoring walls with a fixed full-screen height are where they belong.",
+    "ly.s04.h3b": "① Horizontal 12 columns",
+    "ly.s04.h3bsub": "The most used set. <b>The column count is always 12 at any width</b> — so <span class=\"mono\">.g-6</span> is always 50%. To change a span at some tier, override with a prefixed class.",
+    "ly.s04.gcap1": "<b>12 columns · identical at any viewport</b>",
+    "ly.s04.gcap1d": "Column gap grows with the viewport: 16 → 20 → 24",
+    "ly.s04.h4a": "Breakpoint prefixes: narrow to wide, overriding tier by tier",
+    "ly.s04.h4asub": "Base classes (no prefix) apply at all widths; prefixed classes apply <b>at that tier and up</b>. When several prefixes match, the one written later wins. That is mobile-first in one rule: only add upward, never walk back.",
+    "ly.s04.tb.cap": "① Horizontal 12 columns",
+    "ly.s04.tb.th1": "Prefix",
+    "ly.s04.tb.th2": "From width",
+    "ly.s04.tb.th3": "Common devices",
+    "ly.s04.tb.th4": "Example",
+    "ly.s04.tb.r1c1": "(none)",
+    "ly.s04.tb.r1c3": "Phone portrait",
+    "ly.s04.tb.r2c3": "Phone landscape, small tablets",
+    "ly.s04.tb.r3c3": "Tablet portrait",
+    "ly.s04.tb.r4c3": "Laptops, tablets landscape",
+    "ly.s04.tb.r5c3": "Desktop",
+    "ly.s04.tb.r6c3": "Wide screens",
+    "ly.s04.tb.note": "<b>Every tier has twelve values, <span class=\"mono\">.g-{tier}-1</span> through <span class=\"mono\">.g-{tier}-12</span></b>, plus <span class=\"mono\">.g-{tier}-start-1…11</span> for the starting column. Combine as needed; do not write tiers you don't use.<br><br>Start positions also reset at breakpoints: a <span class=\"mono\">.g-start-7</span> from narrow screens can be pulled back with <span class=\"mono\">.g-md-start-1</span> from md up.",
+    "ly.s04.warn1": "<b>Same syntax as Bootstrap — it transfers directly.</b> <span class=\"mono\">.g-12.g-md-6</span> = full row on phones, two columns from 768; <span class=\"mono\">.g-6.g-lg-4</span> = half by default, one third from 1024. Same direction, same column count, no conversion needed.",
+    "ly.s04.note1": "<b>Why <span class=\"mono\">minmax(0, 1fr)</span> instead of <span class=\"mono\">1fr</span>.</b> <span class=\"mono\">1fr</span>'s implicit minimum is <span class=\"mono\">auto</span>: a long Chinese paragraph (or a <span class=\"mono\">&lt;pre&gt;</span>) in one cell blows the row out and the page overflows horizontally. Every grid in this spec is written <span class=\"mono\">minmax(0, 1fr)</span>.",
+    "ly.s04.h3c": "② Horizontal any-count / content-adaptive",
+    "ly.s04.h3csub": "A 12 grid cannot express 5 or 7 equal parts — 12 is coprime with 5 and 7, no column combination can produce them. This set uses flex: <b>write as many <span class=\"mono\">.col</span> as you want parts</b>; no counting ratios. For unequal parts use the grow classes — section 05.",
+    "ly.s04.gcap2": "<b>Five equal parts</b> — <span class=\"mono\">.row &gt; .col × 5</span>",
+    "ly.s04.gcap2d": "When the count won't make 12",
+    "ly.s04.item1": "Item one",
+    "ly.s04.item2": "Item two",
+    "ly.s04.item3": "Item three",
+    "ly.s04.item4": "Item four",
+    "ly.s04.item5": "Item five",
+    "ly.s04.gcap3": "<b>Content width + absorb the rest</b> — <span class=\"mono\">.col-auto + .col</span>",
+    "ly.s04.gcap3d": "Label + input + button",
+    "ly.s04.label1": "Delivery address",
+    "ly.s04.input1": "Input · absorbs the remaining width",
+    "ly.s04.query1": "Search",
+    "ly.s04.colautosub": "<span class=\"mono\">.col-auto</span> sizes to its content and takes no share of the split; <span class=\"mono\">.col</span> absorbs all remaining space between them. When the window widens, only the middle cell grows.",
+    "ly.s04.colautonote": "<b>This combination needs no extra modifier classes.</b> <span class=\"mono\">.col</span> is already <span class=\"mono\">flex: 1 1 0</span> and naturally absorbs the remaining space; fix the sides with <span class=\"mono\">.col-auto</span>. Only when you want to change the middle cell's share do you add <span class=\"mono\">.col-grow-*</span>.",
+    "ly.s04.tc.cap": "② Horizontal any-count / content-adaptive",
+    "ly.s04.tc.th1": "What you want",
+    "ly.s04.tc.th2": "How",
+    "ly.s04.tc.th3": "Notes",
+    "ly.s04.tc.r1c1": "5 / 7 / 9 equal parts",
+    "ly.s04.tc.r1c3": "As many .col as you write, that many parts",
+    "ly.s04.tc.r2c1": "Ratios that won't divide into 12",
+    "ly.s04.tc.r2c3": "See section 05, \"Arbitrary ratios\"",
+    "ly.s04.tc.r3c1": "Content-sized items",
+    "ly.s04.tc.r3c3": "Labels, icon buttons — anything that takes no share of the split",
+    "ly.s04.tc.r4c1": "Content width + absorb the rest",
+    "ly.s04.tc.r4c3": "\"Label + input + button\"",
+    "ly.s04.tc.r5c1": "Auto-stacking on phones",
+    "ly.s04.tc.r5c3": "Stacks only on narrow screens; keeps the split on wide ones",
+    "ly.s04.h3d": "③ Vertical 12 rows (BI dashboards)",
+    "ly.s04.h3dsub": "When the container height is fixed, <span class=\"mono\">.grid-rows-12</span> divides it into 12 parts and children span rows with <span class=\"mono\">.r-*</span>. Fully symmetric with the horizontal <span class=\"mono\">.grid-12</span>.",
+    "ly.s04.warn2": "<b>Naming: why it's called <span class=\"mono\">rows</span>, not <span class=\"mono\">column</span>.</b> CSS Grid's two axis terms run opposite to Chinese intuition — this is the easiest thing to remember backwards:<br><br>· <span class=\"mono\">grid-template-columns</span> — splits <b>horizontally</b>, so horizontal 12 columns use <span class=\"mono\">.g-*</span> (internally <span class=\"mono\">grid-column: span N</span>)<br>· <span class=\"mono\">grid-template-rows</span> — splits <b>vertically</b>, so vertical 12 rows use <span class=\"mono\">.grid-rows-12</span> + <span class=\"mono\">.r-*</span><br><br>A vertical container named <span class=\"mono\">.grid-column-12</span> would say \"column\" while doing something vertical, colliding semantically with the horizontal <span class=\"mono\">.grid-12</span> — <b>manufacturing confusion, not removing it</b>.<br><br><b>Mnemonic:</b> <span class=\"mono\">rows</span> = rows = top to bottom = vertical; <span class=\"mono\">columns</span> = columns = left to right = horizontal. In Chinese, \"一行字\" runs horizontally too — so ignore Chinese and read the CSS property names.",
+    "ly.s04.gcap4": "<b>Vertical 12 parts</b> — <span class=\"mono\">.grid-rows-12</span>",
+    "ly.s04.gcap4d": "Container height 300px · ~18px per row (gap 6px)",
+    "ly.s04.warn3": "<b>Without a definite height, a vertical 12 split does not hold.</b> <span class=\"mono\">1fr</span> divides \"the remaining space\"; when the container's height is stretched by content, the remaining space is 0 and every row collapses to its content height — it looks like nothing happened. Three ways to give it height:<br>· Full-screen dashboards → <span class=\"mono\">height: 100vh</span> (<span class=\"mono\">100svh</span> on mobile)<br>· Embedded in a page section → the parent gets a fixed height, the child <span class=\"mono\">height: 100%</span><br>· Already inside another grid → children default to stretch and just work",
+    "ly.s04.td.cap": "③ Vertical 12 rows (BI dashboards)",
+    "ly.s04.td.th1": "Class",
+    "ly.s04.td.th2": "Purpose",
+    "ly.s04.td.th3": "Horizontal counterpart",
+    "ly.s04.td.r1c2": "Divides the container into 12 (needs a definite height)",
+    "ly.s04.td.r2c2": "Rows spanned",
+    "ly.s04.td.r3c2": "Starting-row offset (these six steps only)",
+    "ly.s04.rowsnarrowsub": "Below 768px vertical splits automatically switch off: row heights collapse to content height and blocks stack in order. Full-screen pages need scrolling on phones anyway; forcing 12 parts would only squash every block.",
+    "ly.s04.h3e": "④ Vertical any-count / content-adaptive",
+    "ly.s04.h3esub": "When the height won't make 12, or a few blocks must be fixed while the rest split evenly, use <span class=\"mono\">.stack</span>. Symmetric with the horizontal <span class=\"mono\">.row</span>.",
+    "ly.s04.gcap5": "<b>Fixed head and tail + adaptive middle</b> — <span class=\"mono\">.stack__auto + .stack__item</span>",
+    "ly.s04.gcap5d": "Container height 300px",
+    "ly.s04.stack1": "Title bar",
+    "ly.s04.stack2": "Main chart · 2 shares",
+    "ly.s04.stack3": "Secondary panel · 1 share",
+    "ly.s04.stack4": "Legend",
+    "ly.s04.stacksub": "The top and bottom strips fix to their content height; the middle two split the remaining height 2:1. When the window grows taller, only the middle two grow.",
+    "ly.s04.te.cap": "④ Vertical any-count / content-adaptive",
+    "ly.s04.te.th1": "Class",
+    "ly.s04.te.th2": "Behavior",
+    "ly.s04.te.th3": "Horizontal counterpart",
+    "ly.s04.te.r1c2": "Vertical container; splits the remaining height evenly",
+    "ly.s04.te.r2c2": "Participates in the split; <span class=\"mono\">.stack-grow-2</span> sets the ratio",
+    "ly.s04.te.r3c2": "Sizes to content height; takes no share",
+    "ly.s04.warn4": "<b>Items using grow ratios must have zero vertical padding.</b> With <span class=\"mono\">flex-basis: 0</span> under <span class=\"mono\">border-box</span>, the basis includes \"padding + border\", so vertical padding distorts the ratio — measured: with 10px padding top and bottom, a nominal 2:1 split is actually <b>1.58:1</b> (87 / 55).<br><br>Two correct approaches: keep padding horizontal only (<span class=\"mono\">padding: 0 12px</span>), or let an inner element carry the padding and keep <span class=\"mono\">.stack__item</span> itself padding-free.<br><br>The horizontal <span class=\"mono\">.col</span> has the same issue: <span class=\"mono\">flex-basis: 0</span> with left/right padding skews nominal equal splits too. It bites less horizontally because inner cards usually carry the padding.",
+    "ly.s04.h3f": "⑤ Row alignment and dividers",
+    "ly.s04.h3fsub": "Row alignment is one system over two axes with a uniform naming rule: <b>main axis (horizontal) unprefixed</b>, <b>cross axis (vertical) with <span class=\"mono\">v-</span></b>; no class means \"align left, align top\".",
+    "ly.s04.tf.cap": "Row alignment classes",
+    "ly.s04.tf.th1": "Axis",
+    "ly.s04.tf.th2": "Default",
+    "ly.s04.tf.th3": "Centered",
+    "ly.s04.tf.th4": "Right / bottom",
+    "ly.s04.tf.r1c1": "<b>Horizontal (main)</b>",
+    "ly.s04.tf.r1c2": "Left (no class)",
+    "ly.s04.tf.r2c1": "<b>Vertical (cross)</b>",
+    "ly.s04.tf.r2c2": "Top (no class)",
+    "ly.s04.gcap6": "<b>Three horizontal settings</b> — default left / <span class=\"mono\">.row--center</span> / <span class=\"mono\">.row--end</span>",
+    "ly.s04.gcap6d": "Action rows aligned right is the most common use",
+    "ly.s04.align1": "Left",
+    "ly.s04.aligndefault1": "no class",
+    "ly.s04.align2": "Horizontally centered",
+    "ly.s04.align3": "Cancel",
+    "ly.s04.align4": "Save draft",
+    "ly.s04.align5": "Publish",
+    "ly.s04.gcap7": "<b>Three vertical settings</b> — default top / <span class=\"mono\">.row--v-center</span> / <span class=\"mono\">.row--v-end</span>",
+    "ly.s04.gcap7d": "Items of unequal heights in one row (input + button, label + textarea)",
+    "ly.s04.valign1": "Short item",
+    "ly.s04.valigndefault1": "default · top",
+    "ly.s04.valign2": "Tall item",
+    "ly.s04.valign2d": "two lines of text stretch the box",
+    "ly.s04.valign3d": ".row--v-center · centered",
+    "ly.s04.valign4d": ".row--v-end · bottom",
+    "ly.s04.gcap8": "<b>Group separation</b> — <span class=\"mono\">&lt;hr class=\"divider\"&gt;</span>",
+    "ly.s04.gcap8d": "Separates field groups in page-level assemblies; no card wrapper",
+    "ly.s04.div1": "Basics — title / channel / author / tags",
+    "ly.s04.div2": "Publishing — scheduled / pinned / comments allowed",
+    "ly.s04.h3g": "Mixing: nest only, never side by side",
+    "ly.s04.h3gsub": "The four primitives use different reference frames; <b>one container holds exactly one system</b>. To mix, open another container inside a child — nesting is the only legal way.",
+    "ly.s04.tg.cap": "Mixing: nest only, never side by side",
+    "ly.s04.tg.th1": "Practice",
+    "ly.s04.tg.th2": "Result",
+    "ly.s04.tg.th3": "Why",
+    "ly.s04.tg.ok1": "Legal",
+    "ly.s04.tg.no1": "Silently ignored",
+    "ly.s04.tg.r1c1": "<b>.grid-12 outside, .row inside a cell</b>",
+    "ly.s04.tg.r1c3": "Each system governs its own container; reference frames don't interfere",
+    "ly.s04.tg.r2c1": "<b>.row outside, .grid-12 inside a column</b>",
+    "ly.s04.tg.r2c3": "Same as above",
+    "ly.s04.tg.r3c1": "<b>.grid-12 together with .grid-rows-12</b>",
+    "ly.s04.tg.r3c3": "One sets columns, the other rows: a 12×12 board; children use <span class=\"mono\">.g-*</span> + <span class=\"mono\">.r-*</span>",
+    "ly.s04.tg.r4c1": ".col / .col-auto inside .grid-12",
+    "ly.s04.tg.r4c3": "The flex properties are ignored; the cell degenerates to one track",
+    "ly.s04.tg.r5c1": ".g-4 inside .row",
+    "ly.s04.tg.r5c3": "No grid tracks exist; spanning is meaningless",
+    "ly.s04.tg.r6c1": ".stack__item inside .grid-rows-12",
+    "ly.s04.tg.r6c3": "Same as above — vertical flex properties do nothing in a grid",
+    "ly.s04.warn5": "<b>Mix-ups fail silently, and the outcome depends on CSS load order.</b> Measured with this markup (1200px container): <pre>&lt;div class=<span class=\"k\">\"grid-12 row\"</span>&gt;\n  &lt;div class=<span class=\"k\">\"g-4\"</span>&gt;&lt;/div&gt;\n  &lt;div class=<span class=\"k\">\"col\"</span>&gt;&lt;/div&gt;\n  &lt;div class=<span class=\"k\">\"g-1\"</span>&gt;&lt;/div&gt;\n&lt;/div&gt;</pre> Two outcomes, neither of them what you want:<br><br><b>① The current source order (<span class=\"mono\">.row</span> after <span class=\"mono\">.grid-12</span>)</b> — <span class=\"mono\">display: flex</span> wins and the 12 grid tracks were set for nothing. <span class=\"mono\">.g-4</span> degenerates to a plain flex item of content width <b>26px</b>; <span class=\"mono\">.col</span> takes <b>1104px</b>; <span class=\"mono\">.g-1</span> is <b>22px</b>.<br><b>② With the order reversed</b> — <span class=\"mono\">display: grid</span> wins; <span class=\"mono\">.g-4</span> is a normal 384px, but <span class=\"mono\">.col</span> gets a single track of <b>78px</b> (a third was intended) and <span class=\"mono\">.g-1</span> is 78px too.<br><br><b>No error, no warning</b> — until one day the CSS order changes and the whole layout shifts. So \"one system per container\" is a hard rule, not a suggestion.",
+    "ly.s04.h3nest": "Nesting example",
+    "ly.s04.h3two": "Two dimensions: horizontal 12 columns + vertical 12 rows",
+    "ly.s04.h3twosub": "Apply both classes — one sets columns, one sets rows. Children span columns with <span class=\"mono\">.g-*</span> and rows with <span class=\"mono\">.r-*</span>. This is the standard BI dashboard approach.",
+    "ly.s04.gcap9": "<b>12×12 board · dashboard zones</b>",
+    "ly.s04.gcap9d": "Container height 320px · KPI strip 2 rows / main chart 5 rows / details 5 rows",
+    "ly.s04.bi1": "KPI strip",
+    "ly.s04.bi2": "Main chart",
+    "ly.s04.bi3": "Ranking list",
+    "ly.s04.bi4": "Details table",
+    "ly.s04.bisub": "2 + 5 + 5 = 12 rows, 8 + 4 = 12 columns — one declaration yields the full zoning.",
+    "ly.s04.gapnote": "<b>The same 4:7:1 produces different widths in grid and flex.</b> Measured: 1200px container, gap 24:<br>· <span class=\"mono\">.g-4 .g-7 .g-1</span> (grid) → <span class=\"mono\">384 / 690 / 78</span><br>· <span class=\"mono\">.row</span> + <span class=\"mono\">.col-grow-*</span> (flex) → <span class=\"mono\">384 / 672 / 96</span><br><br>The difference is gap: grid has 12 tracks, and an element spanning 7 cells contains 6 internal gaps; flex has only 2 inter-element gaps and is a pure ratio split. <b>For equal splits the two agree exactly</b> (thirds are 384 / 384 / 384 either way); for unequal splits grid gives wider elements.<br><br><b>That does not mean both are interchangeable.</b> 4:7:1 sums to 12 — already whole parts of the grid — so prefer <span class=\"mono\">.g-*</span>; <span class=\"mono\">.col-grow-*</span> is only needed when the ratio won't divide into 12 (like 2:3:5), and then no grid option exists anyway.",
+    "ly.s04.h3sel": "Selection quick reference",
+    "ly.s04.th.cap": "Selection quick reference",
+    "ly.s04.th.th1": "What you want",
+    "ly.s04.th.th2": "Which kind",
+    "ly.s04.th.th3": "How",
+    "ly.s04.th.r1c1": "8 + 4, 6 + 6, 3 + 9",
+    "ly.s04.th.r1c2": "① Horizontal 12 columns",
+    "ly.s04.th.r2c1": "5 / 7 / 9 equal parts",
+    "ly.s04.th.r2c2": "② Horizontal any-count",
+    "ly.s04.th.r3c1": "Precise ratios like 30:70",
+    "ly.s04.th.r3c2": "Section 05, arbitrary ratios",
+    "ly.s04.th.r4c1": "Label + input + button",
+    "ly.s04.th.r4c2": "② Horizontal adaptive",
+    "ly.s04.th.r5c1": "Dashboard zones by ratio",
+    "ly.s04.th.r5c2": "③ Vertical 12 rows",
+    "ly.s04.th.r6c1": "Fixed head/tail + adaptive middle",
+    "ly.s04.th.r6c2": "④ Vertical adaptive",
+    "ly.s04.th.r7c1": "Full dashboard zoning",
+    "ly.s04.th.r7c2": "③ + ① together",
+    "ly.s04.th.r8c1": "Column count adapts to the container",
+    "ly.s04.th.r8c2": "Preset",
+    "ly.s04.th.r9c1": "Lists / card rows",
+    "ly.s04.th.r9c2": "Preset",
+    "ly.s05.h2": "05 Arbitrary ratios: not cut by column count",
+    "ly.s05.sub": "Each cell of the 12 grid is 8.33%. When a client wants <b>30 : 70</b>, the grid can only offer 33.3 : 66.7 (8 + 4) or 25 : 75 (9 + 3) — <b>one step of resolution jumps 8 points</b>, and often neither side fits. This section's primitive doesn't cut by column count; it allocates width by factor directly.",
+    "ly.s05.h3a": "How to think about it",
+    "ly.s05.h3asub": "The outer <span class=\"mono\">.row</span> only does \"horizontal layout + uniform gap\" and <b>presets no column count</b>. A child <span class=\"mono\">.col</span>'s factor is relative: 2 : 3 : 5 and 20 : 30 : 50 compute to exactly the same widths.",
+    "ly.s05.note1": "<b>It is not \"divide the container into 10 parts, then take 2 / 3 / 5\".</b> There is no \"dividing\" step in between and no \"which column\" concept — the browser cuts the available width directly by 2 : 3 : 5, so every ratio divides exactly and remainders don't exist.<br><br><b>With a single item</b> no factor is needed: <span class=\"mono\">.row &gt; .col</span> fills the whole row.",
+    "ly.s05.h3b": "The client wants 30 : 70",
+    "ly.s05.gcap1": "<b>3 : 7</b> — <span class=\"mono\">.col-grow-3 + .col-grow-7</span>",
+    "ly.s05.gcap1d": "Sidebar 30% / main 70%",
+    "ly.s05.side1": "Sidebar · 30%",
+    "ly.s05.main1": "Main content · 70%",
+    "ly.s05.t1.cap": "The client wants 30 : 70",
+    "ly.s05.t1.th1": "How",
+    "ly.s05.t1.th2": "Actual ratio",
+    "ly.s05.t1.th3": "Verdict",
+    "ly.s05.t1.r1c3": "Exact hit",
+    "ly.s05.t1.r2c3": "Sidebar 3.3 points too wide",
+    "ly.s05.t1.r3c3": "Main area 5 points too narrow",
+    "ly.s05.h3c": "Differences from the 12 grid",
+    "ly.s05.t2.cap": "Differences from the 12 grid",
+    "ly.s05.t2.th1": "Dimension",
+    "ly.s05.t2.th2": "12 grid <span class=\"mono\">.grid-12</span>",
+    "ly.s05.t2.th3": "Factors <span class=\"mono\">.row</span> + <span class=\"mono\">.col-grow-*</span>",
+    "ly.s05.t2.r1c1": "Are there columns",
+    "ly.s05.t2.r1c2": "Yes — a fixed 12 tracks",
+    "ly.s05.t2.r1c3": "<b>No</b> — cut directly by factor",
+    "ly.s05.t2.r2c1": "Granularity and available ratios",
+    "ly.s05.t2.r2c2": "8.33% per cell; only ratios whose parts sum to a divisor of 12",
+    "ly.s05.t2.r2c3": "Any ratio; <b>granularity limited only by factor precision</b>",
+    "ly.s05.t2.r3c1": "Do edges align to the 12-column rhythm",
+    "ly.s05.t2.r3c2": "Yes — aligns with other grid sections on the page",
+    "ly.s05.t2.r3c3": "No — proportional only to siblings in the same container",
+    "ly.s05.t2.r4c1": "Row spanning",
+    "ly.s05.t2.r4c2": "Supported",
+    "ly.s05.t2.r4c3": "Not supported",
+    "ly.s05.t2.r5c1": "Starting-column offset",
+    "ly.s05.t2.r5c2": "Supported (<span class=\"mono\">.g-start-*</span>)",
+    "ly.s05.t2.r5c3": "Not supported",
+    "ly.s05.t2.r6c1": "Responsiveness",
+    "ly.s05.t2.r6c2": "Fixed 12 columns; <span class=\"mono\">.g-md-*</span> prefixes override per breakpoint",
+    "ly.s05.t2.r6c3": "The ratio never changes with width; stack with <span class=\"mono\">.g-12</span> as the base",
+    "ly.s05.t2.r7c1": "Equal splits (5 / 7 / 9)",
+    "ly.s05.t2.r7c2": "Cannot",
+    "ly.s05.t2.r7c3": "As many <span class=\"mono\">.col</span> as you write; no factors",
+    "ly.s05.note2": "<b>Selection in one line:</b> for \"edges aligned with the page's other sections\" use the 12 grid; for \"exact width ratios\" use factors. <b>When both would do, prefer the 12 grid</b> — a visible misalignment is worse than a 3-point difference.",
+    "ly.s05.h3d": "Which tool for which ratio",
+    "ly.s05.h3dsub": "One step to decide: reduce the ratio to smallest integers — <b>if the parts sum to a divisor of 12</b> (possibly after scaling by an integer) use the grid, otherwise use factors.",
+    "ly.s05.t3.cap": "Which tool for which ratio",
+    "ly.s05.t3.th1": "Ratio",
+    "ly.s05.t3.th2": "Reduced sum",
+    "ly.s05.t3.th3": "12 grid possible",
+    "ly.s05.t3.th4": "Use",
+    "ly.s05.t3.r1c3": "Yes → .g-6 .g-6",
+    "ly.s05.t3.r1c4": "Grid",
+    "ly.s05.t3.r2c3": "Yes → .g-8 .g-4",
+    "ly.s05.t3.r2c4": "Grid",
+    "ly.s05.t3.r3c3": "Yes → .g-4 .g-8",
+    "ly.s05.t3.r3c4": "Grid (×4)",
+    "ly.s05.t3.r4c3": "Yes → .g-2 .g-4 .g-6",
+    "ly.s05.t3.r4c4": "Grid (×2)",
+    "ly.s05.t3.r5c3": "Yes → .g-3 .g-4 .g-5",
+    "ly.s05.t3.r5c4": "Grid",
+    "ly.s05.t3.r6c3": "No",
+    "ly.s05.t3.r6c4": "<b>Factors</b> (30 : 70)",
+    "ly.s05.t3.r7c3": "No",
+    "ly.s05.t3.r7c4": "<b>Factors</b>",
+    "ly.s05.t3.r8c3": "No (12 ÷ 8 is not an integer)",
+    "ly.s05.t3.r8c4": "<b>Factors</b>",
+    "ly.s05.t3.r9c1": "5 equal parts",
+    "ly.s05.t3.r9c3": "No",
+    "ly.s05.t3.r9c4": "5 <span class=\"mono\">.col</span> (no factors)",
+    "ly.s05.h3e": "Factors greater than 12",
+    "ly.s05.h3esub": "The predefined factor classes stop at <code>12</code>. For bigger values, <b>reduce the ratio first</b>:",
+    "ly.s05.note3": "<b>Factors are relative — reduce whenever you can.</b> 13 : 17 won't reduce, so it stays; 15 : 20 reduces to 3 : 4 and the ready-made classes work. The vast majority of business ratios reduce into 1–12.<br><br><b>Fixed ratios are always written as classes; variables are only for values computed at runtime.</b> Inline styles get blocked in projects with a CSP (<span class=\"mono\">style-src</span> without <span class=\"mono\">unsafe-inline</span>) and the layout simply dies; once a ratio is fixed, one class sidesteps the problem.",
+    "ly.s05.h3f": "Two usage constraints",
+    "ly.s05.t4.cap": "Two usage constraints",
+    "ly.s05.t4.th1": "Constraint",
+    "ly.s05.t4.th2": "Why",
+    "ly.s05.t4.th3": "What to do",
+    "ly.s05.t4.r1c1": "No left/right padding on children",
+    "ly.s05.t4.r1c2": "<span class=\"mono\">flex-basis: 0</span> under <span class=\"mono\">border-box</span> takes \"padding + border\" into the basis, and that part takes no share of the split. Measured: 1 : 2 with 60px padding becomes 1.67 : 1",
+    "ly.s05.t4.r1c3": "Give padding to an inner element; keep <span class=\"mono\">.col</span> padding-free",
+    "ly.s05.t4.r2c1": "No row spanning or offsets",
+    "ly.s05.t4.r2c2": "Flex has no track concept; \"start from column 7\" cannot be expressed",
+    "ly.s05.t4.r2c3": "When you need those, use <span class=\"mono\">.grid-12</span>",
+    "ly.s05.stacksub": "To keep the ratio on phones, do nothing; to stack them vertically, add <span class=\"mono\">.row--stack</span> to the outer row.",
+    "ly.s06.h2": "06 Common layouts",
+    "ly.s06.sub": "Common arrangements are all column spans over the 12 grid. Card widths are annotated at the 1280 container on a 1440 viewport; <b>every arrangement ships a copyable structure</b>, with class names identical to the demos above.",
+    "ly.s06.gcap1": "<b>Six equal parts</b> — each spans 2",
+    "ly.s06.gcap1d": "6 items fill one row · also used for category navigation",
+    "ly.s02.tile5": "Peripherals",
+    "ly.s02.tile6": "Storage",
+    "ly.s02.tile7": "Networking",
+    "ly.s02.tile8": "Accessories",
+    "ly.s06.sub1": "6 items exactly fill one row. If the same category set appears elsewhere (say a submenu), keep the column counts consistent; change them together when categories change.",
+    "ly.s06.gcap2": "<b>Three equal parts</b> — each spans 4",
+    "ly.s06.gcap2d": "Card row of a list page",
+    "ly.s06.title1": "Content title",
+    "ly.s06.gcap3": "<b>Left/right split</b> — 6 each",
+    "ly.s06.gcap3d": "Large image+text card",
+    "ly.s06.textpanel": "Text panel",
+    "ly.s06.image": "Image",
+    "ly.s06.gcap4": "<b>Asymmetric split</b> — 8 + 4",
+    "ly.s06.gcap4d": "Main content + sidebar; the sidebar can be removed wholesale",
+    "ly.s06.main": "Main content",
+    "ly.s06.side": "Sidebar",
+    "ly.s06.gcap5d": "When the count won't make 12, use the any-count primitive",
+    "ly.s06.sub5": "5 <span class=\"mono\">.col</span> make a five-way split; make it 7 and it's seven-way — no counting parts, no new classes. Something the 12 grid cannot do.",
+    "ly.s06.gcap6": "<b>Narrow text container</b>",
+    "ly.s06.gcap6d": "720px · about 40 characters per line",
+    "ly.s06.sampletext": "Example Tech filters, integrates, and promotes enterprise software products. As an established IT company, our senior product specialists have spent years on collaboration platforms, data services, and related projects.",
+    "ly.s06.narrowsub": "<span class=\"mono\">.container--narrow</span> is a fixed 720px body container with <span class=\"mono\">margin-inline: auto</span> centering and <span class=\"mono\">--container-pad</span> side padding. It is <b>not</b> part of the grid: the grid governs \"how a screen splits\", it governs \"how wide a passage of text is\". The two nest — e.g. a narrow container inside <span class=\"mono\">.g-8</span>.",
+    "ly.s06.narrownote": "<b>Long text must not fill the 12 grid.</b> At the 1280 container the full width is about 1232px — 70+ Chinese characters per line, and the eye smears on its return sweep. Body text always goes through <span class=\"mono\">.container--narrow</span> or <span class=\"mono\">.prose</span> (the same 720px constraint; see the Components page).",
+    "ly.s07.h2": "07 Breakpoint table",
+    "ly.s07.sub": "<b>Breakpoints exist to change structure, never to tune widths.</b> Width is delegated to <code>clamp</code> and <code>auto-fit</code>. The table lists every breakpoint; the column-span prefixes correspond to it (syntax in section 08).",
+    "ly.s07.t.cap": "Breakpoint table",
+    "ly.s07.t.th1": "Prefix",
+    "ly.s07.t.th2": "From width",
+    "ly.s07.t.th3": "Device",
+    "ly.s07.t.th4": "Grid gap",
+    "ly.s07.t.th5": "Preset layout changes",
+    "ly.s07.t.r1c1": "(none)",
+    "ly.s07.t.r1c3": "Phone portrait",
+    "ly.s07.t.r1c5": "Products 2 columns, news 1, image+text stacked",
+    "ly.s07.t.r2c3": "Phone landscape",
+    "ly.s07.t.r2c5": "Unchanged",
+    "ly.s07.t.r3c3": "Tablet portrait",
+    "ly.s07.t.r3c5": "News 2 columns, image+text side by side",
+    "ly.s07.t.r4c3": "Laptop",
+    "ly.s07.t.r4c5": "Products 4 columns, news 3",
+    "ly.s07.t.r5c3": "Desktop",
+    "ly.s07.t.r5c5": "Unchanged",
+    "ly.s07.t.r6c3": "Wide screens",
+    "ly.s07.t.r6c5": "Unchanged",
+    "ly.s07.note": "<b>The grid always has 12 columns at any width.</b> \"Products 4 / news 3\" in the table refers to the column counts of the <b>preset layouts</b> like <span class=\"mono\">.grid-products</span> / <span class=\"mono\">.grid-news</span> — they change per breakpoint because their semantics are fixed. The 12 grid itself never changes: <span class=\"mono\">.g-6</span> is always 50%.",
+    "ly.s08.h2": "08 How to write responsive behavior",
+    "ly.s08.sub": "Look up the table by scenario first. Avoid breakpoints when you can — they are the last resort, used only when \"the structure genuinely changes\".",
+    "ly.s08.t.cap": "How to write responsive behavior",
+    "ly.s08.t.th1": "The effect you want",
+    "ly.s08.t.th2": "Write this",
+    "ly.s08.t.th3": "Notes",
+    "ly.s08.t.r1c1": "N equal parts in a row (fixed count)",
+    "ly.s08.t.r1c3": "As many <code>.col</code> as you write; no counting needed",
+    "ly.s08.t.r2c1": "A fixed ratio inside the 12 grid",
+    "ly.s08.t.r2c3": "Always 6/12 = 50%, at any width",
+    "ly.s08.t.r3c1": "Change the span from some width up",
+    "ly.s08.t.r3c3": "Full row on phones, two columns from ≥768. See the breakpoint table below",
+    "ly.s08.t.r4c1": "Card count adapts to width",
+    "ly.s08.t.r4c3": "No fixed column count; more room, more columns",
+    "ly.s08.t.r5c1": "Category cards 4→2→2 columns",
+    "ly.s08.t.r5c3": "A preset that changes columns per breakpoint; see section 06",
+    "ly.s08.t.r6c1": "News list 3→2→1 columns",
+    "ly.s08.t.r6c3": "Same as above",
+    "ly.s08.t.r7c1": "Image+text card side-by-side→stacked",
+    "ly.s08.t.r7c3": "Same as above",
+    "ly.s08.t.r8c1": "Structure genuinely changes (nav becomes a drawer, table becomes cards)",
+    "ly.s08.t.r8c2": "Write your own <code>@media</code>",
+    "ly.s08.t.r8c3": "Classes cannot express this; see below",
+    "ly.s08.h3a": "Overriding spans",
+    "ly.s08.h3asub": "Base classes come first (narrowest screens); prefixed classes follow in increasing width. When several prefixes match, <b>the later one wins</b> — order is priority.",
+    "ly.s08.h3b": "Writing your own breakpoints",
+    "ly.s08.h3bsub": "This library is entirely <b>mobile-first</b>: base styles at the narrowest width, <code>min-width</code> added upward. Do not write \"desktop styles + narrow overrides\" with <code>max-width</code> — with both directions mixed, which rule wins is nearly unpredictable.",
+    "ly.s08.h3c": "Two things you must not skip",
+    "ly.s08.warn": "<b>① The <code>min(200px, 100%)</code> layer cannot be skipped.</b> With only <code>minmax(200px, 1fr)</code>, a container narrower than 200px overflows horizontally; wrapping in <code>min()</code> drops the floor to the container width.<br><br><b>② Font sizes do not scale with the viewport.</b> This library's font sizes are a fixed ladder (<code>--fs-*</code>); body and control sizes must stay fixed — viewport-dependent sizes destabilize reading and break the proportions with icons and touch targets. Display headings drop one step on narrow screens, done with breakpoints, not <code>clamp()</code>.",
+    "ly.s08.note": "<b>More breakpoints is not better.</b> Every tier adds one more place where the two width scales must stay calibrated (see section 01), and on both sides of every breakpoint there is always a viewport width that \"just crosses the edge\" — the misalignment there is the first thing anyone notices. If flow (<code>clamp</code> / <code>auto-fit</code>) can solve it, add no breakpoint.",
+    "ly.s09.h2": "09 Building an admin shell: height and scrolling",
+    "ly.s09.sub": "The admin shell — sidebar to the screen floor, fixed header and footer, the middle scrolls by itself — needs height <b>supplied from the page all the way down to the innermost layer</b>. One broken link degrades silently: the sidebar floats, the footer gets pushed away, no error anywhere. Three recipes to copy (the finished, copyable product is <a href=\"block-shell.html\">Blocks · Admin shell</a>):",
+    "ly.s09.li1": "<b>Every layer needs a height.</b> Even a transparent mounting layer in the middle must get <code>.h-full</code> (i.e. <code>height: 100%</code>) — inner layers' \"fill\" is measured against it; without a height, \"fill\" is empty talk.",
+    "ly.s09.li2": "<b>Inside grid / flex containers, do not put <code>.h-full</code> on children.</b> With the row height not pinned this is a circular reference: the browser computes height from content and rows burst the container. Pinning row height is the container's declaration; children rely on auto-stretch.",
+    "ly.s09.li3": "<b>The layer that scrolls internally must \"allow itself to shrink\".</b> By default it refuses to get smaller — without that permission the frame simply bursts. With it, the layer scrolls within itself.",
+    "ly.s09.note": "<b>The cost, stated up front.</b> In this \"fixed-height shell\" form, floating widgets attached to the browser window (a back-to-top button, say) stop working — they only see whole-page scrolling. Pages that scroll normally are unaffected.",
+    "ly.s10.h2": "10 Vertical rhythm",
+    "ly.s10.sub": "The breathing room between sections. Desktop 120px, tablet 80, phone 56 — all three sit on the 4px scale, same origin as the spacing system.",
+    "ly.s10.r1": "Section spacing · desktop",
+    "ly.s10.r2": "Section spacing · tablet",
+    "ly.s10.r3": "Section spacing · phone",
+    "ly.s10.sub2": "These three tiers are defined in <span class=\"mono\">layout.css</span> and switch automatically with breakpoints — write <span class=\"mono\">.section</span> and you have them. The two <b>internal</b> spacings of a section can't be described as ranges without missing tokens; here are their exact values:",
+    "ly.s10.t.cap": "Vertical rhythm",
+    "ly.s10.t.th1": "Position",
+    "ly.s10.t.th2": "Token",
+    "ly.s10.t.th3": "Value",
+    "ly.s10.t.th4": "Used by",
+    "ly.s10.t.r1c1": "Card padding",
+    "ly.s10.t.r2c1": "Heading to body, between paragraphs",
+    "ly.s10.t.r2c4": "<code>.prose</code>'s <code>* + *</code>",
+    "ly.s10.t.r3c1": "Space before headings (h2 / h3 / h4)",
+    "ly.s10.t.r3c4": "<code>.prose</code>'s heading rules"
+  },
+  "script": {
+    "hint.below": "Available width {a}px is below the floor: the container fills the available width ({n}px), narrower than fixed 1280 — the two modes clearly differ.",
+    "hint.same": "Available width {a}px falls in the <b>1280–1600 equivalence band</b>: the spec container is exactly 1280px here, <b>identical</b> to fixed 1280 — the toggle shows no change in this band. Widen past 1600 or shrink below 1280 to see a difference.",
+    "hint.wider": "Available width {a}px: the spec container is {n}px, {d}px wider than fixed 1280 — the gap between the two solid lines is exactly that extra space.",
+    "hint.fixed": " Currently in <b>fixed-compare</b> mode, showing a fixed 1280px container.",
+    "notes.375": "Phone; fills width minus padding",
+    "notes.768": "Tablet portrait; products switch to 2 columns",
+    "notes.1024": "Laptop; upper edge of the tablet breakpoint",
+    "notes.1280": "Critical point; just touches the clamp floor",
+    "notes.1440": "Mainstream laptop",
+    "notes.1600": "Theoretical ceiling of the growth formula",
+    "notes.1920": "1080p mainstream desktop",
+    "notes.2560": "2K / 4K; capped",
+    "row.current": "Current viewport (live)",
+    "row.now": " (current)",
+    "vpnote": "Current: window width {mq}px (media-query scale), available width {av}px (container scale), differing by {sb}px of scrollbar. The table is computed live by the same formulas and follows window resizes and different browsers."
+  }
+}
+</script>
+</div>
+
+<script>
+/* ============================================================
+   布局页 —— 演示、实测表、栅格可视化
+   ─────────────────────────────────────────────────────────
+   所有数值都现算，不写死：写死的实测值换个滚动条宽度就对不上，
+   而这一页存在的意义正是「让容器行为看得见」。
+
+   本页生成的文字（实测表、提示行）跟随站点语言：EN 值来自页尾
+   JSON 字典的 script 节，zh 值就是下面 ZH 里的字面量；切换语言后
+   docs:langchange 触发整页重算。
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* 跨页监听登记：切页时由 DocsPage 统一解绑（见 docs/page-runtime.js） */
+  var P = window.DocsPage || { on: function (t, ty, h) { t.addEventListener(ty, h); },
+    ready: function (fn) { fn(); } };
+
+  var $ = function (s) { return document.querySelector(s); };
+
+  /* ---------- 本页生成文字的双语字典 ---------- */
+  var DICT = null;
+  try {
+    /* 只认 .container 里的字典（见 docs/page-i18n.js 的同条注释） */
+    var dEl = document.querySelector(".container script[type='application/json'][data-page-i18n]");
+    if (dEl) DICT = JSON.parse(dEl.textContent || "{}");
+  } catch (e) { DICT = null; }
+
+  function lang() {
+    try { return localStorage.getItem("ui-docs-lang") === "en" ? "en" : "zh-CN"; }
+    catch (e) { return "zh-CN"; }
+  }
+
+  var ZH = {
+    "hint.below": "可用宽 {a}px 低于下限：容器撑满可用宽（{n}px），比定宽 1280 窄 —— 两种模式差别明显。",
+    "hint.same": "可用宽 {a}px 落在 <b>1280–1600 的等价区间</b>：规范容器正好也是 1280px，与定宽 1280 <b>完全相同</b> —— 切换按钮在这个区间看不出变化。把窗口拉宽过 1600、或缩到 1280 以下才有区别。",
+    "hint.wider": "可用宽 {a}px：规范容器 {n}px，比定宽 1280 宽 {d}px —— 两条实线之间的差就是它多出来的空间。",
+    "hint.fixed": " 当前为<b>定宽对比</b>模式，显示的是 1280px 的固定容器。",
+    "notes.375": "手机，撑满减内边距",
+    "notes.768": "平板竖屏，产品转 2 列",
+    "notes.1024": "笔记本，平板断点上沿",
+    "notes.1280": "临界点，刚好触到 clamp 下限",
+    "notes.1440": "主流笔记本",
+    "notes.1600": "到达增长公式的理论上限",
+    "notes.1920": "1080p 主流桌面",
+    "notes.2560": "2K / 4K，已封顶",
+    "row.current": "当前视口（实时）",
+    "row.now": "（当前）",
+    "row.cols": " 列",
+    "vpnote": "当前：窗口宽 {mq}px（媒体查询口径）、可用宽 {av}px（容器口径），相差 {sb}px 的滚动条。表格由同一套公式现算，改窗口宽度或换浏览器都会跟着变。"
+  };
+
+  function T(key) {
+    if (lang() === "en" && DICT && DICT.script && DICT.script[key] !== undefined) {
+      return DICT.script[key];
+    }
+    return ZH[key];
+  }
+
+  function fill(tpl, params) {
+    return tpl.replace(/\{(\w+)\}/g, function (m, name) {
+      return params[name] !== undefined ? params[name] : m;
+    });
+  }
+
+  var demoC = $("#demoC");
+  var stage = $("#stage");
+  var grid = $("#demoGrid");
+  var fixed = false;          // 「定宽 1280（对比）」是否开启
+
+  /* ---------- 顶层容器的实测 ---------- */
+  function guideEls() {
+    var g = stage.querySelectorAll(".guide");
+    if (g.length !== 3) {
+      stage.querySelectorAll(".guide").forEach(function (x) { x.remove(); });
+      for (var i = 0; i < 3; i++) {
+        var d = document.createElement("div");
+        // 前两条是实线（当前容器边界），第三条是虚线（定宽 1280 的位置）
+        d.className = i === 2 ? "guide guide--fixed" : "guide";
+        stage.appendChild(d);
+      }
+      g = stage.querySelectorAll(".guide");
+    }
+    return g;
+  }
+
+  function measure() {
+    var avail = document.documentElement.clientWidth;   // 容器口径：不含滚动条
+    var r = demoC.getBoundingClientRect();
+    var cw = Math.round(r.width);
+
+    $("#vw").textContent = avail + "px";
+    $("#cw").textContent = cw + "px";
+    $("#mg").textContent = Math.round((avail - cw) / 2) + "px";
+    // 列数直接读渲染结果，不自己推断 —— 它就是媒体查询的产物
+    $("#cols").textContent = getComputedStyle(grid)
+      .gridTemplateColumns.split(" ").length + (lang() === "en" ? " cols" : " 列");
+
+    // 参考线：实线 = 当前容器左右边界；虚线 = 定宽 1280 的中心对称位置
+    var sr = stage.getBoundingClientRect();
+    var g = guideEls();
+    g[0].style.left = (r.left - sr.left) + "px";
+    g[1].style.left = (r.right - sr.left) + "px";
+    var half = Math.min(1280, avail) / 2;
+    g[2].style.left = (sr.width / 2 - half) + "px";
+
+    /* 提示文案讲的是「规范容器」与「定宽 1280」的关系，
+       必须用自然宽度判断，不能用当前渲染的 cw ——
+       定宽对比模式把 cw 强制成 1280 后，直方会误判成「等价区间」，
+       文案与实际模式自相矛盾（实测踩到过）。 */
+    renderHint(avail, containerOuter(avail), fixed);
+  }
+
+  /* ---------- 死区提示 ----------
+     1280–1600 之间，规范容器与定宽 1280 算出来完全一样 —— 按钮点了
+     看不出变化。这不是失灵，是两种模式在该区间等价。不说明白的话
+     用户会以为演示坏了（实际发生过）。 */
+  function renderHint(avail, natural, isFixed) {
+    var hint = $("#demoHint");
+    if (!hint) return;
+    var same = Math.abs(natural - 1280) < 1;
+    var msg;
+    if (avail < 1280) {
+      msg = fill(T("hint.below"), { a: avail, n: natural });
+    } else if (same) {
+      msg = fill(T("hint.same"), { a: avail });
+    } else {
+      msg = fill(T("hint.wider"), { a: avail, n: natural, d: natural - 1280 });
+    }
+    if (isFixed) {
+      msg += T("hint.fixed");
+    }
+    hint.innerHTML = msg;
+  }
+
+  /* ---------- 各视口的实测表 ----------
+     用与 layout.css 完全相同的公式现算，而不是写死数值：
+       containerPad   = 24
+       clamp 下限 1280  上限 1600  系数 320
+       width = clamp(1280, avail - 320, 1600)，再减去两侧内边距
+     这样任何滚动条宽度下，表里的数字都与上方演示一致。 */
+  /* ⚠️ 两个口径必须分开，混用会在断点边界错一整个滚动条宽度：
+       · 媒体查询（换结构、换列数）→ 按 innerWidth 判定，含滚动条
+       · 容器宽度（clamp 的 100%）→ 按 clientWidth 计算，不含滚动条
+     下面的实测数字就是这两个值在同一窗口下的差：
+       窗口 1920 → innerWidth 1920 · clientWidth 1905 · 滚动条 15 */
+  var PAD = 24, MIN = 1280, MAX = 1600, GUTTER = 320;
+
+  /** 容器实际宽度 = min(可用宽, clamp(下限, 可用宽 − 系数, 上限))
+   *  不能只写 clamp —— 低于下限时 width:100% 才是生效的那个，
+   *  只取 clamp 会算出 1280，在手机上完全对不上。 */
+  function containerOuter(avail) {
+    var byClamp = Math.max(MIN, Math.min(avail - GUTTER, MAX));
+    return Math.min(avail, byClamp);
+  }
+
+  /* 断点判定用 innerWidth —— 与 CSS 媒体查询同一个口径。
+     用 clientWidth 会差一个滚动条：1024 的窗口 clientWidth 是 1009，
+     按它判定会错误地认为「平板」，而媒体查询 (max-width:1023) 并没命中。 */
+  function productCols(mqWidth) {
+    if (mqWidth < 768) return 2;
+    if (mqWidth < 1024) return 2;   // 平板上 4 列每张只有约 160px，太窄
+    return 4;
+  }
+  function productGap(mqWidth) {
+    if (mqWidth < 768) return 16;
+    if (mqWidth < 1024) return 20;
+    return 24;
+  }
+
+  var VPS = [375, 768, 1024, 1280, 1440, 1600, 1920, 2560];
+
+  function noteFor(vp) {
+    var key = "notes." + vp;
+    return T(key);
+  }
+
+  function renderTable() {
+    var tbody = $("#vpTable");
+    var curMq = window.innerWidth;                 // 断点口径
+    var curAvail = document.documentElement.clientWidth;  // 容器口径
+    var rows = [];
+
+    rows.push(row(curMq, curAvail, T("row.current"), true, curMq));
+
+    VPS.forEach(function (vp) {
+      if (Math.abs(vp - curMq) < 40) return;   // 与当前太近就不重复列
+      // 表里假定该视口下滚动条宽度与当前一致 —— 同一个浏览器里是稳定的
+      var sb = curMq - curAvail;
+      rows.push(row(vp, Math.max(0, vp - sb), noteFor(vp), false, curMq));
+    });
+
+    tbody.innerHTML = rows.join("");
+    $("#vpNote").textContent = fill(T("vpnote"), {
+      mq: curMq, av: curAvail, sb: curMq - curAvail
+    });
+  }
+
+  function row(mqWidth, avail, note, isCurrent, curMq) {
+    var outer = containerOuter(avail);
+    var content = outer - PAD * 2;
+    var margin = Math.round((avail - outer) / 2);
+    var cols = productCols(mqWidth);
+    var gap = productGap(mqWidth);
+    var card = Math.round((content - gap * (cols - 1)) / cols);
+    var colsUnit = lang() === "en" ? " cols" : " 列";
+
+    return "<tr" + (isCurrent ? ' class="hl"' : "") + ">" +
+      "<td>" + mqWidth + (isCurrent ? T("row.now") : "") + "</td>" +
+      '<td class="num">' + avail + "</td>" +
+      '<td class="num">' + outer + "</td>" +
+      '<td class="num">' + margin + "</td>" +
+      '<td class="num">' + card + " · " + cols + colsUnit + "</td>" +
+      "<td>" + note + "</td></tr>";
+  }
+
+  /* ---------- 对比按钮 ---------- */
+  function setMode(isFixed) {
+    fixed = isFixed;
+    // 状态类用 is-on，不用裸的 on —— 后者容易和其他组件的状态类撞
+    $("#btnA").classList.toggle("is-on", !fixed);
+    $("#btnB").classList.toggle("is-on", fixed);
+    $("#btnA").setAttribute("aria-pressed", String(!fixed));
+    $("#btnB").setAttribute("aria-pressed", String(fixed));
+    // 只用内联 maxWidth，不再加一个 CSS 里不存在的类
+    demoC.style.maxWidth = fixed ? "1280px" : "";
+    /* 同步调 measure()，不要包一层 requestAnimationFrame：
+       这里没有过渡动画，getBoundingClientRect() 本身就会强制同步布局，
+       读到的已经是新宽度。而 rAF 在后台标签页、以及部分内嵌浏览器里
+       会被节流甚至不触发 —— 此时读数会停在旧值（实测踩到过：
+       点了「定宽 1280」，容器已变 1280，读数仍显示 1585）。 */
+    measure();
+  }
+  $("#btnA").addEventListener("click", function () { setMode(false); });
+  $("#btnB").addEventListener("click", function () { setMode(true); });
+
+  /* ---------- 栅格可视化 ---------- */
+  function renderGrids() {
+    /* 12 列在任何宽度都一样，所以只画一次 12 格。
+       ⚠️ 不要再画「平板 8 格 / 手机 4 格」那种图：那是「列数随断点变」
+          模型的产物，与当前实现矛盾。 */
+    var el12 = $("#gvDesktop");
+    if (el12 && !el12.children.length) {
+      for (var i = 0; i < 12; i++) {
+        var sp = document.createElement("span");
+        sp.className = "g-1";
+        el12.appendChild(sp);
+      }
+    }
+
+    /* 纵向 12 行：用真实的 .grid-rows-12 容器，放 12 个子项。
+       每行的高度由 layout.css 的 grid-template-rows 决定。 */
+    var elR = $("#gvRows");
+    if (elR && !elR.children.length) {
+      for (var n = 0; n < 12; n++) {
+        var sp4 = document.createElement("span");
+        elR.appendChild(sp4);
+      }
+    }
+  }
+
+  function renderAll() { measure(); renderTable(); }
+  P.on(window, "resize", renderAll);
+  /* 站点语言切换后重画本页生成的文字（实测表、提示行） */
+  P.on(document, "docs:langchange", renderAll);
+  P.ready(function () {
+    renderAll();
+    renderGrids();
+    if (document.fonts) document.fonts.ready.then(renderAll);
+  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { renderGrids(); renderAll(); });
+  } else {
+    renderGrids(); renderAll();
+  }
+})();
+</script>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

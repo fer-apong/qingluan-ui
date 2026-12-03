@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiStepper 数字步进器 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiStepper 数字步进器</p>
+  </div>
+
+  <div class="component-doc" data-component="stepper">
+<h1>UiStepper 数字步进器</h1>
+<p class="sub">数量加减场景。在输入框两侧加 −/+ 按钮，减少键入。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">三档尺寸，两端到界时对应按钮自动禁用。控件本身按内容取宽，不占满整行；单位显示在带边框的按钮组外面。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
+<h3 id="h3-默认-40px">默认 · 40px</h3>
+<p class="sub">绝大多数场景用这一档，与主按钮等高。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="stepper-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiStepper v-model=&quot;qty&quot; label=&quot;数量&quot; suffix=&quot;件&quot; :min=&quot;1&quot; :max=&quot;500&quot; /&gt;</pre></div></div>
+<h3 id="h3-小-32px">小 · 32px</h3>
+<p class="sub">表格行内、筛选栏这类空间紧张的地方。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="stepper-sm"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiStepper v-model=&quot;qty&quot; label=&quot;数量&quot; suffix=&quot;件&quot; size=&quot;sm&quot; /&gt;</pre></div></div>
+<h3 id="h3-大-48px">大 · 48px</h3>
+<p class="sub">只有一两个字段的结算、下单页，大尺寸更容易点中。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="stepper-lg"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiStepper v-model=&quot;qty&quot; label=&quot;数量&quot; suffix=&quot;件&quot; size=&quot;lg&quot; /&gt;</pre></div></div>
+<h3 id="h3-到下限">到下限</h3>
+<p class="sub">值等于 <code>min</code> 时减号禁用，加号可用。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="stepper-at-min"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiStepper v-model=&quot;qty&quot; label=&quot;数量&quot; suffix=&quot;件&quot; :min=&quot;1&quot; :max=&quot;500&quot; /&gt;</pre></div></div>
+<h3 id="h3-到上限">到上限</h3>
+<p class="sub">值等于 <code>max</code> 时加号禁用，减号可用。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="stepper-at-max"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiStepper v-model=&quot;qty&quot; label=&quot;数量&quot; suffix=&quot;件&quot; :min=&quot;1&quot; :max=&quot;500&quot; /&gt;</pre></div></div>
+<h3 id="h3-自定义步长">自定义步长</h3>
+<p class="sub"><code>step-size</code> 决定每次点按增减多少。下面每次 ±10。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="stepper-step"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiStepper
+  v-model=&quot;qty&quot;
+  label=&quot;数量&quot;
+  suffix=&quot;件&quot;
+  :step-size=&quot;10&quot;
+  :min=&quot;0&quot;
+  :max=&quot;1000&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-错误态">错误态</h3>
+<p class="sub">传 <code>error</code> 即显示错误行，输入框描边变红并带 <code>aria-invalid=&quot;true&quot;</code>。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="stepper-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiStepper v-model=&quot;qty&quot; label=&quot;数量&quot; error=&quot;超出库存上限&quot; :max=&quot;500&quot; /&gt;</pre></div></div>
+<h3 id="h3-禁用">禁用</h3>
+<p class="sub">传 <code>disabled</code>，两个按钮与输入框一起变灰，帮助文字仍完整显示。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="stepper-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiStepper
+  v-model=&quot;qty&quot;
+  label=&quot;数量&quot;
+  suffix=&quot;件&quot;
+  disabled
+  hint=&quot;库存锁定，暂不可修改&quot;
+/&gt;</pre></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiStepper } from &quot;ui-standards&quot;;
+
+const qty = ref(10);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiStepper v-model=&quot;qty&quot; label=&quot;采购数量&quot; suffix=&quot;件&quot; :min=&quot;1&quot; :max=&quot;500&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>和 <code>UiInput type=&quot;number&quot;</code> 怎么选。</b> 取值通常是 1–100 这种小范围、用户会反复加减时用步进器；跨度大、要粘贴或扫码输入时用普通输入框 —— 步进器每点一次只走一步，填 2000 要按两百下。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>number</code></td><td><code>0</code></td><td>当前值（配 <code>v-model</code>）</td></tr><tr><td><code>min</code></td><td><code>number</code></td><td><code>0</code></td><td>下限。低于它的值在读写时都会被钳到这里</td></tr><tr><td><code>max</code></td><td><code>number</code></td><td><code>9999</code></td><td>上限。高于它的值同样被钳住</td></tr><tr><td><code>stepSize</code></td><td><code>number</code></td><td><code>1</code></td><td>每次点按 −/+ 增减的幅度</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标签文字</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字，显示在下方</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字。非空时控件标红并设 <code>aria-invalid</code></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示 <code>*</code></td></tr><tr><td><code>optional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示「选填」</td></tr><tr><td><code>suffix</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>右侧单位，如「件」「台」。显示在带边框的按钮组<b>外面</b></td></tr><tr><td><code>size</code></td><td><code>&quot;sm&quot; | &quot;md&quot; | &quot;lg&quot;</code></td><td><code>&quot;md&quot;</code></td><td>32 / 40 / 48px</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<h3 id="h3-事件">事件</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table class="table table--cards"><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:modelValue</code></td><td data-label="参数"><code>(value: number)</code></td><td data-label="触发时机">点击 −/+ 或输入框失焦改值后。越界值先钳到 <code>min..max</code>，钳完没变化则不发事件</td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;UiStepper
+  v-model=&quot;qty&quot;
+  label=&quot;数量&quot;
+  :min=&quot;1&quot;
+  :max=&quot;stock&quot;
+  @update:model-value=&quot;checkStock&quot;
+/&gt;</pre>
+<pre class="lang-ts">function checkStock(value: number) {
+  // 已经是钳制后的整数，可以直接用
+  console.log(&quot;下单数量&quot;, value);
+}</pre>
+<p class="sub"><code>v-model</code> 与 <code>@update:modelValue</code> 可以同时写：前者更新数据，后者做副作用（改价、校验、请求库存）。</p>
+<h3 id="h3-插槽">插槽</h3>
+<p class="sub"><b>没有插槽。</b> 步进器的内容只有输入框里的数字和右侧的单位文字，单位用 <code>suffix</code> 属性传入即可，没有需要插入自定义内容的位置。两侧的 −/+ 是固定按钮，也不开放替换。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>宽度按内容取，不跟随容器。</b> 步进器是 <code>inline-flex</code>，外面包了一层<code>.stepper-row</code> 让它不被表单容器的拉伸撑满 —— 拉满整行时右侧会出现一大段空白边框。需要它填满某一列时，在自己的布局里给外层设宽度。</li><li><b>单位在框外。</b> <code>suffix</code> 渲染在带边框的按钮组右边、隔 8px，因为它只是字段的单位说明，不是可点控件的一部分。放框内会让人以为能点，也会多出一段空白边框。</li><li><b>不支持长按连续加减。</b> 纯点击，按住不放不会加速。数量跨度大时让用户直接输入数字，或改用 <code>UiInput</code>。</li><li><b>不支持小数。</b> <code>stepSize</code> 是整数步长，没有精度控制。需要 0.5 这类步长请用<code>UiInput</code> + <code>inputmode=&quot;decimal&quot;</code> 自己校验。</li><li><b>不做千分位格式化。</b> 输入框里显示原始数字，<code>1200</code> 不会变成 <code>1,200</code>。</li><li><b><code>min</code> / <code>max</code> 只钳制，不校验。</b> 它们不会阻止表单提交，也不会自己显示错误—— 错误文字要由 <code>error</code> 主动传入。</li><li><b>输入非法值按 <code>min</code> 处理。</b> 清空输入框或敲入非数字，失焦后会被钳到下限，不会是空值。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>点击 −/+ 按 <code>stepSize</code> 增减；键盘方向键、滚轮都来自原生 <code>&lt;input type=&quot;number&quot;&gt;</code>。</li><li>直接键入数字，失焦（<code>change</code>）时才钳制并回写，输入过程中不打断。</li><li>到下限时减号禁用，到上限时加号禁用 —— 不是「点了没反应」。</li><li>两个按钮都是 <code>type=&quot;button&quot;</code>，在表单里不会触发提交；分别带<code>aria-label=&quot;减少&quot;</code> / <code>aria-label=&quot;增加&quot;</code>。</li><li>原生上下箭头已在样式里隐藏，避免出现两套步进控件。</li><li>读屏：输入框带 <code>aria-label</code>（跟随 <code>label</code>；没有 <code>label</code> 时是「数值」）；错误与帮助文字都进 <code>aria-describedby</code>，有错误时 <code>aria-invalid=&quot;true&quot;</code>。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

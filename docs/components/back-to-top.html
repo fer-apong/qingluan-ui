@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiBackToTop 回到顶部 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiBackToTop 回到顶部</p>
+  </div>
+
+  <div class="component-doc" data-component="back-to-top">
+<h1>UiBackToTop 回到顶部</h1>
+<p class="sub">滚过一段距离后，在右下角悬浮一个圆形按钮，点它回到页面顶部。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">视口右下角一个正圆图标按钮：白底、细边框、淡投影，44px。滚过阈值后淡入，回顶后自动淡出。窄屏（≤640px）缩到 40px、离边更近。</p>
+<p class="sub">演示下挂的是<b>真实组件</b>，只是位置被限制在这个框里（给它一个 Teleport 目标、并让舞台带 <code>transform</code>，<code>fixed</code> 就会相对舞台定位）。正常用法挂到 <code>body</code>，按钮落在整个视口的右下角。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="back-to-top"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiBackToTop /&gt;</pre></div></div>
+<p class="sub">没有属性，也不需要挂载点：它自己 Teleport 到 <code>body</code>，自己判断滚动位置。页面里放一次就够。</p>
+<h3 id="h3-跟着页面滚动显隐">跟着页面滚动显隐</h3>
+<p class="sub">下面这个用默认阈值（400px）。<b>往下滚过 400px</b>它才出现，回到顶部后消失：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="back-to-top-live"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiBackToTop /&gt;</pre></div></div>
+<p class="sub">想改阈值就传 <code>offset</code>；传 <code>0</code> 表示<b>始终显示</b>（页首也在），适合做常驻的回顶入口。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiBackToTop } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;article&gt;
+    &lt;p&gt;……很长的内容……&lt;/p&gt;
+    &lt;UiBackToTop /&gt;
+  &lt;/article&gt;
+&lt;/template&gt;</pre>
+<p class="sub">放在任何位置都可以 —— 组件内部 Teleport 到 <code>body</code>，位置与祖先布局无关。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>offset</code></td><td data-label="类型"><code>number</code></td><td data-label="默认"><code>400</code></td><td data-label="说明">滚动多少像素后出现；<b>传 <code>0</code> 表示始终显示</b></td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">取语言包</td><td data-label="说明">可访问名称，同时作为 <code>title</code></td></tr><tr><td data-label="属性"><code>to</code></td><td data-label="类型"><code>string | HTMLElement</code></td><td data-label="默认"><code>&quot;body&quot;</code></td><td data-label="说明">Teleport 目标。正常用法不用传；需要把按钮限定在某个容器里时用</td></tr></tbody></table></div>
+<p class="sub"><code>to</code> 存在的理由是「能被放进一个容器里」：容器带 <code>transform</code> 时， <code>fixed</code> 会相对容器定位。组件自己的演示就是这么做的 —— 演示要挂真实组件，不能手画一个 replica。</p>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub">无事件、无插槽。显示与隐藏完全由滚动位置决定。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不是「滚动进度」指示器。</b> 只有显示 / 隐藏两态，不显示百分比。</li><li><b>只读 <code>window.scrollY</code>。</b> 页面滚动发生在某个内部 <code>overflow: auto</code> 容器里时，它不会出现；那种场景要自己监听容器的 <code>scroll</code> 并自己画按钮。</li><li><b>不提供自定义位置。</b> 固定在右下角，用 <code>inset-inline-end</code> / <code>inset-block-end</code> 自动适配 RTL，并叠加 <code>env(safe-area-inset-*)</code> 避开刘海与手势条。要放别处就自己写按钮。</li><li><b>不可见时不可聚焦。</b> 靠 <code>visibility: hidden</code>（不是 <code>display: none</code>），键盘用户不会 Tab 到一个看不见的按钮。</li><li><b>层级是 <code>--z-sticky</code></b>，低于下拉（<code>--z-overlay</code>）、模态框（<code>--z-modal</code>）与 Toast（<code>--z-toast</code>）—— 打开浮层时它不会浮到遮罩上面。</li><li><b>只有一个固定尺寸。</b> 44px（窄屏 40px），没有尺寸档。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>点击</b>：滚回顶部。<code>prefers-reduced-motion: reduce</code> 时瞬时跳转，否则平滑滚动。</li><li><b>显示 / 隐藏</b>用 <code>opacity</code> + <code>visibility</code> 过渡，淡入淡出约 150ms；减少动效时只保留透明度（位移会引起前庭不适）。</li><li><b>Tab</b>：可见时才进入 Tab 序；隐藏时 <code>visibility: hidden</code> 让它既不可见也不可聚焦。</li><li><b>读屏</b>：<code>aria-label</code> 说明用途（「回到顶部」 / &quot;Back to top&quot;），同时作为 <code>title</code> 供鼠标用户悬停查看。</li><li><b>滚动监听</b>：passive 监听 + <code>requestAnimationFrame</code> 节流，每帧最多算一次。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

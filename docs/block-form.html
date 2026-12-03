@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>表单页 · 新增/编辑 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/blocks.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <h1>表单页 · 新增/编辑</h1>
+    <p class="lead">后台最高频的装配：分组字段 + 提交前验证 + 提交中锁定 + 完成反馈。
+      <b>复制整段代码，把三处接缝换成你的接口</b>，就是一个能跑的申请提交页。
+      装配自 <span class="mono">UiPageHead / UiInput / UiSelect / UiCheckboxGroup / UiTextarea / UiUpload / UiDatePicker / UiSwitch / UiToast</span> 与发布类。
+      演示数据与「列表页」「详情页」区块同一叙事宇宙 —— 这里提交申请，那里审核。</p>
+  </div>
+
+  <section>
+    <h2>① 外观</h2>
+    <p class="sub">真组件渲染，可以直接操作：留空点「提交申请」看验证与保留，填好再提交看反馈，选几个附件看上传提示，切深色看令牌效果。</p>
+
+    <div class="blockdemo">
+      <div class="blockdemo__stage"><div data-demo="block-form"></div></div>
+    </div>
+
+    <pre data-block-source="DemoBlockForm.vue">
+&lt;template&gt;
+  &lt;!-- 设备采购申请单（演示数据：审批后台，与「列表页」「详情页」区块同一叙事宇宙：
+       这里提交申请 → 列表排审核队列 → 详情处理一张单）。
+       整页平铺不套卡片，组与组之间用分割线；
+       验证失败保留已填内容，提交中锁定按钮，完成后 Toast 反馈。 --&gt;
+  &lt;form class="purchase-form stack" @submit.prevent="onSubmit"&gt;
+    &lt;UiPageHead fluid compact title="新建采购申请" lead="带星号的必填；验证失败不会清空已填内容。"&gt;
+      &lt;template #meta&gt;&lt;span&gt;演示环境 · 不发起真实请求&lt;/span&gt;&lt;/template&gt;
+    &lt;/UiPageHead&gt;
+
+    &lt;p class="group-label"&gt;申请信息&lt;/p&gt;
+    &lt;UiInput
+      v-model="form.title"
+      label="申请标题"
+      required
+      placeholder="一句话说清采购什么"
+      hint="最多 80 字，审批列表的事项列会显示"
+      :error="errors.title"
+      @update:model-value="errors.title = ''"
+    /&gt;
+    &lt;div class="row"&gt;
+      &lt;div class="col"&gt;
+        &lt;UiSelect
+          v-model="form.type"
+          label="采购类型"
+          required
+          placeholder="选择类型"
+          :options="typeOptions"
+          :error="errors.type"
+          @update:model-value="errors.type = ''"
+        /&gt;
+      &lt;/div&gt;
+      &lt;div class="col"&gt;
+        &lt;UiSelect
+          v-model="form.applicant"
+          label="申请人"
+          placeholder="默认当前登录人"
+          :options="applicants"
+        /&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;UiCheckboxGroup v-model="form.extras" label="配套需求" direction="row" :options="extraOptions" /&gt;
+
+    &lt;hr class="divider" /&gt;
+
+    &lt;p class="group-label"&gt;申请内容&lt;/p&gt;
+    &lt;UiTextarea
+      v-model="form.reason"
+      label="申请事由"
+      required
+      :rows="6"
+      :maxlength="2000"
+      show-count
+      placeholder="写清采购背景、用途与比价情况"
+      :error="errors.reason"
+      @update:model-value="errors.reason = ''"
+    /&gt;
+
+    &lt;hr class="divider" /&gt;
+
+    &lt;p class="group-label"&gt;附件与偏好&lt;/p&gt;
+    &lt;!-- 上传组件只负责选择与拖入：拿到 File[] 后，上传请求在真实项目里自己接 --&gt;
+    &lt;UiUpload
+      label="报价附件"
+      hint="报价单、比价表等，单个不超过 10 MB"
+      accept=".pdf,.xlsx,.jpg,.png"
+      multiple
+      size="sm"
+      @select="onFiles"
+    /&gt;
+    &lt;div class="row fields--h"&gt;
+      &lt;UiDatePicker
+        v-model="form.expectedAt"
+        label="期望到货"
+        hint="留空则不限"
+        class="purchase-form__date"
+      /&gt;
+      &lt;UiSwitch v-model="form.urgent" label="加急办理" /&gt;
+      &lt;UiSwitch v-model="form.skipCompare" label="无需比价" /&gt;
+    &lt;/div&gt;
+
+    &lt;div class="row row--end"&gt;
+      &lt;div class="col-auto"&gt;
+        &lt;button
+          type="submit"
+          class="btn btn--primary"
+          :class="{ 'btn--loading': submitting }"
+          :disabled="submitting"
+        &gt;
+          {{ submitting ? "提交中…" : "提交申请" }}
+        &lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class="col-auto"&gt;
+        &lt;button type="button" class="btn btn--outline" :disabled="submitting" @click="saveDraft"&gt;
+          存草稿
+        &lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class="col-auto"&gt;
+        &lt;button type="button" class="btn btn--text" :disabled="submitting" @click="onCancel"&gt;
+          取消
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/form&gt;
+
+  &lt;!-- 提示容器整页一个：本页所有提示都在它里面渲染 --&gt;
+  &lt;UiToast /&gt;
+&lt;/template&gt;
+
+&lt;script setup lang="ts"&gt;
+import { onBeforeUnmount, reactive, ref } from "vue";
+import {
+  UiCheckboxGroup,
+  UiDatePicker,
+  UiInput,
+  UiPageHead,
+  UiSelect,
+  UiSwitch,
+  UiTextarea,
+  UiToast,
+  UiUpload,
+  useToast,
+} from "ui-standards";
+import type { SelectOption } from "ui-standards";
+
+/* ============================================================
+   设备采购申请单（新增 / 编辑）
+   ------------------------------------------------------------
+   装配要点：
+     · 长表单按语义分组：组与组之间用分割线（hr.divider），
+       组名用一行小标（.group-label，发布类），底部操作区常驻
+     · 字段横排（容器加 .fields--h）：标签居左列、控件居右列，
+       日期与开关同行，操作按钮靠右（.row--end）
+     · 验证在提交时集中做：errors 与 form 分开，失败不清空已填内容
+     · 提交中锁全部按钮（防双击），完成后 Toast 反馈
+     · 附件用 UiUpload：组件只管选择与拖入，拿到 File[] 后上传
+       请求自己接；与详情页的附件只读清单是一对——一个录入、一个查看
+     · 编辑态 = 把接口数据整包 reactive 进来，模板零改动
+     · 明细行项目不在本表单录入：故事上由附件里的比价单承载
+       （表单内的行编辑交互是另一个量级的装配，暂未收编）
+
+   接真实数据要改三处：
+     form 的初值（编辑态换成接口数据）、onSubmit 里的 setTimeout
+     （换成接口调用）、存草稿与取消的行为；附件在 @select 回调里
+     拿到 File[]，换成你的上传请求。
+   ============================================================ */
+
+const typeOptions: SelectOption[] = [
+  { value: "device", label: "设备" },
+  { value: "consumable", label: "耗材" },
+  { value: "service", label: "服务" },
+];
+/* 人物池与列表页、详情页同一套（审批后台宇宙） */
+const applicants: SelectOption[] = [
+  { value: "liran", label: "李冉" },
+  { value: "chenxiao", label: "陈晓" },
+  { value: "wutong", label: "吴桐" },
+];
+const extraOptions = [
+  { value: "install", label: "含安装" },
+  { value: "training", label: "含培训" },
+  { value: "warranty", label: "含延保" },
+];
+
+/* 编辑态从这里换：把接口返回整包 assign 进来，模板不用动 */
+const form = reactive({
+  title: "",
+  type: "",
+  applicant: "",
+  extras: [] as (string | number)[],
+  reason: "",
+  expectedAt: "",
+  urgent: false,
+  skipCompare: false,
+});
+
+/* 验证消息与数据分开放：输入时即时清掉自己的标错（见模板上的
+   @update:model-value），完整校验只在提交时做一次 */
+const errors = reactive({ title: "", type: "", reason: "" });
+
+function validate(): boolean {
+  errors.title = form.title.trim() ? "" : "请填写申请标题";
+  errors.type = form.type ? "" : "请选择采购类型";
+  errors.reason = form.reason.trim() ? "" : "申请事由不能为空";
+  return !errors.title &amp;&amp; !errors.type &amp;&amp; !errors.reason;
+}
+
+const toast = useToast();
+const submitting = ref(false);
+
+function onSubmit(): void {
+  if (!validate()) {
+    toast.error("请先修正标错的字段");
+    return;
+  }
+  submitting.value = true;
+  /* 模拟请求。真实项目换成接口调用，成功 / 失败分支保持这个形状 */
+  window.setTimeout(() =&gt; {
+    submitting.value = false;
+    toast.success("提交成功", { description: `《${form.title}》已进入审批队列` });
+  }, 800);
+}
+
+/* 演示只提示数量；真实项目在这里把文件传给你的对象存储 / 文件服务 */
+function onFiles(files: File[]): void {
+  toast.info(`已选择 ${files.length} 个文件`, { description: "演示环境：不真实上传" });
+}
+
+function saveDraft(): void {
+  toast.info("草稿已保存", { description: "演示环境：只存在内存里" });
+}
+
+function onCancel(): void {
+  Object.assign(form, {
+    title: "",
+    type: "",
+    applicant: "",
+    extras: [],
+    reason: "",
+    expectedAt: "",
+    urgent: false,
+    skipCompare: false,
+  });
+  errors.title = "";
+  errors.type = "";
+  errors.reason = "";
+  toast.info("已清空，可重新填写");
+}
+
+/* 组件卸载时清掉未关闭的提示：提示队列是全局单例，不随组件销毁 */
+onBeforeUnmount(() =&gt; toast.clear());
+&lt;/script&gt;
+
+&lt;style scoped&gt;
+/* 短值控件不全宽：日期字段定宽，同一行才放得下后面的开关。
+   三件顶对齐，各自的内容从行首排布。 */
+.purchase-form__date {
+  width: 264px;
+  flex: none;
+  align-self: flex-start;
+}
+&lt;/style&gt;
+</pre>
+  </section>
+
+  <section>
+    <h2>② 复制用法</h2>
+    <p class="sub"><span class="mono sec-ref">①</span> 的代码块就是这个区块的<b>完整单文件组件</b>，导入已按包名
+      <span class="mono">ui-standards</span> 写好。复制进项目的页面目录、注册路由即可用；
+      前提是项目已按「开始使用」接好样式入口与组件安装。</p>
+    <div class="note"><b>复制之前先读代码里的三处接缝注释。</b><span class="mono">form</span> 的初值（编辑态整包换成接口数据）、
+      <span class="mono">onSubmit</span> 里的 <span class="mono">setTimeout</span>（换成真实接口调用）、
+      存草稿与取消的行为 —— 除此之外，附件在 <span class="mono">@select</span> 回调里换成你的上传请求。</div>
+    <div class="note">这一块与「列表页」「详情页」区块<b>同一叙事宇宙</b>：这里提交申请 → 列表排审核队列 →
+      详情处理一张单。三块的演示数据互为呼应（申请人、单号、金额对得上），但代码各自独立复制、互不导航。</div>
+    <p class="sub">区块是什么、与组件和图表的分工、整体用法，见 <a href="blocks.html">「区块」总览</a>；
+      组件本身的用法与边界看各组件页，本页只写这一块自己的接缝。</p>
+  </section>
+
+  <section>
+    <h2>③ 组成与数据入口</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="表单区块的组成与接缝">
+      <table class="table table--cards">
+        <caption>表单区块的组成件、职责与要替换的接缝</caption>
+        <thead>
+          <tr>
+            <th scope="col">装配件</th>
+            <th scope="col">职责</th>
+            <th scope="col">你要替换的接缝</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-label="装配件">UiPageHead（compact）</th>
+            <td data-label="装配件">页头：标题、导语、元信息</td>
+            <td data-label="职责">标题与导语换成业务文案</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">UiInput / UiSelect / UiCheckboxGroup</th>
+            <td data-label="装配件">「申请信息」分组：申请标题、采购类型、申请人（默认当前登录人）、配套需求（多选）</td>
+            <td data-label="职责"><span class="mono">form</span> 初值；类型与申请人的 <span class="mono">options</span> 换字典接口</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">UiTextarea</th>
+            <td data-label="装配件">「申请内容」分组：申请事由长文本 + 字数上限与计数</td>
+            <td data-label="职责">富文本编辑器自行替换该字段（见 ⑤）</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">UiUpload</th>
+            <td data-label="装配件">「附件与偏好」分组：报价附件的选择与拖入（<span class="mono">size="sm"</span> 嵌表单）；
+              组件只管选择，不发请求</td>
+            <td data-label="职责"><span class="mono">@select</span> 回调里拿到 <span class="mono">File[]</span>，
+              换成你的上传请求；<span class="mono">accept</span> / 大小限制按业务调整</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">UiDatePicker / UiSwitch</th>
+            <td data-label="装配件">「附件与偏好」一行三件：期望到货 + 加急 / 无需比价；日期字段半宽（短值控件不全宽），
+              整表字段横排（<span class="mono">fields--h</span>，见字段组件页）</td>
+            <td data-label="职责">日期格式按接口约定调整；开关语义按你的业务调整</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">.btn 操作行</th>
+            <td data-label="装配件">提交申请（提交中锁定）/ 存草稿 / 取消，靠右对齐（<span class="mono">.row--end</span>），各有真实行为</td>
+            <td data-label="职责"><span class="mono">onSubmit</span> 的 <span class="mono">setTimeout</span> 换接口；草稿与取消接你的路由</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">UiToast + useToast</th>
+            <td data-label="装配件">成功、失败、草稿三类反馈；容器整页只挂一个</td>
+            <td data-label="职责">无需替换</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>④ 交互与键盘</h2>
+    <p class="sub">以下行为属于这段装配本身；单组件的键盘细节（如日期面板的方向键）看各组件页 ⑥ 段，本页不重复。</p>
+    <ul>
+      <li><b>Tab 顺序 = DOM 顺序</b>：申请标题 → 采购类型 → 申请人 → 配套需求 → 申请事由 → 附件 → 期望到货 → 加急 → 无需比价 → 提交申请 → 存草稿 → 取消。</li>
+      <li><b>输入框内按 Enter 即提交表单</b>（form 默认行为）；提交被验证拦下时，焦点与已填内容都留在原地。</li>
+      <li><b>标错后再次输入，自己的错即时清除</b>；完整校验只在点「提交申请」时集中做一次。</li>
+      <li><b>提交中三个按钮全部禁用</b>，防止双击重复提交；完成后 Toast 反馈，鼠标悬停可暂停倒计时（细节见 Toast 页）。</li>
+      <li>必填标记与错误文案都走组件自带的 <span class="mono">required</span> / <span class="mono">error</span>，读屏播报由组件负责；
+        附件的选择按钮可 Tab 到、Enter 打开文件选择（细节见上传组件页 ⑥ 段）。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>⑤ 边界</h2>
+    <ul>
+      <li><b>提交是模拟的。</b><span class="mono">setTimeout</span> 假装请求了 800 毫秒，不发真实请求；换接口时保持「成功 / 失败」两个分支的形状即可。</li>
+      <li><b>附件上传是占位的。</b><span class="mono">@select</span> 只 Toast 数量，不真实上传；真实项目把
+        <span class="mono">File[]</span> 传给你的对象存储 / 文件服务。上传进度与断点续传不在组件能力内。</li>
+      <li><b>明细行项目不在表单里录入。</b>行编辑交互（增删行 + 行校验）是另一个量级的装配，暂未收编；
+        故事上明细由附件里的比价单承载，详情页区块的账单表格展示行项目。</li>
+      <li><b>编辑态没有单独演示。</b>把接口返回的数据整包写进 <span class="mono">form</span>，模板零改动；标题与按钮文案按需调整。</li>
+      <li><b>富文本不在装配内。</b>申请事由是纯文本 UiTextarea；要接编辑器就替换这一个字段，验证与提交流程不变。</li>
+      <li><b>组件级边界不在这里重复。</b>比如原生 select 展开面板的样式改不了 —— 见各组件页 ⑥ 段。</li>
+    </ul>
+  </section>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

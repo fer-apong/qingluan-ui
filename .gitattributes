@@ -1,0 +1,15 @@
+# 统一换行符：仓库内一律 LF，工作区按平台签出。
+# 不加这条，Windows 上提交会把整个文件标成改动（LF ↔ CRLF 抖动）。
+* text=auto eol=lf
+
+# 二进制资产不做行尾转换
+*.woff2 binary
+*.webp  binary
+*.png   binary
+*.jpg   binary
+*.ico   binary
+
+# 文档页里的 diff 更容易读
+*.html diff=html
+*.css  diff=css
+*.md   diff=markdown

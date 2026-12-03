@@ -1,0 +1,311 @@
+# UiDataTable 数据列表表格
+
+给 `columns`（列定义）与 `data`（行数组），结构、行选择、排序、客户端
+分页由组件生成。面向**行同构、来自接口**的后台列表。
+
+与 UiTable 的分工：UiTable 一格一行自己写，适合属性表、对照表这类
+文档表；本组件面向数据列表——**列来自你的定义，行来自你的数据，
+结构与无障碍标签由组件生成**。
+
+## ① 外观
+
+<!-- demo-layout: stack -->
+<!-- demo: data-table-basic -->
+
+```vue
+<script setup lang="ts">
+import { UiDataTable } from "ui-standards";
+
+const columns = [
+  { key: "name", label: "申请人" },
+  { key: "task", label: "事项" },
+  { key: "status", label: "状态" },
+];
+
+const records = [
+  { id: "A-1024", name: "陈晓", task: "差旅报销", status: "通过" },
+  { id: "A-1025", name: "李冉", task: "设备采购", status: "待审" },
+  { id: "A-1026", name: "王冕", task: "合同用印", status: "通过" },
+];
+</script>
+
+<template>
+  <UiDataTable caption="考核结果" :columns="columns" :data="records">
+    <template #cell-status="{ value }">
+      <span class="tag" :class="value === '通过' ? 'tag--success' : 'tag--info'">
+        {{ value }}
+      </span>
+    </template>
+  </UiDataTable>
+</template>
+```
+
+三件事由组件生成：`<th scope="col">` 列头、卡片模式每格的
+`data-label`（取自列名）、空数据时的空状态。需要自定义内容的格子
+走作用域插槽 `#cell-<key>`（上例的状态标签），默认渲染原始值。
+
+### 卡片模式
+
+容器窄到放不下时，每一行转成一张卡片——**卡片里的「标签：」由列名
+自动生成**，不用像 UiTable 那样逐格手写 `data-label`：
+
+<!-- demo-layout: stack -->
+<!-- demo: data-table-cards -->
+
+```vue
+<!-- 外面这层窄舞台只为演示 —— 真实页面不要加 -->
+<div style="max-width: 560px">
+  <UiDataTable caption="考核结果" :columns="columns" :data="records" />
+</div>
+```
+
+10 行及以上自动退回横向滚动，规则与 UiTable 一致。
+
+### 非受控选择
+
+不传 `selected-keys` 就是非受控：组件自己管勾选，初始勾选由
+`default-selected-keys` 给。需要响应勾选变化时再升级成受控
+（`v-model:selected-keys`）：
+
+<!-- demo-layout: stack -->
+<!-- demo: data-table-uncontrolled -->
+
+```vue
+<UiDataTable
+  caption="考核结果"
+  :columns="columns"
+  :data="records"
+  row-key="id"
+  selectable
+  :default-selected-keys="['A-1025']"
+/>
+```
+
+### 排序
+
+列声明 `sortable` 后，表头可点击：升序 → 降序翻转，箭头与
+`aria-sort` 随状态更新。**排序由组件完成**——点击后组件对你的
+`data` 排序，翻页在排序之后切片；`sort-change` 只是通知
+（组件已经排完，不需要你在回调里再排）。**卡片模式下表头随卡片化
+隐藏，排序仅在表格形态可用**；移动端要排序，把排序条件放进筛选区：
+
+<!-- demo-layout: stack -->
+<!-- demo: data-table-sort -->
+
+```vue
+<script setup lang="ts">
+import { UiDataTable } from "ui-standards";
+
+const columns = [
+  { key: "name", label: "申请人" },
+  { key: "score", label: "得分", align: "right", sortable: true },
+];
+
+const records = [
+  { id: "A-1024", name: "陈晓", score: 92 },
+  { id: "A-1025", name: "李冉", score: 88 },
+  { id: "A-1026", name: "王冕", score: 95 },
+];
+
+function onSort({ key, order }: { key: string; order: "asc" | "desc" }) {
+  console.log(`按 ${key} ${order === "asc" ? "升序" : "降序"}`);
+}
+</script>
+
+<template>
+  <UiDataTable caption="考核结果" :columns="columns" :data="records" @sort-change="onSort" />
+</template>
+```
+
+### 行选择与分页
+
+`selectable` + `row-key` 开出选择列；`page-size` 开出客户端分页
+（内置分页脚居右，换每页条数立即生效）：
+
+<!-- demo-layout: stack -->
+<!-- demo: data-table-select -->
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiDataTable } from "ui-standards";
+
+const picked = ref<string[]>([]);
+</script>
+
+<template>
+  <UiDataTable
+    caption="待办审批"
+    :columns="columns"
+    :data="rows"
+    row-key="id"
+    selectable
+    v-model:selected-keys="picked"
+    :page-size="2"
+    :page-sizes="[2, 5]"
+  />
+</template>
+```
+
+勾选的键来自 `row-key` 字段的取值，**翻页不会丢**；数据刷新后，
+键仍然指向同一行。
+
+### 行选择 × 卡片模式
+
+窄容器里自动卡片化，勾选框固定在**卡片右上角**：
+
+<!-- demo-layout: stack -->
+<!-- demo: data-table-select-cards -->
+
+```vue
+<!-- 外面这层窄舞台只为演示 —— 真实页面不要加 -->
+<div style="max-width: 560px">
+  <UiDataTable
+    caption="待办审批"
+    :columns="columns"
+    :data="rows"
+    row-key="id"
+    selectable
+    v-model:selected-keys="picked"
+  />
+</div>
+```
+
+读屏不受影响：卡片在语义上仍然是一行表格，勾选框带「选择此行」
+标签。
+
+## ② 基础用法
+
+```vue
+<script setup lang="ts">
+import { ref, onMounted } from "vue";
+import { UiDataTable } from "ui-standards";
+
+const rows = ref([]);
+const columns = [
+  { key: "orderNo", label: "订单号" },
+  { key: "amount", label: "金额", align: "right" },
+  { key: "createdAt", label: "下单时间" },
+];
+
+onMounted(async () => {
+  rows.value = await fetch("/api/orders").then((r) => r.json());
+});
+</script>
+
+<template>
+  <UiDataTable caption="订单列表" :columns="columns" :data="rows" row-key="id" />
+</template>
+```
+
+服务端分页的页面：**不传 `page-size`**，接口一次返回一页，
+`data` 只放这一页，翻页由外部的 UiPagination 接查询参数——
+组件不切片，显示你给的那一页。
+
+**表头也可以来自接口（动态列）。** `columns` 是响应式的数组
+prop——写死在前端还是接口返回，组件不区分；接口数据晚到，表格
+照常渲染出来。
+
+接口要按下面的格式给表头：
+
+| 字段 | 必需 | 说明 |
+|---|---|---|
+| `key` | ✓ | 列的字段名。**必须与 `data` 里每行的字段名对应**；也是单元格插槽名 `cell-<key>` 的来源 |
+| `label` | ✓ | 列头文字，卡片模式里就是每张卡的标签 |
+| `align` | — | `left / center / right`，本列内容的水平对齐 |
+| `sortable` | — | 该列可点击排序 |
+
+后端按约定给，直接赋值即可：
+
+```ts
+const columns = ref([]);
+
+onMounted(async () => {
+  columns.value = await fetch("/api/table-header").then((r) => r.json());
+});
+```
+
+后端给的命名与约定不一致时（比如 `field` / `title`），接数据时
+映射一次：
+
+```ts
+const columns = ref([]);
+
+onMounted(async () => {
+  const res = await fetch("/api/orders/schema").then((r) => r.json());
+  columns.value = res.map((c) => ({
+    key: c.field, // 后端叫 field，组件认 key
+    label: c.title,
+    sortable: c.sortable,
+  }));
+});
+```
+
+要给其中某列配自定义内容，插槽名由 `key` 拼接：接口给的 `key` 是
+`"status"`，插槽就是 `#cell-status`。
+
+## ③ 属性
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `caption` | `string` | — | **必需**。表格标题，同时是滚动区域的 `aria-label` |
+| `columns` | `DataTableColumn[]` | — | **必需**。列定义：`key`（字段名）、`label`（列头文字，也是卡片模式的标签）、`align`（`left/center/right`）、`sortable` |
+| `data` | `Record<string, unknown>[]` | `[]` | 行数组 |
+| `row-key` | `string` | — | 行键的字段名。`selectable` 时**必填**；也是行的 `v-for` 键 |
+| `selectable` | `boolean` | `false` | 行选择：渲染勾选列，选中键走 `v-model:selected-keys` |
+| `selected-keys` | `(string \| number)[]` | — | 受控的选中键列表。不传即非受控（配 `default-selected-keys`） |
+| `page-size` | `number` | — | 每页条数。**传了它客户端分页才开**；不传即服务端模式，显示 data 全部内容 |
+| `page-sizes` | `number[]` | `[]` | 每页条数的可选项，传了才出现条数选择器 |
+| `page` | `number` | — | 受控的当前页。不传时组件自己管，从第 1 页起 |
+| `caption-visible` | `boolean` | `false` | 标题是否可见。默认只给读屏 |
+| `responsive` | `"cards" \| "scroll"` | `"cards"` | 窄屏行为，与 UiTable 同一套卡片化（≥10 行自动退横滚） |
+
+其余属性（`aria-*`、`data-*`、`class`）不透传 —— 组件渲染固定结构。
+
+## ④ 事件与插槽
+
+| 事件 | 参数 | 触发时机 |
+|---|---|---|
+| `update:selectedKeys` | `(keys: (string \| number)[])` | 勾选、取消某一行或点全选后。键来自 `row-key` 字段取值 |
+| `update:page` | `(page: number)` | 翻页、换每页条数、数据变少页码钳制时 |
+| `update:pageSize` | `(size: number)` | 换每页条数后（同时回第 1 页） |
+| `sort-change` | `({ key, order })` | 点可排序列后。`order` 为 `"asc" \| "desc"`。排序状态由组件内部管理 |
+
+| 插槽 | 参数 | 说明 |
+|---|---|---|
+| `cell-<key>` | `{ row, value }` | 某一列的自定义内容（状态标签、链接、操作按钮）。不传渲染原始值 |
+| 默认 | — | 表格（与分页脚）下方的自由区：说明、脚注、批注 |
+
+## ⑤ 边界
+
+- **卡片模式下不排序。** 表头随卡片化隐藏，排序仅在表格形态可用；
+  分页与每页条数不受影响。
+- **不做服务端协作。** 查询参数、服务端排序、服务端分页都是你与接口
+  之间的事——组件显示你给的 `data`。不传 `page-size` 就是服务端模式。
+- **不做列过滤与列拖拽重排。** 过滤走筛选区（表单式筛选 +
+  FilterChips）；列顺序由 `columns` 书写顺序决定。拖拽换列、
+  点表头勾选过滤值，都不提供。
+- **排序状态由组件内部管理**，不可控。需要感知时监听 `sort-change`；
+  自定义比较函数暂不支持，默认按数值 / 文本比较。
+- **客户端分页只对「全量在内存的数据」有意义。** 服务端分页的页面
+  不要传 `page-size`，否则组件会把接口给的那一页再切一遍。
+- **`sortable` 只排「当前给到的 data」。** 服务端分页模式下点表头，
+  排的是当前这一页——要按全量数据排序就走服务端排序（查询参数传
+  排序字段），并且不要声明 `sortable`。
+- **数据变少时页码自动钳回有效范围**，不发事件也不报错。
+- **数据为空渲染内置空状态**，文案「暂无数据」走 i18n；要自定义
+  空态内容时在外层 `v-if` 自己接管。
+- **10 行及以上的表不会卡片化**（自动退横滚）、**卡片宽度跟着容器
+  走**等卡片模式细则与 UiTable 一致，见 UiTable ⑤。
+
+## ⑥ 交互与键盘
+
+- **排序**：可排序列的表头是按钮，Tab 可达，回车 / 空格触发；
+  当前排序方向由 `aria-sort` 播报（升序 / 降序），箭头仅供视觉。
+- **行选择**：勾选框为原生 `<input type="checkbox">`；表头全选框带
+  `aria-label="全选本页"`，部分勾选时呈半选态；行勾选框带
+  `aria-label="选择此行"`。
+- **分页**：内置 UiPagination，键盘与读屏行为见分页组件页 ⑥。
+- **滚动容器**：Tab 可聚焦、有焦点环、有名称（caption），与
+  UiTable 同一保证。
+- **卡片形态下语义全部保留**：读屏读到的仍然是一张表。

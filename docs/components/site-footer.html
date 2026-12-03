@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSiteFooter 页脚 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSiteFooter 页脚</p>
+  </div>
+
+  <div class="component-doc" data-component="site-footer">
+<h1>UiSiteFooter 页脚</h1>
+<p class="sub">站点页脚：品牌区 + 链接栏 + 底栏，或后台式的单行版本。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">两种形态，用途不同：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="① 外观"><table class="table table--cards"><caption class="u-sr-only">① 外观</caption><thead><tr><th scope="col">形态</th><th scope="col">结构</th><th scope="col">适用</th></tr></thead><tbody><tr><td data-label="形态">内容型（默认）</td><td data-label="结构">品牌区 + 链接栏 + 底栏，深色 <code>ink-800</code> 底</td><td data-label="适用">产品站、内容站。页脚是导航的第二级入口</td></tr><tr><td data-label="形态">后台式（<code>compact</code>）</td><td data-label="结构">只有一行：品牌 · 版权 · 版本</td><td data-label="适用">后台布局。左侧导航已承担全部导航职责</td></tr></tbody></table></div>
+<p class="sub">内容型：品牌区在左，链接栏在右（最多五栏），版权与附加信息在最底部。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="site-footer"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSiteFooter
+  :groups=&quot;groups&quot;
+  brand=&quot;产品名&quot;
+  tagline=&quot;跨项目复用的视觉与交互基准&quot;
+  copyright=&quot;© 2026 某某公司&quot;
+&gt;
+  &lt;template #meta&gt;
+    &lt;a class=&quot;site-footer__link site-footer__link--inline&quot; href=&quot;#privacy&quot;&gt;隐私政策&lt;/a&gt;
+  &lt;/template&gt;
+&lt;/UiSiteFooter&gt;</pre></div></div>
+<pre class="lang-ts">const groups = [
+  {
+    title: &quot;产品&quot;,
+    links: [
+      { href: &quot;#products&quot;, label: &quot;全部产品&quot; },
+      { href: &quot;#pricing&quot;, label: &quot;定价&quot; },
+      { href: &quot;#changelog&quot;, label: &quot;更新日志&quot; },
+    ],
+  },
+  {
+    title: &quot;资源&quot;,
+    links: [
+      { href: &quot;#docs&quot;, label: &quot;文档&quot; },
+      { href: &quot;#api&quot;, label: &quot;API&quot; },
+      { href: &quot;#status&quot;, label: &quot;服务状态&quot; },
+    ],
+  },
+  {
+    title: &quot;支持&quot;,
+    links: [
+      { href: &quot;#help&quot;, label: &quot;帮助中心&quot; },
+      { href: &quot;#contact&quot;, label: &quot;联系我们&quot; },
+    ],
+  },
+  {
+    title: &quot;公司&quot;,
+    links: [
+      { href: &quot;#about&quot;, label: &quot;关于我们&quot; },
+      { href: &quot;#jobs&quot;, label: &quot;招聘&quot; },
+    ],
+  },
+];</pre>
+<p class="sub">后台式用 <code>compact</code>：只有一行，<b>不渲染链接栏</b> —— 导航已经全在左侧栏，页脚再铺一版就是第二份导航数据。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="site-footer-compact"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSiteFooter compact copyright=&quot;© 2026 某某公司&quot;&gt;
+  &lt;template #meta&gt;
+    &lt;span&gt;v2.4.11&lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiSiteFooter&gt;</pre></div></div>
+<p class="sub"><b>后台式不带品牌。</b> 左侧的产品名在这里没有意义 —— 用户已经登录、左侧栏有自己的 logo。不传 <code>brand</code>、也不写 <code>#logo</code> 时，左侧整块不渲染，版权自然落到左边、版本在右。需要保留品牌时照常传 <code>brand</code> 或写 <code>#logo</code> 即可。</p>
+<p class="sub">后台式的背景跟随明暗（<code>--surface-page</code>），与工具条同源；内容型固定用 <code>ink-800</code>，两种模式下都是页面上最深的一层。</p>
+<h3 id="h3-用图片-logo">用图片 logo</h3>
+<p class="sub">品牌图形与名称做成一张图时，用 <code>#logo</code> 插槽整块替换：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="site-footer-logo"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSiteFooter
+  :groups=&quot;groups&quot;
+  tagline=&quot;跨项目复用的视觉与交互基准&quot;
+  copyright=&quot;© 2026 某某公司&quot;
+&gt;
+  &lt;template #logo&gt;
+    &lt;img class=&quot;logo&quot; src=&quot;/logo-light.svg&quot; alt=&quot;产品名&quot; height=&quot;26&quot; /&gt;
+  &lt;/template&gt;
+&lt;/UiSiteFooter&gt;</pre></div></div>
+<pre class="lang-css">.logo { display: block; height: 26px; width: auto; }</pre>
+<ul class="md-list"><li>图片必须有 <code>alt</code> —— 它是 logo 链接的可访问名称。</li><li>页脚是深底，mono 版 logo 要用<b>浅色版本</b>（<code>logo-light.svg</code>），组件不会替你反色。</li><li>用了 <code>#logo</code> 就不用再传 <code>brand</code>。</li></ul>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiSiteFooter } from &quot;ui-standards&quot;;
+
+const groups = [
+  {
+    title: &quot;产品&quot;,
+    links: [
+      { href: &quot;/products&quot;, label: &quot;全部产品&quot; },
+      { href: &quot;/pricing&quot;, label: &quot;定价&quot; },
+    ],
+  },
+  {
+    title: &quot;支持&quot;,
+    links: [{ href: &quot;/help&quot;, label: &quot;帮助中心&quot; }],
+  },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiSiteFooter :groups=&quot;groups&quot; brand=&quot;产品名&quot; copyright=&quot;© 2026 某某公司&quot; /&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>groups</code></td><td data-label="类型"><code>FooterGroup[]</code></td><td data-label="默认"><code>[]</code></td><td data-label="说明">链接分组，结构见下表</td></tr><tr><td data-label="属性"><code>brand</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">品牌名。内容型不传时显示「品牌」；<b>后台式不传则不渲染</b></td></tr><tr><td data-label="属性"><code>tagline</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">品牌区的一句话说明</td></tr><tr><td data-label="属性"><code>copyright</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">底栏版权文字。组件不读当前年份</td></tr><tr><td data-label="属性"><code>home</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;/&quot;</code></td><td data-label="说明">logo 链接地址</td></tr><tr><td data-label="属性"><code>navLabel</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;页脚导航&quot;</code></td><td data-label="说明">链接区的可访问名称</td></tr><tr><td data-label="属性"><code>compact</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">后台式：只有一行，不渲染链接栏</td></tr></tbody></table></div>
+<p class="sub sub--caption"><code>groups</code> 数组里每一项（<code>FooterGroup</code>）的字段：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>title</code></td><td data-label="类型"><code>string</code></td><td data-label="说明"><b>必需</b>。分组标题</td></tr><tr><td data-label="字段"><code>links</code></td><td data-label="类型"><code>FooterLink[]</code></td><td data-label="说明"><b>必需</b>。该组链接，每项 <code>{ href, label }</code></td></tr></tbody></table></div>
+<p class="sub"><code>FooterLink</code> 只有两个字段：<code>href</code>（地址）与 <code>label</code>（文字），都必需。</p>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub">无事件 —— 链接是原生 <code>&lt;a&gt;</code>。</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th><th scope="col">替换掉什么</th><th scope="col">换来的效果</th></tr></thead><tbody><tr><td data-label="插槽"><code>#logo</code></td><td data-label="内容">品牌区</td><td data-label="替换掉什么"><code>brand</code> 文字</td><td data-label="换来的效果">图片 logo、图标 + 文字组合</td></tr><tr><td data-label="插槽"><code>#brand</code></td><td data-label="内容">品牌区<b>下方</b>的附加内容</td><td data-label="替换掉什么">——</td><td data-label="换来的效果">地址、电话、社交图标行</td></tr><tr><td data-label="插槽"><code>#meta</code></td><td data-label="内容">底栏右侧</td><td data-label="替换掉什么">——</td><td data-label="换来的效果">备案号、语言切换、版本号</td></tr><tr><td data-label="插槽">默认</td><td data-label="内容">整段链接栏</td><td data-label="替换掉什么"><code>groups</code> 渲染的分组列</td><td data-label="换来的效果">非链接列（如「关注我们」）</td></tr></tbody></table></div>
+<h3 id="h3-brand-品牌区下方的附加信息"><code>#brand</code>：品牌区下方的附加信息</h3>
+<p class="sub">地址、电话这类「不属于链接栏、也不属于版权」的内容放这里。它们比链接低一级，但比版权高一级。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="site-footer-brand-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSiteFooter
+  :groups=&quot;groups&quot;
+  brand=&quot;产品名&quot;
+  tagline=&quot;跨项目复用的视觉与交互基准&quot;
+  copyright=&quot;© 2026 某某公司&quot;
+&gt;
+  &lt;template #brand&gt;
+    &lt;address class=&quot;shdemo__address&quot;&gt;
+      &lt;span&gt;深圳市南山区科技园南区 8 栋&lt;/span&gt;
+      &lt;a class=&quot;site-footer__link site-footer__link--inline&quot; href=&quot;tel:4008001234&quot;&gt;400-800-1234&lt;/a&gt;
+    &lt;/address&gt;
+  &lt;/template&gt;
+  &lt;template #meta&gt;
+    &lt;a class=&quot;site-footer__link site-footer__link--inline&quot; href=&quot;#privacy&quot;&gt;隐私政策&lt;/a&gt;
+  &lt;/template&gt;
+&lt;/UiSiteFooter&gt;</pre></div></div>
+<p class="sub"><code>#brand</code> 与 <code>#logo</code> 不冲突：<code>#logo</code> 换掉品牌名本身，<code>#brand</code> 是品牌名<b>之下</b> 多出来的一块。两个可以同时用。</p>
+<h3 id="h3-默认插槽-整段链接栏">默认插槽：整段链接栏</h3>
+<p class="sub">需要「关注我们」「联系」这类非链接列时，默认插槽整段替换 <code>groups</code> 渲染的内容。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="site-footer-custom-cols"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSiteFooter tagline=&quot;跨项目复用的视觉与交互基准&quot; copyright=&quot;© 2026 某某公司&quot;&gt;
+  &lt;div class=&quot;row&quot; style=&quot;gap:var(--space-8)&quot;&gt;
+    &lt;div class=&quot;site-footer__col&quot;&gt;
+      &lt;p class=&quot;site-footer__heading&quot; role=&quot;heading&quot; aria-level=&quot;2&quot;&gt;关注我们&lt;/p&gt;
+      &lt;div class=&quot;shdemo__social&quot;&gt;
+        &lt;a href=&quot;#weibo&quot; class=&quot;site-footer__link site-footer__link--inline&quot;&gt;微博&lt;/a&gt;
+        &lt;a href=&quot;#wechat&quot; class=&quot;site-footer__link site-footer__link--inline&quot;&gt;微信&lt;/a&gt;
+        &lt;a href=&quot;#rss&quot; class=&quot;site-footer__link site-footer__link--inline&quot;&gt;RSS&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;site-footer__col&quot;&gt;
+      &lt;p class=&quot;site-footer__heading&quot; role=&quot;heading&quot; aria-level=&quot;2&quot;&gt;联系&lt;/p&gt;
+      &lt;p class=&quot;shdemo__address&quot;&gt;
+        &lt;span&gt;周一至周五 9:00–18:00&lt;/span&gt;
+        &lt;a class=&quot;site-footer__link site-footer__link--inline&quot; href=&quot;mailto:hi@example.com&quot;&gt;hi@example.com&lt;/a&gt;
+      &lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;template #meta&gt;
+    &lt;a class=&quot;site-footer__link site-footer__link--inline&quot; href=&quot;#privacy&quot;&gt;隐私政策&lt;/a&gt;
+  &lt;/template&gt;
+&lt;/UiSiteFooter&gt;</pre></div></div>
+<p class="sub">默认插槽替换整段链接栏后，列宽仍由 <code>.site-footer__cols</code> 的 grid 决定 —— 插槽里也要按 <code>&lt;div class=&quot;site-footer__col&quot;&gt;</code> 的结构写，否则列宽对不齐。</p>
+<p class="sub">分组标题用 <code>role=&quot;heading&quot;</code> + <code>aria-level=&quot;2&quot;</code> 而不是 <code>&lt;h2&gt;</code>：页脚不知道自己在页面的第几层，用真实标题元素会打断标题导航的层级（这与 <code>UiEmpty</code> 的 <code>titleTag</code> 是同一个考虑）。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>背景色固定为 <code>ink-800</code></b>（内容型），不跟随深色模式的 <code>--surface-dark</code> —— 那个令牌在深色下会变成比页面更亮的抬升面，页脚会「浮起来」。<code>compact</code> 形态是例外：它是内容列的最后一条，背景跟随明暗。</li><li><b>链接栏最多五栏。</b> 超过五组会自动换行到第二行，而不是压缩列宽。分组超过五个时，考虑合并或改用默认插槽自己排。</li><li><b>版权年份要自己传。</b> 组件内部不读当前时间 —— 渲染期禁用当前时间是本项目的 SSR 硬规则，否则服务端与客户端渲染的年份可能不一致。</li><li><b>不自动从路由生成链接。</b> <code>groups</code> 要你传。</li><li><b>不做社交图标行、不做语言切换。</b> 用 <code>#brand</code> 或 <code>#meta</code> 插槽自己放。</li><li><b>不吸底。</b> 页脚在内容之后正常流式排列，不做 <code>position: fixed</code> 吸底 —— 内容不足一屏时它会跟着内容上移，需要吸底请在外层用 flex 布局。</li><li><b>自带 <code>margin-top</code>，嵌进容器时要自己置零。</b> 那是「与上方正文的距离」，在真实页面里由它承担整页最后一段留白。但把页脚放进卡片、抽屉、演示舞台这类容器时，上方没有正文，这段外边距就变成一片空白。写法：</li></ul>
+<pre class="lang-css">.container &gt; .site-footer { margin-top: 0; }</pre>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>链接</b>：原生 <code>&lt;a&gt;</code>，可聚焦、<code>Enter</code> 跳转、右键可「在新标签打开」。悬停时变白色并加下划线（下划线是深底上唯一可靠的「可点」提示）。</li><li><b>焦点</b>：<code>focus-visible</code> 时加 2px 浅色描边 —— 深色底上默认的浏览器焦点环几乎看不见。</li><li><b>读屏</b>：容器是 <code>&lt;footer&gt;</code>；链接栏是 <code>&lt;nav aria-label=&quot;页脚导航&quot;&gt;</code>；每个分组的标题不是 <code>&lt;h2&gt;</code> 而是 <code>role=&quot;heading&quot; aria-level=&quot;2&quot;</code> —— 这样既能让读屏按标题跳转，又不会被使用方的全局 <code>h2</code> 样式撑大。</li><li><b>窄屏</b>：链接栏从五列变三列（≤1023px）再变两/三行（≤767px），字号同时降到 12px —— 14px 下最长的分组名会在 360px 视口折行。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

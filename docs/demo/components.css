@@ -1,0 +1,462 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
+/* ============================================================
+   演示样式 · components
+   ─────────────────────────────────────────────────────────
+   组件页的静态结构演示：只负责「摆一块舞台」，
+   里面的类全部是发布资产（.modal / .drawer / .dropdown__panel …）。
+   正式项目不引入这个目录。
+   ============================================================ */
+
+.cdemo{margin-top:16px}
+.cdemo__lab{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:8px}
+.cdemo__row{background:var(--surface-page);border:1px solid var(--border-subtle);border-radius:var(--radius-media);padding:20px;overflow:hidden}
+
+/* 横排演示：一行几个东西并排（图标尺寸、按钮组、开关 + 说明）。
+   ⚠️ .cdemo__row 本身是 block —— 里面写 gap / align-items 没有任何效果。
+      这条坑踩过：演示岛只给 gap 不写 display，间距静默消失，
+      看起来像「组件没样式」。要让子元素横排就加这个修饰类，
+      不要在 TS 里写行内 flex。 */
+.cdemo__row--inline{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)}
+.cdemo__row--stack{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3)}
+
+/* 静态示例：dialog 的 open 已写死，去掉它自带的居中与遮罩，
+   只保留对话框本体，否则会盖住整页。 */
+.cdemo__dialog,.cdemo__drawer{
+  position:static;
+  margin:0;
+  inset:auto;
+  width:min(520px,100%);
+  max-height:none;
+  z-index:auto;
+}
+.cdemo__drawer{width:min(320px,100%);height:280px}
+
+/* 下拉面板是 absolute，这里给个定位舞台让它落在框内 */
+.cdemo__float{position:static;width:fit-content}
+
+/* 列表与描述列表撑满示例框 */
+.cdemo__list{max-width:520px;padding:0 var(--space-2)}
+.cdemo__desc{max-width:420px}
+.cdemo__steps{max-width:560px}
+
+/* 弹窗演示的字段节奏与说明文字。
+   ⚠️ 一律用 mdemo__ 前缀，避开 .modal / .modal__* ——
+      本文件不在 @layer 里，与组件同名的规则会无条件压过组件样式，
+      这类事故在这个仓库里发生过（.dp 复制品压掉日期面板）。 */
+.mdemo__stack{display:flex;flex-direction:column;gap:var(--space-4)}
+.mdemo__hint{font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.6}
+.mdemo__hint--error{color:var(--color-error-text);font-weight:var(--fw-medium)}
+.mdemo__members{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+
+/* 标题行：图标 + 标题 + 徽章。
+   ⚠️ 这个名字**与组件页示例代码里写的完全一致** —— 示例教的就是这几行
+      CSS，读者复制过去就能用。演示与代码用两套类名是本仓库反复踩过的
+      坑（示例写一套、页面渲染另一套）。
+   单横线前缀（dialog-title）刻意避开组件的 .modal__title / .drawer__title。 */
+.dialog-title{display:inline-flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+
+/* 浮层演示：12 种方向铺成网格，以及「触发器里有按钮」的那两种形态。
+   ⚠️ 一律 pdemo__ 前缀，避开 .popover / .dropdown__*。 */
+.pdemo__hint{margin-bottom:var(--space-3)}
+.pdemo__placements{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap:var(--space-3);
+}
+.pdemo__trigger-box{
+  display:inline-flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--space-2);
+  min-height:var(--control-h);
+  min-width:180px;
+  padding:0 var(--control-px);
+  border:var(--border-width) solid var(--border-default);
+  border-radius:var(--radius-input);
+  background:var(--surface-card);
+  cursor:pointer;
+}
+.pdemo__trigger-box:focus-visible{
+  outline:0;
+  border-color:var(--border-brand);
+  box-shadow:var(--focus-ring);
+}
+.pdemo__link{
+  display:inline-flex;
+  align-items:center;
+  gap:var(--space-1);
+  color:var(--text-brand);
+  font-weight:var(--fw-medium);
+  cursor:pointer;
+}
+.pdemo__link:focus-visible{
+  outline:0;
+  box-shadow:var(--focus-ring);
+  border-radius:var(--radius-sm);
+}
+/* #item-<key> 的两行菜单项：名称 + 一行说明。
+   .dropdown__text 自带 ellipsis，这里要显式放开 —— 否则第二行被切掉。 */
+.pdemo__two-line{display:flex;flex-direction:column;gap:1px;white-space:normal}
+.pdemo__two-line b{font-weight:var(--fw-medium);color:var(--text-heading)}
+.pdemo__two-line small{font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.45}
+/* 默认插槽面板：表单 + 底部两个动作 */
+.pdemo__panel{display:flex;flex-direction:column;gap:var(--space-3);width:260px}
+.pdemo__panel-actions{display:flex;justify-content:flex-end;gap:var(--space-2);margin-top:var(--space-1)}
+
+/* 抽屉里的分节：组间留一档空、组标题降一级。
+   与组件页示例代码里的 .drawer-section / .drawer-label 同名。 */
+.drawer-section + .drawer-section{
+  margin-top:var(--space-6);
+  padding-top:var(--space-5);
+  border-top:var(--border-width) solid var(--border-subtle);
+}
+.drawer-label{
+  font-size:var(--fs-sm);
+  font-weight:var(--fw-semibold);
+  color:var(--text-secondary);
+  letter-spacing:.04em;
+  margin-bottom:var(--space-3);
+}
+.drawer-section > .field + .field{margin-top:var(--space-4)}
+
+/* 标签页面板里的富内容：标题降一级、列表收紧间距。
+   ⚠️ tdemo__ 前缀，避开 .tabs / .tabs__*。 */
+.tdemo__panel h3{
+  margin:0 0 var(--space-2);
+  font-size:var(--fs-h4);
+  font-weight:var(--fw-semibold);
+  color:var(--text-heading);
+}
+.tdemo__panel p{margin:0 0 var(--space-2);font-size:var(--fs-ui);line-height:1.7;color:var(--text-secondary)}
+.tdemo__panel p:last-child{margin-bottom:0}
+.tdemo__panel ul{margin:0;padding-left:1.2em;font-size:var(--fs-ui);line-height:1.8;color:var(--text-secondary)}
+/* 两个并列徽章之间留一点间距。
+   ⚠️ 间距加在包裹行上（.tdemo__tags），不给 .tag 本身加 margin ——
+      .tag 是组件自己的类，给它加任何盒模型属性都会污染组件，
+      check-overflow 的「文档站样式漏进演示区」会直接报出来。 */
+.tdemo__tags{display:flex;flex-wrap:wrap;gap:var(--space-1)}
+.tdemo__kbd{
+  display:inline-block;
+  min-width:18px;padding:1px 5px;
+  border:var(--border-width) solid var(--border-default);
+  border-bottom-width:2px;
+  border-radius:var(--radius-xs);
+  background:var(--surface-card);
+  font-family:var(--font-mono);font-size:var(--fs-sm);
+  color:var(--text-secondary);text-align:center;
+}
+
+/* 卡片插槽演示：单张卡片要有个宽度上限，否则会撑满整格。
+   示例类名与组件页代码块里的完全一致（单横线，避开 .card__*）。 */
+.cdemo__card-stage{width:min(310px,100%)}
+.card-media-fill{
+  display:flex;align-items:center;justify-content:center;
+  height:100%;
+  background:linear-gradient(135deg,var(--color-primary-100),var(--color-primary-300));
+  color:var(--color-primary-800);
+}
+.card-foot-note{font-size:var(--fs-sm);color:var(--text-secondary)}
+.card-list{margin:0;padding-left:1.2em;font-size:var(--fs-ui);line-height:1.8;color:var(--text-secondary)}
+.card-title-row{display:inline-flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.card-foot-actions{margin-left:auto;display:inline-flex;align-items:center;gap:var(--space-2)}
+
+@media(max-width:640px){
+  .cdemo__row{padding:14px}
+  .cdemo__steps{gap:var(--space-1)}
+}
+
+/* 页头演示：给一个横向舞台。
+   ⚠️ 不套 .cdemo__row —— 页头自己带描边与背景，再包一层框会像
+      「页头被装进了一个盒子里」。只限宽度、不加边框。 */
+.shdemo__stage{width:100%;overflow:hidden;border-radius:var(--radius-media)}
+/* 深色页脚的舞台：页脚自身是 ink-800 深底，外面再套浅色卡片会出现
+   一圈浅色描边。舞台沿用同一底色，让页脚看起来是「页面最底下的那一条」。 */
+.shdemo__stage--dark{background:var(--color-ink-800)}
+
+/* 演示里的页脚不带上外边距。
+   ⚠️ 这是「演示舞台对组件的有意覆盖」，不是样式泄漏。
+      check-overflow 的「文档站样式漏进演示区」断言会跳过选择器里
+      带 .shdemo__stage 的规则，否则每次都会被判成污染。
+   .site-footer 的 margin-top 是「与上方正文的距离」，演示舞台上方没有正文，
+   留着就变成品牌行前面一大块空白（120px），看起来像页脚自己有问题。
+   置零后演示只呈现页脚本身，上方留白只剩它自己的 padding-top。 */
+.shdemo__stage > .site-footer{margin-top:0}
+
+/* 页头演示里的内联 logo：跟随页头的文字色（浅色页头深色字、
+   浮层页头白字），两侧不要留白。 */
+.shdemo__logo{display:block;width:auto;color:inherit}
+
+/* 页面标题区演示：模拟「外层已经是容器」的场景。
+   虚线框只是演示用的边界提示，真实项目里没有这个框。 */
+.phdemo__shell{
+  padding:0 var(--container-pad, 24px);
+  border:1px dashed var(--border-default);
+  border-radius:var(--radius-media);
+}
+
+/* 页面标题区演示：带图页头。
+   图片在 .hero 里由 .hero > .img-frame 铺满（那两条是 layout 层的）。
+   这里只补演示舞台需要的两项：裁掉圆角、白字反色。 */
+/* ⚠️ 下面这几条与组件页示例代码块里的 CSS 逐字对应 —— 演示看到的就是
+   读者复制走的。check-overflow 会把它们当成「有意覆盖」跳过（选择器含
+   .phdemo__），因为它们本来就是示例自己要的样式，不是文档站泄漏。 */
+.phdemo__hero-content{padding-bottom:0}
+.phdemo__hero-content .page-head{padding-top:0}
+.phdemo__hero-content .page-head__title,
+.phdemo__hero-content .page-head__lead{color:#fff}
+.phdemo__hero-content .page-head__lead{opacity:.92}
+.phdemo__hero-content .page-head__meta{color:rgba(255,255,255,.82)}
+
+/* 页面标题区演示：标题里放图标与徽章时的行内排列。
+   ⚠️ 只作用于演示；组件页的代码块把这两行原样给出。 */
+.phdemo__title{display:inline-flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+
+/* 组件总览索引：分类 + 组件链接 */
+.comp-index { display: grid; gap: var(--space-6); margin-top: var(--space-5); }
+.comp-index__group h3 { margin: 0 0 var(--space-3); font-size: var(--fs-h4); color: var(--text-heading); }
+.comp-index__items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: var(--space-2);
+}
+.comp-index__item {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+  text-decoration: none;
+  transition: border-color var(--motion-color), color var(--motion-color);
+}
+.comp-index__item:hover { border-color: var(--border-brand); color: var(--text-brand); }
+
+/* ---------- 侧边导航演示 ----------
+   演示要看起来像「后台内容区左边的一条栏」，所以给一个固定高度、
+   带描边的舞台；组件自身是 height: 100%。
+   ⚠️ 这里的规则只命中演示舞台自己，不碰 .side-nav__* —— 演示辅助
+      类一旦与组件类重名就会无条件压过组件样式（见 DEMO 规则）。 */
+.sndemo__frame{
+  display:flex;
+  height:320px;
+  border:var(--border-width) solid var(--border-subtle);
+  border-radius:var(--radius-media);
+  overflow:hidden;
+}
+/* hidden 形态：侧栏宽度归零后，唤出按钮是框里唯一的东西 */
+.sndemo__frame--hidden{position:relative;align-items:flex-start;padding:var(--space-3)}
+.sndemo__reveal{flex:none}
+/* #brand 插槽里的 logo 图：让它按品牌区的可用空间缩下来。
+   ⚠️ .brand-logo 不是框架自带的类，是组件页示例里的自定义类 ——
+      这里必须与示例代码块里的那条规则逐字一致，否则演示与读者
+      复制到的代码就不是同一个东西。
+   两个 max 都写才叫自适应：只写 height 的话，横宽 logo（文字做在
+   图里那种）会按固定高度算出很大的宽度，右侧被品牌区的 overflow
+   裁掉（实测 800×56 在 height=24 下渲染 343px，裁掉 136px）。 */
+.brand-logo{max-width:100%;max-height:100%}
+
+/* 传统形式：图形与名称是两个元素，排成一行。
+   ⚠️ .brand-row / .brand-mark / .brand-name 同样不是框架自带的类，
+      与组件页代码块里的那段 CSS 逐字一致。 */
+.brand-row{display:flex;align-items:center;gap:var(--space-2);min-width:0}
+.brand-mark{display:block;flex:none;height:24px;width:auto}
+.brand-name{
+  font-size:var(--fs-ui);font-weight:var(--fw-semibold);color:var(--text-heading);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* 两份素材演示里 mini 用的方形图形。
+   类名与组件页代码块里的 .brand-compact 逐字一致：48px 宽的品牌区里
+   32px 图形四周各留 8px。别拿 24px 的图放大 —— 非整数倍会糊。 */
+.brand-compact{display:block;height:32px;width:32px}
+
+/* 列表演示：点了按钮项之后的回显。
+   类名与组件页代码块里的逐字一致（不是框架类，示例自带）。 */
+.picked{
+  margin:var(--space-3) 0 0;
+  font-size:var(--fs-sm);
+  color:var(--text-brand);
+}
+
+/* 骨架屏演示：给一个真实宽度的舞台。
+   预设形状按父容器宽度算，铺满整格时 list 的头像行会被拉得很长，
+   看不出「贴近真实内容」这回事。 */
+.skdemo{width:min(320px,100%)}
+
+/* 单块演示的堆叠容器：类名与组件页代码块里的 .sk-stack 逐字一致。
+   骨架块自己不带外边距，行间距由这个容器给。 */
+.sk-stack{
+  display:flex;
+  flex-direction:column;
+  gap:var(--space-2);
+}
+
+/* 三态演示比单块宽一档：里面有列表行与空状态，320px 会把
+   「陈静 · 产品 · 2026-09 加入」挤成两行，看不出真实排布。 */
+.skdemo--wide{width:min(420px,100%)}
+
+/* UiCard 内骨架的正文堆叠：类名与组件页代码块里的 .sk-card-body 逐字一致。
+   .card__text 只负责字号与颜色，行距要自己给。 */
+.sk-card-body{
+  display:flex;
+  flex-direction:column;
+  gap:var(--space-2);
+}
+
+/* 三态演示的切换按钮行 */
+.sk-states-bar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--space-2);
+  margin-bottom:var(--space-4);
+}
+
+/* 三态演示里点「邀请成员」之后的回显 */
+.sk-demo-note{
+  margin-top:var(--space-3);
+  font-size:var(--fs-sm);
+  color:var(--text-brand);
+}
+
+/* 空状态演示的插槽辅助类：类名与组件页代码块里的逐字一致，
+   读者复制过去就能用（不是框架类，示例自带）。
+   单横线前缀刻意避开组件的 .empty__*。 */
+.empty-icon-badge{
+  display:inline-flex;
+  padding:var(--space-4);
+  border-radius:50%;
+  background:var(--surface-tint);
+  color:var(--text-brand);
+}
+.empty-title-row{
+  display:inline-flex;
+  align-items:center;
+  gap:var(--space-2);
+  flex-wrap:wrap;
+}
+/* 说明插槽里的行内代码。框架不给裸 <code> 上样式（那条只属于 .prose），
+   所以这段与组件页代码块里的 .empty-formats code 逐字一致。 */
+.empty-formats code{
+  padding:2px 6px;
+  border-radius:var(--radius-xs);
+  background:var(--surface-subtle);
+  font-family:var(--font-mono);
+  font-size:var(--fs-sm);
+}
+
+/* 步骤导航的折行演示：把可用宽压到放不下五步。
+   演示列在宽屏下能到 ~560px，五步在那里正好排成一行 ——
+   不压窄就看不到折行，也看不到连接线整组关掉。 */
+.stdemo__narrow{max-width:340px}
+
+/* 数据驱动演示：加载中的占位与面板里的要点列表 */
+.stdemo__loading{margin:0;font-size:var(--fs-sm);color:var(--text-secondary)}
+.stdemo__tips{margin:var(--space-2) 0 0;padding-left:1.2em;font-size:var(--fs-sm);line-height:1.8;color:var(--text-secondary)}
+
+/* 回到顶部的演示舞台。
+   transform 是关键：位置固定的子元素会相对「有 transform 的祖先」定位，
+   按钮因此落在舞台右下角而不是整个视口 —— 这样才能挂真实组件来演示。
+   高度只为演示留出足够空间，不模拟真实页面长度。 */
+.stdemo__btt{
+  position:relative;
+  transform:translateZ(0);
+  height:180px;
+  border:var(--border-width) solid var(--border-subtle);
+  border-radius:var(--radius-media);
+  background:var(--surface-page);
+}
+.stdemo__btt-note{
+  margin:0;padding:var(--space-3);
+  font-size:var(--fs-sm);color:var(--text-secondary);
+}
+
+/* 主题色选择演示：按钮行 + 当前生效回显。
+   演示岛只读 data-brand，不接管状态 —— 组件自己写属性。 */
+.tpdemo{display:flex;flex-direction:column;gap:var(--space-3)}
+.tpdemo__readout{
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);
+  min-width:0;
+  font-size:var(--fs-sm);color:var(--text-secondary);
+}
+.tpdemo__lab{color:var(--text-secondary)}
+.tpdemo__value{
+  /* 长文案（跟随系统时带括号说明）在 320px 下会撑破容器 ——
+     code 默认不换行，这里允许换行并允许收缩。 */
+  max-width:100%;min-width:0;
+  overflow-wrap:anywhere;
+  padding:2px 6px;border-radius:var(--radius-xs);
+  background:var(--surface-subtle);
+  font-family:var(--font-mono);font-size:var(--fs-sm);
+  color:var(--text-brand);
+}
+
+/* 主题色演示的按钮行：给按钮一块浅底舞台，让它像在工具条里那样立住 */
+.tpdemo__bar{
+  display:flex;
+  align-items:center;
+  padding:var(--space-3) var(--space-4);
+  border:var(--border-width) solid var(--border-subtle);
+  border-radius:var(--radius-media);
+  background:var(--surface-page);
+}
+
+/* 语言上下文演示：语言按钮行 + 受影响的组件 + 一句说明。
+   不用 .cdemo__row —— 那个带边框背景，会把「切换前后」框成两块。 */
+.lpdemo{display:flex;flex-direction:column;gap:var(--space-4)}
+.lpdemo__bar{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.lpdemo__row{max-width:var(--container-text,720px)}
+.lpdemo__note{
+  margin:0;
+  font-size:var(--fs-sm);
+  line-height:1.6;
+  color:var(--text-secondary);
+}
+
+/* t() 演示：一个「自己的分页」，全部文字来自 t()。
+   用 flex 排一行，间距与真实分页一致。 */
+.lpdemo__pager{
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);
+}
+.lpdemo__page{
+  font-size:var(--fs-ui);
+  color:var(--text-body);
+  font-variant-numeric:tabular-nums;
+}
+
+/* 重复链接演示：类名与组件页代码块里的逐字一致（.order-*），
+   读者复制那段 CSS 就能用。
+   ⚠️ 不要写成「.order-row a」这种后代选择器 —— 它会把 sr-only 里的文字
+      也一起选中（实测把 span.u-sr-only 的 fontSize 从 16 压到 14，
+      文档站的「样式漏进演示区」断言会直接拦下）。
+      要用子选择器加具体类名，见最后一行。 */
+.order-list{
+  display:flex;flex-direction:column;gap:var(--space-3);
+  margin:0;padding:0;list-style:none;
+  max-width:var(--container-text,720px);
+}
+.order-row{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-3);
+  padding-bottom:var(--space-2);
+  border-bottom:var(--border-width) solid var(--border-subtle);
+}
+.order-buyer{font-size:var(--fs-ui);color:var(--text-body)}
+/* 链接用独立类名 .order-link，不用发布类 .link-brand ——
+   演示样式不该改发布类的任何属性（文档站的「样式漏进演示区」断言
+   把 .link-brand 当作组件元素守护，改 margin 也会被拦下）。
+   这样读者复制时也不必依赖 .link-brand。 */
+.order-link{margin-inline-start:auto;font-size:var(--fs-ui);color:var(--text-brand);text-decoration:none}
+.order-link:hover{text-decoration:underline}
+}

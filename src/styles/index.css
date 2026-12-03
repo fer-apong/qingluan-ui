@@ -1,0 +1,94 @@
+/* ============================================================
+   通用 UI 规范 · 样式唯一入口
+   ─────────────────────────────────────────────────────────
+   正式项目只引入这一个文件：
+
+     import 'ui-standards/styles'
+
+   下面的 @import 顺序不可调换，理由见 ARCHITECTURE.md §4：
+
+     base    → 盒模型、元素默认边距清零、body 基线
+     fonts   → 中文 @font-face（101 分包，按 unicode-range 按需下载）
+     latin   → 英文 @font-face（Geist 正体 + 斜体，斜体按需下载）
+     tokens  → 变量定义（颜色 / 字号 / 间距 / 圆角 / 阴影 / 边框 / 层叠）
+     layout  → 容器 / 栅格 / 断点 / 垂直节奏
+     components → 表单 / 按钮 / 表格 / 图片 / 图标
+     utilities  → 行为工具类（吸附 / 滚动 / 裁切 / 读屏）
+
+   注意：CSS 的 @import 必须写在文件最前面，且会串行加载。
+   生产构建时由打包工具（Vite / PostCSS）合并成单文件。
+
+   ⚠️ 为什么这一层要声明 @layer：
+   曾经两次踩到同类问题 —— `.demo .bar` 的两类选择器把 `.container`
+   的内边距覆盖成 0；`margin: 0` 把 `.container` 的
+   `margin-inline: auto` 一起清掉。根因都是「层与层之间没有显式先后」，
+   只能靠选择器权重互相博弈。
+
+   声明了 layer 之后，顺序由这里决定，不再取决于谁的选择器更具体：
+
+     reset      盒模型与默认清除
+     tokens     变量定义（不产生视觉）
+     layout     容器、栅格、断点
+     components 组件
+     utilities  行为工具类
+     overrides  使用方的覆盖层（最后，天然赢过前面所有层）
+
+   使用方写项目样式时放进 `@layer overrides { … }` 即可稳定覆盖规范，
+   不需要堆 !important 或加权重选择器。
+
+   ⚠️⚠️ `@layer a, b, c;` 这条**必须写在所有 @import 之后**。
+
+   规范允许它出现在 @import 前面，浏览器也确实按规范执行（它只是「预声明
+   层顺序」，不产生任何规则）—— 所以在 dev 下一切正常。但 Vite/PostCSS 的
+   @import 内联器认为「@import 之前出现了别的语句」，随后**把带 layer() 的
+   那一批 @import 全部丢弃**，且只打一条容易被刷掉的 postcss 警告。
+
+   实测：把这条写在最前面时，生产构建产出的 CSS 只有 10.7 KB（只剩
+   tokens 与文档站样式）；改成写在最后，同一份源码产出 199 KB，Foundation
+   完整。表现是「dev 看着完全正常、preview / 线上整站没有样式」。
+
+   放在最后不改变任何行为：层顺序由首次出现决定，而 @import 已经按
+   reset → tokens → layout → components → utilities 的顺序建立过了，
+   这条语句只是补上 overrides 并显式固化顺序。
+
+   `scripts/check-overflow.mjs` 里有一条断言专门拦这个回归：它要求页面
+   实际加载到 Foundation 的规则，而不只是「没溢出」。
+   ============================================================ */
+
+@import "./tokens.generated.css";
+/* 预置主题：每套输出 [data-brand="<id>"] 的浅色/深色两套变量。
+   默认预置不加属性，色值就是上一行的默认主色。 */
+@import "./theme-presets.generated.css";
+
+@import url("base.css") layer(reset);
+@import url("fonts.css");
+@import url("fonts-latin.css");
+@import url("tokens.css") layer(tokens);
+@import url("layout.css") layer(layout);
+@import url("components.css") layer(components);
+@import url("components-overlay.css") layer(components);
+@import url("components-structure.css") layer(components);
+@import url("components-content.css") layer(components);
+/* Prose 是独立资产：长文本页面才需要。默认引入便于开箱即用，
+   不需要的项目可以只引前面几个文件。 */
+@import url("prose.css") layer(components);
+/* 行内文字强调：语义标签的默认样式 + .text-* 显式类 */
+@import url("text.css") layer(components);
+@import url("utilities.css") layer(utilities);
+
+@layer reset, tokens, layout, components, utilities, shell, demo, overrides;
+
+/* `demo` 与 `shell` 两层只服务文档站，发布包不使用。
+   必须登记在这里，原因有两条：
+     · 层顺序由首次出现决定，不登记的话它们会被追加到末尾 —— 排在
+       `overrides` 之后，使用方在覆盖层里的规则就压不过演示样式了。
+     · 不登记时演示样式表仍能工作，但它是「谁最后加载谁赢」，
+       而页面之间加载顺序并不一致（组件页多引两张演示表）。
+
+   ⚠️ 两层的先后是有意的，且方向容易写反：**`shell` 在前、`demo` 在后**。
+   后出现的层赢 —— 演示是「这一页的内容」，外壳是「所有页共用的排版」，
+   内容该能覆盖外壳。首页文件清单的路径就是例子：演示要它无底色，
+   外壳的 `code` 规则要给底色，最后该听演示的。
+   （先写成 demo → shell 时实测没有生效，路径仍是灰底药丸。）
+
+   而使用方的 `overrides` 仍然压过两者。 */

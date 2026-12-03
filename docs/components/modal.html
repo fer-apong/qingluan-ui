@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiModal 对话框 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiModal 对话框</p>
+  </div>
+
+  <div class="component-doc" data-component="modal">
+<h1>UiModal 对话框</h1>
+<p class="sub">打断当前流程、让用户先处理一件事：确认一个不可逆操作，或者填完一张表单。基于原生 <code>&lt;dialog&gt;</code>。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">电脑上浮在窗口正中央，四周留白，四角圆角。<b>窄屏（≤640px）贴到底部、从下往上滑出</b>，上面两个角小一级 —— 键盘弹出时面板往上抬就够了，不用把整张表单压进半屏里自己滚。</p>
+<p class="sub">每种形式都配一段产出它的代码，左右并排；窄屏时自动上下堆叠。所有演示都要先点按钮才看得到面板 —— 弹窗是浮层，不点开页面上什么都没有。</p>
+<p class="sub">演示和代码不并排时（弹窗要先点开、展开后会盖住右边），生成器会把代码放在下面。这不是排版疏忽，是交互型演示不适合分栏。</p>
+<h3 id="h3-一句话确认">一句话确认</h3>
+<p class="sub">不可逆操作用 <code>ok-type=&quot;danger&quot;</code>，确定按钮变红。这类弹窗只该承载一件事：「你知道后果吗」。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-confirm"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal
+  v-model:open=&quot;open&quot;
+  title=&quot;删除这条记录？&quot;
+  description=&quot;删除后无法恢复，相关联的 3 条附件会一起移除。&quot;
+  ok-text=&quot;删除&quot;
+  ok-type=&quot;danger&quot;
+&gt;
+  记录「2026-10 采购单」将从列表中永久移除。
+&lt;/UiModal&gt;</pre></div></div>
+<p class="sub"><code>description</code> 会接进 <code>aria-describedby</code>，读屏打开时会念这一段。只写「这是什么、要做什么」—— 整段表单塞进去会被从头念到尾。</p>
+<h3 id="h3-表单">表单</h3>
+<p class="sub">模态框的主要用途。打开时焦点直接落在第一个输入框，不用先按 Tab。确定按钮<b>不自动关闭</b>：关闭是提交成功的结果，由你决定。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-form"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal
+  v-model:open=&quot;open&quot;
+  title=&quot;新建联系人&quot;
+  description=&quot;填写后保存到当前客户的联系人列表。&quot;
+  ok-text=&quot;保存&quot;
+  :ok-loading=&quot;saving&quot;
+  initial-focus=&quot;#contact-name&quot;
+  @ok=&quot;submit&quot;
+&gt;
+  &lt;UiInput
+    id=&quot;contact-name&quot;
+    v-model=&quot;form.name&quot;
+    label=&quot;姓名&quot;
+    required
+    placeholder=&quot;请输入姓名&quot;
+    :error=&quot;errors.name&quot;
+  /&gt;
+  &lt;UiInput
+    v-model=&quot;form.phone&quot;
+    label=&quot;手机号&quot;
+    type=&quot;tel&quot;
+    required
+    placeholder=&quot;11 位手机号&quot;
+    :error=&quot;errors.phone&quot;
+  /&gt;
+  &lt;UiSelect v-model=&quot;form.role&quot; label=&quot;角色&quot; :options=&quot;roles&quot; placeholder=&quot;请选择角色&quot; /&gt;
+  &lt;UiTextarea v-model=&quot;form.note&quot; label=&quot;备注&quot; optional :rows=&quot;3&quot; placeholder=&quot;选填&quot; /&gt;
+&lt;/UiModal&gt;</pre></div></div>
+<pre class="lang-ts">const form = reactive({ name: &quot;&quot;, phone: &quot;&quot;, role: &quot;&quot;, note: &quot;&quot; });
+const errors = reactive({ name: &quot;&quot;, phone: &quot;&quot; });
+const saving = ref(false);
+
+const roles = [
+  { value: &quot;owner&quot;, label: &quot;负责人&quot; },
+  { value: &quot;finance&quot;, label: &quot;财务对接&quot; },
+  { value: &quot;tech&quot;, label: &quot;技术支持&quot; },
+];
+
+async function submit() {
+  errors.name = form.name.trim() ? &quot;&quot; : &quot;请填写姓名&quot;;
+  errors.phone = /^1\d{10}$/.test(form.phone) ? &quot;&quot; : &quot;请填写 11 位手机号&quot;;
+  if (errors.name || errors.phone) return;   // 校验没过：面板不关，错误显示在字段下方
+
+  saving.value = true;
+  try {
+    await api.saveContact(form);
+    open.value = false;
+  } finally {
+    saving.value = false;
+  }
+}</pre>
+<p class="sub">字段之间的间距由你自己控制：这个例子里四个字段紧挨着，用 <code>UiInput</code> 自带的下外边距；需要更大间隔时在外层包一层 <code>div</code> 加 <code>margin-top</code>。 <code>UiModal</code> 不管正文内部的排版。</p>
+<p class="sub"><code>initial-focus</code> 传 CSS 选择器。不传时按这个顺序找落点：正文里第一个表单控件 → 底部取消按钮 → 第一个可聚焦元素。<b>不会落在「删除」上</b> —— 那是给误触铺路。</p>
+<h3 id="h3-异步提交">异步提交</h3>
+<p class="sub"><code>ok-loading</code> 为真时，确定按钮转圈，同时 Esc、点遮罩、右上角 X、取消按钮<b>全部失效</b>。请求在飞的时候界面还允许关，就会出现「关了但没存上」。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-loading"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal
+  v-model:open=&quot;open&quot;
+  title=&quot;发布这份规范？&quot;
+  ok-text=&quot;确认发布&quot;
+  :ok-loading=&quot;publishing&quot;
+  @ok=&quot;publish&quot;
+&gt;
+  发布后所有使用方都能看到这一版。
+&lt;/UiModal&gt;</pre></div></div>
+<pre class="lang-ts">async function publish() {
+  publishing.value = true;
+  try {
+    await api.publish();
+    open.value = false;
+  } catch (error) {
+    /* 失败时不关：关掉了，用户就再也看不到那条错误 */
+    toast.error(&quot;发布失败，请重试&quot;);
+  } finally {
+    publishing.value = false;
+  }
+}</pre>
+<h3 id="h3-长内容">长内容</h3>
+<p class="sub">头部与底部固定，只有中间那块滚。内容再长，标题和按钮也一直在。滚动区带 <code>overscroll-behavior: contain</code>，滚到底不会带动背后的页面。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-long"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal v-model:open=&quot;open&quot; title=&quot;服务条款&quot; size=&quot;lg&quot; ok-text=&quot;我已阅读&quot;&gt;
+  &lt;p v-for=&quot;item in terms&quot; :key=&quot;item.no&quot;&gt;{{ item.text }}&lt;/p&gt;
+&lt;/UiModal&gt;</pre></div></div>
+<h3 id="h3-尺寸-sm">尺寸 · sm</h3>
+<p class="sub">400px。一句话确认用。放不下表格或两个以上字段的表单。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-size-sm"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal v-model:open=&quot;open&quot; title=&quot;退出登录？&quot; size=&quot;sm&quot; ok-text=&quot;退出&quot;&gt;
+  未保存的草稿会保留在本地。
+&lt;/UiModal&gt;</pre></div></div>
+<h3 id="h3-尺寸-md-默认">尺寸 · md（默认）</h3>
+<p class="sub">560px。短表单、说明、两三个字段的编辑。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-size-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal v-model:open=&quot;open&quot; title=&quot;重命名项目&quot; size=&quot;md&quot; ok-text=&quot;保存&quot;&gt;
+  &lt;UiInput v-model=&quot;name&quot; label=&quot;项目名&quot; /&gt;
+&lt;/UiModal&gt;</pre></div></div>
+<h3 id="h3-尺寸-lg">尺寸 · lg</h3>
+<p class="sub">760px。两列表单、表格、需要并排对照的内容。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-size-lg"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal v-model:open=&quot;open&quot; title=&quot;批量调整&quot; size=&quot;lg&quot; ok-text=&quot;应用&quot;&gt;
+  &lt;!-- 两列字段或一张表 --&gt;
+&lt;/UiModal&gt;</pre></div></div>
+<h3 id="h3-尺寸-full">尺寸 · full</h3>
+<p class="sub">最大 1120px，接近满屏。需要同时看到大量数据时用。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-size-full"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal v-model:open=&quot;open&quot; title=&quot;编辑数据集&quot; size=&quot;full&quot; ok-text=&quot;保存&quot;&gt;
+  &lt;!-- 表格、分页、筛选都放得下 --&gt;
+&lt;/UiModal&gt;</pre></div></div>
+<h3 id="h3-两层嵌套">两层嵌套</h3>
+<p class="sub">弹窗里再开一层，用来放「挑一个对象」这类子任务。<b>最多两层</b>：第三层不会打开，开发环境会在控制台说明原因。更深的流程请改成抽屉或分步页面。</p>
+<p class="sub">嵌套时只有最上面那一层拦 Tab；关掉内层，外层的陷阱自动恢复。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-nested"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal v-model:open=&quot;outer&quot; title=&quot;选择负责人&quot; ok-text=&quot;确定&quot;&gt;
+  &lt;UiInput v-model=&quot;picked&quot; label=&quot;负责人&quot; /&gt;
+  &lt;button class=&quot;btn btn--outline btn--sm&quot; @click=&quot;inner = true&quot;&gt;浏览全部成员&lt;/button&gt;
+
+  &lt;UiModal v-model:open=&quot;inner&quot; title=&quot;成员列表&quot; size=&quot;sm&quot; ok-text=&quot;关闭&quot;&gt;
+    &lt;button v-for=&quot;m in members&quot; :key=&quot;m&quot; @click=&quot;pick(m)&quot;&gt;{{ m }}&lt;/button&gt;
+  &lt;/UiModal&gt;
+&lt;/UiModal&gt;</pre></div></div>
+<h3 id="h3-焦点落点">焦点落点</h3>
+<p class="sub">打开后焦点在第一个输入框，不是右上角的 X。连续按 Tab 只在面板内循环； Esc 关闭后回到打开它的按钮。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-keyboard"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal
+  v-model:open=&quot;open&quot;
+  title=&quot;焦点落在哪&quot;
+  description=&quot;打开后直接就能打字，不用先按 Tab。&quot;
+  ok-text=&quot;关闭&quot;
+  @ok=&quot;open = false&quot;
+&gt;
+  &lt;UiInput v-model=&quot;first&quot; label=&quot;第一个字段&quot; /&gt;
+  &lt;UiInput v-model=&quot;second&quot; label=&quot;第二个字段&quot; /&gt;
+&lt;/UiModal&gt;</pre></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiModal } from &quot;ui-standards&quot;;
+
+const open = ref(false);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button class=&quot;btn btn--primary&quot; type=&quot;button&quot; @click=&quot;open = true&quot;&gt;新建项目&lt;/button&gt;
+
+  &lt;UiModal
+    v-model:open=&quot;open&quot;
+    title=&quot;新建项目&quot;
+    ok-text=&quot;创建&quot;
+    :ok-loading=&quot;creating&quot;
+    @ok=&quot;create&quot;
+  &gt;
+    &lt;UiInput v-model=&quot;form.name&quot; label=&quot;项目名&quot; required /&gt;
+  &lt;/UiModal&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><code>v-model:open</code> 是双向的。点取消、按 Esc、点遮罩都会让它变成 <code>false</code>；<b>点确定不会</b> —— 确定只发出 <code>ok</code> 事件，关不关由你决定。</p>
+<h3 id="h3-和抽屉怎么选">和抽屉怎么选</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="和抽屉怎么选"><table class="table table--cards"><caption class="u-sr-only">和抽屉怎么选</caption><thead><tr><th scope="col">场景</th><th scope="col">用哪个</th><th scope="col">原因</th></tr></thead><tbody><tr><td data-label="场景">必须处理完才能继续（确认、强制填表）</td><td data-label="用哪个">对话框</td><td data-label="原因">遮住背景，逼用户表态</td></tr><tr><td data-label="场景">顺手看一眼、边看边操作（筛选、详情）</td><td data-label="用哪个"><code>UiDrawer</code></td><td data-label="原因">不阻断主流程，可以并排看</td></tr><tr><td data-label="场景">轻量提示、不需要决定</td><td data-label="用哪个"><code>UiToast</code></td><td data-label="原因">不打断操作</td></tr><tr><td data-label="场景">从某个按钮旁边展开一小块</td><td data-label="用哪个"><code>UiPopover</code></td><td data-label="原因">有锚点，不遮全屏</td></tr></tbody></table></div>
+<p class="sub">判据是：<b>这件事不做完，用户还能不能继续干别的</b>。不能 → 对话框。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>open</code></td><td><code>boolean</code></td><td><code>false</code></td><td>是否打开（配 <code>v-model:open</code>）</td></tr><tr><td><code>title</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标题；也可用 <code>#title</code> 插槽</td></tr><tr><td><code>description</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标题下一句说明，接进 <code>aria-describedby</code></td></tr><tr><td><code>size</code></td><td><code>&quot;sm&quot; | &quot;md&quot; | &quot;lg&quot; | &quot;full&quot;</code></td><td><code>&quot;md&quot;</code></td><td>400 / 560 / 760 / 1120px</td></tr><tr><td><code>closable</code></td><td><code>boolean</code></td><td><code>true</code></td><td>是否显示右上角关闭按钮</td></tr><tr><td><code>dismissOnBackdrop</code></td><td><code>boolean</code></td><td><code>true</code></td><td>点遮罩是否关闭</td></tr><tr><td><code>dismissOnEsc</code></td><td><code>boolean</code></td><td><code>true</code></td><td>按 Esc 是否关闭</td></tr><tr><td><code>restoreFocus</code></td><td><code>boolean</code></td><td><code>true</code></td><td>关闭后焦点回到触发元素</td></tr><tr><td><code>closeLabel</code></td><td><code>string</code></td><td><code>&quot;关闭&quot;</code></td><td>关闭按钮的可访问名称</td></tr><tr><td><code>okText</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>确定按钮文字；为空则不渲染</td></tr><tr><td><code>cancelText</code></td><td><code>string</code></td><td><code>&quot;取消&quot;</code></td><td>取消按钮文字；传空串则不渲染</td></tr><tr><td><code>okType</code></td><td><code>&quot;primary&quot; | &quot;danger&quot;</code></td><td><code>&quot;primary&quot;</code></td><td>确定按钮的语气</td></tr><tr><td><code>okLoading</code></td><td><code>boolean</code></td><td><code>false</code></td><td>提交中：按钮转圈，所有主动关闭失效</td></tr><tr><td><code>destroyOnClose</code></td><td><code>boolean</code></td><td><code>true</code></td><td>关闭后销毁内容，下次打开是全新状态</td></tr><tr><td><code>beforeClose</code></td><td><code>(reason) =&gt; boolean | Promise&lt;boolean&gt;</code></td><td>—</td><td>返回 <code>false</code> 时不关闭</td></tr><tr><td><code>initialFocus</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>初始焦点的 CSS 选择器</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<h3 id="h3-事件">事件</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table class="table table--cards"><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:open</code></td><td data-label="参数"><code>(open: boolean)</code></td><td data-label="触发时机">用户放弃时（取消 / Esc / 遮罩 / X）变 <code>false</code></td></tr><tr><td data-label="事件"><code>ok</code></td><td data-label="参数">无</td><td data-label="触发时机">点击确定。<b>组件不自动关闭</b></td></tr><tr><td data-label="事件"><code>cancel</code></td><td data-label="参数"><code>(reason: ModalCloseReason)</code></td><td data-label="触发时机">用户主动放弃，关闭之前</td></tr><tr><td data-label="事件"><code>close</code></td><td data-label="参数"><code>(reason: ModalCloseReason)</code></td><td data-label="触发时机">关闭动画结束、面板已移除之后</td></tr></tbody></table></div>
+<p class="sub"><code>reason</code> 的取值：<code>esc</code> / <code>backdrop</code> / <code>close-button</code> / <code>cancel</code> / <code>ok</code> / <code>programmatic</code>。区分它才能做「只在用户主动取消时提示未保存」这类判断 —— <code>programmatic</code> 说明是你自己置的 <code>open = false</code>。</p>
+<pre class="lang-vue">&lt;UiModal v-model:open=&quot;open&quot; title=&quot;编辑&quot; @cancel=&quot;onCancel&quot; @close=&quot;onClosed&quot;&gt;
+  …
+&lt;/UiModal&gt;</pre>
+<pre class="lang-ts">function onCancel(reason: ModalCloseReason) {
+  /* 点遮罩取消时先把草稿存一份，别让用户白填 */
+  if (reason === &quot;backdrop&quot;) draft.save();
+}
+
+function onClosed(reason: ModalCloseReason) {
+  if (reason === &quot;cancel&quot;) form.reset();
+}</pre>
+<h3 id="h3-插槽">插槽</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="插槽"><table class="table table--cards"><caption class="u-sr-only">插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th><th scope="col">替换掉什么</th><th scope="col">换来的效果</th></tr></thead><tbody><tr><td data-label="插槽">默认</td><td data-label="内容">正文</td><td data-label="替换掉什么">——</td><td data-label="换来的效果">中间可滚动区。任意内容：表单、表格、列表</td></tr><tr><td data-label="插槽"><code>#title</code></td><td data-label="内容">标题行内容</td><td data-label="替换掉什么"><code>title</code> 属性</td><td data-label="换来的效果">标题里加图标、状态徽章、标签；只放图标不行，读屏会失去名称</td></tr><tr><td data-label="插槽"><code>#footer</code></td><td data-label="内容">底部操作区</td><td data-label="替换掉什么"><code>okText</code> / <code>cancelText</code> 画出的按钮</td><td data-label="换来的效果">三个以上操作、不同按钮语气、按钮里带图标</td></tr></tbody></table></div>
+<p class="sub"><code>#footer</code> 替换的是<b>按钮</b>，不是规则：<code>okLoading</code> 为真时 Esc、遮罩、右上角 X 照样失效。</p>
+<p class="sub"><code>destroyOnClose</code> 为真时，默认插槽的内容在关闭后会被真的销毁 —— 表单里的值不会留到下次打开。</p>
+<h4>标题插槽</h4>
+<p class="sub"><code>#title</code> 替换默认的标题文字（<code>title</code> 属性）。值得替换的原因是标题那一行不止能放文字：加一个警示图标、加一个「不可恢复」徽章、加一条状态标签，都能在这里做。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-title-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal v-model:open=&quot;open&quot; ok-text=&quot;我已知晓&quot; cancel-text=&quot;取消&quot;&gt;
+  &lt;template #title&gt;
+    &lt;span class=&quot;dialog-title&quot;&gt;
+      &lt;UiIcon name=&quot;alert-triangle&quot; :size=&quot;20&quot; /&gt;
+      &lt;span&gt;删除这条记录？&lt;/span&gt;
+      &lt;span class=&quot;tag tag--error&quot;&gt;不可恢复&lt;/span&gt;
+    &lt;/span&gt;
+  &lt;/template&gt;
+
+  记录「2026-10 采购单」将从列表中永久移除，相关联的 3 条附件会一起删除。
+&lt;/UiModal&gt;</pre></div></div>
+<ul class="md-list"><li><code>.dialog-title</code> 不是组件提供的类，是示例里的三行 CSS：</li></ul>
+<pre class="lang-css">.dialog-title { display: inline-flex; align-items: center; gap: var(--space-2); }</pre>
+<p class="sub">不放这条，图标会和文字基线错开。徽章用的 <code>.tag</code> / <code>tag--error</code> 是框架自带标签类，四种语气：<code>tag--brand</code> / <code>tag--success</code> / <code>tag--warning</code> / <code>tag--error</code>。</p>
+<ul class="md-list"><li>标题元素本身是 <code>&lt;h2&gt;</code>，插槽内容是<b>行内</b>的 —— 这也是为什么需要上面那条 <code>inline-flex</code>。</li><li>标题仍然接在 <code>aria-labelledby</code> 上。所以插槽里<b>必须有文字</b>—— 只放一个图标，读屏打开面板时听不到这是哪个对话框。</li><li>替换后就不会再读 <code>title</code> 属性，两者不要同时写。</li></ul>
+<h4>自定义底部</h4>
+<p class="sub"><code>#footer</code> 替换默认的「取消 / 保存」。<b>替换能达到的效果</b>是操作数量与主次由你排：默认只有两个按钮、确定永远在右；换成三个时，「稍后设置」做成文字按钮、「重置为默认」做成描边、「保存」做实心，一眼能看出哪个是主操作。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="modal-footer-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiModal v-model:open=&quot;open&quot; title=&quot;调整配额&quot; :ok-loading=&quot;saving&quot;&gt;
+  &lt;UiInput v-model=&quot;quota&quot; label=&quot;每月调用上限&quot; suffix=&quot;万次&quot; /&gt;
+
+  &lt;template #footer&gt;
+    &lt;button class=&quot;btn btn--text&quot; type=&quot;button&quot; :disabled=&quot;saving&quot; @click=&quot;open = false&quot;&gt;
+      稍后设置
+    &lt;/button&gt;
+    &lt;button class=&quot;btn btn--outline&quot; type=&quot;button&quot; :disabled=&quot;saving&quot; @click=&quot;resetQuota&quot;&gt;
+      重置为默认
+    &lt;/button&gt;
+    &lt;button
+      class=&quot;btn btn--primary&quot;
+      :class=&quot;{ 'btn--loading': saving }&quot;
+      type=&quot;button&quot;
+      @click=&quot;saveQuota&quot;
+    &gt;保存&lt;/button&gt;
+  &lt;/template&gt;
+&lt;/UiModal&gt;</pre></div></div>
+<p class="sub"><b>「提交中不许关闭」不跟着还给你。</b> <code>ok-loading</code> 为真时，Esc、遮罩、右上角 X 仍然全部失效 —— 组件守的是「关闭途径」，与底部怎么画无关。但自己写的按钮要自己接 <code>:disabled</code>，否则它们看起来还能点。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>最多嵌套两层。</b> 第三层不会打开，控制台会说明原因。更深的流程请改成抽屉或分步页面。</li><li><b>确定按钮不自动关闭。</b> 这是刻意的：自动关就没机会显示提交中。校验失败、请求失败时保持打开，用户才能看到原因。</li><li><b><code>okLoading</code> 只拦「用户主动关闭」。</b> 父组件自己置 <code>open = false</code> 仍然生效 —— 否则请求结束后就关不掉了。</li><li><b>不提供静态方法</b>（<code>Modal.confirm()</code> 之类）。那类 API 要自己维护一份独立的挂载树与状态，也拿不到 <code>v-model</code> 带来的可撤销性。确认框直接写一个<code>UiModal</code> 只有几行。</li><li><b><code>okLoading</code> 期间不重算焦点。</b> 如果提交后把面板内容换成「成功」页，焦点需要自己管。</li><li><b>不能拖动。</b> 对话框的语义是「先处理这件事」，可拖动等于鼓励把它挪到一边。</li><li><b>没有任意宽度。</b> 只有四个尺寸档，与字号阶梯同一条规矩：档位之外不存在值。</li><li><b>不是抽屉。</b> 左右滑出的面板用 <code>UiDrawer</code>。</li><li><b>关闭动画跟随系统设置。</b> 系统开了「减少动态效果」时直接切换，没有单独开关。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>打开</b>：焦点自动移入。顺序是正文第一个表单控件 → 底部取消按钮 → 第一个可聚焦元素。<code>initialFocus</code> 可以指定。</li><li><b>Tab / Shift+Tab</b>：在面板内循环，不会跑到背后的页面。嵌套时只有最上层拦截，关掉内层外层自动恢复。</li><li><b>Esc</b>：关闭。<code>dismissOnEsc=&quot;false&quot;</code> 可以关掉这条；<code>okLoading</code> 为真时也会失效。</li><li><b>点遮罩</b>：关闭。<code>dismissOnBackdrop=&quot;false&quot;</code> 可以关掉。在内容里拖选文字、松手时落在遮罩上不算点击 —— 浏览器不触发 <code>click</code>，不会误关。</li><li><b>关闭后</b>：焦点回到打开它的那个按钮（<code>restoreFocus</code>）。</li><li><b>滚动</b>：打开期间页面本身不能滚，滚动条消失带来的宽度差会被补偿，页面不会横向抖一下。嵌套时计数，关掉内层不会提前解锁。</li><li><b>读屏</b>：<code>role=&quot;dialog&quot;</code> 由原生 <code>&lt;dialog&gt;</code> 提供；标题接 <code>aria-labelledby</code>，<code>description</code> 接 <code>aria-describedby</code>；提交中面板带 <code>aria-busy=&quot;true&quot;</code>。</li><li><b>动效</b>：电脑上是「淡入 + 上移 12px」，160–180ms；手机上整块从底滑入。退场动画跑完才真正移除，减动效时直接切换。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

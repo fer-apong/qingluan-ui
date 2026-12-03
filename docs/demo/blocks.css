@@ -1,0 +1,70 @@
+/* ============================================================
+   区块页舞台（block-*.html 共用：表单 / 登录 / 列表 / 详情）
+   ------------------------------------------------------------
+   只装「演示岛外面那层」。装配体内部的类在各自的 SFC 里，
+   随代码一起被使用方复制 —— 这里不出现装配内部的名字。
+
+   ⚠️ 与 .shapedemo 的刻意差异：不设 overflow。表单里的日历
+      面板要能伸出舞台下缘，overflow 一裁它就被切掉半截
+      （与浮层演示的同一条规矩：浮层伸出是设计的一部分）。
+   ============================================================ */
+@layer demo {
+  .blockdemo {
+    margin-top: 16px;
+    padding: 20px 20px 20px 24px;
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--border-brand);
+    border-radius: var(--radius-media);
+  }
+
+  /* 表单装配的限宽：真实项目里这一层由使用方的页面容器决定 */
+  .blockdemo__stage {
+    max-width: 720px;
+  }
+
+  /* 列表装配的舞台：只留上下呼吸，不吃横向内边距——
+     文档列 736px 再扣双层内边距就会把表格压到 640px 的卡片化
+     阈值上，桌面演示会意外变成卡片（实测踩过）。
+     表格与筛选行需要横向空间，窄屏的卡片化交给容器查询。 */
+  .blockdemo__list {
+    padding: var(--space-4) 0;
+  }
+
+  /* 详情装配的舞台：同列表的道理——信息区 8:4 两栏要横向空间，
+     不吃横向内边距，只留上下呼吸。 */
+  .blockdemo__detail {
+    padding: var(--space-4) 0;
+  }
+
+  /* 外壳装配的舞台：给壳一个固定高度模拟「一屏」——壳是
+     「侧栏全高 + 内容区独立滚动」的形态，没有高度就不成立。
+     高度链要补到挂载点：挂载 div 自身无高度，壳根的 height:100%
+     会相对它失效退化为内容高。壳内部自己管理滚动，纵向溢出
+     不会外溢；抽屉是 fixed 不受裁剪。 */
+  .blockdemo__shell {
+    height: 640px;
+  }
+  .blockdemo__shell > [data-demo] {
+    height: 100%;
+  }
+
+  /* 官网首屏的舞台：hero 根自带 min-height（素坯 640px），内容超出会
+     自然伸长——舞台只留纵向呼吸，不裁不夹（官网首屏是通栏形态，
+     横向内边距由装配自己给）。 */
+  .blockdemo__hero {
+    padding: var(--space-4) 0;
+  }
+
+  /* 登录舞台：模拟「一页」，底色用页面表面色。
+     高度必须是 min-height 而不是固定 height：真实登录页内容更高时
+     会向下长，固定 480px 时卡片（约 540px）伸出舞台下缘 46–74px，
+     直接压到下一节上 —— 本页实测过。align-content 让卡片在内容
+     不满一页时仍然垂直居中。 */
+  .blockdemo__auth {
+    min-height: 480px;
+    display: grid;
+    align-content: center;
+    background: var(--surface-subtle);
+    border-radius: var(--radius-media);
+  }
+}

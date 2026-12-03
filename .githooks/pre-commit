@@ -1,0 +1,42 @@
+#!/bin/sh
+# ============================================================
+# pre-commit · 提交前的文档可信度检查
+# ------------------------------------------------------------
+# 只跑「快且确定」的两条：参考文档是否在说假话、组件清单是否过期。
+# 目标 <100ms —— 提交前跑得慢的钩子一定会被 --no-verify 绕过。
+#
+# 完整检查（含测试、视口回归）在 npm run check:all，那是发布前的事。
+#
+# 安装方式：npm install 会自动接上（scripts/install-hooks.mjs）。
+# 手动装：git config core.hooksPath .githooks
+#
+# ⚠️ 可被 git commit --no-verify 跳过。它是默认拦截，不是绝对禁止。
+# ============================================================
+
+set -e
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || echo .)"
+cd "$REPO_ROOT"
+
+# 只检查「本次提交会动到的文件」是否涉及参考文档；完全无关的提交（比如只改
+# 一张图片）不该被文档规则拦住。
+STAGED="$(git diff --cached --name-only)"
+
+needs_truth_check() {
+  case "$STAGED" in
+    *DEVELOPMENT.md*|*AGENTS.md*|*docs-dev/*|*src/vue/*|*src/styles/*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+if needs_truth_check; then
+  node scripts/check-docs-truth.mjs || {
+    echo ""
+    echo "✗ 参考文档检查未通过，提交已中止。"
+    echo "  规则见仓库维护文档「文档怎么记」；确有必要跳过用：git commit --no-verify"
+    exit 1
+  }
+  node scripts/gen-dev-inventory.mjs --check || exit 1
+fi
+
+exit 0

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>列表页 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/blocks.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <h1>列表页</h1>
+    <p class="lead">后台系统的主体页面：筛选区 + 数据表 + 行选择批量删除，加载 / 空态 / 查询失败三态齐全。
+      <b>复制整段代码，把接缝换成你的列表接口</b>即可。装配自
+      <span class="mono">UiDataTable / UiPageHead / UiCollapse / UiSegmented / UiSkeleton / UiToast</span> 与发布类。</p>
+  </div>
+
+  <section>
+    <h2>① 外观</h2>
+    <p class="sub">可以直接操作：多行筛选（关键词、状态、提交日期区间）后点查询、点表头排序、勾选行做批量删除；搜索框输入 fail 体验查询失败。筛选区可收起；窄容器下自动卡片化。</p>
+
+    <div class="blockdemo">
+      <div class="blockdemo__list"><div data-demo="block-list"></div></div>
+    </div>
+
+    <pre data-block-source="DemoBlockList.vue">
+&lt;template&gt;
+  &lt;!-- 后台列表页装配（演示数据：审批后台）。
+       筛选区 + 数据表 + 行选择批量删除；加载 / 空态 / 查询失败三态齐全。 --&gt;
+  &lt;div class="list-page stack"&gt;
+    &lt;UiPageHead fluid compact title="审批列表" lead="筛选、排序、勾选与批量删除都在本地演示数据上完成。"&gt;
+      &lt;template #meta&gt;演示环境 · 不发起真实请求&lt;/template&gt;
+    &lt;/UiPageHead&gt;
+
+    &lt;UiCollapse :default-expanded="['filter']"&gt;
+      &lt;UiCollapseItem name="filter" title="筛选条件"&gt;
+        &lt;div class="list-page__filter"&gt;
+          &lt;div class="list-page__item"&gt;
+            &lt;label class="list-page__item-label" for="list-filter-kw"&gt;关键词&lt;/label&gt;
+            &lt;UiInput
+              id="list-filter-kw"
+              v-model="draft.keyword"
+              placeholder="搜索申请人或事项"
+              clearable
+              class="list-page__kw"
+              @keyup.enter="query"
+            /&gt;
+          &lt;/div&gt;
+          &lt;div class="list-page__item"&gt;
+            &lt;span class="list-page__item-label"&gt;状态&lt;/span&gt;
+            &lt;UiSegmented v-model="draft.status" :options="statusOptions" label="状态" /&gt;
+          &lt;/div&gt;
+          &lt;div class="list-page__item"&gt;
+            &lt;span class="list-page__item-label"&gt;提交日期&lt;/span&gt;
+            &lt;UiDatePicker v-model:range="draft.range" class="list-page__range" /&gt;
+          &lt;/div&gt;
+          &lt;div class="list-page__item list-page__filter-actions"&gt;
+            &lt;button type="button" class="btn btn--primary" :disabled="loading" @click="query"&gt;查询&lt;/button&gt;
+            &lt;button type="button" class="btn btn--outline" :disabled="loading" @click="reset"&gt;重置&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/UiCollapseItem&gt;
+    &lt;/UiCollapse&gt;
+
+    &lt;hr class="divider" /&gt;
+
+    &lt;!-- 批量工具条：勾选后出现。真实项目把批量删除换成你的批量接口 --&gt;
+    &lt;div v-if="selected.length" class="row row--end list-page__batch"&gt;
+      &lt;span class="list-page__picked"&gt;已选 {{ selected.length }} 项&lt;/span&gt;
+      &lt;button type="button" class="btn btn--outline" @click="selected = []"&gt;取消选择&lt;/button&gt;
+      &lt;button type="button" class="btn btn--danger" @click="batchRemove"&gt;批量删除&lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;UiSkeleton v-if="loading" preset="table" :rows="5" :columns="5" label="正在加载列表" /&gt;
+    &lt;UiDataTable
+      v-else
+      caption="审批列表"
+      :columns="columns"
+      :data="visibleRows"
+      row-key="id"
+      selectable
+      v-model:selected-keys="selected"
+      :page-size="5"
+      :page-sizes="[5, 10, 20]"
+    &gt;
+      &lt;template #cell-status="{ value }"&gt;
+        &lt;span class="tag" :class="statusTag[value] || 'tag--info'"&gt;{{ value }}&lt;/span&gt;
+      &lt;/template&gt;
+      &lt;template #cell-op&gt;
+        &lt;a href="#" class="list-page__link" @click.prevent="toast.info('演示环境：详情装配见区块 · 详情页')"&gt;详情&lt;/a&gt;
+      &lt;/template&gt;
+    &lt;/UiDataTable&gt;
+
+    &lt;!-- 提示容器整页一个：本页所有提示都在它里面渲染 --&gt;
+    &lt;UiToast /&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;script setup lang="ts"&gt;
+import { computed, onBeforeUnmount, reactive, ref } from "vue";
+import {
+  UiCollapse,
+  UiCollapseItem,
+  UiDataTable,
+  UiDatePicker,
+  UiInput,
+  UiPageHead,
+  UiSegmented,
+  UiSkeleton,
+  UiToast,
+  useToast,
+} from "ui-standards";
+
+/* ============================================================
+   列表页装配
+   ------------------------------------------------------------
+   装配要点：
+     · 筛选是表单式：改条件后点「查询」，列表才刷新；
+       「重置」清空条件并回到全量
+     · 筛选区用收起面板（默认展开，收起时已填条件保留）；
+       筛选条横排流式——标签与控件同行，放不下自动换排；
+       关键词框定宽，状态用分段按钮组
+     · 表格 UiDataTable：勾选列、排序、分页都由组件接管，
+       页面只提供 columns 与 data
+     · 勾选后出现批量工具条；删除在本地演示数据上完成
+     · 查询中显示骨架屏；查出的结果为空时表格自带空状态
+     · 「查询失败」可演示：搜索框输入 fail 再点查询
+
+   接真实数据要改三处：
+     allRows 的初始值（换成列表接口返回）、query 里的 setTimeout
+     （换成查询接口：成功更新 applied，失败 toast 并保留原列表）、
+     batchRemove 里的本地移除（换成批量接口，成功后刷新列表）。
+     详情链接的地址按页面的路由替换。
+
+   ⚠️ 卡片模式下表头隐藏，排序仅在表格形态可用；
+      数据权限与敏感字段过滤都在服务端做。
+   ============================================================ */
+
+const columns = [
+  { key: "name", label: "申请人" },
+  { key: "task", label: "事项" },
+  { key: "status", label: "状态" },
+  { key: "date", label: "提交日期", sortable: true },
+  { key: "op", label: "操作" },
+];
+
+const statusOptions = [
+  { value: "全部", label: "全部" },
+  { value: "通过", label: "通过" },
+  { value: "待审", label: "待审" },
+  { value: "驳回", label: "驳回" },
+];
+
+const statusTag: Record&lt;string, string&gt; = {
+  通过: "tag--success",
+  待审: "tag--info",
+  驳回: "tag--error",
+};
+
+/* 列表数据。真实项目换成列表接口返回；这里是一份本地演示数据 */
+const allRows = ref([
+  { id: "A-1024", name: "陈晓", task: "差旅报销", status: "通过", date: "2026-11-20" },
+  { id: "A-1025", name: "李冉", task: "设备采购", status: "待审", date: "2026-11-21" },
+  { id: "A-1026", name: "王冕", task: "合同用印", status: "通过", date: "2026-11-21" },
+  { id: "A-1027", name: "赵一鸣", task: "服务器扩容", status: "驳回", date: "2026-11-22" },
+  { id: "A-1028", name: "周雨", task: "培训报名", status: "通过", date: "2026-11-24" },
+  { id: "A-1029", name: "吴桐", task: "场地预订", status: "待审", date: "2026-11-24" },
+  { id: "A-1030", name: "陈晓", task: "设备采购", status: "待审", date: "2026-11-25" },
+]);
+
+/* 筛选条件与列表分开存：改条件后要点「查询」，列表才刷新 */
+const draft = reactive({
+  keyword: "",
+  status: "全部",
+  range: ["", ""] as [string, string],
+});
+const applied = ref({
+  keyword: "",
+  status: "全部",
+  range: ["", ""] as [string, string],
+});
+const selected = ref&lt;(string | number)[]&gt;([]);
+const loading = ref(false);
+
+const toast = useToast();
+
+/* 查询条件应用后的可见数据。换每页条数、翻页由表格内部管 */
+const visibleRows = computed(() =&gt; {
+  const kw = applied.value.keyword.trim().toLowerCase();
+  const st = applied.value.status;
+  const [start, end] = applied.value.range;
+  return allRows.value.filter((r) =&gt; {
+    const hitKeyword =
+      !kw || r.name.toLowerCase().includes(kw) || r.task.toLowerCase().includes(kw);
+    const hitStatus = st === "全部" || r.status === st;
+    const hitDate = (!start || r.date &gt;= start) &amp;&amp; (!end || r.date &lt;= end);
+    return hitKeyword &amp;&amp; hitStatus &amp;&amp; hitDate;
+  });
+});
+
+function query(): void {
+  if (loading.value) return;
+  const keyword = draft.keyword.trim().toLowerCase();
+  loading.value = true;
+  /* 模拟请求。真实项目换成查询接口：成功更新 applied，失败 toast 并
+     保留原列表。下面的分支模拟服务端「查询失败」响应。 */
+  window.setTimeout(() =&gt; {
+    loading.value = false;
+    if (keyword === "fail") {
+      toast.error("查询失败", { description: "演示环境：模拟服务端出错，列表保持原样" });
+      return;
+    }
+    applied.value = { keyword, status: draft.status, range: [...draft.range] };
+    selected.value = [];
+  }, 800);
+}
+
+function reset(): void {
+  draft.keyword = "";
+  draft.status = "全部";
+  draft.range = ["", ""];
+  applied.value = { keyword: "", status: "全部", range: ["", ""] };
+  selected.value = [];
+}
+
+function batchRemove(): void {
+  const count = selected.value.length;
+  if (!count) return;
+  /* 演示在本地数据上移除。真实项目换成批量接口，成功后刷新列表 */
+  allRows.value = allRows.value.filter((r) =&gt; !selected.value.includes(r.id));
+  selected.value = [];
+  toast.success(`已删除 ${count} 条`, { description: "演示环境：本地数据已移除" });
+}
+
+/* 组件卸载时清掉未关闭的提示：提示队列是全局单例，不随组件销毁 */
+onBeforeUnmount(() =&gt; toast.clear());
+&lt;/script&gt;
+
+&lt;style scoped&gt;
+/* 筛选条横排流式：多个筛选项挤一行，放不下列间 gap 换行——
+   行间距由行 gap 统一出，多排不会贴在一起。 */
+.list-page__filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+}
+
+/* 每个筛选项 = 标签 + 控件，标签与控件同行 */
+.list-page__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.list-page__item-label {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: var(--fs-ui);
+}
+
+/* 关键词框 / 区间选择器定宽——检索与日期都不是内容列 */
+.list-page__kw { width: 220px; }
+.list-page__range { width: 280px; }
+
+.list-page__filter-actions {
+  margin-left: auto;
+}
+
+.list-page__batch { align-items: center; }
+.list-page__picked {
+  color: var(--text-secondary);
+  font-size: var(--fs-ui);
+}
+
+.list-page__link {
+  color: var(--text-secondary);
+  text-underline-offset: 2px;
+}
+.list-page__link:hover { color: var(--text-heading); }
+&lt;/style&gt;
+</pre>
+  </section>
+
+  <section>
+    <h2>② 复制用法</h2>
+    <p class="sub"><span class="mono sec-ref">①</span> 的代码块就是这个区块的<b>完整单文件组件</b>，导入已按包名
+      <span class="mono">ui-standards</span> 写好，复制进项目注册路由即可用。演示数据在
+      <span class="mono">allRows</span> 里，接上你的列表接口即成。</p>
+    <div class="note"><b>复制之前先读代码里的三处接缝注释。</b><span class="mono">allRows</span> 的初始值
+      （换成列表接口返回）、<span class="mono">query</span> 里的
+      <span class="mono">setTimeout</span>（换成查询接口：成功更新筛选条件，失败 toast 并保留原列表）、
+      <span class="mono">batchRemove</span>（换成本地的批量删除接口调用）——
+      除此之外，详情链接的地址按你的路由替换。</div>
+    <div class="note">你走的如果是<b>服务端分页</b>（接口一次返回一页）：去掉
+      <span class="mono">page-size</span>，<span class="mono">data</span> 只放接口给的那一页，
+      翻页用外部的 UiPagination 接查询参数——组件原样显示接口给的那一页。</div>
+  </section>
+
+  <section>
+    <h2>③ 组成与数据入口</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="列表区块的组成与接缝">
+      <table class="table table--cards">
+        <caption>列表区块的组成件、职责与要替换的接缝</caption>
+        <thead>
+          <tr>
+            <th scope="col">装配件</th>
+            <th scope="col">职责</th>
+            <th scope="col">你要替换的接缝</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-label="装配件">UiPageHead（fluid）</th>
+            <td data-label="装配件">页头与内容共享左缘；标题与导语</td>
+            <td data-label="职责">标题文案、导语</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">筛选区（可收起）</th>
+            <td data-label="装配件"><span class="mono">UiCollapse</span> 收起面板（默认展开，收起时已填条件保留）；
+              关键词 <span class="mono">UiInput</span>、状态
+              <span class="mono">UiSegmented</span>（分段按钮组，含「全部」）、提交日期
+              <span class="mono">UiDatePicker</span>（区间）；
+              标签与控件同行；横排流式放不下自动换排（行间距行 gap 出）；表单式筛选——改条件后点
+              「查询」，列表才刷新</td>
+            <td data-label="职责">筛选字段按你的列表调整；查询换你的查询接口</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">UiDataTable</th>
+            <td data-label="装配件">表格结构、排序（提交日期可排）、勾选列、分页与每页条数（内置分页脚居右）、空状态全部由组件生成</td>
+            <td data-label="职责"><span class="mono">columns</span> 按你的列表字段改；行数据来自筛选结果</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">批量工具条</th>
+            <td data-label="装配件">勾选后出现：已选 N 项 + 取消选择 + 批量删除（<span class="mono">btn--danger</span>）</td>
+            <td data-label="职责">批量删除动作接你的批量接口；不需要批量操作就删掉工具条与
+              <span class="mono">selectable</span></td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">UiSkeleton（加载态）</th>
+            <td data-label="装配件">查询中以表格骨架替代列表，800 毫秒</td>
+            <td data-label="职责">无需替换（时长随你的接口体验调整）</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">UiToast + useToast</th>
+            <td data-label="装配件">查询失败与批量删除结果的反馈；容器整页只挂一个</td>
+            <td data-label="职责">无需替换</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>④ 交互与键盘</h2>
+    <p class="sub">以下行为属于这段装配本身；单组件的键盘细节看各组件页 ⑥ 段。</p>
+    <ul>
+      <li><b>Tab 顺序 = DOM 顺序</b>：筛选面板（收起时跳过）→ 工具条（勾选时）→ 表头 → 表格 → 分页。</li>
+      <li><b>搜索框内按 Enter 即查询</b>，与点查询按钮等效。</li>
+      <li><b>提交日期区间</b>：选起止日期后点查询过滤，区间外数据不显示。</li>
+      <li><b>排序</b>：点「提交日期」表头升序 / 降序翻转（<span class="mono">aria-sort</span> 播报方向）；
+        卡片模式下表头隐藏，排序仅在表格形态可用。</li>
+      <li><b>勾选与批量</b>：勾选行后工具条出现，支持全选（卡片模式为表格上方工具条）；
+        批量删除完成后勾选清空、列表就地更新。</li>
+      <li><b>查询中按钮与输入禁用</b>，骨架屏替代列表，防止重复提交。</li>
+      <li><b>查询失败保留原列表</b>，Toast 提示后可直接改条件重试。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>⑤ 边界</h2>
+    <ul>
+      <li><b>查询是模拟的。</b><span class="mono">setTimeout</span> 假装请求了 800 毫秒，不发真实请求；
+        搜索框输入 fail 会触发模拟的「查询失败」分支。列表数据是本地演示数据。</li>
+      <li><b>排序只在客户端。</b>对当前 <span class="mono">data</span> 排序；卡片模式下
+        表头隐藏，排序不可用。需要按全量数据排序时走服务端排序
+        （查询参数传排序字段），并去掉列定义里的
+        <span class="mono">sortable</span>。</li>
+      <li><b>批量删除是本地演示。</b>真实项目换成批量接口；「选中全部 N 条」的跨页全选不做。</li>
+      <li><b>详情页不在装配内。</b>操作列的「详情」是占位链接，地址按你的路由替换；
+        整页装配见「详情页」区块（与本块成对）。</li>
+      <li><b>列过滤与列拖拽重排不在组件能力内。</b>过滤走筛选区；列顺序由列定义书写顺序决定。</li>
+    </ul>
+  </section>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

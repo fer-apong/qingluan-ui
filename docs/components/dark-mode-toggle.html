@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiDarkModeToggle 明暗模式切换 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiDarkModeToggle 明暗模式切换</p>
+  </div>
+
+  <div class="component-doc" data-component="dark-mode-toggle">
+<h1>UiDarkModeToggle 明暗模式切换</h1>
+<p class="sub">在浅色、深色、跟随系统之间循环切换，写 <code>&lt;html data-theme&gt;</code>，偏好存 <code>localStorage</code>。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">工具条上一个圆形图标按钮，与主色选择（<code>UiBrandPicker</code>）并排同尺寸。图标跟着「用户选的模式」变：浅色是太阳，深色是月亮，跟随系统是显示器。</p>
+<p class="sub"><b>图标按用户选的模式画，不按实际生效的明暗画。</b> 所以系统是浅色时选「跟随系统」，看到的仍是显示器而不是太阳 —— 否则用户分不清自己是「手动选了浅色」还是「跟着系统」。</p>
+<p class="sub">点一下循环切换，整站明暗立即变化。下面这个按钮是真的：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="dark-mode-toggle"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDarkModeToggle /&gt;</pre></div></div>
+<p class="sub">它写的是 <code>&lt;html data-theme&gt;</code>，与主色（<code>data-brand</code>）是两条独立的轴。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiDarkModeToggle } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiDarkModeToggle /&gt;
+&lt;/template&gt;</pre>
+<p class="sub">放在页头工具条里。页面里放一次就够。</p>
+<h3 id="h3-防首屏闪白">防首屏闪白</h3>
+<p class="sub">组件在 <code>onMounted</code> 才接管，第一帧已经渲染过。<b>必须</b>把初始化脚本内联进 <code>&lt;head&gt;</code>，在样式之后、内容之前：</p>
+<pre class="lang-html">&lt;script&gt;
+  // 内容就是 THEME_INIT_SCRIPT，也可直接从包里导入再注入
+  (function(){try{var m=localStorage.getItem(&quot;ui-theme-mode&quot;)||&quot;system&quot;;var d=document.documentElement;if(m===&quot;light&quot;||m===&quot;dark&quot;){d.setAttribute(&quot;data-theme&quot;,m);}else{d.removeAttribute(&quot;data-theme&quot;);}}catch(e){}})();
+&lt;/script&gt;</pre>
+<p class="sub">跳过它就会看到白闪 —— 页面先按浅色画一帧，再跳到用户选过的深色。</p>
+<h3 id="h3-自己管状态">自己管状态</h3>
+<p class="sub">要同步到后端、或做「显式三选一」的界面时，用 <code>useTheme()</code>。返回的同样是 <code>ref</code>，脚本里要写 <code>.value</code>：</p>
+<pre class="lang-ts">import { useTheme } from &quot;ui-standards&quot;;
+
+const { mode, resolved, setMode, cycle } = useTheme({ defaultMode: &quot;dark&quot; });
+
+// mode.value      用户选的模式 &quot;light&quot; | &quot;dark&quot; | &quot;system&quot;
+// resolved.value  实际生效的明暗 &quot;light&quot; | &quot;dark&quot;（跟随系统时是系统的值）
+setMode(&quot;dark&quot;);   // 显式指定
+cycle();           // 按 浅色 → 深色 → 跟随系统 循环</pre>
+<p class="sub"><code>useTheme()</code> 还支持 <code>themeColor: { light, dark }</code>，把当前明暗同步到 <code>&lt;meta name=&quot;theme-color&quot;&gt;</code>，影响移动端浏览器的地址栏配色。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>defaultMode</code></td><td data-label="类型"><code>&quot;light&quot; | &quot;dark&quot; | &quot;system&quot;</code></td><td data-label="默认"><code>&quot;system&quot;</code></td><td data-label="说明">用户没手动切过时的默认模式</td></tr><tr><td data-label="属性"><code>storageKey</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;ui-theme-mode&quot;</code></td><td data-label="说明">localStorage 键名，同域多站时用来隔离</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub">无事件、无插槽。偏好自动存 <code>localStorage</code>；要拿切换回调或自己管状态，用 <code>useTheme()</code>（见 ② 段）。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不处理首屏闪白。</b> 组件在 <code>onMounted</code> 才接管，必须靠 ② 段那段<code>&lt;head&gt;</code> 内联脚本。</li><li><b>不跨标签页同步。</b> 另一个标签页切换后，本页不会跟着变 —— <code>useTheme()</code> 没有监听 <code>storage</code> 事件。要同步自己加监听。</li><li><b>不读后端偏好。</b> 只认 <code>localStorage</code>；服务端持久化要自己接。</li><li><b>不提供下拉式三选一。</b> 只有一个循环按钮。要显式列出三个选项，用<code>useTheme()</code> 自己搭 —— 那样也顺便解决了「按钮循环顺序难以预期」的问题。</li><li><b>不支持自定义图标。</b> 三个状态的图标固定。</li><li><b>只管明暗，不碰主色。</b> 主色是另一条轴，见 <code>UiBrandPicker</code>。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>点击循环：浅色 → 深色 → 跟随系统 → 浅色。<b>「跟随系统」排在最后</b>，这样从深色回到浅色只需再点一下，不必被强制经过系统态。</li><li>键盘：<code>Tab</code> 聚焦，<code>Enter</code> / <code>Space</code> 切换。</li><li><code>aria-label</code> 说明当前模式；跟随系统时还会说明实际生效的是深还是浅（如「外观：跟随系统（深色）」）。</li><li>写的是 <code>&lt;html data-theme&gt;</code>；<b>跟随系统时移除该属性</b>，让<code>prefers-color-scheme</code> 生效 —— 不是写成 <code>data-theme=&quot;system&quot;</code>。</li><li>系统偏好实时变化时，跟随模式下会立即响应，不需要刷新。</li><li>与主色那条轴互不干扰：深色 + 皇家紫可以同时生效。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

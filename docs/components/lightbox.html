@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiLightbox 图片灯箱 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiLightbox 图片灯箱</p>
+  </div>
+
+  <div class="component-doc" data-component="lightbox">
+<h1>UiLightbox 图片灯箱</h1>
+<p class="sub">点缩略图看大图。整屏黑底，可左右切换、点图看原始尺寸。</p>
+<p class="sub">商品图、单据查看、聊天图片、头像放大都用它 —— 它不依赖别的东西，单独就能用。</p>
+<h2 id="h2-外观">① 外观</h2>
+<h3 id="h3-多图-可左右切换">多图：可左右切换</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="lightbox-gallery"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiLightbox } from &quot;ui-standards&quot;;
+import type { LightboxImage } from &quot;ui-standards&quot;;
+
+const images: LightboxImage[] = [
+  { src: &quot;/gallery/1.jpg&quot;, alt: &quot;展台全景&quot;, caption: &quot;展台全景&quot; },
+  { src: &quot;/gallery/2.jpg&quot;, alt: &quot;产品特写&quot;, caption: &quot;点一下可以看原始尺寸&quot; },
+  { src: &quot;/gallery/3.jpg&quot;, alt: &quot;包装细节&quot; },
+  { src: &quot;/gallery/4.jpg&quot;, alt: &quot;现场照片&quot; },
+  { src: &quot;/gallery/5.jpg&quot;, alt: &quot;展台另一角&quot; },
+  { src: &quot;/gallery/6.jpg&quot;, alt: &quot;产品说明长图&quot;, caption: &quot;长图可以上下滚动&quot; },
+];
+
+const open = ref(false);
+const index = ref(0);
+
+function openAt(i: number) {
+  index.value = i;
+  open.value = true;
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button type=&quot;button&quot; @click=&quot;openAt(0)&quot;&gt;查看图片&lt;/button&gt;
+
+  &lt;UiLightbox
+    v-model:open=&quot;open&quot;
+    v-model:index=&quot;index&quot;
+    :images=&quot;images&quot;
+    label=&quot;图片查看&quot;
+  /&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub">顶部左侧是当前第几张（<code>2 / 6</code>），单张图片时不显示。右侧可以切换「原尺寸 / 适应屏幕」，以及关闭。左右两侧的箭头翻页，<code>Esc</code> 也能关。</p>
+<p class="sub"><b>张数不限。</b> 二十张的商品图库、两百张的相册都可以，用左右键翻。（时间线里一条记录最多放 4 张图，那是版式需要；灯箱没有这个限制。）</p>
+<h3 id="h3-单图-没有切换也没有计数">单图：没有切换也没有计数</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="lightbox-single"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiLightbox v-model:open=&quot;open&quot; :images=&quot;[images[0]!]&quot; label=&quot;单据查看&quot; /&gt;</pre></div></div>
+<p class="sub">只有一张图时，不显示「1 / 1」，也不显示左右箭头 —— 一个点了没反应的箭头比没有箭头更让人困惑。这是组件自己判断的，不用额外传什么。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiLightbox } from &quot;ui-standards&quot;;
+import type { LightboxImage } from &quot;ui-standards&quot;;
+
+const open = ref(false);
+const images: LightboxImage[] = [{ src: &quot;/receipt.jpg&quot;, alt: &quot;付款凭证&quot; }];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button type=&quot;button&quot; @click=&quot;open = true&quot;&gt;查看凭证&lt;/button&gt;
+  &lt;UiLightbox v-model:open=&quot;open&quot; :images=&quot;images&quot; label=&quot;付款凭证&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub">一个页面里放一个就够了，放在哪里都行 —— 它出现在整个屏幕之上，与触发它的按钮位置无关。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>open</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">是否打开。配 <code>v-model:open</code> 用</td></tr><tr><td data-label="属性"><code>images</code></td><td data-label="类型"><code>LightboxImage[]</code></td><td data-label="默认">必填</td><td data-label="说明">要看的图片。<b>张数不限</b>；只有一张时不显示切换与计数</td></tr><tr><td data-label="属性"><code>index</code></td><td data-label="类型"><code>number</code></td><td data-label="默认"><code>0</code></td><td data-label="说明">打开时停在第几张（从 0 数）。配 <code>v-model:index</code> 用；超出范围会自动纠正</td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">这组图片的名字，读屏用</td></tr><tr><td data-label="属性"><code>closeLabel</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;关闭&quot;</code></td><td data-label="说明">关闭按钮的名字，读屏用</td></tr></tbody></table></div>
+<h3 id="h3-lightboximage-字段"><code>LightboxImage</code> 字段</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="`LightboxImage` 字段"><table class="table table--cards"><caption class="u-sr-only">`LightboxImage` 字段</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>src</code></td><td data-label="类型"><code>string</code></td><td data-label="必填">是</td><td data-label="说明">图片地址</td></tr><tr><td data-label="字段"><code>alt</code></td><td data-label="类型"><code>string</code></td><td data-label="必填">是</td><td data-label="说明">图的替代文字，读不出来图时显示它。<b>纯装饰的图传空字符串</b></td></tr><tr><td data-label="字段"><code>caption</code></td><td data-label="类型"><code>string</code></td><td data-label="必填">否</td><td data-label="说明">底部说明。不传就用 <code>alt</code>；两者都没有就不显示这一行</td></tr></tbody></table></div>
+<h3 id="h3-装饰图-alt-传空字符串">装饰图：<code>alt</code> 传空字符串</h3>
+<p class="sub">旁边已经有文字说明的图，对读屏来说是多余的 —— <code>alt: &quot;&quot;</code> 会让它跳过。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="lightbox-decorative"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiLightbox } from &quot;ui-standards&quot;;
+import type { LightboxImage } from &quot;ui-standards&quot;;
+
+const open = ref(false);
+
+const images: LightboxImage[] = [
+  { src: &quot;/packaging.jpg&quot;, alt: &quot;&quot;, caption: &quot;包装示意：送货车与纸箱&quot; },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button type=&quot;button&quot; @click=&quot;open = true&quot;&gt;查看示意图&lt;/button&gt;
+  &lt;UiLightbox v-model:open=&quot;open&quot; :images=&quot;images&quot; label=&quot;包装示意&quot; /&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub"><code>alt</code> 是必填项，但可以传空字符串 —— <b>类型上逼你表态</b>，而不是漏写。漏写时读屏会去念文件名（「p-a-c-k-a-g-i-n-g 点 j-p-g」），比没有更糟。</p>
+<p class="sub"><code>caption</code> 仍然会显示，所以图上还是有说明文字。</p>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">什么时候发出</th></tr></thead><tbody><tr><td data-label="事件"><code>update:open</code></td><td data-label="参数"><code>(open: boolean)</code></td><td data-label="什么时候发出">打开或关闭时</td></tr><tr><td data-label="事件"><code>update:index</code></td><td data-label="参数"><code>(index: number)</code></td><td data-label="什么时候发出">左右切换时</td></tr><tr><td data-label="事件"><code>close</code></td><td data-label="参数">—</td><td data-label="什么时候发出">关闭动画结束之后。要等它彻底关掉再做下一件事时用它</td></tr></tbody></table></div>
+<h3 id="h3-close-等关闭真的完成"><code>close</code>：等关闭真的完成</h3>
+<p class="sub"><code>update:open</code> 在点击关闭的那一刻就发出，而 <code>close</code> 要等<b>淡出动画走完</b>。要做「关掉之后再打开另一层」这类串联动作，用 <code>close</code>。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="lightbox-close"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiLightbox } from &quot;ui-standards&quot;;
+import type { LightboxImage } from &quot;ui-standards&quot;;
+
+const open = ref(false);
+const closeCount = ref(0);
+const lastClosedAt = ref(&quot;&quot;);
+
+const images: LightboxImage[] = [
+  { src: &quot;/gallery/1.jpg&quot;, alt: &quot;展台全景&quot; },
+  { src: &quot;/gallery/2.jpg&quot;, alt: &quot;产品特写&quot; },
+];
+
+function onClosed() {
+  closeCount.value += 1;
+  lastClosedAt.value = `第 ${closeCount.value} 次`;
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button type=&quot;button&quot; @click=&quot;open = true&quot;&gt;查看图片&lt;/button&gt;
+  &lt;p class=&quot;sub&quot;&gt;已关闭 {{ closeCount }} 次。&lt;/p&gt;
+
+  &lt;UiLightbox
+    v-model:open=&quot;open&quot;
+    :images=&quot;images&quot;
+    label=&quot;关闭时机&quot;
+    @close=&quot;onClosed&quot;
+  /&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub"><b>没有插槽。</b> 灯箱的形态很固定：一张图、一个计数、两个按钮。留了插槽，每个项目都会排出自己的一套，反而不像同一个组件。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<p class="sub">这些是它<b>做不到</b>的事。提前知道能省不少时间。</p>
+<ul class="md-list"><li><b>不支持双指缩放、拖拽平移。</b> 单据、图纸这类高分辨率图，点一下切到原尺寸就能看清文字；再复杂的缩放手势在手机上也要另做一套。</li><li><b>没有缩略图条。</b> 图少时用不上，图多时一条放不下 —— 两百张的相册缩略图条要横向滚很久，比自己翻还慢。统一用左右键。</li><li><b>不能下载、不能在新窗口打开。</b> 那是浏览器的功能；需要就让用户右键或用浏览器自己的操作。</li><li><b>不能播放视频。</b> 视频有静音、进度、全屏这些控件，是另一件事。</li><li><b>图片列表为空时打开，会看到一个全黑的屏幕。</b> 组件不会拦你 —— 有些场景要先打开、数据随后才到。请在打开前确认有图。</li><li><b>特别长的图（高度超过宽度的 3 倍）不会缩到一屏高。</b> 那样一张手机滚动长截屏会被压成几十像素宽，什么都看不清。它在灯箱里是上下滚动着看的。</li><li><b>不会自动播放、不会自动翻页。</b> 看多久、看哪张，都由读者自己决定。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b><code>Esc</code></b> 关闭。</li><li><b><code>←</code> <code>→</code></b> 上一张 / 下一张。翻到最后一张再往后，会回到第一张。</li><li><b>点图片以外的地方</b> 关闭；<b>点图片本身不关闭</b> —— 读者是在看图，不是想关掉。</li><li><b>点图片</b> 在「适应屏幕 / 原尺寸」之间切换。切到原尺寸后，比屏幕大的图可以上下滚着看。图片本来就小于屏幕时，这个切换没有意义，顶部那个按钮会变成不可用。</li><li><b><code>Tab</code></b> 焦点始终在灯箱内循环，不会跑到背后的页面上。关闭后焦点回到打开它的那个按钮。</li><li><b>页面不会跟着滚。</b> 灯箱打开期间背后的页面锁住，关闭后回到原位置。</li><li><b>读屏</b>：会念出容器名字（<code>label</code>）和每张图的替代文字。「第几张 / 共几张」不单独播报 —— 翻页时数字一直在变，反复播报会盖住图片本身的描述。</li><li><b>系统开了「减少动态效果」时</b>，不做淡入淡出，直接出现。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

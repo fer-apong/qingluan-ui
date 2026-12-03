@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字体 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/typography.css">
+</head>
+<body>
+
+
+
+<div class="container">
+
+  <div class="head">
+    <h1>字体</h1>
+    <p class="lead">中英双语字体栈。中文用思源黑体、英文用 Geist，全部自托管——因为 <b>Google Fonts 在国内无法直连</b>，而访客全在国内。</p>
+  </div>
+
+  <section>
+    <h2>01 字体栈</h2>
+    <p class="sub">顺序即优先级。写在 <span class="mono">tokens.css</span> 的 <span class="mono">--font-sans</span>，全站引用变量。</p>
+    <div class="stack">
+      <div class="row hi"><span class="n">1</span><span class="f">"Geist"</span><span class="why">拉丁字母 + 数字 · 自托管 68 KB</span></div>
+      <div class="row hi"><span class="n">2</span><span class="f">"PingFang SC"</span><span class="why">中文 · 苹果设备系统自带，0 KB</span></div>
+      <div class="row hi"><span class="n">3</span><span class="f">"Noto Sans SC"</span><span class="why">中文 · Windows / 安卓，自托管</span></div>
+      <div class="row fb"><span class="n">4</span><span class="f">"Microsoft YaHei"</span><span class="why">字体加载失败时兜底</span></div>
+      <div class="row fb"><span class="n">5</span><span class="f">"Helvetica Neue", Arial</span><span class="why">非中文环境兜底</span></div>
+      <div class="row fb"><span class="n">6</span><span class="f">sans-serif</span><span class="why">通用族，必须写</span></div>
+    </div>
+    <pre><span class="c">&lt;!-- 页面侧：引一次入口样式即可，字体栈自动生效 --&gt;</span>
+&lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"/src/styles/index.css"</span>&gt;
+
+<span class="c">&lt;!-- 之后所有元素都继承这个栈，不需要逐个指定 font-family --&gt;</span>
+&lt;h1&gt;页面标题&lt;/h1&gt;      <span class="c">&lt;!-- 中文思源 / 英文 Geist --&gt;</span>
+&lt;p&gt;正文段落&lt;/p&gt;        <span class="c">&lt;!-- 同上，按字符自动分配 --&gt;</span>
+
+<span class="c">/* 要改字体栈本身，改 src/styles/tokens.css 的这一段 */</span>
+<span class="k">--font-sans</span>:
+  "Geist", "PingFang SC", "Noto Sans SC",
+  "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;</pre>
+
+    <h3>等宽栈必须显式带上中文字体</h3>
+    <p class="sub">这是最容易漏的一条：<code>monospace</code> 看起来是「通用族，应该什么都能显示」，
+      但在中文 Windows 上，汉字会被交给<b>宋体</b>。</p>
+    <div class="textdemo">
+      <div class="textdemo__lab">实际渲染 · 同样的中英混排，两种等宽声明的区别</div>
+      <div class="monopair">
+        <span class="monopair__tag">✗</span>
+        <span class="monopair__decl">font-family: monospace;</span>
+        <span class="monopair__sample mono-bad">型号 A1 · 共 12 项 · 思源</span>
+        <span class="monopair__why">汉字落到宋体，与周围黑体割裂</span>
+      </div>
+      <div class="monopair">
+        <span class="monopair__tag">✓</span>
+        <span class="monopair__decl">font-family: var(--font-mono);</span>
+        <span class="monopair__sample mono-good">型号 A1 · 共 12 项 · 思源</span>
+        <span class="monopair__why">汉字与正文同为黑体，只是等宽</span>
+      </div>
+    </div>
+    <pre><span class="c">&lt;!-- 要显示代码 / 编号时，用 .mono 或原生标签，字体栈已含中文回退 --&gt;</span>
+&lt;code&gt;SKU-2026-001&lt;/code&gt;                <span class="c">&lt;!-- 行内代码 --&gt;</span>
+&lt;span class=<span class="k">"mono"</span>&gt;型号 A1&lt;/span&gt;              <span class="c">&lt;!-- 等宽标注 --&gt;</span>
+&lt;pre&gt;&lt;code&gt;const x = 1;&lt;/code&gt;&lt;/pre&gt;        <span class="c">&lt;!-- 代码块 --&gt;</span>
+
+<span class="c">/* 这三个都会命中 --font-mono，其中已带中文回退，
+   所以「型号 A1」里的汉字不会掉成宋体。 */</span></pre>
+    <div class="note warn">
+      <b>这不是审美偏好，是「字体突然变了」的故障。</b>代码块里的中文注释、<code>.mono</code> 标注的中文、
+      中英混排的「思源」「12 项」这类字，都会在宋体里和周围的思源黑体割裂 ——
+      宋体是衬线体，笔画细、横细竖粗，混在一段黑体里非常显眼。
+      <br><br>
+      <b>实测证据（80px 渲染「思源」的黑色像素数）：</b>上面那个 ✗ 写法是 <b>2585</b>，
+      与纯宋体的 2585 <b>完全相同</b> —— 说明中文确实落到了宋体。
+      而 ✓ 写法的 3991 与思源黑体自身的 3991 精确一致（雅黑为 4299）。
+      一个数字就能判断中文到底走了哪个字体。
+      <br><br>
+      <b>把中文字体放在 <code>monospace</code> 之前不会破坏对齐。</b>汉字的字面本来就是固定宽度，
+      西文仍然优先命中系统等宽字体，两件事互不影响。
+    </div>
+    <div class="note">
+      <b>同理，不要把中英混排的「结论」放进等宽字体。</b>指标卡里的「思源 ✓」「12 项」不是代码，
+      应该用无衬线字体 + <code>font-variant-numeric: tabular-nums</code>（数字等宽）。
+      用等宽字体会让这些中文掉到宋体，与同一张卡里的黑体混排，割裂感明显。
+    </div>
+    <div class="note">
+      <b>不要写 <code>-apple-system</code> 在最前。</b>很多人习惯这么写，但那会让苹果设备用 San Francisco（英文界面字体）而不是苹方。本规范想要的是苹方。
+    </div>
+  </section>
+
+  <section>
+    <h2>02 浏览器怎么选字</h2>
+    <p class="sub">这是排顺序的唯一依据：<b>浏览器按每个字符独立挑选字体</b>，不是整段挑一个。
+      对每个字符，从左往右找第一个「包含这个字符」的字体。下面三类字符分别落到了哪个字体。</p>
+    <div class="mech">
+      <div class="seq" id="seq"></div>
+    </div>
+    <div class="note">
+      <b>这条机制推出两个结论。</b>
+      <br>第一，想让某个字体只负责英文，就把它写在<b>中文字体前面</b>——中文它没有，自然落给后面的中文字体。Geist 就是这样工作的。
+      <br>第二，如果排在前面的字体中英文都覆盖（苹方就是），它会全接手，后面的字体根本不会被加载。所以苹果设备上不会下载思源。
+    </div>
+
+    <h3>为什么中文看起来比英文「虚」</h3>
+    <p class="sub">这不是字体没选对，也不是字重没生效。两个字体都是真正的可变字体
+      （两个字体文件的 wght 轴都是 <b>100–900</b>；本规范把思源的声明范围收窄到
+      400–700，原因见第 06 节。实测 400/500/600 的墨量依次递增）。
+      <b>原因是汉字把 6–20 笔塞进同一个字面框</b>，拉丁字母通常只有 1–4 笔，所以同一字号下每笔必然更细。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="为什么中文看起来比英文「虚」">
+      <table class="table table--cards">
+<caption class="u-sr-only">为什么中文看起来比英文「虚」</caption>
+        <thead><tr><th scope="col">字重</th><th scope="col" class="num">中文竖笔 / em</th><th scope="col" class="num">Geist 竖笔 / em</th><th scope="col">差距</th></tr></thead>
+        <tbody>
+          <tr><td class="k" data-label="字重">400</td><td class="num" data-label="中文竖笔 / em">0.075</td><td class="num" data-label="Geist 竖笔 / em">0.085</td><td class="no" data-label="差距">细 12% —— 并排看得出</td></tr>
+          <tr class="hl"><td class="k" data-label="字重">425</td><td class="num" data-label="中文竖笔 / em">0.085</td><td class="num" data-label="Geist 竖笔 / em">0.090</td><td class="ok" data-label="差距">基本等粗（中文补偿 25 单位）</td></tr>
+          <tr><td class="k" data-label="字重">500</td><td class="num" data-label="中文竖笔 / em">0.095</td><td class="num" data-label="Geist 竖笔 / em">0.110</td><td class="no" data-label="差距">又拉开 14% —— 同步加粗没用</td></tr>
+          <tr><td class="k" data-label="字重">600</td><td class="num" data-label="中文竖笔 / em">0.110</td><td class="num" data-label="Geist 竖笔 / em">0.130</td><td class="no" data-label="差距">细 15%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note warn">
+      <b>关键：中英文一起调字重，差距不会缩小。</b>两者同比例增长，比例差是字体设计决定的，始终约 12–15%。
+      要在同一行里让它们等粗，只能给中文单独补偿 25–50 个单位 —— 可变字体才做得到。
+      <br><br>
+      本节开头的选字演示就是这么做：中文 <code>font-weight: 425</code>、拉丁 <code>400</code>。
+      <b>425 不是新增的字重档位</b>，而是「中英混排时的光学补偿」，
+      只在同一行里需要两者等粗时用；层级仍然只走 400 / 500 / 600 / 700 四档（见第 06 节）。
+    </div>
+    <pre><span class="c">&lt;!-- 本节开头的三格演示，结构就是这三组 --&gt;</span>
+&lt;div class=<span class="k">"mech"</span>&gt;
+  &lt;div class=<span class="k">"seq"</span>&gt;
+    &lt;div class=<span class="k">"grp grp--zh"</span>&gt;
+      &lt;span class=<span class="k">"grp__chars"</span>&gt;中文汉字&lt;/span&gt;   <span class="c">&lt;!-- font-weight: 425 --&gt;</span>
+      &lt;span class=<span class="k">"grp__meta"</span>&gt;中文字体&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=<span class="k">"grp grp--lat"</span>&gt;
+      &lt;span class=<span class="k">"grp__chars"</span>&gt;Latin&lt;/span&gt;
+      &lt;span class=<span class="k">"grp__meta"</span>&gt;Geist&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=<span class="k">"grp grp--num"</span>&gt;
+      &lt;span class=<span class="k">"grp__chars"</span>&gt;2026&lt;/span&gt;
+      &lt;span class=<span class="k">"grp__meta"</span>&gt;Geist（数字也用拉丁字体）&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+    <div class="note">
+      <b>这组类只用于本页演示，不随包发布。</b>它是为了在页面上放大展示「中文比拉丁细」
+      这一现象而临时搭的。真实项目里不需要这一层 —— 425 补偿只在需要中英严格等粗的
+      局部排版中才有意义，那时直接在样式里写 <code>font-weight: 425</code> 即可，
+      不必引入任何类。
+    </div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="为什么中文看起来比英文「虚」">
+      <table class="table table--cards">
+<caption class="u-sr-only">为什么中文看起来比英文「虚」</caption>
+        <thead><tr><th scope="col">场景</th><th scope="col">中文</th><th scope="col">拉丁</th><th scope="col">依据</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="场景">正文（16px 以上）</td><td data-label="中文">400</td><td data-label="拉丁">400</td><td data-label="依据">字号够大，12% 的差距可以接受，也符合正文的轻盈感</td></tr>
+          <tr><td class="k" data-label="场景">界面小字（14px）</td><td class="ok" data-label="中文">500</td><td data-label="拉丁">400</td><td data-label="依据">小字号下灰边占比从 72.7% 降到 66.4%，明显更实</td></tr>
+          <tr><td class="k" data-label="场景">辅助信息（12px）</td><td class="ok" data-label="中文">500–600</td><td data-label="拉丁">400</td><td data-label="依据">400 档有 <b>79.2%</b> 的像素是灰边，已经糊了；抬到 500 降到 68.9%</td></tr>
+          <tr><td class="k" data-label="场景">展示大字（24px 以上）</td><td data-label="中文">400–600</td><td data-label="拉丁">400–600</td><td data-label="依据">笔画形态看得清，按层级需要选即可</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>三条提高中文清晰度的手段，按性价比排序：</b>
+      <br><br>
+      <b>① 字号下限。</b>中文正文不小于 16px。12px 中文的灰边像素占 79%，怎么调都糊 —— 这不是渲染问题，是笔画密度决定的。
+      <br><br>
+      <b>② 小字号加一档字重。</b>14px 及以下的中文用 500，能显著减少灰边。因为此时目标是「看得清」，不是「轻盈」。
+      <br><br>
+      <b>③ 不要在 macOS 上给整站加 <code>-webkit-font-smoothing: antialiased</code>。</b>
+      它会把字重整体压细，英文还能看，中文会明显发灰。中文站应保持系统默认（亚像素抗锯齿）。
+    </div>
+    <div class="note">
+      <b>苹方和思源本身够清晰，不需要换字体。</b>两者都是为屏幕阅读设计的现代黑体，并且都有完整的可变字重。
+      如果仍然觉得不锐利，先按上面三条调整；换字体（例如鸿蒙 Sans、MiSans、阿里巴巴普惠体）只在
+      「需要在小字号下更粗壮」时才有意义，而且要<b>整批替换</b>，不能和现有字体混用。
+    </div>
+  </section>
+
+  <section>
+    <h2>03 中文字体：为什么是思源黑体</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="中文字体：为什么是思源黑体">
+      <table class="table table--cards">
+<caption class="u-sr-only">中文字体：为什么是思源黑体</caption>
+        <thead><tr><th scope="col">方案</th><th scope="col" class="num">首次下载</th><th scope="col">字重</th><th scope="col">授权</th><th scope="col">结论</th></tr></thead>
+        <tbody>
+          <tr><td data-label="方案">系统字体栈（雅黑 / 苹方）</td><td class="num ok" data-label="首次下载">0 KB</td><td class="no" data-label="字重">Windows 仅 400/700</td><td data-label="授权">随系统</td><td data-label="结论">零成本，但字重受限、跨设备不一致</td></tr>
+          <tr><td data-label="方案">思源黑体整包自托管</td><td class="num no" data-label="首次下载">16.9 MB</td><td class="ok" data-label="字重">400–700 可变</td><td class="ok" data-label="授权">SIL OFL</td><td data-label="结论">太重，首屏不可接受</td></tr>
+          <tr class="hl"><td data-label="方案">思源黑体分包自托管</td><td class="num" data-label="首次下载">约 1 MB</td><td class="ok" data-label="字重">400–700 可变</td><td class="ok" data-label="授权">SIL OFL</td><td data-label="结论">按需取包，内容随便变，零维护</td></tr>
+          <tr><td data-label="方案">中文精确子集</td><td class="num ok" data-label="首次下载">156 KB</td><td class="ok" data-label="字重">400–700 可变</td><td class="ok" data-label="授权">SIL OFL</td><td class="no" data-label="结论">只含当前页面的字，接 API 后新字会掉字体</td></tr>
+          <tr><td data-label="方案">Google Fonts CDN</td><td class="num" data-label="首次下载">约 800 KB</td><td class="ok" data-label="字重">400–700</td><td class="ok" data-label="授权">SIL OFL</td><td class="no" data-label="结论">国内直连不通，不可用</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>为什么不用微软雅黑：</b>它只有 Light / Regular / Bold 三档，<b>400 和 700 之间是空的</b>。我们需要的 500 / 600 在 Windows 上会掉档，同一标题在不同电脑上字重都不一样。思源黑体是可变字体（文件本身 100–900），400–700 连续无缺口。
+      <br><br>
+      <b>中文字体的体积几乎只由字形数量决定，没有捷径。</b>实测：533 字 = 156 KB，3870 字 = 1042 KB，6878 字 = 1836 KB。分包方案一个页面约 1 MB（随文字量浮动），这不是实现问题，是中文的本质成本。
+      <br><br>
+      <b>为什么不做精确子集：</b>156 KB 只含当前页面的字，同事接上 API 后一旦出现新字就会掉回系统字体，同一篇文章里两种字体混排——那比 1 MB 严重得多。
+    </div>
+    <p class="sub">落地就是两个字：把分包目录放到 <span class="mono">assets/fonts/noto-sans-sc/</span>，
+      <span class="mono">fonts.css</span> 里 101 条 <span class="mono">@font-face</span> 已经按
+      <span class="mono">unicode-range</span> 分好，浏览器只下载页面用到的字所在的那几个分包。
+      不需要在页面里额外做任何事。</p>
+    <pre><span class="c">&lt;!-- 页面侧只有一件事：引一次样式入口，中文字体按需下载 --&gt;</span>
+&lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"/src/styles/index.css"</span>&gt;
+
+<span class="c">&lt;!-- 用 npm 安装时改在 JS 入口引一次 --&gt;</span>
+<span class="k">import</span> <span class="c">'ui-standards/styles'</span>
+
+<span class="c">&lt;!-- 之后正常写 HTML，不需要给元素加任何字体类 --&gt;</span>
+&lt;p&gt;这段文字的中文会自动使用思源黑体。&lt;/p&gt;</pre>
+  </section>
+
+  <section>
+    <h2>04 苹方：能写进栈，不能自托管</h2>
+    <p class="sub">这件事要分成两件不同的事来看——很多团队在这里卡住，是因为把「引用系统字体」和「嵌入字体文件」混为一件。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="苹方：能写进栈，不能自托管">
+      <table class="table table--cards">
+<caption class="u-sr-only">苹方：能写进栈，不能自托管</caption>
+        <thead><tr><th scope="col">做法</th><th scope="col">能不能</th><th scope="col">原因</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="做法">把苹方写进字体栈</td><td class="ok" data-label="能不能">可以</td><td data-label="原因">只是引用系统已装字体，不涉及复制文件</td></tr>
+          <tr class="no"><td data-label="做法">把苹方文件放进服务器自托管</td><td class="no" data-label="能不能">不可以</td><td data-label="原因"><b>苹方是苹果授权字体，未授权网页嵌入</b></td></tr>
+          <tr><td data-label="做法">用苹果设备看到苹方</td><td class="ok" data-label="能不能">可以</td><td data-label="原因">macOS / iOS 系统自带，0 KB</td></tr>
+          <tr class="no"><td data-label="做法">用 Windows 看到苹方</td><td class="no" data-label="能不能">不可以</td><td data-label="原因">系统没装，自动落到后面的思源</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>「不能保证所有用户都看到苹方」是对的，但这不影响把它放在栈首——那是只赚不赔的选择。</b>
+      能用的设备用到（还省下约 1 MB 的中文分包），不能用的自动降级到思源，而降级后的思源和苹方同属现代黑体、风格接近，
+      不会出现「一个站两种气质」的割裂。
+      <br><br>
+      <b>唯一要注意的是排序：</b>苹方要排在思源<b>之前</b>，且<b>不能</b>把 <code>-apple-system</code> 放在它前面
+      （那会让苹果设备用 SF 而不是苹方）。完整栈见第 01 节。
+      <pre><span class="c">/* 栈顺序写在 src/styles/tokens.css 的 --font-sans 里，页面不用管 */</span>
+
+<span class="c">/* ✓ 苹方在思源之前，-apple-system 不参与 */</span>
+<span class="k">--font-sans</span>: "Geist", "PingFang SC", "Noto Sans SC", …;
+
+<span class="c">/* ✗ -apple-system 在最前：苹果设备改用 SF，苹方被跳过 */</span>
+<span class="x">--font-sans</span>: -apple-system, "PingFang SC", "Noto Sans SC", …;</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>05 英文字体：Geist</h2>
+    <p class="sub">Vercel 出品，SIL OFL 可商用，可变字体一个文件覆盖 100–900 全部字重，68 KB。斜体另有一支（73 KB），只在使用到西文斜体时才下载。</p>
+    <div class="note">
+      <b>选它的原因：</b>以商业无衬线 <b>Suisse Int'l</b>（cap 0.725、笔画覆盖率 27.7%）为度量基准，Geist 的 cap 差 0.015、笔画覆盖率 27.3%，两项在所有候选里都最小。
+      <br><br>
+      <b>斜体是配套的真字面</b>，不是浏览器合成的倾斜 —— 这也是 <code>&lt;em&gt;</code>
+      在西文里能直接用斜体的前提。思源黑体没有斜体字形，中日韩那一路仍按直立处理。
+    </div>
+
+    <h3>选型是怎么做的：度量对比</h3>
+    <p class="sub">拿候选字体与目标商业字体做度量对比，两项差最小的胜出。这个方法可以直接复用——
+      <b>cap 高度</b>决定大写字母和汉字的视觉大小是否一致，<b>笔画覆盖率</b>决定混排时英文会不会发虚。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="选型是怎么做的：度量对比">
+      <caption class="u-sr-only">选型是怎么做的：度量对比</caption>
+        <thead><tr><th scope="col">字体</th><th scope="col" class="num">cap</th><th scope="col" class="num">x-height</th><th scope="col" class="num">cap 差</th><th scope="col" class="num">笔画</th><th scope="col">授权</th><th scope="col">与基准的关系</th></tr></thead>
+        <tbody>
+          <tr><td data-label="字体">Suisse Int'l ★基准</td><td data-label="cap" class="num">0.725</td><td data-label="x-height" class="num">0.538</td><td data-label="cap 差" class="num">—</td><td data-label="笔画" class="num">27.7%</td><td data-label="授权" class="no">商业</td><td data-label="与基准的关系">该网站在用</td></tr>
+          <tr><td data-label="字体"><b>Geist</b></td><td data-label="cap" class="num">0.710</td><td data-label="x-height" class="num">0.530</td><td data-label="cap 差" class="num ok">-0.015</td><td data-label="笔画" class="num ok">27.3%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="与基准的关系" class="ok"><b>整体最接近 · 已采纳</b></td></tr>
+          <tr><td data-label="字体">Switzer</td><td data-label="cap" class="num">0.685</td><td data-label="x-height" class="num">0.522</td><td data-label="cap 差" class="num no">-0.040</td><td data-label="笔画" class="num ok">27.4%</td><td data-label="授权" class="ok">免费商用</td><td data-label="授权">笔画几乎一致，cap 偏矮</td></tr>
+          <tr><td data-label="字体">Archivo</td><td data-label="cap" class="num">0.686</td><td data-label="x-height" class="num">0.526</td><td data-label="cap 差" class="num no">-0.039</td><td data-label="笔画" class="num ok">27.1%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="授权">笔画接近，cap 偏矮</td></tr>
+          <tr><td data-label="字体">Public Sans</td><td data-label="cap" class="num">0.723</td><td data-label="x-height" class="num">0.517</td><td data-label="cap 差" class="num ok">-0.002</td><td data-label="笔画" class="num mid">24.6%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="授权">cap 一致，笔画略轻</td></tr>
+          <tr><td data-label="字体">Noto Sans</td><td data-label="cap" class="num">0.714</td><td data-label="x-height" class="num">0.536</td><td data-label="cap 差" class="num ok">-0.011</td><td data-label="笔画" class="num mid">22.5%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="授权">与思源同族</td></tr>
+          <tr><td data-label="字体">Manrope</td><td data-label="cap" class="num">0.720</td><td data-label="x-height" class="num">0.540</td><td data-label="cap 差" class="num ok">-0.005</td><td data-label="笔画" class="num no">21.6%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="授权">度量近，笔画最轻</td></tr>
+          <tr><td data-label="字体">Hanken Grotesk</td><td data-label="cap" class="num">0.697</td><td data-label="x-height" class="num">0.493</td><td data-label="cap 差" class="num no">-0.028</td><td data-label="笔画" class="num mid">23.5%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="授权">偏小</td></tr>
+          <tr><td data-label="字体">Source Sans 3</td><td data-label="cap" class="num">0.660</td><td data-label="x-height" class="num">0.478</td><td data-label="cap 差" class="num no">-0.065</td><td data-label="笔画" class="num mid">22.6%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="授权">差最远</td></tr>
+          <tr><td data-label="字体">思源黑体（中文基准）</td><td data-label="cap" class="num">0.726</td><td data-label="x-height" class="num">0.527</td><td data-label="cap 差" class="num ok">+0.001</td><td data-label="笔画" class="num">33.6%</td><td data-label="授权" class="ok">SIL OFL</td><td data-label="与基准的关系">—</td></tr>
+        </tbody>
+      
+    </div>
+    <pre><span class="c">&lt;!-- Geist 随 index.css 一起加载，页面侧同样不需要额外操作 --&gt;</span>
+&lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"/src/styles/index.css"</span>&gt;
+
+<span class="c">&lt;!-- 纯英文站换轻量入口：不含中文分包，字体 68 KB（用到斜体再加 73 KB） --&gt;</span>
+&lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"/src/styles/latin.css"</span>&gt;
+
+<span class="c">&lt;!-- 之后拉丁字母与数字自动使用 Geist，无需指定 font-family --&gt;</span>
+&lt;p&gt;Acme Technology 2026&lt;/p&gt;</pre>
+    <p class="sub">复核一个候选字体时，这两项在自己项目里就能量：</p>
+    <pre><span class="c">/* 在浏览器控制台里量 cap 高度与笔画覆盖率 */</span>
+<span class="k">const</span> ctx = document.createElement(<span class="k">'canvas'</span>).getContext(<span class="k">'2d'</span>);
+ctx.font = <span class="k">'100px "Geist"'</span>;
+<span class="k">const</span> cap = ctx.measureText(<span class="k">'H'</span>).actualBoundingBoxAscent / 100;
+<span class="c">// 笔画覆盖率：把候选字渲染成 canvas，统计非透明像素占比</span></pre>
+    <div class="note">
+      <b>两个可复用的发现。</b>
+      <br><br>
+      <b>一、基准商业字体与思源黑体的度量几乎重合</b>（cap 0.725 vs 0.726，x-height 0.538 vs 0.527）。
+      这不是巧合——两者同属新怪诞体路线。这也解释了中英混排为什么协调：
+      <b>选英文候选时，能和思源黑体的度量对上的，方向就对了</b>。
+      <br><br>
+      <b>二、笔画覆盖率比 cap 更容易踩坑。</b>Public Sans 的 cap 与基准几乎一致（差 0.002），
+      但笔画只有 24.6%（基准 27.7%），混排时英文明显比中文虚一档。只看 cap 会选错——
+      <b>两项都要看，笔画覆盖率是更常被忽略的那一项</b>。
+    </div>
+    <div class="note warn">
+      <b>个别候选的具体坑（供二次选型参考）：</b>Switzer 笔画最像基准，但 cap 矮 0.040，
+      全大写标题会明显偏小；Public Sans 的 cap 最匹配，但笔画轻一档。
+      <br><br>
+      <b>要不要买商业字体：</b>基准那支按站点 + 字重 + 年计费，五档字重全买是持续支出（Web 授权通常按年续费）。
+      视觉差距在小字号和常规排版下几乎看不出来，<b>先用免费替代</b>，客户后期确有更高要求再谈采购。
+    </div>
+  </section>
+
+  <section>
+    <h2>06 字号体系</h2>
+    <p class="sub">阶梯分两段：<b>显示级</b>管标题与营销位，<b>界面级</b>管控件与正文。
+      两段的步进规律不同，所以不能合成一张表。</p>
+
+    <div class="fs">
+      <div class="fs__group">显示级 <span>标题、营销位 —— 步进大，越往上跳得越开</span></div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-display</code><span>56 / 1.15 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-display);line-height:var(--lh-display);font-weight:600;letter-spacing:-.02em">让协作更简单</div>
+        <div class="fs__use">首页主视觉、大数字<br>一屏不超过一处</div>
+        <div class="fs__code"><b>&lt;h1 class="page-head__title display-title"&gt;</b> 首页主视觉<br>或 <b>font-size:var(--fs-display)</b></div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-h1</code><span>44 / 1.2 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-h1);line-height:1.2;font-weight:600;letter-spacing:-.01em">产品中心 <span class="lat">Products</span></div>
+        <div class="fs__use">页面主标题<br>每页一个</div>
+        <div class="fs__code"><b>&lt;h1&gt;</b> 页面主标题</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-h2</code><span>32 / 1.3 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-h2);line-height:1.3;font-weight:600">笔记本电脑 <span class="lat">Laptop</span></div>
+        <div class="fs__use">区块标题<br>一个区块一个</div>
+        <div class="fs__code"><b>&lt;h2&gt;</b> 区块标题</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-h3</code><span>24 / 1.35 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-h3);line-height:1.35;font-weight:600">专注产品研发</div>
+        <div class="fs__use">卡片组标题、弹窗标题</div>
+        <div class="fs__code"><b>&lt;h3&gt;</b> 卡片组、弹窗标题</div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-h4</code><span>20 / 1.4 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-h4);line-height:1.4;font-weight:600">型号 A1 · 标准版</div>
+        <div class="fs__use">卡片标题、列表项主文</div>
+        <div class="fs__code"><b>&lt;h4&gt;</b> 或 <b>.card__title</b></div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-lead</code><span>18 / 1.75 / 400</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-lead);line-height:var(--lh-body)">提供稳定、可查证的产品信息与技术支持。</div>
+        <div class="fs__use">导语、摘要、图文大卡正文</div>
+        <div class="fs__code"><b>.page-head__lead</b> 导语</div>
+      </div>
+
+      <div class="fs__group">界面级 <span>控件与正文 —— 只有 4 档，刻意少</span></div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-body</code><span>16 / 1.75 / 400</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-body);line-height:var(--lh-body)">主要从事企业软件产品的筛选、集成与推广，服务超过 200 家企业客户。</div>
+        <div class="fs__use">正文默认<br>大号控件（48px 高：<code>.input--lg</code> <code>.btn--lg</code>）</div>
+        <div class="fs__code">&lt;p&gt; 默认，<b>不必写</b></div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-ui</code><span>14 / 1.5 / 400–500</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-ui);line-height:var(--lh-ui)">请输入产品名称或编号 · 立即咨询</div>
+        <div class="fs__use"><b>界面主力</b>：输入框、按钮、下拉、标签页、表格、表单标签、分段控件</div>
+        <div class="fs__code"><b>.input</b> <b>.btn</b> <b>.field__label</b></div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-sm</code><span>12 / 1.6 / 400</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-sm);line-height:1.6;color:var(--text-secondary)">更新于 2026-10-16 · 帮助文字与错误提示</div>
+        <div class="fs__use">帮助文字、错误提示、徽章、元信息、次要说明</div>
+        <div class="fs__code"><b>.field__hint</b> <b>.tag</b> <b>&lt;small&gt;</b></div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-xs</code><span>10 / 1.5 / 400</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-xs);line-height:1.5;color:var(--text-secondary)">SKU-2026-001 · 0 / 250 / 500 / 750 / 1000</div>
+        <div class="fs__use">刻度数字、图标内文字（<code>.file__icon</code>）、素材来源标注</div>
+        <div class="fs__code"><b>.file__icon</b> 刻度数字</div>
+      </div>
+    </div>
+
+    <h3>三种写法，按场景选</h3>
+    <p class="sub">上表最后一列已经给出每档的通常写法。这里有三种途径，
+      分别对应「有现成标签」「有现成组件类」「两者都没有」。</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="三种写法，按场景选">
+      <table class="table table--cards">
+<caption class="u-sr-only">三种写法，按场景选</caption>
+        <thead><tr><th scope="col">场景</th><th scope="col">写法</th><th scope="col">例子</th></tr></thead>
+        <tbody>
+          <tr class="hl">
+            <td data-label="场景">块级标题，有语义</td>
+            <td data-label="写法">直接用标签</td>
+            <td data-label="例子"><code>&lt;h1&gt;</code> · <code>&lt;h2&gt;</code> · <code>&lt;h3&gt;</code> · <code>&lt;h4&gt;</code></td>
+          </tr>
+          <tr class="hl">
+            <td data-label="场景">已有对应的组件</td>
+            <td data-label="写法">用组件类</td>
+            <td data-label="例子"><code>.page-head__lead</code> · <code>.card__title</code> · <code>.field__hint</code></td>
+          </tr>
+          <tr>
+            <td data-label="场景">两者都没有（自定义区块）</td>
+            <td data-label="写法">直接写 token</td>
+            <td data-label="例子"><code>font-size: var(--fs-h2); line-height: var(--lh-heading);</code></td>
+          </tr>
+          <tr>
+            <td data-label="场景">一行文字里强调几个字</td>
+            <td data-label="写法">用行内强调类</td>
+            <td data-label="例子"><code>.text-strong</code> · <code>.text-em</code> · <code>.text-mark</code> · <code>.text-larger</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>display 这档具体怎么写</h3>
+    <p class="sub">它没有对应标签，也没有内置组件，<b>三种途径都要用到</b>：
+      结构用类、字号与行高写 token、字重用字重 token。</p>
+
+    <div class="textdemo textdemo--hero">
+      <div class="textdemo__lab">实际渲染 · 下面两段代码合起来的结果</div>
+      <h1 class="page-head__title display-title">让协作更简单</h1>
+      <p class="page-head__lead">一句话说明产品解决什么问题。</p>
+      <button class="btn btn--primary btn--lg">免费试用</button>
+    </div>
+
+    <pre><span class="c">&lt;!-- 结构：首屏主视觉区块 --&gt;</span>
+&lt;section class=<span class="k">"section"</span>&gt;
+  &lt;div class=<span class="k">"container"</span>&gt;
+    &lt;h1 class=<span class="k">"page-head__title display-title"</span>&gt;让协作更简单&lt;/h1&gt;
+    &lt;p class=<span class="k">"page-head__lead"</span>&gt;一句话说明产品解决什么问题。&lt;/p&gt;
+    &lt;button class=<span class="k">"btn btn--primary btn--lg"</span>&gt;免费试用&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</pre>
+
+    <pre><span class="c">/* 样式：一个修饰类，叠加在 .page-head__title 之上。
+   写在项目样式表里，页面里不写字面值。 */</span>
+<span class="k">.display-title</span> {
+  font-size: var(--fs-display);      <span class="c">/* 56 */</span>
+  line-height: var(--lh-display);    <span class="c">/* 1.15 —— 大字必须收紧 */</span>
+  font-weight: var(--fw-semibold);   <span class="c">/* 600 */</span>
+  letter-spacing: -0.02em;           <span class="c">/* 大字号要收字距 */</span>
+}
+
+<span class="c">/* 手机要收一档：56px 在 390px 屏上一行只放得下 6 个字，
+   稍长一点的标题就会折成三行、占满首屏。 */</span>
+<span class="k">@media</span> (max-width: 767px) {
+  <span class="k">.display-title</span> { font-size: var(--fs-h1); line-height: 1.2; }
+}</pre>
+
+    <div class="note">
+      <b>display 档有两个必须配的东西。</b>
+      <br><br>
+      <b>① 行高 1.15。</b>比标题的 1.3 更紧。字越大，行距按比例看越松 ——
+      56px 配 1.3 会显得上下空洞，56px 配 1.15 的视觉密度才和 16px 配 1.75 相当。
+      <br><br>
+      <b>② 字距 -0.02em。</b>大字号下每个字的固有字距被同比放大，
+      不收会产生「散架」感。这是显示字号的常规处理，h2 及以下不需要。
+      <br><br>
+      <b>一屏不超过一处。</b>它占的高度接近首屏三分之一，出现两次以上就不再是「主视觉」。
+    </div>
+
+    <h3>一行里强调几个字</h3>
+    <p class="sub">块级标签不能放进段落中间，这时用行内强调类。它们只改字重或颜色，
+      <b>不改变字号所在的行盒</b> —— 除了 <code>.text-larger</code>，它自带压行高。</p>
+    <div class="textdemo">
+      <div class="textdemo__lab">实际渲染 · 与下方代码逐句对应</div>
+      <p>本周共处理 <span class="text-strong">12,480</span> 单，
+        其中 <span class="text-mark">3 单异常</span>，
+        同比增长 <span class="text-em">18%</span>。</p>
+      <p>月度目标是 <span class="text-larger">50,000</span> 单。</p>
+      <p>订单号 <span class="text-mono">SO-2026-1042</span> 已发货。</p>
+    </div>
+
+    <pre>&lt;p&gt;本周共处理 &lt;span class=<span class="k">"text-strong"</span>&gt;12,480&lt;/span&gt; 单，
+  其中 &lt;span class=<span class="k">"text-mark"</span>&gt;3 单异常&lt;/span&gt;，
+  同比增长 &lt;span class=<span class="k">"text-em"</span>&gt;18%&lt;/span&gt;。&lt;/p&gt;
+
+&lt;p&gt;月度目标是 &lt;span class=<span class="k">"text-larger"</span>&gt;50,000&lt;/span&gt; 单。&lt;/p&gt;
+
+&lt;p&gt;订单号 &lt;span class=<span class="k">"text-mono"</span>&gt;SO-2026-1042&lt;/span&gt; 已发货。&lt;/p&gt;</pre>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="一行里强调几个字">
+      <table class="table table--cards">
+<caption class="u-sr-only">一行里强调几个字</caption>
+        <thead><tr><th scope="col">类</th><th scope="col">效果</th><th scope="col">用在哪</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="mono" data-label="类">.text-strong</td><td data-label="效果">字重 600</td><td data-label="用在哪">数字、关键词加重</td></tr>
+          <tr><td class="mono" data-label="类">.text-em</td><td data-label="效果">品牌色 + 500</td><td data-label="用在哪">已有字重、不能再加粗时上色</td></tr>
+          <tr class="hl"><td class="mono" data-label="类">.text-mark</td><td data-label="效果">浅底深字</td><td data-label="用在哪">需要一眼看到的关键值</td></tr>
+          <tr><td class="mono" data-label="类">.text-larger</td><td data-label="效果">20px + 行高 1</td><td data-label="用在哪">正文里放大的单个数字或词</td></tr>
+          <tr><td class="mono" data-label="类">.text-mono</td><td data-label="效果">等宽 + 12px</td><td data-label="用在哪">编号、代码、度量值</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note warn">
+      <b>行内不要放大到 24px 以上。</b>实测：正文 16px / 行高 1.75 时单行 28px，
+      塞入 24px 的行内文字后行盒变成 42px（1.5 倍），44px 则变成 105px（3.75 倍），
+      段落中间出现大空洞。所以 <code>.text-larger</code> 的上限是 20px 且强制
+      <code>line-height: 1</code>。更大的字属于块级标题，用 <code>&lt;h3&gt;</code>。
+    </div>
+    <div class="note">
+      <b>不提供 <code>.text-h1</code> 这类按尺寸命名的类。</b>它们会让人用
+      <code>&lt;div class="text-h1"&gt;</code> 代替 <code>&lt;h1&gt;</code>，标题语义随之丢失
+      —— 读屏软件和搜索引擎都读不到文档结构。尺寸需要精确控制时，写
+      <code>font-size: var(--fs-h2)</code> 即可，token 本来就是公开的。
+    </div>
+
+    <h3>语义标签已接管默认样式</h3>
+    <p class="sub">这四个标签不需要加类，浏览器默认会掉出刻度，所以统一收回到 token。</p>
+    <div class="textdemo">
+      <div class="textdemo__lab">实际渲染 · 标签原样写，不加任何类</div>
+      <p>库存 <strong>128 件</strong>，本次<em>仅限线上渠道</em>，<small>价格含税，运费另计</small>。</p>
+      <p>发货截止 <mark>10 月 24 日 18:00</mark>，逾期顺延至下个工作日。</p>
+    </div>
+    <pre>&lt;p&gt;库存 &lt;strong&gt;128 件&lt;/strong&gt;，本次&lt;em&gt;仅限线上渠道&lt;/em&gt;，
+  &lt;small&gt;价格含税，运费另计&lt;/small&gt;。&lt;/p&gt;
+
+&lt;p&gt;发货截止 &lt;mark&gt;10 月 24 日 18:00&lt;/mark&gt;，逾期顺延至下个工作日。&lt;/p&gt;</pre>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="语义标签已接管默认样式">
+      <table class="table table--cards">
+<caption class="u-sr-only">语义标签已接管默认样式</caption>
+        <thead><tr><th scope="col">标签</th><th scope="col">浏览器默认</th><th scope="col">本规范</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="mono" data-label="标签">&lt;strong&gt; / &lt;b&gt;</td><td data-label="浏览器默认">700</td><td data-label="本规范">600（<code>--fw-semibold</code>），把 700 留给大数字</td></tr>
+          <tr><td class="mono" data-label="标签">&lt;em&gt;</td><td data-label="浏览器默认">斜体（中文为合成倾斜）</td><td data-label="本规范">西文真斜体 + 500；中日韩直立 + 500（关掉合成倾斜）</td></tr>
+          <tr class="hl"><td class="mono" data-label="标签">&lt;small&gt;</td><td data-label="浏览器默认">0.833em（13.33px）</td><td data-label="本规范">12px（<code>--fs-sm</code>），落回阶梯</td></tr>
+          <tr><td class="mono" data-label="标签">&lt;mark&gt;</td><td data-label="浏览器默认">浏览器黄底</td><td data-label="本规范">品牌浅底 + 深字，深色模式自动翻转</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <b>为什么界面级只有 4 档。</b>相邻 1px 的两档在中文里几乎看不出差别，
+      却会让「这里该用 13 还是 14」变成无谓的选择。刻度一多，组件层就会各自
+      发明 13.5、14.5 这类值，最后没有任何一处落在阶梯上 —— 字号体系等于失效。
+    </div>
+    <div class="note">
+      <b>唯一允许的例外是第 02 节的 425。</b>它不参与层级划分，只用于中英混排的
+      光学补偿。层级表达仍然只用 400 / 500 / 600 / 700。
+    </div>
+
+    <div class="note">
+      <b>行高两个要点。</b>
+      <br><br>
+      <b>① 中文行高必须比英文大。</b>汉字没有升降部（英文的 g、p、y 有下伸），
+      密排时字与字之间没有视觉间隔，1.5 会挤成一片。正文用 <code>--lh-body</code>（1.75）。
+      <br><br>
+      <b>② 控件里的单行文字用 <code>--lh-ui</code>（1.5）。</b>控件高度是固定的，
+      行高按正文的 1.75 算会让文字偏下——1.5 在 40px 高的控件里正好居中。
+    </div>
+
+    <div class="note">
+      <b>不用 300 细体。</b>Windows 上小字号细体渲染会发虚，20px 以下尤其明显。
+      字重只用 400 / 500 / 600 / 700 四档。
+    </div>
+
+    <h3>为什么不把中文声明为 100–900</h3>
+    <p class="sub">字体文件本身支持全轴，是我们在 <span class="mono">fonts.css</span> 里
+      主动收窄到 <span class="mono">400 700</span>。这是刻意的约束，不是能力限制。</p>
+    <div class="textdemo">
+      <div class="textdemo__lab">实际渲染 · 全部 28px，只有字重不同</div>
+      <div class="wproof">
+        <span class="wproof__k">200</span>
+        <span class="wproof__v" style="font-weight:200">思源黑体 Aa 12</span>
+        <span class="wproof__r">夹到 400 · 与下一行完全一样</span>
+      </div>
+      <div class="wproof">
+        <span class="wproof__k">400</span>
+        <span class="wproof__v" style="font-weight:400">思源黑体 Aa 12</span>
+        <span class="wproof__r">声明范围下限</span>
+      </div>
+      <div class="wproof">
+        <span class="wproof__k">425</span>
+        <span class="wproof__v" style="font-weight:425">思源黑体 Aa 12</span>
+        <span class="wproof__r">区间内 · 中英等粗补偿</span>
+      </div>
+      <div class="wproof">
+        <span class="wproof__k">700</span>
+        <span class="wproof__v" style="font-weight:700">思源黑体 Aa 12</span>
+        <span class="wproof__r">声明范围上限</span>
+      </div>
+      <div class="wproof">
+        <span class="wproof__k">900</span>
+        <span class="wproof__v" style="font-weight:900">思源黑体 Aa 12</span>
+        <span class="wproof__r">夹到 700 · 与上一行完全一样</span>
+      </div>
+    </div>
+    <pre><span class="c">&lt;!-- 页面里写任何字重都不会报错，超出范围会被夹到边界 --&gt;</span>
+
+&lt;p&gt;正文 400&lt;/p&gt;                              <span class="c">&lt;!-- 正常 --&gt;</span>
+&lt;button class=<span class="k">"btn"</span>&gt;按钮 500&lt;/button&gt;           <span class="c">&lt;!-- 正常 --&gt;</span>
+&lt;strong&gt;强调 700&lt;/strong&gt;                       <span class="c">&lt;!-- 正常 --&gt;</span>
+
+&lt;span style=<span class="k">"font-weight:200"</span>&gt;看似细体&lt;/span&gt;   <span class="c">&lt;!-- 实际渲染为 400 --&gt;</span>
+&lt;span style=<span class="k">"font-weight:900"</span>&gt;看似超粗&lt;/span&gt;   <span class="c">&lt;!-- 实际渲染为 700 --&gt;</span>
+
+<span class="c">/* 后两项不要用 —— 声明范围 400–700 之外的值会被浏览器静默夹到边界，
+   看到的效果与写的数字不符。 */</span></pre>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="为什么不把中文声明为 100–900">
+      <table class="table table--cards">
+<caption class="u-sr-only">为什么不把中文声明为 100–900</caption>
+        <thead><tr><th scope="col">写法</th><th scope="col" class="num">实测墨量</th><th scope="col">实际生效</th></tr></thead>
+        <tbody>
+          <tr><td class="mono" data-label="写法">font-weight: 200</td><td class="num" data-label="实测墨量">5714</td><td class="no" data-label="实际生效">被夹到 400</td></tr>
+          <tr><td class="mono" data-label="写法">font-weight: 425</td><td class="num" data-label="实测墨量">6091</td><td class="ok" data-label="实际生效">落在区间内，正常生效</td></tr>
+          <tr><td class="mono" data-label="写法">font-weight: 900</td><td class="num" data-label="实测墨量">8517</td><td class="no" data-label="实际生效">被夹到 700</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub">（墨量 = 80px 渲染「思源」的非透明像素数；400 档为 5714、700 档为 8517）</p>
+    <div class="note warn">
+      <b>字重只声明 400–700，有三个原因：</b><b>①</b> 100–300 的细体在 12–14px 下糊成灰雾
+      （实测墨量只有 400 档的 45%）；<b>②</b> 800–900 没有对应的语义角色，声明了就会有人用；
+      <b>③</b> 声明 <span class="mono">font-weight: 900</span> 不报错，浏览器安静地夹到 700 ——
+      错误被藏起来，用户以为规范支持这个档位。
+    </div>
+
+    <div class="note">
+      <b>这一节讲的是「单个元素用多大字」，不涉及「一篇文章怎么排」。</b>
+      标题之间该隔多远、段落用什么间距、列表怎么缩进、引用与提示块长什么样 ——
+      这些组合规则在「基础 → <a href="typesetting.html" class="link-brand">排版</a>」，
+      那里也解释了为什么长文里的标题比产品页低一档。
+    </div>
+  </section>
+
+  <section>
+    <h2>07 字重与对齐</h2>
+    <p class="sub">思源黑体与 Geist 都是可变字体，四档字重都是真实字形，不是合成加粗。
+      每个字重在<b>两个字号</b>下各看一遍：大字号看笔画形态，小字号看会不会糊。
+      竖笔实测与中文补偿的做法见第 02 节。</p>
+
+    <div class="card card--pad">
+      <div class="wrow">
+        <div class="w">
+          <span class="tag">400</span>
+          <span>
+            <span class="big" style="font-weight:400">示例科技 Acme Technology 0123456789</span>
+            <span class="small" style="font-weight:400;display:block">正文与控件默认 · 请输入产品名称或编号 01234</span>
+          </span>
+        </div>
+        <div class="w">
+          <span class="tag">500</span>
+          <span>
+            <span class="big" style="font-weight:500">示例科技 Acme Technology 0123456789</span>
+            <span class="small" style="font-weight:500;display:block">按钮、标签、字段名 · 立即咨询 01234</span>
+          </span>
+        </div>
+        <div class="w">
+          <span class="tag">600</span>
+          <span>
+            <span class="big" style="font-weight:600">示例科技 Acme Technology 0123456789</span>
+            <span class="small" style="font-weight:600;display:block">标题、表头、行内强调 · 产品中心 01234</span>
+          </span>
+        </div>
+        <div class="w">
+          <span class="tag">700</span>
+          <span>
+            <span class="big" style="font-weight:700">示例科技 Acme Technology 0123456789</span>
+            <span class="small" style="font-weight:700;display:block">只用于小字号徽标里的单个字 · 见下方 700 行</span>
+          </span>
+        </div>
+      </div>
+      <p class="sub" style="margin-top:var(--space-4)">逐行检查中英文在<b>同一行、同一字重</b>下的粗细是否一致。
+        中英文粗细不匹配时，第一眼的感觉是「英文偏轻」——那是拉丁字体的常态，需要单独校准。</p>
+    </div>
+
+    <h3>四档字重分别落在哪些控件上</h3>
+    <p class="sub">下图全都是<b>真实控件</b>，不是加了字重的假文字 —— 它们的粗细就是上面那四档。
+      <b>用这些元素时不需要写 <code>font-weight</code></b>，样式已经带上了。</p>
+
+    <div class="wmap">
+      <div class="wmap__row">
+        <div class="wmap__k"><span class="tag">400</span><code>--fw-regular</code></div>
+        <div class="wmap__demo">
+          <p class="wmap__p">正文段落</p>
+          <input class="input wmap__input" placeholder="输入框">
+          <table class="wmap__mini">
+<caption class="u-sr-only">四档字重分别落在哪些控件上</caption>
+            <tr><th scope="col">表头 600</th><td>单元格 400</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="wmap__row">
+        <div class="wmap__k"><span class="tag">500</span><code>--fw-medium</code></div>
+        <div class="wmap__demo">
+          <button class="btn btn--primary" type="button">主按钮</button>
+          <span class="tag">标签</span>
+          <label class="field__label">字段名</label>
+          <button class="tabs__tab" type="button">标签页</button>
+        </div>
+      </div>
+
+      <div class="wmap__row">
+        <div class="wmap__k"><span class="tag">600</span><code>--fw-semibold</code></div>
+        <div class="wmap__demo">
+          <span class="wmap__h">小标题 h3</span>
+          <span class="card__title">卡片标题</span>
+          <span>行内 <strong>强调</strong></span>
+        </div>
+      </div>
+
+      <div class="wmap__row">
+        <div class="wmap__k"><span class="tag">700</span><code>--fw-bold</code></div>
+        <div class="wmap__demo wmap__demo--badges">
+          <span class="wmap__badge"><span class="file__icon">PDF</span><span class="wmap__cap">文件类型 · 整块都是 700</span></span>
+          <span class="wmap__badge"><span class="field__error">格式不对</span><span class="wmap__cap">粗的是「!」小方块，后面文字 400</span></span>
+          <span class="wmap__badge"><span class="img-credit">示例图 · 摄于 2026</span><span class="wmap__cap">粗的是「源」小方块，后面文字 400</span></span>
+        </div>
+        <div class="wmap__note">只用在<b>10px 左右的小徽标</b>里：字形这么小时，
+          600 在彩色底上撑不住，需要再加一档。<b>不用于标题、正文、按钮。</b></div>
+      </div>
+    </div>
+
+    <pre><span class="c">&lt;!-- 上面这些控件直接写标签和类，字重自动带上 --&gt;</span>
+&lt;button class=<span class="k">"btn btn--primary"</span>&gt;主按钮&lt;/button&gt;   <span class="c">&lt;!-- 500 --&gt;</span>
+&lt;h3&gt;小标题&lt;/h3&gt;                                  <span class="c">&lt;!-- 600 --&gt;</span>
+&lt;strong&gt;强调&lt;/strong&gt;                             <span class="c">&lt;!-- 600 --&gt;</span>
+
+<span class="c">&lt;!-- 自建区块（没有现成类）时，在样式表里定义一次，页面只写类名 --&gt;</span>
+&lt;div class=<span class="k">"stat-card__title"</span>&gt;自建卡片标题&lt;/div&gt;</pre>
+    <pre><span class="k">.stat-card__title</span> { font-weight: <span class="k">var(--fw-semibold)</span>; }</pre>
+
+    <div class="note">
+      <b>什么时候需要自己写。</b>只有一种情况：做一个<b>全新的</b>区块，既没有对应标签、
+      也没有现成组件类。这时按第 02 节的四档取 token ——
+      正文 400、控件 500、标题 600，700 基本轮不到。
+      <br><br>
+      <b>写 token 而不是裸数字。</b><code>var(--fw-semibold)</code> 与 <code>600</code>
+      当前等价，但将来调整字重阶梯时，token 会跟着变，裸数字不会。
+    </div>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="四档字重分别落在哪些控件上">
+      <table class="table table--cards">
+<caption class="u-sr-only">四档字重分别落在哪些控件上</caption>
+        <thead><tr><th scope="col">字重</th><th scope="col">token</th><th scope="col">承担它的元素与类</th><th scope="col">什么时候直接写</th></tr></thead>
+        <tbody>
+          <tr class="hl">
+            <td class="k" data-label="字重">400</td>
+            <td class="mono" data-label="token">--fw-regular</td>
+            <td class="mono" data-label="承担它的元素与类">&lt;p&gt; · &lt;td&gt; · .input · .card__text</td>
+            <td data-label="什么时候直接写">正文默认，<b>不需要写</b></td>
+          </tr>
+          <tr class="hl">
+            <td class="k" data-label="字重">500</td>
+            <td class="mono" data-label="token">--fw-medium</td>
+            <td class="mono" data-label="承担它的元素与类">.btn · .tag · .field__label · .tabs__tab · .upload__title · .file__name · .pagination__item</td>
+            <td data-label="什么时候直接写">自建控件需要「界面强调」时</td>
+          </tr>
+          <tr class="hl">
+            <td class="k" data-label="字重">600</td>
+            <td class="mono" data-label="token">--fw-semibold</td>
+            <td class="mono" data-label="承担它的元素与类">&lt;h1&gt;–&lt;h4&gt; · &lt;th&gt; · &lt;strong&gt; · .card__title · .empty__title · .choice-card__title · .text-strong</td>
+            <td data-label="什么时候直接写">自建标题、行内强调</td>
+          </tr>
+          <tr>
+            <td class="k" data-label="字重">700</td>
+            <td class="mono" data-label="token">--fw-bold</td>
+            <td class="mono" data-label="承担它的元素与类">.file__icon · .field__error::before · .img-credit::before</td>
+            <td data-label="什么时候直接写"><b>只用于小徽标里的单字</b>，不用于标题与正文</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>08 加载策略</h2>
+    <pre><span class="c">&lt;!-- Geist 正体：预加载，让它和 CSS 并行下载 --&gt;</span>
+&lt;link rel=<span class="k">"preload"</span> as=<span class="k">"font"</span> type=<span class="k">"font/woff2"</span> <span class="k">crossorigin</span>
+      href=<span class="k">"/assets/fonts/latin/Geist-Variable.woff2"</span>&gt;
+
+<span class="c">&lt;!-- 斜体不要 preload：没有 &lt;em&gt; / &lt;i&gt; 的页面用不到它，</span>
+<span class="c">     @font-face 会在第一个斜体字符出现时才去取 --&gt;</span>
+
+<span class="c">&lt;!-- 中文字体：同样不 preload，由 index.css 里的 @font-face</span>
+<span class="c">     按 unicode-range 自动按需下载 --&gt;</span>
+&lt;link rel=<span class="k">"stylesheet"</span> href=<span class="k">"/src/styles/index.css"</span>&gt;</pre>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="四档字重分别落在哪些控件上">
+      <table class="table table--cards">
+<caption class="u-sr-only">加载策略</caption>
+        <thead><tr><th scope="col">规则</th><th scope="col">做法</th><th scope="col">原因</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="规则">Geist 预加载</td><td data-label="做法">preload + <code>crossorigin</code></td><td data-label="原因"><b>crossorigin 必须写</b>——字体请求按 CORS 处理，漏掉会导致预加载被丢弃、字体下两次</td></tr>
+          <tr><td data-label="规则">Geist 斜体</td><td data-label="做法">不 preload</td><td data-label="原因">独立文件，只在页面出现斜体字符时下载；预加载会让所有页面都付这 73 KB</td></tr>
+          <tr><td data-label="规则">中文字体</td><td data-label="做法">不 preload</td><td data-label="原因">分包由 <code>unicode-range</code> 按需下载，预加载会拉低首屏</td></tr>
+          <tr><td data-label="规则">渲染时机</td><td data-label="做法"><code>font-display: swap</code></td><td data-label="原因">字体未到位时先用系统字体渲染，避免白屏。中文站首屏文字量大，这一点尤其重要</td></tr>
+          <tr><td data-label="规则">字体名</td><td data-label="做法">必须与字体文件内的名称完全一致</td><td data-label="原因">思源在 CSS 里是 <code>"Noto Sans SC"</code>，不是 <code>"Source Han Sans SC"</code>。写错会静默回退到系统字体，不报错</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>09 生产环境验证</h2>
+    <p class="sub">用正式站同样的样式入口（<span class="mono">src/styles/index.css</span>）实测，六项检查全部通过。下方指标卡是摘要，完整明细见表格。</p>
+    <div class="stat">
+      <div class="s"><div class="k">英文字体</div><div class="v">Geist ✓</div><div class="d">命中</div></div>
+      <div class="s"><div class="k">中文字体</div><div class="v">思源 ✓</div><div class="d">命中</div></div>
+      <div class="s"><div class="k">拉丁正体</div><div class="v">1 个</div><div class="d">68 KB</div></div>
+      <div class="s"><div class="k">中文分包</div><div class="v">19 个</div><div class="d">本页实测</div></div>
+      <div class="s"><div class="k">字体总下载</div><div class="v">约 1.2 MB</div><div class="d">首访，含斜体</div></div>
+    </div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="加载策略">
+      <table class="table table--cards">
+<caption class="u-sr-only">生产环境验证</caption>
+        <thead><tr><th scope="col">检查项</th><th scope="col">期望</th><th scope="col">实测</th><th scope="col">结果</th></tr></thead>
+        <tbody>
+          <tr><td data-label="检查项">Geist 已加载</td><td data-label="期望">是</td><td data-label="实测">是</td><td class="ok" data-label="结果">通过</td></tr>
+          <tr><td data-label="检查项">思源黑体已加载</td><td data-label="期望">是</td><td data-label="实测">是</td><td class="ok" data-label="结果">通过</td></tr>
+          <tr><td data-label="检查项">拉丁正体只下 1 个文件</td><td data-label="期望">1 个</td><td data-label="实测">1 个</td><td class="ok" data-label="结果">通过</td></tr>
+          <tr><td data-label="检查项">Geist 正体体积</td><td data-label="期望">约 68 KB</td><td data-label="实测">68 KB</td><td class="ok" data-label="结果">通过</td></tr>
+          <tr><td data-label="检查项">斜体文件按需下载</td><td data-label="期望">页面有斜体才下</td><td data-label="实测">本页有 <code>&lt;em&gt;</code>，下了 1 个 · 72 KB</td><td class="ok" data-label="结果">通过</td></tr>
+          <tr><td data-label="检查项">中文分包总量</td><td data-label="期望">按页面文字量浮动</td><td data-label="实测">19 个 · 1055 KB</td><td class="ok" data-label="结果">通过</td></tr>
+          <tr><td data-label="检查项">未引入 Suisse（商业字体）</td><td data-label="期望">0 次请求</td><td data-label="实测">0 次</td><td class="ok" data-label="结果">通过</td></tr>
+          <tr><td data-label="检查项">字体栈首项是 Geist</td><td data-label="期望">Geist</td><td data-label="实测">Geist</td><td class="ok" data-label="结果">通过</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>字体栈对照（Windows 本机，用同一段固定文字只换字体栈顺序）：</b>
+      <br>纯系统字体 <b>0 KB / 0 包</b>（证明系统字体覆盖时不会下载 Web 字体）；
+      苹方优先 1020 KB / 18 包（本机无苹方，降级到思源）；思源优先 1020 KB / 18 包；拉丁优先 995 KB / 17 包。
+      <br><br>
+      <b>这组数字与本页实测不同是正常的</b> —— 下载量由页面实际出现的字符决定，
+      本页文字更多、示例更全，所以是 19 包。固定文字下的对照才有可比性。
+      <br><br>
+      苹方在苹果设备上覆盖中英文，所以走在它后面的思源不会加载 —— 苹果设备实际是 0 KB。
+      这一条是从机制推出的，本机是 Windows 无法直接测到。
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* 三组字符，每组只标注一次字体来源。
+   示例内容用通用词，不绑定任何具体行业或客户。 */
+const GROUPS = [
+  { kind: "zh",  chars: "中文汉字",      label: "汉字",     font: "中文字体（苹方 / 思源）" },
+  { kind: "lat", chars: "Latin",         label: "英文",     font: "Geist" },
+  { kind: "num", chars: "2026",          label: "数字",     font: "Geist" },
+];
+document.getElementById("seq").innerHTML = GROUPS.map(({ kind, chars, label, font }) =>
+  `<div class="grp grp--${kind}">` +
+    `<span class="grp__chars">${chars}</span>` +
+    `<span class="grp__meta"><b>${label}</b>${font}</span>` +
+  `</div>`
+).join("");
+</script>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

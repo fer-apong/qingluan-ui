@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiFilterChips 行内筛选胶囊 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiFilterChips 行内筛选胶囊</p>
+  </div>
+
+  <div class="component-doc" data-component="filter-chips">
+<h1>UiFilterChips 行内筛选胶囊</h1>
+<p class="sub">筛选栏用的胶囊，一排十几个也不占半行。默认多选，传 <code>multiple</code> 可切成单选。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">高度固定 32px，选中态整块填色、不画勾。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
+<h3 id="h3-多选-默认">多选 · 默认</h3>
+<p class="sub">默认就是多选，可以同时选任意几个。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="chips-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiFilterChips v-model=&quot;picked&quot; label=&quot;品类筛选&quot; :options=&quot;categories&quot; /&gt;</pre></div></div>
+<h3 id="h3-单选">单选</h3>
+<p class="sub">传 <code>:multiple=&quot;false&quot;</code>，一次只能选一颗。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="chips-single"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiFilterChips
+  v-model=&quot;picked&quot;
+  label=&quot;品类筛选&quot;
+  :multiple=&quot;false&quot;
+  :options=&quot;categories&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-单选-未选">单选 · 未选</h3>
+<p class="sub">单选模式可以一个都不选（= 不限）。再点一次当前项即取消。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="chips-single-cleared"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiFilterChips
+  v-model=&quot;picked&quot;
+  label=&quot;品类筛选&quot;
+  :multiple=&quot;false&quot;
+  :options=&quot;categories&quot;
+  hint=&quot;再点一次当前项可取消，回到「不限」&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-必填">必填</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="chips-required"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiFilterChips v-model=&quot;picked&quot; label=&quot;筛选条件&quot; required :options=&quot;categories&quot; /&gt;</pre></div></div>
+<h3 id="h3-错误态">错误态</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="chips-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiFilterChips
+  v-model=&quot;picked&quot;
+  label=&quot;品类筛选&quot;
+  required
+  error=&quot;至少选择一个品类&quot;
+  :options=&quot;categories&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-整组禁用">整组禁用</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="chips-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiFilterChips
+  v-model=&quot;picked&quot;
+  label=&quot;品类筛选&quot;
+  disabled
+  hint=&quot;当前无筛选权限&quot;
+  :options=&quot;categories&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-单项禁用">单项禁用</h3>
+<p class="sub"><code>options</code> 里某一项传 <code>disabled: true</code>，那颗胶囊整体降到 45% 不透明度、光标变成禁止符，其余照常。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="chips-option-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiFilterChips
+  v-model=&quot;picked&quot;
+  label=&quot;品类筛选&quot;
+  :options=&quot;categories&quot;
+  hint=&quot;「网络设备」暂停供应&quot;
+/&gt;</pre></div></div>
+<pre class="lang-ts">const categories = [
+  { value: &quot;laptop&quot;, label: &quot;笔记本电脑&quot; },
+  { value: &quot;network&quot;, label: &quot;网络设备&quot;, disabled: true },
+  { value: &quot;mouse&quot;, label: &quot;键鼠外设&quot; },
+];</pre>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<p class="sub"><code>v-model</code> 绑数组，和 <code>UiCheckboxGroup</code> 一样；区别只在视觉形态与占用高度。</p>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiFilterChips } from &quot;ui-standards&quot;;
+import type { ChipOption } from &quot;ui-standards&quot;;
+
+const categories: ChipOption[] = [
+  { value: &quot;laptop&quot;, label: &quot;笔记本电脑&quot; },
+  { value: &quot;monitor&quot;, label: &quot;显示器&quot; },
+  { value: &quot;mouse&quot;, label: &quot;键鼠外设&quot; },
+  { value: &quot;disk&quot;, label: &quot;存储设备&quot; },
+];
+
+const picked = ref&lt;(string | number)[]&gt;([&quot;laptop&quot;]);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiFilterChips v-model=&quot;picked&quot; label=&quot;品类筛选&quot; :options=&quot;categories&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>单选模式的模型也是数组。</b> 传 <code>:multiple=&quot;false&quot;</code> 后 <code>v-model</code> 仍然是数组，只是长度在 0 和 1 之间：</p>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { computed, ref } from &quot;vue&quot;;
+
+const picked = ref&lt;(string | number)[]&gt;([]);
+
+/* 交给接口时取这一个值，空数组就是「不限」 */
+const selected = computed(() =&gt; picked.value[0] ?? null);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiFilterChips v-model=&quot;picked&quot; label=&quot;品类筛选&quot; :multiple=&quot;false&quot; :options=&quot;categories&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><code>v-model</code> 的类型不随 <code>multiple</code> 改变，是为了让两种模式能共用同一份数据与同一段查询逻辑 —— 切换模式时不用改绑定的变量，也不用写类型守卫。</p>
+<p class="sub"><b>和 <code>UiCheckboxGroup</code> 怎么选。</b> 胶囊横排、更紧凑、不画勾，适合筛选栏；复选框组纵向、带方框勾选，适合表单。两者 <code>v-model</code> 都是数组，换组件不用改数据。</p>
+<p class="sub"><b>和 <code>UiSegmented</code> 怎么选。</b> 看<b>能不能空</b>，而不是看单选还是多选：</p>
+<ul class="md-list"><li>几个互斥视图、选了就一定要有一个 → <code>UiSegmented</code>。它没有「未选」状态，默认不换行，也不带标签与校验（不是表单字段）。</li><li>筛选栏、选项可能多到要换行、允许「不限」→ 筛选胶囊。单选多选都行，单选时再点一次当前项就回到「不限」。</li></ul>
+<p class="sub">两者单选时长得相似，差别在「点当前项」：分段控件没反应（它必须有一项），胶囊会取消（回到不限）。用户试一下就知道了。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>modelValue</code></td><td data-label="类型"><code>(string | number)[]</code></td><td data-label="默认"><code>[]</code></td><td data-label="说明">已选值数组（配 <code>v-model</code>）</td></tr><tr><td data-label="属性"><code>options</code></td><td data-label="类型"><code>ChipOption[]</code></td><td data-label="默认">必填</td><td data-label="说明">选项列表，字段见 ③ 段末尾的第二张表</td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">组标题。视觉上不显示，但读屏会播报</td></tr><tr><td data-label="属性"><code>hint</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">帮助文字，显示在胶囊下方</td></tr><tr><td data-label="属性"><code>error</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">错误文字。非空时显示在胶囊下方，并给组设 <code>aria-invalid</code></td></tr><tr><td data-label="属性"><code>required</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">标签后显示 <code>*</code></td></tr><tr><td data-label="属性"><code>optional</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">标签后显示「选填」</td></tr><tr><td data-label="属性"><code>multiple</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>true</code></td><td data-label="说明">多选。传 <code>false</code> 切单选：只能选一颗，再点当前项取消</td></tr><tr><td data-label="属性"><code>disabled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">整组禁用</td></tr></tbody></table></div>
+<p class="sub sub--caption"><code>options</code> 数组里每一项（<code>ChipOption</code>）的字段：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>value</code></td><td data-label="类型"><code>string | number</code></td><td data-label="必填">是</td><td data-label="说明">选中后进数组的值</td></tr><tr><td data-label="字段"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="必填">是</td><td data-label="说明">胶囊上的文字</td></tr><tr><td data-label="字段"><code>disabled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="必填">否</td><td data-label="说明">该项不可点</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<h3 id="h3-事件">事件</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table class="table table--cards"><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:modelValue</code></td><td data-label="参数"><code>(value: (string | number)[])</code></td><td data-label="触发时机">任一胶囊被选中或取消时，传出完整的已选数组</td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;UiFilterChips
+  v-model=&quot;picked&quot;
+  label=&quot;品类筛选&quot;
+  :options=&quot;categories&quot;
+  @update:model-value=&quot;filter&quot;
+/&gt;</pre>
+<pre class="lang-ts">function filter(value: (string | number)[]) {
+  // 每次都是完整数组；空数组表示「不限」
+  console.log(&quot;筛选条件&quot;, value);
+}</pre>
+<p class="sub">单选模式的回调签名<b>完全一样</b> —— 拿到的是长度 0 或 1 的数组。两种模式可以共用同一个处理函数。</p>
+<h3 id="h3-插槽">插槽</h3>
+<p class="sub"><b>没有插槽。</b> 胶囊内容只有 <code>label</code> 文字，放不了图标或计数。需要带计数的筛选标签请看 <code>UiTabs</code>（药丸式，支持 <code>count</code>）。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不画勾。</b> 选中就是整块填色。加勾会把每项撑宽、文字左移，点选时整条筛选栏跟着跳动。需要明确的勾选语义请用 <code>UiCheckboxGroup</code>。</li><li><b>单选模式不会强制有值。</b> 再点当前项即取消，回到「不限」。要「必须选一个」的场景请用 <code>UiSegmented</code>，或者用 <code>required</code> 配自己的提交校验。</li><li><b>单选模式的语义是 toggle 按钮，不是 radiogroup。</b> 读屏播报「按下的按钮」，不会说「4 选 1」。原因是 <code>role=&quot;radio&quot;</code> 会让读屏用户期待方向键在选项间移动，而本组件是 <code>Tab</code> 逐个走 —— 给出一个做不到的承诺不如给一个粗略的语义。<code>UiSegmented</code> 也是这个口径。</li><li><b>不支持「+N」折叠。</b> 选项太多时自己控制显示哪些。</li><li><b>不支持搜索。</b> 选项超过 10 个又需要搜索时，用 <code>UiPopover</code> 自己搭搜索面板。</li><li><b>不支持图标或计数。</b> 只有文字。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>点击胶囊切换选中。</b> 多选模式各自独立；单选模式选中新的会替换旧的。</li><li><b>单选模式再点当前项 = 取消</b>，回到「不限」。这是它和 <code>UiSegmented</code> 最根本的区别 —— 分段控件点当前项没有反应。</li><li><b><code>Tab</code></b> 逐个聚焦，<b><code>Space</code></b> 切换（单选模式下 button 原生就是空格触发）。</li><li><b>读屏</b>：容器 <code>role=&quot;group&quot;</code> + <code>aria-labelledby</code> 指向组标题；多选模式每项是复选框，播报「已选中 / 未选中」；单选模式每项是 <code>aria-pressed</code> 的切换按钮，播报「按下 / 未按下」。</li><li><b>高度固定 32px，触摸设备上不变</b>；点击区用伪元素撑到 44px —— 看起来紧凑、点起来够大。</li><li><b>禁用项</b>不响应点击，也会被 <code>Tab</code> 跳过；整颗胶囊压到 45% 不透明度、光标是禁止符，与「只是没选中」的暗色胶囊明显不同。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注意事项 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/patterns.css">
+</head>
+<body>
+
+
+
+<div class="container">
+
+  <div class="head">
+    <h1>注意事项</h1>
+    <p class="lead">这一页收的是<b>「不报错但会坏」</b>的条目：写错了浏览器不吭声、渲染出来看着也正常，
+      只在特定尺寸、特定设备或特定交互下失效。会报错的（拼错的属性名、写错的选择器）不在这里重复 ——
+      构建工具会说。页面怎么搭见<a href="pages.html">「页面形态」页</a>，这一页是它之后的验收项。</p>
+  </div>
+
+  <section>
+    <h2>01 层叠顺序：四档就够</h2>
+    <p class="sub">层叠顺序是全局资源，一旦各写各的，就会出现「改了 A 压住了 B」的连锁问题。只留四档，新组件从里面取。</p>
+
+    <div class="zstack">
+      <span class="zl zl--nav"><b>100</b> 吸顶导航 <i>· sticky</i></span>
+      <span class="zl zl--menu"><b>110</b> 二级菜单 / 下拉 <i>· 紧贴导航下缘</i></span>
+      <span class="zl zl--drawer"><b>120</b> 抽屉与遮罩 <i>· 全屏遮罩同档</i></span>
+      <span class="zl zl--toast"><b>130</b> Toast <i>· 永远最上</i></span>
+    </div>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="层叠顺序：四档就够">
+      <table class="table table--cards">
+<caption class="u-sr-only">层叠顺序：四档就够</caption>
+        <thead><tr><th scope="col">档位</th><th scope="col">放什么</th><th scope="col">为什么在这一档</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="档位">100</td><td data-label="放什么">吸顶导航 / 吸顶工具条</td><td data-label="为什么在这一档">必须在页面内容之上，但要被所有浮层覆盖</td></tr>
+          <tr><td class="k" data-label="档位">110</td><td data-label="放什么">二级菜单、下拉、气泡、悬浮卡</td><td data-label="为什么在这一档">挂在导航上，所以要高于导航；但不能盖住抽屉</td></tr>
+          <tr><td class="k" data-label="档位">120</td><td data-label="放什么">抽屉、模态、全屏遮罩</td><td data-label="为什么在这一档">遮罩与面板<b>同档</b>，靠 DOM 顺序决定面板压在遮罩上</td></tr>
+          <tr class="hl"><td class="k" data-label="档位">130</td><td data-label="放什么">Toast、全局提示</td><td data-label="为什么在这一档">它要能被用户看到，即使抽屉正开着</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><span class="c">/* 只用这四个 token，不写数字 */</span>
+<span class="k">.site-header</span> { z-index: var(--z-sticky); }   <span class="c">/* 100 */</span>
+<span class="k">.dropdown</span>    { z-index: var(--z-overlay); }  <span class="c">/* 110 */</span>
+<span class="k">.drawer</span>      { z-index: var(--z-modal); }    <span class="c">/* 120 */</span>
+<span class="k">.toast</span>       { z-index: var(--z-toast); }    <span class="c">/* 130 */</span></pre>
+
+    <div class="note">
+      <b>档位之间留了 10 的空隙，是为了以后能在两档之间插一档</b>，不用重排全站。
+      所以<b>不要写 <code>z-index: 9999</code></b>。它把空隙用完，下次只能在更大的数上继续加码，
+      最后没人知道谁该在上面。
+      <br><br>
+      <b>抽屉与遮罩同档是刻意的。</b>两者通常是同一个定位容器的兄弟节点：遮罩在前、面板在后，
+      同档下 DOM 顺序就是绘制顺序，不需要给面板单独加一个数。把遮罩设成 120、面板设成 121
+      也能 work，但下一次再插一个「遮罩之上的提示」就没有位置了。
+    </div>
+  </section>
+
+  <section>
+    <h2>02 定位：三个不报错的坑</h2>
+    <p class="sub">这三条都属于「代码看起来完全正常，但渲染结果不是你要的」，排查时很容易怀疑到别的地方去。</p>
+
+    <h3>一、页头要「滚走」就用 absolute，不要用 fixed</h3>
+    <p class="sub">需求是<b>「页头随页面滚走，只留主导航吸顶」</b>时，<code>position: fixed</code> 做不到 ——
+      它的层永远停在视口上，不会随内容离开。正确做法是让页头 <code>absolute</code> 浮在 hero 上，
+      用 <code>z-index</code> 叠出「背景图 → 玻璃层 → 文字」三层。</p>
+    <pre><span class="k">.page-head</span> { position: <span class="k">absolute</span>; top: 0; left: 0; right: 0; }
+<span class="k">.hero</span>      { position: relative; overflow: hidden; }  <span class="c">/* 从 y=0 开始，页头浮在它上面 */</span>
+<span class="k">.site-nav</span>  { position: <span class="k">sticky</span>; top: 0; z-index: 100; }</pre>
+
+    <h3>二、backdrop-filter 会创建包含块，里面的 fixed 会失效</h3>
+    <div class="note warn">
+      <b><code>backdrop-filter</code> 和 <code>filter</code>、<code>transform</code>、<code>perspective</code> 一样，
+      会让元素成为「包含块」。</b>挂在它里面的 <code>position: fixed</code> 不再相对视口定位，
+      而是相对这个元素 —— 铺不满视口，滚动时还会跟着元素走。
+      <br><br>
+      典型的翻车写法是「全屏模糊层」：为了让背景模糊，给导航加 <code>backdrop-filter</code>，
+      再把 <code>inset: 0</code> 的模糊伪元素挂进导航里。它会被导航的高度和宽度夹住，变成一个只在导航范围内的模糊条 ——
+      <b>看起来像是"模糊没生效"，实际是定位基准错了</b>。
+      <br><br>
+      <b>解法：</b>那个全屏模糊伪元素必须挂在<b>没有</b> backdrop-filter 的那一层（比如导航药丸本身），
+      让它自己成为视口的子元素。
+    </div>
+
+    <h3>三、绝对定位的基准是 padding box，不是内容盒</h3>
+    <p class="sub">这一条在做「浮层要和上方元素左右严格对齐」时必然遇到。</p>
+    <div class="pbox">
+      <div class="pbox__note">容器 padding: 0 24px</div>
+      <div class="pbox__inner">
+        <div class="aligndemo">
+          <div class="offmark"></div>
+          <span class="pillbar">导航药丸</span>
+          <div class="panelbar">面板 · left:0 从这里开始 →</div>
+        </div>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:var(--space-2)">斜纹区是容器的 24px 内边距。<b>药丸在内容盒里，面板按 padding box 定位，两者差 24px。</b></p>
+    <div class="note">
+      <b>绝对定位子元素的 <code>left: 0</code> 对齐的是 padding box 的左边缘</b>，也就是内边距之外；
+      而内容盒里的元素是从内边距之内开始的。容器只要有任何横向内边距，两者就必然错开。
+      <br><br>
+      <b>解法：外面再套一层没有内边距的 div 作为定位基准。</b>不要在浮层上写
+      <code>left: 24px</code> 去"补"这个差值 —— 容器内边距一改（比如断点下变成 16px），
+      补的值就错了，而且这种 bug 只在特定宽度下看得见。
+    </div>
+
+    <pre><span class="c">&lt;!-- ✗ 面板相对 padding box 定位，与内容错开 24px --&gt;</span>
+&lt;div class="container" style="padding-inline:24px;position:relative"&gt;
+  &lt;button class="pill"&gt;导航药丸&lt;/button&gt;
+  &lt;div class="panel" style="position:absolute;left:0"&gt;…&lt;/div&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- ✓ 加一层无内边距的定位容器 --&gt;</span>
+&lt;div class="container"&gt;
+  &lt;div class="anchor" style="position:relative"&gt;
+    &lt;button class="pill"&gt;导航药丸&lt;/button&gt;
+    &lt;div class="panel" style="position:absolute;left:0"&gt;…&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+  </section>
+
+  <section>
+    <h2>03 相邻色块的三种形态</h2>
+    <p class="sub">两块都有底色又挨在一起时，只有三种成立形态。<b>唯一真正出错的是「<code>gap: 0</code>
+      却保留圆角」</b> —— 两个圆角相切，接缝处挤出一个尖角缺口。</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="相邻色块的三种形态">
+      <table class="table table--cards">
+<caption class="u-sr-only">相邻色块的三种形态</caption>
+        <thead><tr><th scope="col">形态</th><th scope="col">写法</th><th scope="col">观感</th><th scope="col">适合</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="形态">直角贴边</td><td data-label="写法"><code>gap: 0</code> + <code>border-radius: 0</code></td><td data-label="观感">连续条带，靠底色差或分隔线分区</td><td data-label="适合">按钮组、表格、紧邻的导航块</td></tr>
+          <tr class="hl"><td data-label="形态">细缝分隔</td><td data-label="写法"><code>gap: 1–2px</code> + 圆角</td><td data-label="观感">一整条被细线切开，仍有连续感</td><td data-label="适合">分段控件、导航项、标签栏</td></tr>
+          <tr class="hl"><td data-label="形态">彼此独立</td><td data-label="写法"><code>gap ≥ 4px</code> + 圆角</td><td data-label="观感">两个独立块</td><td data-label="适合">分页、卡片网格、药丸标签</td></tr>
+          <tr class="no"><td data-label="形态">贴边 + 圆角</td><td data-label="写法"><code>gap: 0</code> 却保留圆角</td><td class="no" data-label="观感">接缝出现凹槽</td><td class="no" data-label="适合">任何情况下都不要</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <!-- 四形态并排：差异只来自 gap 与圆角，控件本身同构 -->
+    <div class="segset">
+      <div class="segrow segrow--flat">
+        <div class="segrow__lab">直角贴边 · gap 0 + radius 0</div>
+        <div class="segrow__bar"><span>日</span><span>周</span><span>月</span><span>年</span></div>
+      </div>
+      <div class="segrow segrow--hair1">
+        <div class="segrow__lab">细缝 · gap 1px + radius 8</div>
+        <div class="segrow__bar"><span>日</span><span>周</span><span>月</span><span>年</span></div>
+      </div>
+      <div class="segrow segrow--hair2">
+        <div class="segrow__lab">细缝 · gap 2px + radius 8</div>
+        <div class="segrow__bar"><span>日</span><span>周</span><span>月</span><span>年</span></div>
+      </div>
+      <div class="segrow segrow--sep">
+        <div class="segrow__lab">彼此独立 · gap 8px + radius 8</div>
+        <div class="segrow__bar"><span>日</span><span>周</span><span>月</span><span>年</span></div>
+      </div>
+      <div class="segrow segrow--bad">
+        <div class="segrow__lab">✗ gap 0 却保留圆角 —— 接缝挤出尖角缺口</div>
+        <div class="segrow__bar"><span>日</span><span>周</span><span>月</span><span>年</span></div>
+      </div>
+    </div>
+
+    <div class="note">
+      <b>细缝那一档的 1px 是下限，不是精确值。</b>高分屏上 1px 会渲染成 2–3 个设备像素，
+      看起来比设计稿上粗一档；<code>1–2px</code> 这个区间在 1x / 2x / 3x 屏上观感最接近。
+      <br><br>
+      <b>三档之间没有优劣。</b>细缝和独立是两种视觉语言：细缝读作「一整条被切开」，
+      独立读作「几个并列的物件」。选哪个取决于这一组东西在语义上是连续的还是并列的。
+    </div>
+
+    <div class="note warn">
+      <b>问题只会出在 <code>gap: 0</code>：</b>两个圆角在接缝处相切，中间挤出的尖角缺口
+      看起来像被咬掉一块。
+      <br><br>
+      <b>排查方法：</b>在 DevTools 里选中带底色的项，看 <code>gap</code> 与 <code>border-radius</code> 两个值 ——
+      <b><code>gap</code> 为 0 而圆角非 0</b> 才会坏；gap 是 1px 还是 8px 只影响观感，不影响对错。
+    </div>
+  </section>
+
+  <section>
+    <h2>04 弹性行与溢出</h2>
+    <p class="sub">三条都跟 flex 的默认行为有关，出错时的表现分别是「滚不到」「被顶飞」「缩没了」。</p>
+
+    <h3>一、窄屏溢出时不要用 justify-content: flex-end</h3>
+    <div class="fitrow">
+      <div class="fitcard">
+        <div class="fitcard__lab">✗ flex-end —— 溢出部分跑到左边，滚不到，也不计入 scrollWidth</div>
+        <div class="ovf ovf--end">
+          <span>选项一</span><span>选项二</span><span>选项三</span><span>选项四</span>
+          <span>选项五</span><span>选项六</span><span>选项七</span><span>选项八</span><span>选项九</span>
+        </div>
+      </div>
+      <div class="fitcard">
+        <div class="fitcard__lab">✓ flex-start + 子项 flex:none —— 全部可达</div>
+        <div class="ovf ovf--fixedw">
+          <span>选项一</span><span>选项二</span><span>选项三</span><span>选项四</span>
+          <span>选项五</span><span>选项六</span><span>选项七</span><span>选项八</span><span>选项九</span>
+        </div>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:var(--space-2)">两个框都可以左右滚动。上面那个的最左边几项<b>滚不回去</b>。</p>
+    <pre><span class="c">&lt;!-- ✗ 溢出的前几项永久不可达 --&gt;</span>
+&lt;div class=<span class="k">"ovf ovf--wrong"</span>&gt;
+  &lt;span&gt;选项一&lt;/span&gt;&lt;span&gt;选项二&lt;/span&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- ✓ 一行定死：.u-scroll-x 管滚动，.chips 管子项不许被压缩 --&gt;</span>
+&lt;div class=<span class="k">"chips u-scroll-x"</span>&gt;
+  &lt;span&gt;选项一&lt;/span&gt;
+  &lt;span&gt;选项二&lt;/span&gt;
+&lt;/div&gt;</pre>
+    <pre><span class="c">/* ✗ 反例：justify-content:flex-end 把溢出的部分推到了左边，
+   既不产生滚动条也不计入 scrollWidth —— 最前面几项永久不可达 */</span>
+<span class="k">.ovf--wrong</span> {
+  display: flex;
+  justify-content: <span class="x">flex-end</span>;
+  overflow-x: auto;
+}
+
+<span class="c">/* ✓ 子项不许被压缩。写在容器上，不用给每个 span 加类 */</span>
+<span class="k">.chips</span> { display: flex; }
+<span class="k">.chips &gt; *</span> { flex: none; }   <span class="c">/* 否则中文会被压成一列一个字 */</span></pre>
+
+    <div class="note warn">
+      <b>右对齐时溢出的部分跑到左边，既不产生滚动条也不计入 <code>scrollWidth</code></b>，
+      最前面几项等于<b>永久不可达</b> —— 用户看不到也点不到，而页面没有任何报错。
+      <br><br>
+      改成 <code>flex-start</code>，并把子项设为 <code>flex: none</code>。后半句同样重要：
+      中文可以在任意两字之间断行，不加 <code>flex: none</code> 会被压成「一列一个字」的细条。
+    </div>
+
+    <h3>二、flex 里的长中文会顶飞相邻元素</h3>
+    <div class="note">
+      <b>flex 子项的默认行为是「不缩小到内容宽度以下」</b>（<code>min-width: auto</code>），
+      所以一个长文本块会把旁边的按钮、图标挤出屏幕外。
+      <br><br>
+      <b>解法：给长文本那一项加 <code>min-width: 0</code>，给不能让位的按钮加 <code>flex: none</code>。</b>
+      两个都要加 —— 只加一边，挤出去的换成另一边。
+      窄屏下还可以换用简称，从根上减掉宽度。
+    </div>
+
+    <pre><span class="c">/* ✓ 长文本可压缩，相邻按钮不被挤走 */</span>
+<span class="k">.toolbar</span> { display: flex; gap: var(--space-3); }
+<span class="k">.toolbar__title</span> { min-width: 0; flex: 1; }   <span class="c">/* 长中文可以缩 */</span>
+<span class="k">.toolbar__action</span> { flex: none; }             <span class="c">/* 按钮不让位 */</span></pre>
+
+    <h3>三、按钮的 width: auto 是 fit-content，不是撑满</h3>
+    <div class="fitrow">
+      <div class="fitcard">
+        <div class="fitcard__lab">✗ 按钮当卡片用，没写 width:100% —— 整格缩到内容宽</div>
+        <button class="fitbtn" type="button">
+          <div class="ph"></div>
+          <div class="txt">无固有宽度的占位块</div>
+        </button>
+      </div>
+      <div class="fitcard">
+        <div class="fitcard__lab">✓ 加 width:100% —— 铺满栅格</div>
+        <button class="fitbtn fitbtn--w" type="button">
+          <div class="ph"></div>
+          <div class="txt">无固有宽度的占位块</div>
+        </button>
+      </div>
+    </div>
+    <div class="note">
+      <b>里面的内容有固有宽度时（比如真实图片），这个坑看不出来</b> —— 按钮被内容撑开，看着像铺满了。
+      换成没有固有宽度的占位块，整格立刻塌下来。
+      <br><br>
+      <b>凡是「按钮当卡片用」都要显式定宽</b>（<code>width: 100%</code>），不要依赖内容把容器撑开。
+    </div>
+    <pre><span class="c">&lt;!-- ✗ 内容无固有宽度时，整格塌成 fit-content --&gt;</span>
+&lt;button class="card-btn"&gt;
+  &lt;div class="ph"&gt;&lt;/div&gt;
+  &lt;div&gt;无固有宽度的占位块&lt;/div&gt;
+&lt;/button&gt;
+
+<span class="c">/* ✓ 显式撑满栅格 */</span>
+<span class="k">.card-btn</span> { display: block; width: 100%; text-align: left; }</pre>
+  </section>
+
+  <section>
+    <h2>05 浮层：方向、列数与关闭时机</h2>
+
+    <h3>一、展开方向要判断，不能默认向下</h3>
+    <p class="sub">页面停在顶部时，导航正好贴着视口下缘 —— 向下展开的面板有三分之二在屏幕外。</p>
+    <pre><span class="c">// 展开前量一下下方剩余空间，不够就改成向上</span>
+const spaceBelow = window.innerHeight - trigger.getBoundingClientRect().bottom;
+panel.classList.<span class="k">toggle</span>(<span class="k">'mega--up'</span>, spaceBelow &lt; panel.offsetHeight + 16);</pre>
+    <div class="note">
+      <b>判断依据是「面板高度 + 余量」和「下方剩余空间」的比较</b>，不要写成按滚动位置判断 ——
+      面板高度会随内容变化，固定的阈值迟早不准。向上时加一个 <code>--up</code> 修饰类，
+      让它盖住上方的 hero，而不是把页面顶下去。
+    </div>
+
+    <h3>二、菜单列数跟着条目数走，不要留孤儿格</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="二、菜单列数跟着条目数走，不要留孤儿格">
+      <table class="table table--cards">
+<caption class="u-sr-only">二、菜单列数跟着条目数走，不要留孤儿格</caption>
+        <thead><tr><th scope="col">规则</th><th scope="col">做法</th><th scope="col">原因</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="规则">列数 = 条目数</td><td data-label="做法">条目少时排满一行，不要为了"整齐"固定 4 列</td><td data-label="原因">固定列数会让最后一行剩 1–2 个空格，看着像内容缺失</td></tr>
+          <tr><td class="k" data-label="规则">面板紧贴触发元素</td><td data-label="做法">面板上缘与导航下缘不留间隙</td><td data-label="原因">留缝的话鼠标从导航移到面板途中会离开触发区，菜单提前收起</td></tr>
+          <tr><td class="k" data-label="规则">缩略图统一尺寸</td><td data-label="做法">每项带等大缩略图 + 文字，尺寸由列数反推</td><td data-label="原因">不统一时整行高度会参差</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>三、关闭时机与可达性</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="三、关闭时机与可达性">
+      <table class="table table--cards">
+<caption class="u-sr-only">三、关闭时机与可达性</caption>
+        <thead><tr><th scope="col">场景</th><th scope="col">做法</th></tr></thead>
+        <tbody>
+          <tr><td class="k" data-label="场景">鼠标移出</td><td data-label="做法">延迟约 <b>120ms</b> 再关，让用户能跨过导航与面板之间的缝隙</td></tr>
+          <tr><td class="k" data-label="场景">键盘</td><td data-label="做法">focus 进入即展开，<kbd>Esc</kbd> 关闭并把焦点还给触发元素</td></tr>
+          <tr><td class="k" data-label="场景">触摸设备</td><td data-label="做法">没有 hover，用 <code>matchMedia('(hover: none)')</code> 判断并改成点击展开/收起</td></tr>
+          <tr class="hl"><td class="k" data-label="场景">点击外部</td><td data-label="做法">关闭面板；面板打开时给其余内容 <code>pointer-events: none</code>，防止穿透误触</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>触摸设备要单独处理。</b>桌面用 hover 展开是最省事的，但触摸屏上第一次点击往往只触发 hover 状态、
+      页面就"没反应"；再点一次才展开，用户会以为坏了。用 <code>(hover: none)</code> 媒体查询区分开，
+      触摸下改成点击切换 —— <b>不要用视口宽度代替它判断</b>，平板有触摸也有宽屏。
+    </div>
+  </section>
+
+  <section>
+    <h2>06 动效：同步与降级</h2>
+
+    <h3>一、遮盖类切换：两层必须用同一个时间函数</h3>
+    <p class="sub">「新图从下往上揭盖」这类切换，遮罩和文字的入场动画必须<b>用完全相同的时长与缓动</b> ——
+      同一个时间函数，两者才严格同步；差一点点在慢速设备上就会被看出来。</p>
+    <div class="maskdemo">
+      <div class="maskdemo__old">旧一层 · 保持不变</div>
+      <div class="maskdemo__new"><span>新一层 · 文案随遮罩同步入场</span></div>
+    </div>
+    <pre><span class="c">/* 图片零位移：用 clip-path 揭盖，不动 transform */</span>
+<span class="k">.layer--new</span> { clip-path: inset(100% 0 0); animation: wipe 900ms cubic-bezier(.22,.61,.36,1) forwards; }
+<span class="k">.layer--new .copy</span> { transform: translateY(16px); animation: rise 900ms cubic-bezier(.22,.61,.36,1) forwards; }
+<span class="c">/*                  ↑ 同一个时长、同一个缓动 —— 这才是「同步」 */</span></pre>
+    <div class="note">
+      <b>旧一层的文案不用单独淡出。</b>缓动是 ease-out 时，前 5% 的时长已经走完 13% 的行程，
+      旧文案在约 40ms 内就被新图盖住了 —— 手动加淡出反而会露出中间态。
+      这类判断要按<b>缓动曲线的实际行程</b>算，不要凭直觉。
+      <br><br>
+      <b>图片用 <code>clip-path</code> 而不是 <code>transform</code> 平移</b>，是为了避免整张位图在动画中被重新采样而发虚。
+    </div>
+
+    <h3>二、运行时换肤要加过渡守卫</h3>
+    <div class="note warn">
+      <b>属性带 <code>transition</code>、而它的值来自会变的 CSS 变量时，切换主题会卡在旧值</b> ——
+      浏览器把变量变化当成"同一个计算值的改变"，过渡不会重算。
+      <br><br>
+      <b>解法：切换前加一个类关掉过渡，同步重排后再移除。</b>
+      <pre>document.documentElement.classList.<span class="k">add</span>(<span class="k">'theme-switching'</span>);
+<span class="c">// 写入新的主题值 …</span>
+void document.body.offsetHeight;   <span class="c">// 强制同步重排，让新值先生效</span>
+document.documentElement.classList.<span class="k">remove</span>(<span class="k">'theme-switching'</span>);</pre>
+      完整机制见<a href="theme.html">「主题」页</a>第 05 节「运行时切换」。
+    </div>
+
+    <h3>三、prefers-reduced-motion：去掉位移，保留颜色</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="三、prefers-reduced-motion：去掉位移，保留颜色">
+      <table class="table table--cards">
+<caption class="u-sr-only">三、prefers-reduced-motion：去掉位移，保留颜色</caption>
+        <thead><tr><th scope="col">类型</th><th scope="col">怎么处理</th><th scope="col">原因</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="类型">位移、缩放、视差</td><td class="no" data-label="怎么处理">全部去掉</td><td data-label="原因">这类运动直接影响前庭系统，是硬性要求</td></tr>
+          <tr><td class="k" data-label="类型">颜色、透明度</td><td class="ok" data-label="怎么处理">保留（可缩短）</td><td data-label="原因">不影响前庭系统，去掉反而显得卡顿、像坏了</td></tr>
+          <tr><td class="k" data-label="类型">自动轮播</td><td class="no" data-label="怎么处理">用 JS 彻底停掉</td><td data-label="原因">只靠 CSS 遮盖是遮不住的，定时器仍在跑、内容仍在换</td></tr>
+          <tr><td class="k" data-label="类型">全局兜底</td><td data-label="怎么处理">动画时长压到 0.01ms</td><td data-label="原因">覆盖没单独处理的第三方组件</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>自动轮播是唯一必须动 JS 的一条。</b>用户开了"减少动态效果"之后，轮播还在自动翻页 ——
+      这不是动画快慢的问题，而是内容在他没操作的情况下自己变了。检测到就应该直接停掉自动播放，
+      只保留手动切换。
+    </div>
+  </section>
+
+  <section>
+    <h2 id="glass">07 玻璃与压字：不透明度要算，不要猜</h2>
+    <p class="sub">文字压在模糊玻璃上时，唯一可靠的定值方式是<b>按对比度反推</b>。下面三档是同一张图、同一段文字，只改玻璃的不透明度。</p>
+
+    <div class="glasswrap">
+      <div>
+        <div class="glass glass--low" data-contrast-exempt="反例：这一格就是要演示读不出来"><div class="glass__txt"><b>0.30</b>同一段文字，只改不透明度</div></div>
+        <div class="glasscap">✗ 最差处不足 3:1</div>
+      </div>
+      <div>
+        <div class="glass glass--ok"><div class="glass__txt"><b>0.58</b>同一段文字，只改不透明度</div></div>
+        <div class="glasscap">✓ 采纳值：p50 ≥ 4.5:1</div>
+      </div>
+      <div>
+        <div class="glass glass--high"><div class="glass__txt"><b>0.62</b>同一段文字，只改不透明度</div></div>
+        <div class="glasscap">达标但偏重，损失图片质感</div>
+      </div>
+    </div>
+
+    <pre><span class="c">/* 玻璃 = 半透明底 + 背景模糊。不透明度按最差的那条文字反推 */</span>
+<span class="k">.glass</span> {
+  background: rgba(20, 18, 16, 0.58);   <span class="c">/* 按最差的一条文字反推：p50 ≥ 4.5:1 */</span>
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--radius-xl);
+}
+
+<span class="c">/* ⚠️ 模糊半径跟着尺寸走，不是固定值。同样是 12px：
+   在大卡片（≥320px 高）上是「隐约透出背景」，
+   在 200px 高的卡片上会把整张图糊成一片色块 —— 三档不透明度
+   看起来毫无区别，「透」就演示不出来。上面的演示用 4px 就是这个原因。 */
+
+/* ⚠️ backdrop-filter 会创建包含块：里面的 position:fixed
+   不再相对视口，而是相对这个元素。全屏模糊层不要挂在它里面。 */</span></pre>
+
+    <h3>怎么定这个值</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="怎么定这个值">
+      <table class="table table--cards">
+<caption class="u-sr-only">怎么定这个值</caption>
+        <thead><tr><th scope="col">步骤</th><th scope="col">做法</th></tr></thead>
+        <tbody>
+          <tr><td class="k" data-label="步骤">1</td><td data-label="做法">取真实裁切下的图片区域，叠上真实的 <code>blur(12px)</code> 与玻璃色</td></tr>
+          <tr><td class="k" data-label="步骤">2</td><td data-label="做法">在复合结果上，<b>逐条文字</b>算对比度 —— 不是取平均值，是取最差的那一条</td></tr>
+          <tr class="hl"><td class="k" data-label="步骤">3</td><td data-label="做法">取「所有文字都达标」的最低不透明度，不要再往上加</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>要按最差的那条文字定，不是按平均水平。</b>导航里的小字最容易不达标 ——
+      它们字号小、压在图片最亮或最花的位置。实测中 7 条 13px 小字里最差的一条决定了最终取值。
+      <br><br>
+      <b>同时要量「达标面积占比」。</b>如果最差的一条只有 59% 的图能达标，说明这张图本身不适合压字，
+      该换图，而不是继续加厚玻璃。
+    </div>
+
+    <h3>压文字的大图，顶部必须是暗的</h3>
+    <div class="note warn">
+      <b>这是选图的硬标准，不是审美偏好。</b>白字压在深色玻璃上，玻璃只能再压掉一部分，
+      图片顶部一亮就撑不住 —— 实测最差只有 2.3:1，且<b>换任何裁切位置都不行</b>。
+      <br><br>
+      <b>量法：</b>按真实裁切 + blur 复合后，逐条文字算对比度，取最差的一条。
+      只算最上面那一行是不够的 —— 文字区是整块，要整块都达标。
+    </div>
+
+    <h3>亮度不合要求就换图，不要在 CSS 里打补丁</h3>
+    <div class="note">
+      <b>不要为某一张图加一层专用的渐变。</b>那种补丁换图就失效，而且会越积越多 ——
+      代码里长出十几个"只为某张图服务"的特判，后面没人敢删。
+      <br><br>
+      <b>正确做法是把压暗烘焙进图片本身</b>：在导出时叠上渐变，再按质量 80 左右重压成 WebP，
+      体积几乎不变。这样任何图进来都走同一条路，样式里没有任何特例。
+    </div>
+  </section>
+
+  <section>
+    <h2>08 触摸与命中区</h2>
+
+    <h3>一、判断触摸设备要同时看宽度和指针类型</h3>
+    <pre><span class="c">/* ✓ 只按宽度判断会漏掉 iPad —— 它够宽，但只有触摸 */</span>
+@media (max-width: 767px), (pointer: coarse) { … }
+
+<span class="c">/* ✗ 大屏平板下 hover 规则仍然生效，第一次点击"没反应" */</span>
+@media (max-width: 767px) { … }</pre>
+
+    <h3>二、细线控件的热区要撑开，但只撑一个方向</h3>
+    <p class="sub">轮播圆点、分页细条这类控件，视觉上只有 2px 高，手指点不中。用伪元素把热区撑大：</p>
+    <div class="hit">
+      <button class="hit__dot" type="button" aria-current="true" aria-label="第 1 张"></button>
+      <button class="hit__dot" type="button" aria-label="第 2 张"></button>
+      <button class="hit__dot" type="button" aria-label="第 3 张"></button>
+      <button class="hit__dot" type="button" aria-label="第 4 张"></button>
+      <button class="hit__dot" type="button" aria-label="第 5 张"></button>
+    </div>
+    <pre><span class="c">/* 纵向撑到 44px，横向保持原样 —— 横向撑会和相邻控件的热区重叠互压 */</span>
+<span class="k">.dot::after</span> { content: ""; position: absolute; left: 0; right: 0; top: -15px; bottom: -15px; }</pre>
+    <div class="note">
+      <b>只纵向撑、不横向撑。</b>横向撑开会和左右相邻的圆点热区互相覆盖，
+      结果是靠边的点特别难点中 —— 而问题出在"点中了相邻的"上，很难定位。
+      <br><br>
+      <b>热区是伪元素，不占布局尺寸</b>，所以撑开不会把整行撑高，视觉完全不变。
+    </div>
+
+    <h3>三、可滚动浮层要拦住滚动穿透</h3>
+    <pre><span class="k">.drawer</span> { overscroll-behavior: contain; }  <span class="c">/* 滚到底不要继续滚页面 */</span></pre>
+  </section>
+
+  <section>
+    <h2>09 滚动与吸顶</h2>
+
+    <h3>一、fixed 元素不能用 IntersectionObserver 哨兵判断吸顶</h3>
+    <div class="note warn">
+      <b>哨兵元素的判定依据是「是否进入视口」，而 <code>fixed</code> 元素永远在视口内</b>，
+      不会因为页面滚动而离开。观察器要么一直触发、要么永远不触发，
+      <b>看起来像是实现了、实际永远不会切换</b>。
+      <br><br>
+      <b>解法：直接比较滚动位置。</b>
+      <pre>window.<span class="k">addEventListener</span>(<span class="k">'scroll'</span>, () =&gt; {
+  nav.classList.<span class="k">toggle</span>(<span class="k">'is-stuck'</span>, window.scrollY &gt; pageHead.offsetHeight);
+}, { passive: true });</pre>
+      用 <code>absolute</code> 元素做哨兵是可以的（它会正常离开视口）—— 关键是别把它套在 fixed 上。
+    </div>
+
+    <h3>二、吸顶时的元素变化用过渡，不要用 display 切换</h3>
+    <div class="note">
+      <b>吸顶后要"长出"一个元素（比如品牌 logo 或返回按钮）时，用宽度 + 透明度的过渡，
+      不要用 <code>display: none</code> 切换。</b>
+      <br><br>
+      切换 <code>display</code> 是瞬时的，会把相邻的项目整个推走 ——
+      导航会"跳一下"，而且是整行一起跳。改成从 <code>width: 0</code> 过渡到目标宽度，
+      视觉上是它自己长出来，其他项目平滑让位。
+    </div>
+    <pre><span class="c">&lt;!-- 下面 .nav / .nav__brand 是示意用的类名，换成你自己导航上的类即可。
+     关键是「宽度从 0 过渡到目标值」这件事，不是类名 --&gt;</span>
+&lt;nav class=<span class="k">"nav"</span> id=<span class="k">"nav"</span>&gt;
+  &lt;a class=<span class="k">"nav__brand"</span> href=<span class="k">"/"</span>&gt;品牌名&lt;/a&gt;
+  &lt;a class=<span class="k">"nav__item"</span> href=<span class="k">"/product"</span>&gt;产品&lt;/a&gt;
+&lt;/nav&gt;
+
+<span class="c">/* 收起态：宽度为 0、不可见，但仍然参与过渡 */</span>
+<span class="k">.nav__brand</span> {
+  display: inline-block;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: width <span class="k">var(--motion-color)</span>, opacity <span class="k">var(--motion-color)</span>;
+}
+<span class="c">/* 吸顶态：展开到实际宽度 */</span>
+<span class="k">.nav.is-stuck .nav__brand</span> { width: <span class="k">96px</span>; opacity: <span class="k">1</span>; }
+
+<span class="c">/* 减少动效：保留终态，去掉过程 */</span>
+<span class="k">@media</span> (prefers-reduced-motion: reduce) {
+  <span class="k">.nav__brand</span> { transition: none; }
+}</pre>
+  </section>
+
+  <section>
+    <h2>10 动手前的检查清单</h2>
+    <p class="sub">新做一个带交互的页面时，按这个顺序核一遍。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="动手前的检查清单">
+      <table class="table table--cards">
+<caption class="u-sr-only">动手前的检查清单</caption>
+        <thead><tr><th scope="col">检查项</th><th scope="col">怎么验证</th></tr></thead>
+        <tbody>
+          <tr><td class="k" data-label="检查项">层叠顺序</td><td data-label="怎么验证">浮层只用了 100 / 110 / 120 / 130，没有自定数值</td></tr>
+          <tr><td class="k" data-label="检查项">页头行为</td><td data-label="怎么验证">滚动时页头滚走、只有导航吸顶</td></tr>
+          <tr class="hl"><td class="k" data-label="检查项">浮层对齐</td><td data-label="怎么验证">在下拉打开的状态下，把窗口从最宽拖到最窄，浮层始终与上方元素左右对齐</td></tr>
+          <tr><td class="k" data-label="检查项">窄屏溢出</td><td data-label="怎么验证">把窗口收到最窄，所有横向可滚区域都能滚到第一项</td></tr>
+          <tr><td class="k" data-label="检查项">长文本</td><td data-label="怎么验证">换成最长的真实文案，相邻按钮没有被挤出屏幕</td></tr>
+          <tr class="hl"><td class="k" data-label="检查项">减少动效</td><td data-label="怎么验证">系统开启"减少动态效果"后，位移消失、颜色保留、轮播停住</td></tr>
+          <tr><td class="k" data-label="检查项">触摸</td><td data-label="怎么验证">在触摸设备上，hover 类菜单第一次点击就能展开</td></tr>
+          <tr><td class="k" data-label="检查项">命中区</td><td data-label="怎么验证">细线控件在触摸下能点中，且不会误触相邻项</td></tr>
+          <tr class="hl"><td class="k" data-label="检查项">压字对比度</td><td data-label="怎么验证">玻璃与 hero 文字逐条量过，最差的一条也达标</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>这一页只收录「不报错但会坏」的条目。</b>真正耗时间的，是渲染出来看着正常、
+      只在特定尺寸、设备或交互下失效的问题。
+    </div>
+  </section>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
+/* ============================================================
+   演示样式 · images
+   ─────────────────────────────────────────────────────────
+   仅服务于本页的演示件（色板、栅格可视化、层级示意图等）。
+   正式项目不引入这个目录。
+
+   规范样式在 src/styles/ —— 改设计值去那里，不要在这里加。
+   ============================================================ */
+
+.demo{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:26px;margin-top:16px}
+.demo--plain{background:var(--surface-page)}
+.demo__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:22px;align-items:start}
+.demo__item{display:flex;flex-direction:column;gap:8px;min-width:0}
+.demo__lab{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);letter-spacing:.02em}
+
+td:first-child{color:var(--text-secondary);white-space:nowrap}
+
+
+/* 比例示意：把不同比例框叠在一起看 */
+.ratios{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.ratios .item{display:flex;flex-direction:column;gap:7px;align-items:center}
+/* 比例示意图的底色同样要跟随深浅模式：
+   --color-primary-50 在深色下仍是浅薄荷，与浅色文字撞在一起。 */
+.ratios .box{
+  border:2px solid var(--border-brand);
+  background:var(--surface-tint-2);
+  border-radius:var(--radius-sm);
+  display:flex;align-items:center;justify-content:center;
+  font-size:var(--fs-sm);font-weight:600;color:var(--text-on-tint);
+  font-family:var(--font-mono);
+}
+.ratios .lab{font-size:var(--fs-sm);color:var(--text-secondary);font-family:var(--font-mono)}
+
+/* 裁剪对比 */
+.crop-demo{position:relative;overflow:hidden;border-radius:var(--radius-media);background:var(--surface-subtle)}
+.crop-demo .marker{
+  position:absolute;left:50%;top:33%;width:100%;height:1px;
+  background:repeating-linear-gradient(90deg,var(--color-primary-500) 0 6px,transparent 6px 12px);
+  transform:translateX(-50%);
+}
+
+/* 多端 hero 模拟：每个设备一个小视口，里面是真图片 + 渐变遮罩 + 压字。
+   原本写在 demo/icons.css 里，但 icons.html 从来没引用过它 —— 只有本页用，
+   却因为引错文件，整块塌成纯文字（实测页面上只剩标题与设备名）。 */
+
+/* 多端 hero 模拟 */
+.viewport-sim{position:relative;border:1px solid var(--border-subtle);border-radius:var(--radius-media);overflow:hidden;background:var(--surface-card)}
+.viewport-sim .bar{height:22px;background:var(--surface-subtle);border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;padding:0 8px;gap:4px}
+.viewport-sim .bar i{width:6px;height:6px;border-radius:50%;background:var(--border-default)}
+.viewport-sim .stage{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;background-image:url("hero-workspace-960.webp");background-size:cover;background-position:50% 50%}
+/* ⚠️ 这三个数必须与发布类 .img-frame--scrim 一致（.78 / .62 / 88%）。
+   这几个模拟器的用途是「看 hero 在各设备上的实际样子」，渐变比发布类浅
+   就等于在教一个页面上不存在的效果；而这条演示用的是自己的 .scrim
+   div（不是发布类），改了组件它不会跟着变。
+   check-image-contrast 逐像素守着：改小一个数它就会报。 */
+/* ⚠️ 模拟器只有 88–130px 高，百分比渐变会被压扁：38% 处只剩三四十像素，
+   遮罩几乎立刻衰减到 0，白字直接压在亮桌面上（实测 390 视口下
+   p50 只有 3.11）。真实页面里 .img-frame--scrim 的高度是数百像素，
+   同一组百分比完全够用 —— 所以这里改成**固定像素**的渐变停靠点，
+   与发布类的视觉强度对齐，同时不被舞台高度扭曲。 */
+.viewport-sim .scrim{position:absolute;inset:0;
+  /* 实测（stage 内边距 12px）：文字块顶部距底 51px、说明行落在 12–30px。
+     所以 0–56px 必须保持深，衰减到 76px 才结束 —— 停靠点按**实测几何**
+     定，不按「大概 40px」。五格高度 88–130px，最大占用 76/88 = 86%。
+     ⚠️ 模拟器只有百来像素高，百分比停靠点会被压扁，必须用像素。 */
+  background:linear-gradient(to top,
+    rgba(10,10,10,.86) 0,
+    rgba(10,10,10,.80) 56px,
+    rgba(10,10,10,0) 76px)}
+.viewport-sim .txt{position:relative;z-index:1;color:#fff}
+.viewport-sim .txt .t{font-size:var(--fs-ui);font-weight:600;line-height:1.35}
+.viewport-sim .txt .d{font-size:var(--fs-xs);color:rgba(255,255,255,.8);margin-top:3px}
+.viewport-sim .meta{font-size:var(--fs-xs);font-family:var(--font-mono);color:var(--text-secondary);padding:7px 10px;border-top:1px solid var(--border-subtle);background:var(--surface-card)}
+.sims{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:18px;align-items:start}
+
+/* 第 10 节「压暗」的三格对比：同一张图 + 同一行白字。
+   baked-good  用滤镜模拟「烘焙进像素」的压暗（真实项目里是导出时压的）
+   baked-bad   不压暗，白字压在亮部上
+   baked-css   用 CSS 叠层补 —— 看起来也救回来了，但换图就失效 */
+.baked-txt{
+  position:absolute;inset:auto 0 0 0;z-index:2;
+  padding:var(--space-4);
+  color:#fff;
+  line-height:1.35;
+}
+.baked-txt b{display:block;font-size:var(--fs-body);font-weight:600}
+/* 说明行用实白，不用 82% 透明：烘焙图的压暗是死的，压不到更深处，
+   而半透明白字在小字号下会掉到 3.1:1（实测 .baked-good 那格）。
+   层次靠字号（--fs-sm）与不加粗表达，不靠再降一档透明度。 */
+.baked-txt span{display:block;font-size:var(--fs-sm);color:#fff;margin-top:2px}
+
+/* 第一格用的是真·烘焙图（scripts/bake-image.mjs 生成，压暗已在像素里），
+   不需要再叠 CSS 滤镜 —— 那会重复压一次，看不出「烘焙 vs 未烘焙」的差别。 */
+.baked-good > img{filter:none}
+/* 未压暗：原样，白字直接压在图上 */
+.baked-bad > img{filter:none}
+
+
+
+/* CSS 补丁那一格：用「一张亮部在上方的图」才看得出问题 ——
+   这条渐变是按前两格那张图的构图手调的，换图就不成立。
+   .baked-css 用同一张图，但渐变位置固定在上半 45%，
+   一旦图片主体上移/更亮，这层遮罩就会盖住主体。 */
+.baked-css > img{filter:none}
+/* ⚠️ 这一格演示的是「不用烘焙、靠 CSS 叠层补」的做法，代价是**整图被压暗**：
+   遮罩只能均匀压，压少了底部的白字读不出来。这里就是那个代价的具体样子。
+   ⚠️ 0.55 不够：实测 p50 只有 4.25（正文要 4.5），白字仍然偏灰 ——
+      而「补得不够」这件事正是这一格要说明的风险，不能让数值悄悄达标。 */
+.baked-css::before{
+  content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(to bottom,rgba(0,0,0,.72) 0%,rgba(0,0,0,.72) 100%);
+}
+}

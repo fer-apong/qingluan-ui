@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSegmented 分段控件 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSegmented 分段控件</p>
+  </div>
+
+  <div class="component-doc" data-component="segmented">
+<h1>UiSegmented 分段控件</h1>
+<p class="sub">切换状态用的分段按钮：点了只是换个视图或筛选条件，不提交、不跳转。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">整体是一个容器，选中项是实心品牌块 —— 和主按钮、筛选胶囊选中态、药丸式标签页选中态用同一套视觉语言。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
+<p class="sub">选中态只靠底色区分，不画描边、不投影。深色模式下若选了很深的预置主色（胭脂红、晶石紫、皇家紫、星灰绿、洒蓝），实心块与轨道亮度接近，选中项会偏淡—— 需要更强对比就换一套亮一些的主色。</p>
+<h3 id="h3-三项">三项</h3>
+<p class="sub">最常见的用法：列表的「全部 / 在售 / 已下架」这类状态切换。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="segmented-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSegmented v-model=&quot;view&quot; label=&quot;商品状态&quot; :options=&quot;views&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const views = [
+  { value: &quot;all&quot;, label: &quot;全部&quot; },
+  { value: &quot;on&quot;, label: &quot;在售&quot; },
+  { value: &quot;off&quot;, label: &quot;已下架&quot; },
+];</pre>
+<h3 id="h3-四项">四项</h3>
+<p class="sub">上限建议 5 项；再多会被容器宽度挤压换行。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="segmented-wide"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSegmented v-model=&quot;region&quot; label=&quot;区域&quot; :options=&quot;regions&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const regions = [
+  { value: &quot;north&quot;, label: &quot;华北&quot; },
+  { value: &quot;east&quot;, label: &quot;华东&quot; },
+  { value: &quot;south&quot;, label: &quot;华南&quot; },
+  { value: &quot;west&quot;, label: &quot;西南&quot; },
+];</pre>
+<h3 id="h3-单项禁用">单项禁用</h3>
+<p class="sub">选项里带 <code>disabled: true</code> 的那一项点不动，其余照常。禁用项整体降到 45% 不透明度、光标变成禁止符，和「只是没被选中」的暗色文字区分得开。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="segmented-option-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSegmented v-model=&quot;scope&quot; label=&quot;数据范围&quot; :options=&quot;scopes&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const scopes = [
+  { value: &quot;7d&quot;, label: &quot;近 7 天&quot; },
+  { value: &quot;30d&quot;, label: &quot;近 30 天&quot; },
+  { value: &quot;quarter&quot;, label: &quot;本季度&quot;, disabled: true },
+];</pre>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<p class="sub"><code>v-model</code> 绑选中项的 <code>value</code>。必须有一项被选中 —— 它没有「空」状态。</p>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiSegmented } from &quot;ui-standards&quot;;
+import type { SegmentedOption } from &quot;ui-standards&quot;;
+
+const views: SegmentedOption[] = [
+  { value: &quot;all&quot;, label: &quot;全部&quot; },
+  { value: &quot;on&quot;, label: &quot;在售&quot; },
+  { value: &quot;off&quot;, label: &quot;已下架&quot; },
+];
+
+const view = ref(&quot;all&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiSegmented v-model=&quot;view&quot; label=&quot;商品状态&quot; :options=&quot;views&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b><code>label</code> 要有内容。</b> 它不显示在界面上，只作为组的可访问名称给读屏用。不传时取语言包的「视图切换」—— 一页里有两组分段控件时，读屏会听到两个「视图切换」，分不清哪个是哪个。所以每组的 <code>label</code> 都该写具体（「商品状态」「区域」）。</p>
+<p class="sub"><b>和 <code>UiTabs</code> 怎么选。</b> 分段控件不切换内容面板，只是换个筛选条件；有对应面板时用 <code>UiTabs</code>，它带 <code>role=&quot;tablist&quot;</code> 与方向键导航。</p>
+<p class="sub"><b>和 <code>UiFilterChips</code> 怎么选。</b> 看<b>能不能空</b>：</p>
+<ul class="md-list"><li>几个互斥视图、选了就一定要有一个 → 分段控件。它没有「未选」状态，点当前项没有反应。</li><li>筛选栏、选项多到要换行、允许「不限」→ <code>UiFilterChips</code>。传 <code>:multiple=&quot;false&quot;</code> 就是单选胶囊，再点当前项回到「不限」；而且它是表单字段，带 <code>label</code> / <code>hint</code> / <code>error</code> / <code>required</code>。</li></ul>
+<p class="sub">两者单选时长得相似，试试点一下当前项：没反应的是分段控件，会取消的是胶囊。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>modelValue</code></td><td data-label="类型"><code>string | number</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">当前选中值（配 <code>v-model</code>）</td></tr><tr><td data-label="属性"><code>options</code></td><td data-label="类型"><code>SegmentedOption[]</code></td><td data-label="默认">必填</td><td data-label="说明">选项列表，字段见 ③ 段末尾的第二张表</td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">语言包的「视图切换」</td><td data-label="说明">组的可访问名称，不显示在界面上</td></tr></tbody></table></div>
+<p class="sub sub--caption"><code>options</code> 数组里每一项（<code>SegmentedOption</code>）的字段：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>value</code></td><td data-label="类型"><code>string | number</code></td><td data-label="必填">是</td><td data-label="说明">选中后写进 <code>v-model</code> 的值</td></tr><tr><td data-label="字段"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="必填">是</td><td data-label="说明">按钮上的文字</td></tr><tr><td data-label="字段"><code>disabled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="必填">否</td><td data-label="说明">该项不可点</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<h3 id="h3-事件">事件</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table class="table table--cards"><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:modelValue</code></td><td data-label="参数"><code>(value: string | number)</code></td><td data-label="触发时机">点击非当前项时。<b>点当前项不发事件</b></td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;UiSegmented v-model=&quot;view&quot; label=&quot;商品状态&quot; :options=&quot;views&quot; @update:model-value=&quot;reload&quot; /&gt;</pre>
+<pre class="lang-ts">function reload(value: string | number) {
+  // 只在真的换了一项时才走到这里 —— 重复点当前项不会触发
+  console.log(&quot;切到&quot;, value);
+}</pre>
+<h3 id="h3-插槽">插槽</h3>
+<p class="sub"><b>没有插槽。</b> 按钮内容只有 <code>label</code> 文字，放不了图标或计数角标。需要图标加计数的标签形式请用 <code>UiTabs</code>（<code>variant=&quot;pill&quot;</code>）。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不是按钮组。</b> 动作按钮请用普通 <code>&lt;button&gt;</code> 或 <code>UiIconButton</code>。给动作按钮挂<code>aria-pressed</code> 会让读屏念成「可开关的按钮」。</li><li><b>不是标签页。</b> 选项不对应独立面板，所以没有 <code>role=&quot;tablist&quot;</code>，也不带面板切换与方向键导航。需要「点标签换内容」请用 <code>UiTabs</code>。</li><li><b>不支持图标或计数角标。</b> 选项只有文字。</li><li><b>不支持多选。</b> 单选语义；多选筛选用 <code>UiFilterChips</code>。</li><li><b>不支持横向滚动。</b> 选项多时会被容器宽度挤压换行，而不是滚动 —— 适合 3–5 项，更多请改用 <code>UiFilterChips</code>。</li><li><b>必须有选中值。</b> 没有「一个都没选」的状态；<code>modelValue</code> 与所有 <code>value</code> 都不匹配时，所有项都显示为未选中，但这不是设计支持的用法。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>点击某项切换选中态</b>，点当前项没有反应（也不发事件）。</li><li><b>按钮都是 <code>type=&quot;button&quot;</code></b>，在表单里不会误触发提交。</li><li><b>键盘</b>：<code>Tab</code> 逐个聚焦，<code>Enter</code> / <code>Space</code> 触发。焦点环是品牌色的 3px 外圈。</li><li><b>读屏</b>：容器 <code>role=&quot;group&quot;</code> + <code>aria-label</code>；每项带 <code>aria-pressed</code>，播报为「按下的按钮」或「未按下的按钮」。</li><li><b>禁用项不响应点击</b>，也会被 <code>Tab</code> 跳过，光标是禁止符；视觉上整块压到 45% 不透明度，与非活动项的暗色文字明显不同。</li><li><b>当前值恰好被禁用时</b>，选中块仍然显示（只是整体变淡）—— 数据变化导致当前选项失效时，用户仍能看出当前停在哪一项，而不是以为一项都没选。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

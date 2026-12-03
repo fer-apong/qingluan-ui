@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiTextarea 多行文本 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiTextarea 多行文本</p>
+  </div>
+
+  <div class="component-doc" data-component="textarea">
+<h1>UiTextarea 多行文本</h1>
+<p class="sub">带标签、字数计数、错误提示的多行输入。高度由行数决定，不跟按钮尺寸档走。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">行数用 <code>rows</code> 控制，字数计数随 <code>maxlength</code> 自动出现。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
+<h3 id="h3-默认-4-行">默认 · 4 行</h3>
+<p class="sub">绝大多数场景用这一档，右下角可上下拖拽调整高度。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="textarea-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTextarea
+  v-model=&quot;content&quot;
+  label=&quot;咨询内容&quot;
+  placeholder=&quot;请描述您的需求&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-少行数-2-行">少行数 · 2 行</h3>
+<p class="sub">用于「一两句话」的短备注，比单行输入框能多写一点、又不像 4 行那样占地方。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="textarea-rows-2"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTextarea v-model=&quot;brief&quot; label=&quot;简短说明&quot; :rows=&quot;2&quot; placeholder=&quot;一两句话即可&quot; /&gt;</pre></div></div>
+<h3 id="h3-多行数-8-行">多行数 · 8 行</h3>
+<p class="sub">需要写背景、目标、约束这类成段内容时，一次给出足够的高度。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="textarea-rows-8"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTextarea
+  v-model=&quot;detail&quot;
+  label=&quot;详细描述&quot;
+  :rows=&quot;8&quot;
+  placeholder=&quot;可以把背景、目标、约束都写在这里&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-带字数限制">带字数限制</h3>
+<p class="sub">传 <code>maxlength</code> 即显示「已填写 12 / 200」，并在输入时实时更新。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="textarea-maxlength"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTextarea
+  v-model=&quot;note&quot;
+  label=&quot;备注&quot;
+  :maxlength=&quot;200&quot;
+  hint=&quot;选填，最多 200 字&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-只显示计数-不限制">只显示计数，不限制</h3>
+<p class="sub">传 <code>show-count</code> 而不传 <code>maxlength</code> 时，显示「已填写 12 字符」—— 只是告诉用户写了多少，不做上限。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="textarea-count"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTextarea v-model=&quot;feedback&quot; label=&quot;反馈&quot; show-count hint=&quot;不限制字数&quot; /&gt;</pre></div></div>
+<h3 id="h3-错误态">错误态</h3>
+<p class="sub">传 <code>error</code> 即显示错误行，控件描边变红并带 <code>aria-invalid=&quot;true&quot;</code>。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="textarea-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTextarea
+  v-model=&quot;message&quot;
+  label=&quot;留言&quot;
+  required
+  error=&quot;内容不能为空&quot;
+  placeholder=&quot;请描述您的需求&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-禁用">禁用</h3>
+<p class="sub">传 <code>disabled</code>，控件变灰、不可编辑，也不可拖拽调整高度。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="textarea-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTextarea
+  v-model=&quot;opinion&quot;
+  label=&quot;处理意见&quot;
+  disabled
+  hint=&quot;归档后不可修改&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-只读">只读</h3>
+<p class="sub">传 <code>readonly</code>：内容不能改，但可以选中复制、可以滚动查看长文。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="textarea-readonly"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTextarea
+  v-model=&quot;summary&quot;
+  label=&quot;合同摘要&quot;
+  readonly
+  hint=&quot;只读，可选中复制&quot;
+/&gt;</pre></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<p class="sub">数据流向与 <code>UiInput</code> 一致：<code>v-model</code> 双向绑定文本，<code>label</code> / <code>hint</code> 是静态文案， <code>error</code> 由你自己的校验函数算出 —— 组件不判断对错，只负责显示。</p>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiTextarea } from &quot;ui-standards&quot;;
+
+const note = ref(&quot;&quot;);
+const error = ref(&quot;&quot;);
+
+function validate() {
+  error.value = note.value.trim() ? &quot;&quot; : &quot;内容不能为空&quot;;
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiTextarea
+    v-model=&quot;note&quot;
+    label=&quot;备注&quot;
+    :rows=&quot;4&quot;
+    :maxlength=&quot;200&quot;
+    hint=&quot;选填，最多 200 字&quot;
+    :error=&quot;error&quot;
+    @blur=&quot;validate&quot;
+  /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>计数怎么来的。</b> 传了 <code>maxlength</code> 就自动显示计数，不传就不显示。要在没有上限时也显示「写了多少字」，加 <code>show-count</code>；反过来想用 <code>maxlength</code> 限制长度但不显示计数，传 <code>:show-count=&quot;false&quot;</code>。</p>
+<p class="sub"><b>行数怎么定。</b> <code>rows</code> 是初始可见行数，默认 4。控件右下角允许上下拖拽，用户调整后以拖拽结果为准。多行控件的「尺寸」就是行数，所以没有 <code>size</code> 属性。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>文本内容（配 <code>v-model</code>）</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标签文字</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字，显示在控件下方</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字。非空时控件标红并设 <code>aria-invalid</code></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示 <code>*</code></td></tr><tr><td><code>optional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示「选填」</td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>占位文字</td></tr><tr><td><code>rows</code></td><td><code>number</code></td><td><code>4</code></td><td>初始可见行数</td></tr><tr><td><code>maxlength</code></td><td><code>number</code></td><td>—</td><td>最大字符数。<b>设了它默认显示计数</b></td></tr><tr><td><code>showCount</code></td><td><code>boolean</code></td><td>跟随 <code>maxlength</code></td><td>强制显示 / 隐藏计数</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用</td></tr><tr><td><code>readonly</code></td><td><code>boolean</code></td><td><code>false</code></td><td>只读</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>—</td><td>表单字段名</td></tr><tr><td><code>id</code></td><td><code>string</code></td><td>自动生成</td><td>覆盖自动 id，一般不要传</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<h3 id="h3-事件">事件</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table class="table table--cards"><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:modelValue</code></td><td data-label="参数"><code>(value: string)</code></td><td data-label="触发时机">每次输入都触发，不等失焦。计数与 <code>v-model</code> 同帧更新</td></tr></tbody></table></div>
+<p class="sub">只有一个事件，<code>v-model</code> 已经覆盖取值场景。需要「用户停下来再做点什么」时，监听原生 <code>@blur</code> 或 <code>@change</code>（它们会透传到内部 <code>&lt;textarea&gt;</code>）：</p>
+<pre class="lang-vue">&lt;UiTextarea
+  v-model=&quot;note&quot;
+  label=&quot;备注&quot;
+  :rows=&quot;4&quot;
+  @blur=&quot;validate&quot;
+  @change=&quot;saveDraft&quot;
+/&gt;</pre>
+<pre class="lang-ts">function saveDraft(value: string) {
+  // 失焦或回车后、值确实变了才会走到这里
+  localStorage.setItem(&quot;draft-note&quot;, value);
+}</pre>
+<h3 id="h3-插槽">插槽</h3>
+<p class="sub"><b>没有插槽。</b> 中间那块整片都是可编辑区域，没有任何能放额外内容的位置 —— 不像单行输入框左侧有 <code>prefix</code>。需要在文本域旁边放按钮或额外计数器时，由外层容器排布。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做富文本。</b> 纯文本，不解析 Markdown 也不解析 HTML。需要格式化请换富文本编辑器。</li><li><b>不做自动增高。</b> 高度只由 <code>rows</code> 与手动拖拽决定，输入变长不会自动撑开 —— 内容超出后在框内滚动，避免长文本把整页往下推。</li><li><b>计数不阻止输入。</b> 到 <code>maxlength</code> 时由浏览器截断，组件不额外提示，也不阻止粘贴。</li><li><b>不支持横向拖拽。</b> 只能上下调整高度。允许横向拖拽会把旁边的字段挤走。</li><li><b>没有 <code>size</code> 属性。</b> 多行控件的「尺寸」就是行数，没有 32 / 40 / 48 这三档。</li><li><b>不做输入格式化。</b> 不帮你处理缩进、不限制行数、不做敏感词过滤。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>高度可拖拽。</b> 右下角上下拖动调整高度（<code>resize: vertical</code>），调整结果在本次会话内保留。</li><li><b>键盘行为来自原生 <code>&lt;textarea&gt;</code></b>，组件不拦截：<code>Enter</code> 换行、<code>Tab</code> 离开、<code>Shift + Tab</code> 回到上一个控件。</li><li><b>计数用等宽数字。</b> 数字变化时宽度不抖，右侧的「/ 200」不会左右跳。</li><li><b>点标签聚焦控件。</b> 标签的 <code>for</code> 与控件的 <code>id</code> 已经接好。</li><li><b>读屏</b>：标签名 →「多行文本」→ 帮助 / 错误文字 → 是否必填。有错误时控件带<code>aria-invalid=&quot;true&quot;</code>，错误文字通过 <code>aria-describedby</code> 一并播报。</li><li><b>禁用与只读的区别</b>：禁用不能聚焦、不能选中复制；只读可以聚焦、可以复制，只是内容改不了。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

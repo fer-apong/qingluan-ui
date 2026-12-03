@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主题 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<script>
+/* 防闪烁：在任何内容绘制前定下深浅色模式。
+   放在 <head> 里同步执行 —— 交给页面底部的外链脚本会让首屏先亮后暗。 */
+(function () {
+  try {
+    var m = localStorage.getItem("ui-color-mode");
+    if (m === "dark" || m === "light") document.documentElement.setAttribute("data-theme", m);
+  } catch (e) { /* 隐私模式等，忽略 */ }
+})();
+</script>
+<script src="color-core.browser.js"></script>
+<script src="theme-presets.browser.js"></script>
+<script src="theme-live.js"></script>
+<link rel="stylesheet" href="demo/theme.css">
+</head>
+<body>
+
+
+
+<div class="container">
+
+  <div class="head">
+    <h1>主色与主题</h1>
+    <p class="lead">主色是一个配置值。设一次，色阶、品牌暗面与实心面上的文字色整套生成；运行时也可以在预置主题之间切换。
+      本页给出切换方式、配置字段、组件接口与生成器校验项。</p>
+  </div>
+
+  <section>
+    <h2>01 预置主题</h2>
+    <p class="sub">十三套预置主题，按色相从赤到紫排列。第一项「默认」是项目自己生成的主色，后面十三项是可替换的配色。
+      点一下整站换色，选择记在这台浏览器里。</p>
+
+    <div class="themebar" id="themebar">
+      <span class="lb">主题色</span>
+      <!-- 按钮由本页脚本读 window.ThemePresets 生成：预置清单只有
+           src/theme/presets.json 一份，页面里不再抄一遍 -->
+      <span class="cur">当前：<b id="curHex">#41B5C2</b></span>
+    </div>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="预置主题">
+      <table class="table table--cards">
+<caption class="u-sr-only">预置主题</caption>
+        <thead><tr><th scope="col">操作</th><th scope="col">结果</th></tr></thead>
+        <tbody>
+          <tr><td data-label="操作">点某一套预置</td><td data-label="结果">写 <span class="mono">&lt;html data-brand="&lt;id&gt;"&gt;</span>，全站换色；偏好存 <span class="mono">localStorage["ui-theme-brand"]</span></td></tr>
+          <tr><td data-label="操作">点「默认」</td><td data-label="结果">移除该属性，回到 <span class="mono">theme.config.json</span> 的主色；在「颜色」页应用过的自定义色一并恢复</td></tr>
+          <tr class="hl"><td data-label="操作">切到预置后再切回「默认」</td><td data-label="结果">自定义色仍在 —— 预置只是一层临时覆盖，不会覆盖掉它</td></tr>
+          <tr><td data-label="操作">刷新或切换到别的页面</td><td data-label="结果">保留上次选择</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="sub">下面这块由真实组件渲染，切换主题时同步变化：按钮、标签、卡片、品牌暗面、焦点环。</p>
+    <div class="preview">
+      <div class="pv">
+        <div class="pl">按钮 / BADGE</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn--primary">立即咨询</button>
+          <button class="btn btn--secondary">了解更多</button>
+          <button class="btn btn--outline">查看产品</button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <span class="tag tag--brand">主推产品</span>
+          <span class="tag">产品追溯</span>
+        </div>
+        <div style="margin-top:var(--space-3)"><a href="#" class="link" onclick="return false">查看全部产品 →</a></div>
+      </div>
+
+      <div class="pv">
+        <div class="pl">卡片 CARD</div>
+        <div class="pcard">
+          <div class="im">产品图片</div>
+          <div class="bd">
+            <div class="t">专注产品研发</div>
+            <div class="d">型号 A1 · 标准版 · 升级版</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv">
+        <div class="pl">深色面 / 焦点态</div>
+        <div class="dark">
+          <div class="t">品牌暗面</div>
+          <div class="d">同色相深色，随主色一起变</div>
+        </div>
+        <div style="margin-top:var(--space-3)"><span class="focusdemo">聚焦状态</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>02 主色阶</h2>
+    <p class="sub">当前主色的十个档位。500 档永远等于配置的主色，其余九档由它推导；换主色或换预置后整条重算。</p>
+    <div class="scale" id="scale"></div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="主色阶">
+      <table class="table table--cards">
+<caption class="u-sr-only">主色阶</caption>
+        <thead><tr><th scope="col">档位</th><th scope="col">色值</th><th scope="col">白字对比</th><th scope="col">用途</th></tr></thead>
+        <tbody id="scaleTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>03 设置主色</h2>
+    <p class="sub">改配置，跑生成器，产物自动生效。生成器不需要额外依赖，用 Node 直接跑。</p>
+    <div class="flow">
+      <div class="st">
+        <div class="n">1</div>
+        <div class="t">改配置</div>
+        <div class="d">把主色换成需要的值。可以先在「颜色」页用拾色器试到满意再填。</div>
+        <code>src/styles/theme.config.json</code>
+      </div>
+      <div class="st">
+        <div class="n">2</div>
+        <div class="t">跑生成器</div>
+        <div class="d">推导色阶与自适应结论、写出 CSS，并跑二十二项校验（10 浅色 + 12 深色）。</div>
+        <code>node src/theme/build-theme.mjs</code>
+      </div>
+      <div class="st">
+        <div class="n">3</div>
+        <div class="t">完成</div>
+        <div class="d">tokens.css 已引入生成结果，页面自动生效，不用改任何样式代码。</div>
+        <code>src/styles/tokens.generated.css</code>
+      </div>
+    </div>
+
+    <pre><span class="c">// src/styles/theme.config.json —— 全部可配项就这三个字段</span>
+{
+  <span class="k">"primary"</span>: <span class="k">"#41B5C2"</span>,
+  <span class="k">"onPrimary"</span>: <span class="k">"light"</span>,
+  <span class="k">"note"</span>: <span class="k">"通用默认主题"</span>
+}</pre>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="设置主色">
+      <table class="table table--cards">
+<caption class="u-sr-only">设置主色</caption>
+        <thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="mono" data-label="字段">primary</td><td data-label="类型">hex string</td><td data-label="必填">是</td><td data-label="说明">品牌主色，落在 500 档</td></tr>
+          <tr><td class="mono" data-label="字段">onPrimary</td><td class="mono" data-label="类型">"light" | "dark"</td><td data-label="必填">否</td><td data-label="说明">实心面上的文字色。不写则按对比度自动判定</td></tr>
+          <tr><td class="mono" data-label="字段">note</td><td data-label="类型">string</td><td data-label="必填">否</td><td data-label="说明">备注，不参与计算</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subhead">onPrimary：实心面上的文字色</h3>
+    <p class="sub">决定主色块上的字用什么颜色。写了就固定，不写则由对比度决定。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="onPrimary：实心面上的文字色">
+      <table class="table table--cards">
+<caption class="u-sr-only">onPrimary：实心面上的文字色</caption>
+        <thead><tr><th scope="col">取值</th><th scope="col">实心底</th><th scope="col">文字</th><th scope="col">hover / active</th></tr></thead>
+        <tbody>
+          <tr><td class="mono" data-label="取值">不写</td><td data-label="实心底">白字够 4.5:1 用 500 档，否则升 600</td><td data-label="文字">白字达 3:1 用白字，否则深字</td><td data-label="hover / active">往深走</td></tr>
+          <tr class="hl"><td class="mono" data-label="取值">"light"</td><td data-label="实心底"><b>固定 500 档</b></td><td data-label="文字"><b>固定白字</b></td><td data-label="hover / active">往深走（600 / 700）</td></tr>
+          <tr><td class="mono" data-label="取值">"dark"</td><td data-label="实心底">固定 500 档</td><td data-label="文字">固定深字</td><td data-label="hover / active">往亮走</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>接入 Vite 项目时</b>，把生成器挂到 <code>prebuild</code> 和 <code>predev</code> 脚本上即可，构建前自动生成：
+      <br>
+      <code>"scripts": { "prebuild": "node src/theme/build-theme.mjs", "predev": "node src/theme/build-theme.mjs" }</code>
+    </div>
+  </section>
+
+  <section>
+    <h2>04 主题选择器组件</h2>
+    <p class="sub">工具条右上角的调色板按钮就是这个组件：一个图标按钮 + 下拉菜单，菜单项是色块、色名与一句意象短句，当前项带勾。</p>
+
+    <pre><span class="c">&lt;!-- 放进页头动作区即可 --&gt;</span>
+&lt;<span class="k">UiBrandPicker</span> /&gt;</pre>
+
+    <pre><span class="c">// 防首屏闪色：把这一行内联进 &lt;head&gt;，与深浅色的初始化脚本并列</span>
+&lt;script&gt;<span class="c">/* THEME_BRAND_INIT_SCRIPT 的内容 */</span>&lt;/script&gt;</pre>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="主题选择器组件">
+      <table class="table table--cards">
+<caption class="u-sr-only">主题选择器组件</caption>
+        <thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="mono" data-label="属性">presets</td><td class="mono" data-label="类型">ThemePreset[]</td><td data-label="默认">包内 13 套</td><td data-label="说明">可选配色。只留两三套时传自己的数组</td></tr>
+          <tr><td class="mono" data-label="属性">storageKey</td><td class="mono" data-label="类型">string</td><td class="mono" data-label="默认">"ui-theme-brand"</td><td data-label="说明">localStorage 键名，同域多站时用来隔离</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="主题选择器组件">
+      <table class="table table--cards">
+<caption class="u-sr-only">主题选择器组件</caption>
+        <thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="mono" data-label="事件">change</td><td class="mono" data-label="参数">ThemePreset | null</td><td data-label="触发时机">选中某项后；回到「默认」槽时传 <span class="mono">null</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="sub"><span class="mono">ThemePreset</span> 的字段：</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="主题选择器组件">
+      <table class="table table--cards">
+<caption class="u-sr-only">主题选择器组件</caption>
+        <thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="mono" data-label="字段">id</td><td class="mono" data-label="类型">string</td><td data-label="必填">是</td><td data-label="说明">写进 <span class="mono">data-brand</span> 的标识，只用小写字母、数字、连字符</td></tr>
+          <tr class="hl"><td class="mono" data-label="字段">name</td><td class="mono" data-label="类型">string</td><td data-label="必填">是</td><td data-label="说明">菜单里显示的色名</td></tr>
+          <tr><td class="mono" data-label="字段">primary</td><td class="mono" data-label="类型">string</td><td data-label="必填">是</td><td data-label="说明">500 档色值</td></tr>
+          <tr><td class="mono" data-label="字段">line</td><td class="mono" data-label="类型">string</td><td data-label="必填">否</td><td data-label="说明">菜单副行那句短句；省略时只显示色名</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><span class="c">// 只留两套，并接住选择事件</span>
+&lt;script setup lang=<span class="k">"ts"</span>&gt;
+import { UiBrandPicker, type ThemePreset } from <span class="k">"ui-standards"</span>;
+
+const presets: ThemePreset[] = [
+  { id: <span class="k">"brand"</span>, name: <span class="k">"品牌色"</span>, line: <span class="k">"品牌的那一抹"</span>, primary: <span class="k">"#41B5C2"</span> },
+  { id: <span class="k">"accent"</span>, name: <span class="k">"强调色"</span>, line: <span class="k">"只用在关键处"</span>, primary: <span class="k">"#D4042D"</span> },
+];
+
+function onChange(preset: ThemePreset | null) {
+  console.log(preset ? preset.id : <span class="k">"回到默认"</span>);
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;<span class="k">UiBrandPicker</span> :presets=<span class="k">"presets"</span> @change=<span class="k">"onChange"</span> /&gt;
+&lt;/template&gt;</pre>
+
+    <div class="note">
+      <b>传自定义 <span class="mono">presets</span> 时，要一并提供对应的
+      <span class="mono">[data-brand="…"]</span> 变量块。</b>本包预生成了
+      <span class="mono">presets.json</span> 里那十三套；换成自己的就改
+      <span class="mono">presets.json</span> 后跑 <span class="mono">npm run build:theme-presets</span>。
+    </div>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="主题选择器组件">
+      <table class="table table--cards">
+<caption class="u-sr-only">主题选择器组件</caption>
+        <thead><tr><th scope="col">项</th><th scope="col">位置</th><th scope="col">说明</th></tr></thead>
+        <tbody>
+          <tr><td data-label="项">预置清单</td><td class="mono" data-label="位置">src/theme/presets.json</td><td data-label="说明">加一套预置改这里，然后跑 <span class="mono">npm run build:theme-presets</span></td></tr>
+          <tr><td data-label="项">预置的 CSS 变量块</td><td class="mono" data-label="位置">src/styles/theme-presets.generated.css</td><td data-label="说明">生成产物，不手改；每套输出浅色 / 深色两组变量</td></tr>
+          <tr><td data-label="项">组件数据来源</td><td class="mono" data-label="位置">THEME_PRESETS</td><td data-label="说明">组件默认读包内十三套</td></tr>
+          <tr class="hl"><td data-label="项">「默认」槽的色值</td><td class="mono" data-label="位置">--color-primary-default</td><td data-label="说明">生成器写出，预置块不覆盖；在「颜色」页应用自定义色后随之更新</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subhead">「默认」槽</h3>
+    <p class="sub">菜单第一项，代表项目自己生成的那个主色，与十三套预置并列。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="「默认」槽">
+      <table class="table table--cards">
+<caption class="u-sr-only">「默认」槽</caption>
+        <thead><tr><th scope="col">状态</th><th scope="col">页面属性</th><th scope="col">色值来源</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="状态">默认</td><td data-label="页面属性">无 <span class="mono">data-brand</span></td><td class="mono" data-label="色值来源">--color-primary-default</td></tr>
+          <tr><td data-label="状态">任意预置</td><td class="mono" data-label="页面属性">data-brand="&lt;id&gt;"</td><td data-label="色值来源">该预置的变量块</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>两者可以来回切，不丢自定义色。</b>在「颜色」页应用的颜色会写进
+      <span class="mono">--color-primary-default</span>，默认槽立刻变成它；切到预置只是临时覆盖，
+      切回默认就恢复。预置本身不改任何配置，也不影响「默认」槽的色块。
+    </div>
+  </section>
+
+  <section>
+    <h2>05 运行时切换</h2>
+    <p class="sub">主色在构建时写死的项目不需要这一步。做运行时换肤时，切换动作要包在过渡守卫里，否则颜色会停在旧值。</p>
+
+    <pre><span class="k">.theme-switching</span>,
+<span class="k">.theme-switching</span> *,
+<span class="k">.theme-switching</span> *::before,
+<span class="k">.theme-switching</span> *::after {
+  transition: none !important;
+}</pre>
+
+    <pre><span class="k">var</span> root = document.documentElement;
+root.classList.add(<span class="k">"theme-switching"</span>);
+<span class="c">// …在这里切换主题（写 data-brand / data-theme / 注入变量）…</span>
+<span class="k">void</span> root.offsetHeight;   <span class="c">// 同步强制重排，让新色值在过渡关闭状态下生效</span>
+root.classList.remove(<span class="k">"theme-switching"</span>);</pre>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="运行时切换">
+      <table class="table table--cards">
+<caption class="u-sr-only">运行时切换</caption>
+        <thead><tr><th scope="col">要点</th><th scope="col">做法</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="要点">移除守卫类</td><td data-label="做法">用同步重排（<span class="mono">void offsetHeight</span>），不要用 <span class="mono">requestAnimationFrame</span> —— 后台标签页里 rAF 不触发，守卫类会一直挂着</td></tr>
+          <tr><td data-label="要点">换主题的观感</td><td data-label="做法">瞬时切换。不该让每个元素各自渐变，看着像页面在闪烁</td></tr>
+          <tr><td data-label="要点">hover 过渡</td><td data-label="做法">保留。守卫只作用于切换的那一瞬</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>06 生成器校验</h2>
+    <p class="sub">生成器写文件前跑二十二项检查（10 浅色 + 12 深色）。任一项不通过就退出并说明原因，不写出文件。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="生成器校验">
+      <table class="table table--cards">
+<caption class="u-sr-only">生成器校验</caption>
+        <thead><tr><th scope="col">检查项</th><th scope="col">不通过时</th></tr></thead>
+        <tbody>
+          <tr><td data-label="检查项">500 档等于配置的主色</td><td data-label="不通过时">失败 —— 配置值必须原样落地</td></tr>
+          <tr><td data-label="检查项">色阶从浅到深单调</td><td data-label="不通过时">失败 —— 600–900 反向变亮，深色底不可用</td></tr>
+          <tr><td data-label="检查项">色阶无塌缩</td><td data-label="不通过时">失败 —— 浅色档两两同色，色阶条出现重复块</td></tr>
+          <tr><td data-label="检查项">主色明度在可用带内（40%–80%）</td><td data-label="不通过时">失败 —— 浅档或深档退化</td></tr>
+          <tr><td data-label="检查项">实心动作色可承载文字（≥4.35:1）</td><td data-label="不通过时">失败；声明了 <span class="mono">onPrimary</span> 时只提示</td></tr>
+          <tr><td data-label="检查项">700 档作正文色 ≥4.5:1</td><td data-label="不通过时">失败 —— 品牌文字在浅底上不够清楚</td></tr>
+          <tr><td data-label="检查项">900 档可用作深色底 ≥7:1</td><td data-label="不通过时">失败 —— 深色区块上的白字不够清楚</td></tr>
+          <tr><td data-label="检查项">白字压品牌暗面 ≥7:1</td><td data-label="不通过时">失败 —— 页脚一类深色区域读不清</td></tr>
+          <tr><td data-label="检查项">色阶明度步进比 ≤1.8</td><td data-label="不通过时">警告，不阻断；单调、不塌缩、文字色达标即视为可用</td></tr>
+          <tr><td data-label="检查项">中性灰阶与 <span class="mono">tokens.css</span> 一致</td><td data-label="不通过时">失败 —— 固定刻度两处不一致</td></tr>
+          <tr><td data-label="检查项">文字色与 <span class="mono">tokens.css</span> 一致</td><td data-label="不通过时">失败 —— 逐项比对 heading / body / secondary</td></tr>
+          <tr><td data-label="检查项">深色：正文 / 次要文字 / 标题 / 品牌文字 / 边框 / 动作色 / 语义色 / 表面彩度</td><td data-label="不通过时">失败，逐项见「深色」页第 09 节</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <b>主色超出可用带时的输出。</b>拿 <span class="mono">#FFC107</span> 试：
+      <br><br>
+      <span class="mono">✗ 主色明度 84.4% 超出可用带 40–80%：偏亮，浅色档糊成一片、白字也压不住。</span><br>
+      <span class="mono">⚠ 色阶明度步进比 4.99× 偏大（≤1.8 才均匀）</span><br>
+      <span class="mono">· 主色偏亮（白字压 500 只有 1.63:1），实心面上的文字已自动改为深色 #0a0a0a。</span>
+      <br><br>
+      脚本同时给出「最近的可用色」。换一个可用色重跑，或按提示调整明度。
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   主题页演示 —— 复用全站同一套运行时
+   ─────────────────────────────────────────────────────────
+   预置清单来自 window.ThemePresets（由 presets.json 生成），
+   按钮不写死在 HTML 里；点一下 = 写 <html data-brand> 并记住选择。
+
+   色阶表仍用 ColorCore 现算：data-brand 只换变量值，
+   「当前主色的完整派生结论」还是要算出来给表格用。
+   与生成器、与「颜色」页同源。
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* 跨页监听登记：切页时由 DocsPage 统一解绑（见 docs/page-runtime.js） */
+  var P = window.DocsPage || { on: function (t, ty, h) { t.addEventListener(ty, h); },
+    ready: function (fn) { fn(); } };
+
+  var CC = window.ColorCore;
+  var PRESETS = window.ThemePresets;
+  var USE = {
+    50: "浅底 / 高亮区块", 100: "徽章底 / 悬停浅底", 200: "浅色描边 / 图表",
+    300: "装饰线 / 图标", 400: "次级强调", 500: "主按钮 / 品牌标识",
+    600: "悬停 / 小号文字", 700: "品牌文字 / 链接", 800: "深色文字", 900: "深色底",
+  };
+
+  var bar = document.getElementById("themebar");
+  var curEl = document.getElementById("curHex");
+
+  /* ---------- 生成按钮：「默认」槽 + 十三套预置 ----------
+     默认槽的色值取 --color-primary-default（生成器写出、预置块不覆盖），
+     不是任何一套预置。 */
+  function makeChip(html, onClick) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tbtn";
+    btn.innerHTML = html;
+    btn.addEventListener("click", onClick);
+    bar.insertBefore(btn, curEl.parentNode);
+    return btn;
+  }
+
+  var defaultChip = makeChip('<i class="def-swatch"></i>默认', function () {
+    applyPreset("");
+  });
+  defaultChip.setAttribute("data-preset", "");
+
+  PRESETS.presets.forEach(function (preset) {
+    var btn = makeChip(
+      '<i style="background:' + preset.primary + '"></i>' + preset.name,
+      function () { applyPreset(preset.id); }
+    );
+    btn.setAttribute("data-preset", preset.id);
+  });
+
+  /* ---------- 应用预置 ----------
+     与 UiBrandPicker 同一套动作：写属性 + 存偏好 + 广播事件。 */
+  function applyPreset(id) {
+    var root = document.documentElement;
+    root.classList.add("theme-switching");
+    /* 空串 = 默认槽：移除属性，回到 tokens.generated.css 的色值 */
+    if (id) root.setAttribute("data-brand", id);
+    else root.removeAttribute("data-brand");
+    void root.offsetHeight;
+    root.classList.remove("theme-switching");
+    try {
+      if (id) localStorage.setItem("ui-theme-brand", id);
+      else localStorage.removeItem("ui-theme-brand");
+    } catch (e) { /* 隐私模式 */ }
+    document.dispatchEvent(new CustomEvent("brandchange", {
+      detail: { id: id || null },
+    }));
+    render();
+  }
+
+  /* ---------- 渲染当前主色的全部派生结论 ---------- */
+  function render() {
+    var r = window.ThemeLive.resolved();
+    if (!r) return;
+
+    var root = document.documentElement;
+    /* 没有 data-brand 就是默认槽 */
+    var activeId = root.getAttribute("data-brand") || "";
+
+    document.getElementById("scale").innerHTML = CC.STEPS.map(function (s) {
+      var hex = r.primary[s];
+      /* 500 档是品牌实心面，与按钮同一口径（预置声明白字时就是白字）；
+         其余九档是浅/深色底，仍按 3:1 翻转。 */
+      var col = s === 500 ? r.onPrimary
+        : (CC.contrast(hex, "#ffffff") >= 3 ? "#ffffff" : "#0a0a0a");
+      return '<div style="background:' + hex + ";color:" + col + '">' +
+        '<span class="l">' + s + (s === 500 ? " 基准" : "") + "</span>" +
+        '<span class="h">' + hex + "</span></div>";
+    }).join("");
+
+    document.getElementById("scaleTable").innerHTML = CC.STEPS.map(function (s) {
+      var hex = r.primary[s];
+      var cr = CC.contrast(hex, "#ffffff");
+      var style = cr >= 4.5 ? "color:var(--color-success-text);font-weight:600"
+        : cr >= 3 ? "color:var(--color-warning-text);font-weight:600"
+        : "color:var(--color-error-text);font-weight:600";
+      return "<tr" + (s === 500 ? ' class="ours"' : "") + ">" +
+        '<td class="mono">' + s + (s === 500 ? " ★" : "") + "</td>" +
+        '<td class="mono">' + hex + "</td>" +
+        '<td class="mono" style="' + style + '">' + cr + ":1</td>" +
+        "<td>" + USE[s] + "</td></tr>";
+    }).join("");
+
+    curEl.textContent = r.hex;
+    document.querySelectorAll(".tbtn").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-preset") === activeId);
+    });
+    window.ThemeLive.fill();
+  }
+
+  /* 别的页面（工具条上的选择器、颜色页）改了主题，本页跟着刷新 */
+  P.on(document, "themechange", render);
+  P.on(document, "brandchange", render);
+  P.on(document, "brandsync", render);
+
+  P.ready(function () {
+    render();
+    if (document.fonts) document.fonts.ready.then(render);
+  });
+  render();
+})();
+</script>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiTimeline 时间线 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiTimeline 时间线</p>
+  </div>
+
+  <div class="component-doc" data-component="timeline">
+<h1>UiTimeline 时间线</h1>
+<p class="sub">按时间顺序展示「已经发生过的事」。只读、全量显示每个时间点及其内容。</p>
+<p class="sub"><b>它不回答「到哪一步了」。</b> 那是 <code>UiSteps</code> 的职责 —— 两者的数据形状不同：时间线是<b>事件流</b>（一个数组，只有过去），步骤条是<b>状态机</b>（有序步骤 + 当前索引，能算出未来）。选哪个看读者要问什么：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="表格"><table class="table table--cards"><caption class="u-sr-only">表格</caption><thead><tr><th scope="col">读者的问题</th><th scope="col">用哪个</th></tr></thead><tbody><tr><td data-label="读者的问题">「现在到哪一步了？还剩几步？」</td><td data-label="用哪个"><code>UiSteps</code>（窄栏用 <code>direction=&quot;vertical&quot;</code>）</td></tr><tr><td data-label="读者的问题">「之前发生过什么？什么时候？」</td><td data-label="用哪个"><code>UiTimeline</code></td></tr><tr><td data-label="读者的问题">「要切到某一步看它的内容」</td><td data-label="用哪个"><code>UiStepTabs</code></td></tr></tbody></table></div>
+<h2 id="h2-外观">① 外观</h2>
+<h3 id="h3-后台-操作审计-倒序">后台：操作审计（倒序）</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-audit"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiTimeline } from &quot;ui-standards&quot;;
+import type { TimelineItem } from &quot;ui-standards&quot;;
+
+const items: TimelineItem[] = [
+  {
+    id: &quot;a3&quot;,
+    time: &quot;11-17 14:32&quot;,
+    title: &quot;张三（管理员）修改了收货地址&quot;,
+    desc: &quot;广东省深圳市南山区 → 广东省广州市天河区&quot;,
+    tone: &quot;warning&quot;,
+    author: { name: &quot;张三&quot; },
+    meta: [
+      { label: &quot;IP&quot;, value: &quot;113.88.12.44&quot; },
+      { label: &quot;来源&quot;, value: &quot;后台 · Chrome / macOS&quot; },
+    ],
+    actions: [{ label: &quot;查看详情&quot; }],
+  },
+  {
+    id: &quot;a2&quot;,
+    time: &quot;11-17 09:15&quot;,
+    title: &quot;系统自动任务：库存同步完成&quot;,
+    tone: &quot;success&quot;,
+    meta: [{ label: &quot;同步条数&quot;, value: &quot;1,284&quot; }],
+  },
+  {
+    id: &quot;a1&quot;,
+    time: &quot;11-16 22:40&quot;,
+    title: &quot;李四提交了退款申请&quot;,
+    desc: &quot;原因：商品与描述不符。等待客服处理。&quot;,
+    author: { name: &quot;李四&quot; },
+    actions: [{ label: &quot;处理&quot;, tone: &quot;danger&quot; }],
+  },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiTimeline :items=&quot;items&quot; order=&quot;desc&quot; label=&quot;操作记录&quot; /&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub"><b><code>order=&quot;desc&quot;</code> 反转的是显示，不是序号。</b> 序号按数据顺序分配 —— <code>index</code> 表达「这是第几条事实」，不是「它排在第几个」。</p>
+<h3 id="h3-前台-发展历史-正序-图文">前台：发展历史（正序 + 图文）</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-history"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTimeline :items=&quot;historyItems&quot; label=&quot;发展历程&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const historyItems: TimelineItem[] = [
+  {
+    id: &quot;h1&quot;,
+    time: &quot;2021 年&quot;,
+    title: &quot;在深圳成立&quot;,
+    desc: &quot;三个人、一间小办公室，从第一个客户开始。&quot;,
+    images: [{ src: &quot;/history/2021.jpg&quot;, alt: &quot;创始团队在办公室&quot; }],
+  },
+  {
+    id: &quot;h2&quot;,
+    time: &quot;2023 年&quot;,
+    title: &quot;发布第一代产品&quot;,
+    desc: &quot;上线三个月，服务超过两千家企业。&quot;,
+    images: [
+      { src: &quot;/history/v1-cover.jpg&quot;, alt: &quot;第一代产品界面&quot; },
+      { src: &quot;/history/v1-photo.jpg&quot;, alt: &quot;发布会现场&quot; },
+    ],
+  },
+];</pre>
+<p class="sub"><b>时间线不假设只用于后台。</b> 官网发展历史、产品更新日志、项目案例流程都是一等场景，所以支持 <code>order=&quot;asc&quot;</code> 正序、图片、横向。</p>
+<h3 id="h3-图片布局">图片布局</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-images"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTimeline :items=&quot;imageItems&quot; label=&quot;图片布局&quot; /&gt;</pre></div></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="图片布局"><table class="table table--cards"><caption class="u-sr-only">图片布局</caption><thead><tr><th scope="col">张数</th><th scope="col">排布</th><th scope="col">比例</th></tr></thead><tbody><tr><td data-label="张数">1</td><td data-label="排布">单图</td><td data-label="比例"><b>原比例</b>，限宽 416 / 限高 320，不放大</td></tr><tr><td data-label="张数">2</td><td data-label="排布">2 列</td><td data-label="比例">1:1 + cover</td></tr><tr><td data-label="张数">3</td><td data-label="排布">3 列</td><td data-label="比例">1:1 + cover</td></tr><tr><td data-label="张数">4</td><td data-label="排布">2 列 2 行</td><td data-label="比例">1:1 + cover</td></tr><tr><td data-label="张数">横向（任意张数）</td><td data-label="排布">同上</td><td data-label="比例">16:9 + cover</td></tr></tbody></table></div>
+<p class="sub"><b>比例永不扭曲。</b> 2–4 张用 <code>cover</code>（按比例放大后裁掉溢出，不是压缩）；单张用 <code>contain</code> 或不设尺寸（完整显示）。<b>永不放大超过图片自身尺寸</b> —— 一张 200×150 的小图就显示 200×150。</p>
+<p class="sub"><b>超过 4 张会被截断</b>，并在控制台警告一次。请在数据层裁剪。</p>
+<h3 id="h3-字段组合-序号-语义色-作者-附加数据-操作">字段组合：序号 / 语义色 / 作者 / 附加数据 / 操作</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-fields"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTimeline :items=&quot;orderTimeline&quot; label=&quot;订单流转&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const orderTimeline: TimelineItem[] = [
+  {
+    id: &quot;f1&quot;,
+    time: &quot;11-17 14:32&quot;,
+    title: &quot;已发货&quot;,
+    desc: &quot;顺丰速运 · SF1234567890&quot;,
+    index: true,
+    tone: &quot;success&quot;,
+    author: { name: &quot;仓库 · 王五&quot; },
+    meta: [
+      { label: &quot;运单号&quot;, value: &quot;SF1234567890&quot; },
+      { label: &quot;预计送达&quot;, value: &quot;11-18 之前&quot; },
+    ],
+    images: [{ src: &quot;/orders/shipment.jpg&quot;, alt: &quot;装车照片&quot; }],
+    actions: [{ label: &quot;查看物流&quot; }, { label: &quot;联系快递&quot; }],
+  },
+];</pre>
+<p class="sub"><b><code>tone</code> 只改圆点，不改整条背景。</b> 红色边框混在十条正常记录里，眼睛会先看到框、后看到内容；一屏十条红色会让「重要」失去意义。要更强的信号，用 <code>#item</code> 插槽自己加左侧色条。</p>
+<h3 id="h3-横向">横向</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-horizontal"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTimeline :items=&quot;historyItems&quot; direction=&quot;horizontal&quot; label=&quot;横向发展历程&quot; /&gt;</pre></div></div>
+<p class="sub">横向时每项<b>定宽</b>（<code>--timeline-item-w</code>，默认 300px），图片一律 16:9 —— 一排卡片高度要齐，否则像锯齿。</p>
+<p class="sub"><b>滚动条自动出现</b>：小于容器时没有，超过时才显示。8px 高、圆角、跟随主题色。</p>
+<h3 id="h3-加载中">加载中</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-pending"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTimeline
+  :items=&quot;recentItems&quot;
+  order=&quot;desc&quot;
+  pending
+  pending-text=&quot;正在加载更早的记录…&quot;
+  label=&quot;加载中&quot;
+/&gt;</pre></div></div>
+<p class="sub">时间线几乎都是分页拉取的。20 条到底时读者会以为「没有了」——<code>pending</code> 在末尾挂一个转圈的节点，示意「还有，正在取」。</p>
+<p class="sub"><code>pending</code> <b>永远在视觉末尾</b>：<code>order=&quot;desc&quot;</code> 时视觉末尾是数组开头 —— 分页加载「更早的记录」时，加载指示就该在那儿。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<p class="sub">只给 <code>time</code> 就是一条纯时间记录；只给 <code>images</code> 就是一条图集。<b>所有字段都可空，空则整块不渲染。</b></p>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiTimeline } from &quot;ui-standards&quot;;
+import type { TimelineItem } from &quot;ui-standards&quot;;
+
+const items: TimelineItem[] = [
+  { id: 1, time: &quot;2026-11-17 14:32&quot;, title: &quot;上线 v2.16.0&quot; },
+  { id: 2, time: &quot;2026-11-16 18:20&quot;, title: &quot;修复登录超时&quot; },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiTimeline :items=&quot;items&quot; label=&quot;发布记录&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>数组顺序就是显示顺序。</b> 正序、倒序由 <code>order</code> 决定；要自定义顺序，在传入前自己排好数组。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>items</code></td><td data-label="类型"><code>TimelineItem[]</code></td><td data-label="默认">必填</td><td data-label="说明">数组顺序即显示顺序</td></tr><tr><td data-label="属性"><code>direction</code></td><td data-label="类型"><code>&quot;vertical&quot; | &quot;horizontal&quot;</code></td><td data-label="默认"><code>&quot;vertical&quot;</code></td><td data-label="说明">纵向轴在左；横向每项定宽、溢出滚动</td></tr><tr><td data-label="属性"><code>order</code></td><td data-label="类型"><code>&quot;asc&quot; | &quot;desc&quot;</code></td><td data-label="默认"><code>&quot;asc&quot;</code></td><td data-label="说明"><code>desc</code> 反转<b>显示</b>，序号仍按数据顺序</td></tr><tr><td data-label="属性"><code>pending</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">末尾挂一个加载节点</td></tr><tr><td data-label="属性"><code>preview</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>true</code></td><td data-label="说明">点图打开 <code>UiLightbox</code></td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明"><code>&lt;ol&gt;</code> 的可访问名称。<b>同页多个时间线时必传</b></td></tr><tr><td data-label="属性"><code>pendingText</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;加载中…&quot;</code></td><td data-label="说明">pending 节点的文字</td></tr></tbody></table></div>
+<h3 id="h3-timelineitem-字段-全部可空"><code>TimelineItem</code> 字段（全部可空）</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="`TimelineItem` 字段（全部可空）"><table class="table"><caption class="u-sr-only">`TimelineItem` 字段（全部可空）</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>string | number</code></td><td><b>必填</b>。唯一标识</td></tr><tr><td><code>time</code></td><td><code>string</code></td><td>已格式化的时间文字。<b>组件不解析日期</b> —— 时区与格式是产品决定</td></tr><tr><td><code>title</code></td><td><code>string</code></td><td>一句话标题</td></tr><tr><td><code>desc</code></td><td><code>string</code></td><td>补充说明</td></tr><tr><td><code>tone</code></td><td><code>&quot;default&quot; | &quot;success&quot; | &quot;warning&quot; | &quot;error&quot;</code></td><td>语义色，<b>只改圆点</b></td></tr><tr><td><code>icon</code></td><td><code>string</code></td><td>Tabler 图标名，替换圆点内容。与 <code>index</code> 同时给时<b>图标优先</b></td></tr><tr><td><code>index</code></td><td><code>boolean</code></td><td>圆点显示序号，按<b>数据顺序</b>（不随 <code>order</code> 反转）</td></tr><tr><td><code>author</code></td><td><code>{ name, avatar?, href? }</code></td><td>操作人。有 <code>avatar</code> 时渲染 <code>UiAvatar</code></td></tr><tr><td><code>meta</code></td><td><code>{ label, value }[]</code></td><td>附加数据行（运单号、IP、耗时）</td></tr><tr><td><code>images</code></td><td><code>{ src, alt }[]</code></td><td><b>最多 4 张</b>，超出截断 + 警告</td></tr><tr><td><code>actions</code></td><td><code>{ label, href?, tone? }[]</code></td><td>详情链接与操作</td></tr></tbody></table></div>
+<h3 id="h3-圆点图标">圆点图标</h3>
+<p class="sub"><code>icon</code> 用 Tabler 图标名替换圆点里的内容。<b>与 <code>index</code> 同时给时图标优先</b> —— 一个圆点里放不下两样东西。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-icons"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTimeline :items=&quot;releaseItems&quot; label=&quot;发布记录&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const releaseItems: TimelineItem[] = [
+  { id: &quot;ic1&quot;, time: &quot;11-17 14:32&quot;, title: &quot;v2.16.0 上线成功&quot;, icon: &quot;check&quot;, tone: &quot;success&quot; },
+  { id: &quot;ic2&quot;, time: &quot;11-16 18:20&quot;, title: &quot;v2.15.1 上线失败，已回滚&quot;, icon: &quot;alert-triangle&quot;, tone: &quot;error&quot; },
+  { id: &quot;ic3&quot;, time: &quot;11-16 10:05&quot;, title: &quot;构建完成&quot;, icon: &quot;package&quot; },
+];</pre>
+<p class="sub">图标与 <code>tone</code> 可以叠加：图标表达「发生了什么」，<code>tone</code> 表达「好还是坏」。</p>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub"><b>事件只有灯箱相关的一个：</b></p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="事件"><code>image-preview</code></td><td data-label="参数"><code>(item, imageIndex)</code></td><td data-label="说明">点图时发出。⚠️ 传 <code>preview: false</code> 时由你接管</td></tr></tbody></table></div>
+<h3 id="h3-内置灯箱与-preview">内置灯箱与 <code>preview</code></h3>
+<p class="sub"><code>preview</code> 默认 <code>true</code>：点图打开 <code>UiLightbox</code>。传 <code>false</code> 就不弹，只发 <code>image-preview</code> 事件 —— 接自己的查看器时用。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="timeline-preview-off"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiTimeline } from &quot;ui-standards&quot;;
+import type { TimelineItem } from &quot;ui-standards&quot;;
+
+const items: TimelineItem[] = [
+  {
+    id: &quot;h1&quot;,
+    time: &quot;2021 年&quot;,
+    title: &quot;在深圳成立&quot;,
+    desc: &quot;三个人、一间小办公室，从第一个客户开始。&quot;,
+    images: [{ src: &quot;/history/2021.jpg&quot;, alt: &quot;创始团队在办公室&quot; }],
+  },
+];
+
+const previewCount = ref(0);
+
+function onImagePreview(): void {
+  previewCount.value += 1;
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiTimeline
+    :items=&quot;items&quot;
+    :preview=&quot;false&quot;
+    label=&quot;关闭灯箱&quot;
+    @image-preview=&quot;onImagePreview&quot;
+  /&gt;
+  &lt;p class=&quot;sub&quot;&gt;已点 {{ previewCount }} 次&lt;/p&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub"><b>无论 <code>preview</code> 真假都会发事件</b> —— <code>preview: false</code> 时使用方正要接管灯箱，而那正是他需要知道「点了哪一张」的时候。</p>
+<p class="sub">⚠️ 关掉 <code>preview</code> <b>不会</b>让图片按钮变成禁用态（那样 click 收不到，事件永远发不出来），只是不弹内置灯箱。</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="内置灯箱与 `preview`"><table class="table table--cards"><caption class="u-sr-only">内置灯箱与 `preview`</caption><thead><tr><th scope="col">插槽</th><th scope="col">作用域</th><th scope="col">用途</th></tr></thead><tbody><tr><td data-label="插槽"><code>item</code></td><td data-label="作用域"><code>{ item, index, last }</code></td><td data-label="用途"><b>整项内容</b>接管。轴与圆点仍由组件负责</td></tr></tbody></table></div>
+<p class="sub"><code>#item</code> 用于：变更前→变更后的 diff、多条连续会话、真实的分页按钮、自定义布局。作用域里的 <code>index</code> 是<b>数据下标</b>（0 起），<code>last</code> 是<b>视觉最后一项</b>（<code>order=&quot;desc&quot;</code> 时是数组第一项）。</p>
+<pre class="lang-vue">&lt;UiTimeline :items=&quot;items&quot;&gt;
+  &lt;template #item=&quot;{ item, last }&quot;&gt;
+    &lt;p class=&quot;my-time&quot;&gt;{{ item.time }}&lt;/p&gt;
+    &lt;DiffView :before=&quot;item.before&quot; :after=&quot;item.after&quot; /&gt;
+    &lt;a v-if=&quot;!last&quot; href=&quot;#more&quot;&gt;继续&lt;/a&gt;
+  &lt;/template&gt;
+&lt;/UiTimeline&gt;</pre>
+<p class="sub"><b>用 <code>#item</code> 之后 <code>time</code> / <code>title</code> / <code>desc</code> / <code>images</code> 等字段不再渲染</b> —— 插槽是整块替换，不是追加。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做流程进度。</b> 没有 <code>active</code>、没有「未开始」态 —— 那是 <code>UiSteps</code>。纵向审批流用 <code>UiSteps direction=&quot;vertical&quot;</code>。</li><li><b>不解析日期。</b> <code>time</code> 是一段已格式化的文字。时区、<code>2026 年</code> 还是<code>11-17 14:32</code>、要不要「今天」，全由你决定。组件内部读当前时间会违反 SSR 硬规则（服务端与客户端渲染结果可能不一致）。</li><li><b>不做日期分组。</b> 「今天 / 昨天」需要时区与文案，两个都是产品决定。用「多个 <code>UiTimeline</code> + 小标题」组合。</li><li><b>不做分页 / 加载更多。</b> 那是列表的职责；配 <code>UiPagination</code>。<code>pending</code> 只负责「末尾有个转圈提示」，不发请求。</li><li><b>不做变更前→变更后的 diff、不做多条连续会话。</b> 用 <code>#item</code>。</li><li><b>图片最多 4 张。</b> 第 5 张起不渲染（控制台警告一次）。不画「+N」遮罩 —— 那会变成「看着可点、点了没反应」。</li><li><b>单图保原比例，纵向 2–4 张裁成 1:1。</b> 裁切 ≠ 压缩：<code>cover</code> 是按比例放大后裁边，比例没变。要保留原比例的图就用 1 张。</li><li><b>3 张在 320px 视口下每张约 80px。</b> 作为「有几张照片」的提示够用，作为「看内容」不够 —— 点开灯箱。</li><li><b>超长图（高/宽 &gt; 3）在时间线里只显示顶部 320px</b>，底部有渐隐提示。完整内容要点开灯箱（灯箱里容器纵向滚动）。</li><li><b>横向每项定宽。</b> 内容长的项在卡片内折行，不撑宽卡片。改宽度用<code>--timeline-item-w</code>。</li><li><b>横向在极窄容器（&lt; 320px）下不切纵向</b> —— 仍是横向滚动。要纵向就传<code>direction=&quot;vertical&quot;</code>。</li><li><b>不做垂直居中的 <code>alternate</code> 交错、不做线条样式（虚线/点线）、不做尺寸档。</b></li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>只读</b>：时间线本身不可点、不接收焦点。</li><li><b>图片可点</b>（<code>preview</code> 为真时）：点击打开 <code>UiLightbox</code>，画廊范围是这一条记录的图片，从点中的那张开始。<code>Tab</code> 可达，<code>Enter</code> / <code>Space</code> 触发。</li><li><b><code>actions</code> 里的链接</b>：有 <code>href</code> 时是原生 <code>&lt;a&gt;</code>，<code>Enter</code> 跳转、右键可新标签打开；没有 <code>href</code> 时是 <code>role=&quot;button&quot;</code>，<code>Enter</code> / <code>Space</code> 触发。</li><li><b>横向滚动</b>：容器带 <code>tabindex=&quot;0&quot;</code> + <code>role=&quot;region&quot;</code> + <code>aria-label</code>，键盘可用方向键横向滚动 —— 否则键盘用户看不到后面几项。</li><li><b>读屏</b>：结构是 <code>&lt;ol&gt;</code> + <code>&lt;li&gt;</code>，条目按顺序播报。圆点与轴线是<code>aria-hidden</code>（它们只有视觉意义，进度信息由 <code>index</code> 的文字承担）。</li><li><b><code>pending</code> 节点</b>：<code>aria-live=&quot;polite&quot;</code>，读屏会播报「加载中」。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

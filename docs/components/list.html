@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiList 列表 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiList 列表</p>
+  </div>
+
+  <div class="component-doc" data-component="list">
+<h1>UiList 列表</h1>
+<p class="sub">竖排条目列表：图标 + 标题 / 说明 + 右侧元信息，可选分隔线，整项可点或跳转。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">每项一行，从左到右三部分：图标（可选）、主体（标题 + 说明）、右侧元信息（可选）。<code>divided</code> 控制条目之间是否画分隔线。</p>
+<p class="sub">可点的一整行铺满列表宽度，悬停时整行加底色、标题与图标转品牌色。</p>
+<h3 id="h3-整列都是链接">整列都是链接</h3>
+<p class="sub">每一项都带 <code>href</code>，点了就跳 —— 不需要 <code>interactive</code>：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="list"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiList :items=&quot;items&quot; divided /&gt;</pre></div></div>
+<pre class="lang-ts">const items = [
+  { title: &quot;笔记本电脑&quot;, desc: &quot;型号 A1 · 在售&quot;, href: &quot;#a1&quot; },
+  { title: &quot;显示器&quot;, desc: &quot;27 寸 · 在售&quot;, href: &quot;#m27&quot; },
+  { title: &quot;键鼠外设&quot;, desc: &quot;三件套 · 在售&quot;, href: &quot;#kit&quot; },
+];</pre>
+<p class="sub">有 <code>href</code> 就渲染成 <code>&lt;a&gt;</code>：右键可「在新标签打开」、状态栏能预览地址、 <code>Enter</code> 由浏览器处理。</p>
+<h3 id="h3-整列都是按钮">整列都是按钮</h3>
+<p class="sub">没有落地页，点了要在原地做事（导出、归档、清理）。开 <code>interactive</code>，每一项渲染成 <code>&lt;button&gt;</code>：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="list-buttons"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;template&gt;
+  &lt;UiList :items=&quot;items&quot; divided interactive @select=&quot;onSelect&quot; /&gt;
+  &lt;p v-if=&quot;picked&quot; class=&quot;picked&quot;&gt;已执行：{{ picked }}&lt;/p&gt;
+&lt;/template&gt;</pre></div></div>
+<pre class="lang-ts">import { ref } from &quot;vue&quot;;
+
+const items = [
+  { title: &quot;导出本月报表&quot;, desc: &quot;生成 xlsx，约 2 秒&quot; },
+  { title: &quot;归档已完成的订单&quot;, desc: &quot;归档后不在列表内显示&quot; },
+  { title: &quot;清理失效的优惠券&quot;, desc: &quot;不可撤销&quot; },
+];
+
+const picked = ref(&quot;&quot;);
+
+function onSelect(item: { title: string }) {
+  picked.value = item.title;
+}</pre>
+<pre class="lang-css">.picked { margin-top: var(--space-3); font-size: var(--fs-sm); color: var(--text-brand); }</pre>
+<p class="sub"><b>开了 <code>interactive</code> 就必须接 <code>@select</code>。</b> 不接的话这些项会渲染成可聚焦、有悬停底色的按钮，点下去却什么都不发生 —— 比不可点更糟。</p>
+<h3 id="h3-两种混用">两种混用</h3>
+<p class="sub">同一个列表里可以既有链接又有按钮：带 <code>href</code> 的项是链接，其余项是按钮。<b>两者外观相同</b>（都是可点的整行），区别只有行为：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="两种混用"><table class="table table--cards"><caption class="u-sr-only">两种混用</caption><thead><tr><th scope="col"></th><th scope="col">链接项（有 <code>href</code>）</th><th scope="col">按钮项（<code>interactive</code>）</th></tr></thead><tbody><tr><td>渲染</td><td data-label="链接项（有 href）"><code>&lt;a&gt;</code></td><td data-label="按钮项（interactive）"><code>&lt;button&gt;</code></td></tr><tr><td>点击 / <code>Enter</code></td><td data-label="链接项（有 href）">跳转</td><td data-label="按钮项（interactive）">发 <code>select</code></td></tr><tr><td>右键</td><td data-label="链接项（有 href）">「在新标签打开」</td><td data-label="按钮项（interactive）">无菜单</td></tr></tbody></table></div>
+<p class="sub">所以<b>要么整列都带 <code>href</code>、要么整列都是按钮</b>，只在确实需要时才混 —— 外观一样、行为不一样，用户点开之前无法预判。</p>
+<h3 id="h3-字段齐全">字段齐全</h3>
+<p class="sub">图标、说明、右侧元信息、链接同时出现：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="list-rich"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiList :items=&quot;items&quot; divided /&gt;</pre></div></div>
+<pre class="lang-ts">const items = [
+  { title: &quot;本周新增订单&quot;, desc: &quot;较上周增长 12%&quot;, icon: &quot;list&quot;, meta: &quot;128&quot;, href: &quot;#orders&quot; },
+  { title: &quot;待处理退款&quot;, desc: &quot;超时 24 小时的需优先处理&quot;, icon: &quot;receipt&quot;, meta: &quot;6&quot;, href: &quot;#refunds&quot; },
+  { title: &quot;成员&quot;, desc: &quot;3 人待接受邀请&quot;, icon: &quot;users&quot;, meta: &quot;24&quot;, href: &quot;#members&quot; },
+];</pre>
+<p class="sub">五项字段同时出现，其中 <code>icon</code>、<code>meta</code>、<code>href</code> 都是可选的。有 <code>href</code> 就是链接，不需要再开 <code>interactive</code>。</p>
+<p class="sub"><code>meta</code> 是右侧一列，用等宽数字（<code>tabular-nums</code>），适合数量、时间、状态这类需要纵向对齐的短信息。</p>
+<h3 id="h3-不带分隔线-不可点">不带分隔线、不可点</h3>
+<p class="sub"><code>divided=false</code>、不给 <code>href</code>、不开 <code>interactive</code> 时是纯展示列表：没有分隔线、不可聚焦、没有悬停态。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="list-plain"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiList :items=&quot;items&quot; :divided=&quot;false&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const items = [
+  { title: &quot;笔记本电脑&quot;, desc: &quot;型号 A1&quot; },
+  { title: &quot;显示器&quot;, desc: &quot;27 寸&quot; },
+];</pre>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiList } from &quot;ui-standards&quot;;
+
+const items = [
+  { title: &quot;笔记本电脑&quot;, desc: &quot;型号 A1&quot; },
+  { title: &quot;显示器&quot;, desc: &quot;27 寸&quot; },
+];
+
+function onSelect(item: { title: string }, index: number) {
+  console.log(item, index);
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiList :items=&quot;items&quot; interactive @select=&quot;onSelect&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><code>select</code> 带上被点的那一项和它的下标。「打开抽屉、打点统计」这类点完还要做事的场景都用它；纯跳转用 <code>href</code> 即可，不必自己接事件。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>items</code></td><td data-label="类型"><code>ListItem[]</code></td><td data-label="默认">—</td><td data-label="说明"><b>必需</b>。字段见下表</td></tr><tr><td data-label="属性"><code>divided</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>true</code></td><td data-label="说明">条目之间画分隔线</td></tr><tr><td data-label="属性"><code>interactive</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">没有 <code>href</code> 的项整项可点（渲染成按钮并发 <code>select</code>）</td></tr></tbody></table></div>
+<p class="sub sub--caption"><code>ListItem</code> 的字段：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>title</code></td><td data-label="类型"><code>string</code></td><td data-label="说明"><b>必需</b>。标题</td></tr><tr><td data-label="字段"><code>id</code></td><td data-label="类型"><code>string | number</code></td><td data-label="说明">唯一标识，用作渲染 key。省略时用下标</td></tr><tr><td data-label="字段"><code>desc</code></td><td data-label="类型"><code>string</code></td><td data-label="说明">说明文字，显示在标题下一行</td></tr><tr><td data-label="字段"><code>icon</code></td><td data-label="类型"><code>string</code></td><td data-label="说明">左侧图标名（内置图标，或 <code>registerIcons()</code> 注册的）</td></tr><tr><td data-label="字段"><code>meta</code></td><td data-label="类型"><code>string</code></td><td data-label="说明">右侧元信息，单行不换行、数字等宽</td></tr><tr><td data-label="字段"><code>href</code></td><td data-label="类型"><code>string</code></td><td data-label="说明">链接地址。给了就渲染成 <code>&lt;a&gt;</code>，点击走原生导航</td></tr></tbody></table></div>
+<p class="sub"><b>静态列表用下标当 key 没问题，动态列表一定要给 <code>id</code></b> —— 否则删掉中间一项时，后面各项的 DOM 会被复用，输入框里的内容会串行。</p>
+<p class="sub"><b>链接字段在全库统一叫 <code>href</code>。</b> <code>UiList</code> 的 <code>href</code>、<code>UiBreadcrumb</code> 的 <code>href</code>、<code>UiCard</code> 的 <code>href</code>、<code>UiPopover</code> 菜单项的 <code>href</code>、<code>UiSideNav</code> 的 <code>href</code>、<code>UiSiteHeader</code> / <code>UiSiteFooter</code> 链接项的 <code>href</code> —— 没有 <code>url</code>、 <code>link</code>、<code>to</code> 这类别名，也不需要按组件重新记一次。</p>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>select</code></td><td data-label="参数"><code>(item: ListItem, index: number) =&gt; void</code></td><td data-label="触发时机">点击可点项时。链接项也会发（在浏览器跳转之前）</td></tr></tbody></table></div>
+<p class="sub">无插槽。条目只有「图标 + 标题/说明 + 元信息」这几块，需要缩略图、右侧按钮或多行自定义结构时，自己写 <code>&lt;ul&gt;</code> 或用 <code>UiCard</code>。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不支持多列。</b> 永远单列纵向。</li><li><b>不支持自定义条目渲染。</b> 只有图标、标题、说明、元信息四样，不能放缩略图或右侧操作按钮。需要更复杂的结构请自己写 <code>&lt;ul&gt;</code>，或用 <code>UiCard</code>。</li><li><b>不做虚拟滚动。</b> 上千条会全部渲染进 DOM。长列表请自己分页（配 <code>UiPagination</code>）或做虚拟化。</li><li><b>没有拖拽排序。</b> 需要排序时自己做，或换成可排序的表格。</li><li><b><code>meta</code> 不换行。</b> 它是一列定宽信息，太长会挤压标题区；状态类文字请用标签，不要塞进 <code>meta</code>。</li><li><b><code>href</code> 只接受字符串地址，不认路由。</b> 需要框架的客户端跳转时就监听<code>select</code> 自己 <code>router.push</code>，别指望组件识别 <code>router-link</code>。</li><li><b><code>title</code> 与 <code>desc</code> 都是纯文本。</b> 不解析 HTML。</li><li><b><code>href</code> 有值时不再需要 <code>interactive</code>。</b> 那时这一项是原生链接，键盘、右键、状态栏预览都由浏览器提供；再开 <code>interactive</code> 只是让其余项变成按钮，对链接项没有额外影响。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>链接项</b>（有 <code>href</code>）：原生 <code>&lt;a&gt;</code>，<code>Enter</code> 跳转、右键可「在新标签打开」。</li><li><b>按钮项</b>（<code>interactive</code> 且没有 <code>href</code>）：原生 <code>&lt;button&gt;</code>，<code>Enter</code> 与<code>Space</code> 都触发 <code>select</code>，<code>Space</code> 不会滚动页面（原生按钮行为）。</li><li><b>纯展示项</b>：<code>&lt;div&gt;</code>，不可聚焦、没有悬停态。</li><li><b>开了 <code>interactive</code> 就一定要接 <code>@select</code>。</b> 否则没有 <code>href</code> 的项会渲染成可聚焦、有悬停底色的按钮，点下去却没有任何反应 —— 这比不可点更糟。</li><li><b>焦点可见</b>：<code>--focus-ring</code>；悬停时整行加底色、标题与图标转品牌色。</li><li><b>读屏</b>：容器是 <code>&lt;ul&gt;</code>，每项是 <code>&lt;li&gt;</code>（保持 <code>listitem</code> 角色）。可点的那一行在 <code>&lt;li&gt;</code> 内部，是 <code>&lt;a&gt;</code> 或 <code>&lt;button&gt;</code> —— 列表项数与可点元素数是两套独立信息，读屏既能听出「共 N 项」，也能听出「其中哪些可以点」。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

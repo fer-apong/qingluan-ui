@@ -1,0 +1,133 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
+/* ============================================================
+   演示样式 · classes（类名速查）
+   ─────────────────────────────────────────────────────────
+   表格由 scripts/build-class-index.mjs 生成，这里只管排版。
+   正式项目不引入这个目录。
+   ============================================================ */
+
+.cs-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.cs-toolbar .input{max-width:380px}
+.cs-filter{margin:0}
+
+.cs-summary{margin-top:4px;font-size:var(--fs-ui);line-height:1.7;color:var(--text-secondary)}
+.cs-summary b{color:var(--text-heading)}
+
+.cs-group{margin-top:30px;font-size:var(--fs-body);font-weight:var(--fw-semibold);color:var(--text-heading)}
+.cs-group:first-of-type{margin-top:18px}
+.cs-group span{margin-left:8px;font-family:var(--font-mono);font-size:var(--fs-xs);font-weight:400;color:var(--text-secondary)}
+
+/* 固定列宽，让长说明在自己的格子里换行，不会挤到相邻列上。
+   自动布局下，说明列里一个长 token（`.col-grow-2 .col-grow-3`）
+   会把整张表撑开，看起来像文字重叠。 */
+.cs-table{table-layout:fixed;font-size:var(--fs-ui);width:100%}
+/* table-layout: fixed 的列宽取自首行，所以宽度写在 th 上 */
+.cs-table th:nth-child(1){width:180px}
+.cs-table th:nth-child(3){width:150px}
+.cs-table th:nth-child(4){width:170px}
+.cs-table th{font-size:var(--fs-sm)}
+/* 类名不换行：一个类名被拆成两行会比表格宽了还难读 */
+.cs-name{white-space:nowrap;color:var(--text-brand);font-weight:600;overflow-wrap:normal}
+/* 说明列允许在任何位置断行 —— 里面的长 token 没有空格可断 */
+.cs-note{line-height:1.65;overflow-wrap:anywhere}
+.cs-demo{font-size:var(--fs-sm);overflow-wrap:anywhere}
+.cs-demo a{color:var(--text-brand)}
+.cs-src{white-space:nowrap;font-size:var(--fs-xs);color:var(--text-secondary)}
+.cs-media{color:var(--text-secondary)}
+/* 「未演示 / — / 同上」是表格里的占位标记。用 --text-secondary 而不是
+   --text-muted：#949494 压页面底只有 2.88:1，12px 也要 4.5:1 ——
+   check-contrast.mjs 会判失败。占位的「淡」靠字形（不加重）表达即可。 */
+.cs-none{color:var(--text-secondary);font-weight:400}
+
+/* 片段：等宽 + 可换行，过长的截断由生成脚本处理 */
+.cs-snippet{display:inline-block;margin-top:5px;padding:2px 6px;border-radius:var(--radius-xs);background:var(--surface-subtle);font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-body);overflow-wrap:anywhere}
+
+/* 搜索过滤时隐藏整组 */
+.cs-group[hidden],.tablewrap[hidden]{display:none}
+
+@media(max-width:900px){
+  /* 来源一列在窄屏没有阅读价值，先让位给类名与说明 */
+  .cs-table th:last-child,.cs-table td:last-child{display:none}
+  .cs-table th:nth-child(1){width:150px}
+  .cs-table th:nth-child(3){width:110px}
+}
+@media(max-width:640px){
+  /* 演示页一列也去掉：手机上类名 + 说明已经占满 */
+  .cs-table th:nth-child(3),.cs-table td:nth-child(3){display:none}
+  .cs-table th:nth-child(1){width:130px}
+}
+
+/* 分组索引：50 个分组散在 4000 多行里，折叠起来默认不占正文。
+   按源文件分两级 —— components.css 那 20 组带 1.–19. 的节号，
+   其余文件没有节号，平铺时编号会失去语境。
+   每组内两列排布，宽度够时一行放两项。 */
+.cs-index{
+  margin-top:var(--space-5);
+  padding:var(--space-3) var(--space-4);
+  border:var(--border-width) solid var(--border-subtle);
+  border-radius:var(--radius-media);
+  background:var(--surface-subtle);
+}
+.cs-index > summary{
+  cursor:pointer;
+  font-size:var(--fs-ui);
+  font-weight:var(--fw-medium);
+  color:var(--text-heading);
+}
+.cs-index__file + .cs-index__file{ margin-top:var(--space-4); }
+.cs-index__file-name{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:var(--space-2);
+  margin:0 0 var(--space-2);
+  font-family:var(--font-mono);
+  font-size:var(--fs-sm);
+  font-weight:var(--fw-semibold);
+  color:var(--text-heading);
+}
+/* 文件名不是章节标题，用 div 而不是 h4 —— h4 会被文档站的「标题间距」
+   与页内目录当成章节处理（实测「章节标题贴住了上文」断言直接报错）。 */
+/* 文件级的说明：次要色、常规字重，与文件名区分开 */
+.cs-index__note{
+  font-family:var(--font-sans);
+  font-size:var(--fs-sm);
+  font-weight:400;
+  color:var(--text-secondary);
+}
+.cs-index__list{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));
+  gap:var(--space-1) var(--space-5);
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.cs-index__list li{
+  display:flex;
+  align-items:baseline;
+  gap:var(--space-2);
+  font-size:var(--fs-sm);
+  min-width:0;
+}
+.cs-index__list a{
+  color:var(--text-body);
+  text-decoration:none;
+  overflow-wrap:anywhere;
+}
+.cs-index__list a:hover{ color:var(--text-brand); text-decoration:underline; }
+.cs-index__list .cs-none{ flex:none; font-family:var(--font-mono); }
+.cs-index__file-name .cs-none{ font-weight:400; }
+}

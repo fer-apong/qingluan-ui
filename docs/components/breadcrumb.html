@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiBreadcrumb 面包屑 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiBreadcrumb 面包屑</p>
+  </div>
+
+  <div class="component-doc" data-component="breadcrumb">
+<h1>UiBreadcrumb 面包屑</h1>
+<p class="sub">显示当前位置在层级里的路径。最后一项是当前页，不可点击。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">一行小字加分隔符的路径导航：链接是次要色，当前页是最重的一档，分隔符由 CSS 伪元素画（不进 DOM，读屏不会念出斜杠）。</p>
+<p class="sub">三级路径，中间层是链接、末项是当前页：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="breadcrumb"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiBreadcrumb :items=&quot;items&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const items = [
+  { label: &quot;首页&quot;, href: &quot;#home&quot; },
+  { label: &quot;产品&quot;, href: &quot;#products&quot; },
+  { label: &quot;型号 A1&quot; },
+];</pre>
+<p class="sub"><b>最后一项没有 <code>href</code></b>，渲染成纯文本并带 <code>aria-current=&quot;page&quot;</code> —— 当前位置不该是可点的。即使给最后一项传了 <code>href</code>，组件也不会把它变成链接。</p>
+<div class="note">①段三个演示的 <code>href</code> 用的是页内锚点，点了不会离开本页。真实项目里换成 实际地址，写法见 ② 段。</div>
+<h3 id="h3-中间层没有地址">中间层没有地址</h3>
+<p class="sub">中间层是分组、暂时没有落地页时就不传 <code>href</code>。它渲染成中性色文字：既不是链接（不可聚焦），也不是当前页（不带 <code>aria-current</code>、不加粗）。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="breadcrumb-group"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiBreadcrumb :items=&quot;items&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const items = [
+  { label: &quot;首页&quot;, href: &quot;#home&quot; },
+  { label: &quot;设置&quot; },
+  { label: &quot;成员&quot;, href: &quot;#team&quot; },
+  { label: &quot;角色权限&quot; },
+];</pre>
+<h3 id="h3-层级深时折叠">层级深时折叠</h3>
+<p class="sub">组件<b>不做折叠</b>，折叠就是裁 <code>items</code>。下面这条路径原本是六层（首页 / 供应链 / 采购 / 供应商 / 华东区 / 合同明细），裁成「首项 + <code>…</code> + 末两项」后是这样：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="breadcrumb-folded"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiBreadcrumb :items=&quot;items&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const items = [
+  { label: &quot;首页&quot;, href: &quot;#home&quot; },
+  { label: &quot;…&quot; }, // 折叠标记：不带 href，渲染成不可点的中性文字
+  { label: &quot;华东区&quot;, href: &quot;#east&quot; },
+  { label: &quot;合同明细&quot; },
+];</pre>
+<p class="sub">裁剪发生在你的数据层（按层级深度算要留几项）：</p>
+<pre class="lang-ts">function foldPath(items: BreadcrumbItem[], keepTail = 2): BreadcrumbItem[] {
+  const keep = keepTail + 1;
+  if (items.length &lt;= keep + 2) return items;
+  return [
+    items[0]!,
+    { label: &quot;…&quot; },
+    ...items.slice(-keep),
+  ];
+}</pre>
+<ul class="md-list"><li><b><code>…</code> 就是一项普通数据。</b> 它不带 <code>href</code>，于是自动拿到「不可点、中性色」的分组样式 —— 不需要为折叠在组件里加状态。</li><li><b>折叠标记不给 <code>href</code>，也不做点击展开。</b> 点开要露出被折掉的哪几层、是弹层还是直接跳中间某一层，每个产品答案都不同；一旦做成点击展开，组件就得替你定这条交互。</li><li><b>换行由 CSS 处理。</b> 没折叠的路径长到放不下时会换行（<code>.breadcrumb</code> 是 <code>flex-wrap: wrap</code>），不会横向滚动 —— 滚动条会把末项推到可视区外，而那正是读者最需要看到的一项。</li></ul>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiBreadcrumb } from &quot;ui-standards&quot;;
+
+const items = [
+  { label: &quot;首页&quot;, href: &quot;/&quot; },
+  { label: &quot;产品&quot;, href: &quot;/products&quot; },
+  { label: &quot;型号 A1&quot; },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiBreadcrumb :items=&quot;items&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b><code>items</code> 是纯数据，组件不认识路由。</b> 从当前路由反推路径要你自己做 —— 路由表里有层级信息（父路由、面包屑元数据），组件拿到的只是一个扁平数组。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>items</code></td><td data-label="类型"><code>BreadcrumbItem[]</code></td><td data-label="默认">—</td><td data-label="说明"><b>必需</b>。字段见下表；空数组时不渲染任何内容</td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;面包屑&quot;</code></td><td data-label="说明">导航的可访问名称（<code>&lt;nav aria-label&gt;</code>）</td></tr></tbody></table></div>
+<p class="sub sub--caption"><code>BreadcrumbItem</code> 的字段：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="说明">显示文字。<b>最后一项必须有</b>，其余项也应有</td></tr><tr><td data-label="字段"><code>href</code></td><td data-label="类型"><code>string</code></td><td data-label="说明">链接地址。<b>最后一项忽略</b>；中间层省略即渲染成不可点的分组文字</td></tr><tr><td data-label="字段"><code>text</code></td><td data-label="类型"><code>string</code></td><td data-label="说明">兼容字段，等同 <code>label</code>。两者都给时 <code>label</code> 优先</td></tr></tbody></table></div>
+<p class="sub">折叠标记（<code>…</code>）也是一项普通数据：只给 <code>label</code>、不给 <code>href</code>，即渲染成不可点的中性文字。</p>
+<p class="sub"><code>label</code> 与 <code>text</code> 是同一个含义的两个名字。<code>label</code> 与库内其他列表组件（<code>UiSideNav</code> / <code>UiTabs</code> / <code>UiSegmented</code>）一致，新代码用它。</p>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub">无事件、无插槽。路径完全由 <code>items</code> 决定。</p>
+<p class="sub">分隔符不可配置（固定 <code>/</code>）。要换成 <code>›</code> 或图标，目前只能通过 <code>@layer overrides</code> 覆盖：</p>
+<pre class="lang-css">@layer overrides {
+  .breadcrumb__item + .breadcrumb__item::before { content: &quot;›&quot;; }
+}</pre>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做折叠。</b> 层级深时换行，不把中间层折成省略号。折叠靠裁 <code>items</code>：留首项 + 一个 <code>…</code> + 末几项（见 ① 段「层级深时折叠」）。「点省略号后看到什么」是产品决策，组件不该猜。</li><li><b>不自动根据路由生成。</b> 路由表里的父子关系要你自己映射成 <code>items</code>。</li><li><b>不提供分隔符插槽。</b> 分隔符固定 <code>/</code>，换箭头或图标只能覆盖样式（见 ④ 段）。做成插槽会让「分隔符该不该被读屏念出来」重新变成使用方的责任，而这件事组件已经用伪元素处理掉了。</li><li><b>空数组时不渲染。</b> 没有路径就整块不出现，不画一个空的 <code>&lt;nav&gt;</code>。</li><li><b>不要用它做主站导航。</b> 它是辅助定位：主导航用 <code>UiSiteHeader</code>，后台的层级导航用 <code>UiSideNav</code>。</li><li><b>不截断单层文字。</b> 某一层名称特别长时会把整行挤开（然后换行），组件不做<code>text-overflow</code>。超长名称应在传进来之前裁短 —— 面包屑里每一项都是一个位置名，省略后读者就分不清是哪一层了。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>有 <code>href</code> 的项</b>渲染成链接：可聚焦、<code>Enter</code> 跳转、右键可「在新标签打开」。焦点环用 <code>--focus-ring</code>。</li><li><b>最后一项</b>是纯文本，不可聚焦，带 <code>aria-current=&quot;page&quot;</code>。</li><li><b>中间层没有 <code>href</code></b> 时也不可聚焦（它不是链接，只是分组名）。折叠标记 <code>…</code> 走的是同一条路径，读屏会把它当文字念出来。</li><li><b>读屏</b>：外层是 <code>&lt;nav aria-label=&quot;面包屑&quot;&gt;</code> + <code>&lt;ol&gt;</code>，读作「面包屑 导航，N 项」。分隔符是伪元素，不会被念成「斜杠」。同一页有两个 <code>&lt;nav&gt;</code> 时用 <code>label</code> 区分。</li><li><b>窄屏</b>：路径换行而不是横向滚动 —— 滚动条会把末项（当前页）推到可视区外，而那正好是读者最需要看到的一项。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

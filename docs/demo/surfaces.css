@@ -1,0 +1,134 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
+/* ============================================================
+   演示样式 · surfaces
+   ─────────────────────────────────────────────────────────
+   仅服务于本页的演示件（色板、栅格可视化、层级示意图等）。
+   正式项目不引入这个目录。
+
+   规范样式在 src/styles/ —— 改设计值去那里，不要在这里加。
+   ============================================================ */
+
+/* 可视化行 */
+.vrow{display:grid;grid-template-columns:150px 1fr 190px;gap:20px;align-items:center;padding:15px 0;border-bottom:1px solid var(--border-subtle)}
+.vrow:last-child{border-bottom:0}
+.vrow .lb{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary)}
+.vrow .dm{min-height:44px;display:flex;align-items:center}
+.vrow .sp{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);text-align:right}
+@media(max-width:900px){
+  .vrow{grid-template-columns:1fr;gap:8px;padding:14px 0}
+  .vrow .sp{text-align:left}
+}
+
+/* 圆角演示：八档排成一行，每格「方块在上、标注在下」。
+   一行一个太浪费纵向空间，而且八档之间需要横向对比才能看出差异。 */
+.radius-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:18px 12px}
+.radius-item{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;min-width:0}
+.rbox{width:100%;max-width:76px;aspect-ratio:1;background:var(--color-primary-100);border:1px solid var(--color-primary-200)}
+/* 胶囊档用扁长条：999px 在正方形里就是个圆，看不出与 16px 的区别。
+   高度压到方块的一半，宽度撑满单元格，才能看出「两端全圆」的形态。 */
+.rbox--pill{height:38px;max-width:none;aspect-ratio:auto;margin-block:auto}
+.radius-item .rl{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-brand);font-weight:600;line-height:1.4;word-break:break-all}
+.radius-item .rv{font-size:var(--fs-xs);color:var(--text-secondary);line-height:1.4}
+/* 中等宽度：4 列两行 */
+@media(max-width:1023px){ .radius-grid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+/* 手机：4 列仍然太挤，降到 2 列 */
+@media(max-width:560px){ .radius-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* 间距演示 */
+.spacebar{height:22px;background:var(--color-neutral-300);border-radius:3px}
+
+/* 组装示例 */
+.recipes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:20px;margin-top:18px}
+.recipe{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:22px}
+.recipe .rl{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:14px}
+.recipe .rd{font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.7;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle)}
+
+/* 组件 */
+.badge{display:inline-block;background:var(--surface-tint-2);color:var(--text-on-tint);font-size:var(--fs-sm);font-weight:600;padding:3px 9px;border-radius:var(--radius-badge)}
+.tagline{display:inline-block;background:var(--surface-subtle);color:var(--text-secondary);font-size:var(--fs-sm);padding:3px 10px;border-radius:var(--radius-pill);box-shadow:var(--ring)}
+/* 深色面与空状态直接用 src/styles 里的 --surface-dark / .empty，
+   演示不再另造一套同名不同值的类 —— 否则示例和代码会各说各话。 */
+
+/* 配方演示：演示件只负责「摆位」，控件本身全部用发布类，
+   与 05 节的代码块一一对应。 */
+.recipe__stage{background:var(--surface-page);border-radius:var(--radius-card);padding:22px}
+.recipe__row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* 卡片悬浮态：代码块里写的是 a.card--interactive，
+   静态演示不能真的 hover，所以用这个类把「悬浮后」的样子固定下来。 */
+.card--hover{border-color:transparent;box-shadow:var(--shadow-card)}
+
+/* ============================================================
+   间距解剖图
+   ------------------------------------------------------------
+   一个真实卡片，把三处间距标出来。
+   为什么需要它：上面那条「尺子」只说明相对大小，看不出「这个值用在哪里」。
+   而这一节的核心正是「什么元素用什么间距」。
+
+   ⚠️ 标注必须画在**容器内部**。
+      第一版把标签用 transform 放到容器外侧（-100% / 100%），
+      结果整块被裁掉 —— 父容器没有留出空间，三个标注全看不见。
+      现在全部放进内容盒里，用背景色压住文字也不影响读数。
+   ============================================================ */
+.anatomy{margin-top:var(--space-5)}
+.anatomy__stage{
+  position:relative;
+  padding:var(--space-6);              /* 卡片内边距，与 .card--pad 一致 */
+  border:var(--border-width) solid var(--border-subtle);
+  border-radius:var(--radius-card);
+  background:var(--surface-card);
+}
+/* 虚线框标出内容盒边界，框外那一圈就是内边距 */
+.anatomy__box{
+  position:relative;
+  padding:var(--space-3) 0 0;
+  border:1px dashed var(--border-brand);
+  border-radius:var(--radius-sm);
+}
+.anatomy__title{
+  margin:0;
+  padding:0 var(--space-3);
+  font-size:var(--fs-h4);
+  font-weight:var(--fw-semibold);
+  color:var(--text-heading);
+}
+/* 标题到正文：8px，与 .card__text 的 margin-top 一致 */
+.anatomy__text{
+  margin:var(--space-2) 0 0;
+  padding:0 var(--space-3) var(--space-3);
+  font-size:var(--fs-ui);
+  line-height:1.7;
+  color:var(--text-secondary);
+}
+/* 标注小标签：贴在容器内，不伸出边界 */
+.anatomy__tag{
+  display:inline-block;
+  font-family:var(--font-mono);
+  font-size:var(--fs-xs);
+  color:var(--text-brand);
+  background:var(--surface-tint);
+  border:var(--border-width) solid var(--border-brand);
+  border-radius:var(--radius-pill);
+  padding:1px 7px;
+  margin-bottom:var(--space-2);
+  white-space:nowrap;
+}
+/* 三个标注排成一行，标在卡片上方 */
+.anatomy__tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--space-2);
+  margin-bottom:var(--space-3);
+}
+}

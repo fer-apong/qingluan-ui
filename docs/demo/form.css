@@ -1,0 +1,84 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
+/* ============================================================
+   演示样式 · form
+   ─────────────────────────────────────────────────────────
+   仅服务于本页的演示件（色板、栅格可视化、层级示意图等）。
+   正式项目不引入这个目录。
+
+   规范样式在 src/styles/ —— 改设计值去那里，不要在这里加。
+   ============================================================ */
+
+.demo{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:26px;margin-top:16px}
+.demo--plain{background:var(--surface-page)}
+.demo__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(266px,100%),1fr));gap:22px;align-items:start}
+.demo__item{display:flex;flex-direction:column;gap:8px;min-width:0}
+/* 关键：flex 列容器默认 align-items:stretch，会把按钮、分段控件拉满整列。
+   按钮必须按内容宽度，否则「立即咨询」会变成一个通栏大块。 */
+.demo__item > .btn:not(.btn--block),
+.demo__item > .btn-group,
+.demo__item > .segmented,
+.demo__item > .switch,
+.demo__item > .pagination { align-self: flex-start; }
+.demo__lab{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);letter-spacing:.02em}
+
+
+
+.checklist{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.checklist li{display:flex;gap:10px;font-size:var(--fs-ui);line-height:1.7;color:var(--text-body)}
+.checklist li::before{content:"✓";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--color-success-bg);color:var(--color-success-text);font-size:var(--fs-sm);font-weight:700;display:flex;align-items:center;justify-content:center}
+.checklist li.todo::before{content:"○";background:var(--surface-subtle);color:var(--text-muted)}
+
+/* 日期面板的样式在 src/styles/components.css 里（UiDatePicker 是随包发布的组件）。
+   这里原来有一份复制品，它未进 @layer，会压过组件自己的规则 ——
+   区间中段的高亮因此一直不生效。已删除，不要再加回来。 */
+.pop{width:280px;max-width:100%}
+.pop__panel{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-media);box-shadow:var(--shadow-pop);padding:6px;margin-top:6px;max-height:264px;overflow-y:auto}
+.pop__opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;font-size:var(--fs-ui);cursor:pointer;color:var(--text-body)}
+.pop__opt:hover{background:var(--surface-subtle)}
+/* 选中项用语义 tint：--color-primary-50 是固定色阶，深色模式下仍是浅底，
+   配上深色模式的浅色文字会看不清。 */
+.pop__opt[aria-selected="true"]{background:var(--surface-tint-2);color:var(--text-on-tint);font-weight:500}
+.pop__opt .ck{flex:none;width:16px;height:16px;border:1px solid var(--border-strong);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-sm);color:var(--text-on-primary)}
+.pop__opt[aria-selected="true"] .ck{background:var(--action-primary);border-color:var(--action-primary);color:var(--text-on-primary)}
+.pop__search{padding:6px 6px 4px}
+.pop__search input{width:100%;height:34px;padding:0 11px;font:inherit;font-size:var(--fs-ui);border:1px solid var(--border-default);border-radius:7px;background:var(--surface-card);color:var(--text-body)}
+.pop__search input:focus{outline:0;border-color:var(--border-brand);box-shadow:var(--focus-ring)}
+.pop__empty{padding:24px 12px;text-align:center;font-size:var(--fs-ui);color:var(--text-secondary)}
+
+.casc{display:flex;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:var(--radius-media);box-shadow:var(--shadow-pop);overflow:hidden;width:100%;max-width:560px}
+.casc__col{flex:1;min-width:0;max-height:290px;overflow-y:auto;padding:6px;scrollbar-width:thin}
+.casc__col + .casc__col{border-left:1px solid var(--border-subtle)}
+.casc__item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:6px;font-size:var(--fs-ui);color:var(--text-body);cursor:pointer}
+.casc__item:hover{background:var(--surface-subtle)}
+.casc__item[aria-selected="true"]{background:var(--surface-tint-2);color:var(--text-on-tint);font-weight:500}
+.casc__item .arrow{color:var(--text-secondary);font-size:var(--fs-sm)}
+@media(max-width:900px){
+  .demo__grid{grid-template-columns:1fr}
+  .casc{flex-direction:column}
+  .casc__col + .casc__col{border-left:0;border-top:1px solid var(--border-subtle)}
+}
+
+/* 骨架屏卡片：演示件只负责「摆位」，卡片本体用发布类 .card */
+.skeleton-card{overflow:hidden}
+.skeleton-card__body{padding:var(--space-4)}
+
+/* 下拉空结果里的次要说明 */
+.pop__empty-hint{font-size:var(--fs-sm)}
+
+/* 幽灵按钮的深色底：演示件只负责给一块深色舞台 */
+.demo__darkstage{background:var(--surface-dark);padding:var(--space-4);border-radius:var(--radius-media)}
+/* 标签页下面的说明文字 */
+.demo__panelnode{font-size:var(--fs-ui);color:var(--text-secondary);line-height:1.8}
+}

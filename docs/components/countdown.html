@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiCountdown 倒计时 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiCountdown 倒计时</p>
+  </div>
+
+  <div class="component-doc" data-component="countdown">
+<h1>UiCountdown 倒计时</h1>
+<p class="sub">离某个时刻还剩多久。输入是一个<b>绝对时间点</b>，不是时长。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">默认显示 <code>HH:MM:SS</code>，剩余超过一天时自动在前面加上「N 天」。字号、字重、颜色全部继承外层 —— 组件不管大小，只管算得准。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="countdown-payment"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiCountdown } from &quot;ui-standards&quot;;
+
+const payTarget = ref(Date.now() + 2 * 3600_000 + 9 * 60_000 + 30_000);
+const payFinished = ref(false);
+
+function restart(): void {
+  payFinished.value = false;
+  /* 改 target 就是重置：组件不需要 reset()。 */
+  payTarget.value = Date.now() + 2 * 3600_000 + 9 * 60_000 + 30_000;
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class=&quot;exam-shell&quot;&gt;
+    &lt;div class=&quot;card card--pad&quot;&gt;
+      &lt;div class=&quot;exam-card&quot;&gt;
+        &lt;p class=&quot;exam-card__title&quot;&gt;订单 20261113-0042&lt;/p&gt;
+        &lt;p class=&quot;exam-card__line&quot;&gt;
+          剩余支付时间
+          &lt;UiCountdown
+            :target=&quot;payTarget&quot;
+            label=&quot;订单剩余支付时间&quot;
+            @finish=&quot;payFinished = true&quot;
+          /&gt;
+        &lt;/p&gt;
+        &lt;p v-if=&quot;!payFinished&quot; class=&quot;exam-card__hint&quot;&gt;
+          请在倒计时结束前完成支付，超时订单将自动关闭
+        &lt;/p&gt;
+        &lt;p v-else class=&quot;exam-card__done&quot;&gt;
+          &lt;span class=&quot;tag tag--error&quot;&gt;已超时&lt;/span&gt;
+          &lt;button type=&quot;button&quot; class=&quot;btn btn--outline btn--sm&quot; @click=&quot;restart&quot;&gt;
+            重新下单
+          &lt;/button&gt;
+        &lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+/* 卡片外观用发布类 .card / .card--pad；这里只补宽度与竖排。
+   不要在 .card 上改 display —— 那是发布类，改它就是在改组件本身。 */
+.exam-shell { width: min(420px, 100%); }
+.exam-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.exam-card__title { margin: 0; font-size: var(--fs-ui); color: var(--text-secondary); }
+.exam-card__line {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: var(--space-2); margin: 0;
+  font-size: var(--fs-ui); color: var(--text-body);
+}
+.exam-card__hint { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+.exam-card__done { display: flex; align-items: center; gap: var(--space-2); margin: 0; }
+&lt;/style&gt;</pre></div></div>
+<p class="sub">剩余超过 24 小时时自动带上天数 —— 不需要传任何属性：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="countdown-event"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiCountdown } from &quot;ui-standards&quot;;
+
+const eventTarget = ref(Date.now() + 2 * 86400_000 + 6 * 3600_000 + 41 * 60_000 + 12_000);
+
+function restart(): void {
+  eventTarget.value = Date.now() + 2 * 86400_000 + 6 * 3600_000 + 41 * 60_000 + 12_000;
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class=&quot;exam-shell&quot;&gt;
+    &lt;div class=&quot;card card--pad&quot;&gt;
+      &lt;div class=&quot;exam-card&quot;&gt;
+        &lt;p class=&quot;exam-card__title&quot;&gt;双十二 · 年终回馈&lt;/p&gt;
+        &lt;p class=&quot;exam-card__line&quot;&gt;距开始还有 &lt;UiCountdown :target=&quot;eventTarget&quot; /&gt;&lt;/p&gt;
+        &lt;p class=&quot;exam-card__hint&quot;&gt;两天多以后开始 —— 有天数时才显示「天」，格式是自动的&lt;/p&gt;
+        &lt;button type=&quot;button&quot; class=&quot;btn btn--outline btn--sm&quot; @click=&quot;restart&quot;&gt;重新开始&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+.exam-shell { width: min(420px, 100%); }
+.exam-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.exam-card__title { margin: 0; font-size: var(--fs-ui); color: var(--text-secondary); }
+.exam-card__line {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: var(--space-2); margin: 0;
+  font-size: var(--fs-ui); color: var(--text-body);
+}
+.exam-card__hint { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+&lt;/style&gt;</pre></div></div>
+<p class="sub">要「永远显示天数」（哪怕 0 天），传 <code>format=&quot;dhms&quot;</code>：显示形如 <code>0 天 02:03:04</code>。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<p class="sub">最小可用形态：给一个截止时间，其余什么都不用管。</p>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiCountdown } from &quot;ui-standards&quot;;
+
+const deadline = Date.now() + 30 * 60_000;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiCountdown :target=&quot;deadline&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><code>target</code> 接受时间戳（毫秒）或 <code>Date</code> 对象。<b>改 <code>target</code> 就是重置</b> —— 组件没有 <code>reset()</code> 方法，也不需要。</p>
+<h3 id="h3-验证码重发">验证码重发</h3>
+<p class="sub">冷却时间从「点了发送」的那一刻开始算，所以每次点击都要重算一个新的目标。下面演示里是 30 秒，真实业务一般 60 秒 —— 只是数值不同，写法一样：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="countdown-resend"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiCountdown } from &quot;ui-standards&quot;;
+
+const sendTarget = ref(Date.now() + 30_000);
+const ready = ref(false);
+
+function send(): void {
+  if (!ready.value) return;
+  ready.value = false;
+  sendTarget.value = Date.now() + 30_000;
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class=&quot;sms-row&quot;&gt;
+    &lt;span class=&quot;sms-row__label&quot;&gt;短信验证码&lt;/span&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn btn--outline btn--sm&quot; :disabled=&quot;!ready&quot; @click=&quot;send&quot;&gt;
+      &lt;span v-if=&quot;ready&quot;&gt;重新发送&lt;/span&gt;
+      &lt;span v-else&gt;
+        重新发送（&lt;UiCountdown :target=&quot;sendTarget&quot; @finish=&quot;ready = true&quot; /&gt;）
+      &lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+.sms-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.sms-row__label { font-size: var(--fs-ui); color: var(--text-body); }
+&lt;/style&gt;</pre></div></div>
+<p class="sub">倒计时结束的那一刻按钮就恢复可点：<code>finish</code> 事件是同步的，不需要额外的定时器。</p>
+<p class="sub"><b>文字要包在一个元素里。</b> 按钮是 flex 容器，<code>gap</code> 按子元素个数分配 —— 「重新发送」与倒计时各占一个子项时，括号里会多出两个空格。</p>
+<h3 id="h3-对齐服务器时间">对齐服务器时间</h3>
+<p class="sub">客户端时钟可能被用户改过。接口返回截止时间的同时返回一个服务器时间戳，用两者的差值算出偏移，再传 <code>now</code>：</p>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { computed } from &quot;vue&quot;;
+import { UiCountdown } from &quot;ui-standards&quot;;
+
+const props = defineProps&lt;{ expireAt: number; serverNow: number }&gt;();
+
+/* 挂载那一刻量一次偏移就够了：两台机器之间的时钟漂移以毫秒计，
+   不值得每帧重新对表。 */
+const offset = props.serverNow - Date.now();
+const now = () =&gt; Date.now() + offset;
+const target = computed(() =&gt; props.expireAt);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiCountdown :target=&quot;target&quot; :now=&quot;now&quot; label=&quot;订单剩余支付时间&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b><code>now</code> 只影响显示，不改变「是否过期」的判定权。</b> 到期这件事最终必须由服务端确认 —— 客户端能改时钟，也能改 DOM。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>target</code></td><td data-label="类型"><code>number | Date</code></td><td data-label="默认">—</td><td data-label="说明">截止时间。时间戳（毫秒）或 <code>Date</code></td></tr><tr><td data-label="属性"><code>format</code></td><td data-label="类型"><code>&quot;auto&quot; | &quot;dhms&quot;</code></td><td data-label="默认"><code>&quot;auto&quot;</code></td><td data-label="说明"><code>auto</code> 有天才显示天数；<code>dhms</code> 永远显示</td></tr><tr><td data-label="属性"><code>now</code></td><td data-label="类型"><code>() =&gt; number</code></td><td data-label="默认"><code>Date.now</code></td><td data-label="说明">取当前时间的方式。用于对齐服务器时钟与测试</td></tr><tr><td data-label="属性"><code>announce</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>true</code></td><td data-label="说明">走到 0 时是否给读屏播报一次</td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">仅读屏可听的说明，如「订单剩余支付时间」</td></tr></tbody></table></div>
+<p class="sub">没有 <code>size</code> / <code>tone</code> / <code>precision</code>：字号与颜色继承外层，精度固定到秒。毫秒级是秒表的活，不是倒计时的活。</p>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>finish</code></td><td data-label="参数">—</td><td data-label="触发时机">剩余时间走到 0 时触发一次</td></tr></tbody></table></div>
+<p class="sub"><code>finish</code> 每次「走到 0」只触发一次。改 <code>target</code> 到另一个未来时间会重新武装；改到一个已经过去的时间会立刻再触发一次。</p>
+<h3 id="h3-默认插槽">默认插槽</h3>
+<p class="sub">插槽拿到已经拆好的时分秒，数字怎么排、要不要单位、要不要方块，全由使用方决定：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="countdown-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiCountdown } from &quot;ui-standards&quot;;
+
+const target = ref(Date.now() + 3600_000 + 23 * 60_000 + 45_000);
+const pad = (n: number) =&gt; String(n).padStart(2, &quot;0&quot;);
+
+function restart(): void {
+  target.value = Date.now() + 3600_000 + 23 * 60_000 + 45_000;
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class=&quot;exam-shell&quot;&gt;
+    &lt;div class=&quot;card card--pad&quot;&gt;
+      &lt;div class=&quot;exam-card&quot;&gt;
+        &lt;p class=&quot;exam-card__title&quot;&gt;限时秒杀&lt;/p&gt;
+        &lt;UiCountdown :target=&quot;target&quot; label=&quot;限时秒杀剩余时间&quot;&gt;
+          &lt;template #default=&quot;{ hours, minutes, seconds, finished }&quot;&gt;
+            &lt;span v-if=&quot;finished&quot; class=&quot;seckill-over&quot;&gt;已结束&lt;/span&gt;
+            &lt;span v-else class=&quot;seckill-clock&quot;&gt;
+              &lt;span class=&quot;seckill-clock__dial&quot;&gt;
+                &lt;span class=&quot;seckill-clock__num&quot;&gt;{{ pad(hours) }}&lt;/span&gt;
+                &lt;small&gt;时&lt;/small&gt;
+              &lt;/span&gt;
+              &lt;span class=&quot;seckill-clock__sep&quot; aria-hidden=&quot;true&quot;&gt;:&lt;/span&gt;
+              &lt;span class=&quot;seckill-clock__dial&quot;&gt;
+                &lt;span class=&quot;seckill-clock__num&quot;&gt;{{ pad(minutes) }}&lt;/span&gt;
+                &lt;small&gt;分&lt;/small&gt;
+              &lt;/span&gt;
+              &lt;span class=&quot;seckill-clock__sep&quot; aria-hidden=&quot;true&quot;&gt;:&lt;/span&gt;
+              &lt;span class=&quot;seckill-clock__dial&quot;&gt;
+                &lt;span class=&quot;seckill-clock__num&quot;&gt;{{ pad(seconds) }}&lt;/span&gt;
+                &lt;small&gt;秒&lt;/small&gt;
+              &lt;/span&gt;
+            &lt;/span&gt;
+          &lt;/template&gt;
+        &lt;/UiCountdown&gt;
+        &lt;p class=&quot;exam-card__hint&quot;&gt;数字用插槽自己排版，间隔符与单位由使用方决定&lt;/p&gt;
+        &lt;button type=&quot;button&quot; class=&quot;btn btn--outline btn--sm&quot; @click=&quot;restart&quot;&gt;重新开始&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+.exam-shell { width: min(420px, 100%); }
+.exam-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.exam-card__title { margin: 0; font-size: var(--fs-ui); color: var(--text-secondary); }
+.exam-card__hint { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+/* 时钟：数字一行、单位一行，冒号只参与数字那一行。
+   ⚠️ 冒号必须与**数字**对齐，不能与「数字 + 单位」整块对齐 ——
+      整块里单位又小又靠下，对齐整块会让冒号整体下坠十几像素
+      （实测冒号底比数字底低 16px，看起来像掉在缝里）。 */
+.seckill-clock {
+  display: inline-flex;
+  align-items: stretch;
+  gap: var(--space-3);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+}
+/* 一组：数字在上、单位在下。单位是单独一行的时间说明，不参与对齐。 */
+.seckill-clock__dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.seckill-clock__num {
+  display: block;
+  line-height: 1;
+}
+.seckill-clock__dial small {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  line-height: 1;
+  color: var(--text-secondary);
+}
+/* 冒号只与数字行等高，自身不撑高容器。
+   走等宽字体：正文字体的冒号是**方点**，放大到 44px 就是两个方块；
+   等宽字体的冒号是圆点。 */
+.seckill-clock__sep {
+  display: block;
+  align-self: flex-start;
+  margin-inline: calc(var(--space-3) * -1 + 4px);
+  line-height: 1;
+  font-family: var(--font-mono);
+  font-weight: var(--fw-regular);
+  color: var(--text-secondary);
+}
+.seckill-over {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+  color: var(--text-secondary);
+}
+&lt;/style&gt;</pre></div></div>
+<p class="sub sub--caption">插槽参数：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="默认插槽"><table class="table table--cards"><caption class="u-sr-only">默认插槽</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>days</code></td><td data-label="类型"><code>number</code></td><td data-label="说明">天数</td></tr><tr><td data-label="字段"><code>hours</code></td><td data-label="类型"><code>number</code></td><td data-label="说明">小时，<code>0–23</code>（<b>不是总小时数</b>）</td></tr><tr><td data-label="字段"><code>minutes</code></td><td data-label="类型"><code>number</code></td><td data-label="说明">分钟，<code>0–59</code></td></tr><tr><td data-label="字段"><code>seconds</code></td><td data-label="类型"><code>number</code></td><td data-label="说明">秒，<code>0–59</code></td></tr><tr><td data-label="字段"><code>total</code></td><td data-label="类型"><code>number</code></td><td data-label="说明">剩余毫秒</td></tr><tr><td data-label="字段"><code>finished</code></td><td data-label="类型"><code>boolean</code></td><td data-label="说明">是否已经走到 0</td></tr></tbody></table></div>
+<p class="sub"><b>传了插槽就用插槽，默认文本不再输出。</b> 插槽里一样要自己保证等宽数字（<code>font-variant-numeric: tabular-nums</code>），否则每秒抖动一次。</p>
+<p class="sub"><b>冒号要和数字对齐，不要和「数字 + 单位」整块对齐。</b> 这个例子把每组做成两行：数字在上、单位在下。冒号只与数字那一行等高（两边都是 <code>line-height: 1</code>），不参与单位行。做成整块对齐时，单位那一行又小又靠下，冒号会整体下坠十几像素，看起来像掉在两组数字之间的缝里。</p>
+<p class="sub">单位是<b>单独的说明行</b>，不是数字的一部分：字号小一档、字重常规、颜色用次要档。它和第 ④ 段的说明性文字一样属于「读得出来但不要抢数字」的层级。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不收 <code>duration</code>。</b> 只有 <code>target</code>。想写「60 秒后」就给<code>Date.now() + 60_000</code> —— 这样刷新页面、切到别的标签页再回来，倒计时仍然对得上真实截止时间。</li><li><b>没有暂停 / 继续。</b> 能暂停的倒计时会让人以为截止时间也能暂停，而支付超时不会因为点了暂停就延长。需要「可暂停的计时器」时用秒表逻辑自己写，那个语义与倒计时不同。</li><li><b>只到秒，不显示毫秒。</b> 毫秒级刷新要 30fps，对倒计时的用途没有价值。</li><li><b>不判断「是否真的到期」。</b> 客户端时钟可以被修改，到期必须由服务端确认；<code>finish</code> 只说明「本机的表走到 0 了」。</li><li><b>不做定时任务。</b> 不跳转、不发请求、不弹窗、不自动隐藏，只发 <code>finish</code>。到点之后页面长什么样由使用方决定。</li><li><b>不解析日期字符串，也不做时区换算。</b> <code>target</code> 是时间戳，天然没有时区问题；「2026-12-12 00:00」这类字符串由使用方自己解析成时间戳。</li><li><b>没有「天 / 周 / 月 / 年」混合进位。</b> 天数不封顶，但不会进位成「月」—— 月长不固定，倒计时里没有「月」这个概念。</li><li><b>SSR 下首帧是占位符</b>（<code>--:--:--</code>），挂载后才开始走。服务端不知道「现在」是什么时候，直接输出数字必然与客户端不一致。</li><li><b>不共享全局时钟。</b> 每个实例自己开一个 <code>setTimeout</code>；一屏十几个倒计时完全够用，共享 ticker 只会引入一个没人负责的生命周期。</li><li><b>没有尺寸档与语义色。</b> 字号、字重、颜色继承外层；到点之后的「次要色」只是默认观感，要红色或更醒目由外层覆盖。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>完全不可交互。</b> 没有 <code>tabindex</code>，不接收焦点，不响应鼠标与键盘。</li><li><b>根元素是 <code>role=&quot;timer&quot;</code></b>，<code>aria-live</code> 显式设为 <code>off</code> —— <code>timer</code> 的隐含值就是 off，写出来是为了防止被外层 <code>aria-live</code> 继承成「每秒播报」。</li><li><b>不会逐秒播报。</b> 读屏用户在浏览时会读到当前数字，但不会每秒被念一次。</li><li><b>结束播报一次。</b> <code>announce</code> 为真时，<code>finish</code> 触发时往一个常驻的<code>role=&quot;status&quot;</code> 区域写一句「倒计时结束」。页面打开时倒计时已经过期的情况不播报 —— 用户根本没看到它在跑，念一句「倒计时结束」是噪音。</li><li><b><code>label</code> 是追加而不是覆盖。</b> 它渲染成一段仅读屏可见的前缀，数字本身仍然可读；用 <code>aria-label</code> 会把数字整个盖掉。</li><li>减少动态效果不影响本组件：它没有动画，只有文本更新。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSideNav 后台侧边导航 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSideNav 后台侧边导航</p>
+  </div>
+
+  <div class="component-doc" data-component="side-nav">
+<h1>UiSideNav 后台侧边导航</h1>
+<p class="sub">后台 / 文档站的左侧导航：分组、分级、图标、角标，三种形态。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">三种形态，靠 <code>mode</code> 切换。切换只改变宽度与内容的展开方式，不重建 DOM —— <code>full</code> ↔ <code>mini</code> 来回切不会丢焦点。</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="① 外观"><table class="table table--cards"><caption class="u-sr-only">① 外观</caption><thead><tr><th scope="col">形态</th><th scope="col">宽度</th><th scope="col">显示什么</th><th scope="col">子级在哪</th></tr></thead><tbody><tr><td data-label="形态"><code>full</code></td><td data-label="宽度"><code>--side-nav-width</code></td><td data-label="显示什么">图标 + 文字 + 角标，分组标题可见</td><td data-label="子级在哪">侧栏内向下内联展开</td></tr><tr><td data-label="形态"><code>mini</code></td><td data-label="宽度"><code>--side-nav-width-mini</code></td><td data-label="显示什么">只有图标，分组标题隐藏</td><td data-label="子级在哪">点击图标在浮层里</td></tr><tr><td data-label="形态"><code>hidden</code></td><td data-label="宽度">0</td><td data-label="显示什么">什么都不显示</td><td data-label="子级在哪">——</td></tr></tbody></table></div>
+<p class="sub"><code>full</code>：默认形态。底部有「收起导航」按钮（<code>showModeToggle</code>）。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="side-nav"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSideNav
+  :groups=&quot;groups&quot;
+  :active-id=&quot;active&quot;
+  :mode=&quot;mode&quot;
+  brand=&quot;后台管理&quot;
+  show-mode-toggle
+  @update:mode=&quot;mode = $event&quot;
+  @navigate=&quot;active = $event.id&quot;
+/&gt;</pre></div></div>
+<pre class="lang-ts">import { ref } from &quot;vue&quot;;
+import type { SideNavGroup, SideNavMode } from &quot;ui-standards&quot;;
+
+const mode = ref&lt;SideNavMode&gt;(&quot;full&quot;);
+const active = ref(&quot;orders&quot;);
+
+const groups: SideNavGroup[] = [
+  {
+    id: &quot;trade&quot;,
+    title: &quot;交易&quot;,
+    items: [
+      { id: &quot;orders&quot;, label: &quot;订单&quot;, icon: &quot;list&quot;, badge: 12 },
+      {
+        id: &quot;products&quot;,
+        label: &quot;商品&quot;,
+        icon: &quot;package&quot;,
+        children: [
+          { id: &quot;product-list&quot;, label: &quot;商品列表&quot; },
+          { id: &quot;product-cats&quot;, label: &quot;分类管理&quot; },
+        ],
+      },
+    ],
+  },
+  {
+    id: &quot;settings&quot;,
+    title: &quot;设置&quot;,
+    items: [{ id: &quot;team&quot;, label: &quot;成员&quot;, icon: &quot;users&quot; }],
+  },
+];</pre>
+<p class="sub"><code>mini</code>：只剩图标。鼠标悬停叶子项显示名称（<code>UiTooltip</code>），点击带子级的分组图标向右弹浮层；浮层里点任意一项后自动收起。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="side-nav-mini"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSideNav
+  :groups=&quot;groups&quot;
+  :active-id=&quot;active&quot;
+  :mode=&quot;mode&quot;
+  brand=&quot;后台管理&quot;
+  default-icon=&quot;hexagon&quot;
+  show-mode-toggle
+  @update:mode=&quot;mode = $event&quot;
+  @navigate=&quot;active = $event.id&quot;
+/&gt;</pre></div></div>
+<pre class="lang-ts">import { ref } from &quot;vue&quot;;
+import type { SideNavGroup, SideNavMode } from &quot;ui-standards&quot;;
+
+/* 从 mini 开始，方便直接看到这一形态 */
+const mode = ref&lt;SideNavMode&gt;(&quot;mini&quot;);
+const active = ref(&quot;orders&quot;);
+
+/* 一级项没配 icon 时用 defaultIcon；mini 形态只剩图标，
+   没有兜底就整栏空白，所以「概览」这类项也要兜住 */
+const groups: SideNavGroup[] = [
+  {
+    id: &quot;workspace&quot;,
+    title: &quot;工作台&quot;,
+    items: [{ id: &quot;overview&quot;, label: &quot;概览&quot; }],
+  },
+  {
+    id: &quot;trade&quot;,
+    title: &quot;交易&quot;,
+    items: [
+      { id: &quot;orders&quot;, label: &quot;订单&quot;, icon: &quot;list&quot;, badge: 12 },
+      {
+        id: &quot;products&quot;,
+        label: &quot;商品&quot;,
+        icon: &quot;package&quot;,
+        children: [
+          { id: &quot;product-list&quot;, label: &quot;商品列表&quot; },
+          { id: &quot;product-cats&quot;, label: &quot;分类管理&quot; },
+        ],
+      },
+    ],
+  },
+];</pre>
+<p class="sub"><code>hidden</code>：宽度收成 0，<b>不占位</b>。组件不提供唤出按钮 —— 它在侧栏里面，宽度归零后自己也看不见了。唤出入口必须放在侧栏之外，<b>并且要同时负责「显示」与「收起」两个方向</b>：只在 <code>hidden</code> 时渲染按钮，展开后按钮就跟着消失，点一次再也回不去。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="side-nav-hidden"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;div class=&quot;shell&quot;&gt;
+  &lt;button
+    class=&quot;btn btn--outline btn--sm&quot;
+    type=&quot;button&quot;
+    @click=&quot;mode = mode === 'hidden' ? 'full' : 'hidden'&quot;
+  &gt;
+    {{ mode === &quot;hidden&quot; ? &quot;显示导航&quot; : &quot;收起导航&quot; }}
+  &lt;/button&gt;
+  &lt;UiSideNav
+    :groups=&quot;groups&quot;
+    :active-id=&quot;active&quot;
+    :mode=&quot;mode&quot;
+    brand=&quot;后台管理&quot;
+    @navigate=&quot;active = $event.id&quot;
+  /&gt;
+&lt;/div&gt;</pre></div></div>
+<pre class="lang-ts">import { ref } from &quot;vue&quot;;
+import type { SideNavGroup, SideNavMode } from &quot;ui-standards&quot;;
+
+const mode = ref&lt;SideNavMode&gt;(&quot;hidden&quot;);
+const active = ref(&quot;orders&quot;);
+
+const groups: SideNavGroup[] = [
+  {
+    id: &quot;trade&quot;,
+    title: &quot;交易&quot;,
+    items: [
+      { id: &quot;orders&quot;, label: &quot;订单&quot;, icon: &quot;list&quot;, badge: 12 },
+      {
+        id: &quot;products&quot;,
+        label: &quot;商品&quot;,
+        icon: &quot;package&quot;,
+        children: [
+          { id: &quot;product-list&quot;, label: &quot;商品列表&quot; },
+          { id: &quot;product-cats&quot;, label: &quot;分类管理&quot; },
+        ],
+      },
+    ],
+  },
+  {
+    id: &quot;settings&quot;,
+    title: &quot;设置&quot;,
+    items: [{ id: &quot;team&quot;, label: &quot;成员&quot;, icon: &quot;users&quot; }],
+  },
+];</pre>
+<pre class="lang-css">.shell {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  height: 320px;
+  padding: var(--space-3);
+}</pre>
+<p class="sub"><b>底部的形态切换按钮只在 <code>full</code> ↔ <code>mini</code> 之间往返</b>，不进入 <code>hidden</code>。进入 <code>hidden</code> 之后侧栏已经不可见，按钮跟着一起消失；由使用方在外部提供的入口负责唤出。抽屉形态下按钮不渲染——抽屉里没有 full / mini 之分，没有可切的档位。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiSideNav } from &quot;ui-standards&quot;;
+import type { SideNavGroup, SideNavMode } from &quot;ui-standards&quot;;
+
+const mode = ref&lt;SideNavMode&gt;(&quot;full&quot;);
+const activeId = ref(&quot;orders&quot;);
+
+const groups: SideNavGroup[] = [
+  {
+    id: &quot;trade&quot;,
+    title: &quot;交易&quot;,
+    items: [
+      { id: &quot;orders&quot;, label: &quot;订单&quot;, icon: &quot;list&quot; },
+      {
+        id: &quot;products&quot;,
+        label: &quot;商品&quot;,
+        icon: &quot;package&quot;,
+        children: [
+          { id: &quot;product-list&quot;, label: &quot;商品列表&quot; },
+          { id: &quot;product-cats&quot;, label: &quot;分类管理&quot; },
+        ],
+      },
+    ],
+  },
+];
+
+function onNavigate(item: { id: string; href?: string }) {
+  activeId.value = item.id;
+  // 跳转由你决定：router.push(item.href ?? `/admin/${item.id}`)
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiSideNav
+    v-model:mode=&quot;mode&quot;
+    :groups=&quot;groups&quot;
+    :active-id=&quot;activeId&quot;
+    brand=&quot;后台管理&quot;
+    show-mode-toggle
+    @navigate=&quot;onNavigate&quot;
+  /&gt;
+&lt;/template&gt;</pre>
+<p class="sub">组件不认识路由：点击只发 <code>navigate</code> 事件，当前项由 <code>activeId</code> 传进来。跳转用 <code>router.push</code> 还是 <code>location.href</code> 由你决定。</p>
+<p class="sub"><b>当前项在子级里时，祖先分组会自动展开</b>，<code>full</code> 与 <code>mini</code> 两种形态都生效；侧栏还会把当前项滚进视野，不必自己算滚动位置。</p>
+<h3 id="h3-窄屏抽屉">窄屏抽屉</h3>
+<p class="sub"><code>drawer</code> 置 <code>true</code> 后，组件脱离文档流挂成 fixed 覆盖层；<code>drawer-open</code> 控制滑入滑出，遮罩、<code>Esc</code> 关闭、焦点进出（打开进导航并 <code>Tab</code> 圈闭、关闭还原）都在组件内。抽屉里点导航项会<b>顺手把抽屉收掉</b>（同时发 <code>navigate</code>）——内容已切换，遮罩该撤了。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="side-nav-drawer"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { onBeforeUnmount, onMounted, ref } from &quot;vue&quot;;
+import { UiSideNav } from &quot;ui-standards&quot;;
+import type { SideNavGroup } from &quot;ui-standards&quot;;
+
+const groups: SideNavGroup[] = [
+  { id: &quot;g&quot;, title: &quot;工作&quot;, items: [{ id: &quot;home&quot;, label: &quot;工作台&quot;, icon: &quot;dashboard&quot; }] },
+];
+
+/* ── 断点在这里设：window.matchMedia（窄屏真值 = 抽屉形态）。
+   数值按你的布局定（我们的后台外壳用的 640）。──────────── */
+const isNarrow = ref(false);
+const drawerOpen = ref(false);
+let unbind: (() =&gt; void) | undefined;
+
+onMounted(() =&gt; {
+  const mq = window.matchMedia(&quot;(max-width: 639.98px)&quot;);
+  const apply = (): void =&gt; {
+    isNarrow.value = mq.matches;
+    if (!mq.matches) drawerOpen.value = false; /* 回宽屏顺手收抽屉 */
+  };
+  apply();
+  mq.addEventListener(&quot;change&quot;, apply);
+  unbind = () =&gt; mq.removeEventListener(&quot;change&quot;, apply);
+});
+onBeforeUnmount(() =&gt; unbind?.());
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;!-- 把手必须在侧栏之外：侧栏收起后它是唯一的入口 --&gt;
+  &lt;button v-if=&quot;isNarrow&quot; type=&quot;button&quot; @click=&quot;drawerOpen = true&quot;&gt;菜单&lt;/button&gt;
+  &lt;UiSideNav
+    :groups=&quot;groups&quot;
+    :active-id=&quot;active&quot;
+    :drawer=&quot;isNarrow&quot;
+    :drawer-open=&quot;drawerOpen&quot;
+    @update:drawer-open=&quot;drawerOpen = $event&quot;
+    @navigate=&quot;onNavigate&quot;
+  /&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub">「断点归你管」的意思：<b>组件不判断视口</b>，抽不抽由你传的 <code>drawer</code> 决定——上面的 <code>matchMedia</code> 就是设断点的位置，照抄后改数值即可。抽屉里点导航项后收抽屉由组件完成，<code>navigate</code> 照常发出——在回调里做你的路由跳转。完整的后台壳接法（含状态机与把手）见「后台外壳」区块。</p>
+<h3 id="h3-responsive-三态自动">responsive：三态自动</h3>
+<p class="sub">不想自己写断点时，<code>responsive</code> 让组件按<b>内建断点</b>自动切换三态：≥1024 展开（<code>full</code>）、640–1023 图标栏（<code>mini</code>）、&lt;640 遮罩抽屉（<code>drawer</code>）。当前档位经 <code>update:mode</code> 通知——把手按钮「只在抽屉态显示」写成 <code>v-if=&quot;mode === 'drawer'&quot;</code> 即可；断点切换跨档时抽屉自动收。</p>
+<p class="sub">配 <code>show-mode-toggle</code> 时，宽档内展开 / 收窄由组件自己切换（断点决定档位，宽档内的展开与否是用户偏好）；断点跨越时回到断点档，偏好让位。抽屉档下该按钮不渲染。</p>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiSideNav } from &quot;ui-standards&quot;;
+import type { SideNavMode } from &quot;ui-standards&quot;;
+
+/* responsive 态下 mode 由组件管理，不要自己传 mode——
+   两份真相会让形态切换按钮失灵 */
+const mode = ref&lt;SideNavMode&gt;(&quot;full&quot;);
+const drawerOpen = ref(false);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button v-if=&quot;mode === 'drawer'&quot; type=&quot;button&quot; @click=&quot;drawerOpen = true&quot;&gt;菜单&lt;/button&gt;
+  &lt;UiSideNav
+    :groups=&quot;groups&quot;
+    :active-id=&quot;active&quot;
+    responsive
+    :drawer-open=&quot;drawerOpen&quot;
+    @update:mode=&quot;mode = $event&quot;
+    @update:drawer-open=&quot;drawerOpen = $event&quot;
+    @navigate=&quot;onNavigate&quot;
+  /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><code>responsive</code> 的演示就是<b>真实视口</b>：缩窄本页的浏览器窗口，上面的导航会现场切换三态。需要不同断点值时，退回手动档（<code>matchMedia</code> + <code>drawer</code>）自己定——默认值按「侧栏宽 + 正文最低可读」推导，覆盖属性不预建。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="side-nav-responsive"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSideNav :groups=&quot;groups&quot; :active-id=&quot;active&quot; responsive :drawer-open=&quot;drawerOpen&quot; /&gt;</pre></div></div>
+<p class="sub">组件不判断「什么算触摸设备」、不接管路由与权限——那些仍是你的事。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>groups</code></td><td><code>SideNavGroup[]</code></td><td>—</td><td><b>必需</b>。导航树，已按权限裁剪好</td></tr><tr><td><code>activeId</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>当前项 id；子级命中时祖先分组自动展开并高亮</td></tr><tr><td><code>mode</code></td><td><code>&quot;full&quot; | &quot;mini&quot; | &quot;hidden&quot;</code></td><td><code>&quot;full&quot;</code></td><td>形态，配 <code>v-model:mode</code></td></tr><tr><td><code>brand</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>品牌名；也可用 <code>#brand</code> / <code>#brand-compact</code> 插槽</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;主导航&quot;</code></td><td>导航的可访问名称（<code>&lt;nav aria-label&gt;</code>）</td></tr><tr><td><code>showModeToggle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>显示底部形态切换按钮，只在 <code>full</code> ↔ <code>mini</code> 间切换；抽屉形态下不渲染</td></tr><tr><td><code>defaultIcon</code></td><td><code>string</code></td><td><code>&quot;circle&quot;</code></td><td>一级项没配 <code>icon</code> 时的兜底图标</td></tr><tr><td><code>drawer</code></td><td><code>boolean</code></td><td><code>false</code></td><td>抽屉形态：组件脱离文档流挂成 fixed 覆盖层（off-canvas 隐藏），由你的视口断点驱动（窄屏置 <code>true</code>）。抽屉态恒以 <code>full</code> 形态渲染</td></tr><tr><td><code>drawerOpen</code></td><td><code>boolean</code></td><td><code>false</code></td><td>抽屉是否滑入，配 <code>v-model:drawer-open</code>。仅 <code>drawer</code> 态有意义；遮罩点击 / <code>Esc</code> / 抽屉里点导航项时组件会把它置回 <code>false</code></td></tr><tr><td><code>responsive</code></td><td><code>boolean</code></td><td><code>false</code></td><td>内建断点状态机：≥1024 <code>full</code>、640–1023 <code>mini</code>、&lt;640 <code>drawer</code> 自动切换，<code>mode</code> 由组件管理（经 <code>update:mode</code> 通知）。置 <code>true</code> 后不要再传 <code>mode</code></td></tr></tbody></table></div>
+<p class="sub">角标、禁用、链接、三级缩进同时出现时的样子：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="side-nav-states"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSideNav :groups=&quot;groups&quot; :active-id=&quot;active&quot; brand=&quot;后台管理&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">import { ref } from &quot;vue&quot;;
+import type { SideNavGroup } from &quot;ui-standards&quot;;
+
+/* 当前项放在第三层 —— 祖先链会自动展开，三级缩进才看得见 */
+const active = ref(&quot;product-list&quot;);
+
+const groups: SideNavGroup[] = [
+  {
+    id: &quot;ops&quot;,
+    title: &quot;运营&quot;,
+    items: [
+      { id: &quot;orders&quot;, label: &quot;订单&quot;, icon: &quot;list&quot;, badge: &quot;12&quot; },
+      {
+        id: &quot;products&quot;,
+        label: &quot;商品&quot;,
+        icon: &quot;package&quot;,
+        children: [
+          {
+            id: &quot;catalog&quot;,
+            label: &quot;商品管理&quot;,
+            children: [
+              { id: &quot;product-list&quot;, label: &quot;商品列表&quot; },
+              { id: &quot;product-cats&quot;, label: &quot;分类管理&quot; },
+            ],
+          },
+        ],
+      },
+      { id: &quot;audit&quot;, label: &quot;审核记录&quot;, icon: &quot;clipboard-list&quot;, disabled: true },
+      { id: &quot;help&quot;, label: &quot;帮助文档&quot;, icon: &quot;file-text&quot;, href: &quot;#help&quot; },
+    ],
+  },
+];</pre>
+<p class="sub"><b>数据结构</b>（与路由、权限完全无关）：</p>
+<pre class="lang-ts">interface SideNavItem {
+  id: string;               // 唯一标识，navigate 事件原样抛回
+  label: string;
+  icon?: string;            // Tabler 图标名；一级项缺省时用 defaultIcon
+  href?: string;            // 有则渲染成 &lt;a&gt;，同时仍发 navigate
+  badge?: string | number;  // 角标
+  disabled?: boolean;       // 不可点击、不可聚焦；读屏仍能读到
+  children?: SideNavItem[]; // 子级，层数不限
+}
+
+interface SideNavGroup {
+  id: string;
+  title?: string;           // mini 模式下隐藏
+  items: SideNavItem[];
+}</pre>
+<ul class="md-list"><li><b><code>badge</code> 建议传短数字。</b> 它是 18px 高的胶囊，放得下 2–3 位数字；更长的文字会把行撑开，<code>mini</code> 下则完全不显示。</li><li><b><code>disabled</code> 的项 Tab 会跳过。</b> 想让它出现在导航里但暂时不可点，用这个字段；完全不显示就该在传进来之前裁掉。</li></ul>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>navigate</code></td><td data-label="参数"><code>(item: SideNavItem) =&gt; void</code></td><td data-label="触发时机">点击叶子项。<code>href</code> 也在 payload 里，跳不跳由你定</td></tr><tr><td data-label="事件"><code>update:mode</code></td><td data-label="参数"><code>(mode: SideNavMode) =&gt; void</code></td><td data-label="触发时机">点底部形态切换按钮时发 <code>&quot;full&quot;</code> 或 <code>&quot;mini&quot;</code>；<code>responsive</code> 态下档位变化（含挂载初值）也经它通知</td></tr><tr><td data-label="事件"><code>update:drawer-open</code></td><td data-label="参数"><code>(value: boolean) =&gt; void</code></td><td data-label="触发时机">抽屉态下遮罩点击 / <code>Esc</code> / 点导航项时发出 <code>false</code>——用 <code>v-model:drawer-open</code> 接住即可</td></tr></tbody></table></div>
+<p class="sub sub--caption"><b>方法</b>（通过模板 ref 调用）：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">方法</th><th scope="col">用途</th></tr></thead><tbody><tr><td data-label="方法"><code>scrollActiveIntoView()</code></td><td data-label="用途">把 <code>aria-current=&quot;page&quot;</code> 那一项滚进视野。挂载与数据到达时组件已自动调用；内容高度稍后才变（图片、异步渲染）时可自己再调一次</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th><th scope="col">替换掉什么</th></tr></thead><tbody><tr><td data-label="插槽"><code>#brand</code></td><td data-label="内容">品牌区整块（通常是一张 logo 图）</td><td data-label="替换掉什么"><code>brand</code> 文字与默认色块</td></tr><tr><td data-label="插槽"><code>#brand-compact</code></td><td data-label="内容"><code>mini</code> 形态的方形标识</td><td data-label="替换掉什么">只在 <code>mini</code> 生效；不传则继续用 <code>#brand</code></td></tr></tbody></table></div>
+<p class="sub">品牌区换成用户自己的 logo。两种常见形式，用 <code>#brand</code> 整块替换，而不是拿 <code>UiIcon</code> 加文字拼一个近似物。</p>
+<p class="sub"><b>先说尺寸。</b> 品牌区的可用空间是固定的，先按它准备图，比事后调样式省事：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">项</th><th scope="col">值</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="项">品牌区高度</td><td data-label="值"><code>--topbar-h</code>（48px）</td><td data-label="说明">与右侧工具条同高，内容超出会被裁</td></tr><tr><td data-label="项">左右内边距</td><td data-label="值">各 12px</td><td data-label="说明"><code>--side-nav-pad</code></td></tr><tr><td data-label="项">可用宽度</td><td data-label="值">约 195px</td><td data-label="说明">220px 侧栏宽度减去两侧内边距</td></tr><tr><td data-label="项">建议高度</td><td data-label="值"><b>24px</b></td><td data-label="说明">留出上下各 12px 呼吸，与品牌区垂直居中</td></tr><tr><td data-label="项">24px 高时的宽高比上限</td><td data-label="值"><b>约 8:1</b></td><td data-label="说明">再宽就要缩短名称或降高度</td></tr></tbody></table></div>
+<p class="sub">按这个口径，推荐尺寸：</p>
+<ul class="md-list"><li><b>图形 + 全称做在一张图里</b>：<code>400×56</code>（约 7:1）最合适；<code>640×80</code>、<code>800×100</code> 这类 8:1 的图也能放下，但留白会明显变紧。</li><li><b>只有图形</b>：<code>48×48</code> 方形，缩到 24px 高后仍有清晰轮廓。</li><li><b>图形与文字分开</b>：图形 <code>48×48</code>，文字用页面自己的字号（<code>--fs-ui</code>），见下面第二种形式。</li></ul>
+<p class="sub">超过 8:1 的图（例如把注册商标、副标题都压在一条里的）不建议直接塞进侧栏 —— 它会缩到 10px 上下的字高，等于看不清。这种情况只留主名称。</p>
+<h3 id="h3-整张-logo-图">整张 logo 图</h3>
+<p class="sub">图形与名称已经做在一张图里，用 <code>#brand</code> 直接放 <code>&lt;img&gt;</code>：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="side-nav-brand-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSideNav :groups=&quot;groups&quot; :active-id=&quot;active&quot;&gt;
+  &lt;template #brand&gt;
+    &lt;img class=&quot;brand-logo&quot; src=&quot;/logo.svg&quot; alt=&quot;智汇云数据管理平台&quot; /&gt;
+  &lt;/template&gt;
+&lt;/UiSideNav&gt;</pre></div></div>
+<pre class="lang-css">/* 不是框架自带的类，是这一页示例自己的 */
+.brand-logo { max-width: 100%; max-height: 100%; }</pre>
+<pre class="lang-ts">import { ref } from &quot;vue&quot;;
+import type { SideNavGroup } from &quot;ui-standards&quot;;
+
+const active = ref(&quot;orders&quot;);
+
+const groups: SideNavGroup[] = [
+  {
+    id: &quot;trade&quot;,
+    title: &quot;交易&quot;,
+    items: [
+      { id: &quot;orders&quot;, label: &quot;订单&quot;, icon: &quot;list&quot;, badge: 12 },
+      {
+        id: &quot;products&quot;,
+        label: &quot;商品&quot;,
+        icon: &quot;package&quot;,
+        children: [
+          { id: &quot;product-list&quot;, label: &quot;商品列表&quot; },
+          { id: &quot;product-cats&quot;, label: &quot;分类管理&quot; },
+        ],
+      },
+    ],
+  },
+  {
+    id: &quot;settings&quot;,
+    title: &quot;设置&quot;,
+    items: [{ id: &quot;team&quot;, label: &quot;成员&quot;, icon: &quot;users&quot; }],
+  },
+];</pre>
+<ul class="md-list"><li><b>图片必须有 <code>alt</code>。</b> 它就是品牌区这一块的名称，留空等于读屏跳过品牌。</li><li><b>两个 <code>max</code> 都写才叫自适应。</b> 品牌区固定 <code>--topbar-h</code> 高、<code>overflow: hidden</code>，超出不是撑开而是直接裁掉、不报错。只写 <code>height</code> 时，横宽 logo 会按固定高度算出很大的宽度：实测 800×56 的图在 <code>height=&quot;24&quot;</code> 下渲染成 343px，右侧裁掉 136px；两个 <code>max</code> 都写后缩到 195px，完整显示且比例不变。</li><li><b>不要同时写死宽高。</b> 想固定高度就用 <code>height</code> 让宽度自动；想自适应就给<code>max-width</code> / <code>max-height</code>。两个都写死一定变形 —— logo 的宽高比差别很大。</li><li><b><code>.brand-logo</code> 不是框架自带的类</b>，是上面示例里的自定义类，必须连同那段CSS 一起复制；只引框架、不写这段样式时，图片按原始像素铺开。</li><li><b>用了 <code>#brand</code> 就不用再传 <code>brand</code></b> —— 插槽整块替换品牌区，两者同时写时插槽生效。</li><li><b>深色界面要换浅色版 logo。</b> 插槽拿到的是你自己的 <code>&lt;img&gt;</code>，组件不会替你反色或加滤镜。</li></ul>
+<h3 id="h3-图形与文字分开">图形与文字分开</h3>
+<p class="sub">传统做法里图形与名称是两个元素：图形是图标，名称是页面文字。这样名称能跟随站点字号与语言切换，也便于翻译成更长的语言。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="side-nav-brand-text"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSideNav :groups=&quot;groups&quot; :active-id=&quot;active&quot;&gt;
+  &lt;template #brand&gt;
+    &lt;span class=&quot;brand-row&quot;&gt;
+      &lt;img class=&quot;brand-mark&quot; src=&quot;/logo-mark.svg&quot; alt=&quot;&quot; /&gt;
+      &lt;span class=&quot;brand-name&quot;&gt;智汇云数据管理平台&lt;/span&gt;
+    &lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiSideNav&gt;</pre></div></div>
+<pre class="lang-css">/* 不是框架自带的类，是这一页示例自己的 */
+.brand-row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.brand-mark { display: block; flex: none; height: 24px; width: auto; }
+.brand-name {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}</pre>
+<pre class="lang-ts">import { ref } from &quot;vue&quot;;
+import type { SideNavGroup } from &quot;ui-standards&quot;;
+
+const active = ref(&quot;orders&quot;);
+
+const groups: SideNavGroup[] = [
+  {
+    id: &quot;trade&quot;,
+    title: &quot;交易&quot;,
+    items: [
+      { id: &quot;orders&quot;, label: &quot;订单&quot;, icon: &quot;list&quot;, badge: 12 },
+      {
+        id: &quot;products&quot;,
+        label: &quot;商品&quot;,
+        icon: &quot;package&quot;,
+        children: [
+          { id: &quot;product-list&quot;, label: &quot;商品列表&quot; },
+          { id: &quot;product-cats&quot;, label: &quot;分类管理&quot; },
+        ],
+      },
+    ],
+  },
+  {
+    id: &quot;settings&quot;,
+    title: &quot;设置&quot;,
+    items: [{ id: &quot;team&quot;, label: &quot;成员&quot;, icon: &quot;users&quot; }],
+  },
+];</pre>
+<ul class="md-list"><li><b>图形的 <code>alt</code> 留空。</b> 旁边已经有品牌名，再给图形写 <code>alt</code> 会让读屏把同一个名称念两遍。只有「图形本身承载含义、旁边没有文字」时才写 <code>alt</code>。</li><li><b>名称要能省略。</b> 行容器给 <code>min-width: 0</code>，名称自己写 <code>overflow: hidden</code> + <code>text-overflow: ellipsis</code> —— 两者缺一不可：前者让 flex 子项允许收缩，后者才画出省略号。长名称（或译文变长）时缩成「智汇云数据…」，而不是把整行顶出品牌区。</li><li><b>文字用站点的字号与字重，不要为了跟图片对齐而写死像素。</b> 名称跟着<code>--fs-ui</code> 走，换语言、改字号时才不会与导航项脱节。</li><li><b>图形高度与整张 logo 建议一致（24px）</b>，两种形式在同一处切换时高度不变，品牌区不会跳。</li></ul>
+<h3 id="h3-两种形态各用一份素材">两种形态各用一份素材</h3>
+<p class="sub">横排字标在 <code>mini</code> 下没法看（见 ⑤ 段），方形图形在 <code>full</code> 下又撑不满品牌区。同时给两个插槽：<code>#brand</code> 管 <code>full</code>，<code>#brand-compact</code> 管 <code>mini</code>，组件按当前形态自己选，不需要你在模板里写判断。</p>
+<p class="sub">点底部的形态按钮来回切，看两份素材各自出现在哪一态：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="side-nav-brand-compact"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSideNav
+  :groups=&quot;groups&quot;
+  :active-id=&quot;active&quot;
+  :mode=&quot;mode&quot;
+  brand=&quot;&quot;
+  show-mode-toggle
+  @update:mode=&quot;mode = $event&quot;
+&gt;
+  &lt;template #brand&gt;
+    &lt;img class=&quot;brand-logo&quot; src=&quot;/logo.svg&quot; alt=&quot;智汇云数据管理平台&quot; /&gt;
+  &lt;/template&gt;
+  &lt;template #brand-compact&gt;
+    &lt;img class=&quot;brand-compact&quot; src=&quot;/logo-mark.svg&quot; alt=&quot;智汇云&quot; /&gt;
+  &lt;/template&gt;
+&lt;/UiSideNav&gt;</pre></div></div>
+<pre class="lang-css">/* 不是框架自带的类，是这一页示例自己的 */
+.brand-logo { max-width: 100%; max-height: 100%; }
+/* mini 的品牌区约 48px 宽：32px 的图形四周各留 8px */
+.brand-compact { display: block; height: 32px; width: 32px; }</pre>
+<pre class="lang-ts">import { ref } from &quot;vue&quot;;
+import type { SideNavGroup, SideNavMode } from &quot;ui-standards&quot;;
+
+const mode = ref&lt;SideNavMode&gt;(&quot;full&quot;);
+const active = ref(&quot;orders&quot;);
+
+const groups: SideNavGroup[] = [
+  {
+    id: &quot;trade&quot;,
+    title: &quot;交易&quot;,
+    items: [
+      { id: &quot;orders&quot;, label: &quot;订单&quot;, icon: &quot;list&quot;, badge: 12 },
+      {
+        id: &quot;products&quot;,
+        label: &quot;商品&quot;,
+        icon: &quot;package&quot;,
+        children: [
+          { id: &quot;product-list&quot;, label: &quot;商品列表&quot; },
+          { id: &quot;product-cats&quot;, label: &quot;分类管理&quot; },
+        ],
+      },
+    ],
+  },
+  {
+    id: &quot;settings&quot;,
+    title: &quot;设置&quot;,
+    items: [{ id: &quot;team&quot;, label: &quot;成员&quot;, icon: &quot;users&quot; }],
+  },
+];</pre>
+<ul class="md-list"><li><b><code>#brand-compact</code> 里的 <code>alt</code> 不能留空。</b> 到了 <code>mini</code>，这张图形是品牌区唯一的品牌信息；留空等于品牌在导航里对读屏彻底消失。</li><li><b>方形图建议 32×32。</b> 品牌区在 <code>mini</code> 下约 48px 宽，32px 四周各留 8px；不要把 24px 的图放大到 32 —— 非整数倍会糊，直接用矢量或 32 的位图。</li><li><b>只给 <code>#brand-compact</code> 也能跑。</b> 那时 <code>full</code> 也用它，所以更稳妥的做法是两个都给；只打算用一种时就用 <code>#brand</code>。</li><li><b>不需要写 <code>v-if=&quot;mode === 'mini'&quot;</code>。</b> 组件的形态切换已经覆盖了这个判断；自己再判一次会和 <code>mode</code> 形成两份真相，形态按钮切换时就对不上了。</li></ul>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不认识路由。</b> 当前项靠 <code>activeId</code> 传入，点击只发事件；<code>href</code> 只是顺手渲染成 <code>&lt;a&gt;</code>，不做高亮匹配。跳转在 <code>navigate</code> 里决定。</li><li><b>不做权限过滤。</b> 组件拿到什么就渲染什么。按自己的权限规则裁剪好<code>groups</code> 再传进来 —— 把权限塞进组件，换一套模型就得改组件。</li><li><b>不加载数据。</b> 没有异步请求、没有缓存、没有 loading 态。数据怎么来是你的事。</li><li><b><code>hidden</code> 态不提供唤出按钮，外部的入口要管两个方向。</b> 组件只把宽度收成 0；唤出入口必须在侧栏之外（工具条、悬浮把手），并且要能显示也能收起 —— 只在 <code>hidden</code> 时渲染按钮，展开后按钮就消失，点一次再也回不去。组件自己的切换按钮只走 <code>full</code> ↔ <code>mini</code>。</li><li><b><code>hidden</code> 态用宽度 0 + <code>inert</code></b>，内部元素留在 DOM 里但不可聚焦、读屏跳过。需要彻底移除、或者反过来要在收起后保留可聚焦内容时，自己加 <code>v-if</code> 控制挂载。</li><li><b>抽屉态（<code>drawer</code>）不是 <code>hidden</code> 的别名。</b> <code>hidden</code> 是「宽度 0 + 不可交互」的收起；抽屉是 fixed 覆盖层 + 遮罩的滑入滑出，两者互斥使用。抽屉态恒以 <code>full</code> 形态渲染（宽度与内边距锁定 full 档），建议同时把<code>mode</code> 置 <code>full</code>；<code>mini</code> 的图标浮层在 220px 抽屉里没有意义。</li><li><b>抽屉的遮罩 Teleport 到 <code>body</code>。</b> 抽屉滑入靠 <code>transform</code> 过渡，<code>transform</code> 祖先会劫持 fixed 后代的定位——遮罩放在 nav 里面会被拽歪，所以它挂在 body 上，样式随组件样式表走。</li><li><b>抽屉是模态表面</b>：滑入时焦点进导航并 <code>Tab</code> 圈闭，关闭后焦点还原到打开前的元素；遮罩点击与 <code>Esc</code> 都由组件处理并发出<code>update:drawer-open=false</code>。把手按钮（打开抽屉的那个）仍要在侧栏之外，由你渲染——同 <code>hidden</code> 的唤出入口。</li><li><b><code>mini</code> 的子级在点击浮层里，不是悬停。</b> 触摸设备同样能用，但比内联列表多一步 —— 窄屏或触摸设备建议切回 <code>full</code>。组件不判断「什么算触摸设备」，那是产品决策。</li><li><b><code>mini</code> 下 <code>#brand</code> 不会自动隐藏，横排字标在那里等于看不见。</b> 宽度只有56px（扣掉内边距剩 32px）：实测整张横宽 logo 被压成 47×7px，「图形 + 文字」形式则是文字被省略成几个点。<b>用 <code>#brand-compact</code> 给它一份方形标识</b>，不要用 <code>&lt;picture&gt;</code> 的 <code>media</code> —— 那判断的是视口宽度，而<code>mini</code> 是侧栏自己的形态，侧栏收窄时视口一点没变。</li><li><b><code>#brand-compact</code> 与 <code>#brand</code> 缺一个时会互相回退。</b> 只给 <code>#brand</code> 时<code>mini</code> 仍用它（与没有这个插槽之前一致）；只给 <code>#brand-compact</code> 时 <code>full</code> 也用它。都不给、只传 <code>brand</code> 字符串时，<code>mini</code> 下只剩默认色块。</li><li><b>插槽有没有内容是判断不出来的。</b> 组件只能知道插槽<b>存在</b>，所以 <code>#brand</code> 里写 <code>v-if=&quot;false&quot;</code> 仍会渲染出一个空的品牌区。要按条件切换素材，用 <code>#brand-compact</code>，不要用空插槽。</li><li><b>品牌区不会替你反色。</b> 深色界面里的单色 logo 要自己换浅色版本。</li><li><b>浮层宽度用 <code>UiPopover</code> 的通用上限（320px），没有侧栏专用上限。</b> 每嵌套一层缩进 12px，层数越多每一项越窄，超出用省略号。三级已是舒适上限，再深就该重排导航结构，而不是继续嵌套。</li><li><b>浮层里的展开状态在关闭后保留。</b> 再次打开会停在上次展开的层级 —— 这是刻意的：反复查同一分类时不必每次重新展开。要重置请换一个 <code>key</code> 强制重建。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>叶子项</b>：<code>Tab</code> 聚焦、<code>Enter</code> / <code>Space</code> 触发 <code>navigate</code>；有 <code>href</code> 时是原生链接，右键可「在新标签打开」。</li><li><b>父级项（<code>full</code>）</b>：点击展开 / 收起子级，<code>aria-expanded</code> 同步。多个父级可以同时展开 —— 展开一个不该收掉另一个。</li><li><b>父级项（<code>mini</code>）</b>：点击图标向右弹浮层，<code>UiPopover</code> 负责定位、翻转、外部点击与 <code>Esc</code> 关闭；<code>Esc</code> 后焦点回到该图标。</li><li><b>浮层里有多层</b>：带子级的项右侧有 <code>chevron-right</code>，点开后在<b>同一面板内</b>向下展开，图标旋转 90° 变向下，<code>aria-expanded</code> 同步。</li><li><b>当前项</b>带 <code>aria-current=&quot;page&quot;</code>，祖先父级带品牌色文字。<code>mini</code> 下叶子项不在 DOM 里，由所在分组的图标带选中底色与 <code>aria-current=&quot;true&quot;</code>。</li><li><b><code>hidden</code> 态</b>整条导航带 <code>inert</code>：<code>Tab</code> 跳过、读屏忽略。</li><li><b>抽屉态滑入时</b>焦点进导航（第一个可聚焦项）、<code>Tab</code> 在导航内圈闭（<code>Shift+Tab</code> 回绕）；<code>Esc</code>、点遮罩、点导航项都会收抽屉，收起后焦点还原到打开前的元素。遮罩带可访问名称（「关闭导航」），读屏可激活。</li><li><b>读屏</b>：容器是 <code>&lt;nav aria-label&gt;</code>，<code>label</code> 可改；分组标题是纯文本，不是标题元素 —— 需要读屏按标题跳转时，把 <code>label</code> 写清楚。</li><li><b>触摸</b>：单项最小高度 44px（<code>pointer: coarse</code> 或窄屏）。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

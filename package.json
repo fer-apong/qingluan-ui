@@ -1,0 +1,117 @@
+{
+  "name": "ui-standards",
+  "version": "3.9.0",
+  "description": "青鸾UI框架（Qingluan UI）：带强观点的通用 UI 设计系统 —— 令牌、布局、组件样式与 Vue 3 组件。",
+  "type": "module",
+  "license": "MIT",
+  "private": false,
+  "files": [
+    "dist",
+    "src/styles/**/*.css",
+    "src/styles/theme.config.json",
+    "src/styles/tokens.json",
+    "assets/fonts/**/*",
+    "ARCHITECTURE.md",
+    "README.md",
+    "src/icons/**/*",
+    "src/theme/**/*"
+  ],
+  "exports": {
+    "./styles": "./src/styles/index.css",
+    "./styles/*": "./src/styles/*",
+    "./tokens.json": "./src/styles/tokens.json",
+    "./theme.config.json": "./src/styles/theme.config.json",
+    "./theme": "./src/theme/build-theme.mjs",
+    "./theme/cli": "./src/theme/cli.mjs",
+    "./theme/color-core": "./src/theme/color-core.mjs",
+    "./theme/presets.json": "./src/theme/presets.json",
+    "./fonts/*": "./assets/fonts/*",
+    ".": {
+      "types": "./dist/vue/index.d.ts",
+      "import": "./dist/ui-standards.js",
+      "require": "./dist/ui-standards.cjs"
+    },
+    "./icons/*": "./src/icons/*",
+    "./styles/latin": "./src/styles/latin.css",
+    "./styles/prose": "./src/styles/prose.css"
+  },
+  "bin": {
+    "ui-theme": "src/theme/cli.mjs"
+  },
+  "scripts": {
+    "build": "vue-tsc --noEmit && vite build",
+    "build:classes": "node scripts/build-class-index.mjs",
+    "build:component-pages": "node docs/build-component-pages.mjs",
+    "build:docs": "npm run clean:docs && vite build --config docs/vite.config.ts",
+    "build:icon-catalog": "node scripts/build-icon-catalog.mjs",
+    "build:icons": "node scripts/build-icons.mjs",
+    "build:package": "node scripts/build-package.mjs",
+    "build:theme": "node src/theme/build-theme.mjs",
+    "build:theme-presets": "node scripts/build-theme-presets.mjs",
+    "build:types": "vue-tsc --declaration --emitDeclarationOnly",
+    "check": "node docs/check-structure.mjs && node scripts/check-vue-template-comments.mjs && node scripts/build-class-index.mjs --check && node scripts/build-theme-presets.mjs --check && node scripts/check-version.mjs && node scripts/check-components.mjs && node scripts/check-docs-truth.mjs && node scripts/check-docs-classes.mjs && node scripts/check-docs-nav.mjs && node scripts/check-docs-i18n.mjs && node scripts/gen-dev-inventory.mjs --check && node scripts/check-tables.mjs && node scripts/check-component-pages.mjs && node scripts/check-blocks.mjs && node scripts/check-docs-base.mjs && node scripts/check-demo-layer.mjs && node scripts/check-package.mjs && node docs/build-component-pages.mjs --check",
+    "check:classes": "node scripts/build-class-index.mjs --check",
+    "check:docs": "node scripts/check-docs-truth.mjs && node scripts/check-docs-classes.mjs && node scripts/gen-dev-inventory.mjs --check && node scripts/check-component-pages.mjs",
+    "check:icon-catalog": "node scripts/build-icon-catalog.mjs --check",
+    "check:contrast": "npm run build:docs && node scripts/check-contrast.mjs && node scripts/check-image-contrast.mjs",
+    "check:base": "node scripts/check-docs-base.mjs",
+    "check:overflow": "npm run build:docs && node scripts/check-overflow.mjs",
+    "check:all": "npm run check && npm run typecheck && npm run test && npm run check:overflow && npm run check:contrast",
+    "dev": "vite --config docs/vite.config.ts",
+    "docs:new": "node scripts/new-archive.mjs",
+    "gen:inventory": "node scripts/gen-dev-inventory.mjs",
+    "prebuild:docs": "node docs/build-browser-core.mjs && npm run build:classes && npm run build:icon-catalog && npm run build:component-pages",
+    "predev": "node docs/build-browser-core.mjs && npm run build:classes && npm run build:icon-catalog && npm run build:component-pages",
+    "prepare": "node scripts/install-hooks.mjs && npm run build",
+    "preview": "vite preview --config docs/vite.config.ts",
+    "serve": "node docs/serve.cjs",
+    "test": "vitest run",
+    "typecheck": "vue-tsc --noEmit",
+    "fix:tables": "node scripts/fix-tables.mjs",
+    "clean:docs": "node scripts/clean-docs.mjs"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "peerDependencies": {
+    "vue": ">=3.5.44"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "design-system",
+    "ui",
+    "css",
+    "vue",
+    "tokens",
+    "qingluan"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitee.com/D_apong/qingluan-ui.git"
+  },
+  "devDependencies": {
+    "@iconify-json/simple-icons": "^1.2.100",
+    "@iconify-json/tabler": "^1.2.42",
+    "@vitejs/plugin-vue": "^6.0.10",
+    "@vue/test-utils": "^2.4.6",
+    "echarts": "^6.1.0",
+    "happy-dom": "^20.0.0",
+    "playwright": "^1.64.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.4",
+    "vitest": "^3.2.4",
+    "vue": "^3.5.44",
+    "vue-echarts": "^8.3.2",
+    "vue-tsc": "^3.3.13"
+  },
+  "dependencies": {
+    "@floating-ui/vue": "^2.0.1"
+  },
+  "main": "./dist/ui-standards.cjs",
+  "module": "./dist/ui-standards.js",
+  "types": "./dist/vue/index.d.ts"
+}

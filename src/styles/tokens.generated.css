@@ -1,0 +1,250 @@
+/* ============================================================
+ * 自动生成 —— 请勿手工编辑
+ * ─────────────────────────────────────────────────────────
+ * 由 src/theme/build-theme.mjs 从 src/styles/theme.config.json 生成。
+ * 改主色请编辑配置文件后重新运行：
+ *     node src/theme/build-theme.mjs
+ *
+ * 主色来源：#41B5C2  （通用默认主题：碧青。换项目时把这里改成自己的主色）
+ * 生成时间：2026-11-13
+ * 色彩空间：OKLCH（感知均匀），越界自动降饱和
+ *
+ * 本文件不只输出色阶 —— 实心面上的文字色、动作色档位、
+ * 焦点环与品牌文字色都是「按主色算出来的」，见文件末尾的自适应层。
+ * ============================================================ */
+
+:root {
+  /* ---------- 主色阶 ---------- */
+  --color-primary-50: #eafdff;
+  --color-primary-100: #bff1f8;
+  --color-primary-200: #a3e2ea;
+  --color-primary-300: #86d3dd;
+  --color-primary-400: #66c4cf;
+  --color-primary-500: #41b5c2;
+  --color-primary-600: #2795a1;
+  --color-primary-700: #037681;
+  --color-primary-800: #005760;
+  --color-primary-900: #003b40;
+
+  /* ---------- 默认主色的存档 ----------
+     这个变量永远等于上面配置的 primary，预置主题的
+     [data-brand] 块不会覆盖它 —— 它是「项目自己那个色」的固定指针。
+
+     为什么要单独存一份：主题选择器里有一项「默认」，代表项目用生成器
+     生成的主色。切换预置时 --color-primary-500 会跟着变，读不到
+     「原来的默认是什么」。这个变量不受影响，色块就用它上色。 */
+  --color-primary-default: #41b5c2;
+
+  /* ---------- 品牌暗面 ----------
+   * 同色相深色，替代纯黑。纯黑配品牌色有割裂感，同源深色不会
+   */
+  --color-ink-700: #3b5254;
+  --color-ink-800: #1c3235;
+  --color-ink-900: #021518;
+
+  /* ---------- RGB 分量 ----------
+   * 供需要透明度的场景使用，例如阴影、焦点环、遮罩：
+   *     box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.14);
+   * 这样半透明色也会跟着主色变，不会留下旧主色的残影
+   */
+  --color-primary-rgb: 65 181 194;
+  --color-ink-800-rgb: 28 50 53;
+  --color-action-rgb: 65 181 194;
+  --color-focus-rgb: 39 149 161;
+
+  /* ============================================================
+     自适应层 —— 由主色算出的「用什么字、用哪一档」
+     ─────────────────────────────────────────────────────────
+     换主色只需要改配置：这一层会跟着重算，组件代码不用动。
+     判定逻辑在 color-core.mjs 的 resolveBrand()，浏览器预览调的是
+     同一个函数，所以预览和这里的值必然一致。
+     ============================================================ */
+
+  /* 实心主色面上的文字 / 图标色。
+     自动判定：白字压 500 达 3:1 用白字，否则翻成深色（避免亮黄、
+     亮青这类主色把按钮文字糊成看不清的白）。
+     配置里写了 onPrimary 时用声明的值，不翻转。 */
+  --text-on-primary: #ffffff;
+
+  /* 口径声明，不是颜色。取值 light / dark / auto。
+     文档站「颜色」页试色时按它决定文字翻不翻深 —— 不写这条，
+     预览会用自动判定，而实际产物按配置固定白字，两边对不上。
+     预置块不覆盖它：它描述的是「本项目」的口径。 */
+  --theme-on-primary-policy: light;
+
+  /* 实心动作色：base/hover/active 三档。
+     白字压 500 不足 4.5:1（小号文字底线）时自动升到 600，
+     使按钮文字在 14–15px 下也达标。当前为 500 档。 */
+  --action-primary: #41b5c2;
+  --action-primary-hover: #2795a1;
+  --action-primary-active: #037681;
+
+  /* 品牌文字 / 链接色：站白底上 ≥4.5:1，当前为 700 档。 */
+  --text-brand: #037681;
+
+  /* 浅底（primary-100）上的文字色：与浅底 ≥4.5:1，当前为 800 档。 */
+  --text-on-tint: #005760;
+
+  /* 焦点环 / 选中 / 强调边框：压白底 ≥3:1。主色偏亮时会自动用更深的一档，
+     否则焦点环会在浅色主色下消失——焦点可见是无障碍硬要求。 */
+  --border-brand: #2795a1;
+
+  /* 实心品牌块的分离边与角标底色。
+     浅色模式的分离边透明（浅底上的实心块本来就跳出来），深色模式由
+     下方深色块覆盖成半透明白边。
+
+     ⚠️ 角标底色必须往「文字色的反方向」推：白字配深色叠加层、深字配
+        浅色叠加层。只把这一条写进 tokens.css 的兜底值会在「固定白字 +
+        亮主色」时得到白字压白底 —— 角标整个消失，且不报任何错。 */
+  --solid-ring: inset 0 0 0 1px transparent;
+  --solid-badge-bg: rgba(0, 0, 0, 0.32);
+}
+
+/* ---------- 手动切换 ---------- */
+[data-theme="dark"] {
+/* ============================================================
+ * 深色模式
+ * ─────────────────────────────────────────────────────────
+ * 不是「把颜色反过来」—— 浅色文字直接放深底会看不见（正文 1.23:1）。
+ * 每个角色都重新取值，推导逻辑见 color-core.mjs 的 buildDarkVars()。
+ *
+ * 页面底不用 primary-900，也不用 ink-900：
+ *   · primary-900 的彩度在各主色下全部撞 sRGB 边界，铺满整屏就是
+ *     整屏深饱和色，且明度随品牌漂移（0.259–0.320）；
+ *   · ink-900 固定了明度，色相仍跟着主色走 —— 红主色下是 #210907、
+ *     蓝主色下是 #061028，大面积铺开仍是一块有明确颜色倾向的画布，
+ *     等于把品牌色推到 95% 的面积。
+ * 画布改用独立的中性阶梯（L 0.18 / 0.30 / 0.42，彩度恒为 0.004）。
+ * 品牌色退出画布，只留在动作色、品牌文字、强调边框与有界的品牌块上。
+ * ============================================================ */
+  --surface-page: #101212;
+  --surface-card: #2c2e2f;
+  --surface-subtle: #4b4e4e;
+  --surface-tint: #4b4e4e;
+  --surface-tint-2: #004c53;
+  --surface-dark: #1c3235;
+  --surface-glass: rgba(16, 18, 18, 0.92);
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-default: rgba(255, 255, 255, 0.18);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --ring: 0 0 0 1px rgba(255, 255, 255, 0.10);
+  --text-heading: #f4f4f4;
+  --text-body: #d9d9d9;
+  --text-secondary: #c2c2c2;
+  --text-muted: #949494;
+  --text-faint: #989898;
+  --text-inverse: #0a0a0a;
+  --text-inverse-muted: rgba(10, 10, 10, 0.68);
+  --action-neutral: rgba(255, 255, 255, 0.08);
+  --action-neutral-hover: rgba(255, 255, 255, 0.14);
+  --action-neutral-active: rgba(255, 255, 255, 0.20);
+  --control-track: rgba(255, 255, 255, 0.24);
+  --control-track-hover: rgba(255, 255, 255, 0.32);
+  --control-disabled: rgba(255, 255, 255, 0.20);
+  --action-primary: #41b5c2;
+  --action-primary-hover: #2795a1;
+  --action-primary-active: #037681;
+  --text-on-primary: #ffffff;
+  --text-brand: #41b5c2;
+  --text-on-tint: #f4f4f4;
+  --border-brand: #41b5c2;
+  --solid-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  --solid-badge-bg: rgba(0, 0, 0, 0.32);
+  --color-action-rgb: 65 181 194;
+  --color-focus-rgb: 65 181 194;
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.30), 0 4px 12px rgba(0, 0, 0, 0.32);
+  --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.50), 0 2px 6px rgba(0, 0, 0, 0.36);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.66), 0 8px 24px rgba(0, 0, 0, 0.44);
+  --color-success-bg: #152318;
+  --color-success-main: #79d390;
+  --color-success-text: #79d390;
+  --color-warning-bg: #271e0e;
+  --color-warning-main: #f3b94c;
+  --color-warning-text: #f3b94c;
+  --color-error-bg: #2c1a17;
+  --color-error-main: #feaca4;
+  --color-error-text: #feaca4;
+  --color-info-bg: #15202d;
+  --color-info-main: #92c2ff;
+  --color-info-text: #92c2ff;
+  --color-holiday: #f08a7c;
+  --color-holiday-bg: #2f1a17;
+  --color-on-main: #0a0a0a;
+}
+
+/* ---------- 跟随系统（手动选浅色时被压过） ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  /* ============================================================
+   * 深色模式
+   * ─────────────────────────────────────────────────────────
+   * 不是「把颜色反过来」—— 浅色文字直接放深底会看不见（正文 1.23:1）。
+   * 每个角色都重新取值，推导逻辑见 color-core.mjs 的 buildDarkVars()。
+   *
+   * 页面底不用 primary-900，也不用 ink-900：
+   *   · primary-900 的彩度在各主色下全部撞 sRGB 边界，铺满整屏就是
+   *     整屏深饱和色，且明度随品牌漂移（0.259–0.320）；
+   *   · ink-900 固定了明度，色相仍跟着主色走 —— 红主色下是 #210907、
+   *     蓝主色下是 #061028，大面积铺开仍是一块有明确颜色倾向的画布，
+   *     等于把品牌色推到 95% 的面积。
+   * 画布改用独立的中性阶梯（L 0.18 / 0.30 / 0.42，彩度恒为 0.004）。
+   * 品牌色退出画布，只留在动作色、品牌文字、强调边框与有界的品牌块上。
+   * ============================================================ */
+    --surface-page: #101212;
+    --surface-card: #2c2e2f;
+    --surface-subtle: #4b4e4e;
+    --surface-tint: #4b4e4e;
+    --surface-tint-2: #004c53;
+    --surface-dark: #1c3235;
+    --surface-glass: rgba(16, 18, 18, 0.92);
+    --border-subtle: rgba(255, 255, 255, 0.10);
+    --border-default: rgba(255, 255, 255, 0.18);
+    --border-strong: rgba(255, 255, 255, 0.28);
+    --ring: 0 0 0 1px rgba(255, 255, 255, 0.10);
+    --text-heading: #f4f4f4;
+    --text-body: #d9d9d9;
+    --text-secondary: #c2c2c2;
+    --text-muted: #949494;
+    --text-faint: #989898;
+    --text-inverse: #0a0a0a;
+    --text-inverse-muted: rgba(10, 10, 10, 0.68);
+    --action-neutral: rgba(255, 255, 255, 0.08);
+    --action-neutral-hover: rgba(255, 255, 255, 0.14);
+    --action-neutral-active: rgba(255, 255, 255, 0.20);
+    --control-track: rgba(255, 255, 255, 0.24);
+    --control-track-hover: rgba(255, 255, 255, 0.32);
+    --control-disabled: rgba(255, 255, 255, 0.20);
+    --action-primary: #41b5c2;
+    --action-primary-hover: #2795a1;
+    --action-primary-active: #037681;
+    --text-on-primary: #ffffff;
+    --text-brand: #41b5c2;
+    --text-on-tint: #f4f4f4;
+    --border-brand: #41b5c2;
+    --solid-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    --solid-badge-bg: rgba(0, 0, 0, 0.32);
+    --color-action-rgb: 65 181 194;
+    --color-focus-rgb: 65 181 194;
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.30);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.30), 0 4px 12px rgba(0, 0, 0, 0.32);
+    --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.50), 0 2px 6px rgba(0, 0, 0, 0.36);
+    --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.66), 0 8px 24px rgba(0, 0, 0, 0.44);
+    --color-success-bg: #152318;
+    --color-success-main: #79d390;
+    --color-success-text: #79d390;
+    --color-warning-bg: #271e0e;
+    --color-warning-main: #f3b94c;
+    --color-warning-text: #f3b94c;
+    --color-error-bg: #2c1a17;
+    --color-error-main: #feaca4;
+    --color-error-text: #feaca4;
+    --color-info-bg: #15202d;
+    --color-info-main: #92c2ff;
+    --color-info-text: #92c2ff;
+    --color-holiday: #f08a7c;
+    --color-holiday-bg: #2f1a17;
+    --color-on-main: #0a0a0a;
+  
+  }
+}

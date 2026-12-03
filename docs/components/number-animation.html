@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiNumberAnimation 数值动画 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiNumberAnimation 数值动画</p>
+  </div>
+
+  <div class="component-doc" data-component="number-animation">
+<h1>UiNumberAnimation 数值动画</h1>
+<p class="sub">一个数从 A 滚到 B。读者感知到「变了多少」，而不是「突然换了一个数」。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">最典型的用法是 KPI 卡：标签在上、大数字在中、补充说明在下。字号与字重由这张卡决定，组件只负责让数字滚动起来、并且宽度不抖。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-kpi"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiNumberAnimation } from &quot;ui-standards&quot;;
+
+const round = ref(0);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class=&quot;kpi&quot;&gt;
+    &lt;div class=&quot;kpi-shell&quot;&gt;
+      &lt;div class=&quot;card card--pad&quot;&gt;
+        &lt;div class=&quot;kpi-card&quot;&gt;
+          &lt;p class=&quot;kpi-card__label&quot;&gt;本月销售额&lt;/p&gt;
+          &lt;p class=&quot;kpi-card__value&quot;&gt;
+            &lt;span class=&quot;kpi-card__unit&quot;&gt;¥&lt;/span&gt;
+            &lt;UiNumberAnimation :key=&quot;round&quot; :from=&quot;0&quot; :to=&quot;1248000&quot; label=&quot;本月销售额&quot; /&gt;
+          &lt;/p&gt;
+          &lt;p class=&quot;kpi-card__meta&quot;&gt;较上月 +12.4%&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn btn--outline btn--sm&quot; @click=&quot;round += 1&quot;&gt;
+      重新播放
+    &lt;/button&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+/* 卡片外观用发布类 .card / .card--pad；宽度与竖排写在内层。
+   不要在 .card 上改 display —— 那是发布类，改它就是在改组件本身。 */
+.kpi { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+.kpi-shell { width: min(320px, 100%); }
+.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.kpi-card__label { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+.kpi-card__value {
+  display: flex; align-items: baseline; gap: 2px;
+  margin: 0; min-width: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
+  line-height: 1.1; color: var(--text-heading);
+}
+.kpi-card__unit { font-size: var(--fs-h4); font-weight: var(--fw-medium); color: var(--text-secondary); }
+.kpi-card__meta { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+&lt;/style&gt;</pre></div></div>
+<p class="sub">重新播放靠改 <code>key</code> 让组件重新挂载 —— 这比加一个 <code>autoplay</code> / <code>replay</code> 属性干净：挂载即播放，是同一个规则。</p>
+<p class="sub">小数用 <code>precision</code> 控制，单位放在组件外面：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-percent"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiNumberAnimation } from &quot;ui-standards&quot;;
+
+const round = ref(0);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class=&quot;kpi&quot;&gt;
+    &lt;div class=&quot;kpi-shell&quot;&gt;
+      &lt;div class=&quot;card card--pad&quot;&gt;
+        &lt;div class=&quot;kpi-card&quot;&gt;
+          &lt;p class=&quot;kpi-card__label&quot;&gt;任务完成率&lt;/p&gt;
+          &lt;p class=&quot;kpi-card__value&quot;&gt;
+            &lt;UiNumberAnimation :key=&quot;round&quot; :from=&quot;0&quot; :to=&quot;96.4&quot; :precision=&quot;1&quot; /&gt;
+            &lt;span class=&quot;kpi-card__unit&quot;&gt;%&lt;/span&gt;
+          &lt;/p&gt;
+          &lt;div class=&quot;kpi-bar&quot; aria-hidden=&quot;true&quot;&gt;&lt;span :style=&quot;{ width: '96.4%' }&quot; /&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn btn--outline btn--sm&quot; @click=&quot;round += 1&quot;&gt;
+      重新播放
+    &lt;/button&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+.kpi { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+.kpi-shell { width: min(320px, 100%); }
+.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.kpi-card__label { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+.kpi-card__value {
+  display: flex; align-items: baseline; gap: 2px;
+  margin: 0; min-width: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
+  line-height: 1.1; color: var(--text-heading);
+}
+.kpi-card__unit { font-size: var(--fs-h4); font-weight: var(--fw-medium); color: var(--text-secondary); }
+.kpi-bar {
+  height: 6px; margin-top: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle); overflow: hidden;
+}
+.kpi-bar span {
+  display: block; height: 100%; border-radius: inherit;
+  background: var(--action-primary);
+  transition: width var(--motion-progress);
+}
+&lt;/style&gt;</pre></div></div>
+<p class="sub">进度条不跟着数字一起滚：它一帧一帧地追会显得卡。数字滚、条直接到位，两条时间线各走各的。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiNumberAnimation } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiNumberAnimation :from=&quot;0&quot; :to=&quot;12480&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>不传 <code>from</code> 就不播</b>，直接渲染终值。仪表盘上大多数数字应该是这一种。三个数字并排才有「同一行指标」的观感，所以这一段占整行宽度：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-static"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiNumberAnimation } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class=&quot;kpi-grid&quot;&gt;
+    &lt;div class=&quot;card card--pad&quot;&gt;
+      &lt;div class=&quot;kpi-card&quot;&gt;
+        &lt;p class=&quot;kpi-card__label&quot;&gt;累计用户&lt;/p&gt;
+        &lt;p class=&quot;kpi-card__value&quot;&gt;&lt;UiNumberAnimation :to=&quot;84213&quot; /&gt;&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;card card--pad&quot;&gt;
+      &lt;div class=&quot;kpi-card&quot;&gt;
+        &lt;p class=&quot;kpi-card__label&quot;&gt;待处理工单&lt;/p&gt;
+        &lt;p class=&quot;kpi-card__value&quot;&gt;&lt;UiNumberAnimation :to=&quot;37&quot; /&gt;&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;card card--pad&quot;&gt;
+      &lt;div class=&quot;kpi-card&quot;&gt;
+        &lt;p class=&quot;kpi-card__label&quot;&gt;平均响应&lt;/p&gt;
+        &lt;p class=&quot;kpi-card__value&quot;&gt;
+          &lt;UiNumberAnimation :to=&quot;2.4&quot; :precision=&quot;1&quot; /&gt;&lt;span class=&quot;kpi-card__unit&quot;&gt;h&lt;/span&gt;
+        &lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+/* ⚠️ 列宽下限不能用 160px：卡里是**可变的数字**，位数一变就撑破。
+   实测「84,213」在 44px 字号下宽 150px，而 160px 列减掉内边距只剩
+   148px —— 已经顶满；再多一位就直接溢出到相邻卡片。
+   下限收到 200px，并给数值行 min-width: 0，极窄时才能收缩。 */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: var(--space-3);
+  max-width: 720px;
+}
+.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.kpi-card__label { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+.kpi-card__value {
+  display: flex; align-items: baseline; gap: 2px;
+  margin: 0; min-width: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold); color: var(--text-heading);
+}
+.kpi-card__unit { font-size: var(--fs-h4); color: var(--text-secondary); }
+&lt;/style&gt;</pre></div></div>
+<p class="sub">三个数字都不动，但都带千分位。要「首屏揭示」的只有你传了 <code>from</code> 的那几个。</p>
+<p class="sub"><b>卡片宽度由数字位数决定，不能写死。</b> 上面那条 <code>minmax()</code> 的下限是 200px，不是随手取的：<code>84,213</code> 在 44px 字号下宽约 150px，加上卡片内边距约 34px 就到 184px；下限给 160px 时这一档已经顶满，再多一位（<code>1,248,000</code>）就直接溢到相邻卡片上。位数会变的数字，容器必须能跟着长。</p>
+<h3 id="h3-金额与自定义格式">金额与自定义格式</h3>
+<p class="sub">币种、小数位、单位都是业务事实，不是组件属性。用 <code>formatter</code> 接管：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-currency"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiNumberAnimation } from &quot;ui-standards&quot;;
+
+const round = ref(0);
+
+/* Intl 实例建在组件外：formatter 每帧都会调用，
+   在里面 new Intl.NumberFormat 比插值本身还贵。 */
+const cny = new Intl.NumberFormat(&quot;zh-CN&quot;, {
+  style: &quot;currency&quot;,
+  currency: &quot;CNY&quot;,
+  minimumFractionDigits: 2,
+});
+const formatCny = (value: number) =&gt; cny.format(value);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class=&quot;kpi&quot;&gt;
+    &lt;div class=&quot;kpi-shell&quot;&gt;
+      &lt;div class=&quot;card card--pad&quot;&gt;
+        &lt;div class=&quot;kpi-card&quot;&gt;
+          &lt;p class=&quot;kpi-card__label&quot;&gt;客单价&lt;/p&gt;
+          &lt;p class=&quot;kpi-card__value&quot;&gt;
+            &lt;UiNumberAnimation :key=&quot;round&quot; :from=&quot;0&quot; :to=&quot;386.5&quot; :formatter=&quot;formatCny&quot; /&gt;
+          &lt;/p&gt;
+          &lt;p class=&quot;kpi-card__meta&quot;&gt;formatter 拿到的永远是数字，格式完全由你决定&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn btn--outline btn--sm&quot; @click=&quot;round += 1&quot;&gt;
+      重新播放
+    &lt;/button&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+.kpi { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+.kpi-shell { width: min(320px, 100%); }
+.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.kpi-card__label { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+.kpi-card__value {
+  display: flex; align-items: baseline; gap: 2px;
+  margin: 0; min-width: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
+  line-height: 1.1; color: var(--text-heading);
+}
+.kpi-card__meta { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+&lt;/style&gt;</pre></div></div>
+<p class="sub"><code>formatter</code> 一旦给了，<code>precision</code> / <code>separator</code> / <code>locale</code> 全部忽略。</p>
+<h3 id="h3-目标值在动画中变化">目标值在动画中变化</h3>
+<p class="sub">接口推送新数据时，数字从<b>当前显示值</b>接到新目标，不回到起点：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="number-animation-change"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiNumberAnimation } from &quot;ui-standards&quot;;
+
+const online = ref(1200);
+
+function bump(delta: number): void {
+  online.value = Math.max(0, online.value + delta);
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class=&quot;kpi&quot;&gt;
+    &lt;div class=&quot;kpi-shell&quot;&gt;
+      &lt;div class=&quot;card card--pad&quot;&gt;
+        &lt;div class=&quot;kpi-card&quot;&gt;
+          &lt;p class=&quot;kpi-card__label&quot;&gt;在线人数&lt;/p&gt;
+          &lt;p class=&quot;kpi-card__value&quot;&gt;
+            &lt;UiNumberAnimation :to=&quot;online&quot; :from=&quot;1200&quot; :duration=&quot;600&quot; /&gt;
+          &lt;/p&gt;
+          &lt;p class=&quot;kpi-card__meta&quot;&gt;目标值变了：动画中从当前值接到新目标，不回到起点&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;kpi-actions&quot;&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn btn--outline btn--sm&quot; @click=&quot;bump(180)&quot;&gt;涨到更高&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn btn--outline btn--sm&quot; @click=&quot;bump(-260)&quot;&gt;降到更低&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+.kpi { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+.kpi-shell { width: min(320px, 100%); }
+.kpi-card { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.kpi-card__label { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+.kpi-card__value {
+  display: flex; align-items: baseline; gap: 2px;
+  margin: 0; min-width: 0; font-size: var(--fs-h1); font-weight: var(--fw-bold);
+  line-height: 1.1; color: var(--text-heading);
+}
+.kpi-card__meta { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+.kpi-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+&lt;/style&gt;</pre></div></div>
+<p class="sub">动画<b>已经播完</b>之后再改 <code>to</code>，数字直接换掉，不再重播 —— 否则每次轮询都会重新滚一遍，仪表盘会一直处于动画中。要重播就改 <code>from</code>，或者用 <code>key</code> 重新挂载。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>to</code></td><td data-label="类型"><code>number</code></td><td data-label="默认"><code>0</code></td><td data-label="说明">目标值</td></tr><tr><td data-label="属性"><code>from</code></td><td data-label="类型"><code>number</code></td><td data-label="默认">—</td><td data-label="说明">起点值。<b>不传就没有动画</b>，直接显示 <code>to</code></td></tr><tr><td data-label="属性"><code>duration</code></td><td data-label="类型"><code>number</code></td><td data-label="默认"><code>800</code></td><td data-label="说明">动画时长（毫秒）。<code>0</code> 表示直接落终值</td></tr><tr><td data-label="属性"><code>precision</code></td><td data-label="类型"><code>number</code></td><td data-label="默认"><code>0</code></td><td data-label="说明">小数位数。给了 <code>formatter</code> 时忽略</td></tr><tr><td data-label="属性"><code>separator</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>true</code></td><td data-label="说明">千分位。给了 <code>formatter</code> 时忽略</td></tr><tr><td data-label="属性"><code>locale</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">跟随 <code>UiLocaleProvider</code></td><td data-label="说明">数字格式的语言。给了 <code>formatter</code> 时忽略</td></tr><tr><td data-label="属性"><code>formatter</code></td><td data-label="类型"><code>(value: number) =&gt; string</code></td><td data-label="默认">—</td><td data-label="说明">完全自定义格式化</td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">仅读屏可听的说明，如「本月销售额」</td></tr></tbody></table></div>
+<p class="sub">没有 <code>size</code> / <code>tone</code> / <code>trend</code>：字号由页面排版决定；涨跌色是业务语义—— 成本涨是坏、营收涨是好，组件不知道方向，给了就一定会错。</p>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>finish</code></td><td data-label="参数">—</td><td data-label="触发时机">动画播完时触发一次</td></tr></tbody></table></div>
+<p class="sub"><code>finish</code> 在四种情况下<b>都会</b>触发：正常播完、<code>from === to</code>、<code>duration: 0</code>、以及系统要求减少动效时直接落终值。调用方不需要为「没播」单独判断。</p>
+<h3 id="h3-方法">方法</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="方法"><table class="table table--cards"><caption class="u-sr-only">方法</caption><thead><tr><th scope="col">方法</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="方法"><code>play()</code></td><td data-label="说明">从头再播一次。没有 <code>from</code> 时无效</td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiNumberAnimation } from &quot;ui-standards&quot;;
+
+const anim = ref&lt;InstanceType&lt;typeof UiNumberAnimation&gt; | null&gt;(null);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class=&quot;kpi-actions&quot;&gt;
+    &lt;UiNumberAnimation ref=&quot;anim&quot; :from=&quot;0&quot; :to=&quot;9820&quot; /&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn btn--outline btn--sm&quot; @click=&quot;anim?.play()&quot;&gt;重播&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/template&gt;</pre>
+<p class="sub">没有插槽：数字是纯文本，要加单位就包一层。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做滚动数字 / 翻牌 / 轮盘。</b> 那需要固定位数与逐位 DOM，是皮肤不是能力；要那种效果自己用 CSS 画，组件只提供数字。</li><li><b>不读取数据、不轮询，也不认识单位。</b> 它只知道两个数和一个时长。</li><li><b>不内置涨跌色与箭头。</b> 方向的好坏取决于业务（成本降是好事、营收降是坏事），组件无法判断，也不该替你判断。</li><li><b><code>from &gt; to</code> 也能播</b>，从大数滚到小数，不需要额外属性。</li><li><b>紧凑记数（1.2万）不适合动画。</b> 用 <code>formatter</code> 做 <code>notation: &quot;compact&quot;</code> 时，数字在 9999 → 1万 附近会跳一下，这是格式本身的跳变，不是组件的缺陷；要播就别用紧凑格式。</li><li><b>每帧都会调用 <code>formatter</code>。</b> 里面不要新建 <code>Intl.NumberFormat</code> 或做重活 —— 实例建在组件外，或者干脆用内置的 <code>precision</code> + <code>separator</code>。</li><li><b>只改一个文本节点，不是整棵树。</b> 但如果在里面塞了很重的插槽内容，每次渲染仍会重跑；数字组件里只放数字。</li><li><b>不适合放进大表格的每个单元格。</b> 一屏几十个同时插值会挤掉滚动性能；表格里的数字直接用静态文本。</li><li><b>SSR 下首帧渲染 <code>to</code></b>，动画在挂载后才开始改文本。服务端与水合都不会看到中间值。</li><li><b>没有 <code>autoplay</code> / <code>replay</code> 属性。</b> 传 <code>from</code> 就是播放；要重播用<code>play()</code> 或改 <code>key</code>。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>完全不可交互。</b> 没有 <code>tabindex</code>，不接收焦点，不响应鼠标与键盘。</li><li><b>不加 <code>aria-live</code>。</b> 每帧变化的数字如果逐帧播报，读屏会一直念；它在浏览时是可读文本，读到的就是当前值。</li><li><b>异步结果要播报，由使用方加。</b> 如果这个数字是接口返回的、且「播报结果」对用户重要，在<b>外层容器</b>加 <code>role=&quot;status&quot;</code> 或 <code>aria-live=&quot;polite&quot;</code>，组件不替业务决定这件事。</li><li><b><code>label</code> 是追加而不是覆盖。</b> 它渲染成一段仅读屏可见的前缀；数字本身仍然可读。</li><li><b>系统开了「减少动态效果」时直接落终值</b>，<code>finish</code> 照常触发。</li><li>页面切到后台时浏览器暂停 <code>requestAnimationFrame</code>，切回来时按真实经过时间结算 —— 通常是直接落终值，不补帧。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

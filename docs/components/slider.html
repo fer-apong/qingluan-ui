@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSlider 滑块 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSlider 滑块</p>
+  </div>
+
+  <div class="component-doc" data-component="slider">
+<h1>UiSlider 滑块</h1>
+<p class="sub">数值范围的拖拽选择。单值或双端区间。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">顶部显示当前值与范围，可选刻度。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
+<h3 id="h3-默认-单值">默认 · 单值</h3>
+<p class="sub">轨道填充随值变化，上方左端是当前值、右端是可选范围。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="slider-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSlider
+  v-model=&quot;qty&quot;
+  label=&quot;采购数量&quot;
+  suffix=&quot;件&quot;
+  :min=&quot;0&quot;
+  :max=&quot;1000&quot;
+  :ticks=&quot;[0, 250, 500, 750, 1000]&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-不带刻度">不带刻度</h3>
+<p class="sub">不传 <code>ticks</code> 就只留轨道，靠上方数值判断当前位置。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="slider-no-ticks"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSlider v-model=&quot;qty&quot; label=&quot;采购数量&quot; suffix=&quot;件&quot; :min=&quot;0&quot; :max=&quot;1000&quot; /&gt;</pre></div></div>
+<h3 id="h3-区间">区间</h3>
+<p class="sub">传 <code>range</code>（<code>v-model:range</code>）变成双端。上方左侧是 <code>低 – 高</code>，右侧是跨度。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="slider-range"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSlider
+  v-model:range=&quot;span&quot;
+  label=&quot;价格区间&quot;
+  suffix=&quot;元&quot;
+  :min=&quot;0&quot;
+  :max=&quot;1000&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-错误态">错误态</h3>
+<p class="sub">传 <code>error</code> 即显示错误行，轨道变红，滑块带 <code>aria-invalid=&quot;true&quot;</code>。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="slider-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSlider
+  v-model=&quot;qty&quot;
+  label=&quot;采购数量&quot;
+  :min=&quot;0&quot;
+  :max=&quot;1000&quot;
+  error=&quot;超出预算上限&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-禁用">禁用</h3>
+<p class="sub">传 <code>disabled</code>，轨道与滑块变灰，不可拖动，帮助文字仍完整显示。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="slider-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSlider v-model=&quot;qty&quot; label=&quot;已锁定&quot; disabled hint=&quot;当前不可调整&quot; /&gt;</pre></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiSlider } from &quot;ui-standards&quot;;
+
+const qty = ref(500);
+const span = ref&lt;[number, number]&gt;([200, 680]);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;!-- 单值 --&gt;
+  &lt;UiSlider
+    v-model=&quot;qty&quot;
+    label=&quot;采购数量&quot;
+    suffix=&quot;件&quot;
+    :min=&quot;0&quot;
+    :max=&quot;1000&quot;
+    :ticks=&quot;[0, 250, 500, 750, 1000]&quot;
+  /&gt;
+
+  &lt;!-- 区间 --&gt;
+  &lt;UiSlider
+    v-model:range=&quot;span&quot;
+    label=&quot;价格区间&quot;
+    suffix=&quot;元&quot;
+    :min=&quot;0&quot;
+    :max=&quot;1000&quot;
+  /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>滑块配精确输入。</b> 滑块拖不准个位数，筛价格这类场景通常在旁边配一个 <code>UiInput</code> 双向同步同一个 <code>ref</code>：</p>
+<pre class="lang-vue">&lt;UiSlider v-model=&quot;budget&quot; label=&quot;预算&quot; suffix=&quot;元&quot; :min=&quot;0&quot; :max=&quot;10000&quot; /&gt;
+&lt;UiInput v-model.number=&quot;budget&quot; label=&quot;预算精确值&quot; type=&quot;number&quot; suffix=&quot;元&quot; /&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>number</code></td><td><code>0</code></td><td>单值模式的值（配 <code>v-model</code>）</td></tr><tr><td><code>range</code></td><td><code>[number, number]</code></td><td>—</td><td>区间模式的值（配 <code>v-model:range</code>）。传了它就是双端</td></tr><tr><td><code>min</code></td><td><code>number</code></td><td><code>0</code></td><td>下限</td></tr><tr><td><code>max</code></td><td><code>number</code></td><td><code>100</code></td><td>上限</td></tr><tr><td><code>step</code></td><td><code>number</code></td><td><code>1</code></td><td>步长</td></tr><tr><td><code>ticks</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>刻度文字。不传则不显示刻度行</td></tr><tr><td><code>suffix</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>值后缀，如「件」「元」，只需写一次</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标签文字</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字，显示在下方</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字。非空时轨道标红并设 <code>aria-invalid</code></td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用</td></tr><tr><td><code>ariaLabel</code></td><td><code>string</code></td><td>—</td><td>单值模式下滑块的读屏名称。不传则用 <code>label</code></td></tr><tr><td><code>lowLabel</code></td><td><code>string</code></td><td><code>&quot;最小值&quot;</code></td><td>区间左端的读屏名称</td></tr><tr><td><code>highLabel</code></td><td><code>string</code></td><td><code>&quot;最大值&quot;</code></td><td>区间右端的读屏名称</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<h3 id="h3-事件">事件</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table class="table table--cards"><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:modelValue</code></td><td data-label="参数"><code>(value: number)</code></td><td data-label="触发时机">单值模式拖动时，每次位置变化都发</td></tr><tr><td data-label="事件"><code>update:range</code></td><td data-label="参数"><code>(value: [number, number])</code></td><td data-label="触发时机">区间模式任一端拖动时，发出完整的 <code>[低, 高]</code></td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;UiSlider
+  v-model:range=&quot;span&quot;
+  label=&quot;价格区间&quot;
+  suffix=&quot;元&quot;
+  :min=&quot;0&quot;
+  :max=&quot;1000&quot;
+  @update:range=&quot;onPriceRange&quot;
+/&gt;</pre>
+<pre class="lang-ts">function onPriceRange([low, high]: [number, number]) {
+  // 两端永远 low &lt;= high，可以直接拼查询参数
+  console.log(`价格 ${low} – ${high} 元`);
+}</pre>
+<p class="sub">区间模式<b>不区分是哪一端动了</b> —— 每次都发整个数组。需要知道方向就自己拿上一个值比对。</p>
+<h3 id="h3-插槽">插槽</h3>
+<p class="sub"><b>没有插槽。</b> 上方那行数值与范围文字是内置的，位置和格式固定；需要更自由的展示（比如带单位的输入框、货币格式化）就在组件外面自己渲染，<code>v-model</code> 已经把数值同步出来了。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不适合精确输入。</b> 拖不准个位数，触屏上尤其明显。需要精确值时在旁边配一个<code>UiInput</code> 双向同步（见「② 基础用法」）。</li><li><b>不内置数值输入框。</b> 上方那行是只读文字，不是可编辑控件。</li><li><b>不支持垂直方向。</b> 只有横向轨道。</li><li><b>不支持离散档位。</b> <code>ticks</code> 只是刻度文字，不吸附；需要「低 / 中 / 高」这类档位请用 <code>UiSegmented</code>。</li><li><b>区间两端不会交叉。</b> 越界会被钳住而不是交换位置，因此区间永远不会变成<code>[高, 低]</code>，使用时不必再排序。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>鼠标拖动滑块；点击轨道会跳到该位置。</li><li>键盘 <code>←</code> <code>→</code>（或 <code>↑</code> <code>↓</code>）按 <code>step</code> 移动，<code>Home</code> / <code>End</code> 跳到两端。</li><li>区间两端<b>不会交叉</b>：拖低端超过高端时被钳在高端，反之亦然。</li><li>触摸设备上 <code>input</code> 高度撑到 44px，但轨道与滑块的视觉尺寸不变。</li><li>读屏：单值模式标签通过 <code>for</code>/<code>id</code> 关联到滑块；区间模式没有单个控件可指，外层包成一组、用 <code>aria-labelledby</code> 指向标签，两端各带 <code>aria-label</code> （<code>lowLabel</code> / <code>highLabel</code>）。错误与帮助文字进 <code>aria-describedby</code>。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+/* ============================================================
+   通用 UI 规范 · 样式入口（仅拉丁）
+   ─────────────────────────────────────────────────────────
+   与 index.css 完全相同，**只是不含中文字体**（101 个分包，4.6 MB）。
+
+   什么时候用这个：
+     · 纯英文站
+     · 后台系统，用户是内部员工，可以接受系统自带的中文字体
+     · 对首屏体积敏感、愿意用系统字体兜底的场景
+
+   什么时候不要用：
+     · 面向公众的中文站 —— 会掉到系统字体（Windows 雅黑 / 安卓默认），
+       字重和字形都不可控，跨设备观感不一致
+
+   用法：
+     import 'ui-standards/styles/latin'
+
+   其余顺序与 index.css 完全一致，不要调换。
+   ============================================================ */
+
+@layer reset, tokens, layout, components, utilities, overrides;
+
+@import url("base.css") layer(reset);
+@import url("fonts-latin.css");
+@import url("tokens.css") layer(tokens);
+@import url("layout.css") layer(layout);
+@import url("components.css") layer(components);
+@import url("components-overlay.css") layer(components);
+@import url("components-structure.css") layer(components);
+@import url("components-content.css") layer(components);
+@import url("prose.css") layer(components);
+@import url("text.css") layer(components);
+@import url("utilities.css") layer(utilities);

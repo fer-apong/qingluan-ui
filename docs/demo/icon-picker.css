@@ -1,0 +1,194 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
+/* ============================================================
+   演示样式 · icon-picker（图标选择器）
+   ─────────────────────────────────────────────────────────
+   只管这个页面的排版，正式项目不引入这个目录。
+   图标本体用发布类 .icon，与 UiIcon 渲染结果一致。
+   ============================================================ */
+
+.ip-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.ip-toolbar .input{flex:1 1 260px;max-width:420px}
+
+/* 两个库的切换：用胶囊按钮，选中态实心 */
+.ip-tabs{display:inline-flex;gap:6px}
+.ip-tab{
+  border:1px solid var(--border-default);background:var(--surface-card);
+  color:var(--text-secondary);font:inherit;font-size:var(--fs-ui);
+  padding:7px 14px;border-radius:var(--radius-pill);cursor:pointer;
+  transition:background-color var(--motion-color),color var(--motion-color),border-color var(--motion-color);
+}
+.ip-tab:hover{border-color:var(--border-strong);color:var(--text-heading)}
+.ip-tab.is-active{background:var(--action-primary);border-color:var(--action-primary);color:var(--text-on-primary);font-weight:var(--fw-medium)}
+.ip-tab:focus-visible{outline:0;box-shadow:var(--focus-ring)}
+
+/* 网格：尽量密，一屏能比出多个候选 */
+.ip-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(96px,1fr));
+  gap:8px;margin-top:14px;
+}
+.ip-cell{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:12px 6px 9px;
+  border:1px solid var(--border-subtle);border-radius:var(--radius-media);
+  background:var(--surface-card);color:var(--text-heading);
+  font:inherit;cursor:pointer;
+  transition:border-color var(--motion-color),background-color var(--motion-color);
+}
+.ip-cell:hover{border-color:var(--color-primary-400)}
+.ip-cell:focus-visible{outline:2px solid var(--color-primary-500);outline-offset:2px}
+/* 选中态必须用会跟随深浅色翻转的语义 token。
+   --color-primary-50 是固定色阶（暗色下仍是浅薄荷），
+   选中格会是「浅底 + 暗色主题的浅色图标」—— 几乎看不见。
+   --surface-tint-2 / --text-on-tint 这一对由生成器保证两种模式下的对比度：
+     浅色：底 #bae5e2 · 字 #006764
+     深色：底 #004d4b · 字 #f4f4f4 */
+.ip-cell.is-on{
+  border-color:var(--border-brand);
+  background:var(--surface-tint-2);
+  color:var(--text-on-tint);
+  box-shadow:0 0 0 1px var(--border-brand);
+}
+.ip-cell__name{
+  font-family:var(--font-mono);font-size:var(--fs-xs);
+  color:var(--text-secondary);text-align:center;
+  line-height:1.35;word-break:break-all;
+}
+.ip-cell.is-on .ip-cell__name{color:var(--text-on-tint)}
+
+/* 内置格：不可选。精选集里已经有了，再导出一份只会遮蔽内置图标 ——
+   以后库里改进它，使用方收不到。整格降低对比 + 划掉名字，
+   让「不可点」在视觉上也成立，而不是点了没反应。
+
+   ⚠️ 不能用 opacity 压整体：图标本身要能看清（使用者需要判断
+      是不是同一个图标）。只压边框与名字。 */
+.ip-cell{position:relative}
+.ip-cell.is-builtin{
+  cursor:default;
+  border-style:dashed;
+  background:transparent;
+}
+.ip-cell.is-builtin:hover{border-color:var(--border-subtle)}
+.ip-cell.is-builtin .icon{color:var(--text-secondary)}
+.ip-cell.is-builtin .ip-cell__name{
+  color:var(--text-secondary);
+  text-decoration:line-through;
+}
+.ip-cell__builtin{
+  position:absolute;top:4px;right:4px;
+  padding:0 4px;border-radius:var(--radius-xs);
+  font-size:var(--fs-xs);line-height:14px;
+  background:var(--surface-subtle);color:var(--text-secondary);
+}
+
+/* 「隐藏内置」开关。搜索常见词时内置格能占掉一半结果，
+   看着碍事；默认关着 —— 先让人看到「这些已经不用自己加」。 */
+.ip-toggle{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:var(--fs-ui);color:var(--text-secondary);
+  cursor:pointer;user-select:none;
+}
+.ip-toggle input{accent-color:var(--color-primary-500);cursor:pointer}
+
+.ip-empty{
+  grid-column:1/-1;padding:26px 0;text-align:center;
+  font-size:var(--fs-ui);color:var(--text-secondary);
+}
+.ip-more{display:flex;justify-content:center;margin-top:18px}
+
+/* 已选清单（03 节） */
+.ip-selected{margin-top:14px;display:flex;flex-direction:column;gap:14px}
+.ip-sel-group{display:flex;flex-direction:column;gap:8px}
+.ip-sel-lab{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary)}
+.ip-sel-list{display:flex;flex-wrap:wrap;gap:8px}
+.ip-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 4px 4px 8px;
+  border:1px solid var(--border-subtle);border-radius:var(--radius-pill);
+  background:var(--surface-subtle);
+  font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--text-body);
+}
+/* chip 里画出图标本身 —— 只给名字的话，挑完隔一天就认不出挑了什么 */
+.ip-chip .icon{color:var(--text-heading);flex:none}
+.ip-chip__name{white-space:nowrap}
+.ip-chip__builtin{
+  padding:0 4px;border-radius:var(--radius-xs);
+  background:var(--surface-card);color:var(--text-secondary);
+  font-size:var(--fs-xs);
+}
+.ip-chip__x{
+  width:20px;height:20px;border:0;border-radius:50%;
+  background:transparent;color:var(--text-secondary);
+  font-size:var(--fs-ui);line-height:1;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.ip-chip__x:hover{background:var(--color-error-bg);color:var(--color-error-text)}
+
+/* 底部常驻操作条。
+   sticky 而不是 fixed：fixed 会盖住页脚与滚动内容，且要自己算左右偏移
+   （侧栏 full / mini / hidden 三态各不相同）。sticky 只在自己的包含块里吸底，
+   到页面末尾自然回到内容流，不需要知道侧栏多宽。
+
+   ⚠️ 包含块必须够高：它是 .container 的最后一个子元素，吸底范围覆盖整页。
+      放进 section 03 里就只在那一小段生效 —— 滚图标网格时看不到。
+   ⚠️ z-index 只能到 --z-sticky：必须低于抽屉与 Toast，否则弹层打开时
+      会浮在遮罩上方，用户点到一块实际不可见的东西。 */
+.ip-bar{
+  position:sticky;bottom:0;
+  z-index:var(--z-sticky);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin-top:20px;
+  padding:10px 14px;
+  border:1px solid var(--border-subtle);
+  border-radius:var(--radius-media);
+  background:var(--surface-card);
+  box-shadow:var(--shadow-pop);
+}
+.ip-bar__info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ip-bar__count{font-size:var(--fs-ui);font-weight:var(--fw-medium);color:var(--text-heading)}
+/* 图标条：挑完最后一眼确认「加对了没有」。
+   图形认得出，名字（alert-octagon-filled）认不出 —— 所以这里只有图标。
+   ⚠️ 别把名字加回来：底栏高度会随最长名字抖，而且那一眼本来就不看字。 */
+.ip-bar__thumb{display:flex;align-items:center;gap:6px;min-height:24px}
+.ip-bar__icon{display:inline-flex;flex:none;color:var(--text-heading)}
+.ip-bar__icon .icon{vertical-align:0}
+.ip-bar__hint{font-size:var(--fs-sm);color:var(--text-secondary)}
+.ip-bar__more{
+  font-size:var(--fs-xs);font-family:var(--font-mono);
+  color:var(--text-secondary);padding:0 2px;
+}
+.ip-bar__actions{display:flex;align-items:center;gap:8px;flex:none}
+
+@media(max-width:640px){
+  .ip-grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
+  .ip-toolbar .input{max-width:none}
+  /* 窄屏把操作条压成两行：名字一行、按钮一行，按钮不缩 */
+  .ip-bar{flex-direction:column;align-items:stretch;gap:8px}
+  .ip-bar__actions{justify-content:flex-end}
+}
+
+/* 「回到顶部」气泡与操作条抢同一个右下角。
+   窄屏下操作条横跨整个内容宽，气泡会正好压住「导出文件」。
+   抬升量由页面脚本写进 --ip-bar-h（ResizeObserver 实测操作条高度）——
+   写死 56 / 96 这类数字会在名字换行、语言变化时失准。 */
+body:has(.ip-bar) .back-to-top {
+  inset-block-end: calc(var(--space-6) + var(--ip-bar-h, 56px) + var(--space-2));
+}
+@media (max-width: 640px) {
+  body:has(.ip-bar) .back-to-top {
+    inset-block-end: calc(var(--space-4) + var(--ip-bar-h, 96px) + var(--space-2));
+  }
+}
+}

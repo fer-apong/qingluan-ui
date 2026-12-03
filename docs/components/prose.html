@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiProse 长文排版 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiProse 长文排版</p>
+  </div>
+
+  <div class="component-doc" data-component="prose">
+<h1>UiProse 长文排版</h1>
+<p class="sub">给一段已有的 HTML 套上文章排版规则。<b>规则本身见「基础 → 排版」</b>，这个组件只是一层薄壳。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">容器内部按文章排版：标题阶梯、段落间距、列表缩进、引用、代码块、表格、图片与图注、提示块。全部规则一次生效，页面里不需要逐条写。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="prose"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiProse&gt;
+  &lt;h2&gt;快速开始&lt;/h2&gt;
+  &lt;p&gt;正文段落。&lt;/p&gt;
+  &lt;ul&gt;
+    &lt;li&gt;列表项一&lt;/li&gt;
+    &lt;li&gt;列表项二&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/UiProse&gt;</pre></div></div>
+<p class="sub"><code>narrow</code> 控制行长：默认 <code>true</code>（最宽 720px，中文约 40 字一行），需要并排图表或宽表格时传 <code>false</code>。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiProse } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiProse&gt;
+    &lt;h2&gt;快速开始&lt;/h2&gt;
+    &lt;p&gt;正文段落。&lt;/p&gt;
+    &lt;ul&gt;
+      &lt;li&gt;列表项&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/UiProse&gt;
+&lt;/template&gt;</pre>
+<p class="sub">只用样式的项目不需要这个组件，直接写类名：</p>
+<pre class="lang-html">&lt;div class=&quot;prose&quot;&gt;…&lt;/div&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>narrow</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>true</code></td><td data-label="说明">最宽 720px；<code>false</code> 时不限宽</td></tr><tr><td data-label="属性"><code>highlight</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>true</code></td><td data-label="说明">给 <code>pre &gt; code.language-xxx</code> 上色。已自行高亮的代码块会被跳过</td></tr></tbody></table></div>
+<p class="sub"><b>只有这两个开关。</b> 字号、间距、元素样式都由 <code>prose.css</code> 按元素名定义，不通过 props 暴露 —— 那些是排版规则，不是实例配置。</p>
+<h3 id="h3-代码高亮-语言写在类名上">代码高亮：语言写在类名上</h3>
+<p class="sub"><code>highlight</code> 只决定<b>要不要</b>内置上色；<b>按哪种语言上色由每块代码自己的 <code>language-xxx</code> 决定</b>，不是组件属性。一篇文章里通常同时有 shell、json、 ts 几块代码，容器级属性只能表达其中一种。</p>
+<p class="sub">类名写法与 highlight.js、Prism 一致，Markdown 的围栏代码块渲染出来就是它。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="prose-highlight-on"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiProse&gt;
+  &lt;pre&gt;&lt;code class=&quot;language-ts&quot;&gt;interface ToastOptions {
+  duration?: number;   // 0 = 不自动关闭
+  description?: string;
+}
+
+const toast = useToast();
+toast.success(&quot;已保存&quot;, { duration: 3000 });&lt;/code&gt;&lt;/pre&gt;
+&lt;/UiProse&gt;</pre></div></div>
+<p class="sub">支持的语言与可用写法见「基础 → 排版」07 节。没写 <code>language-xxx</code>、或写了不认识的，代码原样显示（仍有等宽字体与浅底）。</p>
+<h3 id="h3-关掉内置高亮">关掉内置高亮</h3>
+<p class="sub">传 <code>:highlight=&quot;false&quot;</code>，内置着色器不再处理任何代码块。用于两种情况：接了自己的高亮库（避免两层 <code>&lt;span&gt;</code> 嵌套把颜色搞乱），或这段内容不需要颜色。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="prose-highlight-off"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiProse :highlight=&quot;false&quot;&gt;
+  &lt;pre&gt;&lt;code class=&quot;language-ts&quot;&gt;interface ToastOptions {
+  duration?: number;   // 0 = 不自动关闭
+  description?: string;
+}
+
+const toast = useToast();
+toast.success(&quot;已保存&quot;, { duration: 3000 });&lt;/code&gt;&lt;/pre&gt;
+&lt;/UiProse&gt;</pre></div></div>
+<h3 id="h3-配套函数">配套函数</h3>
+<p class="sub">组件之外还导出三个函数，用于自己控制时机或非组件场景：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="配套函数"><table class="table table--cards"><caption class="u-sr-only">配套函数</caption><thead><tr><th scope="col">函数</th><th scope="col">签名</th><th scope="col">用途</th></tr></thead><tbody><tr><td data-label="函数"><code>highlightProse</code></td><td data-label="签名"><code>(root: ParentNode) =&gt; void</code></td><td data-label="用途">扫描 <code>root</code> 里所有 <code>pre &gt; code.language-xxx</code> 并上色。幂等，有子元素的跳过</td></tr><tr><td data-label="函数"><code>highlightCode</code></td><td data-label="签名"><code>(code: string, lang: string) =&gt; string</code></td><td data-label="用途">把一段代码转成带 <code>tok-*</code> 类名的 HTML 字符串，内部已做转义</td></tr><tr><td data-label="函数"><code>isSupportedLang</code></td><td data-label="签名"><code>(lang: string) =&gt; boolean</code></td><td data-label="用途">语言名是否受支持；用来决定要不要写 <code>language-xxx</code></td></tr></tbody></table></div>
+<pre class="lang-ts">import { highlightProse, highlightCode, isSupportedLang } from &quot;ui-standards&quot;;
+
+// 页面内容由接口返回、自己插入 DOM 时，插入后手动扫一次
+el.innerHTML = articleHtml;
+highlightProse(el);
+
+// 只需要字符串（例如 SSR 输出）
+if (isSupportedLang(&quot;ts&quot;)) {
+  const html = highlightCode(&quot;const a = 1&quot;, &quot;ts&quot;);
+}</pre>
+<p class="sub"><b>纯 CSS 用法没有高亮</b> —— 着色依赖挂载后操作 DOM，<code>.prose</code> 类自身做不到。</p>
+<p class="sub"><b>只用 CSS 时高亮不生效</b> —— 它需要挂载后操作 DOM。纯 CSS 项目请自行接 highlight.js（见「基础 → 排版」07 节）。</p>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub">默认插槽：任意富文本内容。无事件。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不是富文本编辑器。</b> 只负责已有 HTML 的排版，不解析 Markdown、不生成目录、不处理锚点。</li><li><b>内置高亮只认五种语言</b>（html / css / js·ts / shell / json）。更多语言用<code>:highlight=&quot;false&quot;</code> 关掉内部着色，自己接 highlight.js。</li><li><b>纯 CSS 用法没有高亮。</b> <code>.prose</code> 类只提供排版，着色依赖组件的挂载钩子。</li><li><b>不做容器居中。</b> <code>narrow</code> 只给最大宽度；居中由外层 <code>.container</code> 负责。直接放进满宽区块时，它是左对齐的窄栏。</li><li><b>不要在 <code>.prose</code> 里放应用布局。</b> 栅格、卡片组、表单有自己的间距体系，塞进来会同时受两套规则约束，行宽约束还会让布局变形。</li><li><b>不裁切表格与代码。</b> 超宽内容由外层加 <code>.u-scroll-x</code> 或<code>overflow-x: auto</code>。</li><li><b>图注不是必需结构。</b> 图片直接写 <code>&lt;img&gt;</code> 即可；需要图注时才包<code>&lt;figure&gt;</code> + <code>&lt;figcaption&gt;</code>，不要为了对齐给每张图都套一层。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>不接管交互：内部元素保持原生行为（链接跳转、表单提交都由内容自己决定）。</li><li>读屏：容器是普通 <code>&lt;div&gt;</code>，不产生额外语义；标题层级来自你写的标签本身。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
+/* ============================================================
+   演示样式 · icons
+   ─────────────────────────────────────────────────────────
+   仅服务于本页的演示件（色板、栅格可视化、层级示意图等）。
+   正式项目不引入这个目录。
+
+   规范样式在 src/styles/ —— 改设计值去那里，不要在这里加。
+   ============================================================ */
+
+.demo{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:16px;padding:26px;margin-top:16px}
+.demo--plain{background:var(--surface-page)}
+.demo__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;align-items:start}
+.demo__item{display:flex;flex-direction:column;gap:8px;min-width:0}
+.demo__lab{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);letter-spacing:.02em}
+
+td:first-child{color:var(--text-secondary);white-space:nowrap}
+
+/* 图标陈列 */
+/* 分组标题由脚本生成，样式放这里而不是拼进 innerHTML —— 行内样式在启用
+   CSP（style-src 不含 unsafe-inline）的项目里会被直接拦截。 */
+.icon-group{font-size:var(--fs-ui);font-family:var(--font-mono);color:var(--text-brand)}
+.icon-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;margin-top:16px}
+/* 是 button 不是 div：整格可点，键盘也能 Tab 到 —— 复制名字必须可达 */
+.icon-cell{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border:1px solid var(--border-subtle);border-radius:var(--radius-media);background:var(--surface-card);transition:border-color var(--motion-color),background-color var(--motion-color);font:inherit;color:inherit;cursor:pointer}
+.icon-cell:hover{border-color:var(--color-primary-400)}
+.icon-cell:focus-visible{outline:2px solid var(--color-primary-500);outline-offset:2px}
+.icon-cell.is-copied{border-color:var(--color-success-main);background:var(--color-success-bg)}
+.icon-cell.is-copied .nm,.icon-cell.is-copied svg{color:var(--color-success-text)}
+.icon-cell .nm{font-size:var(--fs-xs);font-family:var(--font-mono);color:var(--text-secondary);text-align:center;line-height:1.4;word-break:break-all}
+.icon-cell svg{color:var(--text-heading)}
+
+/* 尺寸对比 */
+.size-row{display:flex;align-items:flex-end;gap:28px;flex-wrap:wrap;margin-top:8px}
+.size-row .it{display:flex;flex-direction:column;align-items:center;gap:7px}
+.size-row .box{display:flex;align-items:center;justify-content:center;border:1px dashed var(--color-neutral-300);border-radius:var(--radius-sm);background:var(--surface-subtle)}
+/* 档位名用 heading、用途说明用 secondary。
+   两者都不能用 --text-muted：它在页面底（#f9f9f9）只有 2.88:1，
+   12px 文字按正文标准需要 4.5:1，check-contrast 会判失败。
+   层级靠颜色 + 字重一起表达，不靠把一档压到不可读。 */
+.size-row .lb{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-heading);font-weight:var(--fw-medium)}
+.size-row .lb--note{color:var(--text-secondary);font-weight:var(--fw-regular)}
+
+.icons{color:var(--text-heading)}
+.ix{display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-ui);color:var(--text-body)}
+
+/* 自注册图标演示（图标页第 10 节「使用」）：
+   每个位置一块舞台，与左侧标注对齐，让「注册完长什么样」一眼可见。 */
+.reg-icon__stage{
+  display:flex;align-items:center;gap:var(--space-3);
+  min-height:44px;
+  color:var(--text-heading);
+}
+
+/* 自注册图标演示里那一对「内置 / 自注册」按钮并排 */
+.reg-icon__pair{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+}

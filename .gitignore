@@ -1,0 +1,40 @@
+# 依赖与构建产物
+node_modules/
+dist/
+*.log
+
+# 本地工具索引 —— 每台机器各自生成，不进版本库
+.codegraph/
+
+# 编辑器的会话产物（规划模式留下的 plan 文件等），不进版本库
+.zcode/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 规范站构建产物
+dist-docs/
+
+# 模板本地联调
+starter/node_modules/
+starter/dist/
+
+# 发布包（node scripts/build-package.mjs 生成）
+dist-package/
+dist-package.zip
+
+# 图标选择器的分片数据 —— 由 scripts/build-icon-catalog.mjs 从
+# devDependencies 里的 @iconify-json/* 生成，58 个文件约 6.6 MB。
+# 属于纯构建产物（点名册），不进版本库；npm run dev / build:docs 前会自动生成。
+docs/icon-data/
+
+# 视觉验收截图（本地临时）
+.shots/
+
+# 打包暂存目录（build:package 的中间产物）
+.zip-stage/
+.tmp-*

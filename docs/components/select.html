@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSelect 下拉选择 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSelect 下拉选择</p>
+  </div>
+
+  <div class="component-doc" data-component="select">
+<h1>UiSelect 下拉选择</h1>
+<p class="sub">从一组固定选项里选一个。带标签、帮助文字、错误提示，键盘可完整操作。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">选中值显示在触发器里，未选择时显示占位文字。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
+<h3 id="h3-默认">默认</h3>
+<p class="sub">已选中一项。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="select-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSelect v-model=&quot;category&quot; label=&quot;选择品类&quot; :options=&quot;categories&quot; /&gt;</pre></div></div>
+<h3 id="h3-未选择-占位">未选择 · 占位</h3>
+<p class="sub">传 <code>placeholder</code> 后，值为空时显示占位文字并使用次要文字色。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="select-placeholder"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSelect
+  v-model=&quot;category&quot;
+  label=&quot;选择品类&quot;
+  :options=&quot;categories&quot;
+  placeholder=&quot;请选择品类&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-必填">必填</h3>
+<p class="sub">标签后出现红色星号。星号只是视觉标记，不产生浏览器原生校验。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="select-required"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSelect v-model=&quot;category&quot; label=&quot;选择品类&quot; required :options=&quot;categories&quot; /&gt;</pre></div></div>
+<h3 id="h3-选填">选填</h3>
+<p class="sub">标签后出现「选填」二字。用于「大部分字段必填、个别选填」的表单。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="select-optional"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSelect v-model=&quot;category&quot; label=&quot;选择品类&quot; optional :options=&quot;categories&quot; /&gt;</pre></div></div>
+<h3 id="h3-错误态">错误态</h3>
+<p class="sub">传 <code>error</code> 即显示错误行，下拉框描边变红并带 <code>aria-invalid=&quot;true&quot;</code>。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="select-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSelect
+  v-model=&quot;category&quot;
+  label=&quot;选择品类&quot;
+  required
+  error=&quot;请选择一个品类&quot;
+  :options=&quot;categories&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-禁用">禁用</h3>
+<p class="sub">整个控件不可展开、不可聚焦。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="select-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSelect
+  v-model=&quot;category&quot;
+  label=&quot;可用品类&quot;
+  :options=&quot;[{ value: '', label: '暂无可用品类' }]&quot;
+  disabled
+/&gt;</pre></div></div>
+<h3 id="h3-单项禁用">单项禁用</h3>
+<p class="sub">选项里带 <code>disabled: true</code> 的那一项显示为灰、点不动，其余照常。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="select-option-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSelect
+  v-model=&quot;category&quot;
+  label=&quot;选择品类&quot;
+  :options=&quot;categories&quot;
+  hint=&quot;「网络设备」当前缺货&quot;
+/&gt;</pre></div></div>
+<pre class="lang-ts">const categories = [
+  { value: &quot;laptop&quot;, label: &quot;笔记本电脑&quot; },
+  { value: &quot;network&quot;, label: &quot;网络设备&quot;, disabled: true },
+  { value: &quot;mouse&quot;, label: &quot;键鼠外设&quot; },
+];</pre>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<p class="sub"><code>options</code> 是一个数组，每项要有 <code>value</code> 与 <code>label</code>；<code>value</code> 存进 <code>v-model</code>， <code>label</code> 是给人看的文字。</p>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiSelect } from &quot;ui-standards&quot;;
+import type { SelectOption } from &quot;ui-standards&quot;;
+
+const categories: SelectOption[] = [
+  { value: &quot;laptop&quot;, label: &quot;笔记本电脑&quot; },
+  { value: &quot;monitor&quot;, label: &quot;显示器&quot; },
+  { value: &quot;mouse&quot;, label: &quot;键鼠外设&quot; },
+  { value: &quot;disk&quot;, label: &quot;存储设备&quot; },
+];
+
+const picked = ref(&quot;&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiSelect v-model=&quot;picked&quot; label=&quot;选择品类&quot; placeholder=&quot;请选择品类&quot; :options=&quot;categories&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>选项从接口来时。</b> 把接口数据映射成 <code>{ value, label }</code> 即可，组件不认识你的业务字段：</p>
+<pre class="lang-ts">const res = await fetch(&quot;/api/categories&quot;).then((r) =&gt; r.json());
+const options = res.map((item) =&gt; ({ value: item.id, label: item.name }));</pre>
+<p class="sub"><b>值什么时候确定。</b> <code>v-model</code> 在选中那一项时立即更新，不需要点确认。需要「选完再查数据」时监听 <code>@change</code>。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>string | number</code></td><td><code>&quot;&quot;</code></td><td>当前值（配 <code>v-model</code>）</td></tr><tr><td><code>options</code></td><td><code>SelectOption[]</code></td><td>必填</td><td>选项列表，字段见 ③ 段末尾的第二张表</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标签文字</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字，显示在控件下方</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字。非空时控件标红并设 <code>aria-invalid</code></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示 <code>*</code></td></tr><tr><td><code>optional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示「选填」</td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>未选择时显示的占位文字，同时启用占位样式</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用整个控件</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>—</td><td>表单字段名</td></tr><tr><td><code>id</code></td><td><code>string</code></td><td>自动生成</td><td>覆盖自动 id，一般不要传</td></tr></tbody></table></div>
+<p class="sub sub--caption"><code>options</code> 数组里每一项（<code>SelectOption</code>）的字段：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>value</code></td><td data-label="类型"><code>string | number</code></td><td data-label="必填">是</td><td data-label="说明">选中后写进 <code>v-model</code> 的值</td></tr><tr><td data-label="字段"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="必填">是</td><td data-label="说明">下拉里显示的选项文字</td></tr><tr><td data-label="字段"><code>disabled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="必填">否</td><td data-label="说明">该项不可选</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<h3 id="h3-事件">事件</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table class="table table--cards"><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:modelValue</code></td><td data-label="参数"><code>(value: string | number)</code></td><td data-label="触发时机">选中某一项时</td></tr><tr><td data-label="事件"><code>change</code></td><td data-label="参数"><code>(value: string | number)</code></td><td data-label="触发时机">与上一个同一时刻发出，便于只监听变化</td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;UiSelect v-model=&quot;picked&quot; label=&quot;品类&quot; :options=&quot;categories&quot; @change=&quot;loadProducts&quot; /&gt;</pre>
+<pre class="lang-ts">function loadProducts(value: string | number) {
+  // 选中即触发，不需要额外确认
+  console.log(&quot;按&quot;, value, &quot;加载商品&quot;);
+}</pre>
+<h3 id="h3-插槽">插槽</h3>
+<p class="sub"><b>没有插槽。</b> 选项由 <code>options</code> 数据决定，不支持自定义某一项的渲染（比如在选项里放图标或多行文字）。需要富选项时用 <code>UiCardSelect</code>（卡片式、带说明）或 <code>UiMultiSelect</code>（多选）。下拉面板本身由组件渲染，样式与结构不可替换。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不支持搜索。</b> 选项多到需要输入筛选时，用 <code>UiMultiSelect</code>（它带搜索框）或自己做筛选。</li><li><b>不支持多选。</b> 需要选多个用 <code>UiMultiSelect</code>。</li><li><b>不支持自定义选项渲染。</b> 选项只能是一行文字 <code>label</code>，不能放图标或富内容。</li><li><b>过长的标签不会被截断成省略号。</b> 面板宽度随内容增长，超过视口会被压窄并出现滚动条 —— 标签建议自己在数据里缩短。</li><li><b>不做值校验。</b> <code>v-model</code> 里放一个不在 <code>options</code> 中的值不会报错，触发器显示为空，而这个值仍会原样提交。切换数据源时要记得同时清空或校正当前值。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>点击触发器展开面板</b>，再点一次、点外部或按 <code>Esc</code> 关闭。</li><li><b><code>↑</code> <code>↓</code></b> 在选项间移动，<b><code>Enter</code></b> 确认当前项，<b><code>Home</code> / <code>End</code></b> 跳首尾。</li><li><b>展开后焦点在面板内</b>，不随鼠标移动跳到页面上。</li><li><b>禁用项会被跳过</b>，<code>↑</code> <code>↓</code> 不会停在上面。</li><li><b>读屏</b>：触发器带 <code>aria-expanded</code> / <code>aria-haspopup</code>，选中项带 <code>aria-selected</code>；标签通过 <code>for</code> / <code>id</code> 关联，帮助与错误文字进 <code>aria-describedby</code>。</li><li><b>禁用态</b>整体不可聚焦，Tab 会跳过它。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

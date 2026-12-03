@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiCardSelect 卡片式单选 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiCardSelect 卡片式单选</p>
+  </div>
+
+  <div class="component-doc" data-component="card-select">
+<h1>UiCardSelect 卡片式单选</h1>
+<p class="sub">选项光看名字判断不了、需要一句说明时用（方案、套餐、配送方式）。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">整块卡片可点，选中态描边加浅底。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
+<h3 id="h3-默认-自适应列数">默认 · 自适应列数</h3>
+<p class="sub">卡片宽度不小于 266px，容器有多宽就排几列。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-select-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCardSelect v-model=&quot;plan&quot; label=&quot;选择方案&quot; :options=&quot;plans&quot; /&gt;</pre></div></div>
+<h3 id="h3-固定两列">固定两列</h3>
+<p class="sub">传 <code>columns</code> 锁死列数，卡片随容器均分宽度。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-select-two-col"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCardSelect v-model=&quot;plan&quot; label=&quot;选择方案&quot; :columns=&quot;2&quot; :options=&quot;plans&quot; /&gt;</pre></div></div>
+<h3 id="h3-必填">必填</h3>
+<p class="sub">标签后出现 <code>*</code>。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-select-required"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCardSelect v-model=&quot;plan&quot; label=&quot;选择方案&quot; required :options=&quot;plans&quot; /&gt;</pre></div></div>
+<h3 id="h3-错误态">错误态</h3>
+<p class="sub">传 <code>error</code> 即在卡片组下方显示错误行，组带 <code>aria-invalid=&quot;true&quot;</code>；卡片本身不变色。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-select-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCardSelect
+  v-model=&quot;plan&quot;
+  label=&quot;选择方案&quot;
+  required
+  error=&quot;请选择一个方案&quot;
+  :options=&quot;plans&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-单项禁用">单项禁用</h3>
+<p class="sub"><code>options</code> 里某一项传 <code>disabled: true</code>，那张卡片变灰、不可选，其余照常。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-select-option-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCardSelect
+  v-model=&quot;plan&quot;
+  label=&quot;选择方案&quot;
+  :options=&quot;plans&quot;
+  hint=&quot;「定制方案」需单独联系&quot;
+/&gt;</pre></div></div>
+<pre class="lang-ts">const plans = [
+  { value: &quot;std&quot;, label: &quot;标准装&quot;, desc: &quot;适合团队日常使用，10 件/套&quot; },
+  { value: &quot;trial&quot;, label: &quot;试用装&quot;, desc: &quot;适合小团队试用，2 件/套&quot;, disabled: true },
+  { value: &quot;big&quot;, label: &quot;大包装&quot;, desc: &quot;50 件/套，价格更优&quot; },
+];</pre>
+<h3 id="h3-整组禁用">整组禁用</h3>
+<p class="sub">传 <code>disabled</code>，所有卡片一起变灰，帮助文字仍完整显示。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-select-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCardSelect
+  v-model=&quot;plan&quot;
+  label=&quot;选择方案&quot;
+  disabled
+  hint=&quot;提交后不可更改&quot;
+  :options=&quot;plans&quot;
+/&gt;</pre></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiCardSelect } from &quot;ui-standards&quot;;
+import type { CardOption } from &quot;ui-standards&quot;;
+
+const plans: CardOption[] = [
+  { value: &quot;std&quot;, label: &quot;标准装&quot;, desc: &quot;适合团队日常使用，10 件/套&quot; },
+  { value: &quot;trial&quot;, label: &quot;试用装&quot;, desc: &quot;适合小团队试用，2 件/套&quot; },
+  { value: &quot;big&quot;, label: &quot;大包装&quot;, desc: &quot;50 件/套，价格更优&quot; },
+];
+
+const plan = ref(&quot;std&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiCardSelect v-model=&quot;plan&quot; label=&quot;选择方案&quot; :options=&quot;plans&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>和 <code>UiRadioGroup</code> 怎么选。</b> 选项只有几个字、一眼能扫完时用单选组；选项之间需要比较（价格、规格、适用对象）时用卡片，<code>desc</code> 那一行就是比较依据。两者 <code>v-model</code> 都是单值，换组件不用改数据。</p>
+<p class="sub"><b><code>desc</code> 要写真正的判断依据。</b> 「推荐」「热门」这类词占掉一行却不帮用户决策，不如不写。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>string | number</code></td><td><code>&quot;&quot;</code></td><td>当前选中值（配 <code>v-model</code>）</td></tr><tr><td><code>options</code></td><td><code>CardOption[]</code></td><td>必填</td><td>选项列表，字段见 ③ 段末尾的第二张表</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>组标题</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字，显示在卡片下方</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字。非空时在卡片组下方显示，并给组设 <code>aria-invalid</code></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示 <code>*</code></td></tr><tr><td><code>optional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示「选填」</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整组禁用</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>自动生成</td><td>单选组共用的表单字段名，一般不要传</td></tr><tr><td><code>columns</code></td><td><code>number</code></td><td>—</td><td>固定列数。不传则按卡片最小 266px 自适应</td></tr></tbody></table></div>
+<p class="sub sub--caption"><code>options</code> 数组里每一项（<code>CardOption</code>）的字段：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>value</code></td><td data-label="类型"><code>string | number</code></td><td data-label="必填">是</td><td data-label="说明">选中后传出这个值</td></tr><tr><td data-label="字段"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="必填">是</td><td data-label="说明">卡片标题，一行</td></tr><tr><td data-label="字段"><code>desc</code></td><td data-label="类型"><code>string</code></td><td data-label="必填">否</td><td data-label="说明">标题下的一句说明，用来帮用户判断</td></tr><tr><td data-label="字段"><code>disabled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="必填">否</td><td data-label="说明">该项不可选</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<h3 id="h3-事件">事件</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table class="table table--cards"><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:modelValue</code></td><td data-label="参数"><code>(value: string | number)</code></td><td data-label="触发时机">点中某张卡片时。点已选中的卡片不再发事件</td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;UiCardSelect
+  v-model=&quot;plan&quot;
+  label=&quot;选择方案&quot;
+  :options=&quot;plans&quot;
+  @update:model-value=&quot;loadDetail&quot;
+/&gt;</pre>
+<pre class="lang-ts">function loadDetail(value: string | number) {
+  // 单值，直接按方案 id 拉详情
+  console.log(&quot;切换方案&quot;, value);
+}</pre>
+<h3 id="h3-插槽">插槽</h3>
+<p class="sub"><b>没有插槽。</b> 卡片内容只有「标题 + 一句说明」两行，没有位置放图标、徽标、价格组件。需要更丰富的内容就自己在外面渲染卡片列表，用 <code>role=&quot;radiogroup&quot;</code> 包一层并让每张卡片可聚焦 —— 或者改用 <code>UiRadioGroup</code> 配自定义插槽。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>只支持单选。</b> 没有多选卡片组件，多选请用 <code>UiCheckboxGroup</code>。</li><li><b>点不回空值。</b> 选中后无法再点掉，因为没有「未选」态可回到。必填场景正好合适；要允许清空请自己加一个「不限」选项。</li><li><b>每张卡片只有一句说明。</b> 不支持多段文字、列表、图片。</li><li><b>不支持多选、不支持分组。</b> 需要分组的选项请用两个 <code>UiCardSelect</code> 并各自传 <code>label</code>。</li><li><b><code>columns</code> 是硬约束。</b> 传 <code>2</code> 在最窄的屏上也是两列，卡片会变得很窄。需要随宽度变化就删掉这个属性用默认自适应。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>点击卡片任意位置选中 —— 整块是包着隐藏 <code>input[type=radio]</code> 的 <code>&lt;label&gt;</code>。</li><li>键盘：<code>Tab</code> 进入组（只停一次），<code>↑</code> <code>↓</code> <code>←</code> <code>→</code> 在卡片间移动并立即选中（原生 radio 行为），不需要再按 <code>Space</code>。</li><li>禁用项会被方向键跳过，无法聚焦。</li><li>读屏：外层 <code>role=&quot;radiogroup&quot;</code> + <code>aria-labelledby</code> 指向组标题；每张卡片播报标题与说明，以及「已选中 / 未选中」；错误与帮助文字进 <code>aria-describedby</code>。</li><li>焦点环画在卡片上（<code>:has(:focus-visible)</code>），不是隐藏的圆点。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

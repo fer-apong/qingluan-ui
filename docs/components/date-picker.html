@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiDatePicker 日期选择 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiDatePicker 日期选择</p>
+  </div>
+
+  <div class="component-doc" data-component="date-picker">
+<h1>UiDatePicker 日期选择</h1>
+<p class="sub">自绘日历，选择单个日期或一段区间。值是 ISO 字符串 <code>&quot;YYYY-MM-DD&quot;</code>。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">触发器长得和下拉框一样，展开是月历。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
+<h3 id="h3-默认-单日">默认 · 单日</h3>
+<p class="sub">当前月份，今天用细边框环标记，选中日实心填品牌色。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker v-model=&quot;date&quot; label=&quot;交付日期&quot; /&gt;</pre></div></div>
+<h3 id="h3-限定可选范围">限定可选范围</h3>
+<p class="sub">传 <code>min</code> / <code>max</code>，范围外的日期划掉且不可点；<code>hint</code> 里把范围说清楚。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-limited"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker
+  v-model=&quot;date&quot;
+  label=&quot;交付日期&quot;
+  min=&quot;2026-10-01&quot;
+  max=&quot;2026-12-31&quot;
+  hint=&quot;可选 10 月 1 日至 12 月 31 日&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-区间-空">区间 · 空</h3>
+<p class="sub">传 <code>v-model:range</code>，值是 <code>[起, 止]</code> 两个 ISO 字符串。点第一下定起点、点第二下定终点。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-range"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker v-model:range=&quot;span&quot; label=&quot;统计周期&quot; /&gt;</pre></div></div>
+<h3 id="h3-区间-已选">区间 · 已选</h3>
+<p class="sub">两端是实心块，中间那段是浅色带；底部显示两端与总天数。跨月、跨年都连续。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-range-filled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker
+  v-model:range=&quot;span&quot;
+  label=&quot;统计周期&quot;
+  min=&quot;2026-10-01&quot;
+  max=&quot;2026-12-31&quot;
+  hint=&quot;可选 10 月 1 日至 12 月 31 日&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-单日-必填">单日 · 必填</h3>
+<p class="sub">标签后出现 <code>*</code>，未选时显示占位文字。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-required"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker v-model=&quot;date&quot; label=&quot;交付日期&quot; required placeholder=&quot;请选择日期&quot; /&gt;</pre></div></div>
+<h3 id="h3-单日-错误态">单日 · 错误态</h3>
+<p class="sub">传 <code>error</code> 即显示错误行，触发器描边变红并带 <code>aria-invalid=&quot;true&quot;</code>。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker
+  v-model=&quot;date&quot;
+  label=&quot;交付日期&quot;
+  required
+  error=&quot;请选择交付日期&quot;
+  placeholder=&quot;请选择日期&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-区间-错误态">区间 · 错误态</h3>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-range-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker
+  v-model:range=&quot;span&quot;
+  label=&quot;统计周期&quot;
+  required
+  error=&quot;请选择统计周期&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-禁用">禁用</h3>
+<p class="sub">传 <code>disabled</code>，触发器变灰、不可展开，帮助文字仍完整显示。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="date-picker-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDatePicker v-model=&quot;date&quot; label=&quot;交付日期&quot; disabled hint=&quot;已锁定&quot; /&gt;</pre></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<p class="sub">单日与区间是两种绑定方式，由传哪个属性决定：</p>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiDatePicker } from &quot;ui-standards&quot;;
+
+const date = ref(&quot;2026-10-01&quot;);
+const span = ref&lt;[string, string]&gt;([&quot;2026-10-01&quot;, &quot;2026-10-07&quot;]);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;!-- 单日 --&gt;
+  &lt;UiDatePicker v-model=&quot;date&quot; label=&quot;交付日期&quot; /&gt;
+
+  &lt;!-- 区间 --&gt;
+  &lt;UiDatePicker v-model:range=&quot;span&quot; label=&quot;统计周期&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>区间是两步选择，面板不会在第一次点击后关闭。</b> 点第一下选中起点，顶部出现一行「起点 → 请选择结束日期」，点第二下完成并关闭。顶部那个起点可以点，直接跳回它所在的月份 —— 选跨越好几个月、翻了页之后找不到起点。</p>
+<p class="sub"><b>第二次点击早于起点时，区间从头开始。</b> 不会静默忽略（点了没反应），也不会把两端交换（用户会困惑「我明明点的是结束」）。</p>
+<p class="sub"><b>值和单日一样是字符串。</b> 可以直接比较大小、拼进查询参数、发给后端：</p>
+<pre class="lang-ts">const [from, to] = span.value;
+// 还没选完时 to 是空串
+const query = from &amp;&amp; to ? `?from=${from}&amp;to=${to}` : &quot;&quot;;</pre>
+<p class="sub"><b>先考虑原生 <code>input[type=date]</code>。</b> 移动端会唤起系统滚轮，可用性远好于自绘。只有确实需要自绘（限制范围、要区间选择、要中文周一起始、要和站内视觉完全一致）时才用这个组件。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>单日模式的值，ISO <code>&quot;YYYY-MM-DD&quot;</code>；空串表示未选（配 <code>v-model</code>）</td></tr><tr><td><code>range</code></td><td><code>[string, string]</code></td><td>—</td><td>区间模式的值（配 <code>v-model:range</code>）。传了它就是区间模式</td></tr><tr><td><code>min</code></td><td><code>string</code></td><td>—</td><td>最早可选日期（含），同样用 ISO 格式</td></tr><tr><td><code>max</code></td><td><code>string</code></td><td>—</td><td>最晚可选日期（含）</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标签文字</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字，显示在下方</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字。非空时触发器标红并设 <code>aria-invalid</code></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示 <code>*</code></td></tr><tr><td><code>optional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示「选填」</td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td>语言包默认</td><td>未选择时触发器上的文字</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用。触发器不可展开</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<h3 id="h3-事件">事件</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table class="table table--cards"><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:modelValue</code></td><td data-label="参数"><code>(value: string)</code></td><td data-label="触发时机">单日模式：点中某一天后（面板随即关闭），或点「清除」时传空串</td></tr><tr><td data-label="事件"><code>update:range</code></td><td data-label="参数"><code>(value: [string, string])</code></td><td data-label="触发时机">区间模式：每次点击都发。第一下传 <code>[起点, &quot;&quot;]</code>，第二下传完整的 <code>[起, 止]</code></td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;UiDatePicker
+  v-model:range=&quot;span&quot;
+  label=&quot;统计周期&quot;
+  @update:range=&quot;reload&quot;
+/&gt;</pre>
+<pre class="lang-ts">function reload([from, to]: [string, string]) {
+  // 只有两端都有值时才是一次完成的选择
+  if (!from || !to) return;
+  console.log(`查询 ${from} 到 ${to}`);
+}</pre>
+<p class="sub"><b>第一下点击也会发 <code>update:range</code></b>，值是 <code>[起点, &quot;&quot;]</code>。这是有意为之：面板顶部那行起点、日历里的起点高亮都要靠它。使用方判断「选完了没有」看第二个元素是否为空，不要看事件有没有触发。</p>
+<p class="sub"><b>没有「面板打开 / 关闭」事件。</b> 需要感知展开状态时，用 <code>UiPopover</code> 自己搭一个日历面板，它是受控的。</p>
+<h3 id="h3-插槽">插槽</h3>
+<p class="sub"><b>没有插槽。</b> 触发器上的文字、日历的星期表头、区间顶部那行、底部摘要与「清除」都是内置结构，日期单元格也不开放自定义内容。需要给某些日期加标记（节假日、不可约、已满）时，用 <code>UiPopover</code> + 自己渲染的月历，<code>UiPopover</code> 负责定位与关闭。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做时间选择。</b> 只有日期，没有时分秒。需要时间请配一个 <code>UiSelect</code> 或<code>UiInput type=&quot;time&quot;</code>。</li><li><b>没有悬停预览。</b> 选完起点后，鼠标划过哪一天不会提前显示区间。点第二下之后区间立刻完整显示，所以这是「预览弱一点」，不是「结果不对」。</li><li><b><code>min</code> / <code>max</code> 只禁用格子，不校验。</b> 它们不会阻止表单提交。用户如果先选了合法日期、之后业务代码又收窄了范围，已选中的旧值不会被自动清掉。</li><li><b>切月不自动跳回选中值。</b> 翻到别的月份后关面板再打开，视图停在上次翻到的月份，不会跳回已选日期所在月。</li><li><b>首屏不读实时时间。</b> 「今天」在组件初始化时算一次。页面开着跨过零点后，「今天」的边框仍停在昨天。</li><li><b>不做农历、节假日与禁用日。</b> 只能按首尾日期卡范围，不能单独禁掉某几天。</li><li><b>不做快捷预设。</b> 没有「近 7 天 / 近 30 天 / 本月」这类按钮，需要时自己在面板外面加。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>点击触发器展开日历；点外部或 <code>Esc</code> 关闭。</li><li>单日：点某一天即选中并关闭。</li><li>区间：第一下选中起点、面板不关闭；第二下选中终点并关闭。顶部那行起点可点，跳回它所在的月份。已经有完整区间时，再点某一天会从那天开始一个新区间。</li><li><b>点标题「2026 年 10 月」展开年月选择</b> —— 12 个月一屏，上方可前后翻年。区间跨好几年时不用按十几次 <code>‹</code>。</li><li>月份切换按钮带 <code>aria-label</code>（「上个月」「下个月」）；翻月不会改变已选日期。</li><li>超范围的日期是 <code>disabled</code> 状态：划掉、不可点、<code>Tab</code> 跳过 —— 而不是点了没反应。</li><li>今天用细边框环、已选中用实心，两者视觉不共用。区间中段用浅色带，与两端的实心块区分。</li><li>读屏：触发器是 <code>button</code>，带 <code>aria-expanded</code>、<code>aria-haspopup=&quot;dialog&quot;</code>；日历表头是星期文字，每个日期是一个按钮，单日模式下选中的那天带<code>aria-pressed</code>、今天带 <code>aria-current=&quot;date&quot;</code>；禁用日带 <code>disabled</code> 属性；错误与帮助文字进 <code>aria-describedby</code>。</li><li><b>日期格之间不能用方向键移动</b>，只能 <code>Tab</code> 逐个聚焦。这是当前实现的明确短板，长距离选择建议换成原生 <code>input[type=date]</code>。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

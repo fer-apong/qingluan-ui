@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>表面 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/surfaces.css">
+<!-- 本页有 data-fill（品牌边框的实时色值）—— 需要色彩运行时把值填进来，
+     否则换主色后这里会一直显示写在 HTML 里的旧色值。 -->
+<script src="color-core.browser.js"></script>
+<script src="theme-presets.browser.js"></script>
+<script src="theme-live.js"></script>
+</head>
+<body>
+
+
+
+<div class="container">
+
+  <div class="head">
+    <h1>边框 · 阴影 · 圆角 · 间距</h1>
+    <p class="lead">这四项决定界面的「手感」。本规范的取值原则是<b>极度克制</b>：全站边框只有一种宽度、阴影透明度低到几乎看不见，靠留白和层次而不是靠线条划分区域。</p>
+  </div>
+
+  <section>
+    <h2>01 边框</h2>
+    <p class="sub">宽度只有两档，颜色按层级分四档，样式只用实线。</p>
+    <div class="card card--pad">
+      <div class="vrow">
+        <span class="lb">1px · subtle</span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;border:1px solid var(--border-subtle);border-radius:8px"></span></span>
+        <span class="sp">#EDEDED<br>默认分隔、卡片边</span>
+      </div>
+      <div class="vrow">
+        <span class="lb">1px · default</span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;border:1px solid var(--border-default);border-radius:8px"></span></span>
+        <span class="sp">#D9D9D9<br>输入框、可选中的边界</span>
+      </div>
+      <div class="vrow">
+        <span class="lb">1px · strong</span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;border:1px solid var(--border-strong);border-radius:8px"></span></span>
+        <span class="sp">#C2C2C2<br>需要明确边界时</span>
+      </div>
+      <div class="vrow">
+        <span class="lb">1px · brand</span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;border:1px solid var(--border-brand);border-radius:8px"></span></span>
+        <span class="sp"><span data-fill="var:--border-brand">#41B5C2</span><br>选中、聚焦、强调</span>
+      </div>
+      <div class="vrow">
+        <span class="lb">2px · emphasis</span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;border:2px solid var(--color-primary-500);border-radius:8px"></span></span>
+        <span class="sp">强调态<br>如选中的卡片</span>
+      </div>
+      <div class="vrow">
+        <span class="lb">1px dashed</span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;border:1px dashed var(--color-neutral-300);border-radius:8px"></span></span>
+        <span class="sp">仅用于占位、空状态</span>
+      </div>
+    </div>
+
+    <pre><span class="c">&lt;!-- ① 卡片边界：边框已内置在 .card 里，不要再叠一层 --&gt;</span>
+&lt;div class=<span class="k">"card card--pad"</span>&gt;…&lt;/div&gt;
+
+<span class="c">&lt;!-- ② 输入框：自带 1px --border-default，聚焦时自动换品牌色 + 焦点环 --&gt;</span>
+&lt;input class=<span class="k">"input"</span> placeholder=<span class="k">"请输入"</span>&gt;
+
+<span class="c">&lt;!-- ③ 可选中的卡片：用现成的 .choice-card，它自带
+     品牌色边框 + 浅底 + 外圈，勾选时自动切换 --&gt;</span>
+&lt;label class=<span class="k">"choice-card"</span>&gt;
+  &lt;input class=<span class="k">"choice__input choice-card__input"</span> type=<span class="k">"radio"</span> name=<span class="k">"plan"</span> checked&gt;
+  &lt;span class=<span class="k">"choice-card__body"</span>&gt;
+    &lt;span class=<span class="k">"choice-card__title"</span>&gt;标准版&lt;/span&gt;
+    &lt;span class=<span class="k">"choice-card__desc"</span>&gt;适合团队日常使用&lt;/span&gt;
+  &lt;/span&gt;
+&lt;/label&gt;
+
+<span class="c">&lt;!-- ④ 其余需要强强调的场景：定义一个有语义的修饰类，
+     不要写行内 style —— 行内样式在 CSP 下会被拦截，也无法复用 --&gt;</span>
+&lt;div class=<span class="k">"card card--pad card--emphasis"</span>&gt;…&lt;/div&gt;
+
+<span class="c">&lt;!-- ⑤ 占位与空状态：虚线边框只在 .empty 里出现 --&gt;</span>
+&lt;div class=<span class="k">"empty"</span>&gt;
+  &lt;div class=<span class="k">"empty__title"</span>&gt;暂无内容&lt;/div&gt;
+&lt;/div&gt;</pre>
+    <pre><span class="c">/* ④ 的修饰类定义：写在你自己的样式表里，一次定义、全站复用。
+   用 box-shadow 加一圈而不是改 border-width ——
+   1px 改成 2px 会把内容整体推移 1px，同排卡片高度对不齐。 */</span>
+<span class="k">.card--emphasis</span> {
+  border-color: <span class="k">var(--border-brand)</span>;
+  box-shadow: 0 0 0 1px <span class="k">var(--border-brand)</span>;
+}</pre>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="边框">
+      <table class="table table--cards">
+<caption class="u-sr-only">边框</caption>
+        <thead><tr><th scope="col">Token</th><th scope="col">值</th><th scope="col">用在哪</th></tr></thead>
+        <tbody>
+          <tr><td class="k" data-label="Token">--border-width</td><td data-label="值">1px</td><td data-label="用在哪">所有边框的默认宽度</td></tr>
+          <tr><td class="k" data-label="Token">--border-width-emphasis</td><td data-label="值">2px</td><td data-label="用在哪">强调态、选中态</td></tr>
+          <tr><td class="k" data-label="Token">--border-subtle</td><td data-label="值">#EDEDED</td><td data-label="用在哪">卡片边界、区块分隔线、表格行线</td></tr>
+          <tr><td class="k" data-label="Token">--border-default</td><td data-label="值">#D9D9D9</td><td data-label="用在哪">输入框、可操作边界（1.41:1，见下方取舍说明）</td></tr>
+          <tr><td class="k" data-label="Token">--border-strong</td><td data-label="值">#C2C2C2</td><td data-label="用在哪">需要明确边界又不想用品牌色时</td></tr>
+          <tr><td class="k" data-label="Token">--border-brand</td><td data-label="值"><span data-fill="var:--border-brand">#41B5C2</span></td><td data-label="用在哪">选中、聚焦、强调；浅色主色下自动用更深一档</td></tr>
+          <tr><td class="k" data-label="Token">--border-dark</td><td data-label="值">rgba(255,255,255,.16)</td><td data-label="用在哪">深色面上的描边</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>上表是浅色模式的取值。</b>深色模式下前三档被覆盖成半透明白
+      （<code>rgba(255,255,255,.10 / .18 / .28)</code>）—— 深底上再叠深灰边框等于隐形，
+      边框的角色从「比底色暗」变成「比底色亮」。品牌色边框则改用提亮后的档位。
+      细节见「深色」页第 03 节「表面、边框与层级」。
+    </div>
+
+    <div class="note warn">
+      <b>边框色是整套规范里最明显的取舍，需要明确知道。</b>四档边框色压白底的对比度是：
+      subtle 1.17:1、default 1.41:1、strong 1.78:1、brand
+      <span data-fill="contrast:--border-brand|#ffffff">3.56:1</span>。
+      <b>前三档都远低于 WCAG 非文本对比要求的 3:1</b>——也就是说，低视力用户看不出卡片边界和输入框边框。
+      <br><br>
+      这是刻意的选择，不是疏忽：把边框加深到 3:1（约 #8f8f8f）会让整个界面变成「线框图」，
+      与「靠留白和阴影划分区域」的克制风格完全相反。
+      <br><br>
+      <b>交付给无障碍要求严格的场景时</b>，把 default 与 strong 单独加深到 3:1 即可 ——
+      它们已经是语义 token，改一处全站生效，不影响主色色阶。
+    </div>
+
+    <div class="note warn">
+      <b>不要用 0.5px 以下的「发丝线」。</b>低 DPR 屏幕上它会被渲染成 0 或 1px 且不稳定，
+      高分屏和普通屏观感不一致。1px 已经足够细。
+      <br><br>
+      <b>也不要用 <code>border-width: 0.8px</code> 追求「更细」。</b>
+      这个值在 1x 屏上会落到亚像素渲染，边缘发灰或跳变；它看起来比 1px 细，
+      是抗锯齿的结果，不是更精准的线。
+    </div>
+  </section>
+
+  <section>
+    <h2>02 圆角</h2>
+    <p class="sub">八档刻度，但实现时用语义那一组。16px 是卡片的主力值：足够圆润，又不至于失去矩形感；再往上就该用整幅大卡的 20px 了。</p>
+    <div class="card card--pad">
+      <div class="radius-grid">
+        <div class="radius-item">
+          <span class="rbox" style="border-radius:4px"></span>
+          <span class="rl">--radius-xs</span>
+          <span class="rv">4 · 复选框</span>
+        </div>
+        <div class="radius-item">
+          <span class="rbox" style="border-radius:6px"></span>
+          <span class="rl">--radius-sm</span>
+          <span class="rv">6 · 标签</span>
+        </div>
+        <div class="radius-item">
+          <span class="rbox" style="border-radius:8px"></span>
+          <span class="rl">--radius-md</span>
+          <span class="rv">8 · 小号控件</span>
+        </div>
+        <div class="radius-item">
+          <span class="rbox" style="border-radius:10px"></span>
+          <span class="rl">--radius-lg</span>
+          <span class="rv">10 · 输入框 / 按钮</span>
+        </div>
+        <div class="radius-item">
+          <span class="rbox" style="border-radius:12px"></span>
+          <span class="rl">--radius-xl</span>
+          <span class="rv">12 · 图片</span>
+        </div>
+        <div class="radius-item">
+          <span class="rbox" style="border-radius:16px"></span>
+          <span class="rl">--radius-2xl</span>
+          <span class="rv">16 · 卡片</span>
+        </div>
+        <div class="radius-item">
+          <span class="rbox" style="border-radius:20px"></span>
+          <span class="rl">--radius-3xl</span>
+          <span class="rv">20 · 大卡</span>
+        </div>
+        <div class="radius-item">
+          <!-- 999px 在方格里等于「圆」，看不出是胶囊；
+               用扁长条才能体现它真正的形态 -->
+          <span class="rbox rbox--pill" style="border-radius:999px"></span>
+          <span class="rl">--radius-full</span>
+          <span class="rv">999 · 胶囊</span>
+        </div>
+      </div>
+    </div>
+
+    <pre><span class="c">&lt;!-- 每一步对应一个现成类，圆角已经写在这些类里 --&gt;</span>
+
+&lt;label class=<span class="k">"choice"</span>&gt;                      <span class="c">&lt;!-- 4：复选框 --&gt;</span>
+  &lt;input type=<span class="k">"checkbox"</span> class=<span class="k">"choice__input"</span>&gt;
+  &lt;span class=<span class="k">"choice__mark"</span>&gt;&lt;/span&gt;
+  &lt;span&gt;笔记本电脑&lt;/span&gt;
+&lt;/label&gt;
+
+&lt;span class=<span class="k">"tag tag--brand"</span>&gt;主推产品&lt;/span&gt;   <span class="c">&lt;!-- 6：标签 --&gt;</span>
+&lt;input class=<span class="k">"input"</span> placeholder=<span class="k">"请输入"</span>&gt;    <span class="c">&lt;!-- 8：输入框 --&gt;</span>
+&lt;button class=<span class="k">"btn btn--primary"</span>&gt;立即咨询&lt;/button&gt;  <span class="c">&lt;!-- 10：按钮 --&gt;</span>
+
+&lt;div class=<span class="k">"img-frame img-frame--4x3"</span>&gt;     <span class="c">&lt;!-- 12：图片容器 --&gt;</span>
+  &lt;img src=<span class="k">"product.webp"</span> alt=<span class="k">"…"</span> width=<span class="k">"1600"</span> height=<span class="k">"1200"</span>&gt;
+&lt;/div&gt;
+
+&lt;div class=<span class="k">"card card--pad"</span>&gt;…&lt;/div&gt;            <span class="c">&lt;!-- 16：卡片（主力值） --&gt;</span>
+
+&lt;div class=<span class="k">"card card--pad card--xl"</span>&gt;       <span class="c">&lt;!-- 20：整幅图文大卡 --&gt;</span>
+  …
+&lt;/div&gt;
+
+&lt;button class=<span class="k">"btn btn--primary btn--pill"</span>&gt;全部品类&lt;/button&gt;  <span class="c">&lt;!-- 999：胶囊 --&gt;</span></pre>
+    <pre><span class="c">/* 语义组里没有 20 这一档的现成类，需要时加一个。
+   不要直接写 font-size 或 width 这类字面值 —— 认 token。 */</span>
+<span class="k">.card--xl</span> { border-radius: <span class="k">var(--radius-card-lg)</span>; }</pre>
+
+    <div class="note">
+      <b>嵌套圆角要递减。</b>内层圆角 = 外层圆角 − 两者之间的间距。卡片 16px 圆角、内层距卡片边缘 8px 时，内层用 8px（<code>16 − 8 = 8</code>），否则视觉上会出现「圆角套圆角」的错位感。间距大于圆角时直接取 0，不要算出负数。
+    </div>
+
+    <h3>相邻色块</h3>
+    <p class="sub">两个带底色的块挨在一起时，gap 与圆角的组合有讲究 ——
+      但这条规则已经在「注意事项」页讲全了，这里不再重复一份。</p>
+    <div class="note">
+      <b>去<a href="patterns.html">「注意事项」页第 03 节</a>看。</b>那里列了三种成立形态
+      （直角贴边 / 细缝 1–2px / 彼此独立）、唯一真正出错的那种（<code>gap: 0</code>
+      却保留圆角），并带渲染演示。
+      <br><br>
+      放在那一页而不是这里：它属于「不报错但会坏」的工程陷阱，不是圆角的刻度问题。
+      这一页只管「圆角有哪几档、每档用在哪」。
+    </div>
+  </section>
+
+  <section>
+    <h2>03 阴影</h2>
+    <p class="sub">五档海拔。核心手法是<b>透明度极低</b>（0.04–0.16）、多层叠加，靠层次感而不是靠暗度。</p>
+    <div class="card card--pad" style="background:var(--surface-page)">
+      <div class="vrow">
+        <span class="lb">shadow-xs</span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;background:var(--surface-card);border-radius:8px;box-shadow:var(--shadow-xs)"></span></span>
+        <span class="sp">输入框、内嵌块</span>
+      </div>
+      <div class="vrow">
+        <span class="lb">shadow-card</span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;background:var(--surface-card);border-radius:12px;box-shadow:var(--shadow-card)"></span></span>
+        <span class="sp">卡片悬浮</span>
+      </div>
+      <div class="vrow">
+        <span class="lb">shadow-button</span>
+        <span class="dm"><span style="display:block;width:110px;height:40px;background:var(--action-primary);border-radius:10px;box-shadow:var(--shadow-button)"></span></span>
+        <span class="sp">主按钮 · <b>品牌色阴影</b></span>
+      </div>
+      <div class="vrow">
+        <span class="lb">shadow-pop</span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;background:var(--surface-card);border-radius:12px;box-shadow:var(--shadow-pop)"></span></span>
+        <span class="sp">下拉、气泡、悬浮卡</span>
+      </div>
+      <div class="vrow">
+        <span class="lb">shadow-modal</span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;background:var(--surface-card);border-radius:12px;box-shadow:var(--shadow-modal)"></span></span>
+        <span class="sp">弹窗</span>
+      </div>
+      <div class="vrow">
+        <span class="lb">--ring</span>
+        <span class="dm"><span style="display:block;width:100%;height:52px;background:var(--surface-card);border-radius:12px;box-shadow:var(--ring)"></span></span>
+        <span class="sp">1px 环，代替边框</span>
+      </div>
+    </div>
+
+    <pre><span class="c">&lt;!-- 阴影由组件自带，不需要手写 box-shadow --&gt;</span>
+
+&lt;input class=<span class="k">"input"</span>&gt;                    <span class="c">&lt;!-- xs：输入框、内嵌块 --&gt;</span>
+
+&lt;a class=<span class="k">"card card--pad card--interactive"</span> href=<span class="k">"/p/1"</span>&gt;
+  …                                        <span class="c">&lt;!-- card：hover 时浮起 --&gt;</span>
+&lt;/a&gt;
+
+&lt;button class=<span class="k">"btn btn--primary"</span>&gt;提交&lt;/button&gt;  <span class="c">&lt;!-- 品牌色阴影 --&gt;</span>
+
+&lt;div class=<span class="k">"popover"</span>&gt;…&lt;/div&gt;                <span class="c">&lt;!-- pop：下拉、气泡 --&gt;</span>
+&lt;div class=<span class="k">"modal"</span>&gt;…&lt;/div&gt;                  <span class="c">&lt;!-- modal：弹窗 --&gt;</span>
+
+<span class="c">&lt;!-- ring：1px 环，不占盒模型尺寸，hover / 选中态代替 border --&gt;</span>
+<span class="c">/* 浅色面 */</span>
+<span class="k">.card</span> { box-shadow: var(--ring); }
+<span class="c">/* 深色面 */</span>
+<span class="k">.site-footer</span> { box-shadow: var(--ring-dark); }
+
+<span class="c">&lt;!-- 现成用法：.btn--outline 内部就是 box-shadow: var(--ring) --&gt;</span>
+&lt;button class=<span class="k">"btn btn--outline"</span>&gt;查看产品&lt;/button&gt;</pre>
+
+    <div class="note">
+      <b>两个手法值得单独说。</b>
+      <br><br>
+      <b>一、主按钮用品牌色阴影，不用黑色。</b>用 <code>rgb(var(--color-action-rgb) / 0.16)</code> 引用动作色的分量，按钮有品牌色的实体感，换主色时自动跟随；换成黑色阴影就会发脏。
+      <br><br>
+      <b>二、用「环」代替边框。</b><code>box-shadow: 0 0 0 1px</code> 不占盒模型尺寸，加不加都不会导致布局位移，做 hover 态、选中态时特别省事。卡片的悬浮态就靠这个，而不是改 border：改 border 会让内容位移 1px。
+      <br><br>
+      <b>不要用大黑阴影</b>（如 <code>0 10px 30px rgba(0,0,0,.3)</code>）。暗而糊，是「廉价感」的主要来源。
+    </div>
+  </section>
+
+  <section>
+    <h2>04 间距</h2>
+    <p class="sub"><b>本库不提供间距工具类。</b>没有 <code>.p-4</code>、<code>.mt-3</code>、<code>.gap-2</code>
+      这种类 —— 间距已经写在元素与组件里，你用类名就自动得到，不需要自己调。
+      下面按「什么元素用什么间距」列，每行都指向能直接用的东西。</p>
+
+    <div class="note">
+      <b>为什么不做间距工具类。</b>工具类会把「间距刻度」变成一双手可以随意拨的旋钮：
+      这里 <code>.mt-3</code>、那里 <code>.mt-5</code>，几轮下来页面上出现十几个不同的间距，
+      节奏就没了。把间距固定在组件里，改一次全站跟着变 —— 这和「不提供视觉工具类」
+      是同一条立场（见本页第 06 节）。
+    </div>
+
+    <h3>落到元素上 —— 用哪个类，得到多少</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="落到元素上 —— 用哪个类，得到多少">
+      <table class="table table--cards">
+<caption class="u-sr-only">落到元素上 —— 用哪个类，得到多少</caption>
+        <thead><tr><th scope="col">元素 / 组件</th><th scope="col">类</th><th scope="col" class="num">间距</th><th scope="col">是哪儿</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="元素 / 组件">卡片</td><td class="mono" data-label="类">.card--pad</td><td class="num" data-label="间距">24</td><td data-label="是哪儿">四边内边距（<code>--space-card</code>）</td></tr>
+          <tr><td data-label="元素 / 组件">卡片标题→正文</td><td class="mono" data-label="类">.card__text</td><td class="num" data-label="间距">8</td><td data-label="是哪儿">上外边距</td></tr>
+          <tr class="hl"><td data-label="元素 / 组件">表单字段</td><td class="mono" data-label="类">.field</td><td class="num" data-label="间距">8</td><td data-label="是哪儿">标签 / 控件 / 提示之间的间隙</td></tr>
+          <tr><td data-label="元素 / 组件">按钮内图标→文字</td><td class="mono" data-label="类">.btn</td><td class="num" data-label="间距">8</td><td data-label="是哪儿">内间隙</td></tr>
+          <tr class="hl"><td data-label="元素 / 组件">侧栏项图标→文字</td><td class="mono" data-label="类">.side-nav__item</td><td class="num" data-label="间距">8</td><td data-label="是哪儿">内间隙</td></tr>
+          <tr><td data-label="元素 / 组件">等分栅格</td><td class="mono" data-label="类">.row</td><td class="num" data-label="间距">24 / 16</td><td data-label="是哪儿">桌面 24，&lt;768 降到 16</td></tr>
+          <tr class="hl"><td data-label="元素 / 组件">12 栅格</td><td class="mono" data-label="类">.grid-12</td><td class="num" data-label="间距">16 / 20 / 24</td><td data-label="是哪儿">随断点递进：手机 16 → 平板 20 → 笔记本 24</td></tr>
+          <tr><td data-label="元素 / 组件">区块节奏</td><td class="mono" data-label="类">.section</td><td class="num" data-label="间距">56 / 80 / 120</td><td data-label="是哪儿">上下留白，随断点递进（<code>--space-section</code>）</td></tr>
+          <tr class="hl"><td data-label="元素 / 组件">页面标题区</td><td class="mono" data-label="类">.page-head</td><td class="num" data-label="间距">48 / 8</td><td data-label="是哪儿">上 48、下 8（<code>--space-12</code> / <code>--space-2</code>）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>这些间距长什么样</h3>
+    <p class="sub">同一个卡片，三处间距直接标在图上。虚线框内是内容盒，框外那一圈就是内边距。</p>
+    <div class="anatomy">
+      <div class="anatomy__tags">
+        <span class="anatomy__tag">padding 24 · 卡片内边距</span>
+        <span class="anatomy__tag">8 · 标题到正文</span>
+        <span class="anatomy__tag">24 · 相邻卡片之间（栅格 gap）</span>
+      </div>
+      <div class="anatomy__stage">
+        <div class="anatomy__box">
+          <h4 class="anatomy__title">专注产品研发</h4>
+          <p class="anatomy__text">型号 A1 · 标准版 · 升级版。虚线框是内容盒，框外那一圈是 24px 内边距；标题与正文之间 8px。</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>刻度本身</h3>
+    <p class="sub">4px 步进，十三档。这一组是<b>原料</b>，只在自建区块里直接用；
+      用现成组件时不需要碰它。</p>
+    <div class="card card--pad">
+      <div class="vrow"><span class="lb">--space-1 · 4</span><span class="dm"><span class="spacebar" style="width:4px"></span></span><span class="sp">图标与文字之间的光学微调</span></div>
+      <div class="vrow"><span class="lb">--space-2 · 8</span><span class="dm"><span class="spacebar" style="width:8px"></span></span><span class="sp"><b>最常用的一档</b>：行内元素、字段内间隙</span></div>
+      <div class="vrow"><span class="lb">--space-3 · 12</span><span class="dm"><span class="spacebar" style="width:12px"></span></span><span class="sp">紧凑堆叠</span></div>
+      <div class="vrow"><span class="lb">--space-4 · 16</span><span class="dm"><span class="spacebar" style="width:16px"></span></span><span class="sp">垂直堆叠的段落</span></div>
+      <div class="vrow"><span class="lb">--space-5 · 20</span><span class="dm"><span class="spacebar" style="width:20px"></span></span><span class="sp">标题到正文</span></div>
+      <div class="vrow"><span class="lb">--space-6 · 24</span><span class="dm"><span class="spacebar" style="width:24px"></span></span><span class="sp"><b>卡片内边距、栅格间距</b></span></div>
+      <div class="vrow"><span class="lb">--space-8 · 32</span><span class="dm"><span class="spacebar" style="width:32px"></span></span><span class="sp">区块内大分组</span></div>
+      <div class="vrow"><span class="lb">--space-10 · 40</span><span class="dm"><span class="spacebar" style="width:40px"></span></span><span class="sp">大分组之间</span></div>
+      <div class="vrow"><span class="lb">--space-12 · 48</span><span class="dm"><span class="spacebar" style="width:48px"></span></span><span class="sp">页面级分组、页面标题区上留白</span></div>
+      <div class="vrow"><span class="lb">--space-14 · 56</span><span class="dm"><span class="spacebar" style="width:56px"></span></span><span class="sp">手机端区块上下留白</span></div>
+      <div class="vrow"><span class="lb">--space-16 · 64</span><span class="dm"><span class="spacebar" style="width:64px"></span></span><span class="sp">大块内边距</span></div>
+      <div class="vrow"><span class="lb">--space-20 · 80</span><span class="dm"><span class="spacebar" style="width:80px"></span></span><span class="sp">平板端区块上下留白</span></div>
+      <div class="vrow"><span class="lb">--space-30 · 120</span><span class="dm"><span class="spacebar" style="width:120px"></span></span><span class="sp"><b>桌面端区块上下留白</b></span></div>
+    </div>
+
+    <h3>自己写样式时</h3>
+    <pre><span class="c">/* 自建区块：用刻度，不要写死 px */</span>
+<span class="k">.custom-block</span> {
+  padding-block: var(--space-8);        <span class="c">/* 32 */</span>
+  margin-top: var(--space-12);          <span class="c">/* 48 */</span>
+}
+<span class="k">.custom-block__title</span> { margin-bottom: var(--space-5); }  <span class="c">/* 20 标题到正文 */</span></pre>
+
+    <div class="note warn">
+      <b>布局间距只走刻度</b>（4 的倍数，十三档里挑）。写 18px、26px 这种值，
+      间距就会慢慢失去节奏 —— 这里 7px、那里 13px，页面看着「说不清哪里不对」但就是不整齐。
+      <br><br>
+      <b>组件内部的字形补偿是例外，但只准留在组件样式里。</b>为了让图标与 14px
+      文字视觉对齐、为了让胶囊标签看起来不满不扁，组件里会有 1–3px 的微调
+      （例如标记块的内边距、徽章的上下留白）。这些是<b>光学补偿</b>，不是布局节奏 ——
+      它们必须写在组件自己的样式里，不要复制到页面中。
+    </div>
+  </section>
+
+  <section>
+    <h2>05 组装配方</h2>
+    <p class="sub">四项合起来落到控件上的样子。直接照抄这几组值，不要临时调。</p>
+    <div class="recipes">
+
+      <div class="recipe">
+        <div class="rl">卡片 CARD</div>
+        <div class="recipe__stage">
+          <div class="card card--pad">
+            <h3 class="card__title">专注产品研发</h3>
+            <p class="card__text">型号 A1 · 标准版 · 升级版</p>
+          </div>
+        </div>
+        <div class="rd">圆角 16 · 边框 1px #EDEDED · 内边距 24 · 默认无阴影</div>
+      </div>
+
+      <div class="recipe">
+        <div class="rl">卡片 · 悬浮态</div>
+        <div class="recipe__stage">
+          <div class="card card--pad card--hover">
+            <h3 class="card__title">专注产品研发</h3>
+            <p class="card__text">型号 A1 · 标准版 · 升级版</p>
+          </div>
+        </div>
+        <div class="rd">去掉边框、改用 shadow-card。<b>不要在已有边框上再加阴影</b>，会显脏</div>
+      </div>
+
+      <div class="recipe">
+        <div class="rl">按钮 BUTTON</div>
+        <div class="recipe__row">
+          <button class="btn btn--primary">立即咨询</button>
+          <button class="btn btn--secondary">了解更多</button>
+          <button class="btn btn--outline">查看产品</button>
+        </div>
+        <div class="rd">圆角 10 · 高度 40 · 左右内边距 16 · 主按钮用品牌色阴影</div>
+      </div>
+
+      <div class="recipe">
+        <div class="rl">胶囊按钮 PILL</div>
+        <div class="recipe__row">
+          <button class="btn btn--primary btn--pill">产品中心</button>
+          <button class="btn btn--outline btn--pill">全部品类</button>
+        </div>
+        <div class="rd">圆角 999 · 用于筛选、标签切换</div>
+      </div>
+
+      <div class="recipe">
+        <div class="rl">输入框 INPUT</div>
+        <input class="input" placeholder="请输入产品名称或编号">
+        <div class="rd">圆角 8 · 高度 40 · 左右内边距 12 · 聚焦换品牌色边框 + 3px 焦点环</div>
+      </div>
+
+      <div class="recipe">
+        <div class="rl">徽章 BADGE</div>
+        <div class="recipe__row">
+          <span class="tag tag--brand">主推产品</span>
+          <span class="tag">产品追溯</span>
+          <span class="tag tag--success">已通过</span>
+          <span class="tag tag--warning">库存不足</span>
+          <span class="tag tag--error">已驳回</span>
+          <span class="tag tag--info">审核中</span>
+        </div>
+        <div class="rd">圆角 6 · 内边距 3/9 · 浅色底 + 深色字（对比度 <span data-fill="contrast:--text-on-tint|--color-primary-100">4.93:1</span>）。
+          状态标签用语义色后缀，不要自己配颜色。四档语义色（成功 / 警告 / 错误 / 信息）
+          都有现成后缀。</div>
+      </div>
+
+      <div class="recipe">
+        <div class="rl">深色面 DARK SURFACE</div>
+        <div class="dark-panel">
+          <div class="dark-panel__title">品牌暗面</div>
+          <div class="dark-panel__text">用于页脚、深色区块。描边用半透明白，不用更深色。</div>
+        </div>
+        <div class="rd">背景 <span data-fill="var:--surface-dark">#1C3231</span> · 描边 <code>--ring-dark</code>。
+          整页页脚直接用 <code>.site-footer</code>，局部深色区块用 <code>.dark-panel</code> 三个类。</div>
+      </div>
+
+      <div class="recipe">
+        <div class="rl">占位与空状态</div>
+        <div class="empty">
+          <div class="empty__title">暂无内容</div>
+          <div class="empty__desc">添加后会显示在这里</div>
+        </div>
+        <div class="rd">虚线边框<b>唯一</b>该出现的地方</div>
+      </div>
+
+    </div>
+
+    <pre><span class="c">&lt;!-- 八组配方的完整用法。照抄结构即可，样式全部来自类名 --&gt;</span>
+
+<span class="c">&lt;!-- ① 卡片：圆角 16 · 边框 1px · 内边距 24 · 无阴影 --&gt;</span>
+&lt;div class=<span class="k">"card card--pad"</span>&gt;
+  &lt;h3 class=<span class="k">"card__title"</span>&gt;专注产品研发&lt;/h3&gt;
+  &lt;p class=<span class="k">"card__text"</span>&gt;型号 A1 · 标准版 · 升级版&lt;/p&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- ② 卡片悬浮态：可点击时加 card--interactive，hover 自动换阴影 --&gt;</span>
+&lt;a class=<span class="k">"card card--pad card--interactive"</span> href=<span class="k">"/product/a1"</span>&gt;
+  &lt;h3 class=<span class="k">"card__title"</span>&gt;专注产品研发&lt;/h3&gt;
+&lt;/a&gt;
+
+<span class="c">&lt;!-- ③ 按钮：圆角 10 · 高 40 · 左右 16 · 主按钮带品牌色阴影 --&gt;</span>
+&lt;button class=<span class="k">"btn btn--primary"</span>&gt;立即咨询&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--secondary"</span>&gt;了解更多&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--outline"</span>&gt;查看产品&lt;/button&gt;
+
+<span class="c">&lt;!-- ④ 胶囊：圆角 999，用于筛选与标签切换 --&gt;</span>
+&lt;button class=<span class="k">"btn btn--primary btn--pill"</span>&gt;产品中心&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--outline btn--pill"</span>&gt;全部品类&lt;/button&gt;
+
+<span class="c">&lt;!-- ⑤ 输入框：圆角 8 · 高 40 · 左右 12 --&gt;</span>
+&lt;input class=<span class="k">"input"</span> placeholder=<span class="k">"请输入产品名称或编号"</span>&gt;
+
+<span class="c">&lt;!-- ⑥ 徽章：圆角 6 · 内边距 3/9 · 浅底深字 --&gt;</span>
+&lt;span class=<span class="k">"tag tag--brand"</span>&gt;主推产品&lt;/span&gt;
+&lt;span class=<span class="k">"tag"</span>&gt;产品追溯&lt;/span&gt;
+
+<span class="c">&lt;!-- 状态徽章：四种语义色都有现成后缀 --&gt;</span>
+&lt;span class=<span class="k">"tag tag--success"</span>&gt;已通过&lt;/span&gt;
+&lt;span class=<span class="k">"tag tag--warning"</span>&gt;库存不足&lt;/span&gt;
+&lt;span class=<span class="k">"tag tag--error"</span>&gt;已驳回&lt;/span&gt;
+&lt;span class=<span class="k">"tag tag--info"</span>&gt;审核中&lt;/span&gt;
+
+<span class="c">&lt;!-- ⑦ 深色面：背景 --surface-dark · 描边 --ring-dark --&gt;</span>
+&lt;div class=<span class="k">"dark-panel"</span>&gt;
+  &lt;div class=<span class="k">"dark-panel__title"</span>&gt;品牌暗面&lt;/div&gt;
+  &lt;div class=<span class="k">"dark-panel__text"</span>&gt;用于页脚、深色区块&lt;/div&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 整页页脚不用自己写，用现成的 .site-footer --&gt;</span>
+&lt;footer class=<span class="k">"site-footer"</span>&gt;…&lt;/footer&gt;
+
+<span class="c">&lt;!-- ⑧ 占位与空状态：虚线边框唯一该出现的地方 --&gt;</span>
+&lt;div class=<span class="k">"empty"</span>&gt;
+  &lt;div class=<span class="k">"empty__title"</span>&gt;暂无内容&lt;/div&gt;
+  &lt;div class=<span class="k">"empty__desc"</span>&gt;添加后会显示在这里&lt;/div&gt;
+&lt;/div&gt;</pre>
+    <div class="note">
+      <b>⑦ 是发布组件，直接可用。</b><code>.dark-panel</code> 与它的
+      <code>__title</code> / <code>__text</code> 随 <code>index.css</code> 提供，
+      定义在 <span class="mono">components-structure.css</span> 里 ——
+      背景、描边、圆角、内边距都已经写死，页面里不用再套任何样式。
+      <br><br>
+      它和页脚的区别只在用途：整页底部用 <code>.site-footer</code>（含链接栏与底栏布局），
+      页面中间的一块深色用 <code>.dark-panel</code>。
+    </div>
+  </section>
+
+  <section>
+    <h2>06 为什么没有视觉工具类</h2>
+    <p class="sub">Bootstrap 那一套是「零件 + 自己拼」：<code>.rounded-3</code>、<code>.shadow-lg</code>、
+      <code>.border</code> 自由组合。本规范<b>不提供</b>这类类，边框、圆角、阴影已经写死在了元素和组件里。</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="为什么没有视觉工具类">
+      <table class="table table--cards">
+<caption class="u-sr-only">为什么没有视觉工具类</caption>
+        <thead><tr><th scope="col">你要的效果</th><th scope="col">Bootstrap 式写法</th><th scope="col">本规范的写法</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="你要的效果">带边框的卡片</td><td data-label="Bootstrap 式写法"><code>border rounded-3 p-4</code></td><td data-label="本规范的写法"><code>.card .card--pad</code>（边框与圆角已内置）</td></tr>
+          <tr class="hl"><td data-label="你要的效果">主按钮</td><td data-label="Bootstrap 式写法"><code>bg-primary rounded px-3 py-2</code></td><td data-label="本规范的写法"><code>.btn .btn--primary</code></td></tr>
+          <tr><td data-label="你要的效果">输入框</td><td data-label="Bootstrap 式写法"><code>border rounded px-3 h-10</code></td><td data-label="本规范的写法"><code>.input</code></td></tr>
+          <tr><td data-label="你要的效果">空状态虚线框</td><td data-label="Bootstrap 式写法"><code>border-dashed rounded p-5</code></td><td data-label="本规范的写法"><code>.empty</code></td></tr>
+          <tr class="hl"><td data-label="你要的效果">深色区块</td><td data-label="Bootstrap 式写法"><code>bg-dark text-white rounded shadow</code></td><td data-label="本规范的写法"><code>.dark-panel</code>（三个类，见 05 节）</td></tr>
+          <tr><td data-label="你要的效果">卡片 20px 圆角</td><td data-label="Bootstrap 式写法"><code>rounded-4xl</code></td><td data-label="本规范的写法">加一个修饰类 <code>.card--xl</code>，值取 <code>--radius-card-lg</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>不提供的原因</h3>
+    <div class="note">
+      <b>① 工具类让刻度失效。</b>有 <code>.p-3</code> 就一定有 <code>.p-3.5</code> 的需求，
+      接下来是 <code>.p-[18px]</code>。半年后没人说得清「这个间距该用几」，
+      4px 刻度名存实亡。<b>语义类没有这个自由度</b> —— 想要新间距，必须改规范。
+      <br><br>
+      <b>② 组合顺序不固定，样式会漂。</b><code>rounded border shadow</code> 和
+      <code>shadow border rounded</code> 看着一样，实际上有没有阴影、要不要边框是两套组合，
+      同一种卡片在不同人手里会长得不一样。
+      <br><br>
+      <b>③ 行内 style 是同一个问题的另一面。</b>它比工具类更糟：CSP 下（<code>style-src</code>
+      不含 <code>unsafe-inline</code>）会被直接拦截，而且无法被主题覆盖。
+      本页所有示例都写成「类名 + 样式表定义」两段，就是为这个。
+    </div>
+
+    <h3>那什么可以组合</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="那什么可以组合">
+      <table class="table table--cards">
+<caption class="u-sr-only">那什么可以组合</caption>
+        <thead><tr><th scope="col">层</th><th scope="col">能不能组合</th><th scope="col">例子</th></tr></thead>
+        <tbody>
+          <tr><td data-label="层"><b>布局</b></td><td class="ok" data-label="能不能组合">可以，而且必须</td><td data-label="例子"><code>.grid-12 + .g-4</code> · <code>.row + .col</code> · <code>.stack + .stack__item</code></td></tr>
+          <tr><td data-label="层"><b>语气 / 行内强调</b></td><td class="ok" data-label="能不能组合">可以</td><td data-label="例子"><code>.text-strong</code> · <code>.text-mark</code> · <code>.tag--brand</code></td></tr>
+          <tr class="hl"><td data-label="层"><b>角色变体</b></td><td class="ok" data-label="能不能组合">可以，但都是语义变体</td><td data-label="例子"><code>.btn--primary</code> · <code>.card--interactive</code> · <code>.card--xl</code></td></tr>
+          <tr class="no"><td data-label="层"><b>单个视觉属性</b></td><td class="no" data-label="能不能组合">不提供</td><td data-label="例子"><code>.shadow-lg</code> · <code>.rounded-2xl</code> · <code>.p-4</code> · <code>.border-2</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub">判断标准很简单：<b>这个类是在说「它是什么」，还是在说「它长什么样」。</b>
+      前者可以有，后者不行。<code>.card--interactive</code> 说的是「这张卡可点」，它的 hover 效果由规范决定；
+      <code>.shadow-lg</code> 只说了「阴影大一点」，没有任何语义。</p>
+
+    <div class="note warn">
+      <b>需要新表面时，出口是「定义一个类」，不是「在 HTML 上堆样式」。</b>
+      <br><br>
+      在项目样式表里写一次：
+      <pre><span class="k">.promo-panel</span> {
+  padding: <span class="k">var(--space-6)</span>;
+  border-radius: <span class="k">var(--radius-card)</span>;
+  background: <span class="k">var(--surface-dark)</span>;
+}</pre>
+      页面里就只写 <code>&lt;div class="promo-panel"&gt;</code>。这样做同时满足三件事：
+      能复用、能改（改一处全站生效）、CSP 下不被拦。
+    </div>
+  </section>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

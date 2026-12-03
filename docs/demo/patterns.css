@@ -1,0 +1,139 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
+/* ============================================================
+   演示样式 · patterns
+   ─────────────────────────────────────────────────────────
+   仅服务于本页的演示件（色板、栅格可视化、层级示意图等）。
+   正式项目不引入这个目录。
+
+   规范样式在 src/styles/ —— 改设计值去那里，不要在这里加。
+   ============================================================ */
+
+/* 层叠顺序演示 */
+.zstack{position:relative;height:236px;background:var(--surface-page);border:1px solid var(--border-subtle);border-radius:12px;padding:18px;overflow:hidden}
+/* 文字色用 --text-on-primary 而不是写死白色：主色偏亮时（默认碧青）
+   白字压 500 只有 2.44:1。这四层里 500 / 600 两档可能撑不住白字，
+   700 / 800 一定可以，但统一取自适应层最省心。 */
+.zl{position:absolute;border-radius:10px;padding:10px 14px;font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-on-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zl b{font-weight:600}
+.zl--nav{left:18px;right:18px;top:18px;background:var(--action-primary);z-index:100}
+.zl--menu{left:52px;right:18px;top:68px;background:var(--action-primary-hover);z-index:110}
+.zl--drawer{left:86px;right:18px;top:118px;background:var(--action-primary-active);z-index:120}
+.zl--toast{left:120px;right:18px;top:168px;background:var(--color-primary-800);color:#fff;z-index:130;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.zl i{font-style:normal;opacity:.7}
+
+/* 定位演示 */
+.pbox{position:relative;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:20px}
+.pbox__inner{padding:0 24px}
+.pbox__note{position:absolute;top:4px;right:4px;font-size:var(--fs-xs);font-family:var(--font-mono);color:var(--text-secondary)}
+.aligndemo{position:relative;border:1px dashed var(--border-default);border-radius:10px;padding:14px 24px 62px}
+.pillbar{display:inline-flex;background:var(--action-primary);color:var(--text-on-primary);border-radius:999px;padding:6px 16px;font-size:var(--fs-sm)}
+.panelbar{position:absolute;left:0;right:0;margin-top:6px;background:var(--surface-subtle);border:1px solid var(--border-subtle);border-radius:8px;padding:8px 12px;font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary)}
+.offmark{position:absolute;left:0;top:0;width:24px;height:100%;background:repeating-linear-gradient(45deg,var(--color-primary-100),var(--color-primary-100) 4px,transparent 4px,transparent 8px)}
+
+/* flex 溢出演示 */
+.ovf{display:flex;gap:8px;overflow-x:auto;min-width:0;padding:12px;background:var(--surface-subtle);border-radius:10px;border:1px solid var(--border-subtle)}
+.ovf span{flex:none;padding:7px 14px;background:var(--surface-card);border:1px solid var(--border-default);border-radius:8px;font-size:var(--fs-sm);white-space:nowrap}
+.ovf--end{justify-content:flex-end}
+.ovf--squash span{flex:1 1 auto;white-space:normal;min-width:0}
+.ovf--fixedw span{flex:none}
+
+/* 按钮塌陷演示 */
+.fitrow{display:grid;grid-template-columns:1fr;gap:12px}
+/* min-width:0 让栅格子项能缩到内容宽以下，否则内部的 nowrap flex 行
+   会把整张卡片撑破容器（这正是第 03 节记录的那个陷阱）。 */
+.fitcard{min-width:0;background:var(--surface-page);border:1px solid var(--border-subtle);border-radius:12px;padding:16px}
+.fitcard__lab{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:10px}
+button.fitbtn{font:inherit;border:1px solid var(--border-subtle);background:var(--surface-card);border-radius:10px;padding:12px;text-align:left;cursor:pointer;display:block}
+button.fitbtn--w{width:100%}
+button.fitbtn .ph{height:56px;background:var(--surface-subtle);border-radius:8px}
+button.fitbtn .txt{font-size:var(--fs-ui);margin-top:8px;color:var(--text-heading);font-weight:600}
+
+/* 遮罩同步演示 */
+.maskdemo{position:relative;height:150px;border-radius:12px;overflow:hidden;background:var(--color-ink-800)}
+.maskdemo__old,.maskdemo__new{position:absolute;inset:0;display:flex;align-items:flex-end;padding:16px;color:#fff}
+/* ⚠️ 这一层是「被替换掉的旧文案」，但它的文字仍然要被读到。
+   实测 .45 → p50 4.00、.55 → 4.47，都不到正文的 4.5；.62 才达标。
+   再淡就只是一块看不清的装饰，而读者需要知道「旧的一层没动」。
+   check-image-contrast 逐像素守着这个下限。 */
+.maskdemo__old{background:linear-gradient(140deg,var(--color-primary-600),var(--color-primary-700));font-size:var(--fs-sm);font-family:var(--font-mono);opacity:.62}
+.maskdemo__new{background:linear-gradient(140deg,var(--color-ink-600),var(--color-ink-800));font-size:var(--fs-ui);font-weight:600;clip-path:inset(100% 0 0);animation:wipe 3.4s cubic-bezier(.22,.61,.36,1) infinite}
+.maskdemo__new span{display:block;animation:rise 3.4s cubic-bezier(.22,.61,.36,1) infinite;transform:translateY(16px)}
+@keyframes wipe{0%{clip-path:inset(100% 0 0)}28%{clip-path:inset(0)}78%{clip-path:inset(0)}100%{clip-path:inset(100% 0 0)}}
+@keyframes rise{0%{transform:translateY(16px);opacity:0}28%{transform:translateY(0);opacity:1}78%{transform:translateY(0);opacity:1}100%{transform:translateY(16px);opacity:0}}
+
+/* 玻璃层对照 */
+.glasswrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+/* 玻璃必须有「背后有东西」才看得出效果。
+   原来这里只有 linear-gradient，backdrop-filter 模糊一片纯色等于什么都没做 ——
+   页面上三档看起来一模一样。现在给一张真图作背景。 */
+.glass{position:relative;height:200px;border-radius:12px;overflow:hidden;display:flex;align-items:flex-end;
+  background-image:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.28)),url("hero-workspace-960.webp");background-size:cover;background-position:50% 50%}
+/* ⚠️ 模糊半径不能照抄正文里的 12px：这块演示只有 200px 高，
+   12px 的模糊会把整张图糊成一片色块，三档看起来毫无区别 ——
+   也就演示不出「玻璃透不透」。降到 4px 既保留玻璃感，
+   又能看出背后是张什么图。
+   ⚠️ backdrop-filter 只模糊它身后的内容；它必须真的盖在图片上，
+   不能放在纯色背景上层（那会什么都没效果）。 */
+.glass::after{content:"";position:absolute;inset:0;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.glass--low::after{background:rgba(20,18,16,.30)}
+.glass--ok::after{background:rgba(20,18,16,.58)}
+.glass--high::after{background:rgba(20,18,16,.62)}
+.glass__txt{position:relative;z-index:1;padding:14px;color:#fff;font-size:var(--fs-sm);line-height:1.6}
+.glass__txt b{display:block;font-size:var(--fs-ui);margin-bottom:2px}
+.glasscap{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-top:8px;text-align:center}
+
+/* 命中区演示 */
+.hit{display:flex;gap:4px;align-items:center;padding:12px;background:var(--surface-subtle);border-radius:10px}
+.hit__dot{position:relative;width:14px;height:14px;padding:0;border:0;background:transparent;cursor:pointer}
+.hit__dot::before{content:"";position:absolute;left:0;top:6px;width:14px;height:2px;background:var(--color-neutral-300);border-radius:2px;transition:background-color var(--motion-color)}
+.hit__dot[aria-current="true"]::before{background:var(--color-primary-500)}
+.hit__dot::after{content:"";position:absolute;left:0;right:0;top:-15px;bottom:-15px}
+.hit__dot--wide::after{left:-11px;right:-11px}
+
+/* ============================================================
+   相邻色块三形态
+   ------------------------------------------------------------
+   四行并列：直角贴边 / 细缝 1px / 细缝 2px / 独立 8px / 错误示例。
+   都画成同一种控件（分段条），这样差异只来自 gap 与圆角。
+   ============================================================ */
+.segset{display:flex;flex-direction:column;gap:14px;margin-top:var(--space-4)}
+.segrow__lab{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:6px}
+.segrow__bar{display:flex}
+.segrow__bar span{
+  flex:1;height:34px;display:flex;align-items:center;justify-content:center;
+  font-size:var(--fs-ui);background:var(--surface-subtle);color:var(--text-body);
+}
+.segrow__bar span:nth-child(2){background:var(--action-primary);color:var(--text-on-primary)}
+
+/* 直角贴边：无圆角、无间隔，靠底色差分区 */
+.segrow--flat .segrow__bar{gap:0}
+.segrow--flat .segrow__bar span{border-radius:0}
+
+/* 细缝：1px 与 2px，圆角保留 */
+.segrow--hair1 .segrow__bar{gap:1px}
+.segrow--hair2 .segrow__bar{gap:2px}
+.segrow--hair1 .segrow__bar span,
+.segrow--hair2 .segrow__bar span{border-radius:var(--radius-md)}
+
+/* 独立 */
+.segrow--sep .segrow__bar{gap:var(--space-2)}
+.segrow--sep .segrow__bar span{border-radius:var(--radius-md)}
+
+/* 错误：gap 0 却保留圆角 —— 接缝处出现尖角缺口 */
+.segrow--bad .segrow__bar{gap:0}
+.segrow--bad .segrow__bar span{border-radius:var(--radius-md)}
+.segrow--bad .segrow__lab{color:var(--color-error-text)}
+}

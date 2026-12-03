@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiDescList 描述列表 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiDescList 描述列表</p>
+  </div>
+
+  <div class="component-doc" data-component="desc-list">
+<h1>UiDescList 描述列表</h1>
+<p class="sub">后台详情页的主体：左列标签等宽对齐，右列取值左对齐，一屏扫完。</p>
+<h2 id="h2-外观">① 外观</h2>
+<h3 id="h3-订单详情">订单详情</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="desc-order"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiDescList } from &quot;ui-standards&quot;;
+import type { DescItem } from &quot;ui-standards&quot;;
+
+const orderFields: DescItem[] = [
+  { label: &quot;订单号&quot;, value: &quot;A-20482&quot; },
+  { label: &quot;客户&quot;, value: &quot;陈晓（chenxiao@example.com）&quot; },
+  { label: &quot;收货地址&quot;, value: &quot;广东省深圳市南山区科技园南区 8 栋 1203&quot; },
+  { label: &quot;支付方式&quot;, value: &quot;企业转账 · 尾号 4417&quot; },
+  { label: &quot;金额&quot;, value: &quot;¥ 12,480.00&quot; },
+  {
+    label: &quot;备注&quot;,
+    value: &quot;工作日白天送货，到达前 30 分钟电话联系。这份备注比较长，用来检验右列长文本的折行——它不该把整行撑宽。&quot;,
+  },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiDescList :items=&quot;orderFields&quot; /&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub">左列宽度由<b>最长的那个标签</b>决定，其余等宽对齐。长取值会折行，不会把整行撑宽。</p>
+<h3 id="h3-自定义取值">自定义取值</h3>
+<p class="sub"><code>#value</code> 覆盖右侧内容：状态徽章、链接、多行地址都放得下。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="desc-custom"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDescList :items=&quot;customFields&quot;&gt;
+  &lt;template #value=&quot;{ row }&quot;&gt;
+    &lt;span v-if=&quot;row.label === '状态'&quot; class=&quot;tag tag--brand&quot;&gt;{{ row.value }}&lt;/span&gt;
+    &lt;a v-else-if=&quot;row.label === '客户'&quot; href=&quot;#customer&quot;&gt;{{ row.value }}&lt;/a&gt;
+    &lt;span v-else-if=&quot;row.label === '收货地址'&quot; class=&quot;desc-demo__addr&quot;&gt;
+      广东省深圳市南山区&lt;br&gt;科技园南区 8 栋 1203
+    &lt;/span&gt;
+    &lt;span v-else&gt;{{ row.value }}&lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiDescList&gt;</pre></div></div>
+<p class="sub"><code>row</code> 是 <code>DescItem</code>，<code>index</code> 是它在 <code>items</code> 里的位置。</p>
+<h3 id="h3-一个标签配多个取值">一个标签配多个取值</h3>
+<p class="sub">「联系电话」有两个号码时，<code>items</code> 表达不了 —— 用默认插槽自己写 <code>dt</code> / <code>dd</code>：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="desc-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDescList&gt;
+  &lt;div class=&quot;desc-list__row&quot;&gt;
+    &lt;dt class=&quot;desc-list__term&quot;&gt;联系电话&lt;/dt&gt;
+    &lt;dd class=&quot;desc-list__detail&quot;&gt;0755-8888 0000&lt;/dd&gt;
+    &lt;dd class=&quot;desc-list__detail&quot;&gt;400-800-1234（客服）&lt;/dd&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;desc-list__row&quot;&gt;
+    &lt;dt class=&quot;desc-list__term&quot;&gt;邮箱&lt;/dt&gt;
+    &lt;dd class=&quot;desc-list__detail&quot;&gt;ops@example.com&lt;/dd&gt;
+  &lt;/div&gt;
+&lt;/UiDescList&gt;</pre></div></div>
+<p class="sub">每一组用 <code>.desc-list__row</code> 包起来。<b>这层包装不是可选的</b>：<code>&lt;dl&gt;</code> 里 <code>dt</code> 与 <code>dd</code> 是平铺的，「哪几个 <code>dd</code> 属于同一个 <code>dt</code>」只能靠位置猜；包一层之后每组自成一块，加样式、改顺序都不会串。</p>
+<h3 id="h3-强制单列">强制单列</h3>
+<p class="sub">容器够宽、但页面要求窄栏时（详情页右侧的摘要卡），传 <code>stacked</code>：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="desc-stacked"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDescList :items=&quot;orderFields.slice(0, 3)&quot; stacked /&gt;</pre></div></div>
+<p class="sub">堆叠后每个标签在上、值在下，标签是<b>小一号、加粗、次要色</b>。三样一起用是有原因的：深色下 <code>--text-secondary</code> 与 <code>--text-body</code> 只差 1.26:1（<code>#c2c2c2</code> vs <code>#d9d9d9</code>），单靠颜色分不出哪个是标签。</p>
+<p class="sub">组内（标签→值）间距 2px、组间 12px —— <b>间距承担分组</b>，不是颜色。两行等距时读者会把标签读成上一项的第二行。</p>
+<h3 id="h3-空值">空值</h3>
+<p class="sub"><code>null</code>、<code>undefined</code>、空串都显示占位符（默认「—」）。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="desc-empty"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDescList :items=&quot;emptyFields&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const emptyFields: DescItem[] = [
+  { label: &quot;优惠券&quot;, value: &quot;&quot; },
+  { label: &quot;发票抬头&quot;, value: null },
+  { label: &quot;备注&quot; },
+  { label: &quot;客服工单&quot;, value: &quot;无&quot; },
+];</pre>
+<p class="sub"><b>留白是错的。</b> 详情页里「字段不存在」与「字段存在但为空」含义不同：留白让读者以为这一项不存在，而实际上有过这个字段、值为空。占位符把这件事说清楚。</p>
+<p class="sub">占位文字可以换：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="desc-empty-text"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiDescList :items=&quot;emptyFields&quot; empty-text=&quot;未填写&quot; /&gt;</pre></div></div>
+<p class="sub">「—」适合事实性字段（日期、金额、编号）；「未填写」适合表单类字段（备注、发票抬头）—— 后者暗示「这里本来该有内容」。两种都行，<b>选哪个取决于这句话对读者意味着什么</b>。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiDescList } from &quot;ui-standards&quot;;
+import type { DescItem } from &quot;ui-standards&quot;;
+
+const fields: DescItem[] = [
+  { label: &quot;订单号&quot;, value: &quot;A-20482&quot; },
+  { label: &quot;金额&quot;, value: &quot;¥ 12,480.00&quot; },
+  { label: &quot;备注&quot;, value: &quot;工作日白天送货。&quot; },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiDescList :items=&quot;fields&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>放进详情页的骨架里。</b> 它与 <code>UiBreadcrumb</code>、<code>UiPageHead</code> 是同一套结构：</p>
+<pre class="lang-vue">&lt;div class=&quot;stack&quot;&gt;
+  &lt;UiBreadcrumb :items=&quot;crumbs&quot; /&gt;
+  &lt;UiPageHead title=&quot;订单 #A-20482&quot; lead=&quot;2026-11-09 14:32 创建，已支付。&quot; /&gt;
+  &lt;UiDescList :items=&quot;fields&quot; /&gt;
+&lt;/div&gt;</pre>
+<p class="sub">宽度由父容器决定。整页详情通常放在 <code>.container--narrow</code> 或卡片里。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>items</code></td><td data-label="类型"><code>DescItem[]</code></td><td data-label="默认"><code>[]</code></td><td data-label="说明">数据。不传时用默认插槽自己写 <code>dt</code> / <code>dd</code></td></tr><tr><td data-label="属性"><code>emptyText</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;—&quot;</code></td><td data-label="说明">空值显示成什么。传 <code>&quot;&quot;</code> 表示留空</td></tr><tr><td data-label="属性"><code>stacked</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">强制单列。默认按容器宽度自动判断</td></tr></tbody></table></div>
+<h3 id="h3-descitem-字段"><code>DescItem</code> 字段</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="`DescItem` 字段"><table class="table table--cards"><caption class="u-sr-only">`DescItem` 字段</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="必填">是</td><td data-label="说明">左侧标签。空串或纯空白的行会被跳过</td></tr><tr><td data-label="字段"><code>value</code></td><td data-label="类型"><code>string | number | null</code></td><td data-label="必填">否</td><td data-label="说明">右侧取值。<code>null</code> / <code>undefined</code> / <code>&quot;&quot;</code> 按「空」处理</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub"><b>没有事件。</b> 它是纯展示结构，没有任何交互。</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">作用域</th><th scope="col">用途</th></tr></thead><tbody><tr><td data-label="插槽">默认插槽</td><td data-label="作用域">—</td><td data-label="用途">自己写 <code>dt</code> / <code>dd</code>。用于「一个标签配多个取值」</td></tr><tr><td data-label="插槽"><code>value</code></td><td data-label="作用域"><code>{ row: DescItem, index: number }</code></td><td data-label="用途">覆盖右侧内容。徽章、链接、多行文本</td></tr></tbody></table></div>
+<h3 id="h3-用-value-还是默认插槽">用 <code>#value</code> 还是默认插槽</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="用 `#value` 还是默认插槽"><table class="table table--cards"><caption class="u-sr-only">用 `#value` 还是默认插槽</caption><thead><tr><th scope="col">情况</th><th scope="col">用</th></tr></thead><tbody><tr><td data-label="情况">每组仍是一对标签-取值，只是取值要画得复杂些</td><td data-label="用"><code>#value</code></td></tr><tr><td data-label="情况">一个标签要配几个取值，或某组要跨两列</td><td data-label="用">默认插槽</td></tr></tbody></table></div>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做编辑。</b> 它是只读展示；要改字段用表单组件。</li><li><b>不做分组与小标题。</b> 一屏十几项要分类时，拆成两个 <code>UiDescList</code>，中间插一个小标题，别让它长出一个 <code>group</code> 属性。</li><li><b>不做折叠。</b> 字段多到要折叠时，那不是描述列表，是详情页的分区块。</li><li><b>不做固定列宽。</b> 左列取最长标签的宽度。给固定像素值会在长标签上截断，而截断的标签是最难查的一类内容缺陷 —— 读者以为字段没了。</li><li><b>不做「复制」按钮。</b> 需要复制某个值时，用 <code>#value</code> 自己放一个。</li><li><b><code>emptyText=&quot;&quot;</code> 会退回留白</b>，那正是本组件要避免的。只在「这一项本来就不该出现」时用。</li><li><b><code>items</code> 里的 <code>value</code> 是纯文本。</b> 不解析 HTML；要结构用 <code>#value</code>。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>没有交互。</b> 不可点、不可聚焦、不进 Tab 顺序。</li><li><b>读屏</b>：结构是 <code>&lt;dl&gt;</code> + <code>&lt;dt&gt;</code> + <code>&lt;dd&gt;</code>，读屏会念成「描述列表」，并在每项前报出标签。<b>不要改成 <code>&lt;ul&gt;</code> / <code>&lt;li&gt;</code></b> —— 那会读成「列表，两项」，丢掉「标签-取值」这层关系。</li><li><b><code>#value</code> 里放了链接或按钮时</b>，那些元素自己进 Tab 顺序，行为与你在别处写的一致。</li><li><b>空值占位符会被读屏念出来</b>（「—」）。要更明确的朗读，用 <code>#value</code> 换成一段带 <code>u-sr-only</code> 的文字。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

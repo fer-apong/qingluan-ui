@@ -1,0 +1,4530 @@
+/* ============================================================
+   通用 UI 规范 · 表单与交互组件
+   ─────────────────────────────────────────────────────────
+   依赖：tokens.css（颜色、圆角、阴影、间距、字体栈）
+   原则：
+     · 全部重写原生控件外观，不用浏览器默认样式
+     · 尺寸：三号统一走 --control-h / -sm / -lg（40 / 32 / 48），
+     高度、内边距、圆角成组定义，同档位必然等高同圆角
+     · 圆角、间距、颜色一律走 token，不写死
+     · 所有交互态（hover / focus / disabled / error）都要定义
+   ============================================================ */
+
+/* ============================================================
+   1. 表单结构
+   ============================================================ */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.field__label {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  color: var(--text-heading);
+  line-height: 1.5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* 必填标记：用字符而不是红星，更克制 */
+.field__label--required::after {
+  content: "*";
+  color: var(--text-brand);
+  font-weight: var(--fw-semibold);
+}
+
+/* 可选项标记。
+   文字由组件渲染（`.field__mark`），不用 ::after 的 content ——
+   content 里的文字是 CSS 硬编码，i18n 切不到。 */
+.field__label--optional .field__mark {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  /* 「选填」是有信息量的正文，不是占位符 —— --text-muted 只有 3.03:1 */
+  color: var(--text-secondary);
+  margin-left: var(--space-1);
+}
+
+.field__hint {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* 成功态提示：与 .input--success 配对，颜色走语义色 */
+.field__hint--success { color: var(--color-success-text); }
+
+.field__error {
+  font-size: var(--fs-sm);
+  color: var(--color-error-text);
+  line-height: 1.6;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.field__error::before {
+  content: "!";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--color-error-main);
+  color: var(--color-on-main);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 两列表单布局 */
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-grid);
+}
+@media (max-width: 767px) {
+  .field-row { grid-template-columns: 1fr; }
+}
+
+/* 横排字段形态：容器（form / div）加 .fields--h，内部的带标签字段
+   统一变「标签列 + 控件列」。列宽走 --field-label-w 令牌（默认 96px，
+   约 6 个汉字；表单容器上可覆盖）。标签右对齐、超宽换行 —— 对齐由
+   列格线保证，不被内容破坏；写作纪律是标签 ≤ 6 字，更长的说明放 hint。
+   hint / error 落在控件列左对齐。≥768 生效，窄屏自动退回竖排。
+   开关这类自带标签的控件（没有 .field__label）不进标签列，
+   在横排容器里按自然流排布。 */
+@media (min-width: 768px) {
+  .fields--h .field:has(> .field__label) {
+    display: grid;
+    grid-template-columns: var(--field-label-w, 96px) minmax(0, 1fr);
+    /* 控件行的下限是标准控件带：input / select 落在 40px 带上，
+       textarea 这类高控件按自身高度撑开（标签随之趋近顶对齐）。 */
+    grid-template-rows: minmax(var(--control-h), auto);
+    column-gap: var(--space-3);
+    row-gap: var(--space-2);
+  }
+  .fields--h .field:has(> .field__label) > .field__label {
+    /* 标签块以控件行中心为锚垂直居中：多字标签换行时向上下对称
+       溢出在自己的列里，永不参与行高计算（min-height: 0）——
+       hint 永远贴着控件下缘，同排字段的标签中心齐平。 */
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    min-height: 0;
+    justify-content: flex-end;
+    overflow-wrap: anywhere;
+  }
+  .fields--h .field:has(> .field__label) > :not(.field__label):not(.field__error):not(.field__hint) {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+  /* 错误与帮助自动落后续行：只有 hint 时在第二行（贴控件 8px），
+     error + hint 同时存在时各占一行堆叠。 */
+  .fields--h .field:has(> .field__label) > .field__error,
+  .fields--h .field:has(> .field__label) > .field__hint {
+    grid-column: 2;
+  }
+  /* 无标签的控件（开关这类自带标签的）光学居中于控件带：
+     与同行横排字段的控件中心对齐。 */
+  .fields--h .field:not(:has(> .field__label)) {
+    padding-block-start: calc((var(--control-h) - 1.5em) / 2);
+  }
+}
+
+/* ============================================================
+   2. 输入框 / 文本域
+   ============================================================ */
+
+.input {
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--control-px);
+  font: inherit;
+  font-size: var(--fs-ui);
+  line-height: var(--control-h);
+  color: var(--text-body);
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-input);
+  transition: border-color var(--motion-color), box-shadow var(--motion-color);
+  appearance: none;
+}
+
+.input::placeholder { color: var(--text-muted); }
+
+.input:hover:not(:disabled):not(:focus) { border-color: var(--border-strong); }
+
+.input:focus {
+  outline: 0;
+  border-color: var(--border-brand);
+  box-shadow: var(--focus-ring);
+}
+
+.input:disabled {
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+/* 错误态 —— 用 error 色而不是主色，避免和聚焦态混淆 */
+.input--error { border-color: var(--color-error-main); }
+.input--error:focus { border-color: var(--color-error-main); box-shadow: 0 0 0 3px rgba(189, 61, 55, .14); }
+
+/* 成功态 */
+.input--success { border-color: var(--color-success-main); }
+.input--success:focus { box-shadow: 0 0 0 3px rgba(39, 138, 71, .14); }
+
+/* 尺寸 —— 三号都引用同一组令牌，保证与按钮、步进器同高同圆角 */
+.input--sm {
+  height: var(--control-h-sm);
+  line-height: var(--control-h-sm);
+  font-size: var(--fs-ui);
+  padding: 0 var(--control-px-sm);
+  border-radius: var(--control-radius-sm);
+}
+.input--lg {
+  height: var(--control-h-lg);
+  line-height: var(--control-h-lg);
+  font-size: var(--fs-body);
+  padding: 0 var(--control-px-lg);
+  border-radius: var(--control-radius-lg);
+}
+
+/* 文本域。横向内边距与输入框同源，纵向用 --space-3：
+   多行控件的高度由内容决定，不该跟着控件档位走。 */
+.textarea {
+  width: 100%;
+  min-height: 104px;
+  padding: var(--space-3) var(--control-px);
+  font: inherit;
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+  color: var(--text-body);
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-input);
+  resize: vertical;
+  transition: border-color var(--motion-color), box-shadow var(--motion-color);
+}
+
+.textarea::placeholder { color: var(--text-muted); }
+.textarea:focus {
+  outline: 0;
+  border-color: var(--border-brand);
+  box-shadow: var(--focus-ring);
+}
+.textarea:disabled { background: var(--surface-subtle); color: var(--text-muted); cursor: not-allowed; }
+
+/* 文本域复用输入框的状态类。
+   必须写成 .textarea.input--error 这种双类选择器，并把规则放在 .textarea 之后：
+   .textarea 的 border 简写会把先前 .input--error 设的 border-color 重置回默认，
+   .textarea:focus 又会把错误态的边框改回品牌色 —— 只写 input--error 在文本域上
+   完全不生效，输入框正常、文本域悄悄是默认灰边。 */
+.textarea.input--error { border-color: var(--color-error-main); }
+.textarea.input--error:focus { border-color: var(--color-error-main); box-shadow: 0 0 0 3px rgba(189, 61, 55, .14); }
+.textarea.input--success { border-color: var(--color-success-main); }
+.textarea.input--success:focus { box-shadow: 0 0 0 3px rgba(39, 138, 71, .14); }
+
+/* 带图标的输入框 */
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* 左侧内边距只给真有 prefix 图标的输入框让位：wrap 里放清除 /
+   眼睛这类右侧按钮时，左侧没有东西，40px 会让文字凭空缩进 ——
+   与无装饰输入框并排时两边内边距不一致（登录卡实测发现）。 */
+.input-wrap:has(.input-wrap__icon) .input { padding-left: 40px; }
+
+.input-wrap__icon {
+  position: absolute;
+  left: var(--space-3);
+  display: flex;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* 带单位 / 后缀 */
+.input-wrap__suffix {
+  position: absolute;
+  right: var(--space-3);
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+.input-wrap--suffix .input { padding-right: 48px; }
+
+/* 多选 / 标签输入：容器要能换行并自动长高
+   （默认的 input-wrap 是单行、固定 40 高） */
+.input-wrap--chips {
+  height: auto;
+  min-height: 40px;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 34px 5px 8px;
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-input);
+  background: var(--surface-card);
+}
+
+/* 下拉：右边要给箭头让位，图标位置也偏右 */
+.input-wrap--select .input { padding-right: 40px; }
+.input-wrap--select .input-wrap__suffix { right: var(--space-3); }
+
+.input-wrap--clear .input { padding-right: 40px; }
+
+/* 清除按钮 */
+.input-wrap__clear {
+  position: absolute;
+  right: var(--space-2);
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-ui);
+  line-height: 1;
+  transition: background-color var(--motion-color);
+}
+.input-wrap__clear:hover { background: var(--border-subtle); color: var(--text-heading); }
+
+/* 密码可见切换（眼睛按钮）。清除与眼睛可并存，清除按钮左移一档；
+   单位与眼睛同传时单位让位（组件不渲染它）。 */
+.input-wrap__toggle {
+  position: absolute;
+  right: var(--space-2);
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+.input-wrap__toggle:hover { background: var(--surface-subtle); color: var(--text-heading); }
+.input-wrap__toggle[aria-pressed="true"] { color: var(--text-heading); }
+.input-wrap--toggle .input { padding-right: 40px; }
+.input-wrap--clear-toggle .input { padding-right: 64px; }
+.input-wrap--clear-toggle .input-wrap__clear { right: calc(var(--space-2) + 24px); }
+
+/* 字数计数 */
+.textarea-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--fs-sm);
+  /* 字符计数与「已填写」是给用户看的正文信息，不是占位符 ——
+     --text-muted 只有 3.03:1，12px 需要 4.5:1 */
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   3. 下拉选择（原生 select 重绘）
+   ============================================================ */
+
+.select {
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 38px 0 var(--control-px);
+  font: inherit;
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+  background-color: var(--surface-card);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-input);
+  appearance: none;
+  cursor: pointer;
+  transition: border-color var(--motion-color), box-shadow var(--motion-color);
+  /* 箭头用两层渐变拼一个 V 画在这里，不用 sprite：它必须取到
+     var(--text-secondary)，才能跟着主题与深色模式走；<use> 塞不进
+     background-image，data URI 又会把颜色写死。
+     ⚠️ 下面这段 background-image 就是箭头本体 —— 任何覆盖它的规则都会让
+       箭头静默消失，右侧 38px 内边距同时失效（文字铺到箭头底下）。 */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
+    linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% + 1px),
+    calc(100% - 13px) calc(50% + 1px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.select:hover:not(:disabled) { border-color: var(--border-strong); }
+.select:focus {
+  outline: 0;
+  border-color: var(--border-brand);
+  box-shadow: var(--focus-ring);
+}
+.select:disabled { background-color: var(--surface-subtle); color: var(--text-muted); cursor: not-allowed; }
+.select--placeholder { color: var(--text-muted); }
+
+/* 自定义下拉的触发器：UiPopover 的根节点是 button，加上这个类就能长得
+   和原生 .select 一样（同样高度、右内边距给箭头让位、左对齐）。
+   箭头用 ::after 画，不塞进 background-image —— 触发器自身常带背景色，
+   混在一起会和 .select 那条「覆盖 background-image 会让箭头消失」的坑撞上。 */
+.select-trigger {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 38px 0 var(--control-px);
+  font: inherit;
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+  text-align: left;
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-input);
+  cursor: pointer;
+  transition: border-color var(--motion-color), box-shadow var(--motion-color);
+}
+.select-trigger:hover { border-color: var(--border-strong); }
+.select-trigger:focus-visible {
+  outline: 0;
+  border-color: var(--border-brand);
+  box-shadow: var(--focus-ring);
+}
+.select-trigger[aria-expanded="true"] { border-color: var(--border-brand); }
+/* 与 .textarea.input--error 同理：.select-trigger 的 border 简写在后面，
+   只写 .input--error 会被它重置回 --border-default，所以必须双类选择器。 */
+.select-trigger.input--error { border-color: var(--color-error-main); }
+.select-trigger.input--error:focus-visible {
+  border-color: var(--color-error-main);
+  box-shadow: 0 0 0 3px rgba(189, 61, 55, .14);
+}
+/* 禁用态要同时认两种：原生 <button disabled>，以及触发器换成
+   div/span 之后的 aria-disabled（UiMultiSelect 用的是 div —— 它的
+   触发器里还有「移除标签」的按钮，套在 button 里是非法的嵌套按钮）。 */
+.select-trigger:disabled,
+.select-trigger[aria-disabled="true"] {
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+.select-trigger:disabled:hover,
+.select-trigger[aria-disabled="true"]:hover { border-color: var(--border-default); }
+
+/* div 触发器没有原生 focus 样式，聚焦靠 tabindex + 焦点环 */
+.select-trigger[role="button"] { cursor: pointer; }
+
+/* 未选择时的占位文字：与原生 .select--placeholder 同一语义 */
+.select-trigger__placeholder { color: var(--text-muted); }
+
+/* 触发器内部要能放下多个标签（多选下拉），所以不能是单行 nowrap */
+.select-trigger { gap: var(--space-1); flex-wrap: wrap; min-height: var(--control-h); height: auto; padding-top: 5px; padding-bottom: 5px; }
+
+/* 面板里的勾选块（多选下拉） */
+.select-trigger .tag { margin: 0; }
+
+.ck {
+  flex: none;
+  width: 16px; height: 16px;
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ck--on {
+  background: var(--action-primary);
+  border-color: var(--action-primary);
+}
+.ck--on::after {
+  content: "";
+  width: 9px; height: 5px;
+  border-left: 2px solid var(--text-on-primary);
+  border-bottom: 2px solid var(--text-on-primary);
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+
+/* 半选：父级下只有一部分子级被勾上。
+   ⚠️ 用一根横杠，不用「勾 + 横杠」—— 两者叠在 16px 的方框里会糊成
+      一团，看起来像勾画坏了。底色与实心勾同一档，三种状态（已勾 /
+      半选 / 未勾）一眼分得出。 */
+.ck--mixed {
+  background: var(--action-primary);
+  border-color: var(--action-primary);
+}
+.ck--mixed::after {
+  content: "";
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--text-on-primary);
+}
+.select-trigger::after {
+  content: "";
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--text-secondary);
+  border-bottom: 1.5px solid var(--text-secondary);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+/* ============================================================
+   4. 按钮
+   ============================================================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-h);
+  padding: 0 var(--control-px);
+  font: inherit;
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 0;
+  border-radius: var(--control-radius);
+  text-decoration: none;
+  transition: background-color var(--motion-color), color var(--motion-color), border-color var(--motion-color);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; pointer-events: none; }
+
+/* 焦点环。与 .icon-btn、a:focus-visible 同一份 --focus-ring ——
+   三处都写同一条，因为按钮的三种写法（btn / icon-btn / 裸 a）出现在
+   同一页上是常态，焦点环不一致会看起来像某个控件坏了。
+   ⚠️ 这条长期缺失：.btn 一直靠浏览器默认 outline，而 a 与 .icon-btn
+      都改成了 --focus-ring。补上后三者一致。 */
+.btn:focus-visible,
+.btn--disabled-link:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+/* 链接形态的禁用：<a> 没有 disabled 属性，只能靠 aria-disabled +
+   pointer-events 拦点击。键盘仍需能聚焦（读屏要能读到这个不可用链接），
+   所以不设 tabindex="-1"。 */
+.btn--disabled-link { opacity: .45; cursor: not-allowed; pointer-events: none; }
+
+/* 按钮内图标：不参与收缩，否则长中文 + 图标时图标会被压扁。 */
+.btn__icon { flex: none; }
+
+/* 主按钮：品牌色底 + 品牌色阴影。
+   --solid-ring 在浅色模式是透明的，深色模式给一条半透明白边 ——
+   深品牌色压在深卡片上亮度几乎相同，没有这条边分不出按钮轮廓。 */
+.btn--primary {
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+  box-shadow: var(--shadow-button), var(--solid-ring);
+}
+.btn--primary:hover { background: var(--action-primary-hover); }
+.btn--primary:active { background: var(--action-primary-active); }
+
+/* 次按钮。
+   底色用 --action-neutral 而不是 --color-neutral-100：原始灰阶在深色
+   模式下不会被覆盖，会得到浅底浅字的 1.28:1。--action-neutral 在浅色
+   下解析成同一个 neutral-100，深色下换成半透明白覆盖层。 */
+.btn--secondary {
+  background: var(--action-neutral);
+  color: var(--text-body);
+}
+.btn--secondary:hover { background: var(--action-neutral-hover); }
+.btn--secondary:active { background: var(--action-neutral-active); }
+
+/* 描边按钮 */
+.btn--outline {
+  background: var(--surface-card);
+  color: var(--text-body);
+  box-shadow: var(--ring);
+}
+.btn--outline:hover { background: var(--surface-subtle); }
+.btn--outline:active { background: var(--action-neutral-active); }
+
+/* 文字按钮 */
+.btn--text {
+  background: transparent;
+  color: var(--text-brand);
+  padding: 0 var(--space-2);
+}
+/* 悬停底同样不能用 --color-primary-50：深色下那是近白色 */
+.btn--text:hover { background: var(--surface-tint); }
+
+/* 危险按钮 */
+.btn--danger { background: var(--color-error-main); color: var(--color-on-main); }
+.btn--danger:hover { background: var(--color-error-text); }
+
+/* 幽灵按钮（深色面上用） */
+.btn--ghost {
+  background: rgba(255, 255, 255, .10);
+  color: #fff;
+  box-shadow: var(--ring-dark);
+}
+.btn--ghost:hover { background: rgba(255, 255, 255, .18); }
+
+/* 尺寸 —— 与输入框同源，同档位必然等高同圆角 */
+.btn--sm {
+  height: var(--control-h-sm);
+  padding: 0 var(--control-px-sm);
+  font-size: var(--fs-ui);
+  border-radius: var(--control-radius-sm);
+}
+.btn--lg {
+  height: var(--control-h-lg);
+  padding: 0 var(--control-px-lg);
+  font-size: var(--fs-body);
+  border-radius: var(--control-radius-lg);
+}
+
+/* 图标按钮：宽度等于同档位的高度，保证是正方形 */
+/* 纯图标：正方形，宽度等于同档位高度。
+   ⚠️ gap 必须归零。.btn 的 gap 是给「图标 + 文字」留的间距；纯图标时
+      内容只有一个图标，但若里层还留着一个空元素，gap 照样生效 ——
+      内容宽变成 图标 + 8，居中后图标左偏 4px（实测 左 8 / 右 16）。
+      组件侧已经用 v-if 不渲染空元素，这里再兜一道：任何情况下纯图标
+      按钮里都不该出现间距。 */
+.btn--icon { width: var(--control-h); padding: 0; gap: 0; }
+.btn--icon.btn--sm { width: var(--control-h-sm); }
+.btn--icon.btn--lg { width: var(--control-h-lg); }
+
+/* 全宽 */
+.btn--block { width: 100%; }
+
+/* 胶囊按钮：筛选、标签切换 */
+.btn--pill { border-radius: var(--radius-pill); }
+
+/* 加载态。
+   ⚠️ 只把 「文字」 设成透明，不能给整个按钮设 color: transparent ——
+      那样 ::after 的转圈（border 用 currentColor）会跟着变透明。
+      旧写法对整个按钮设了 color: transparent !important，再给转圈单独
+      指定白色，结果 btn--text（透明底 + 品牌色字）上的转圈是白字白底，
+      什么都看不见。现在转圈继承按钮自身的 color，六种色调都对。
+   ⚠️ 文字用透明而不是 visibility: hidden —— 后者会把文字从无障碍树里
+      拿掉，读屏用户在加载中就听不到这个按钮叫什么了。 */
+.btn--loading { position: relative; pointer-events: none; }
+.btn--loading .btn__label { color: transparent; }
+.btn--loading .btn__icon { opacity: 0; }
+.btn--loading::after {
+  content: "";
+  position: absolute;
+  width: 15px; height: 15px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin .6s linear infinite;
+}
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   5. 按钮组 / 分段控件
+   ─────────────────────────────────────────────────────────
+   整体一个容器包住，用 gap:1px + 背景色露底 做出分隔线，
+   比给每个按钮加 border 更干净，也没有双边框问题。
+   ============================================================ */
+
+.btn-group {
+  display: inline-flex;
+  background: var(--border-subtle);
+  border-radius: var(--radius-input);
+  padding: 1px;
+  gap: 1px;
+  overflow: hidden;
+}
+
+.btn-group .btn {
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--surface-card);
+  color: var(--text-body);
+  font-weight: var(--fw-regular);
+}
+.btn-group .btn:hover { background: var(--surface-subtle); }
+.btn-group .btn:first-child { border-radius: calc(var(--radius-input) - 1px) 0 0 calc(var(--radius-input) - 1px); }
+.btn-group .btn:last-child { border-radius: 0 calc(var(--radius-input) - 1px) calc(var(--radius-input) - 1px) 0; }
+.btn-group .btn[aria-pressed="true"] {
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+  font-weight: var(--fw-medium);
+}
+
+/* 分段控件的选中态为什么是实心品牌块
+   ─────────────────────────────────────────────────────────
+   选中态必须够显眼 —— 它是这个控件唯一要传达的信息。
+
+   早先是「选中项换成 --surface-card 白块浮起」，实测不成立：
+   亮色下白块压 --surface-subtle 是 1.10:1，而这组控件通常放在白卡片里，
+   白块与卡片同色（1.00:1），只能靠 6% 的投影辨认；暗色下方向还反了
+   （选中块比轨道更暗，读作凹陷）。于是同一控件在深浅色下有两套相反的
+   空间隐喻，都不明显。
+
+   改成实心品牌块后与 .btn--primary、.checkline__item[checked]、
+   .tabs__list--pill[aria-selected] 共用同一套「选中 = 品牌实心」的语言。
+
+   ⚠️ 选中态只靠底色表达，不加描边。代价是深色下有几套深色预置
+      （胭脂红 / 晶石紫 / 皇家紫 / 星灰绿 / 洒蓝）的实心色与轨道几乎
+      同亮度，选中块在这些主题下不明显 —— 这是选定「只用底色」时
+      接受的边界，不要靠加白边去补。要改就从预置色值本身入手。
+
+   ⚠️ 选中项不参与 hover 变色：它也是悬停目标，但点了不会变化，
+      变色会暗示「可以点」。
+
+   ⚠️ 上面这段不能写成紧贴规则的长注释 —— build-class-index 会把最近的
+      注释整段搬进 classes.html 的说明列，把表格撑成一整屏。所以另起一行
+      短注释做说明。 */
+
+/* 分段控件：整体是填充底，选中项是实心品牌块 */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--surface-subtle);
+  border-radius: var(--radius-lg);
+}
+.segmented__item {
+  border: 0;
+  font: inherit;
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  color: var(--text-secondary);
+  background: transparent;
+  padding: 6px 16px;
+  border-radius: calc(var(--radius-lg) - 3px);
+  cursor: pointer;
+  transition: background-color var(--motion-color), color var(--motion-color);
+  white-space: nowrap;
+}
+/* 选中项也是悬停目标，但点了不会变化 —— 所以它不参与 hover 变色，
+   否则会暗示「可以点」。 */
+.segmented__item:hover:not(:disabled):not([aria-pressed="true"]):not([aria-selected="true"]) {
+  color: var(--text-heading);
+}
+/* 选中项同时支持两种语义写法：
+   aria-pressed  切换状态（全部/在售/已下架）
+   aria-selected 切换视图 —— 用 role="tab" 时该写这个 */
+.segmented__item[aria-pressed="true"],
+.segmented__item[aria-selected="true"] {
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+}
+/* 焦点环是键盘可达性的必需品，不是装饰边框 —— 与选中块无关，只在
+   键盘聚焦时出现。 */
+.segmented__item:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+/* 禁用项。用整块透明度而不是只换文字色 —— 分段控件的当前值可能恰好是一个
+   被禁用的选项，那条规则会同时压暗品牌块与文字；只改 color 的话，选中态的
+   实心块仍是全亮，看起来完全可用（点了没反应）。透明度对「有没有选中」都
+   成立，所以写在选中态之后、且不覆盖 background。 */
+.segmented__item:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   6. 复选框 / 单选
+   ============================================================ */
+
+.choice {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  cursor: pointer;
+  font-size: var(--fs-ui);
+  line-height: 1.6;
+  color: var(--text-body);
+}
+.choice--disabled { cursor: not-allowed; color: var(--text-muted); }
+
+/* 隐藏原生控件但保留可访问性 */
+.choice__input {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.choice__mark {
+  flex: none;
+  width: 18px; height: 18px;
+  margin-top: 2px;
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--motion-color), border-color var(--motion-color), box-shadow var(--motion-color);
+}
+.choice__mark--radio { border-radius: 50%; }
+
+/* 勾：用旋转的边框画，不用图标字体 */
+.choice__mark::after {
+  content: "";
+  width: 9px; height: 5px;
+  border-left: 2px solid var(--text-on-primary);
+  border-bottom: 2px solid var(--text-on-primary);
+  transform: rotate(-45deg) scale(0);
+  transition: transform var(--motion-move);
+  margin-top: -2px;
+}
+.choice__mark--radio::after {
+  width: 7px; height: 7px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text-on-primary);
+  margin-top: 0;
+}
+
+.choice:hover .choice__mark { border-color: var(--border-brand); }
+
+.choice__input:checked + .choice__mark {
+  background: var(--action-primary);
+  border-color: var(--action-primary);
+}
+.choice__input:checked + .choice__mark::after { transform: rotate(-45deg) scale(1); }
+.choice__input:checked + .choice__mark--radio::after { transform: scale(1); }
+
+/* 半选：全选框在「部分行已勾」时的形态。实心底 + 横杠，与树勾选的
+   ck--mixed 同形 —— 三种状态（未勾 / 半选 / 全勾）一眼分得出。
+   横杠要清掉勾的旋转与边框，否则出来是一根斜线。 */
+.choice__input:indeterminate + .choice__mark {
+  background: var(--action-primary);
+  border-color: var(--action-primary);
+}
+.choice__input:indeterminate + .choice__mark::after {
+  transform: none;
+  width: 8px;
+  height: 2px;
+  border: 0;
+  border-radius: 1px;
+  background: var(--text-on-primary);
+  margin-top: 0;
+}
+
+.choice__input:focus-visible + .choice__mark { box-shadow: var(--focus-ring); }
+
+.choice__input:disabled + .choice__mark {
+  background: var(--surface-subtle);
+  border-color: var(--border-subtle);
+}
+.choice__input:checked:disabled + .choice__mark {
+  background: var(--control-disabled);
+  border-color: var(--control-disabled);
+}
+
+/* 单选组：纵向排列 */
+.choice-group { display: flex; flex-direction: column; gap: var(--space-3); }
+.choice-group--row { flex-direction: row; flex-wrap: wrap; gap: var(--space-5); }
+
+/* 卡片式选择的容器。默认自适应列数；传了 columns 由内联样式改成固定列数 */
+.choice-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(266px, 100%), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* 卡片式选择：适合品类、方案这类需要说明的选项 */
+.choice-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-media);
+  cursor: pointer;
+  transition: border-color var(--motion-color), background-color var(--motion-color), box-shadow var(--motion-color);
+}
+.choice-card:hover { border-color: var(--border-strong); }
+.choice-card--disabled {
+  background: var(--surface-subtle);
+  cursor: not-allowed;
+  opacity: .7;
+}
+.choice-card--disabled:hover { border-color: var(--border-default); }
+.choice-card__input { position: absolute; opacity: 0; width: 0; height: 0; }
+.choice-card__body { flex: 1; min-width: 0; }
+.choice-card__title { font-size: var(--fs-ui); font-weight: var(--fw-semibold); color: var(--text-heading); }
+.choice-card__desc { font-size: var(--fs-sm); color: var(--text-secondary); margin-top: 3px; line-height: 1.6; }
+.choice-card:has(.choice-card__input:checked) {
+  border-color: var(--border-brand);
+  background: var(--surface-tint);
+  box-shadow: 0 0 0 1px var(--border-brand);
+}
+.choice-card:has(.choice-card__input:focus-visible) { box-shadow: var(--focus-ring); }
+
+/* ============================================================
+   7. 开关
+   ─────────────────────────────────────────────────────────
+   尺寸：轨道 44×24，滑块 18，移动 20px
+   ============================================================ */
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+}
+.switch--disabled { cursor: not-allowed; color: var(--text-muted); }
+.switch__input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+.switch__track {
+  position: relative;
+  flex: none;
+  width: 44px; height: 24px;
+  background: var(--control-track);
+  border-radius: var(--radius-pill);
+  transition: background-color var(--motion-move);
+}
+.switch__track::after {
+  content: "";
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 18px; height: 18px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(10, 10, 10, .18);
+  transition: transform var(--motion-move);
+}
+.switch:hover .switch__track { background: var(--control-track-hover); }
+.switch__input:checked + .switch__track { background: var(--action-primary); }
+.switch:hover .switch__input:checked + .switch__track { background: var(--action-primary-hover); }
+.switch__input:checked + .switch__track::after { transform: translateX(20px); }
+.switch__input:focus-visible + .switch__track { box-shadow: var(--focus-ring); }
+.switch__input:disabled + .switch__track { background: var(--surface-subtle); }
+.switch__input:checked:disabled + .switch__track { background: var(--control-disabled); }
+
+/* 小号 */
+.switch--sm .switch__track { width: 36px; height: 20px; }
+.switch--sm .switch__track::after { width: 14px; height: 14px; }
+.switch--sm .switch__input:checked + .switch__track::after { transform: translateX(16px); }
+
+/* ============================================================
+   8. 标签页
+   ============================================================ */
+
+.tabs { display: flex; flex-direction: column; gap: var(--space-5); }
+
+.tabs__list {
+  display: flex;
+  gap: var(--space-6);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs__list::-webkit-scrollbar { display: none; }
+
+.tabs__tab {
+  position: relative;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  color: var(--text-secondary);
+  padding: var(--space-3) 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--motion-color);
+}
+.tabs__tab:hover { color: var(--text-heading); }
+/* 键盘焦点必须可见 —— 标签页是 roving tabindex，焦点在哪个 tab
+   上完全靠视觉提示，没有焦点环键盘用户就找不到位置 */
+.tabs__tab:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+.tabs__tab[aria-selected="true"] { color: var(--text-heading); font-weight: var(--fw-semibold); }
+
+/* 禁用项：已存在但不可用。
+   ⚠️ 用 --text-muted 而不是 --text-faint：禁用的东西本来就该看起来
+      不能点，这里与「可点但明显次要」是两回事。
+   ⚠️ 不用 opacity 整体降低 —— 那会把计数角标一起弄淡，
+      而角标上的数字仍然是有效信息（「这一项下面有多少条」）。 */
+.tabs__tab--disabled,
+.tabs__tab--disabled:hover {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+/* 禁用项不画下划线：那条线是「当前项」的标记 */
+.tabs__tab--disabled::after { display: none; }
+/* 下划线用伪元素，比 border 好控制位置与圆角 */
+.tabs__tab::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  background: var(--border-brand);
+  border-radius: 1px 1px 0 0;
+  transform: scaleX(0);
+  transition: transform var(--motion-move);
+}
+.tabs__tab[aria-selected="true"]::after { transform: scaleX(1); }
+
+/* 药丸式标签页 */
+/* 药丸的圆角是半高（约 16px），间隔必须明显大于它才不会相切。
+   12px 是「看得出是两个独立药丸」的最小值，再小就粘在一起。 */
+.tabs__list--pill { border-bottom: 0; gap: var(--space-3); }
+.tabs__list--pill .tabs__tab {
+  padding: 7px 15px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+}
+.tabs__list--pill .tabs__tab::after { display: none; }
+.tabs__list--pill .tabs__tab[aria-selected="true"] {
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+}
+
+/* ============================================================
+   9. 标签 / 徽章
+   ============================================================ */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 3px 9px;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: 1.5;
+  border-radius: var(--radius-badge);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+/* 品牌标签的底用 --surface-tint-2：浅色下它就是 primary-100，
+   深色下换成同色相的深底，与 --text-on-tint 配对成立。
+   直接用 --color-primary-100 会在深色下得到浅底浅字（1.24:1）。 */
+.tag--brand { background: var(--surface-tint-2); color: var(--text-on-tint); }
+/* 语义标签的四档与「颜色」页第 05 节的四种语义色一一对应。
+   ⚠️ 底用 bg 档、字用 text 档，「不要用 main 档做底压白字」 ——
+      警告 main 配白字只有 3.70:1，正文不够 AA（见颜色页的限制说明）。
+   ⚠️ info 这一档补得较晚：语义色系统与 Toast 一直是四档，
+      只有标签缺了「信息」，写「已同步」「处理中」这类中性提示时
+      无处可归，只能借用 brand（而 brand 会随主色变，语义应该是固定的）。 */
+.tag--success { background: var(--color-success-bg); color: var(--color-success-text); }
+.tag--warning { background: var(--color-warning-bg); color: var(--color-warning-text); }
+.tag--error { background: var(--color-error-bg); color: var(--color-error-text); }
+.tag--info { background: var(--color-info-bg); color: var(--color-info-text); }
+
+/* 可删除标签 */
+.tag__remove {
+  position: relative;   /* 供 ::after 定位（撑开点击区用） */
+  border: 0;
+  background: none;
+  padding: 0;
+  width: 14px; height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  color: inherit;
+  opacity: .6;
+  font-size: var(--fs-ui);
+  line-height: 1;
+}
+.tag__remove:hover { opacity: 1; background: rgba(0, 0, 0, .08); }
+
+/* 视觉尺寸保持 14px（标签本身很小，做大就喧宾夺主），但点击区靠伪元素
+   撑到 24×24 —— WCAG 2.2 的 Target Size (Minimum) 底线。
+   不这么做的话，14px 的目标在触屏上几乎点不中，而且会误触旁边的标签。
+   ⚠️ 标签内的小按钮做不到 44px（会盖住相邻标签），24px 是这类
+      行内删除按钮的合理折中；真正的表单控件仍按 40/44px 要求。 */
+.tag__remove::after {
+  content: "";
+  position: absolute;
+  inset: -5px;          /* 14 + 5×2 = 24 */
+  border-radius: 50%;
+}
+
+/* ============================================================
+   10. 反馈：空状态 / 加载 / 提示
+   ============================================================ */
+
+.empty {
+  padding: var(--space-10) var(--space-6);
+  text-align: center;
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
+.empty__title { margin: 0; margin-top: var(--space-3); font-size: var(--fs-body); font-weight: var(--fw-semibold); color: var(--text-heading); }
+/* 说明单独限宽：空状态常被放进整个内容区，不加约束时 14px 一行能排
+   七十多个汉字，长说明读起来很累。60ch 约 40 个汉字，与正文行宽同一
+   量级；margin-inline: auto 让它在宽容器里保持居中。 */
+.empty__desc {
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+  /* 标题与说明都可能是 <p>（属性）或 <div>（插槽），先清掉浏览器默认
+     外边距，只留间距令牌 —— 否则插槽版会多出 16px 上下边距。 */
+  margin: 0 auto;
+  margin-top: var(--space-2);
+  line-height: 1.7;
+  max-width: 60ch;
+}
+/* 操作区：空状态要给出「现在能做什么」，否则用户只能干看着。
+   用 flex 行接住「一个或两个动作」：多个按钮并排居中、间距统一，
+   单个按钮时与文字居中的效果一致。 */
+.empty__action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* 骨架块：由内联样式或下面的形状类定宽高，这里只管底色与微光动画 */
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-subtle) 25%, var(--border-subtle) 37%, var(--surface-subtle) 63%);
+  background-size: 400% 100%;
+  border-radius: var(--radius-sm);
+  animation: sk-shimmer 1.4s ease infinite;
+}
+@keyframes sk-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* 骨架屏的两种基础形状：媒体位与文字行。
+   形状要贴近真实内容，所以高度写成类而不是让页面各自写行内值。 */
+.skeleton--media {
+  height: 112px;
+  border-radius: 0;   /* 贴住卡片顶边，与外层圆角一致 */
+}
+.skeleton--line { height: 15px; width: 62%; }
+.skeleton--line-sm { height: 12px; width: 88%; margin-top: 9px; }
+.skeleton--line-xs { height: 12px; width: 44%; margin-top: 7px; }
+
+/* .toast 的样式在 components-overlay.css —— 静态示例与浮动提示
+   共用一套类，否则文档里的样子和真实组件会对不上。 */
+
+/* ============================================================
+   11. 分页
+   ============================================================ */
+
+/* 间距与圆角对齐：项是 8px 圆角，间隔就不能小于 8px。
+   之前用 4px，当前页的实心块与相邻 hover 项的圆角会在中间相切，
+   看起来像两个块被咬掉一角。
+   ⚠️ 必须允许换行：9 项分页在 320px 容器里约 386px 宽，
+      不换行会把整个页面撑出横向滚动（实测 404 > 320）。 */
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.pagination__item {
+  min-width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  padding: 0 var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  color: var(--text-body);
+  background: transparent;
+  border: 0;
+  border-radius: var(--control-radius-sm);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+.pagination__item:hover:not(:disabled) { background: var(--surface-subtle); }
+.pagination__item[aria-current="page"] { background: var(--action-primary); color: var(--text-on-primary); }
+.pagination__item:disabled { color: var(--text-muted); cursor: not-allowed; }
+.pagination__ellipsis { color: var(--text-secondary); padding: 0 var(--space-1); }
+
+/* 每页条数选择器。
+   ⚠️ 用原生 <select> 而不复用 .select 的触发器：分页是密集控件区，
+      一个浮层下拉会把整行的高度撑起来。原生 select 在系统面板里展开，
+      不参与行内布局。
+   ⚠️ 宽度按内容给（fit-content），不要让它吃掉剩余空间 ——
+      右侧的「跳至」输入框才是该占位置的那个。 */
+.pagination__select {
+  height: var(--control-h-sm);
+  padding: 0 var(--space-2);
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--control-radius-sm);
+  cursor: pointer;
+}
+
+.pagination__select:hover { border-color: var(--border-brand); }
+
+.pagination__select:focus-visible {
+  outline: 0;
+  border-color: var(--border-brand);
+  box-shadow: var(--focus-ring);
+}
+
+/* 跳页：标签 + 输入框并排，与页码按钮同高 */
+.pagination__jump {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pagination__jump-label {
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* ⚠️ 宽度按「最多几位数」给。用 100% 会让它把整行撑开，
+   而分页的输入框只需要装下 3–4 位数字。 */
+.pagination__jump-input {
+  width: 4.5em;
+  height: var(--control-h-sm);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   12. 复选/单选：紧凑行内
+   ============================================================ */
+
+/* 选项是胶囊、选中后整块填色，相邻两项的圆头容易显得挤。
+   高度取小号控件档（32px）：它是筛选栏里的密集控件，不是正文里的标签。
+   此前靠 7px 上下内边距撑到 40.5px —— 和默认号输入框一样高，一排筛选项
+   会占掉半行，也让它比同页任何胶囊都大（.tag 24px、分段项 36.5px）。
+   间距 8px：胶囊变矮后 12px 会显得松散。 */
+.checkline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+/* 胶囊既是多选模式的 <label>（包着隐藏 checkbox），也是单选模式的
+   <button>。两者共用这套外观，所以 button 的浏览器默认样式要抹掉 ——
+   否则单选模式下会出现系统按钮的灰底、内边距与字体。 */
+.checkline__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-h-sm);
+  padding: 0 var(--control-px-sm);
+  font: inherit;
+  font-size: var(--fs-ui);
+  line-height: 1;
+  color: var(--text-body);
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: border-color var(--motion-color), background-color var(--motion-color), color var(--motion-color);
+}
+.checkline__item:hover:not(:has(input:disabled)):not(:disabled) { border-color: var(--border-strong); }
+.checkline__item input { position: absolute; opacity: 0; width: 0; height: 0; }
+/* 选中态两种写法都要认：
+     :has(input:checked)   多选模式的 checkbox
+     [aria-pressed=true]   单选模式的 button */
+.checkline__item:has(input:checked),
+.checkline__item[aria-pressed="true"] {
+  background: var(--action-primary);
+  border-color: var(--action-primary);
+  color: var(--text-on-primary);
+  font-weight: var(--fw-medium);
+}
+.checkline__item:has(input:focus-visible),
+.checkline__item:focus-visible { box-shadow: var(--focus-ring); }
+.checkline__item:focus-visible { outline: 0; }
+/* 禁用项。与分段控件同一套口径：整块压到 45% 不透明度，光标变禁止符。
+   只改文字色不够 —— 未选中的胶囊本来就是暗色文字，两者会看不出来。
+   用透明度而不是覆盖 background，是为了让「已选中但被禁用」仍显示选中块。 */
+.checkline__item:has(input:disabled),
+.checkline__item:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   13. 文件上传
+   ─────────────────────────────────────────────────────────
+   两种形态：
+     .upload  整块拖拽区 —— 用于独立的上传步骤
+     .thumb   缩略图网格 —— 用于图片，能预览
+   文件列表 .file 两种都能配。
+   ============================================================ */
+
+.upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-6);
+  background: var(--surface-card);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color var(--motion-color), background-color var(--motion-color);
+}
+
+.upload:hover { border-color: var(--border-brand); background: var(--surface-tint); }
+.upload__icon { color: var(--text-muted); transition: color var(--motion-color); }
+.upload:hover .upload__icon,
+.upload--over .upload__icon { color: var(--border-brand); }
+
+/* 拖拽悬停：虚线变实线，边界更明确 */
+.upload--over {
+  border-color: var(--border-brand);
+  border-style: solid;
+  background: var(--surface-tint);
+}
+
+.upload__title { font-size: var(--fs-ui); font-weight: var(--fw-medium); color: var(--text-heading); line-height: 1.5; }
+.upload__title em {
+  font-style: normal;
+  color: var(--text-brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.upload__hint { font-size: var(--fs-sm); color: var(--text-secondary); line-height: 1.6; }
+
+.upload--error { border-color: var(--color-error-main); border-style: solid; }
+.upload--error .upload__icon { color: var(--color-error-main); }
+
+.upload--disabled {
+  background: var(--surface-subtle);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+}
+.upload--disabled .upload__title,
+.upload--disabled .upload__icon { color: var(--text-muted); }
+
+/* 紧凑型 */
+.upload--sm { padding: var(--space-5) var(--space-4); }
+.upload--sm .upload__title { font-size: var(--fs-ui); }
+.upload--sm .upload__hint { font-size: var(--fs-sm); }
+
+/* ---------- 文件列表 ---------- */
+.filelist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-input);
+}
+
+.file__icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  font-family: var(--font-mono);
+  letter-spacing: .02em;
+}
+.file__icon--img { background: var(--surface-tint-2); color: var(--text-on-tint); }
+.file__icon--ok { background: var(--color-success-bg); color: var(--color-success-text); }
+.file__icon--err { background: var(--color-error-bg); color: var(--color-error-text); }
+
+.file__body {
+  flex: 1;
+  min-width: 0;
+  /* 内部是 span，必须显式设为块级。否则文件名和大小会挤在一行，
+     而且行内元素的上下 margin 无效。 */
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.file__name {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  color: var(--text-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file__meta { font-size: var(--fs-sm); color: var(--text-secondary); margin-top: 1px; }
+.file__meta--err { color: var(--color-error-text); }
+.file__meta--ok { color: var(--color-success-text); }
+
+.file__remove {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  /* × 是可读字符（虽有 aria-label，视觉上仍是一个符号）——
+     禁用档压白底只有 3.03:1，看起来像「点了没反应」。 */
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: var(--fs-ui);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+.file__remove:hover { background: var(--color-error-bg); color: var(--color-error-text); }
+
+/* ---------- 进度条（文件上传、表单提交、长任务都能用） ---------- */
+
+/* 两档高度。sm 用于表格行内与文件列表（挤在文字旁边），
+   md 用于大面积等待（整页加载、批量导入）。 */
+.progress {
+  --progress-h: 4px;
+
+  height: var(--progress-h);
+  background: var(--surface-subtle);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.progress--sm { --progress-h: 4px; }
+.progress--md { --progress-h: 8px; }
+
+.progress__bar {
+  display: block;   /* span 默认行内，height 不生效 —— 不写这行填充看不见 */
+  /* 进度值走 --pct：内联只传一个数，样式仍然全在 CSS 里。
+     直接写 style="width:62%" 在 CSP（style-src 不含 unsafe-inline）下会被拦。 */
+  width: var(--pct, 0%);
+  height: 100%;
+  background: var(--action-primary);
+  border-radius: var(--radius-pill);
+  transition: width var(--motion-progress);
+}
+.progress__bar--success { background: var(--color-success-main); }
+.progress__bar--error { background: var(--color-error-main); }
+
+/* 文件内的迷你进度条 */
+.file .progress { display: block; margin-top: 6px; }
+
+/* ---------- 图片缩略图网格 ---------- */
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.thumb {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: var(--radius-media);
+  overflow: hidden;
+  background: var(--surface-subtle);
+  border: var(--border-width) solid var(--border-subtle);
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.thumb__remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(10, 10, 10, .62);
+  color: #fff;
+  cursor: pointer;
+  font-size: var(--fs-ui);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--motion-color), background-color var(--motion-color);
+}
+.thumb:hover .thumb__remove,
+.thumb__remove:focus-visible { opacity: 1; }
+.thumb__remove:hover { background: var(--color-error-main); }
+
+/* 添加按钮：与缩略图同尺寸 */
+.thumb--add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-style: dashed;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  transition: border-color var(--motion-color), color var(--motion-color), background-color var(--motion-color);
+}
+.thumb--add:hover {
+  border-color: var(--border-brand);
+  color: var(--text-brand);
+  background: var(--surface-tint);
+}
+
+/* 上传中：白色遮罩 + 转圈 */
+.thumb--loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, .74);
+}
+.thumb--loading::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 2px solid var(--border-brand);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin .6s linear infinite;
+}
+
+/* ============================================================
+   14. 数字步进器
+   ─────────────────────────────────────────────────────────
+   结构：.stepper-row > .stepper > .stepper__btn + .stepper__input + .stepper__btn
+                              + .stepper__suffix（在框外）
+   输入框用 type="number" 但隐藏原生上下箭头，否则会双重步进。
+   ============================================================ */
+
+/* 按钮组与单位的横排。
+   ⚠️ align-self: flex-start 是必需的：UiField 的 .field 是 flex column，
+      子项默认 stretch；而 flex 子项还会被 blockify —— .stepper 上写
+      display: inline-flex 会被算成 flex，宽度照样被拉满整行，
+      右侧就多出一大段空白边框。 */
+.stepper-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: stretch;
+  height: var(--control-h);
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-input);
+  overflow: hidden;
+  transition: border-color var(--motion-color), box-shadow var(--motion-color);
+}
+.stepper:hover { border-color: var(--border-strong); }
+.stepper:focus-within {
+  border-color: var(--border-brand);
+  box-shadow: var(--focus-ring);
+}
+
+.stepper__btn {
+  width: 38px;
+  flex: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-body);
+  font-size: var(--fs-body);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--motion-color), color var(--motion-color);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stepper__btn:hover:not(:disabled) { background: var(--surface-subtle); }
+.stepper__btn:active:not(:disabled) { background: var(--action-neutral-active); }
+.stepper__btn:disabled { color: var(--text-muted); cursor: not-allowed; }
+
+.stepper__input {
+  width: 58px;
+  flex: none;
+  border: 0;
+  border-left: var(--border-width) solid var(--border-subtle);
+  border-right: var(--border-width) solid var(--border-subtle);
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  color: var(--text-heading);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+/* 隐藏原生上下箭头 —— 否则会和自绘的 +/- 重复 */
+.stepper__input::-webkit-outer-spin-button,
+.stepper__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper__input:focus { outline: 0; }
+
+/* 单位在按钮组外面：它是字段的单位说明，不是可点控件的一部分。
+   放在框内会让右侧多出一段空白边框，也让人以为能点。 */
+.stepper__suffix {
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.stepper--disabled { background: var(--surface-subtle); }
+.stepper--disabled .stepper__input { color: var(--text-muted); }
+.stepper--disabled .stepper__btn { color: var(--text-muted); }
+/* 整组禁用时单位一起变淡，否则会像唯一还活着的元素 */
+.stepper-row:has(.stepper--disabled) .stepper__suffix { color: var(--text-muted); }
+
+.stepper--sm { height: var(--control-h-sm); border-radius: var(--control-radius-sm); }
+.stepper--sm .stepper__btn { width: var(--control-h-sm); font-size: var(--fs-ui); }
+.stepper--sm .stepper__input { width: 48px; font-size: var(--fs-ui); }
+
+.stepper--lg { height: var(--control-h-lg); border-radius: var(--control-radius-lg); }
+.stepper--lg .stepper__btn { width: 44px; font-size: var(--fs-lead); }
+.stepper--lg .stepper__input { width: 66px; font-size: var(--fs-body); }
+
+/* ============================================================
+   15. 滑块
+   ─────────────────────────────────────────────────────────
+   单值用原生 range 重绘。
+   区间用两个 range 重叠 + 下层自绘轨道 —— 这是标准做法，
+   因为原生没有双滑块控件。
+   已填充部分靠 --slider-pct 控制（单值）或 --slider-l/--slider-r（区间），
+   实现时由 JS 更新这些变量。
+   ============================================================ */
+
+.slider { width: 100%; max-width: 420px; }
+
+.slider__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.slider__value {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+}
+.slider__range-label { font-size: var(--fs-sm); color: var(--text-secondary); }
+
+/* ---------- 单值 ---------- */
+.slider input[type="range"] {
+  --slider-pct: 50%;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  display: block;
+}
+
+/* WebKit */
+.slider input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    to right,
+    var(--action-primary) 0 var(--slider-pct),
+    var(--surface-subtle) var(--slider-pct) 100%
+  );
+}
+.slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;   /* (6 - 18) / 2 */
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--action-primary);
+  box-shadow: 0 1px 3px rgba(10, 10, 10, .18);
+  transition: transform var(--motion-press), box-shadow var(--motion-press);
+}
+.slider input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.08); }
+.slider input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.14); }
+.slider input[type="range"]:focus-visible { outline: 0; }
+.slider input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: var(--focus-ring); }
+
+/* Firefox */
+.slider input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+}
+.slider input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--action-primary);
+}
+.slider input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--action-primary);
+  box-shadow: 0 1px 3px rgba(10, 10, 10, .18);
+}
+
+/* 禁用 */
+.slider--disabled input[type="range"] { cursor: not-allowed; }
+.slider--disabled input[type="range"]::-webkit-slider-thumb {
+  border-color: var(--border-strong);
+  transform: none;
+}
+.slider--disabled input[type="range"]::-webkit-slider-runnable-track {
+  background: var(--surface-subtle);
+}
+.slider--disabled .slider__value { color: var(--text-muted); }
+
+/* 刻度 */
+.slider__ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  font-size: var(--fs-xs);
+  /* 刻度数字是量程信息，读不出来就没法选 —— 不能用 --text-muted */
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 区间（双滑块） ---------- */
+.range2 {
+  position: relative;
+  height: 20px;
+}
+.range2__track {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--surface-subtle);
+  border-radius: var(--radius-pill);
+}
+.range2__fill {
+  position: absolute;
+  top: 7px;
+  height: 6px;
+  background: var(--action-primary);
+  border-radius: var(--radius-pill);
+  /* 起止位置由 JS 写成这两个变量，样式不散落到 HTML 里 */
+  left: var(--range-from, 0%);
+  right: var(--range-to, 0%);
+}
+.range2 input[type="range"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: none;   /* 轨道不接收事件，只有滑块接收 */
+  /* 两端重叠时，左端要能拿到点击 —— 否则被压住的那端拖不动 */
+  z-index: 1;
+}
+.range2 input[type="range"]:first-of-type { z-index: 2; }
+.range2 input[type="range"]::-webkit-slider-runnable-track {
+  height: 20px;
+  background: transparent;
+}
+.range2 input[type="range"]::-webkit-slider-thumb {
+  pointer-events: auto;   /* 滑块要能拖 */
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;        /* (20 - 18) / 2 */
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--action-primary);
+  box-shadow: 0 1px 3px rgba(10, 10, 10, .18);
+  cursor: grab;
+  transition: transform var(--motion-press);
+}
+.range2 input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.08); }
+.range2 input[type="range"]:focus-visible { outline: 0; }
+.range2 input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: var(--focus-ring); }
+
+.range2 input[type="range"]::-moz-range-track { height: 20px; background: transparent; }
+.range2 input[type="range"]::-moz-range-thumb {
+  pointer-events: auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--action-primary);
+  box-shadow: 0 1px 3px rgba(10, 10, 10, .18);
+  cursor: grab;
+}
+
+/* ============================================================
+   16. 移动端：触摸目标放大
+   ─────────────────────────────────────────────────────────
+   滑块、步进器在桌面可以做得紧凑，但手机上手指点不准。
+   苹果人机界面指南要求触摸目标 ≥44px。
+   ⚠️ 滑块的做法是「放大 input 高度」而不是放大视觉——
+      input 本身透明，只有 track 和 thumb 可见，
+      所以触摸区域变大而观感不变。
+   ============================================================ */
+@media (max-width: 767px), (pointer: coarse) {
+  /* 两个条件任一命中就放大触摸目标：
+       max-width: 767px  → 手机
+       pointer: coarse   → 任何触摸设备，包括 iPad（768px、1024px）
+                           和触屏笔记本。
+     只按宽度判断会漏掉 iPad —— 它比手机宽，但一样是用手指点。 */
+
+  /* 输入框 / 下拉 / 自定义下拉触发器 / 按钮：小号与默认号都提到触摸底线。
+     大号控件（48px）已经超过 44，不压回来，用 :not() 排除。
+     三档共用 --control-h-touch，避免各自写死一个 44。 */
+  .input:not(.input--lg),
+  .select,
+  .select-trigger { height: var(--control-h-touch); line-height: var(--control-h-touch); }
+  .select-trigger { padding-right: 38px; }   /* 高度取 44 后仍要给箭头留位 */
+  .btn:not(.btn--lg) { height: var(--control-h-touch); }
+  .btn--icon:not(.btn--lg) { width: var(--control-h-touch); }
+
+  /* 步进器：触摸底线 + 上下各 1px 边框。
+     直接设 44px 的话内容区只有 42px，仍不达标。 */
+  .stepper { height: calc(var(--control-h-touch) + 2px); }
+  .stepper__btn { width: var(--control-h-touch); }
+
+  /* 单值滑块：input 加高到 44px，thumb 加大 */
+  .slider input[type="range"] { height: 44px; }
+  .slider input[type="range"]::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+    margin-top: -9px;   /* (6 - 24) / 2，相对 track 居中 */
+  }
+  .slider input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; }
+
+  /* 区间滑块：同上，track 撑满 44px 作为触摸层 */
+  .range2 { height: 44px; }
+  .range2__track,
+  .range2__fill { top: 19px; }   /* (44 - 6) / 2 */
+  .range2 input[type="range"] { height: 44px; }
+  .range2 input[type="range"]::-webkit-slider-runnable-track { height: 44px; }
+  .range2 input[type="range"]::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+    margin-top: 10px;   /* (44 - 24) / 2 */
+  }
+  .range2 input[type="range"]::-moz-range-track { height: 44px; }
+
+  /* 复选框/单选：整个标签行撑到 44px。
+     移动端改成垂直居中（桌面是 flex-start 对齐首行文字），
+     因为选项名通常很短，居中更整齐也更易点。 */
+  .choice {
+    min-height: 44px;
+    align-items: center;
+    padding-block: 0;
+  }
+  .choice__mark { width: 20px; height: 20px; margin-top: 0; }
+  .choice__mark::after { width: 10px; height: 6px; }
+  .choice__mark--radio::after { width: 8px; height: 8px; }
+
+  /* 筛选胶囊：视觉保持 32px，点击区单独撑到触摸底线。
+     不能直接改高度 —— 筛选栏里一排 44px 高的胶囊会占掉两行高度；
+     用 padding-block 撑开点击区、再用负 margin 抵消排版占位，
+     就能做到「看起来 32、点起来 44」。 */
+  .checkline__item {
+    position: relative;
+    height: var(--control-h-sm);
+  }
+  .checkline__item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: var(--control-h-touch);
+  }
+
+  /* 开关：整行撑到 44px */
+  .switch { min-height: 44px; }
+  .switch__track { width: 48px; height: 26px; }
+  .switch__track::after { width: 20px; height: 20px; }
+  .switch__input:checked + .switch__track::after { transform: translateX(22px); }
+
+  /* 文件列表的删除按钮：44×44，行高随之增加到 60px 左右。
+     移动端文件列表项本来就该更高，顺带解决误触。 */
+  .file__remove { width: 44px; height: 44px; font-size: var(--fs-body); }
+  .file { padding-block: 6px; }   /* 补偿按钮变高，避免行过于臃肿 */
+}
+
+/* ============================================================
+   17. 数据表格
+   ─────────────────────────────────────────────────────────
+   规范页里被复制了 6 遍、漂移出 4 个版本，现在收拢到这里。
+
+   用法（两种都成立，效果完全一致）：
+     <div class="tablewrap"><table>…</table></div>
+     <div class="tablewrap"><table class="table">…</table></div>
+   裸 table 也有样式 —— 文档站 247 张手写表就是裸的，不能强制加类。
+   .table 是显式钩子：`UiTable` 用它，与 .table--cards / .table--sticky
+   这类修饰类写在一起时可读性更好。两条挂在同一个选择器列表上，
+   不存在「加了类反而多一套样式」的情况。
+
+   .tablewrap 负责窄屏横向滚动与容器查询基准，表格本身不处理。
+
+   行高亮用 <tr class="hl">，用于强调某一行（如「推荐」「基准」）。
+   ============================================================ */
+
+/* ⚠️ 裸 table 与 .table 必须写在同一条规则里。
+   分开写两份会漂移（这个文件的注释开头就记着：这段曾被复制 6 遍、
+   漂移出 4 个版本）。 */
+table,
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-ui);
+  margin-top: var(--space-3);
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px 13px;
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  vertical-align: top;
+}
+
+/* 表头。
+   ⚠️ 背景只给 thead 的列头，不能用裸 th 选择器。
+      tbody 里的 <th> 是「行标题」（scope="row"），它跟同一行的 <td>
+      是平等的兄弟 —— 给整列加表头底色会在第一列拉出一条贯穿到底的
+      灰带，看起来像那一列被选中了。行标题只需要「加粗 + 主色」就够了。
+   ⚠️ 字号同理。裸 th 设 fs-sm 会让行标题比同一行的数据小一档，
+      一行里两种字号，读起来像两个层级的表格。 */
+thead th {
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+  font-size: var(--fs-sm);
+  background: var(--surface-subtle);
+  /* ⚠️ 这里不设 nowrap。原来写死 nowrap，长表头（尤其德文复合词与
+     「说明与写法」这类中文短语）不能折行，直接把表格撑宽到出滚动条 ——
+     读者为了看一个表头要横向滚。要单行不折的列用 .nowrap 显式声明。 */
+}
+
+/* 行标题：加粗、主色，但「没有」表头底色与缩小的字号。 */
+tbody th {
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+}
+
+/* 合计行。
+   ⚠️ 上边框必须比普通行重一档：它是「这一列已经汇总完了」的分界线，
+      和行与行之间的细线同粗时，读者会把合计当成又一条数据。
+      用 --border-width-emphasis（2px）+ --border-strong，
+      而不是靠加粗文字 —— 文字加粗在数字列上会破坏等宽对齐的观感。 */
+tfoot th,
+tfoot td {
+  border-top: var(--border-width-emphasis) solid var(--border-strong);
+  border-bottom: 0;
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+  background: transparent;
+}
+
+td { color: var(--text-body); }
+
+/* 第一列通常是标签/键名，弱化处理。
+   ⚠️ 同样不设 nowrap：首列常常是最长的名称，nowrap 会把它所在的整张表
+      撑宽。要单行不折的列用 .nowrap。 */
+td:first-child {
+  color: var(--text-secondary);
+}
+
+/* 显式不折行。给需要保住的窄列用（短标签、日期这类），
+   不是默认行为 —— 默认允许折行，否则宽表只能靠横滚。 */
+.nowrap { white-space: nowrap; }
+
+/* 表头吸顶。
+   ⚠️ 只在「表很长、要边滚边对照列名」时开。短表开着没有收益，
+      反而因为 sticky 需要背景不透明，在斑马纹表上会露出色差。
+   ⚠️ 表头原本就有 background: var(--surface-subtle)，sticky 时刚好够
+      遮住下面的行；换成透明背景会把内容透出来。
+   ⚠️ 这里用 z-index: 1 而不是 --z-sticky（100）。四档 token 是「页面级」
+      叠层：吸顶导航要能被浮层盖住。表头只需要压住自己下面的行，
+      用 100 会跑到站点导航之上，滚到页头时表头压在导航上面。
+      1 只在 .tablewrap 这个滚动容器内部生效（overflow 建立了包含块）。 */
+.table--sticky th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* 数字列右对齐 + 等宽字形，便于竖向比较。
+   ⚠️ 表头必须一起右对齐，否则「值」这个表头在左、下面的数字在右，
+   一列两个字写两套对齐。曾经只写了 td.num，全站 23 个 th.num 全部错位。
+   表头不套 --font-mono：表头是中文标签，等宽字体不含中文字形会掉回
+   系统字体，反而和其他表头不一致。 */
+td.num, th.num {
+  text-align: right;
+}
+td.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 行选择列（UiTableCheck）：勾选框在本列内水平居中。
+   卡片模式下这一格的表头没有文字（只有勾选框），按「空表头列」的
+   约定不写 data-label，卡片里它就是一个裸勾选框。 */
+.table .table-check {
+  display: flex;
+  justify-content: center;
+}
+.table--cards .table-check {
+  justify-content: flex-start;
+}
+
+/* UiDataTable：可排序表头是一个按钮（点击排序，th 上带 aria-sort）。
+   按钮继承表头的字体与颜色，箭头占位固定宽 —— 未激活列也留一个
+   ↕，激活列变 ↑/↓，翻转换向时表头宽度不跳。 */
+.table-sort {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.table-sort:hover { color: var(--text-heading); }
+.table-sort__mark {
+  width: 1em;
+  display: inline-block;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* 数据表的分页脚与表格的间距。
+   居右与「操作按钮靠右」同理：右手鼠标是多数，页码与每页条数
+   靠右放，避免从表格右侧甩到左缘的大距离移动。 */
+.datatable .pagination {
+  margin-top: var(--space-3);
+  justify-content: flex-end;
+}
+
+/* 数据表的分页脚与表格的间距。
+   居右与「操作按钮靠右」同理：右手鼠标是多数，页码与每页条数
+   靠右放，避免从表格右侧甩到左缘的大距离移动。 */
+.datatable .pagination {
+  margin-top: var(--space-3);
+  justify-content: flex-end;
+}
+
+/* 卡片模式的全选工具条在 .tablewrap 内部，显隐并入下方卡片化的
+   同一条容器查询与闸门 —— 两件事共用同一个容器、同一套判定。
+   宽屏表格形态下 display: none：表头全选框本来就在，不能双入口。 */
+.datatable__selectall {
+  display: none;
+  margin-bottom: var(--space-3);
+}
+
+/* 行高亮 —— 用 tint-2 而不是 tint。
+   ⚠️ tint（primary-50）与表头（neutral-100）的明度几乎相同，
+      两者摆在同一张表里，高亮行看起来就成了第二行表头（实测踩到过）。
+      tint-2 是深一档的 primary-100，白底上能明确区分：
+      #bae5e2 vs #f4f4f4。文字用 --text-on-tint，压这一档 ≥4.5:1。 */
+tr.hl td {
+  background: var(--surface-tint-2);
+  color: var(--text-heading);
+  font-weight: var(--fw-medium);
+}
+tr.hl td:first-child { color: var(--text-on-tint); font-weight: var(--fw-semibold); }
+
+/* 语义色文字 —— 用于「通过 / 不通过」这类判定列。
+   ⚠️ 选择器必须同时覆盖 `td.ok` 和 `td .ok`：
+   页面里这两类类名全部直接写在 <td> 上（class="no"、"num no" 等），
+   原选择器 `td .ok` 是后代选择器，一个都没匹配到 —— 判定列一直是默认正文色，
+   不报错、也看不出来。语义色还要用 token：写死 #2f7d4f 在深色底上只有 2:1。 */
+td.ok, td .ok, span.ok { color: var(--color-success-text); font-weight: var(--fw-semibold); }
+td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-semibold); }
+
+/* ============================================================
+   滚动容器 + 卡片模式
+   ---------------------------------------------------------
+   .tablewrap 负责两件事：
+     ① 窄屏横向滚动 —— 表格本身不处理
+     ② 作为「容器查询的容器」，让卡片模式按「这张表有多宽」判断，
+        而不是按「视口有多宽」。同一张表放进正文和放进侧栏，可用宽度
+        完全不同，用媒体查询会在侧栏里判断错。
+
+   ⚠️ 滚动容器必须可聚焦。可滚动区域键盘够不着是 WCAG 2.1.1（Level A）
+      缺陷 —— 键盘用户体不到、也滚不了被裁掉的列。修法是给容器
+      tabindex="0"（axe 规则 scrollable-region-focusable 的要求）。
+      这条由 UiTable 组件自动加；手写 HTML 要自己写，check-tables 会查。
+
+   ⚠️ 不再设 table 的 min-width。旧值是写死的 600px：2 列表格在 320px 上
+      被迫滚 280px，滚到的还是一片空白。宽度交给内容与容器，
+      真要保底就自己加（或者开卡片模式）。
+
+   ⚠️ .table--cards 必须包在 .tablewrap 里，否则容器查询没有容器可查，
+      卡片模式不生效 —— 而且不会有任何报错。
+   ============================================================ */
+.tablewrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  container-type: inline-size;
+  max-width: 100%;
+}
+.tablewrap:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-xs);
+}
+
+/* 卡片模式：窄到放不下时把每一行转成一张卡片，标签由单元格自己的
+   data-label 提供（组件不知道列名，::before 也不知道）。
+   --table-card-min 是卡片最小宽度：低于它就不再横排，改为减少每行张数。
+   240 是按「属性：preset」这类中英混排的典型长度量的。
+
+   ⚠️ 10 行及以上的表不卡片化，退回横向滚动。
+      卡片把「一屏能扫的行」变成「要往下翻的长条」：10 行表格在手机上
+      约 10 屏，读者既比不了行、也找不到位置。这个阈值由 CSS 自己判断
+      （下面的 :has 闸门），「作者不需要额外传参」 —— 传了 responsive="cards"
+      也不会生效，规则交给版式而不是记忆。
+
+   ⚠️ 闸门用 `:not(:has(tbody > tr:nth-child(10)))` 而不是「先卡片化、
+      再写一套撤销规则」：卡片规则整段不生效时，基座表格样式一个字都不用改，
+      也就不存在「撤销漏了一条」这种 bug。代价是闸门要重复十次 ——
+      所以这里用 CSS 嵌套把它提成一层，让条件只出现一次。
+      嵌套是 Baseline 2023，本仓库基线是 Baseline 2024。 */
+@container (max-width: 640px) {
+  /* 只有「数据行不足 10 行」时才进入卡片模式。
+     :nth-child(10) 数的是 tbody 的直接子元素，<tfoot> 的合计行不参与 ——
+     合计行本来也不该被算成一条数据。 */
+  .table--cards:not(:has(tbody > tr:nth-child(10))) {
+    /* 表格自身不参与网格：由 tbody 变网格，table 保持 display: table，
+       这样表格语义不会被 display 改写（实测 table/row/cell/columnheader
+       四类角色在两种模式下完全一致）。 */
+    & {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    /* 表头视觉隐藏、保留给读屏。用 position: absolute 而不是 display: none ——
+       后者会把 columnheader 角色一起拿掉，卡片里的「属性：」就没有列名可对应。 */
+    & thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* 行变卡片，横排、排不下换行。
+       ⚠️ 等宽靠 1fr；行内等高靠 grid 的默认 align-items: stretch ——
+          「不要」给 tr 加 margin 做间距，那会让最后一行底部多出一条空隙。
+          间距一律用 gap。 */
+    /* 卡片宽度：不是定值，是「最小 N、最多铺满」。
+       minmax(240px, 1fr) + auto-fill 的语义是「每张至少 240，能放几张放几张，
+       剩下的空间均分给每张」。所以卡片宽度跟着容器走：
+         容器 560 → 2 张 × 约 274
+         容器 360 → 1 张 × 全宽
+       ⚠️ 下限必须包一层 min(240px, 100%)。直接写 minmax(240px, 1fr) 时，
+          容器窄于 240 会让整行溢出 —— 卡片比容器还宽，横向滚出一条缝。
+          而窄于 240 的容器是会出现的（侧栏里的表、手机上的内嵌卡片）。 */
+    & tbody {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(var(--table-card-min, 240px), 100%), 1fr)
+      );
+      gap: var(--space-3);
+    }
+
+    & tr {
+      display: block;
+      position: relative;
+      padding: var(--space-3) var(--space-4);
+      background: var(--surface-card);
+      border: var(--border-width) solid var(--border-subtle);
+      border-radius: var(--radius-card);
+    }
+
+    /* 行选择勾选框（UiDataTable 的选择列）在卡片里固定右上角：
+       它不是「标签：值」字段，占一整行会让卡片顶部空一块；
+       挂在角上既是常见的选卡习惯，也不挤占字段布局。
+       位置对齐 tr 自己的 padding 盒。 */
+    & tr {
+      position: relative;
+    }
+    & tr:has(> td .table-check) > td:first-child {
+      position: absolute;
+      top: var(--space-3);
+      right: var(--space-4);
+      padding: 0;
+    }
+
+    /* 字段是「标签：值」的流式段落。
+       ⚠️ 不要改成 display: flex 排「标签 | 值」：flex 会把单元格里的
+          inline 内容（span / b / 文本段）各自拆成独立 item 且默认
+          nowrap，长值被压缩到 min-content —— 一字一行竖排
+          （真机实测：卡片化表格几乎全部单元格都带 inline 标记）。
+          流式布局下标签是 inline 伪元素，随文本自然折行。 */
+    & th,
+    & td {
+      display: block;
+      padding: 2px 0;
+      border: 0;
+      text-align: left;
+      /* 卡片里必须允许折行 —— 基座的 nowrap 规则在这里会把卡片撑破 */
+      white-space: normal;
+      /* ⚠️ 行标题（th）在卡片里只是普通字段，必须清掉表头背景。
+         基座给 th 设了 background: --surface-subtle（表格里那是列头底色），
+         卡片模式下会变成每张卡第一行一条灰带，看起来像标题栏 —— 但它
+         只是个参数名。 */
+      background: transparent;
+      font-size: inherit;
+      font-weight: inherit;
+      color: var(--text-body);
+    }
+
+    & [data-label]::before {
+      content: attr(data-label) "：";
+      /* 标签本身不折行（「装配
+件：」比值竖排更难读），与值的
+         间隔用右边距——inline 伪元素没有 gap 可用 */
+      white-space: nowrap;
+      margin-right: var(--space-2);
+      color: var(--text-secondary);
+    }
+
+    /* 首列在基座里被弱化成次要文字色（当作键名列）。卡片模式下每个字段
+       都有标签了，值应该统一用正文色 —— 否则第一张卡的「属性：」值比
+       其余字段淡一档，像是不可用。 */
+    & td:first-child {
+      color: var(--text-body);
+    }
+
+    /* 数字列在卡片里不右对齐 —— 每一行只有一个数字，右对齐会把它推到
+       卡片最右侧、与上面的标签脱开八丈远。 */
+    & .num {
+      text-align: left;
+    }
+
+    /* 高亮行在卡片模式：整张卡片加边，而不是只染单元格背景 ——
+       卡片有自己的底色，只染单元格会露出卡片底色。 */
+    & tr.hl {
+      background: var(--surface-tint-2);
+      border-color: var(--border-brand);
+    }
+    & tr.hl td,
+    & tr.hl th {
+      background: transparent;
+    }
+  }
+
+  /* 闸门关闭的表（≥10 行）：滚动保底。「宽度交给内容与容器」对
+     中文长文本列不成立——中文可逐字换行，min-content 极小，列被压到
+     一字宽竖排、横向滚动永不触发（真机实测：组件页属性表的说明列
+     一行一个字）。保底到卡片化阈值：窄容器下真的横滚，列宽合理可读。
+     <10 行的表走卡片模式，用不到这条。选择器用元素级 table：
+     手写页没带 .table 类的表同样被保底兜住。 */
+  table:has(tbody > tr:nth-child(10)) {
+    min-width: 640px;
+  }
+
+  /* 行选择工具条（UiDataTable）：与卡片化同一个容器判定。
+     ⚠️ <10 行的闸门不在这里——:has 不能嵌套 :has，写进去整条规则
+        会被浏览器丢弃；行数部分由组件按 data.length 渲染时判
+        （UiDataTable 模板的 v-if），两层各管自己看得见的条件。 */
+  .datatable__selectall {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+}
+
+/* ============================================================
+   20. 折叠面板
+   ---------------------------------------------------------
+   <div class="collapse">
+     <div class="collapse__item collapse__item--open">
+       <h3 class="collapse__heading">
+         <button class="collapse__header" aria-expanded="true" aria-controls="p1">
+           <span class="collapse__title">标题</span>
+           <span class="collapse__extra">摘要</span>
+           <span class="collapse__arrow" aria-hidden="true"></span>
+         </button>
+       </h3>
+       <div class="collapse__panel" id="p1" role="region" aria-labelledby="h1">
+         <div class="collapse__body">内容</div>
+       </div>
+     </div>
+   </div>
+
+   ⚠️ header 必须是 <button>，不能是 <div>。实测 Naive UI 的折叠面板用
+      div 做标题：无 aria-expanded、无 role、tabIndex 为 -1、面板内零个
+      可聚焦元素 —— 整个组件没有任何 Tab 停靠点，键盘与读屏用户完全
+      拿不到内容。这里按 disclosure 模式做（button + aria-expanded +
+      aria-controls，面板 role="region" + aria-labelledby）。
+
+   ⚠️ 高度过渡用 grid-template-rows: 0fr → 1fr，不在 JS 里量高度。
+      padding 必须放在 .collapse__body 这一层（外层被压扁，overflow
+      裁掉它）—— 若 padding 写在外层，折叠后仍会留出一段空白。
+
+   ⚠️ 折叠时内容**留在 DOM 里**（v-show 语义，不是 v-if）：
+        · 能做高度过渡（v-if 没有高度可过渡）
+        · 页内 Ctrl+F 仍能找到被折叠的文字
+        · 面板里的表单控件不会因为折叠丢掉已填值
+      代价是重内容（iframe / 视频）折叠时仍在跑 —— 那种场景自己加 v-if。
+   ============================================================ */
+.collapse {
+  display: flex;
+  flex-direction: column;
+  /* 分隔线由每一项的上边框给，容器不画框 —— 这样「最后一项下面不封口」，
+     与列表的 .list--divided 同一套语言。 */
+}
+
+.collapse__item {
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+/* 标题层级由使用方决定（h2 / h3 / h4 / p），所以这里不能用元素选择器。
+   用 .collapse__heading 上的一组重置把标题的默认字号与外边距抹平 ——
+   面板标题不该继承文章的标题排版。 */
+.collapse__heading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.collapse__header {
+  display: flex;
+  align-items: center;
+  /* 基础间距 8px，各段再按语义补足：
+       图标 → 标题   8 + 4 = 12（图标与它的标题是一组，不该拉开）
+       标题 → 摘要   由 extra 的 auto 外边距推开
+       摘要 → 箭头   8 + 8 = 16
+     不用一个统一的大 gap：图标与标题、摘要与箭头的关系不一样。 */
+  gap: var(--space-2);
+  width: 100%;
+  /* 整行可点：热区撑满，不是只有文字可点。左右不设 padding，
+     让标题与正文左对齐（折叠面板常与正文同列）。 */
+  padding: var(--space-4) 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--text-heading);
+  text-align: left;
+  cursor: pointer;
+}
+
+.collapse__header:hover {
+  color: var(--text-brand);
+}
+
+.collapse__header:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-xs);
+}
+
+/* 标题前的图标位。
+   ⚠️ 颜色用 currentColor 继承标题色 —— 悬停时标题变色，图标跟着变，
+      两色不一致会看起来像图标没被选中。
+   ⚠️ 图标本身必须由使用方带 aria-hidden：它是装饰，标题文字已经说明了
+      这一项是什么。组件无法判断插槽里放的是装饰还是信息。 */
+.collapse__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-end: var(--space-1);
+}
+
+/* 标题占满剩余空间，把 extra 与箭头推到右边 */
+.collapse__title {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--fw-semibold);
+}
+
+/* 右侧摘要。次要文字色，不参与点击热区以外的强调 */
+.collapse__extra {
+  flex: none;
+  margin-inline-start: auto;
+  padding-inline-start: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+}
+
+/* 箭头：用边框画，不依赖图标名。
+   ⚠️ 只在「已展开」时旋转，两态都是同一个字形 —— 换图标（▸ → ▾）
+      会让它在过渡中消失一帧。 */
+.collapse__arrow {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-inline-start: var(--space-2);
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translate(-1px, -1px);
+  transition: transform var(--motion-move);
+}
+
+.collapse__item--open .collapse__arrow {
+  transform: rotate(-135deg) translate(-1px, -1px);
+}
+
+/* 面板：0fr → 1fr 的高度过渡。
+   ⚠️ 不用 max-height 猜一个上限 —— 内容高过上限会被截断，
+      而猜大了动画前段会「空跑」一段看不见的位移。 */
+.collapse__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-move);
+}
+
+.collapse__item--open .collapse__panel {
+  grid-template-rows: 1fr;
+}
+
+/* ⚠️ 这三层缺一不可，每一层只做一件事：
+     .collapse__panel   外层网格，0fr ↔ 1fr
+     .collapse__body    被压扁的那层：overflow: hidden + min-height: 0
+     .collapse__content 内容本体：padding 在这里
+
+   ⚠️ padding 绝不能和 overflow: hidden 写在同一层。
+      0fr 的最小尺寸是「内容的最小内容尺寸」，而 padding 不可压缩 ——
+      实测把 padding-bottom 放在有 overflow 的那层，收起后 grid 轨道
+      仍是 16px（正好等于 padding），内容并没有被藏起来。
+      拆成三层后 padding 属于最内层，被外层整体裁掉。 */
+.collapse__body {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.collapse__content {
+  padding-bottom: var(--space-4);
+  color: var(--text-body);
+}
+
+/* 减少动效：高度瞬变，不播放过渡。
+   ⚠️ 不能只写 transition: none —— grid-template-rows 的初始值仍是 0fr，
+      没有过渡时它会直接跳到 1fr，观感与正常一致，这才是要的效果。 */
+@media (prefers-reduced-motion: reduce) {
+  .collapse__panel,
+  .collapse__arrow {
+    transition: none;
+  }
+}
+
+/* 禁用：整项不可展开。cursor 与颜色一起降级 —— 只降颜色会让人反复点。 */
+.collapse__item--disabled .collapse__header {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+.collapse__item--disabled .collapse__header:hover {
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   21. 头像
+   ---------------------------------------------------------
+   <span class="avatar avatar--md avatar--circle">
+     <img class="avatar__img" src="…" alt="张三">
+   </span>
+
+   构造是「画框」：外面一圈边框 → 一圈页面底色的间隔 → 内容。
+   间隔里透出的是页面底色，不是头像自己的灰 —— 靠 border: transparent
+   + background-clip: padding-box 实现：边框色给 border，底色给
+   background，但 background 只画到 padding box，于是边框内那 1–2px
+   是透明的，露出页面底色。
+
+   ⚠️ 四档尺寸对齐控件高度（sm/md/lg = --control-h-*），头像和按钮、
+      输入框放同一行时天然同高。
+   ⚠️ 间隔随尺寸变：xs/sm 用 1px，md/lg 用 2px。24px 里塞 2px 间隔会
+      吃掉 1/4 可用面积，照片上的人脸认不出来。
+   ⚠️ xs 的 24px 正好卡在最小热区线上，没有余量。做菜单触发器时用文档
+      给的写法把它撑到 32。
+   ============================================================ */
+.avatar {
+  --avatar-size: var(--control-h);
+  --avatar-gap: 2px;
+  --avatar-radius: var(--radius-full);
+
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--avatar-radius);
+  /* ⚠️ 间隔必须靠 padding + background-clip: content-box 让出来。
+      用 padding-box 时底色紧贴边框内缘 —— 根本没有间隔（本轮踩过：
+      写成 padding-box 且不带 padding，页面上一条缝都看不到）。
+      content-box 让底色只画在内容区，中间那圈 padding 透明，
+      透出的是页面底色。 */
+  padding: var(--avatar-gap);
+  /* 灰盘用 --surface-subtle。
+     ⚠️ 间隔的可见性取决于「灰盘离卡片底色多远」，不是「三层等距」。
+        三层顺序是 边框 → 间隔 → 灰盘，而间隔透出的就是卡片底色 ——
+        所以灰盘越接近卡片色，这条缝隙越浅。
+        深色实测：subtle(75) 离卡片(44) 有 31 级；换成更接近边框的
+        中间档(59) 只剩 15 级，缝隙被填浅一半。
+     ⚠️ 浅色下 subtle(245) 与间隔(251) 只差 6 级 —— 两者在视觉上融成
+        一整块亮边，看起来「间隔更宽」。这不是 bug，是效果：把灰盘调暗
+        会把亮区缩成 1px 细线，反而更像缺陷而不是留白。 */
+  background-color: var(--surface-subtle);
+  background-clip: content-box;
+  color: var(--text-secondary);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+/* 图片撑满内容区。object-fit 固定 cover —— 头像裁切是唯一合理选择，
+   所以不做 object-fit 属性。 */
+.avatar__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 内层圆角 = 外层 −（边框 + 间隔），与表面页的嵌套圆角规则一致 */
+  border-radius: calc(var(--avatar-radius) - var(--border-width) - var(--avatar-gap));
+}
+
+/* 首字与图标都居中 */
+.avatar__text,
+.avatar__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* 四档尺寸。间隔在 xs/sm 收窄到 1px。 */
+.avatar--xs {
+  --avatar-size: var(--space-6);        /* 24 */
+  --avatar-gap: 1px;
+  font-size: var(--fs-xs);              /* 10 */
+}
+.avatar--sm {
+  --avatar-size: var(--control-h-sm);   /* 32 */
+  --avatar-gap: 1px;
+  font-size: var(--fs-sm);              /* 12 */
+}
+.avatar--md {
+  --avatar-size: var(--control-h);      /* 40 */
+  font-size: var(--fs-ui);              /* 14 */
+}
+.avatar--lg {
+  --avatar-size: var(--control-h-lg);   /* 48 */
+  font-size: var(--fs-body);            /* 16 */
+}
+
+/* 形状。圆形是默认；方形用于项目 / 团队这类对象。 */
+.avatar--circle { --avatar-radius: var(--radius-full); }
+.avatar--square { --avatar-radius: var(--radius-lg); }
+
+/* 空态的人形图标：缩到 70%，否则会顶满内容区。
+   ⚠️ 用 transform 而不是换图标尺寸 —— 图标档位是 16/20/24/32/48，
+      在 24px 的头像里没有合适的一档。 */
+.avatar__icon {
+  transform: scale(0.7);
+}
+
+/* 可点击（作为菜单触发器的内容）：悬停给反馈。
+   ⚠️ 焦点环不在这里。做 UiPopover 的触发器时，焦点落在**外层容器**上
+      （UiPopover 的 as="div" 会给它 role="button" + tabindex），头像
+      自己永远拿不到 :focus-visible —— 在这里写焦点环是死代码。
+      正确做法是给外层触发器写焦点环，组件页 ② 段有可复制的样式。 */
+.avatar--interactive {
+  cursor: pointer;
+}
+.avatar--interactive:hover {
+  border-color: var(--border-strong);
+}
+
+/* 表格内部的色块（色值列常用）。
+   ⚠️ 叫 .swatch 不叫 .sw —— .sw 太短，页面里做一个「开关按钮」类
+   很容易撞上（layout.html 的演示按钮就撞过），撞了不报错、只是
+   悄悄继承这里的 13×13 尺寸，按钮被压成一个方块，极难排查。 */
+.swatch {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  vertical-align: -2px;
+  margin-right: 7px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1);
+}
+
+/* ============================================================
+   Hero —— 首屏大图区（布局原语，不是组件）
+   ---------------------------------------------------------
+   只管一件事：「占多高」。图片、遮罩、标题、按钮都由别的资产承担：
+
+     .hero              高度与分层（本块）
+     .img-frame         图片填满与裁切（同在本文件）
+     .img-frame--scrim  图上压字的深色渐变（同在本文件）
+     UiPageHead fluid   标题 / 导语 / 元信息（组件）
+
+   ⚠️ 为什么放在 components 层而不是 layout 层（.container 那边）：
+      .hero 要覆盖 .img-frame 的 position: relative（改成 absolute 铺满）。
+      layer 的优先级高于选择器权重 —— layout 层的规则无论多具体，都会被
+      components 层的 .img-frame 压过（实测 position 仍是 relative，
+      图片没铺满整块）。和它要覆盖的资产同层，靠更具体才生效。
+
+   ⚠️ 为什么用「高度跟视口」而不是固定比例：
+      16:9 在手机竖屏只占可用高的 30%（太矮），手机横屏却是 158%
+      （比屏幕还高）。同一个比例不可能同时适配 —— 实测跨度从 0.77:1
+      到 2.83:1，接近 4 倍。数值依据见「图片」页第 02 节。
+
+   ⚠️ 不做尺寸变体。70svh + min/max 已经跨设备自适应，再分档只会引出
+      「我的场景该用哪一档」这个没有答案的问题。
+
+   ⚠️ 只管高度，不管配色。浅色 hero 需要深字、深色 hero 需要浅字 ——
+      强制白色会在浅图上读不出来。 */
+
+/* 首屏大图区：只管高度与分层，图片用 .img-frame 叠。 */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  /* svh 而不是 vh：移动端地址栏进出时不突跳。旧浏览器回退到上一行。 */
+  height: 70vh;
+  height: 70svh;
+  /* 手机横屏可用高只有 300px，70% 太矮，撑不起首屏 */
+  min-height: 420px;
+  /* 大屏上限，避免 4K 下首屏过高 */
+  max-height: 760px;
+  overflow: hidden;
+  padding-bottom: var(--space-12);
+}
+
+/* hero 里的图片铺满整块。
+   ⚠️ 圆角不在这里处理：.img-frame 的 border-radius 在 components 层，
+      layout 层写 border-radius: 0 会被它覆盖（层顺序 layout → components）。
+      使用方用现成的 .img-frame--none 变体。
+   ⚠️ 铺满这几条能生效，是因为 .img-frame 只管圆角与背景，
+      没有自己设 position / inset —— 层叠上这里加得更具体。 */
+.hero > .img-frame {
+  position: absolute;
+  inset: 0;
+}
+
+.hero > .img-frame > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* hero 是满屏大图，主体居中比「偏上」稳 —— 卡片才需要偏上 */
+  object-position: 50% 50%;
+}
+
+/* 内容容器压在图片之上。
+   ⚠️ 必须显式 position: relative —— 图片是 absolute，不写这句文字会被
+      盖住（绝对定位元素在 z 序上高于同层的静态元素）。 */
+.hero > .container {
+  position: relative;
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  .hero { padding-bottom: var(--space-8); }
+}
+
+
+/* ============================================================
+   18. 图片
+   ─────────────────────────────────────────────────────────
+   核心思路：「比例由容器定，图片填满」。
+   容器用 aspect-ratio 锁死比例，图片 object-fit: cover 填充。
+   这样无论源图是什么比例，版面都不会被撑变形或撑出空洞。
+
+   不要把尺寸写在 img 上 —— 换一张不同比例的图，版面就会跳。
+   ============================================================ */
+
+.img-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-media);
+  background: var(--surface-subtle);   /* 加载中/失败时都有底色，不会闪白 */
+}
+.img-frame > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 默认从上方 1/3 处裁剪 —— 主体通常在上半部分 */
+  object-position: 50% 33%;
+}
+
+/* 比例：四个。
+   hero 不用固定比例 —— 它按视口高度定高（70svh），比例随设备变化。
+   前三个是「选一个用」的档位；--split 是「跟着断点换比例」的形态类，
+   专给图文大卡：桌面半幅用 4:3，手机满宽堆叠后换 16:9（见 images.html 第 02 节）。 */
+.img-frame--1x1   { aspect-ratio: 1 / 1; }
+.img-frame--3x2   { aspect-ratio: 3 / 2; }
+.img-frame--4x3   { aspect-ratio: 4 / 3; }
+
+/* 图文大卡：桌面 4:3 → 手机 16:9。
+   ⚠️ 为什么不做成两个类让使用方自己配媒体查询：那样每张图文大卡都要
+      复制一遍断点，而断点值一旦调整就会漏改。形态类把这件事收在一处。
+   ⚠️ 切比例会改变可见区域，配这个类的那张图必须构图居中
+      （同时加 .img-frame--center）。 */
+.img-frame--split { aspect-ratio: 4 / 3; }
+@media (max-width: 767px) {
+  .img-frame--split { aspect-ratio: 16 / 9; }
+}
+
+/* 圆角跟随所在容器：卡片内用卡片圆角 */
+.img-frame--card  { border-radius: var(--radius-card); }
+.img-frame--none  { border-radius: 0; }
+
+/* ---------- 焦点位置 ----------
+   默认 50% 33%（偏上）。主体在下方时改用这些修饰类。
+   商品图多为「主体居中偏上」，默认值覆盖大部分情况。 */
+.img-frame--top    > img { object-position: 50% 15%; }
+.img-frame--center > img { object-position: 50% 50%; }
+.img-frame--bottom > img { object-position: 50% 80%; }
+
+/* ---------- 加载失败降级 ----------
+   断图在产品页上很致命（用户会以为资料缺失）。
+   用 ::after 画出占位，比浏览器默认的碎图图标体面得多。 */
+.img-frame--fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-subtle);
+}
+/* 降级时同时给图标和文字。
+   图标用背景图方式贴入内联 SVG —— 这样不需要额外的 HTML 元素，
+   data URI 里的 currentColor 换成固定色值（因为 CSS 背景拿不到 currentColor）。 */
+.img-frame--fallback::before {
+  content: "";
+  width: 40px;
+  height: 40px;
+  margin-bottom: var(--space-2);
+  opacity: .5;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999999' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='14' rx='2'/%3E%3Cpath d='M4 16l4.5-4 2 1.8M14.5 12.5l1.5-1.2L20 15M4 4l16 16'/%3E%3C/svg%3E");
+}
+.img-frame--fallback {
+  flex-direction: column;   /* 图标在上、文字在下 */
+}
+.img-frame--fallback::after {
+  content: "图片暂不可用";
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 0 var(--space-3);
+}
+
+/* ---------- 加载中骨架 ---------- */
+.img-frame--loading::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    var(--surface-subtle) 25%,
+    var(--border-subtle) 37%,
+    var(--surface-subtle) 63%
+  );
+  background-size: 400% 100%;
+  animation: sk-shimmer 1.4s ease infinite;
+}
+
+/* ---------- 叠字：图上压文字的深色渐变 ----------
+   两档，按「文字在哪一侧」选，不按强度选 —— 强度取决于图片本身多亮，
+   靠类名猜级数没有意义（亮了就要加深，那是看图决定的，不是看版式）。
+   真要调，覆盖下面两个变量。
+
+     --scrim         文字在底部（hero 标题、图文大卡）—— 默认方向
+     --scrim-top     文字在顶部（面包屑、顶部小标题）
+
+   ⚠️ 为什么没有「整图均匀压暗」这一档：
+      均匀遮罩把整张图蒙上一层灰纱，图的细节与层次一起没了 ——
+      而「整图作背景」的场景，用户恰恰是要看清这张图。
+      文字居中时该强化的是文字（见 .img-caption--center 的文字阴影），
+      不是压掉图片。这个类曾经存在（--scrim-full），已删除：
+      一个错误选项留着就会被误用。
+
+   ⚠️ 这是「叠一层」，不是「烘焙」。遮罩会把文字区域的图片细节一起压掉；
+      要求图片本身就以压暗后的样子出现（og:image、图片可被单独保存）时，
+      必须在导出时压进像素，见 images.html 第 10 节。
+   ⚠️ 强度写死是为了可预测：hero 的白字在 .68 下稳定可读。
+      图特别亮时按下面的变量往上加，不要整体换一套类。 */
+.img-frame--scrim::after,
+.img-frame--scrim-top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 底部压暗（默认方向，与既有用法兼容） */
+.img-frame--scrim {
+  --scrim-from: .78;
+  --scrim-mid: .62;
+  --scrim-until: 88%;
+}
+.img-frame--scrim::after {
+  background: linear-gradient(
+    to top,
+    rgba(10, 10, 10, var(--scrim-from)) 0%,
+    rgba(10, 10, 10, var(--scrim-mid)) 38%,
+    rgba(10, 10, 10, 0) var(--scrim-until)
+  );
+}
+
+/* 顶部压暗：镜像的同一组数值 */
+.img-frame--scrim-top {
+  --scrim-from: .78;
+  --scrim-mid: .62;
+  --scrim-until: 88%;
+}
+.img-frame--scrim-top::after {
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 10, 10, var(--scrim-from)) 0%,
+    rgba(10, 10, 10, var(--scrim-mid)) 38%,
+    rgba(10, 10, 10, 0) var(--scrim-until)
+  );
+}
+
+/* 图上文字容器 —— 与 .img-frame--scrim* 配套使用。
+   ------------------------------------------------------------
+   三层的关系（居中场景只有两层，见下）：
+     .img-frame            定位上下文 + 裁切 + 比例（必须有它）
+     .img-frame--scrim*    深色渐变，垫在文字下面
+     .img-caption          文字块本身：绝对定位、白字、给足内边距
+
+   默认贴底（配 --scrim）；配 --scrim-top 时用 --top。
+
+   ⚠️ z-index 必须显式给。::after 渐变是「生成的定位元素」，
+      与普通定位子元素一起按 DOM 顺序绘制 —— 不加 z-index 的话，
+      渐变会盖在文字上面，文字被压灰一层。
+   ⚠️ 只负责「放哪 + 白字 + 内边距」，不负责字号层级以外的排版。
+      需要多列、按钮排在标题旁边时，在里头自己套 flex。 */
+.img-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 1;
+  padding: var(--space-5);
+  color: #fff;
+}
+
+/* 文字贴顶：面包屑、顶部小标题。配 .img-frame--scrim-top */
+.img-caption--top {
+  inset: 0 0 auto 0;
+}
+
+/* 文字垂直居中：整图作背景、文字只作一句 slogan 时。
+   ------------------------------------------------------------
+   ⚠️ 这一档不配遮罩，靠文字自己的阴影保证可读性。
+      居中文字没有方向，任何「压哪一侧」的渐变都对不上；而整图均匀
+      压暗会把图片蒙成灰纱 —— 用户看这张图，结果图没了。要压的其实
+      只是文字周围那一小块面积，不是整张图。
+
+      文字阴影的代价远小于压图：只影响笔画边缘几十像素，图的明暗、
+      纹理、层次全部保留。深色图上白字加这层阴影后对比度稳定达标，
+      浅色图上正好反过来压住笔画外缘的杂色。
+
+   ⚠️ 阴影要「近而深」，不要「远而淡」。0 2px 12px 这种大范围扩散会在
+      文字周围糊出一圈灰晕，看起来像图片脏了；2px 的近距离 + 高不透明度
+      才是「把字垫起来」而不是「打光」。 */
+.img-caption--center {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.img-caption--center .img-caption__title {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, .75),
+    0 2px 8px rgba(0, 0, 0, .45);
+}
+/* 说明文字也必须有阴影 —— 只有标题有的话，说明压在图片亮部时会散掉。
+   实测：标题 p10 6.2，说明 p10 只有 1.2。两层阴影（近处实、远处散），
+   与标题同一套语言，只是弱一档。 */
+.img-caption--center .img-caption__desc {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, .75),
+    0 2px 8px rgba(0, 0, 0, .45);
+}
+
+.img-caption__title {
+  font-size: var(--fs-lead);
+  font-weight: var(--fw-semibold);
+  line-height: 1.4;
+  letter-spacing: -.01em;
+}
+.img-caption__desc {
+  font-size: var(--fs-ui);
+  line-height: 1.6;
+  margin-top: var(--space-1);
+  color: rgba(255, 255, 255, .82);
+}
+
+/* ---------- 素材来源标注 ----------
+   本项目大量使用外采/AI 素材，交付须标注来源。
+   这个标记在正式站不出现，只在设计文档和交接阶段使用。 */
+.img-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  font-size: var(--fs-sm);
+  font-family: var(--font-mono);
+  /* 图片来源是正文级信息（署名 / 授权要求），不是占位符。 */
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.img-credit::before {
+  content: "源";
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============================================================
+   19. 图标
+   ─────────────────────────────────────────────────────────
+   用内联 SVG sprite + <use>，不引入图标库、不用图标字体。
+
+   为什么不用图标字体：字体图标是文字，会被读屏软件念出来、
+   会继承文字颜色和行高导致对齐困难，而且矢量在不同字号下
+   描边粗细会变。
+
+   为什么不用 <img src="xxx.svg">：img 里的 SVG 拿不到
+   currentColor，没法跟随文字颜色变。
+
+   规范：24×24 视框、1.5px 描边、圆头圆角、只用 currentColor。
+   ============================================================ */
+
+.icon {
+  display: inline-block;
+  flex: none;                    /* 在 flex 容器里不被压缩 */
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.15em;       /* 与相邻文字基线对齐 */
+}
+
+/* 五个尺寸 —— 名称对应像素，不再有别的值 */
+.icon--16 { width: 16px; height: 16px; }
+.icon--20 { width: 20px; height: 20px; }   /* 默认，正文内 */
+.icon--24 { width: 24px; height: 24px; }   /* 按钮内、列表项 */
+.icon--32 { width: 32px; height: 32px; }   /* 空状态 */
+.icon--48 { width: 48px; height: 48px; stroke-width: 1.25; }  /* 大号空状态、功能入口 */
+
+/* 实心图标（如状态圆点）取消描边设置 */
+.icon--filled { fill: currentColor; stroke: none; }
+
+/* ============================================================
+   日期面板（UiDatePicker 用）
+   ------------------------------------------------------------
+   这组类原先只在文档站的演示样式里，现在 UiDatePicker 是随包
+   发布的组件，样式必须进正式样式表，否则装包后日历是裸的。
+   ============================================================ */
+.dp {
+  width: 296px;
+  max-width: 100%;
+  padding: var(--space-3);
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-media);
+  box-shadow: var(--shadow-pop);
+}
+.dp__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+/* 标题本身就是年月跳转的开关 */
+.dp__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  margin-left: calc(var(--space-2) * -1);
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+  cursor: pointer;
+}
+.dp__title:hover { background: var(--surface-subtle); }
+.dp__title:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+.dp__caret {
+  width: 5px; height: 5px;
+  margin-top: -2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  opacity: .6;
+}
+
+/* 年月快速跳转面板。区间可以跨好几年，只能一个月一个月翻时
+   「近一年」这类选择要按十几次。 */
+.dp__picker { padding-bottom: var(--space-1); }
+.dp__picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+}
+.dp__picker-head button {
+  width: 28px; height: 28px;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: var(--fs-ui);
+}
+.dp__picker-head button:hover { background: var(--surface-subtle); color: var(--text-heading); }
+.dp__picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+}
+.dp__picker-month {
+  padding: var(--space-2) 0;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+  cursor: pointer;
+}
+.dp__picker-month:hover { background: var(--surface-subtle); color: var(--text-heading); }
+.dp__picker-month--current {
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+  font-weight: var(--fw-medium);
+}
+.dp__picker-month--current:hover { background: var(--action-primary); color: var(--text-on-primary); }
+
+/* 区间模式的起点常驻行。翻到别的月份后起点会离开可视范围，
+   没有这一行用户就失去「我点了哪儿」的参照。 */
+.dp__range-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  font-size: var(--fs-sm);
+}
+.dp__range-start {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-brand);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dp__range-start--empty,
+.dp__range-start:disabled {
+  color: var(--text-muted);
+  font-weight: var(--fw-regular);
+  cursor: default;
+  text-decoration: none;
+}
+.dp__range-arrow { color: var(--text-muted); }
+.dp__range-end { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.dp__range-end--waiting { color: var(--text-brand); font-weight: var(--fw-semibold); }
+
+.dp__nav { display: flex; gap: var(--space-1); }
+.dp__nav button {
+  width: 28px; height: 28px;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: var(--fs-ui);
+}
+.dp__nav button:hover { background: var(--surface-subtle); color: var(--text-heading); }
+.dp__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.dp__dow {
+  font-size: var(--fs-sm);
+  /* 星期行是选日期时的必要参照，12px 半粗 —— 禁用档不够。 */
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 4px 0;
+  font-weight: var(--fw-semibold);
+}
+.dp__d {
+  aspect-ratio: 1;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dp__d:hover { background: var(--surface-subtle); }
+/* 前后补的日子仍然可点 —— 用 --text-faint 而不是禁用档。
+   与日历的「非本月弱化」是同一条规则：那些格子不是不可选。 */
+.dp__d--muted { color: var(--text-faint); }
+.dp__d:disabled { color: var(--text-muted); text-decoration: line-through; cursor: not-allowed; }
+.dp__d:disabled:hover { background: transparent; }
+/* 今天用细边框环，不用主色实心 —— 实心会和「已选中」混淆 */
+.dp__d--today { box-shadow: inset 0 0 0 1px var(--border-brand); }
+/* 区间内、但两端之外的日子：浅底 + 正常文字。
+   不能用实心品牌块 —— 碧青实心底配白字只有 2.44:1，一整段都是这种字会糊。
+   底用 --surface-tint-2，它本来就是「小面积高亮」的令牌。 */
+.dp__d--in-range {
+  background: var(--surface-tint-2);
+  color: var(--text-body);
+  border-radius: 0;
+}
+.dp__d--in-range:hover { background: var(--surface-tint-2); filter: brightness(1.12); }
+/* 两端是实心品牌块。区间中间那个格子两侧不留圆角，
+   视觉上连成一条 —— 否则每格都是独立圆角，区间读成散点。 */
+.dp__d--sel {
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+  font-weight: var(--fw-semibold);
+  border-radius: var(--radius-sm);
+}
+/* 起点右侧、终点左侧的格子把相邻的圆角抹平，让区间连成带 */
+.dp__d--sel.dp__d--range-start { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.dp__d--sel.dp__d--range-end { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+/* 起点就是终点（区间只有一天）时两侧都保留圆角 */
+.dp__d--sel.dp__d--range-start.dp__d--range-end {
+  border-radius: var(--radius-sm);
+}
+.dp__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--border-subtle);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.dp__summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dp__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--border-subtle);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.dp__link {
+  border: 0;
+  background: none;
+  color: var(--text-brand);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  font-size: inherit;
+}
+
+/* 与文字成对出现时的间距 */
+.icon-text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* 图标按钮：点击区域与同档位控件等高，图标本身 20px */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+.icon-btn:hover { background: var(--surface-subtle); color: var(--text-heading); }
+.icon-btn:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+.icon-btn:disabled { color: var(--text-muted); cursor: not-allowed; }
+
+/* 切换型图标按钮（收藏、置顶、静音）：靠 aria-pressed 表达「已开启」。
+   ⚠️ 底色用 --surface-tint-2 而不是 --color-primary-100：后者在深色下
+      仍是浅底，配深色模式的浅字会看不清。这一对（底 + 字）是成对的。
+   不带 [aria-pressed] 的普通按钮完全不受影响。 */
+.icon-btn[aria-pressed="true"] {
+  background: var(--surface-tint-2);
+  color: var(--text-on-tint);
+}
+.icon-btn[aria-pressed="true"]:hover {
+  background: var(--surface-tint-2);
+  filter: brightness(0.96);
+}
+
+.icon-btn--sm {
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  border-radius: var(--control-radius-sm);
+}
+
+/* 破坏性操作（删除、清空）。只换颜色，不动尺寸与点击区域 ——
+   红色图标按钮和中性图标按钮必须一样好点。 */
+.icon-btn--danger { color: var(--color-error-text); }
+.icon-btn--danger:hover { background: var(--color-error-bg); color: var(--color-error-text); }
+
+@media (max-width: 767px), (pointer: coarse) {
+  .icon-btn {
+    width: var(--control-h-touch);
+    height: var(--control-h-touch);
+  }
+}
+
+/* 空状态/降级用的图形容器 */
+.icon-plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-card);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+}
+.icon-plate--error { background: var(--color-error-bg); color: var(--color-error-main); }
+
+/* ---------- 标签页：图标与计数（v2 新增） ---------- */
+/* 标签内的图标与计数都靠 flex 排，gap 由 --space-1 控制 */
+.tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.tabs__icon { flex: none; }
+
+.tabs__count {
+  flex: none;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* 选中的药丸上，计数块要跟着反色，否则灰底灰字在品牌色上糊成一片 */
+.tabs__list--pill .tabs__tab[aria-selected="true"] .tabs__count {
+  background: rgba(255, 255, 255, .22);
+  color: var(--text-on-primary);
+}
+
+/* 下划线式选中时计数同样提亮 */
+.tabs__tab[aria-selected="true"] .tabs__count {
+  background: var(--surface-tint-2);
+  color: var(--text-on-tint);
+}
+
+/* ---------- 骨架屏预设布局（v2.1） ---------- */
+.skeleton-set { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.skeleton-set__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+}
+
+.skeleton-set__row { display: flex; align-items: center; gap: var(--space-3); }
+
+.skeleton-set__row--head { padding-bottom: var(--space-2); }
+
+.skeleton-set__avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+}
+
+/* 卡片的媒体位：比例与顶部圆角跟 .card__media 一致，
+   放进 .card 里时不会露出方角，也不会比真卡片矮一截。 */
+.skeleton-set__media {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+/* 卡片预设：媒体与正文之间的间距全部由正文区的 padding 给，
+   所以关掉外层 gap —— 否则会变成 8 + 24 = 32，比真实卡片的 24 多一截。 */
+.skeleton-set--card { gap: 0; }
+.skeleton-set--card .skeleton-set__body { padding: var(--space-card); }
+
+.skeleton-set--table .skeleton-set__row > .skeleton { flex: 1; min-width: 0; }
+
+/* ============================================================
+   22. 日历
+   ---------------------------------------------------------
+   <div class="calendar">
+     <div class="calendar__head"> … </div>
+     <div class="calendar__dow"> … </div>
+     <div class="calendar__grid" role="grid"> … </div>
+     <div class="calendar__detail"> … </div>
+   </div>
+
+   和日期面板（.dp）不是同一件东西，故意不复用类名：
+   .dp 是 296px 的浮层，一格 28px；日历是页面级表面，铺满父容器，
+   格子里还要放农历、日程标记、热力底色。
+
+   ⚠️ 宽度铺满父容器，不设 max-width。日历该多宽由它所在的卡片 /
+      主内容列决定 —— 写死 640 会在侧栏里溢出，写死 100% 也没有
+      第二个合理值。最佳观感区间写进组件页 ⑤ 段。
+
+   ⚠️ 行是各自独立的 grid，不是父级 grid 的 display: contents。
+      display: contents 会让 role="row" 的盒子消失，部分浏览器与
+      读屏组合下整行从无障碍树里掉出去 —— 表头说七列、读屏只念
+      六个格子，是最难查的一类缺陷。
+
+   ⚠️ 格子的最小高度是「底线」不是「定高」。#day 插槽里塞日程标记
+      时格子要能长高，所以只给 min-height。
+
+   ⚠️ 不用 aspect-ratio: 1。1120 宽的容器里一格 158px，正方形就是
+      158 高，一个月 6 行超过 1000px —— 一屏看不完，日历失去意义。
+   ============================================================ */
+
+.calendar {
+  --calendar-cell-h: 68px;
+  --calendar-gap: 2px;
+
+  /* 按自身宽度判窄屏，不按视口 —— 日历放进 320 宽的抽屉里时，
+     1280 的视口仍然是「窄」，媒体查询判不出来。 */
+  container-type: inline-size;
+  width: 100%;
+  max-width: 100%;
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+}
+
+/* ---------- 标题行 ---------- */
+
+.calendar__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.calendar__title {
+  min-width: 0;
+  text-align: center;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+  /* 长月份名（英文 September 2026）在窄容器里截断，不撑破标题行 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 标题按钮：点开年月面板。
+   外观与普通标题一致 —— 它首先是个标题，其次才是按钮。悬停给一点底色，
+   让人知道它能点；caret 是边框画的小三角，不额外引图标。 */
+.calendar__title--button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0 auto;
+  max-width: 100%;
+  padding: 4px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--motion-color);
+}
+
+.calendar__title--button:hover {
+  background: var(--surface-subtle);
+}
+
+.calendar__title--button:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+/* 展开时给个持续底色，读者知道面板归它管 */
+.calendar__title--button[aria-expanded="true"] {
+  background: var(--surface-subtle);
+}
+
+/* 下三角。边框画的，不用图标 —— 8px 的箭头在 16px 图标档里没有合适尺寸 */
+.calendar__caret {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+  opacity: 0.7;
+}
+
+/* ---------- 年月快速跳转 ---------- */
+
+.calendar__picker {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+.calendar__picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.calendar__picker-year {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 四列十二月（窄容器）/ 六列 / 十二列一行（宽容器）。
+   ⚠️ 固定四列时，814px 的日历里一格 200px —— 「1月」两个字撑满一个
+      200px 的方块，面板比日历本身还占地方。列数跟着容器走：
+        窄（<520）  4 列 × 3 行
+        中          6 列 × 2 行
+        宽（≥720） 12 列 × 1 行
+      12 个月一行排开，是「年月」这件事最紧凑的表达。 */
+.calendar__picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1);
+}
+
+@container (min-width: 520px) {
+  .calendar__picker-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@container (min-width: 720px) {
+  .calendar__picker-grid {
+    grid-template-columns: repeat(12, 1fr);
+  }
+}
+
+.calendar__picker-month {
+  padding: 6px 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-body);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+
+.calendar__picker-month:hover {
+  background: var(--surface-card);
+  color: var(--text-heading);
+}
+
+.calendar__picker-month:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+/* 当前面板所在的月份：实心品牌块。
+   它与「已选中日期」不是同一件事 —— 那个在格子上，这个只在面板里。 */
+.calendar__picker-month--current {
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+  font-weight: var(--fw-semibold);
+}
+
+.calendar__picker-month--current:hover {
+  background: var(--action-primary-hover);
+  color: var(--text-on-primary);
+}
+
+/* ---------- 星期行 ---------- */
+
+/* 列宽必须与 .calendar__row 完全一致，否则表头和格子错位一格。
+   两处都是 repeat(7, 1fr) + 同一个 gap。 */
+.calendar__dow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--calendar-gap);
+  margin-bottom: var(--calendar-gap);
+}
+
+.calendar__dow-cell {
+  padding: 4px 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  /* 与日期面板的星期行同一条：这一行是读日历的参照。 */
+  color: var(--text-secondary);
+}
+
+/* ---------- 网格 ---------- */
+
+.calendar__grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--calendar-gap);
+}
+
+.calendar__row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--calendar-gap);
+}
+
+.calendar__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* ⚠️ 必须写 justify-content: center。只写 align-items 时列方向默认
+      flex-start，内容全部顶在格子上沿 —— 68px 的格子里 32px 内容，
+      下面空 30px，看起来像「格子高了」而不是「内容没居中」。
+      #day 插槽塞高内容时格子会长高，同样靠这行居中。 */
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: var(--calendar-cell-h);
+  padding: 6px 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-body);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+
+.calendar__cell:hover {
+  background: var(--surface-subtle);
+}
+
+/* 焦点环。用 box-shadow 而不是 outline：格子紧贴相邻格，
+   outline 会盖住邻居。 */
+.calendar__cell:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+/* 公历日。tabular-nums 让 1 和 28 占同样宽度，翻月时不抖。
+   ⚠️ 颜色是 --text-heading 不是 --text-body。这一档落差是给
+      「本月 / 非本月」用的：本月 heading、非本月 secondary。
+      用 body 对 secondary 时深色只有 217→194（差 23 级），月份边界
+      在深色下基本看不出来。heading 对 secondary 是 244→194（差 50），
+      浅色 23→107（差 84），两种模式下都读得出。 */
+.calendar__day {
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  color: var(--text-heading);
+}
+
+/* 农历第二行：节日 / 节气 / 农历月份（初一）/ 农历日，只显示其中一个。
+   优先级见组件的 lunarLineOf —— 节日 > 节气 > 月份 > 日。 */
+.calendar__lunar {
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* 初一的月份（「十月」「闰六月」）要比普通农历日重一档 —— 它是月份的
+   边界标记，读者靠它判断这一段是农历几月。与农历日同色时，一串「初一」
+   里那个「十月」会被当成普通日子略过。 */
+.calendar__lunar--month {
+  color: var(--text-heading);
+  font-weight: var(--fw-semibold);
+}
+
+/* 前后补的日子：整格退到背景里，但仍然可点（点它会选中并跳到那个月）。
+   落差是三层，一层都不够：
+     1. 公历日 heading → --text-faint（≈4.6:1，可点的最后可读档）
+     2. 农历行再淡一档（透明度）—— 它是最次要的辅助信息，
+        完整农历在下方详情条里始终可查
+     3. 假日红跟着一起弱化（非本月的国庆也标，但退到 55%）
+   ⚠️ 用 --text-faint 不是 --text-muted。muted 是禁用档（浅色 3.03:1），
+      拿它画可点的日子等于把「可选」画成「不可选」。
+   ⚠️ faint 已经是 4.5:1 边界，农历行再叠透明度会低于这条线 —— 有意为之：
+      10px 的辅助字 + 主格子里有完整信息兜底。公历日那层保持达标。 */
+.calendar__cell--muted .calendar__day {
+  color: var(--text-faint);
+}
+
+.calendar__cell--muted .calendar__lunar {
+  color: var(--text-faint);
+  opacity: 0.55;
+}
+
+/* 节假日的日子：公历日与农历行都用假日红。
+   ⚠️ 红色在日历里表示「放假」，不是「出错」—— 不复用 --color-error-*。
+   ⚠️ 只标固定日期当天，不含调休（见 lunar/index.ts 的说明）。
+   ⚠️ 已选中的格子不套假日红：品牌实心底上再压红字会糊成一片，
+      选中那一格有其他信号（实心底）。 */
+.calendar__cell--holiday .calendar__day {
+  color: var(--color-holiday);
+}
+
+.calendar__cell--holiday .calendar__lunar {
+  color: var(--color-holiday);
+}
+
+.calendar__cell--holiday.calendar__cell--muted .calendar__day,
+.calendar__cell--holiday.calendar__cell--muted .calendar__lunar {
+  /* 非本月的假日仍然标明是假日，但跟着整格再退两档 ——
+     它是「下个月初的国庆」，与本月那几天不在一个层级。 */
+  color: var(--color-holiday);
+  opacity: 0.32;
+}
+
+.calendar__cell--holiday.calendar__cell--selected .calendar__day,
+.calendar__cell--holiday.calendar__cell--selected .calendar__lunar {
+  color: inherit;
+}
+
+/* 今天：细内环，不用主色实心 —— 实心会和「已选中」混淆。
+   与日期面板的 .dp__d--today 同一套写法。 */
+.calendar__cell--today {
+  box-shadow: inset 0 0 0 1px var(--border-brand);
+}
+
+/* 已选中：实心品牌块。底与字是成对的令牌，
+   固定白字会在浅主色（碧青、春夜绿）上掉到 2.4:1。 */
+.calendar__cell--selected,
+.calendar__cell--selected:hover {
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+}
+
+/* 选中块里的农历行不能再用 --text-secondary（深灰压品牌色看不清），
+   继承 on-primary 后用透明度退一档。 */
+.calendar__cell--selected .calendar__day,
+.calendar__cell--selected .calendar__lunar {
+  color: inherit;
+}
+
+.calendar__cell--selected .calendar__lunar {
+  opacity: 0.78;
+}
+
+/* 选中格同时是今天时，今天的内环换成实心块的外环 ——
+   两者叠加会让内环被品牌色吃掉一半，看起来像没画完。 */
+.calendar__cell--selected.calendar__cell--today {
+  box-shadow: none;
+}
+
+/* 禁用：颜色与光标一起降级。只降颜色会让人反复点。
+   删除线只加在公历日上 —— 农历两个字加线会糊成一团。 */
+.calendar__cell--disabled {
+  cursor: not-allowed;
+}
+
+.calendar__cell--disabled .calendar__day {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.calendar__cell--disabled .calendar__lunar {
+  color: var(--text-muted);
+}
+
+.calendar__cell--disabled:hover {
+  background: transparent;
+}
+
+/* 禁用 + 已选中：底色保留（值仍然是这一天），但文字降级 ——
+   否则「值被禁用后看起来像没选」比禁用本身更让人困惑。 */
+.calendar__cell--disabled.calendar__cell--selected {
+  background: var(--surface-subtle);
+}
+
+.calendar__cell--disabled.calendar__cell--selected .calendar__day,
+.calendar__cell--disabled.calendar__cell--selected .calendar__lunar {
+  color: var(--text-muted);
+}
+
+/* ---------- 周视图 ---------- */
+
+/* 单周切片：一行七格，格子高一档 —— 周视图的价值就是每格能放东西。 */
+.calendar__grid--week {
+  --calendar-cell-h: 108px;
+}
+
+/* ---------- 选中日期的完整农历信息 ---------- */
+
+/* 格子里只留农历日（或节日名），完整信息落在这条。
+   ⚠️ 不能靠媒体查询在宽屏隐藏它。日历是按容器判宽窄的，而这条
+      信息本身有用（闰月、节气 + 节日同时出现时格子里只能显示一个）。 */
+.calendar__detail {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--border-subtle);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.calendar__detail-label {
+  flex: none;
+  /* 「农历」「节气」这些标签本身是文字，不是装饰。 */
+  color: var(--text-secondary);
+}
+
+.calendar__detail-text {
+  min-width: 0;
+  color: var(--text-body);
+}
+
+/* ---------- 窄容器 ---------- */
+
+/* 7 列在 320px 容器里每格约 42px。格子收到 48px 高、
+   内边距压到 4px，农历行 10px —— 再小就认不出字了。
+   ⚠️ 阈值按容器算：一格 42px 时农历两字正好 20px，留出内边距的余量。 */
+/* ⚠️ 这里必须写 .calendar__cell，不能写 .calendar 。容器查询规则
+   作用不到查询容器自身 —— 在 @container 里改 .calendar 的自定义属性
+   是一行永远不生效的样式（容器是它自己的祖先，不是）。 */
+@container (max-width: 420px) {
+  .calendar__cell {
+    min-height: 48px;
+    padding: 4px 2px;
+    gap: 1px;
+  }
+
+  .calendar__dow-cell {
+    font-size: var(--fs-xs);
+    padding: 2px 0;
+  }
+
+  /* 周视图在窄容器里仍然高一档，但不再 108 —— 一行七格挤在一起时
+     高度过剩只会让卡片变长。 */
+  .calendar__grid--week .calendar__cell {
+    min-height: 76px;
+  }
+}
+
+/* 减少动效：状态切换瞬变 */
+@media (prefers-reduced-motion: reduce) {
+  .calendar__cell {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   23. 数值动画 / 倒计时
+   ---------------------------------------------------------
+   两个组件都没有自己的字体与尺寸：字号、字重、颜色一律继承外层，
+   由页面排版决定（`--fs-display` 是「可用」不是「指定」）。
+
+   这里只做一件组件必须负责的事：等宽数字。
+   不加 tabular-nums 时 1 与 8 宽度不同，倒计时每秒整行抖一次、
+   数值动画每帧左右边缘都在爬。
+   ============================================================ */
+
+.number-anim,
+.countdown {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 时间不能被折行拆开：「1 天 02:03:04」折到第二行读起来像另一个值。 */
+.countdown {
+  white-space: nowrap;
+}
+
+/* 走完之后的默认观感：剩余时间不再是活信息，降到次要色。
+   ⚠️ 这不是「错误色」—— 到点不等于出错。要更醒目（或要红色）由使用方
+      在外层覆盖；组件不提供 tone。 */
+.countdown--finished {
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   24. 树形结构
+   ---------------------------------------------------------
+   <div class="tree">
+     <ul class="tree__list" role="tree">        ← 根层
+       <li class="tree__item" role="treeitem">
+         <div class="tree__row"> … </div>
+         <ul class="tree__group" role="group">  ← 子级
+   ============================================================ */
+
+.tree {
+  --tree-indent: 20px;
+  /* 行高与控件小号档对齐：树里的行是选项，不是正文段落。
+     取 32px 而不是 control-h —— 树常常是长列表，32 比 40 多放三成。 */
+  --tree-row-h: 32px;
+
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+}
+
+.tree__list,
+.tree__group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ⚠️ 行内左右各有 6px 内边距，两个列表都反向让出同样的宽度 ——
+   否则圆角底色会比文字窄一截，看起来像没对齐。左内边距由节点按
+   depth 内联给出（层级是运行时算的，类名写不出），所以这里只让出
+   右侧那一份。 */
+.tree__list,
+.tree__group {
+  padding-inline-end: 0;
+}
+
+.tree__item {
+  /* ⚠️ 不加 outline: 0。键盘用户这一行是唯一的焦点反馈来源，
+     焦点环写在下方的 .tree__row 上，但 treeitem 自身也不能被
+     浏览器默认描边盖掉 —— 默认描边只在 :focus 时出现，而我们的
+     0-tabindex 行被 .focus() 后正好命中它。统一交给 :focus-visible。 */
+  position: relative;
+}
+
+.tree__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tree-row-h);
+  padding-block: var(--space-1);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--motion-color), color var(--motion-color);
+  /* 长标签要能省略，不然深层级的行会把容器撑宽 ——
+     而容器通常是侧栏或抽屉，撑宽等于整页横向滚动。 */
+  min-width: 0;
+}
+
+.tree__row:hover {
+  background: var(--surface-subtle);
+}
+
+/* 选中行：浅品牌底 + 品牌文字。
+   ⚠️ 不用实心品牌底。树里同时可能有选中行与勾选框，实心底会让
+      勾选框的白勾压在品牌色上（白勾在白字旁边），状态分不出来；
+      浅底这一对由生成器保证对比度（--surface-tint-2 / --text-on-tint）。
+   ⚠️ 必须显式写 hover：`.tree__row:hover` 是 (0,2,0)，
+      `.tree__row--selected` 是 (0,1,0)，hover 会赢、选中态一悬停就消失。 */
+.tree__row--selected {
+  background: var(--surface-tint-2);
+}
+
+.tree__row--selected:hover {
+  background: var(--surface-tint-2);
+  filter: brightness(0.97);
+}
+
+.tree__row--selected .tree__label {
+  color: var(--text-on-tint);
+  font-weight: var(--fw-medium);
+}
+
+.tree__row--disabled {
+  cursor: not-allowed;
+  color: var(--text-muted);
+}
+
+.tree__row--disabled:hover {
+  background: transparent;
+}
+
+.tree__item:focus-visible {
+  outline: 0;
+}
+
+/* 焦点环画在行上，不画在 li 上 —— li 是列表项盒子，它的边界比行宽，
+   焦点环会飘在文字右侧的空白里。 */
+.tree__item:focus-visible > .tree__row {
+  box-shadow: var(--focus-ring);
+}
+
+/* 展开箭头。叶子节点也占同样的宽度（--tree-switcher-w），
+   否则同一层里有无子级的文字会左右参差。 */
+.tree__switcher {
+  --tree-switcher-w: 20px;
+
+  flex: none;
+  width: var(--tree-switcher-w);
+  height: var(--tree-switcher-w);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xs);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: transform var(--motion-move);
+}
+
+.tree__switcher:hover {
+  background: var(--surface-tint-2);
+  color: var(--text-on-tint);
+}
+
+.tree__switcher--open {
+  transform: rotate(90deg);
+}
+
+/* 叶子的占位块不可点、不该有 hover */
+.tree__switcher--leaf {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* 勾选框的点击靶。
+   ⚠️ 方块本身只有 16px，直接让它当靶子会很难点中；这里把可点区域扩到
+      24×32，视觉上仍是那个 16px 方块。这是命中区，不是第二个控件 ——
+      状态仍然写在 treeitem 的 aria-checked 上，读屏不会听到重复的东西。
+   ⚠️ cursor: pointer 只加在这里。整行本来就有点击（选中），但把光标
+      做成手的会暗示「点这里就能勾」，而那只有方块上成立。 */
+.tree__check {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: var(--tree-row-h);
+  margin-inline: -4px;
+  cursor: pointer;
+}
+
+.tree__check--disabled {
+  cursor: not-allowed;
+}
+
+.tree__check--disabled .ck {
+  border-color: var(--border-subtle);
+  background: var(--surface-subtle);
+}
+
+.tree__check--disabled .ck--mixed {
+  background: var(--control-disabled);
+  border-color: var(--control-disabled);
+}
+
+/* 悬停时描边提亮：方块小，只靠点击后的状态变化，读者摸不清哪里能点 */
+.tree__check:hover:not(.tree__check--disabled) .ck:not(.ck--on, .ck--mixed) {
+  border-color: var(--border-brand);
+}
+
+.tree__icon {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.tree__row--selected .tree__icon {
+  color: var(--text-on-tint);
+}
+
+.tree__label {
+  /* 省略号三件套：min-width: 0 让 flex 子项可以被压窄，
+     overflow + text-overflow 才生效。少了第一条，长标签会把行撑开。 */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+
+/* 减少动效：状态切换瞬变 */
+@media (prefers-reduced-motion: reduce) {
+  .tree__row,
+  .tree__switcher {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   25. 轮播图
+   ---------------------------------------------------------
+   <div class="carousel" role="region" aria-roledescription="carousel">
+     <div class="carousel__viewport">            ← 裁剪 + 手势
+       <div class="carousel__track">             ← 位移在这里
+         <div class="carousel__slide">…</div>
+       </div>
+     </div>
+     <button class="carousel__arrow carousel__arrow--prev">
+     <button class="carousel__arrow carousel__arrow--next">
+     <div class="carousel__dots">…</div>
+   </div>
+
+   ⚠️ 高度是内容的自然高度，不是属性：所有 slide 都在轨道里参与布局，
+      容器高度 = 最高的那张。这是「切换时整页不跳」的根因 ——
+      不是靠动画补，是结构上就不存在第二个高度。
+      要定高（hero、整屏 banner）就设 --carousel-height。
+
+   ⚠️ 位移只有一份公式：每张的宽度是 (100% - (n-1) × gap) / n，
+      所以前进一张的距离正好是 (100% + gap) / n。
+      两个数都由 CSS 自己算，使用方不必给每张写像素宽度。
+
+   ⚠️ --carousel-fit 是「容器放得下几张」，由容器查询写。它必须写在
+      **后代**上 —— 容器查询作用不到查询容器自身（日历页踩过：
+      写在 .calendar 上的那条 @container 规则一次都没生效）。
+      JS 从 viewport 读它，与使用方给的 perView 取小，再写 --carousel-n。
+      阈值只有这一处。在 TS 里再写一遍断点就是第二份真相。
+   ============================================================ */
+
+.carousel {
+  --carousel-gap: var(--space-4);
+  --carousel-duration: var(--duration-slow);
+  --carousel-easing: var(--ease-standard);
+  /* 一屏几张。JS 会覆盖它；这里是首帧与「JS 还没跑」时的兜底 */
+  --carousel-n: 1;
+  --carousel-index: 0;
+  /* 定高。不写就是内容高度（默认行为） */
+  --carousel-height: auto;
+  /* 卡片模式：侧卡露出的宽度与缩小的比例 */
+  --carousel-card-peek: 12%;
+  --carousel-card-scale: 0.86;
+
+  position: relative;
+  width: 100%;
+}
+
+/* 容器查询的锚点。⚠️ inline-size 而不是 size —— 只关心宽度；
+   写 size 会让高度也参与，纵向轮播就成了循环依赖。 */
+.carousel {
+  container-type: inline-size;
+  container-name: carousel;
+}
+
+/* ---------- 视口 / 裁剪框 / 轨道 ----------
+   三层，各管一件事，缺一层就会出错：
+
+     .carousel__viewport  留出前后按钮的槽（padding），不裁剪
+     .carousel__frame     真正裁剪（overflow: hidden），不吃 padding
+     .carousel__track     位移
+
+   ⚠️ 不能把裁剪与留白写在同一个元素上：overflow 裁的是 padding box，
+      所以带 padding 的那个容器里，槽中的内容照样看得见 ——
+      实测下一张会在按钮槽里露出一条 48px 宽的边。
+   ⚠️ 留白也不能改成给轨道加 margin：那会让位移公式里的 100% 失真。 */
+
+.carousel__viewport {
+  --carousel-fit: 1;
+
+  position: relative;
+  height: var(--carousel-height);
+  border-radius: var(--radius-media);
+  /* 横向轮播只接管横向手势，纵向留给页面滚动。
+     ⚠️ 反过来（pan-x，即只许横向）会让页面上滑不动 ——
+        读者想看下面的内容，手指一划却切了轮播。 */
+  touch-action: pan-y;
+  /* 前后按钮压在内容上会挡住图上的标题、卡片里的文字（实测标题
+     x 313 与按钮 x 293 重叠 20px）。所以视口两侧各留一个按钮槽，
+     按钮落在这条槽里 —— 不遮挡内容，也不需要每张自己留边距。
+     值 = 按钮宽 + 两侧间距；使用方要更窄的留白就覆盖它。 */
+  padding-inline: var(--carousel-gutter, calc(var(--control-h) + var(--space-3)));
+}
+
+.carousel__frame {
+  overflow: hidden;
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* 纵向时按钮在上下两侧，左右不再需要留槽 */
+.carousel--vertical .carousel__viewport {
+  padding-inline: 0;
+}
+
+/* 断点：容器宽度 → 最多放几张。
+   ⚠️ 三条顺序规则，少一条都会静默失效：
+      ① 默认值 --carousel-fit: 1 必须写在 @container **之前**（就在上面那块）。
+         写在之后的话，两者特异性相同（都是 .carousel__viewport），
+         源顺序靠后的默认值会盖掉所有查询结果 —— 实测症状是
+         「任何宽度都是 1 张」，而 CSS 读起来完全正常。
+      ② 各档必须**从窄到宽**写：普通层叠里最后一条匹配的规则赢，
+         而 560 在 840 成立时也成立 —— 宽→窄排列会让 560 永远盖掉 840，
+         实测 914px 容器只得到 2 张。窄→宽排列时最宽的那条匹配规则赢。
+      ③ 容器查询规则作用不到查询容器自身，所以选择器只能是
+         .carousel__viewport，不能写 .carousel。 */
+@container carousel (min-width: 560px)  { .carousel__viewport { --carousel-fit: 2; } }
+@container carousel (min-width: 840px)  { .carousel__viewport { --carousel-fit: 3; } }
+@container carousel (min-width: 1120px) { .carousel__viewport { --carousel-fit: 4; } }
+@container carousel (min-width: 1400px) { .carousel__viewport { --carousel-fit: 5; } }
+
+.carousel--vertical .carousel__viewport {
+  touch-action: pan-x;
+}
+
+.carousel__track {
+  display: flex;
+  gap: var(--carousel-gap);
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--carousel-duration) var(--carousel-easing);
+}
+
+/* 每张的宽度：一屏 n 张时 (100% - (n-1) × gap) / n。
+   ⚠️ 用 calc 而不是 100% / n —— 漏掉 gap 时最后一张会被裁掉一条，
+      而「刚好差一点」看起来像没对齐，很难归因。 */
+.carousel__slide {
+  flex: 0 0 auto;
+  width: calc((100% - (var(--carousel-n) - 1) * var(--carousel-gap)) / var(--carousel-n));
+  min-width: 0;
+}
+
+/* 横向：位移在 X 轴 */
+.carousel--horizontal .carousel__track {
+  transform: translate3d(
+    calc(var(--carousel-index) * -1 * (100% + var(--carousel-gap)) / var(--carousel-n)),
+    0,
+    0
+  );
+}
+
+/* ---------- 纵向 ----------
+   ⚠️ 不用「轨道整体上移」：那样所有 slide 竖着排开，容器高度必须写死
+      才有一屏的概念。这里改成叠在同一格、每张按自己的距离上下位移 ——
+      容器高度于是仍然是「最高的那张」，与横向一致。
+   ⚠️ 每张必须 height: 100%。百分比位移是相对**元素自身**高度算的，
+      不是容器高度 —— 少了这一条，比容器矮的那张移动不到一屏，
+      下一张会从底部露出十几像素（实测 24px 的紫色边条）。 */
+.carousel--vertical .carousel__track {
+  display: grid;
+  grid-template-areas: "slide";
+  gap: 0;
+  transform: none;
+}
+
+.carousel--vertical .carousel__slide {
+  grid-area: slide;
+  width: 100%;
+  height: 100%;
+  transform: translate3d(0, calc(var(--slide-distance, 0) * 100%), 0);
+  transition: transform var(--carousel-duration) var(--carousel-easing);
+}
+
+/* ---------- 淡入淡出 ----------
+   ⚠️ 不能只显示当前那张（v-show 式）：淡出要两态同时在。
+      叠在同一格里，靠 opacity 交给浏览器合成。 */
+.carousel--fade .carousel__track {
+  display: grid;
+  grid-template-areas: "slide";
+  gap: 0;
+  transform: none;
+}
+
+.carousel--fade .carousel__slide {
+  grid-area: slide;
+  width: 100%;
+  opacity: 0;
+  transition: opacity var(--carousel-duration) var(--carousel-easing);
+  /* 淡出的那张不能挡住当前那张的点击 */
+  pointer-events: none;
+}
+
+.carousel--fade .carousel__slide--active {
+  opacity: 1;
+  pointer-events: auto;
+  /* 当前那张压在上面：否则淡出结束后叠在最上的可能是已经不可点的旧图 */
+  z-index: 1;
+}
+
+/* ---------- 卡片 ----------
+   当前张满宽居中，前后各露一截并缩小。
+   ⚠️ 用 scale + translate，不用 3D 透视：侧卡在 Safari 上有模糊与闪烁，
+      中文小字更糊。
+
+   ⚠️ 侧卡整体 inert（由组件写）—— 里面的链接点不到、Tab 也进不去。
+      点侧卡切页由组件额外渲染的两个透明按钮承担（见 .carousel__card-hit）：
+      这样鼠标点、键盘按的都是「上一张 / 下一张」一个含义，
+      不会出现「鼠标点不动、键盘能按」的两套行为。 */
+.carousel--card .carousel__track {
+  display: grid;
+  grid-template-areas: "slide";
+  gap: 0;
+  transform: none;
+}
+
+.carousel--card .carousel__slide {
+  grid-area: slide;
+  width: calc(100% - 2 * var(--carousel-card-peek));
+  justify-self: center;
+  border-radius: var(--radius-media);
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(var(--carousel-card-scale));
+  transition:
+    transform var(--carousel-duration) var(--carousel-easing),
+    opacity var(--carousel-duration) var(--carousel-easing);
+  pointer-events: none;
+}
+
+.carousel--card .carousel__slide--active {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 1;
+}
+
+/* 邻居：露出 peek 那么宽。
+   ⚠️ 位移用 translate3d(±100%)（相对自身宽度）就够了：侧卡宽 =
+   内框宽 − 2×peek、并且居中，所以挪一整张正好让它的内边缘停在 peek 处。
+   ⚠️ 但缩放必须换 transform-origin。默认的 center 会把内侧边缘也往内收，
+      实测露出的不是 12% 的预览，而是一条 20px 的窄缝。
+      侧卡从**内边缘**缩放：next 从左边缩、prev 从右边缩，
+      露出的宽度就恒等于 peek。 */
+.carousel--card .carousel__slide--prev,
+.carousel--card .carousel__slide--next {
+  opacity: 1;
+  z-index: 0;
+}
+
+.carousel--card .carousel__slide--prev {
+  transform: translate3d(-100%, 0, 0) scale(var(--carousel-card-scale));
+  transform-origin: right center;
+}
+
+.carousel--card .carousel__slide--next {
+  transform: translate3d(100%, 0, 0) scale(var(--carousel-card-scale));
+  transform-origin: left center;
+}
+
+/* 侧面点击区：盖在露出那一截上，只负责「点一下就过去」。
+   有可访问名称的箭头按钮已经存在，所以这两个是重复入口：
+   aria-hidden + tabindex="-1"，不占 Tab 顺序，也不被读屏重复播报。 */
+.carousel__card-hit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: var(--carousel-card-peek);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.carousel__card-hit--prev { left: 0; }
+.carousel__card-hit--next { right: 0; }
+
+.carousel__card-hit:focus-visible { outline: 0; }
+
+/* ---------- 前后按钮 ----------
+   ⚠️ 定位基准是 .carousel__viewport（按钮在它内部），不是 .carousel。
+      相对外层定位时纵向的「下」会落到指示点上（实测按钮 5593+40=5633、
+      指示点从 5621 开始，压住 12px），横向则压住内容。
+   ⚠️ left / right 用负的槽宽，把按钮放进视口的 padding 槽里 ——
+      内容因此不会被挡。 */
+
+/* 前后按钮 = 纯图标：无底、无边框、无阴影，颜色跟容器文字走
+   （压浅底是深图标、压深底是白图标）。可点击区仍是整颗按钮尺寸，
+   反馈靠颜色变化而不是底块——底块会遮住图上的内容。 */
+.carousel__arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: color var(--motion-color);
+}
+
+.carousel__arrow:hover:not(:disabled) {
+  color: var(--text-heading);
+}
+
+.carousel__arrow:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+/* 到头了：禁用而不是隐藏。按钮消失会让「还有没有下一张」变成猜的
+   —— 而禁用态正好回答了这个问题。弱化用透明度不用换灰：按钮已改
+   纯图标、颜色继承容器文字（深色底上是白），固定灰在深底上会
+   整个隐身——透明度在浅深底上都成立。 */
+.carousel__arrow:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.carousel__arrow--prev { left: var(--space-1); }
+.carousel__arrow--next { right: var(--space-1); }
+
+/* ---------- 按钮位置（arrow-position） ----------
+   inside = 按钮贴图内缘：按钮槽收小，按钮压到画面上——窄容器下
+   内容最大化；压图后图标明暗建议配 controls-tone 显式定，
+   图上关键内容避开左右边缘。outside（默认）不挂类，槽保持全宽。 */
+.carousel--arrow-inside {
+  --carousel-gutter: var(--space-2);
+}
+
+/* ---------- 控件明暗档（controls-tone） ----------
+   图的整体明暗由使用方选定：暗图配 light（亮色控件）、亮图配 dark。
+   auto（默认，不挂类）跟容器文字色走。整组亮暗混一时不做——
+   控件是同一套颜色，按主体内容选一边。 */
+.carousel--tone-light .carousel__arrow {
+  color: rgb(255 255 255 / 0.85);
+}
+.carousel--tone-light .carousel__arrow:hover:not(:disabled) {
+  color: #fff;
+}
+.carousel--tone-light .carousel__dot-mark {
+  background: rgb(255 255 255 / 0.4);
+}
+.carousel--tone-light .carousel__dot:hover .carousel__dot-mark {
+  background: rgb(255 255 255 / 0.7);
+}
+.carousel--tone-light .carousel__dot--active .carousel__dot-mark {
+  background: #fff;
+}
+.carousel--tone-light .carousel__dot-progress {
+  background: rgb(0 0 0 / 0.55);
+}
+.carousel--tone-dark .carousel__arrow {
+  color: rgb(0 0 0 / 0.65);
+}
+.carousel--tone-dark .carousel__arrow:hover:not(:disabled) {
+  color: rgb(0 0 0 / 0.95);
+}
+.carousel--tone-dark .carousel__dot-mark {
+  background: rgb(0 0 0 / 0.3);
+}
+.carousel--tone-dark .carousel__dot:hover .carousel__dot-mark {
+  background: rgb(0 0 0 / 0.55);
+}
+.carousel--tone-dark .carousel__dot--active .carousel__dot-mark {
+  background: rgb(0 0 0 / 0.85);
+}
+.carousel--tone-dark .carousel__dot-progress {
+  background: rgb(255 255 255 / 0.8);
+}
+
+/* 纵向：按钮改到上下，坐标系跟着换。上下的留白由 padding-block 给 ——
+   ⚠️ 纵向的下按钮不能落在 padding-inline 上（那是左右），
+      所以这里单独留出上下槽。 */
+.carousel--vertical .carousel__viewport {
+  padding-block: calc(var(--control-h) + var(--space-3));
+}
+
+.carousel--vertical .carousel__arrow {
+  left: 50%;
+  right: auto;
+  top: auto;
+  translate: -50% 0;
+}
+
+.carousel--vertical .carousel__arrow--prev { top: var(--space-1); }
+.carousel--vertical .carousel__arrow--next { bottom: var(--space-1); }
+
+/* ---------- 指示点 ---------- */
+
+.carousel__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+
+/* ⚠️ 命中区 24×24，视觉上的圆点是小一号的 .carousel__dot-mark。
+      视觉尺寸与命中尺寸分开，不靠给圆点加 padding 蒙混
+      （与 .tree__check 同一条做法）。 */
+.carousel__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.carousel__dot-mark {
+  position: relative;
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  overflow: hidden;
+  transition:
+    width var(--motion-move),
+    background-color var(--motion-color);
+}
+
+.carousel__dot:hover .carousel__dot-mark {
+  background: var(--text-secondary);
+}
+
+.carousel__dot:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-pill);
+}
+
+/* 当前项拉长成胶囊：宽度变化是「哪一个是当前」的主要信号。
+   只换颜色的话，深色下两档亮度差得不够。 */
+.carousel__dot--active .carousel__dot-mark {
+  width: 20px;
+  background: var(--action-primary);
+}
+
+/* 自动播放的进度：在当前点里从左往右长。
+   ⚠️ 只画在当前点上，且模板里带 :key="current" —— 每次换张都重挂，
+      所以不需要 JS 去重置动画。暂停时 animation-play-state 停住，
+      恢复后从停的地方继续（与计时器的「剩余毫秒」同一口径）。 */
+.carousel__dot-progress {
+  position: absolute;
+  inset: 0;
+  background: var(--text-on-primary);
+  transform-origin: left center;
+  scale: 0 1;
+  animation: carousel-dot-progress var(--carousel-interval, 3000ms) linear forwards;
+}
+
+.carousel--paused .carousel__dot-progress {
+  animation-play-state: paused;
+}
+
+@keyframes carousel-dot-progress {
+  from { scale: 0 1; }
+  to   { scale: 1 1; }
+}
+
+/* ---------- 减少动效 ----------
+   ⚠️ 不是「什么都不动」：切换照常发生，只是瞬变。
+      自动播放由 JS 直接不启动，这里只管过渡与进度条。 */
+@media (prefers-reduced-motion: reduce) {
+  .carousel__track,
+  .carousel__slide,
+  .carousel__dot-mark {
+    transition: none;
+  }
+
+  .carousel__dot-progress {
+    animation: none;
+    scale: 1 1;
+  }
+}
+
+/* ---------- 触摸设备 ----------
+   按钮与圆点在触摸端放大到可点尺寸（44px）。 */
+@media (hover: none) {
+  .carousel__arrow {
+    width: var(--control-h-touch);
+    height: var(--control-h-touch);
+  }
+
+  .carousel__dot {
+    width: var(--control-h-touch);
+    height: var(--control-h-touch);
+  }
+}

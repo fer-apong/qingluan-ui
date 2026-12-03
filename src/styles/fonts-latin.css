@@ -1,0 +1,56 @@
+/* ============================================================
+   英文字体 · 生产版
+   ─────────────────────────────────────────────────────────────
+   定稿：Geist（Vercel 出品，SIL OFL 1.1，可商用）
+
+   选它的依据（一次七款候选的度量对比，方法论可复用）：
+   它是免费字体里最接近商业字体 Suisse Int'l 的一支 ——
+   cap 差 0.015、笔画覆盖率 27.3%（Suisse 为 27.7%）。
+
+   ⚠️ 本文件是生产文件，只包含 Geist（正体 + 真斜体）。
+   换字体时替换字体文件并同步这里的 @font-face 即可。
+   ============================================================ */
+
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;   /* 可变字体：一档文件覆盖全部字重 */
+  font-display: swap;
+  src: url('../../assets/fonts/latin/Geist-Variable.woff2') format('woff2');
+}
+
+/* 真斜体。拉丁字母、法文重音这类字符有真正的斜体字形，不是浏览器合成。
+   它是独立文件，只有页面里真的出现 <em>、<i> 或 font-style: italic
+   时才会下载 —— 没用到斜体的页面不为它付流量。
+
+   ⚠️ 中日韩不用这一支：思源黑体没有斜体字形，浏览器会做合成倾斜。
+      text.css 里按语言关掉了那一路的倾斜。 */
+@font-face {
+  font-family: 'Geist';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../assets/fonts/latin/Geist-Italic-Variable.woff2') format('woff2');
+}
+
+/* ------------------------------------------------------------
+   加载顺序说明（写给使用者，不是给浏览器）
+
+   1. <head> 里先 preload 这一支，让字体和 CSS 并行下载：
+        <link rel="preload" as="font" type="font/woff2" crossorigin
+              href="/assets/fonts/latin/Geist-Variable.woff2">
+
+      注意 crossorigin 必须写 —— 字体请求按 CORS 处理，
+      漏掉这个属性会导致预加载被丢弃、字体下两次。
+
+   2. 中文字体（Noto Sans SC，101 个分包）不要 preload。
+      分包由 unicode-range 驱动按需下载，预加载反而会拉低首屏。
+
+   3. font-display: swap —— 字体没到位时先用系统字体渲染，
+      到位后替换。中文站点首屏文字量大，用 swap 避免白屏。
+      代价是可能看到一次字体切换，用 preload 可以把这个概率降到很低。
+
+   4. 完整字体栈见 tokens.css 的 --font-sans：
+        Geist → PingFang SC → Noto Sans SC → Microsoft YaHei → sans-serif
+      Geist 只含拉丁字形，浏览器遇到汉字会自动往后找中文字体。
+   ------------------------------------------------------------ */

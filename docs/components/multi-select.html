@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiMultiSelect 多选下拉 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiMultiSelect 多选下拉</p>
+  </div>
+
+  <div class="component-doc" data-component="multi-select">
+<h1>UiMultiSelect 多选下拉</h1>
+<p class="sub">带搜索的多选。已选项以标签排在触发器里，超出折叠成 <code>+N</code>。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">触发器是个高度自适应的一行，标签多了就换行。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
+<h3 id="h3-未选择">未选择</h3>
+<p class="sub">显示占位文字，点击展开面板。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="multi-select-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiMultiSelect
+  v-model=&quot;picked&quot;
+  label=&quot;品类&quot;
+  :options=&quot;options&quot;
+  placeholder=&quot;请选择品类&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-已选">已选</h3>
+<p class="sub">已选项显示为品牌色标签，每个标签右侧的 × 可以直接移除，不必打开面板。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="multi-select-filled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiMultiSelect
+  v-model=&quot;picked&quot;
+  label=&quot;品类&quot;
+  :options=&quot;options&quot;
+  placeholder=&quot;请选择品类&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-折叠">折叠</h3>
+<p class="sub">已选超过 <code>collapse-after</code> 个时只显示前 N 个，其余折成 <code>+N</code>。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="multi-select-collapse"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiMultiSelect
+  v-model=&quot;picked&quot;
+  label=&quot;品类&quot;
+  :options=&quot;options&quot;
+  :collapse-after=&quot;2&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-必填">必填</h3>
+<p class="sub">标签后出现 <code>*</code>。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="multi-select-required"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiMultiSelect
+  v-model=&quot;picked&quot;
+  label=&quot;品类&quot;
+  required
+  :options=&quot;options&quot;
+  placeholder=&quot;请选择品类&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-错误态">错误态</h3>
+<p class="sub">传 <code>error</code> 即显示错误行，触发器描边变红并带 <code>aria-invalid=&quot;true&quot;</code>。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="multi-select-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiMultiSelect
+  v-model=&quot;picked&quot;
+  label=&quot;品类&quot;
+  required
+  error=&quot;至少选择一个品类&quot;
+  :options=&quot;options&quot;
+  placeholder=&quot;请选择品类&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-单项禁用">单项禁用</h3>
+<p class="sub"><code>options</code> 里某一项传 <code>disabled: true</code>，面板里那一项变灰、点不动，其余照常。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="multi-select-option-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiMultiSelect
+  v-model=&quot;picked&quot;
+  label=&quot;品类&quot;
+  :options=&quot;options&quot;
+  hint=&quot;「显示器」暂停供应&quot;
+/&gt;</pre></div></div>
+<pre class="lang-ts">const options = [
+  { value: &quot;laptop&quot;, label: &quot;笔记本电脑&quot; },
+  { value: &quot;monitor&quot;, label: &quot;显示器&quot;, disabled: true },
+  { value: &quot;mouse&quot;, label: &quot;键鼠外设&quot; },
+];</pre>
+<h3 id="h3-整组禁用">整组禁用</h3>
+<p class="sub">传 <code>disabled</code>，触发器变灰、不能展开，帮助文字仍完整显示。</p>
+<div class="demo-pair demo-pair--floating"><div class="demo-pair__demo"><div class="demo"><div data-demo="multi-select-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiMultiSelect
+  v-model=&quot;picked&quot;
+  label=&quot;品类&quot;
+  disabled
+  hint=&quot;提交后不可更改&quot;
+  :options=&quot;options&quot;
+/&gt;</pre></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiMultiSelect } from &quot;ui-standards&quot;;
+import type { MultiSelectOption } from &quot;ui-standards&quot;;
+
+const options: MultiSelectOption[] = [
+  { value: &quot;laptop&quot;, label: &quot;笔记本电脑&quot; },
+  { value: &quot;monitor&quot;, label: &quot;显示器&quot; },
+  { value: &quot;mouse&quot;, label: &quot;键鼠外设&quot; },
+  { value: &quot;disk&quot;, label: &quot;存储设备&quot; },
+];
+
+const picked = ref&lt;(string | number)[]&gt;([&quot;laptop&quot;]);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiMultiSelect v-model=&quot;picked&quot; label=&quot;品类&quot; :options=&quot;options&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub">打开面板后，上方是搜索框、下方是选项列表。搜不到结果时面板里显示「没有匹配项」，不会变成空白。</p>
+<p class="sub"><b>和 <code>UiCheckboxGroup</code> 怎么选。</b> 选项在表单里全部摊开、需要一眼看全时用复选框组；选项多到要滚动、或者要搜索时用多选下拉。两者 <code>v-model</code> 都是数组，换组件不用改数据。</p>
+<p class="sub"><b>和 <code>UiSelect</code> 怎么选。</b> 只能选一个用 <code>UiSelect</code>；要选多个用这个。<code>UiSelect</code> 是原生下拉，移动端会唤起系统滚轮，体验更好；这个是自己画的面板，视觉与站内一致但要自己处理键盘。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>(string | number)[]</code></td><td><code>[]</code></td><td>已选值数组（配 <code>v-model</code>）</td></tr><tr><td><code>options</code></td><td><code>MultiSelectOption[]</code></td><td>必填</td><td>选项列表，字段见 ③ 段末尾的第二张表</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>标签文字</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字，显示在下方</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字。非空时触发器标红并设 <code>aria-invalid</code></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示 <code>*</code></td></tr><tr><td><code>optional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示「选填」</td></tr><tr><td><code>placeholder</code></td><td><code>string</code></td><td>语言包默认</td><td>未选择时的占位文字</td></tr><tr><td><code>collapseAfter</code></td><td><code>number</code></td><td><code>2</code></td><td>已选超过几个折叠成 <code>+N</code></td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>禁用。触发器不可展开，标签上的 × 也不响应</td></tr></tbody></table></div>
+<p class="sub sub--caption"><code>options</code> 数组里每一项（<code>MultiSelectOption</code>）的字段：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>value</code></td><td data-label="类型"><code>string | number</code></td><td data-label="必填">是</td><td data-label="说明">选中后进数组的值</td></tr><tr><td data-label="字段"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="必填">是</td><td data-label="说明">面板里显示的文字，也是搜索的匹配对象</td></tr><tr><td data-label="字段"><code>disabled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="必填">否</td><td data-label="说明">该项不可勾选</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<h3 id="h3-事件">事件</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table class="table table--cards"><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:modelValue</code></td><td data-label="参数"><code>(value: (string | number)[])</code></td><td data-label="触发时机">勾选、取消勾选、点击标签上的 × 时，传出完整数组</td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;UiMultiSelect
+  v-model=&quot;picked&quot;
+  label=&quot;品类&quot;
+  :options=&quot;options&quot;
+  @update:model-value=&quot;refresh&quot;
+/&gt;</pre>
+<pre class="lang-ts">function refresh(value: (string | number)[]) {
+  // 每次都是完整数组；空数组表示「不限」
+  console.log(&quot;已选品类&quot;, value);
+}</pre>
+<p class="sub"><b>不区分「加了哪一项」还是「删了哪一项」</b> —— 每次都发整个数组。需要知道增量就自己拿上一次的值比对。</p>
+<h3 id="h3-插槽">插槽</h3>
+<p class="sub"><b>没有插槽。</b> 触发器里的标签、面板里的搜索框与选项行都是内置结构。需要自定义选项内容（图标、编号、分组标题）时，用 <code>UiPopover</code> + <code>.dropdown__item</code> 自己搭一个面板，<code>UiPopover</code> 负责定位、翻转与外部点击关闭。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做远程搜索。</b> 搜索只在已传入的 <code>options</code> 里过滤。数据在服务端时，自己监听输入去请求、再把结果替换进 <code>options</code>。</li><li><b>不分组。</b> 选项是一层平铺列表，没有分类标题。</li><li><b>触发器高度不固定。</b> 已选项多时会换行变高，从而把下方内容往下推。列表很长且布局敏感时，把 <code>collapseAfter</code> 调小。</li><li><b><code>collapseAfter</code> 设成 <code>0</code> 会全部折叠</b>，只显示 <code>+N</code>。想全部展示就设成大于选项数的值。</li><li><b>面板宽度跟随触发器</b>，不随选项文字长度自适应；很长的选项名会被截断。</li><li><b>不排序。</b> 标签按 <code>options</code> 里的顺序显示，不是按勾选顺序。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>点击触发器展开面板，再点一次或点外部关闭；<code>Esc</code> 关闭。定位、翻转与外部点击由 <code>UiPopover</code> 负责。</li><li>面板展开后焦点在搜索框，直接键入即过滤；<b><code>↑</code> <code>↓</code> 在选项间移动，<code>Enter</code> （或 <code>Space</code>）切换选中</b>，不必用鼠标。</li><li>已选标签上的 × 是独立按钮，点击不会展开面板；每个 × 的读屏名称是「移除」。</li><li>禁用态下触发器不可聚焦展开，标签上的 × 也不响应。</li><li>读屏：触发器是 <code>button</code>，带 <code>aria-expanded</code>、<code>aria-haspopup=&quot;dialog&quot;</code> 与<code>aria-controls</code> 指向面板；标签读作 <code>role=&quot;group&quot;</code> + 组标题；每个选项带<code>aria-pressed</code> 表示是否已选；错误与帮助文字进 <code>aria-describedby</code>，有错误时触发器带 <code>aria-invalid=&quot;true&quot;</code>。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

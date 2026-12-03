@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiUpload 文件上传 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiUpload 文件上传</p>
+  </div>
+
+  <div class="component-doc" data-component="upload">
+<h1>UiUpload 文件上传</h1>
+<p class="sub">只管「选文件」这一步：拖拽、点击、按 <code>accept</code> 过滤。上传本身不在这里。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">两种尺寸、两种选择数量，外加图片限定、错误与禁用。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
+<h3 id="h3-默认">默认</h3>
+<p class="sub">图标 + 「拖拽文件到此处，或点击选择」+ 提示文字。虚线框越大越好拖。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="upload-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiUpload
+  label=&quot;资质证明&quot;
+  hint=&quot;支持 PDF、JPG、PNG，单个不超过 10 MB&quot;
+  accept=&quot;.pdf,.jpg,.png&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-小尺寸">小尺寸</h3>
+<p class="sub">去掉图标、压成一条横栏，用于塞进已经有多个字段的表单。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="upload-sm"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiUpload
+  label=&quot;上传资质&quot;
+  hint=&quot;PDF，不超过 5 MB&quot;
+  size=&quot;sm&quot;
+  accept=&quot;.pdf&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-单选">单选</h3>
+<p class="sub">默认就是单选：一次只取一个文件，<code>accept</code> 之外的文件在选择器里不可选。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="upload-single"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiUpload label=&quot;营业执照&quot; hint=&quot;单个文件&quot; accept=&quot;.pdf,.jpg&quot; /&gt;</pre></div></div>
+<h3 id="h3-多选">多选</h3>
+<p class="sub">传 <code>multiple</code>，系统选择器允许框选多个文件，一次 <code>select</code> 全部交出。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="upload-multiple"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiUpload
+  label=&quot;附件&quot;
+  hint=&quot;可一次选多个文件&quot;
+  multiple
+  accept=&quot;.pdf,.png&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-限定图片">限定图片</h3>
+<p class="sub"><code>accept=&quot;image/*&quot;</code> 让选择器只列图片，常用于产品图、头像。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="upload-image"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiUpload
+  label=&quot;产品图&quot;
+  hint=&quot;JPG / PNG，建议 1200×800&quot;
+  accept=&quot;image/*&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-错误态">错误态</h3>
+<p class="sub">传 <code>error</code> 即在虚线框下方显示错误行，边框变红。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="upload-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiUpload label=&quot;资质证明&quot; error=&quot;文件超过 10 MB，请压缩后重试&quot; /&gt;</pre></div></div>
+<h3 id="h3-禁用">禁用</h3>
+<p class="sub">传 <code>disabled</code>，整块变灰，点击与拖放都不响应。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="upload-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiUpload label=&quot;已锁定&quot; hint=&quot;当前不可上传&quot; disabled /&gt;</pre></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<p class="sub">组件只把选中的 <code>File[]</code> 交出来，发请求自己写：</p>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiUpload } from &quot;ui-standards&quot;;
+
+const error = ref(&quot;&quot;);
+
+async function onSelect(files: File[]) {
+  const tooBig = files.find((file) =&gt; file.size &gt; 10 * 1024 * 1024);
+  if (tooBig) {
+    error.value = &quot;文件超过 10 MB，请压缩后重试&quot;;
+    return;
+  }
+  error.value = &quot;&quot;;
+
+  const body = new FormData();
+  files.forEach((file) =&gt; body.append(&quot;files&quot;, file));
+  await fetch(&quot;/api/upload&quot;, { method: &quot;POST&quot;, body });
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiUpload
+    label=&quot;资质证明&quot;
+    hint=&quot;支持 PDF、JPG、PNG，单个不超过 10 MB&quot;
+    accept=&quot;.pdf,.jpg,.png&quot;
+    :error=&quot;error&quot;
+    @select=&quot;onSelect&quot;
+  /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>大小与格式的提示写在 <code>hint</code> 里。</b> 选完才提示「超过 10 MB」，用户白等一场；写进 <code>hint</code> 是在打开选择器之前就说清楚。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">标签文字</td></tr><tr><td data-label="属性"><code>hint</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">提示文字，显示在虚线框内。<b>格式与大小限制写这里</b></td></tr><tr><td data-label="属性"><code>error</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">错误文字。非空时虚线框标红</td></tr><tr><td data-label="属性"><code>accept</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">—</td><td data-label="说明">接受的类型，如 <code>&quot;image/*&quot;</code>、<code>&quot;.pdf,.jpg&quot;</code></td></tr><tr><td data-label="属性"><code>multiple</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">允许一次选多个文件</td></tr><tr><td data-label="属性"><code>size</code></td><td data-label="类型"><code>&quot;sm&quot; | &quot;md&quot;</code></td><td data-label="默认"><code>&quot;md&quot;</code></td><td data-label="说明"><code>md</code> 带图标的大块；<code>sm</code> 是嵌在表单里的一条横栏</td></tr><tr><td data-label="属性"><code>disabled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">禁用。不响应点击与拖放，<code>input</code> 也置灰</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<h3 id="h3-事件">事件</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table class="table table--cards"><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>select</code></td><td data-label="参数"><code>(files: File[])</code></td><td data-label="触发时机">用户选完文件或拖入后。多选时一次性给出全部文件；取消选择不发事件</td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;UiUpload
+  label=&quot;附件&quot;
+  hint=&quot;PDF，不超过 5 MB&quot;
+  multiple
+  accept=&quot;.pdf&quot;
+  @select=&quot;upload&quot;
+/&gt;</pre>
+<pre class="lang-ts">async function upload(files: File[]) {
+  const body = new FormData();
+  files.forEach((file) =&gt; body.append(&quot;files&quot;, file));
+  await fetch(&quot;/api/upload&quot;, { method: &quot;POST&quot;, body });
+}</pre>
+<p class="sub">组件不区分「点击选择」和「拖入」—— 两条路径都只发这一个事件，处理逻辑写一次。</p>
+<h3 id="h3-插槽">插槽</h3>
+<p class="sub"><b>没有插槽。</b> 框内的图标、主文案、提示文字都是固定的，<code>hint</code> 是唯一的自定义文字位。需要缩略图预览、已选文件列表、删除按钮时，在组件下方自己渲染即可 —— 组件已经把 <code>File[]</code> 交给了 <code>@select</code>，不必再往框里塞东西。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不上传。</b> 不发请求、不做进度、不重试、不切片，这些全在 <code>@select</code> 里自己实现。组件不内置请求逻辑，否则就绑定了后端的接口形态。</li><li><b>不做大小校验。</b> <code>accept</code> 只透传给系统选择器，用户仍可切成「所有文件」；大小与格式必须在 <code>select</code> 里再判一次，服务端还要判第三次。</li><li><b>不显示文件列表。</b> 已选文件由你自己渲染。需要列表样式可参考文档站的<code>.filelist</code> / <code>.file</code> 类。</li><li><b>没有 <code>required</code> / <code>optional</code> 属性。</b> 与其他表单控件不同，上传区的标签不带<code>*</code> 或「选填」标记，必填提示写进 <code>hint</code>。</li><li><b>拖拽在部分内嵌浏览器与移动端不可用</b>，点击始终有效。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>点击整块虚线区域打开系统文件选择器；也可以把文件直接拖进来。</li><li>拖入悬停时虚线变实线、底色变浅，离开或松手即恢复。</li><li>键盘：整块是包着隐藏 <code>input[type=file]</code> 的 <code>&lt;label&gt;</code>，可聚焦，<code>Enter</code> 打开选择器。</li><li>选择完会清空 <code>input</code> 的 value，因此可以连续选同一个文件 —— 否则第二次<code>change</code> 不触发。</li><li>读屏：<code>input</code> 嵌在 <code>&lt;label&gt;</code> 内，标签文字会被播报；<code>hint</code> 与 <code>error</code> 目前不进<code>aria-describedby</code>，限制条件依赖 <code>accept</code> 与视觉提示传达。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiIconButton 图标按钮 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiIconButton 图标按钮</p>
+  </div>
+
+  <div class="component-doc" data-component="icon-button">
+<h1>UiIconButton 图标按钮</h1>
+<p class="sub">只有图标、没有文字的按钮。图标 20px 太小不能直接点，本组件把它包成 40px 的点击区域，并强制要求可访问名称。</p>
+<p class="sub"><b>带文字的按钮用 <a href="button.html" class="link-brand">UiButton</a>。</b> 两者不是替代关系，判据是「这个按钮有没有可能带文字」：工具条上一排纯图标用本组件（<code>label</code> 必填，一排五个不会有人漏写名称）；一个位置现在只有图标、将来可能加文字，或者既要有图标版又要有「图标 + 文字」版，用 <code>UiButton</code>（换形态不用换组件）。两侧的 <code>size</code> 档位、<code>tone</code> 命名、焦点环与禁用态约定是对齐的（本组件的 <code>neutral</code> 对应 <code>UiButton</code> 的 <code>secondary</code>）。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">方形按钮，中间一颗 20px 图标。四种形态：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="① 外观"><table class="table table--cards"><caption class="u-sr-only">① 外观</caption><thead><tr><th scope="col">形态</th><th scope="col">怎么给</th><th scope="col">用在哪</th></tr></thead><tbody><tr><td data-label="形态">默认</td><td data-label="怎么给">—</td><td data-label="用在哪">工具条、卡片角上的次要操作</td></tr><tr><td data-label="形态">小号</td><td data-label="怎么给"><code>size=&quot;sm&quot;</code></td><td data-label="用在哪">表格行内、紧凑工具条</td></tr><tr><td data-label="形态">危险</td><td data-label="怎么给"><code>tone=&quot;danger&quot;</code></td><td data-label="用在哪">删除、清空</td></tr><tr><td data-label="形态">禁用</td><td data-label="怎么给"><code>disabled</code></td><td data-label="用在哪">操作不可用时</td></tr></tbody></table></div>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="icon-button"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiIconButton icon=&quot;search&quot; label=&quot;搜索&quot; /&gt;
+&lt;UiIconButton icon=&quot;settings&quot; label=&quot;设置&quot; size=&quot;sm&quot; /&gt;
+&lt;UiIconButton icon=&quot;trash&quot; label=&quot;删除这条记录&quot; tone=&quot;danger&quot; /&gt;
+&lt;UiIconButton icon=&quot;copy&quot; label=&quot;复制&quot; disabled /&gt;</pre></div></div>
+<p class="sub"><b>盒子 40px，图标恒 20px。</b> <code>size</code> 只改盒子（40 → 32），不缩小图标 —— 切档时图标的视觉重量保持一致，变的只有点击区域。触摸设备（视口 ≤767px 或 <code>pointer: coarse</code>）由 CSS 把盒子升到 44px，没有第三档可选。</p>
+<h3 id="h3-切换型">切换型</h3>
+<p class="sub">收藏、置顶、静音这类「开 / 关」按钮，用 <code>aria-pressed</code> 表达状态。按下时整块变品牌底色，再点一次关掉：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="icon-button-toggle"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+
+const starred = ref(false);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiIconButton
+    icon=&quot;star-filled&quot;
+    :label=&quot;starred ? '取消收藏' : '收藏'&quot;
+    :aria-pressed=&quot;starred&quot;
+    @click=&quot;starred = !starred&quot;
+  /&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub">两条要注意：</p>
+<ul class="md-list"><li><b><code>label</code> 要跟着状态变。</b> 「收藏」与「取消收藏」是两件事，读屏用户需要知道点下去会发生什么。</li><li><b>按下态视觉是 CSS 给的</b>（<code>.icon-btn[aria-pressed=&quot;true&quot;]</code>），不需要自己写样式。<code>aria-pressed</code> 传布尔值即可 —— Vue 会把它正确渲染成<code>&quot;true&quot;</code> / <code>&quot;false&quot;</code>。</li></ul>
+<h3 id="h3-三种图标来源">三种图标来源</h3>
+<p class="sub">线性图标、实心变体、品牌 logo 的渲染方式不同 —— 后两者是填充路径：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="icon-button-icons"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiIconButton icon=&quot;search&quot; label=&quot;搜索（线性）&quot; /&gt;
+&lt;UiIconButton icon=&quot;star-filled&quot; label=&quot;收藏（实心）&quot; /&gt;
+&lt;UiIconButton icon=&quot;github&quot; label=&quot;GitHub（品牌）&quot; brand /&gt;</pre></div></div>
+<p class="sub"><code>-filled</code> 变体不需要额外传参，<code>filled</code> 会自动识别。品牌图标必须传 <code>brand</code>，否则会去界面图标表里找、找不到就渲染空白。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiIconButton } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;!-- 最常见的形态：图标名 + 可访问名称 --&gt;
+  &lt;UiIconButton icon=&quot;search&quot; label=&quot;搜索&quot; /&gt;
+
+  &lt;!-- 破坏性操作用 tone=&quot;danger&quot; --&gt;
+  &lt;UiIconButton icon=&quot;trash&quot; label=&quot;删除这条记录&quot; tone=&quot;danger&quot; /&gt;
+
+  &lt;!-- 紧凑场景（表格行内、工具条）用 size=&quot;sm&quot; --&gt;
+  &lt;UiIconButton icon=&quot;settings&quot; label=&quot;设置&quot; size=&quot;sm&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><code>label</code> 不是可选的装饰：它写进 <code>aria-label</code>（读屏念的）也写进 <code>title</code> （鼠标悬停看到的）。只有图标时，这两个是用户唯一能知道它是干什么的地方。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>icon</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">—</td><td data-label="说明"><b>必需</b>。图标名，与 <code>UiIcon</code> 的 <code>name</code> 同一套</td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">—</td><td data-label="说明"><b>必需</b>。可访问名称，写进 <code>aria-label</code>；同时作为 <code>title</code></td></tr><tr><td data-label="属性"><code>title</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">取 <code>label</code></td><td data-label="说明">悬停提示。切换型按钮可传动态文案（如「取消收藏」）</td></tr><tr><td data-label="属性"><code>size</code></td><td data-label="类型"><code>&quot;md&quot; | &quot;sm&quot;</code></td><td data-label="默认"><code>&quot;md&quot;</code></td><td data-label="说明">盒子 40 / 32px。<b>不改变图标尺寸</b>，恒为 20px</td></tr><tr><td data-label="属性"><code>tone</code></td><td data-label="类型"><code>&quot;neutral&quot; | &quot;danger&quot;</code></td><td data-label="默认"><code>&quot;neutral&quot;</code></td><td data-label="说明"><code>danger</code> 换成语义错误色，用于删除、清空</td></tr><tr><td data-label="属性"><code>brand</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">图标来自品牌库（填充路径）</td></tr><tr><td data-label="属性"><code>filled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认">自动判断</td><td data-label="说明">强制按填充渲染。<b>一般不要传</b> —— 传 <code>false</code> 会关掉自动识别，让 <code>-filled</code> 与品牌图标被多描一圈边</td></tr><tr><td data-label="属性"><code>disabled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">禁用：不可点、不可聚焦，颜色降到 <code>--text-muted</code></td></tr><tr><td data-label="属性"><code>type</code></td><td data-label="类型"><code>&quot;button&quot; | &quot;submit&quot; | &quot;reset&quot;</code></td><td data-label="默认"><code>&quot;button&quot;</code></td><td data-label="说明">原生 <code>type</code>。默认 <code>button</code>，避免在 <code>&lt;form&gt;</code> 里误触发提交</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">名称</th><th scope="col">类型</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="名称"><code>click</code></td><td data-label="类型"><code>MouseEvent</code></td><td data-label="触发时机">原生点击。禁用时不触发</td></tr></tbody></table></div>
+<p class="sub"><b>没有插槽。</b> 图标由 <code>icon</code> 决定。</p>
+<p class="sub">其余属性（<code>aria-pressed</code>、<code>aria-expanded</code>、<code>data-*</code>、<code>class</code>）原样透传到 <code>&lt;button&gt;</code>，与写原生按钮时一致 —— 所以切换态、展开态这类 ARIA 状态直接写在组件上即可。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>图标不能换尺寸。</b> 两档 <code>size</code> 下图标都是 20px。要 24px 或 48px 图标配按钮，用 <code>UiButton</code> 的默认插槽 + <code>icon-size</code>。</li><li><b>不是带文字的按钮。</b> 需要「图标 + 文字」用 <code>UiButton</code>（<code>icon</code> 属性或<code>#icon</code> 插槽）。本组件的可访问名称完全由 <code>label</code> 承担，塞文字进去会让读屏念两遍。</li><li><b>只接受内置图标名。</b> 从内置精选集或 <code>registerIcons()</code> 注册过的表里按名字取。要放任意 SVG，用 <code>UiButton</code> 的 <code>#icon</code> 插槽。</li><li><b><code>danger</code> 只改颜色。</b> 不做二次确认、不阻止点击 —— 删除确认由调用方自己接（通常是弹 <code>UiModal</code>）。</li><li><b>不做 tooltip。</b> 只有原生 <code>title</code>（单行、约 1 秒延迟、样式不可控）。需要多行提示、快捷键说明或跟随定位时，在外层包一个 <code>UiTooltip</code>。</li><li><b><code>aria-pressed</code> 的视觉只有一种。</b> 按下 = 品牌底色，没有「部分按下」（<code>mixed</code>）的样式。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>点击</b>：整个 40px（触摸 44px）方块可点，不只是图标那 20px。</li><li><b>Tab</b>：正常进入 Tab 顺序，<code>Enter</code> / <code>Space</code> 触发。</li><li><b>焦点环</b>：<code>box-shadow: var(--focus-ring)</code>，与全站其他按钮一致。</li><li><b>禁用</b>：<code>disabled</code> 后不可聚焦、不响应点击，读屏念「按钮，不可用」。</li><li><b>切换型</b>：<code>aria-pressed=&quot;true&quot;</code> 时读屏念「切换按钮，已按下」；再按一次变「未按下」。这是原生 <code>aria-pressed</code> 行为，不需要额外处理。</li><li><b>读屏</b>：名称来自 <code>label</code>；<code>title</code> 不参与可访问名称计算，所以不会念两遍。</li><li><b>悬停</b>：约 1 秒后浏览器显示 <code>title</code>。这只是补位，不要指望它承载必要信息 —— 触摸设备上完全不出现。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

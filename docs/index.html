@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开始使用 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/index.css">
+</head>
+<body>
+
+
+<div class="container">
+
+  <div class="head">
+    <h1 data-i18n="i.h1">开始使用</h1>
+    <p class="lead" data-i18n="i.lead">一套给 Vue 3 项目的 UI 底座：令牌化的基础样式 + 开箱即用的组件，
+      自带图标与自托管中英文字体。改一处主色配置，色阶、深色方案与对比度判定整套重算。</p>
+    <div class="meta">
+      <span data-i18n-html="i.meta.ver">版本 <b>v3.9.0</b></span>
+      <span data-i18n-html="i.meta.stack">技术栈 <b>Vue 3 · 后端无关</b></span>
+    </div>
+  </div>
+
+  <section>
+    <h2 data-i18n="i.s1.h2">这是什么 / 适合什么</h2>
+    <p class="sub" data-i18n="i.s1.sub">先判断要不要用。三条都看完再决定，比装上去再拆便宜。</p>
+
+    <div class="pick">
+      <div class="pick__item pick__item--yes">
+        <span class="pick__tag" data-i18n="i.s1.yes">适合</span>
+        <ul class="pick__list">
+          <li data-i18n="i.s1.y1">中英文混排的后台、内容站、官网</li>
+          <li data-i18n="i.s1.y2">团队想统一视觉，但不想自己维护一套组件库</li>
+          <li data-i18n="i.s1.y3">需要换主色就换掉整套配色，而不是逐个改色值</li>
+          <li data-i18n="i.s1.y4">在意无障碍——标签关联、键盘、焦点由组件接好</li>
+        </ul>
+      </div>
+      <div class="pick__item pick__item--no">
+        <span class="pick__tag" data-i18n="i.s1.no">不适合</span>
+        <ul class="pick__list">
+          <li data-i18n="i.s1.n1">不用 Vue 的项目（没有 React / 原生 JS 版本）</li>
+          <li data-i18n="i.s1.n2">小程序、画布应用、邮件模板</li>
+          <li data-i18n="i.s1.n3">需要数据表格、富文本、虚拟滚动这类重组件 —— 确实没有</li>
+          <li data-i18n="i.s1.n4">要做 Bootstrap 式的大而全——本项目按真实需要逐个补</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="i.s2.h2">运行环境</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="运行环境" data-i18n-attrs="aria-label:i.s2.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="i.s2.cap">运行环境</caption>
+        <thead><tr><th scope="col" data-i18n="i.s2.th1">项</th><th scope="col" data-i18n="i.s2.th2">要求</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="项" data-i18n-label="i.s2.th1" data-i18n="i.s2.r1c1">前端框架</td><td data-label="要求" data-i18n-label="i.s2.th2" data-i18n="i.s2.r1c2">Vue 3.5+（peerDependency，不锁定小版本）</td></tr>
+          <tr><td class="k" data-label="项" data-i18n-label="i.s2.th1" data-i18n="i.s2.r2c1">构建工具</td><td data-label="要求" data-i18n-label="i.s2.th2" data-i18n-html="i.s2.r2c2">任意能编译 <code>.vue</code> 与 <code>.ts</code> 的一套：Vite / Webpack / Rollup</td></tr>
+          <tr class="hl"><td class="k" data-label="项" data-i18n-label="i.s2.th1" data-i18n="i.s2.r3c1">Node</td><td data-label="要求" data-i18n-label="i.s2.th2" data-i18n="i.s2.r3c2">≥ 20.19 —— 只在跑生成器与构建时需要，运行时不受限</td></tr>
+          <tr><td class="k" data-label="项" data-i18n-label="i.s2.th1" data-i18n="i.s2.r4c1">浏览器</td><td data-label="要求" data-i18n-label="i.s2.th2" data-i18n="i.s2.r4c2">Baseline 2024（Chromium 111 / Safari 16.4 / Firefox 121）</td></tr>
+          <tr class="hl"><td class="k" data-label="项" data-i18n-label="i.s2.th1" data-i18n="i.s2.r5c1">后端</td><td data-label="要求" data-i18n-label="i.s2.th2" data-i18n-html="i.s2.r5c2"><b>无关</b>。数据可以从 props、静态 JSON、REST 或模板变量来；也可以没有后端</td></tr>
+          <tr><td class="k" data-label="项" data-i18n-label="i.s2.th1" data-i18n="i.s2.r6c1">SSR</td><td data-label="要求" data-i18n-label="i.s2.th2" data-i18n="i.s2.r6c2">可用。组件遵守「setup 不碰 window、ID 用 useId、浮层用 Teleport」等硬规则</td></tr>
+          <tr class="hl"><td class="k" data-label="项" data-i18n-label="i.s2.th1" data-i18n="i.s2.r7c1">组件文案</td><td data-label="要求" data-i18n-label="i.s2.th2" data-i18n="i.s2.r7c2">内置 zh-CN / en；业务文案由你传入，不进语言包</td></tr>
+          <tr><td class="k" data-label="项" data-i18n-label="i.s2.th1" data-i18n="i.s2.r8c1">不提供</td><td data-label="要求" data-i18n-label="i.s2.th2" data-i18n-html="i.s2.r8c2">Vue 2 版本、无框架版本、<code>.p-4</code> 这类视觉工具类</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" data-i18n-html="i.s2.note">
+      <b>为什么锁 Vue 3：</b>控件的行为（焦点陷阱、键盘方向键、滚动锁、标签与错误关联）
+      由组件接管，纯样式拿不到。只引 CSS 的话，<code>.tabs</code> 画得出样子但点不动 ——
+      留这条含糊路线等于埋一个「看着全对、功能全不工作」的坑。
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="i.s3.h2">三分钟接入</h2>
+    <p class="sub" data-i18n="i.s3.sub">四步。点每一步看它的命令，不用滚到下面去找对应的段落。</p>
+
+    <div data-demo="steps-install"></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="i.s4.h2">接上之后长这样</h2>
+    <p class="sub" data-i18n="i.s4.sub">下面这块由真实组件渲染。它同时验证四件事：字体、图标、表单控件、样式令牌。
+      都正常就说明接入完整。</p>
+    <div data-demo="landing"></div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="接上之后长这样" data-i18n-attrs="aria-label:i.s4.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="i.s4.cap">接上之后长这样</caption>
+        <thead><tr><th scope="col" data-i18n="i.s4.th1">检查</th><th scope="col" data-i18n="i.s4.th2">正常的样子</th><th scope="col" data-i18n="i.s4.th3">不对说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="检查" data-i18n-label="i.s4.th1" data-i18n="i.s4.r1c1">样式生效</td><td data-label="正常的样子" data-i18n-label="i.s4.th2" data-i18n="i.s4.r1c2">页面底色是浅灰，卡片才是纯白</td><td data-label="不对说明" data-i18n-label="i.s4.th3" data-i18n-html="i.s4.r1c3"><code>index.css</code> 没引到，或路径写错</td></tr>
+          <tr><td class="k" data-label="检查" data-i18n-label="i.s4.th1" data-i18n="i.s4.r2c1">中文字体</td><td data-label="正常的样子" data-i18n-label="i.s4.th2" data-i18n="i.s4.r2c2">中文是黑体、笔画粗细均匀，不是宋体</td><td data-label="不对说明" data-i18n-label="i.s4.th3" data-i18n="i.s4.r2c3">字体文件没随包安装，或路径不对</td></tr>
+          <tr class="hl"><td class="k" data-label="检查" data-i18n-label="i.s4.th1" data-i18n="i.s4.r3c1">主色</td><td data-label="正常的样子" data-i18n-label="i.s4.th2" data-i18n-html="i.s4.r3c2">主按钮底色等于你配置的 <code>primary</code></td><td data-label="不对说明" data-i18n-label="i.s4.th3" data-i18n-html="i.s4.r3c3">改完配置没跑 <code>ui-theme build</code></td></tr>
+          <tr><td class="k" data-label="检查" data-i18n-label="i.s4.th1" data-i18n="i.s4.r4c1">图标</td><td data-label="正常的样子" data-i18n-label="i.s4.th2" data-i18n="i.s4.r4c2">图标正常显示，不是空位</td><td data-label="不对说明" data-i18n-label="i.s4.th3" data-i18n="i.s4.r4c3">图标名拼错，或组件版本太旧</td></tr>
+          <tr class="hl"><td class="k" data-label="检查" data-i18n-label="i.s4.th1" data-i18n="i.s4.r5c1">控制台</td><td data-label="正常的样子" data-i18n-label="i.s4.th2" data-i18n="i.s4.r5c2">Network 面板没有 404</td><td data-label="不对说明" data-i18n-label="i.s4.th3" data-i18n="i.s4.r5c3">按缺失文件的路径反查</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="i.s5.h2">分发、版本与授权</h2>
+
+    <h3 class="subhead" data-i18n="i.s5.get.h3">怎么拿到包</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="怎么拿到包" data-i18n-attrs="aria-label:i.s5.get.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="i.s5.get.cap">怎么拿到包</caption>
+        <thead><tr><th scope="col" data-i18n="i.s5.get.th1">方式</th><th scope="col" data-i18n="i.s5.get.th2">怎么做</th><th scope="col" data-i18n="i.s5.get.th3">适合</th></tr></thead>
+        <tbody>
+          <tr class="hl">
+            <td class="k" data-label="方式" data-i18n-label="i.s5.get.th1" data-i18n="i.s5.get.r1c1">npm / git 依赖</td>
+            <td data-label="怎么做" data-i18n-label="i.s5.get.th2" data-i18n-html="i.s5.get.r1c2"><code>npm i ui-standards@"git+https://gitee.com/D_apong/qingluan-ui.git#v3.9.0"</code></td>
+            <td data-label="适合" data-i18n-label="i.s5.get.th3" data-i18n-html="i.s5.get.r1c3"><b>推荐。</b>版本可控，升级显式</td>
+          </tr>
+          <tr>
+            <td class="k" data-label="方式" data-i18n-label="i.s5.get.th1" data-i18n="i.s5.get.r2c1">新项目模板</td>
+            <td data-label="怎么做" data-i18n-label="i.s5.get.th2" data-i18n-html="i.s5.get.r2c2">复制 <code>starter/</code>，<code>npm i</code>，<code>npm run dev</code></td>
+            <td data-label="适合" data-i18n-label="i.s5.get.th3" data-i18n="i.s5.get.r2c3">从零起一个 Vue 3 + TS 项目</td>
+          </tr>
+          <tr>
+            <td class="k" data-label="方式" data-i18n-label="i.s5.get.th1" data-i18n="i.s5.get.r3c1">整包 zip</td>
+            <td data-label="怎么做" data-i18n-label="i.s5.get.th2" data-i18n-html="i.s5.get.r3c2">仓库根跑 <code>node scripts/build-package.mjs</code></td>
+            <td data-label="适合" data-i18n-label="i.s5.get.th3" data-i18n-html="i.s5.get.r3c3">内网分发、不能走 npm 的环境。<b>需在本地生成</b>，仓库不提交二进制产物</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subhead" data-i18n="i.s5.pkg.h3">包里有什么</h3>
+    <div class="filelist">
+      <div class="filelist__row"><code class="filelist__path">styles/</code><span data-i18n-html="i.s5.pkg.f1">基础样式：令牌、布局、组件样式、工具类。唯一入口是 <code>index.css</code></span></div>
+      <div class="filelist__row"><code class="filelist__path">vue/</code><span data-i18n="i.s5.pkg.f2">组件与 composable 源码，随包提供类型声明</span></div>
+      <div class="filelist__row"><code class="filelist__path">icons/</code><span data-i18n="i.s5.pkg.f3">两套图标 sprite。组件已内置数据，通常无需复制</span></div>
+      <div class="filelist__row"><code class="filelist__path">fonts/</code><span data-i18n="i.s5.pkg.f4">中文思源黑体分包 + 英文 Geist</span></div>
+      <div class="filelist__row"><code class="filelist__path">theme/</code><span data-i18n-html="i.s5.pkg.f5">主题生成器与色彩数学。<code>ui-theme</code> 命令调的就是它们</span></div>
+    </div>
+    <p class="sub" data-i18n-html="i.s5.pkg.note">完整清单与体积以包内 <code>MANIFEST.md</code> 为准 —— 它会随内容变化，不在这里复述数字。</p>
+
+    <h3 class="subhead" data-i18n="i.s5.lic.h3">授权</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="授权" data-i18n-attrs="aria-label:i.s5.lic.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="i.s5.lic.cap">授权</caption>
+        <thead><tr><th scope="col" data-i18n="i.s5.lic.th1">资产</th><th scope="col" data-i18n="i.s5.lic.th2">授权</th><th scope="col" data-i18n="i.s5.lic.th3">要求</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="资产" data-i18n-label="i.s5.lic.th1" data-i18n="i.s5.lic.r1c1">字体</td><td data-label="授权" data-i18n-label="i.s5.lic.th2" data-i18n="i.s5.lic.r1c2">思源黑体 / Geist：SIL OFL</td><td data-label="要求" data-i18n-label="i.s5.lic.th3" data-i18n="i.s5.lic.r1c3">可商用、可修改，保留授权文本</td></tr>
+          <tr><td class="k" data-label="资产" data-i18n-label="i.s5.lic.th1" data-i18n="i.s5.lic.r2c1">界面图标</td><td data-label="授权" data-i18n-label="i.s5.lic.th2" data-i18n="i.s5.lic.r2c2">Tabler：MIT</td><td data-label="要求" data-i18n-label="i.s5.lic.th3" data-i18n-html="i.s5.lic.r2c3"><b>保留 sprite 顶部的版权注释</b>，删掉即违约</td></tr>
+          <tr class="hl"><td class="k" data-label="资产" data-i18n-label="i.s5.lic.th1" data-i18n="i.s5.lic.r3c1">品牌 logo</td><td data-label="授权" data-i18n-label="i.s5.lic.th2" data-i18n="i.s5.lic.r3c2">Simple Icons：CC0</td><td data-label="要求" data-i18n-label="i.s5.lic.th3" data-i18n="i.s5.lic.r3c3">无需署名；但商标使用权不随 CC0 授予</td></tr>
+          <tr><td class="k" data-label="资产" data-i18n-label="i.s5.lic.th1" data-i18n="i.s5.lic.r4c1">代码</td><td data-label="授权" data-i18n-label="i.s5.lic.th2" data-i18n="i.s5.lic.r4c2">MIT</td><td data-label="要求" data-i18n-label="i.s5.lic.th3" data-i18n="i.s5.lic.r4c3">见仓库根目录 LICENSE，保留版权声明</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subhead" data-i18n="i.s5.ver.h3">版本</h3>
+    <p class="sub" data-i18n-html="i.s5.ver.sub">当前版本见本页顶部与页脚，唯一来源是 <code>package.json</code>。</p>
+    <div class="note" data-i18n-html="i.s5.ver.note">
+      <b>升级会不会坏？</b>组件名、props、事件、具名插槽视为稳定契约，
+      破坏性变更走主版本号并在发布说明里写明迁移方法。
+      组件内部的 DOM 结构与类名细节不在契约内。
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="i.s6.h2">常见问题</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="常见问题" data-i18n-attrs="aria-label:i.s6.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="i.s6.cap">常见问题</caption>
+        <thead><tr><th scope="col" data-i18n="i.s6.th1">现象</th><th scope="col" data-i18n="i.s6.th2">原因</th><th scope="col" data-i18n="i.s6.th3">解决</th></tr></thead>
+        <tbody>
+          <tr class="hl">
+            <td class="k" data-label="现象" data-i18n-label="i.s6.th1" data-i18n="i.s6.r1c1">中文变成宋体</td>
+            <td data-label="原因" data-i18n-label="i.s6.th2" data-i18n="i.s6.r1c2">字体按相对路径找，没找到就静默回退到系统字体</td>
+            <td data-label="解决" data-i18n-label="i.s6.th3" data-i18n-html="i.s6.r1c3">让 <code>assets/fonts</code> 与 <code>src</code> 同级；确认没改用 <code>latin</code> 入口</td>
+          </tr>
+          <tr class="hl">
+            <td class="k" data-label="现象" data-i18n-label="i.s6.th1" data-i18n="i.s6.r2c1">图标全是空白</td>
+            <td data-label="原因" data-i18n-label="i.s6.th2" data-i18n="i.s6.r2c2">图标名不在内置精选集里（多半是拼错）</td>
+            <td data-label="解决" data-i18n-label="i.s6.th3" data-i18n-html="i.s6.r2c3">查「图标」页；缺的用 <code>registerIcons()</code> 在项目里注册</td>
+          </tr>
+          <tr>
+            <td class="k" data-label="现象" data-i18n-label="i.s6.th1" data-i18n="i.s6.r3c1">改了主色但颜色没变</td>
+            <td data-label="原因" data-i18n-label="i.s6.th2" data-i18n="i.s6.r3c2">配置只是输入，要跑生成器算出色阶才生效</td>
+            <td data-label="解决" data-i18n-label="i.s6.th3" data-i18n-html="i.s6.r3c3"><code>npx ui-theme build</code>；再确认生成结果排在规范样式之后</td>
+          </tr>
+          <tr>
+            <td class="k" data-label="现象" data-i18n-label="i.s6.th1" data-i18n="i.s6.r4c1">生成器说「不能作为基准色」</td>
+            <td data-label="原因" data-i18n-label="i.s6.th2" data-i18n="i.s6.r4c2">主色明度超出可用带，或色阶退化后会糊成一片</td>
+            <td data-label="解决" data-i18n-label="i.s6.th3" data-i18n="i.s6.r4c3">照提示换「最近的可用色」，不要改阈值</td>
+          </tr>
+          <tr>
+            <td class="k" data-label="现象" data-i18n-label="i.s6.th1" data-i18n="i.s6.r5c1">控件点了没反应</td>
+            <td data-label="原因" data-i18n-label="i.s6.th2" data-i18n="i.s6.r5c2">只引了样式、没引组件，或把结构手写了一遍</td>
+            <td data-label="解决" data-i18n-label="i.s6.th3" data-i18n-html="i.s6.r5c3">用 <code>&lt;UiTabs&gt;</code> 这类组件，不要用 <code>.tabs</code> 类自己拼</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="i.s7.h2">接下来去哪</h2>
+    <div class="next">
+      <a class="next__item" href="components.html">
+        <span class="next__title" data-i18n="i.s7.n1t">找组件</span>
+        <span class="next__desc" data-i18n="i.s7.n1d">属性、事件、插槽、键盘交互、以及「它做不到什么」</span>
+      </a>
+      <a class="next__item" href="colors.html">
+        <span class="next__title" data-i18n="i.s7.n2t">改视觉</span>
+        <span class="next__desc" data-i18n="i.s7.n2d">颜色 / 布局 / 字体 / 表面 / 图标 —— 哪些是刻度、哪些能改</span>
+      </a>
+      <a class="next__item" href="theme.html">
+        <span class="next__title" data-i18n="i.s7.n3t">主题与深色</span>
+        <span class="next__desc" data-i18n="i.s7.n3d">主色怎么推导、深色方案怎么取值</span>
+      </a>
+      <a class="next__item" href="classes.html">
+        <span class="next__title" data-i18n="i.s7.n4t">查类名</span>
+        <span class="next__desc" data-i18n="i.s7.n4d">全部类的名字、作用、在哪页有真实演示</span>
+      </a>
+      <a class="next__item" href="patterns.html">
+        <span class="next__title" data-i18n="i.s7.n5t">避坑</span>
+        <span class="next__desc" data-i18n="i.s7.n5d">层叠、定位、溢出、动效 —— 不报错但会坏的地方</span>
+      </a>
+      <a class="next__item" href="pages.html">
+        <span class="next__title" data-i18n="i.s7.n6t">搭页面</span>
+        <span class="next__desc" data-i18n="i.s7.n6d">列表 / 详情 / 表单 / 设置 —— 四种形态的可复制骨架</span>
+      </a>
+    </div>
+    <p class="sub" data-i18n-html="i.s7.sub">想深入了解这套规范的分层、命名与接入约束，见随包发布的
+      <span class="mono">ARCHITECTURE.md</span>。</p>
+  </section>
+
+
+<script type="application/json" data-page-i18n>
+{
+  "strings": {
+    "i.h1": "Getting started",
+    "i.lead": "A UI foundation for Vue 3 projects: tokenized base styles plus ready-made components, with icons and self-hosted Chinese/English fonts built in. Change one primary-color setting and the color scale, dark scheme, and contrast decisions are all recalculated.",
+    "i.meta.ver": "Version <b>v3.9.0</b>",
+    "i.meta.stack": "Stack <b>Vue 3 · backend-agnostic</b>",
+    "i.s1.h2": "What it is / what it fits",
+    "i.s1.sub": "Decide before you install. Read all three lines first; it is cheaper than uninstalling.",
+    "i.s1.yes": "Fits",
+    "i.s1.y1": "Admin panels, content sites, and marketing pages mixing Chinese and English",
+    "i.s1.y2": "Teams that want one visual language without maintaining their own component library",
+    "i.s1.y3": "Changing the primary color swaps the whole palette, not color values one by one",
+    "i.s1.y4": "Accessibility taken seriously — label binding, keyboard, and focus handled by components",
+    "i.s1.no": "Does not fit",
+    "i.s1.n1": "Projects not using Vue (there is no React or framework-free version)",
+    "i.s1.n2": "Mini-programs, canvas apps, email templates",
+    "i.s1.n3": "Heavy components such as data grids, rich text, or virtual scrolling — genuinely absent",
+    "i.s1.n4": "A Bootstrap-scale kitchen sink — components are added when a real need shows up",
+    "i.s2.h2": "Requirements",
+    "i.s2.cap": "Requirements",
+    "i.s2.th1": "Item",
+    "i.s2.th2": "Requirement",
+    "i.s2.r1c1": "Front-end framework",
+    "i.s2.r1c2": "Vue 3.5+ (peerDependency, minor versions not locked)",
+    "i.s2.r2c1": "Build tool",
+    "i.s2.r2c2": "Anything that compiles <code>.vue</code> and <code>.ts</code>: Vite / Webpack / Rollup",
+    "i.s2.r3c1": "Node",
+    "i.s2.r3c2": "≥ 20.19 — only for generators and builds; the runtime has no restriction",
+    "i.s2.r4c1": "Browsers",
+    "i.s2.r4c2": "Baseline 2024 (Chromium 111 / Safari 16.4 / Firefox 121)",
+    "i.s2.r5c1": "Backend",
+    "i.s2.r5c2": "<b>None required.</b> Data can come from props, static JSON, REST, or template variables; no backend at all also works",
+    "i.s2.r6c1": "SSR",
+    "i.s2.r6c2": "Supported. Components follow hard rules: no window in setup, IDs via useId, overlays via Teleport",
+    "i.s2.r7c1": "Component text",
+    "i.s2.r7c2": "Built-in zh-CN / en; your business copy is passed in as props and never enters the language packs",
+    "i.s2.r8c1": "Not provided",
+    "i.s2.r8c2": "A Vue 2 version, a framework-free version, or visual utility classes like <code>.p-4</code>",
+    "i.s2.note": "<b>Why Vue 3 only:</b> control behavior (focus trap, keyboard arrows, scroll lock, label and error binding) is handled by the components; pure CSS cannot reach it. With CSS only, <code>.tabs</code> looks right but does not respond — leaving that ambiguous path in place plants a \"looks perfect, does nothing\" trap.",
+    "i.s3.h2": "Three-minute setup",
+    "i.s3.sub": "Four steps. Click each step to see its command — no scrolling down for the matching paragraph.",
+    "i.s4.h2": "What it looks like wired up",
+    "i.s4.sub": "The block below is rendered by real components. It verifies four things at once: fonts, icons, form controls, and style tokens. If all look right, the wiring is complete.",
+    "i.s4.cap": "What it looks like wired up",
+    "i.s4.th1": "Check",
+    "i.s4.th2": "Looks like",
+    "i.s4.th3": "If wrong",
+    "i.s4.r1c1": "Styles applied",
+    "i.s4.r1c2": "Page background is light gray; only cards are pure white",
+    "i.s4.r1c3": "<code>index.css</code> not imported, or wrong path",
+    "i.s4.r2c1": "Chinese font",
+    "i.s4.r2c2": "Chinese renders as a sans-serif with even stroke weights, not a serif",
+    "i.s4.r2c3": "Font files not installed with the package, or wrong path",
+    "i.s4.r3c1": "Primary color",
+    "i.s4.r3c2": "Primary button background equals your configured <code>primary</code>",
+    "i.s4.r3c3": "Ran no <code>ui-theme build</code> after editing the config",
+    "i.s4.r4c1": "Icons",
+    "i.s4.r4c2": "Icons render, not empty slots",
+    "i.s4.r4c3": "Icon name misspelled, or the component version is too old",
+    "i.s4.r5c1": "Console",
+    "i.s4.r5c2": "No 404s in the Network panel",
+    "i.s4.r5c3": "Trace back via the missing file's path",
+    "i.s5.h2": "Distribution, versioning & license",
+    "i.s5.get.h3": "How to get the package",
+    "i.s5.get.cap": "How to get the package",
+    "i.s5.get.th1": "Method",
+    "i.s5.get.th2": "How",
+    "i.s5.get.th3": "Fits",
+    "i.s5.get.r1c1": "npm / git dependency",
+    "i.s5.get.r1c2": "<code>npm i ui-standards@\"git+https://gitee.com/D_apong/qingluan-ui.git#v3.9.0\"</code>",
+    "i.s5.get.r1c3": "<b>Recommended.</b> Versions under control, upgrades explicit",
+    "i.s5.get.r2c1": "Starter template",
+    "i.s5.get.r2c2": "Copy <code>starter/</code>, <code>npm i</code>, <code>npm run dev</code>",
+    "i.s5.get.r2c3": "Starting a Vue 3 + TS project from scratch",
+    "i.s5.get.r3c1": "Full zip",
+    "i.s5.get.r3c2": "Run <code>node scripts/build-package.mjs</code> at the repo root",
+    "i.s5.get.r3c3": "Intranets where npm is unavailable. <b>Generated locally</b> — the repo commits no binary artifacts",
+    "i.s5.pkg.h3": "What's in the package",
+    "i.s5.pkg.f1": "Base styles: tokens, layout, component styles, utilities. Single entry: <code>index.css</code>",
+    "i.s5.pkg.f2": "Component and composable sources, with type declarations",
+    "i.s5.pkg.f3": "Two icon sprites. Components carry built-in data; copying is usually unnecessary",
+    "i.s5.pkg.f4": "Chinese Source Han Sans split into subsets + English Geist",
+    "i.s5.pkg.f5": "Theme generator and color math — what the <code>ui-theme</code> command calls",
+    "i.s5.pkg.note": "The complete list and sizes live in the package's <code>MANIFEST.md</code> — it changes with content, so the numbers are not repeated here.",
+    "i.s5.lic.h3": "License",
+    "i.s5.lic.cap": "License",
+    "i.s5.lic.th1": "Asset",
+    "i.s5.lic.th2": "License",
+    "i.s5.lic.th3": "Requirement",
+    "i.s5.lic.r1c1": "Fonts",
+    "i.s5.lic.r1c2": "Source Han Sans / Geist: SIL OFL",
+    "i.s5.lic.r1c3": "Commercial use and modification allowed; keep the license text",
+    "i.s5.lic.r2c1": "UI icons",
+    "i.s5.lic.r2c2": "Tabler: MIT",
+    "i.s5.lic.r2c3": "<b>Keep the copyright comment at the top of the sprite</b>; removing it breaks the terms",
+    "i.s5.lic.r3c1": "Brand logos",
+    "i.s5.lic.r3c2": "Simple Icons: CC0",
+    "i.s5.lic.r3c3": "No attribution needed; trademark rights are not granted by CC0",
+    "i.s5.lic.r4c1": "Code",
+    "i.s5.lic.r4c2": "MIT",
+    "i.s5.lic.r4c3": "See LICENSE at the repo root; keep the copyright notice",
+    "i.s5.ver.h3": "Version",
+    "i.s5.ver.sub": "The current version is at the top of this page and in the footer; the single source is <code>package.json</code>.",
+    "i.s5.ver.note": "<b>Will an upgrade break things?</b> Component names, props, events, and named slots are a stable contract; breaking changes bump the major version and come with migration notes in the release notes. DOM structure and class-name details inside components are not part of the contract.",
+    "i.s6.h2": "FAQ",
+    "i.s6.cap": "FAQ",
+    "i.s6.th1": "Symptom",
+    "i.s6.th2": "Cause",
+    "i.s6.th3": "Fix",
+    "i.s6.r1c1": "Chinese renders as a serif font",
+    "i.s6.r1c2": "Fonts resolve by relative path; on failure they silently fall back to system fonts",
+    "i.s6.r1c3": "Keep <code>assets/fonts</code> as a sibling of <code>src</code>; confirm you did not switch to the <code>latin</code> entry",
+    "i.s6.r2c1": "Icons are all blank",
+    "i.s6.r2c2": "The icon name is not in the built-in set (usually a typo)",
+    "i.s6.r2c3": "Check the Icons page; register missing ones via <code>registerIcons()</code> in your project",
+    "i.s6.r3c1": "Changed the primary color but nothing changed",
+    "i.s6.r3c2": "The config is only input; the generator must compute the scale for it to take effect",
+    "i.s6.r3c3": "Run <code>npx ui-theme build</code>; confirm the generated file loads after the base styles",
+    "i.s6.r4c1": "The generator says the color cannot be a base",
+    "i.s6.r4c2": "The color's lightness is outside the usable band, or the degraded scale would blur together",
+    "i.s6.r4c3": "Pick the suggested nearest usable color; do not adjust thresholds",
+    "i.s6.r5c1": "Controls render but do not respond",
+    "i.s6.r5c2": "Only styles were imported, or the structure was hand-written",
+    "i.s6.r5c3": "Use components like <code>&lt;UiTabs&gt;</code>; do not assemble the <code>.tabs</code> classes by hand",
+    "i.s7.h2": "Where to go next",
+    "i.s7.n1t": "Find components",
+    "i.s7.n1d": "Props, events, slots, keyboard interaction, and what each one cannot do",
+    "i.s7.n2t": "Adjust the visuals",
+    "i.s7.n2d": "Colors / layout / fonts / surfaces / icons — which are fixed scales, which are yours to change",
+    "i.s7.n3t": "Theme & dark mode",
+    "i.s7.n3d": "How the primary color derives its scale; how dark-mode values are computed",
+    "i.s7.n4t": "Look up classes",
+    "i.s7.n4d": "Every class's name, purpose, and the page with a live demo",
+    "i.s7.n5t": "Avoid pitfalls",
+    "i.s7.n5d": "Stacking, positioning, overflow, animation — the places that break without errors",
+    "i.s7.n6t": "Assemble pages",
+    "i.s7.n6d": "List / detail / form / settings — copyable skeletons for four page patterns",
+    "i.s7.sub": "To go deeper into this system's layering, naming, and integration constraints, see the packaged <span class=\"mono\">ARCHITECTURE.md</span>."
+  }
+}
+</script>
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

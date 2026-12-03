@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiField 字段容器 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiField 字段容器</p>
+  </div>
+
+  <div class="component-doc" data-component="field">
+<h1>UiField 字段容器</h1>
+<p class="sub">给<b>自绘表单控件</b>用的外壳：它把标签行、帮助文字、错误提示以及它们与控件的无障碍连线一次接好。它自己不渲染任何控件，也没有自己的外观。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">它没有自己的外观。只做三件事：排一行标签、排一行帮助或错误文字、把 label 的 <code>for</code> 与控件的 <code>id</code> 接上。</p>
+<p class="sub">演示里的输入框是裸 <code>&lt;input class=&quot;input&quot;&gt;</code>，标签、必填标记、帮助文字全部由 <code>UiField</code> 提供 —— 这就是它的全部视觉产出。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="field-structure"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiField label=&quot;联系人姓名&quot; required hint=&quot;填写真实姓名，用于合同&quot;&gt;
+  &lt;template #default=&quot;{ id, describedBy, invalid }&quot;&gt;
+    &lt;input
+      :id=&quot;id&quot;
+      v-model=&quot;name&quot;
+      class=&quot;input&quot;
+      :aria-describedby=&quot;describedBy&quot;
+      :aria-invalid=&quot;invalid&quot;
+    &gt;
+  &lt;/template&gt;
+&lt;/UiField&gt;</pre></div></div>
+<p class="sub">插槽给的三个值必须接上：<code>id</code> 管标签关联，<code>describedBy</code> 让读屏念出帮助与错误文字，<code>invalid</code> 在错误时标红。漏掉任何一个都不会报错，只会让键盘与读屏用户拿不到信息。</p>
+<p class="sub">两行文字的位置与间距就是它的全部视觉产出。按钮、边框、圆角都不属于它 —— 那些来自你放进去的控件。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<h3 id="h3-用现成组件时不需要它">用现成组件时不需要它</h3>
+<p class="sub"><code>UiInput</code>、<code>UiSelect</code>、<code>UiTextarea</code>、<code>UiStepper</code>、<code>UiSwitch</code>、<code>UiCheckboxGroup</code> 等组件<b>自己的属性里就有</b> <code>label</code> / <code>hint</code> / <code>error</code>。页面里直接写它们， <code>UiField</code> 不会出现在你的代码里：</p>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiInput } from &quot;ui-standards&quot;;
+
+const phone = ref(&quot;&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiInput v-model=&quot;phone&quot; label=&quot;手机号&quot; required hint=&quot;用于接收订单通知&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub">一个二十个字段的表单页，也是一行 <code>UiField</code> 都不需要写。</p>
+<h3 id="h3-它给自绘控件用">它给自绘控件用</h3>
+<p class="sub">当你自己写一个控件（区间滑块、级联、复合选择器），又想让它和现成组件拥有同样的标签、提示与读屏行为时，用 <code>UiField</code> 在<b>你的组件内部</b>包一层。插槽给四个值，作用是把控件的 id 和那几条无障碍属性接上：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="它给自绘控件用"><table class="table table--cards"><caption class="u-sr-only">它给自绘控件用</caption><thead><tr><th scope="col">插槽参数</th><th scope="col">绑到</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="插槽参数"><code>id</code></td><td data-label="绑到">控件的 <code>id</code></td><td data-label="说明">容器生成的唯一值。标签的 <code>for</code> 已指向它，绑上后点标签就聚焦控件</td></tr><tr><td data-label="插槽参数"><code>labelId</code></td><td data-label="绑到">控件的 <code>aria-labelledby</code></td><td data-label="说明">标签元素的 id。用于<b>不能被 <code>&lt;label for&gt;</code> 关联</b>的控件（见下）</td></tr><tr><td data-label="插槽参数"><code>describedBy</code></td><td data-label="绑到"><code>aria-describedby</code></td><td data-label="说明">指向错误与帮助文字。两者都没有时是 <code>undefined</code></td></tr><tr><td data-label="插槽参数"><code>invalid</code></td><td data-label="绑到"><code>aria-invalid</code></td><td data-label="说明">有 <code>error</code> 时是 <code>true</code>，否则 <code>undefined</code></td></tr><tr><td data-label="插槽参数"><code>disabled</code></td><td data-label="绑到">控件的 <code>disabled</code></td><td data-label="说明">与容器收到的一致</td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiField } from &quot;ui-standards&quot;;
+
+const volume = ref(50);
+const error = ref(&quot;&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiField label=&quot;音量&quot; hint=&quot;0 到 100&quot; :error=&quot;error&quot;&gt;
+    &lt;template #default=&quot;{ id, describedBy, invalid, disabled }&quot;&gt;
+      &lt;input
+        :id=&quot;id&quot;
+        v-model.number=&quot;volume&quot;
+        type=&quot;range&quot;
+        min=&quot;0&quot;
+        max=&quot;100&quot;
+        :aria-describedby=&quot;describedBy&quot;
+        :aria-invalid=&quot;invalid&quot;
+        :disabled=&quot;disabled&quot;
+      &gt;
+    &lt;/template&gt;
+  &lt;/UiField&gt;
+&lt;/template&gt;</pre>
+<h3 id="h3-控件不是原生表单元素时">控件不是原生表单元素时</h3>
+<p class="sub"><code>&lt;label for&gt;</code> 只认原生可标注元素：<code>input</code>、<code>select</code>、<code>textarea</code>、<code>button</code>。控件是 <code>&lt;div role=&quot;slider&quot;&gt;</code>、<code>&lt;div role=&quot;listbox&quot;&gt;</code> 这类时，<code>for</code> 不产生关联 —— 这时改用 <code>labelId</code>：</p>
+<pre class="lang-vue">&lt;UiField label=&quot;音量&quot; hint=&quot;0 到 100&quot;&gt;
+  &lt;template #default=&quot;{ labelId, describedBy }&quot;&gt;
+    &lt;div
+      role=&quot;slider&quot;
+      tabindex=&quot;0&quot;
+      aria-valuenow=&quot;50&quot;
+      :aria-labelledby=&quot;labelId&quot;
+      :aria-describedby=&quot;describedBy&quot;
+    &gt;…&lt;/div&gt;
+  &lt;/template&gt;
+&lt;/UiField&gt;</pre>
+<h3 id="h3-一组控件">一组控件</h3>
+<p class="sub">复选组、单选组没有「那一个」控件可以 <code>for</code>。用 <code>as=&quot;group&quot;</code>，标签会渲染成 <code>&lt;span id&gt;</code> 而不是 <code>&lt;label&gt;</code>，容器用 <code>aria-labelledby</code> 指向它：</p>
+<pre class="lang-vue">&lt;UiField as=&quot;group&quot; label=&quot;配送时段&quot; required :error=&quot;error&quot;&gt;
+  &lt;template #default=&quot;{ labelId, describedBy }&quot;&gt;
+    &lt;div role=&quot;group&quot; :aria-labelledby=&quot;labelId&quot; :aria-describedby=&quot;describedBy&quot;&gt;
+      &lt;label v-for=&quot;t in times&quot; :key=&quot;t.value&quot;&gt;
+        &lt;input type=&quot;radio&quot; :name=&quot;'slot'&quot; :value=&quot;t.value&quot; v-model=&quot;picked&quot;&gt;
+        {{ t.label }}
+      &lt;/label&gt;
+    &lt;/div&gt;
+  &lt;/template&gt;
+&lt;/UiField&gt;</pre>
+<p class="sub"><code>UiCheckboxGroup</code> / <code>UiRadioGroup</code> / <code>UiCardSelect</code> / <code>UiFilterChips</code> 内部就是这样用的，所以它们各自带 <code>required</code> / <code>optional</code>。</p>
+<h3 id="h3-参数名可以改">参数名可以改</h3>
+<p class="sub">插槽参数是作用域解构，写什么名字就是什么名字：</p>
+<pre class="lang-vue">&lt;template #default=&quot;{ id: fieldId, describedBy: helpIds }&quot;&gt;
+  &lt;input :id=&quot;fieldId&quot; :aria-describedby=&quot;helpIds&quot;&gt;
+&lt;/template&gt;</pre>
+<p class="sub">改的只是模板里的局部变量名，组件产出的 id 与属性值不变。用不到的可以不取。</p>
+<h3 id="h3-横排形态-容器加-fields-h">横排形态：容器加 <code>fields--h</code></h3>
+<p class="sub">标签与控件同行（label 左、控件右）是后台高密度表单的常用排法。它<b>不做在 UiField 的属性上</b>，而是容器级预设：给表单容器加 <code>fields--h</code> 类，容器里所有带标签的字段（现成组件与 <code>UiField</code> 自绘都算）统一变两列：</p>
+<ul class="md-list"><li>标签列宽走 <code>--field-label-w</code> 令牌（默认 96px，约 6 个汉字；在表单容器上覆盖该变量即可整组调整）；</li><li>标签<b>右对齐</b>、超宽<b>自动换行</b>——对齐由列格线保证，换行不会破坏同组其它字段的控件对齐。写作纪律：标签 ≤ 6 字，更长的说明放到 <code>hint</code>；</li><li><code>hint</code> / <code>error</code> 落在控件列下方左对齐；</li><li>标签以<b>控件带的中心垂直居中</b>：多字标签换行时向上下对称展开（顶约高出一行），不会被 hint / error 拖低；</li><li><b>≥ 768 生效</b>，窄屏自动退回竖排；开关这类自带标签的控件不进标签列，按自然流排布。</li></ul>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="field-h-wrap"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;div class=&quot;fields--h&quot;&gt;
+  &lt;UiField label=&quot;内容审核通过后的定时发布时间&quot; hint=&quot;标签超过列宽自动换行&quot;&gt;
+    &lt;template #default=&quot;{ id, describedBy }&quot;&gt;
+      &lt;input :id=&quot;id&quot; class=&quot;input&quot; :aria-describedby=&quot;describedBy&quot;&gt;
+    &lt;/template&gt;
+  &lt;/UiField&gt;
+&lt;/div&gt;</pre></div></div>
+<p class="sub">同一行放两个字段、其中一个标签多字时：两个字段<b>各自贴齐自己的标签列</b>，标签一律顶对齐——多字标签换行只长自己字段的高，不挪动旁边的字段：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="field-h-two"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;div class=&quot;fields--h&quot;&gt;
+  &lt;div class=&quot;row&quot;&gt;
+    &lt;div class=&quot;col&quot;&gt;
+      &lt;UiField label=&quot;定时发布&quot; hint=&quot;留空则立即发布&quot;&gt;
+        &lt;template #default=&quot;{ id, describedBy }&quot;&gt;
+          &lt;input :id=&quot;id&quot; class=&quot;input&quot; :aria-describedby=&quot;describedBy&quot;&gt;
+        &lt;/template&gt;
+      &lt;/UiField&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;col&quot;&gt;
+      &lt;UiField label=&quot;内容审核通过后的发布时间&quot;&gt;
+        &lt;template #default=&quot;{ id, describedBy }&quot;&gt;
+          &lt;input :id=&quot;id&quot; class=&quot;input&quot; :aria-describedby=&quot;describedBy&quot;&gt;
+        &lt;/template&gt;
+      &lt;/UiField&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre></div></div>
+<p class="sub">开关与输入框同行的实际排布，见区块栏目「表单页」的发布设置—— 开关自带标签，不占标签列，与横排字段混排时按自然流对齐。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">标签文字。不传且没有 <code>label</code> 插槽时，整行不渲染</td></tr><tr><td data-label="属性"><code>hint</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">帮助文字，显示在控件下方</td></tr><tr><td data-label="属性"><code>error</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">错误文字。有值时取代帮助文字，并让 <code>invalid</code> 变成 <code>true</code></td></tr><tr><td data-label="属性"><code>required</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">标签后出现星号</td></tr><tr><td data-label="属性"><code>optional</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">标签后出现「选填」</td></tr><tr><td data-label="属性"><code>disabled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">通过插槽的 <code>disabled</code> 传给控件</td></tr><tr><td data-label="属性"><code>as</code></td><td data-label="类型"><code>&quot;field&quot; | &quot;group&quot;</code></td><td data-label="默认"><code>&quot;field&quot;</code></td><td data-label="说明">关联方式。<code>field</code> 用 <code>&lt;label for&gt;</code>；<code>group</code> 用 <code>&lt;span id&gt;</code> + <code>aria-labelledby</code></td></tr><tr><td data-label="属性"><code>id</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">自动生成</td><td data-label="说明">覆盖自动生成的 id。一般不需要传</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub">不发出任何事件 —— 它不处理输入，也不做校验。</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">作用域参数</th><th scope="col">用途</th></tr></thead><tbody><tr><td data-label="插槽">默认</td><td data-label="作用域参数"><code>id</code> / <code>labelId</code> / <code>describedBy</code> / <code>invalid</code> / <code>disabled</code></td><td data-label="用途">放控件本身</td></tr><tr><td data-label="插槽"><code>label</code></td><td data-label="作用域参数">无</td><td data-label="用途">替换标签内容，用于加图标或补充标记</td></tr></tbody></table></div>
+<p class="sub"><b><code>aria-describedby</code> 是做什么的。</b> 它是一串 id，告诉读屏软件「这个控件还有几段说明文字」。控件获得焦点时，读屏会把这几段一起念出来 —— 不绑它，用户只听到「音量，滑块」，听不到「0 到 100」，也听不到错误原因。</p>
+<p class="sub">容器把错误文字和帮助文字的 id 拼好给你，绑上即可。不需要自己拼，也不需要判断「有错误时该指向哪个」。</p>
+<p class="sub"><b><code>aria-invalid</code> 是做什么的。</b> 它标记「这个输入当前无效」。值为 <code>true</code> 时读屏会播报错误状态。无错误时容器给的是 <code>undefined</code>，所以属性干脆不出现 —— 不会留下多余的 <code>aria-invalid=&quot;false&quot;</code>。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做校验。</b> 传什么 <code>error</code> 就显示什么。它不知道手机号该几位，也不知道校验该在失焦还是提交时触发 —— 那都由你决定。</li><li><b>一对一。</b> 一个 <code>UiField</code> 管一个控件或一组。整页自绘字段就每项包一个。它不持有状态、不发事件，所以 <code>v-for</code> 里逐项包裹没有额外成本，id 也天然唯一。</li><li><b><code>required</code> 不加原生 <code>required</code> 属性。</b> 它只画星号。想要浏览器自带的「此字段必填」气泡，得在控件上加 <code>required</code> —— 但那样会出现两套提示。</li><li><b>错误走 <code>aria-describedby</code>，不是 <code>aria-errormessage</code>。</b> 后者是专门的错误通道，但浏览器与读屏支持还不齐；代价是错误提示被当作普通描述播报。</li><li><b>不处理布局。</b> 多个字段怎么并排由外层栅格或 flex 决定，它不提供列宽。横排形态同样不在它身上——那是容器级预设 <code>fields--h</code>（见 ②），仅 ≥ 768 生效；标签列宽、标签右对齐与换行都由该预设与 <code>--field-label-w</code> 令牌决定，它没有 <code>labelWidth</code> 之类的属性。横排标签的对齐基准是<b>标准控件带</b> （<code>--control-h</code>）：<code>UiTextarea</code> 这类高控件的标签趋近顶对齐，是有意行为。</li><li><b>不渲染 <code>&lt;fieldset&gt;</code> / <code>&lt;legend&gt;</code>。</b> 组模式用的是 <code>role=&quot;group&quot;</code> + <code>aria-labelledby</code>，语义等价，但不带 <code>fieldset</code> 的默认样式。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>点标签聚焦控件</b>（<code>field</code> 模式下）。标签的 <code>for</code> 与插槽的 <code>id</code> 成对生成，绑上就生效。<code>group</code> 模式下标签不是 <code>&lt;label&gt;</code>，点它不聚焦任何东西 —— 组本来就没有单一焦点目标。</li><li><b>键盘行为由控件决定。</b> <code>UiField</code> 不拦截按键，也不移动焦点。</li><li><b>读屏播报顺序</b>：标签名 → 控件类型 → 帮助 / 错误文字 → 是否无效。</li><li><b>错误出现时不会自动聚焦。</b> 要把焦点带到出错字段，在提交处理里自己 <code>focus()</code>。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

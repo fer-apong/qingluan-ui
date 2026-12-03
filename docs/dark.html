@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>深色模式 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/dark.css">
+<script>
+/* 防闪烁：在任何内容绘制前定下深浅色模式。 */
+(function () {
+  try {
+    var m = localStorage.getItem("ui-color-mode");
+    if (m === "dark" || m === "light") document.documentElement.setAttribute("data-theme", m);
+  } catch (e) { /* 隐私模式等，忽略 */ }
+})();
+</script>
+<script src="color-core.browser.js"></script>
+<script src="theme-presets.browser.js"></script>
+<script src="theme-live.js"></script>
+</head>
+<body>
+
+
+
+<div class="container">
+
+  <div class="head">
+    <h1>深色模式</h1>
+    <p class="lead">同一批组件、同一批类名，换一组颜色变量。本页给出开启方式、各角色的深色取值、需要留意的组件与验收项；
+      表中数值由 <span class="mono">color-core.mjs</span> 现算，换主色后自动重算。</p>
+  </div>
+
+  <section>
+    <h2>01 开启方式</h2>
+    <p class="sub">三种状态，值写在 <span class="mono">&lt;html data-theme&gt;</span> 上。下面是活的，点一下整站切换。</p>
+
+    <div class="modebar" id="modeBar">
+      <span class="lb">显示模式</span>
+      <button class="mbtn" type="button" data-mode="auto">跟随系统</button>
+      <button class="mbtn" type="button" data-mode="light">浅色</button>
+      <button class="mbtn" type="button" data-mode="dark">深色</button>
+      <span class="cur" id="modeCur">当前：—</span>
+    </div>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="开启方式">
+      <table class="table table--cards">
+<caption class="u-sr-only">开启方式</caption>
+        <thead><tr><th scope="col">状态</th><th scope="col">页面属性</th><th scope="col">说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="状态">跟随系统</td><td data-label="页面属性">无属性</td><td data-label="说明">由 <span class="mono">prefers-color-scheme</span> 决定，零操作</td></tr>
+          <tr><td data-label="状态">浅色</td><td class="mono" data-label="页面属性">data-theme="light"</td><td data-label="说明">强制浅色，压过系统偏好</td></tr>
+          <tr><td data-label="状态">深色</td><td class="mono" data-label="页面属性">data-theme="dark"</td><td data-label="说明">强制深色</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subhead">用组件</h3>
+    <p class="sub">页头放一个 <span class="mono">UiDarkModeToggle</span>，点一下在浅色 → 深色 → 跟随系统之间循环，偏好自动存 <span class="mono">localStorage</span>。</p>
+
+    <pre>&lt;script setup lang=<span class="k">"ts"</span>&gt;
+import { UiDarkModeToggle } from <span class="k">"ui-standards"</span>;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;<span class="k">UiDarkModeToggle</span> /&gt;
+&lt;/template&gt;</pre>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="用组件">
+      <table class="table table--cards">
+<caption class="u-sr-only">用组件</caption>
+        <thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="mono" data-label="属性">defaultMode</td><td class="mono" data-label="类型">"light" | "dark" | "system"</td><td class="mono" data-label="默认">"system"</td><td data-label="说明">用户没切过时的初始模式</td></tr>
+          <tr><td class="mono" data-label="属性">storageKey</td><td class="mono" data-label="类型">string</td><td class="mono" data-label="默认">"ui-theme-mode"</td><td data-label="说明">localStorage 键名，同域多站时用来隔离</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subhead">防首屏闪白</h3>
+    <p class="sub">把下面这段内联进 <span class="mono">&lt;head&gt;</span>，在样式之后、内容之前同步执行。这是首屏不闪的唯一做法 —— 组件挂载时第一帧已经画完。
+      包内导出同一个脚本常量 <span class="mono">THEME_INIT_SCRIPT</span>，可以直接注入。</p>
+
+    <pre>&lt;!-- 写在 &lt;head&gt; 里，同步执行 --&gt;
+&lt;script&gt;
+(function () {
+  try {
+    var m = localStorage.getItem(<span class="k">"ui-theme-mode"</span>) || <span class="k">"system"</span>;
+    var d = document.documentElement;
+    if (m === <span class="k">"light"</span> || m === <span class="k">"dark"</span>) d.setAttribute(<span class="k">"data-theme"</span>, m);
+    else d.removeAttribute(<span class="k">"data-theme"</span>);
+  } catch (e) {}
+})();
+&lt;/script&gt;</pre>
+
+    <h3 class="subhead">自己搭切换 UI</h3>
+    <p class="sub">需要和现有按钮风格统一、或要多处联动时，用 <span class="mono">useTheme()</span> 拿状态与动作，只写自己的界面。</p>
+
+    <pre>&lt;script setup lang=<span class="k">"ts"</span>&gt;
+import { useTheme, type ThemeMode } from <span class="k">"ui-standards"</span>;
+
+<span class="c">// mode 是用户的选择，resolved 是实际生效的浅 / 深</span>
+const { mode, resolved, setMode, cycle } = useTheme({ defaultMode: <span class="k">"system"</span> });
+
+const OPTIONS: { value: ThemeMode; label: string }[] = [
+  { value: <span class="k">"light"</span>, label: <span class="k">"浅色"</span> },
+  { value: <span class="k">"dark"</span>, label: <span class="k">"深色"</span> },
+  { value: <span class="k">"system"</span>, label: <span class="k">"跟随系统"</span> },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button
+    v-for=<span class="k">"opt in OPTIONS"</span>
+    :key=<span class="k">"opt.value"</span>
+    type=<span class="k">"button"</span>
+    :aria-pressed=<span class="k">"mode === opt.value"</span>
+    @click=<span class="k">"setMode(opt.value)"</span>
+  &gt;{{ opt.label }}&lt;/button&gt;
+&lt;/template&gt;</pre>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="自己搭切换 UI">
+      <table class="table table--cards">
+<caption class="u-sr-only">自己搭切换 UI</caption>
+        <thead><tr><th scope="col">返回值</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="mono" data-label="返回值">mode</td><td class="mono" data-label="类型">Ref&lt;"light" | "dark" | "system"&gt;</td><td data-label="说明">用户的选择</td></tr>
+          <tr class="hl"><td class="mono" data-label="返回值">resolved</td><td class="mono" data-label="类型">Ref&lt;"light" | "dark"&gt;</td><td data-label="说明">实际生效的模式；跟随系统时是系统的值</td></tr>
+          <tr><td class="mono" data-label="返回值">setMode</td><td class="mono" data-label="类型">(next: ThemeMode) =&gt; void</td><td data-label="说明">切换并记住</td></tr>
+          <tr><td class="mono" data-label="返回值">cycle</td><td class="mono" data-label="类型">() =&gt; void</td><td data-label="说明">按 浅色 → 深色 → 跟随系统 循环</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subhead">非 Vue 页面：直接写属性</h3>
+    <p class="sub">没有框架时自己写这几行即可。三个状态就是 <span class="mono">data-theme</span> 的三个取值，「跟随系统」是移除属性。</p>
+
+    <pre><span class="k">var</span> root = document.documentElement;
+
+<span class="k">function</span> setMode(next) {                 <span class="c">// next: "light" | "dark" | "system"</span>
+  root.classList.add(<span class="k">"theme-switching"</span>);
+  <span class="k">if</span> (next === <span class="k">"light"</span> || next === <span class="k">"dark"</span>) root.setAttribute(<span class="k">"data-theme"</span>, next);
+  <span class="k">else</span> root.removeAttribute(<span class="k">"data-theme"</span>);   <span class="c">// 回到跟随系统</span>
+  <span class="k">void</span> root.offsetHeight;              <span class="c">// 同步重排，让新值在过渡关闭状态下生效</span>
+  root.classList.remove(<span class="k">"theme-switching"</span>);
+
+  <span class="k">if</span> (next === <span class="k">"system"</span>) localStorage.removeItem(<span class="k">"ui-theme-mode"</span>);
+  <span class="k">else</span> localStorage.setItem(<span class="k">"ui-theme-mode"</span>, next);
+}</pre>
+
+    <div class="note">
+      <b>切换时先加 <span class="mono">.theme-switching</span> 再移除。</b>这个类在发布样式的
+      <span class="mono">utilities.css</span> 里，作用是把所有过渡临时关掉 —— 不加它，
+      带过渡的颜色属性会停在旧值。移除要用同步重排，不要用
+      <span class="mono">requestAnimationFrame</span>。
+    </div>
+
+  </section>
+
+  <section>
+    <h2>02 深色取值一览</h2>
+    <p class="sub">每个语义角色在深色模式下的取值与对比度。表格随主色实时重算。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="深色取值一览">
+      <table class="table table--cards">
+<caption class="u-sr-only">深色取值一览</caption>
+        <thead><tr><th scope="col">角色</th><th scope="col" class="mono">深色取值</th><th scope="col" class="mono">压页面</th><th scope="col" class="mono">压卡片</th><th scope="col" class="mono">浅色取值</th></tr></thead>
+        <tbody id="fullTable"></tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>并排展示两套取值靠 <span class="mono">data-fill</span> 的 <span class="mono">dark:</span> 前缀。</b>
+      不带前缀读当前模式的计算值，带前缀固定读深色方案 —— 在浅色模式下打开本页，右侧「深色取值」列依然准确。
+    </div>
+  </section>
+
+  <section>
+    <h2>03 表面、边框与层级</h2>
+    <p class="sub">三档中性表面承载画布与卡片，品牌暗面 ink 用于有界色块，边框换成半透明白。</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="表面、边框与层级">
+      <table class="table table--cards">
+<caption class="u-sr-only">表面、边框与层级</caption>
+        <thead><tr><th scope="col">语义 token</th><th scope="col" class="mono">浅色取值</th><th scope="col" class="mono">深色取值</th><th scope="col">用途</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="语义 token">--surface-page</td><td class="mono" data-label="浅色取值">neutral-50</td><td class="mono" data-fill="dark:var:--surface-page" data-label="深色取值">—</td><td data-label="用途">页面底，最深的一档</td></tr>
+          <tr class="hl"><td data-label="语义 token">--surface-card</td><td class="mono" data-label="浅色取值">neutral-0</td><td class="mono" data-fill="dark:var:--surface-card" data-label="深色取值">—</td><td data-label="用途">卡片、浮层；比页面亮一档</td></tr>
+          <tr><td data-label="语义 token">--surface-subtle</td><td class="mono" data-label="浅色取值">neutral-100</td><td class="mono" data-fill="dark:var:--surface-subtle" data-label="深色取值">—</td><td data-label="用途">表头、内嵌块、次级表面</td></tr>
+          <tr><td data-label="语义 token">--surface-tint</td><td class="mono" data-label="浅色取值">primary-50</td><td class="mono" data-fill="dark:var:--surface-tint" data-label="深色取值">—</td><td data-label="用途">大面积提示块（.note、引用）</td></tr>
+          <tr><td data-label="语义 token">--surface-tint-2</td><td class="mono" data-label="浅色取值">primary-100</td><td class="mono" data-fill="dark:var:--surface-tint-2" data-label="深色取值">—</td><td data-label="用途">表格高亮行；小面积，带品牌色相</td></tr>
+          <tr><td data-label="语义 token">--surface-dark</td><td class="mono" data-label="浅色取值">ink-800</td><td class="mono" data-fill="dark:var:--surface-dark" data-label="深色取值">—</td><td data-label="用途">有界深色块（页脚、深色面板）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>画布用中性阶梯，不继承主色色相。</b>三档明度固定为 0.18 / 0.30 / 0.42，彩度恒为 0.004；
+      品牌色只出现在动作色、文字、边框与有界深色块上。
+      <span class="mono">--surface-tint-2</span> 与 <span class="mono">--surface-subtle</span> 是两个不同取值，
+      高亮行不会看起来像第二行表头。
+    </div>
+
+    <h3>品牌暗面 ink</h3>
+    <p class="sub">页脚、<span class="mono">.dark-panel</span>、Toast / Tooltip 这类有明确边界的深色块用 ink。三档明度 0.42 / 0.30 / 0.18，彩度恒定 0.028。</p>
+    <div class="steps" id="inkSteps"></div>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="品牌暗面 ink">
+      <table class="table table--cards">
+<caption class="u-sr-only">品牌暗面 ink</caption>
+        <thead><tr><th scope="col">用法</th><th scope="col">浅色模式</th><th scope="col">深色模式</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="用法">卡片浮起</td><td data-label="浅色模式">无阴影或 <span class="mono">shadow-card</span></td><td data-label="深色模式"><b>抬升底色</b>（card 比 page 亮）</td></tr>
+          <tr><td data-label="用法">下拉 / 气泡</td><td data-label="浅色模式"><span class="mono">shadow-pop</span></td><td data-label="深色模式">底色抬升 <b>+ 更重的阴影</b></td></tr>
+          <tr><td data-label="用法">弹窗</td><td data-label="浅色模式"><span class="mono">shadow-modal</span></td><td data-label="深色模式">底色抬升 + 加重阴影 + 遮罩加深</td></tr>
+          <tr class="hl"><td data-label="用法">边框</td><td data-label="浅色模式">1px 中性灰</td><td data-label="深色模式"><b>半透明白</b> <span class="mono">rgba(255,255,255,.10/.18/.28)</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>层级走两条通道：</b>表面靠亮度差，浮层同时用亮度差与阴影。
+      深色模式下边框必须用半透明白 —— 深灰边框在深底上等于没有边框。
+    </div>
+  </section>
+
+  <section>
+    <h2>04 文字</h2>
+    <p class="sub">文字色取中性灰阶的亮端，压卡片全部达标。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="文字">
+      <table class="table table--cards">
+<caption class="u-sr-only">文字</caption>
+        <thead><tr><th scope="col">角色</th><th scope="col" class="mono">浅色取值</th><th scope="col" class="mono">深色取值</th><th scope="col" class="mono">压卡片</th><th scope="col">用途</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="角色">标题</td><td class="mono" data-label="浅色取值">neutral-900</td><td class="mono" data-fill="dark:var:--text-heading" data-label="深色取值">—</td><td class="mono ok" data-fill="dark:contrast:--text-heading|--surface-card" data-label="压卡片">—</td><td data-label="用途">页面与区块标题</td></tr>
+          <tr class="hl"><td data-label="角色">正文</td><td class="mono" data-label="浅色取值">neutral-800</td><td class="mono" data-fill="dark:var:--text-body" data-label="深色取值">—</td><td class="mono ok" data-fill="dark:contrast:--text-body|--surface-card" data-label="压卡片">—</td><td data-label="用途">默认文字</td></tr>
+          <tr><td data-label="角色">次要文字</td><td class="mono" data-label="浅色取值">neutral-600</td><td class="mono" data-fill="dark:var:--text-secondary" data-label="深色取值">—</td><td class="mono ok" data-fill="dark:contrast:--text-secondary|--surface-card" data-label="压卡片">—</td><td data-label="用途">日期、单位、注释</td></tr>
+          <tr><td data-label="角色">弱化 / 占位</td><td class="mono" data-label="浅色取值">neutral-500</td><td class="mono" data-fill="dark:var:--text-muted" data-label="深色取值">—</td><td class="mono" data-fill="dark:contrast:--text-muted|--surface-card" data-label="压卡片">—</td><td data-label="用途">占位符、禁用态</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>正文用近白，不用纯白。</b>标题取 <span class="mono">neutral-100</span>（亮度约 90%），正文取
+      <span class="mono">neutral-300</span>。文字不加品牌色相，颜色只由中性阶决定。
+    </div>
+  </section>
+
+  <section>
+    <h2>05 品牌色与实心按钮</h2>
+    <p class="sub">深色底上品牌色取提亮后的档位；实心按钮的文字色由生成器按主色算好，不需要自己判断。</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="品牌色与实心按钮">
+      <table class="table table--cards">
+<caption class="u-sr-only">品牌色与实心按钮</caption>
+        <thead><tr><th scope="col">用途</th><th scope="col" class="mono">取值</th><th scope="col" class="mono">压卡片</th><th scope="col">说明</th></tr></thead>
+        <tbody>
+          <tr><td data-label="用途">页面底（不可用）</td><td class="mono" data-fill="var:--color-primary-900" data-label="取值">—</td><td class="mono no" data-label="压卡片">≈1:1</td><td data-label="说明">与底色分不开，不用来铺大面积</td></tr>
+          <tr><td data-label="用途">浅色动作色（不直接用于深色）</td><td class="mono" data-fill="var:--color-primary-500" data-label="取值">—</td><td class="mono" data-fill="contrast:--color-primary-500|--color-ink-800" data-label="压卡片">—</td><td data-label="说明">深色下改用提亮档</td></tr>
+          <tr class="hl"><td data-label="用途">动作色 / 强调边框</td><td class="mono" data-fill="dark:var:--border-brand" data-label="取值">—</td><td class="mono ok" data-fill="dark:contrast:--border-brand|--surface-card" data-label="压卡片">—</td><td data-label="说明">往更亮方向选档，压卡片 ≥3:1</td></tr>
+          <tr class="hl"><td data-label="用途">品牌文字 / 链接</td><td class="mono" data-fill="dark:var:--text-brand" data-label="取值">—</td><td class="mono ok" data-fill="dark:contrast:--text-brand|--surface-card" data-label="压卡片">—</td><td data-label="说明">压卡片 ≥4.5:1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="sub">实心按钮在两套模式下的实际渲染：</p>
+    <div class="pair">
+      <div class="pane" style="background:var(--color-neutral-0);border-color:var(--color-neutral-200)">
+        <span class="pane__tag" style="background:var(--color-neutral-100);color:var(--color-neutral-600)">浅色模式</span>
+        <div class="pane__body" style="color:var(--color-neutral-800)">
+          <div class="t" style="color:var(--color-neutral-900)">主按钮</div>
+          <button type="button" style="font:inherit;font-size:var(--fs-ui);font-weight:500;border:0;cursor:default;border-radius:9px;padding:10px 18px;background:var(--action-primary);color:var(--text-on-primary);box-shadow:var(--shadow-button)">立即咨询</button>
+          <div class="d" style="margin-top:12px;color:var(--color-neutral-600)">
+            底色 <span class="mono" data-fill="var:--action-primary" style="color:var(--color-neutral-900)">—</span> ·
+            文字 <span class="mono" data-fill="var:--text-on-primary" style="color:var(--color-neutral-900)">—</span><br>
+            对比 <b data-fill="contrast:--action-primary|--text-on-primary" style="color:var(--color-neutral-900)">—</b>
+          </div>
+        </div>
+      </div>
+      <div class="pane" style="background:var(--color-ink-900);border-color:transparent">
+        <span class="pane__tag" style="background:var(--color-ink-700);color:#f4f4f4">深色模式</span>
+        <div class="pane__body" style="color:var(--color-neutral-300)">
+          <div class="t" style="color:var(--color-neutral-100)">主按钮</div>
+          <button type="button" id="darkBtnDemo" style="font:inherit;font-size:var(--fs-ui);font-weight:500;border:0;cursor:default;border-radius:9px;padding:10px 18px">立即咨询</button>
+          <div class="d" style="margin-top:12px;color:var(--color-neutral-400)">
+            底色 <span class="mono" data-fill="dark:var:--action-primary" style="color:var(--color-neutral-100)">—</span> ·
+            文字 <span class="mono" data-fill="dark:var:--text-on-primary" style="color:var(--color-neutral-100)">—</span><br>
+            对比 <b data-fill="dark:contrast:--action-primary|--text-on-primary" style="color:var(--color-neutral-100)">—</b>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <pre><span class="c">&lt;!-- 用发布类，文字色自动正确 --&gt;</span>
+&lt;button class=<span class="k">"btn btn--primary"</span>&gt;立即咨询&lt;/button&gt;
+
+<span class="c">&lt;!-- 自己做实心主色块：背景与文字都取 token --&gt;</span>
+&lt;div class=<span class="k">"solid-brand"</span>&gt;立即咨询&lt;/div&gt;
+
+<span class="c">&lt;!-- ✗ 反例：写死白字，深色模式下主色提亮后读不清 --&gt;</span>
+&lt;div class=<span class="k">"solid-brand--wrong"</span>&gt;…&lt;/div&gt;</pre>
+
+    <pre><span class="c">/* 正确：背景与文字成对取 token，深浅两套自动跟随 */</span>
+<span class="k">.solid-brand</span> {
+  padding: 10px 18px;
+  border-radius: <span class="k">var(--radius-sm)</span>;
+  background: <span class="k">var(--action-primary)</span>;
+  color: <span class="k">var(--text-on-primary)</span>;
+}
+
+<span class="c">/* ✗ 反例：写死文字色 */</span>
+<span class="k">.solid-brand--wrong</span> { background: <span class="k">var(--action-primary)</span>; color: <span class="x">#fff</span>; }</pre>
+
+    <div class="note">
+      <b>两个变量成对使用：</b><span class="mono">--action-primary</span> 是底，
+      <span class="mono">--text-on-primary</span> 是字。后者由生成器按主色给出：浅色模式解析成白字、
+      深色模式解析成深字；配置里声明了 <span class="mono">onPrimary</span> 时按声明取值。
+    </div>
+  </section>
+
+  <section>
+    <h2>06 语义色</h2>
+    <p class="sub">四组语义色各有固定色相，不参与主色推导。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="语义色">
+      <table class="table table--cards">
+<caption class="u-sr-only">语义色</caption>
+        <thead><tr><th scope="col">角色</th><th scope="col" class="mono">深色 main / text</th><th scope="col" class="mono">深色 bg</th><th scope="col" class="mono">文字压底</th></tr></thead>
+        <tbody id="semanticRows"></tbody>
+      </table>
+    </div>
+    <div class="note ok-note">
+      <b>深色模式下 <span class="mono">--color-*-text</span> 与 <span class="mono">--color-*-main</span> 取同一个值。</b>
+      亮色直接当文字用，bg 保留给标签、Toast 这类需要色块的场合。
+    </div>
+  </section>
+
+  <section>
+    <h2>07 组件差异</h2>
+    <p class="sub">大部分组件不需要改 —— 它们引用语义变量，换一组值就换了主题。以下是需要留意的部分。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="组件差异">
+      <table class="table table--cards">
+<caption class="u-sr-only">组件差异</caption>
+        <thead><tr><th scope="col">组件</th><th scope="col">深色下的取值</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="组件">输入框</td><td data-label="深色下的取值">底色用 <span class="mono">surface-card</span>，边框换半透明白</td></tr>
+          <tr><td data-label="组件">开关 / 复选勾</td><td data-label="深色下的取值">滑块与勾取 <span class="mono">--text-on-primary</span></td></tr>
+          <tr><td data-label="组件">滑块</td><td data-label="深色下的取值">轨道与滑块描边走 <span class="mono">--action-primary</span></td></tr>
+          <tr><td data-label="组件">骨架屏</td><td data-label="深色下的取值">底色用 <span class="mono">surface-subtle</span>；闪烁幅度低于浅色模式</td></tr>
+          <tr><td data-label="组件">Toast / 提示块</td><td data-label="深色下的取值">沿用语义色 bg，文字用亮色档</td></tr>
+          <tr><td data-label="组件">表格行高亮</td><td data-label="深色下的取值">用 <span class="mono">surface-tint-2</span>，与表头的 <span class="mono">surface-subtle</span> 区分</td></tr>
+          <tr><td data-label="组件">次级按钮</td><td data-label="深色下的取值">半透明白覆盖层 <span class="mono">rgba(255,255,255,.08)</span></td></tr>
+          <tr><td data-label="组件">聚焦态</td><td data-label="深色下的取值">焦点环走提亮档</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>08 图片与媒体</h2>
+    <p class="sub">图片本身不改，按类型分别处理。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="图片与媒体">
+      <table class="table table--cards">
+<caption class="u-sr-only">图片与媒体</caption>
+        <thead><tr><th scope="col">情况</th><th scope="col">处理</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="情况">白底商品图 / 截图</td><td data-label="处理">容器加 1px 半透明白描边；必要时整图轻微调暗（<span class="mono">filter: brightness(.92)</span>）</td></tr>
+          <tr><td data-label="情况">透明底 PNG / SVG</td><td data-label="处理">用 <span class="mono">currentColor</span> 的 SVG（本规范图标已如此），或备深色版素材</td></tr>
+          <tr><td data-label="情况">logo</td><td data-label="处理">备一份反白版；<span class="mono">img</span> 无法改色，换文件</td></tr>
+          <tr><td data-label="情况">hero 图上的文字</td><td data-label="处理">遮罩独立于模式设置，只叠一层</td></tr>
+          <tr><td data-label="情况">图片加载失败占位</td><td data-label="处理">占位底色走语义变量，自动适配</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>不做全局调暗滤镜。</b>按图类型分别处理，白底图优先用描边而不是滤镜。
+    </div>
+  </section>
+
+  <section>
+    <h2>09 验收清单与常见错误</h2>
+
+    <h3>验收清单</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="验收清单">
+      <caption class="u-sr-only">验收清单</caption>
+        <thead><tr><th scope="col">检查项</th><th scope="col">要求</th></tr></thead>
+        <tbody>
+          <tr><td data-label="检查项">正文</td><td data-label="要求">压页面与卡片均 ≥4.5:1</td></tr>
+          <tr><td data-label="检查项">次要文字</td><td data-label="要求">压卡片 ≥4.5:1（<b>最容易漏的一项</b> —— 只验页面会漏掉卡片）</td></tr>
+          <tr><td data-label="检查项">标题</td><td data-label="要求">压卡片 ≥7:1</td></tr>
+          <tr><td data-label="检查项">品牌文字 / 链接</td><td data-label="要求">压卡片 ≥4.5:1</td></tr>
+          <tr><td data-label="检查项">实心主色上的文字</td><td data-label="要求">≥4.35:1（翻转后的结果）</td></tr>
+          <tr><td data-label="检查项">动作色与卡片</td><td data-label="要求">≥3:1（按钮要能看出是个按钮）</td></tr>
+          <tr><td data-label="检查项">强调边框 / 焦点环</td><td data-label="要求">压卡片 ≥3:1</td></tr>
+          <tr><td data-label="检查项">语义色</td><td data-label="要求">文字压各自底色 ≥4.5:1</td></tr>
+          <tr><td data-label="检查项">ink 三档</td><td data-label="要求">明度严格递减，相邻可辨</td></tr>
+          <tr><td data-label="检查项">图片与 logo</td><td data-label="要求">白底图有描边处理、深色 logo 有反白版</td></tr>
+          <tr><td data-label="检查项">原生控件</td><td data-label="要求">已设 <span class="mono">color-scheme</span>，滚动条与表单跟着变</td></tr>
+        </tbody>
+      
+    </div>
+
+    <h3>常见错误</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="常见错误">
+      <table class="table table--cards">
+<caption class="u-sr-only">常见错误</caption>
+        <thead><tr><th scope="col">错误</th><th scope="col">表现</th><th scope="col">正确做法</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="错误">把浅色取值直接反过来用</td><td data-label="表现">正文 1.23:1，看不见</td><td data-label="正确做法">每个角色重新取值</td></tr>
+          <tr class="hl"><td data-label="错误">照搬白字按钮</td><td data-label="表现">主色提亮后白字只有 2.4:1</td><td data-label="正确做法">背景与文字成对取 token</td></tr>
+          <tr><td data-label="错误">用纯黑当页面底</td><td data-label="表现">纯黑配亮字，散光用户会看到拖影</td><td data-label="正确做法">用 L=0.18 的中性阶梯</td></tr>
+          <tr><td data-label="错误">用 primary-900 或 ink-900 当页面底</td><td data-label="表现">整屏被染成品牌色，语义色块失去可辨的色相通道</td><td data-label="正确做法">画布用中性阶梯，品牌色只留在有界色块上</td></tr>
+          <tr><td data-label="错误">表面彩度随明度递增</td><td data-label="表现">抬升被读作「更艳」而不是「更高」</td><td data-label="正确做法">三档表面彩度恒定</td></tr>
+          <tr><td data-label="错误">拿阴影当唯一层级</td><td data-label="表现">深底上阴影几乎看不见</td><td data-label="正确做法">靠亮度差表达，阴影留给浮层</td></tr>
+          <tr><td data-label="错误">边框沿用中性灰</td><td data-label="表现">深底 + 深灰边框 = 隐形</td><td data-label="正确做法">换半透明白</td></tr>
+          <tr><td data-label="错误">浅色 / 深色各维护一套组件样式</td><td data-label="表现">两套迟早分叉，改一处漏一处</td><td data-label="正确做法">只覆盖语义变量，组件不动</td></tr>
+          <tr><td data-label="错误">用 JS 在页面底部切模式</td><td data-label="表现">首屏先亮后暗，闪一下</td><td data-label="正确做法">在 <span class="mono">&lt;head&gt;</span> 里同步定下</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   深色页 —— 演示与数据渲染
+   ============================================================ */
+(function () {
+  "use strict";
+  /* 跨页监听登记：切页时由 DocsPage 统一解绑（见 docs/page-runtime.js） */
+  var P = window.DocsPage || { on: function (t, ty, h) { t.addEventListener(ty, h); },
+    ready: function (fn) { fn(); } };
+  var CC = window.ColorCore;
+  var TL = window.ThemeLive;
+  if (!CC || !TL) return;
+
+  /* ---------- 01 节：模式演示条 ---------- */
+  function buildModeBar() {
+    var bar = document.getElementById("modeBar");
+    if (!bar) return;
+    var LB = { auto: "跟随系统", light: "浅色", dark: "深色" };
+    bar.querySelectorAll(".mbtn").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-mode") === TL.mode());
+    });
+    var cur = document.getElementById("modeCur");
+    if (cur) {
+      cur.textContent = "当前：" + LB[TL.mode()] +
+        "（实际显示 " + (TL.effectiveMode() === "dark" ? "深色" : "浅色") + "）";
+    }
+  }
+
+  /* ---------- 03 节：ink 阶梯 ----------
+     ⚠️ ink 取值读 d.resolved.ink，不要读 d.vars ——
+        ink 在深浅两模式下相同，所以它不在深色覆盖表里（覆盖表只放
+        「两个模式取值不同」的变量）。从 vars 里取会拿到 undefined。 */
+  function renderInk() {
+    var el = document.getElementById("inkSteps");
+    if (!el) return;
+    var d = TL.resolvedDark();
+    if (!d || !d.resolved) return;
+    var ink = d.resolved.ink;
+    var ROLES = { 700: "深色区块 / 深色卡片", 800: "页脚 / 大面积深色", 900: "最深色块 / 深色大标题底" };
+    el.innerHTML = [700, 800, 900].map(function (s) {
+      var hex = ink[s];
+      var on = CC.contrast(hex, "#ffffff") >= 3 ? "#ffffff" : "#0a0a0a";
+      return '<div style="background:' + hex + ';color:' + on + '">' +
+        '<span class="n">ink-' + s + '</span>' +
+        '<span class="v">' + hex + '</span>' +
+        '<span class="v">白字 ' + CC.contrast(hex, "#ffffff") + ':1</span>' +
+        '<span class="r">' + ROLES[s] + "</span></div>";
+    }).join("");
+  }
+
+  /* ---------- 06 节：语义色表 ---------- */
+  function renderSemantic() {
+    var el = document.getElementById("semanticRows");
+    if (!el) return;
+    var d = TL.resolvedDark();
+    if (!d) return;
+    var ROLES = [["success", "成功"], ["warning", "警告"], ["error", "错误"], ["info", "信息"]];
+    el.innerHTML = ROLES.map(function (r) {
+      var main = d.vars["--color-" + r[0] + "-main"];
+      var bg = d.vars["--color-" + r[0] + "-bg"];
+      var cr = CC.contrast(main, bg);
+      return "<tr><td>" + r[1] + "</td>" +
+        '<td class="mono"><span class="swatch" style="background:' + main + '"></span>' + main + "</td>" +
+        '<td class="mono"><span class="swatch" style="background:' + bg + '"></span>' + bg + "</td>" +
+        '<td class="mono ' + (cr >= 4.5 ? "ok" : "no") + '">' + cr + ":1</td></tr>";
+    }).join("");
+  }
+
+  /* ---------- 02 节：完整取值表 ---------- */
+  var FULL = [
+    ["页面底", "--surface-page", "--color-neutral-50", "—"],
+    ["卡片 / 浮层", "--surface-card", "--color-neutral-0", "—"],
+    ["次级表面", "--surface-subtle", "--color-neutral-100", "—"],
+    ["高亮浅底（提示块）", "--surface-tint", "--color-primary-50", "—"],
+    ["高亮行（表格）", "--surface-tint-2", "--color-primary-100", "—"],
+    ["标题", "--text-heading", "--color-neutral-900", "--surface-card"],
+    ["正文", "--text-body", "--color-neutral-800", "--surface-card"],
+    ["次要文字", "--text-secondary", "--color-neutral-600", "--surface-card"],
+    ["弱化文字", "--text-muted", "--color-neutral-500", "--surface-card"],
+    ["品牌文字 / 链接", "--text-brand", "--text-brand", "--surface-card"],
+    ["主色（动作色）", "--action-primary", "--action-primary", "--surface-card"],
+    ["实心面上的文字", "--text-on-primary", "--text-on-primary", "--action-primary"],
+    ["强调边框 / 焦点环", "--border-brand", "--border-brand", "--surface-card"],
+  ];
+
+  function renderFull() {
+    var el = document.getElementById("fullTable");
+    if (!el) return;
+    var d = TL.resolvedDark();
+    if (!d) return;
+    var r = TL.resolved();
+    var page = d.vars["--surface-page"], card = d.vars["--surface-card"];
+    /* 品牌相关的浅色取值不在 tokens.css 里，而是生成器算出来的，
+       从 resolved 取；表面与文字仍读固定 token。 */
+    var lightBrand = {
+      "--text-brand": r.textBrand,
+      "--action-primary": r.action.base,
+      "--text-on-primary": r.onPrimary,
+      "--border-brand": r.borderFocus,
+    };
+
+    el.innerHTML = FULL.map(function (row) {
+      var name = row[0], v = row[1], lightVar = row[2], against = row[3];
+      var dark = d.vars[v] || "";
+      var light = lightBrand[lightVar] ||
+        getComputedStyle(document.documentElement).getPropertyValue(lightVar).trim();
+      var aPage = dark.charAt(0) === "#" ? CC.contrast(dark, page) : null;
+      var aCard = dark.charAt(0) === "#" ? CC.contrast(dark, card) : null;
+      /* 表面行自己压自己恒为 1:1，标出来会被误读成「不达标」。
+         表面的职责是分层，不是承载文字，这两列对它没有意义。 */
+      if (v.indexOf("--surface-") === 0) { aPage = null; aCard = null; }
+      // 「实心面上的文字」这一行要反过来验：文字压动作色
+      if (against === "--action-primary") {
+        aPage = CC.contrast(dark, d.vars["--action-primary"]);
+        aCard = null;
+      }
+      /* 判定线跟着用途走：正文类 ≥4.5，弱化文字与图形边界 ≥3。 */
+      var min = v === "--text-muted" ? 3 : 4.5;
+      var cell = function (v) {
+        if (v === null) return '<td class="mono">—</td>';
+        return '<td class="mono ' + (v >= min ? "ok" : v >= 3 ? "" : "no") + '">' + v + ":1</td>";
+      };
+      var swatch = dark.charAt(0) === "#"
+        ? '<span class="swatch" style="background:' + dark + '"></span>'
+        : "";
+      return "<tr>" +
+        "<td>" + name + "</td>" +
+        '<td class="mono">' + swatch + dark + "</td>" +
+        cell(against === "--action-primary" ? aPage : aPage) +
+        cell(against === "--action-primary" ? null : aCard) +
+        '<td class="mono">' + light + "</td></tr>";
+    }).join("");
+  }
+
+  /* ---------- 05 节：深色按钮演示（固定用深色方案，不受当前模式影响） ---------- */
+  function renderDarkButton() {
+    var b = document.getElementById("darkBtnDemo");
+    if (!b) return;
+    var d = TL.resolvedDark();
+    if (!d) return;
+    b.style.background = d.vars["--action-primary"];
+    b.style.color = d.vars["--text-on-primary"];
+  }
+
+  function renderAll() {
+    buildModeBar();
+    renderInk();
+    renderSemantic();
+    renderFull();
+    renderDarkButton();
+    TL.fill();
+  }
+
+  document.querySelectorAll(".mbtn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var m = b.getAttribute("data-mode");
+      TL.setMode(m === "auto" ? "auto" : m, { persist: true });
+      renderAll();
+    });
+  });
+  P.on(document, "modechange", renderAll);
+  P.on(document, "themechange", renderAll);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderAll);
+  else renderAll();
+  P.ready(renderAll);
+})();
+</script>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

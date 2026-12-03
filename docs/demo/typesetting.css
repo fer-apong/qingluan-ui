@@ -1,0 +1,73 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
+/* ============================================================
+   演示样式 · typesetting
+   ---------------------------------------------------------
+   仅服务于「排版」页的演示件：把 .prose 放进一个带边界的舞台里，
+   让读者看清「这一段是受排版规则约束的区域」。
+
+   正式项目不引入这个目录。规范样式在 src/styles/prose.css ——
+   改设计值去那里，不要在这里加。
+   ============================================================ */
+
+/* 演示舞台：左边框标出 .prose 的作用范围。
+   不加背景色 —— 会与 .prose 里 .note 的语义底色打架。 */
+.tsdemo {
+  margin-top: 16px;
+  padding: 20px 20px 20px 24px;
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--border-brand);
+  border-radius: var(--radius-media);
+  overflow-x: auto;
+}
+
+/* 行长演示里的标尺 */
+.tsdemo__ruler {
+  margin: 0 0 16px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.tsdemo__ruler span {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-xs);
+}
+
+/* 提示块五个变体直接放在一个 .prose 里，间距由 .prose 的段落节奏负责。
+   这里不再定义 .tsdemo__notes：多包一层只会让读者照抄时多出无用结构。 */
+
+/* 限宽 / 不限宽的对比：上下两块，宽度差直接可见。
+   ⚠️ 不用左右并排 —— 演示舞台只有 670 左右宽，并排后每栏不到 340，
+      两边都比 720 上限还窄，比不出 max-width 的差别。 */
+.tsdemo__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* 上方那块刻意压到 420px —— 演示舞台本身 670 左右，
+   两块都占满时 max-width 从未生效，看不出差别。 */
+.tsdemo__narrow-box { max-width: 420px; }
+
+.tsdemo__tag {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+}

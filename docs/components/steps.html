@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSteps 步骤条 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSteps 步骤条</p>
+  </div>
+
+  <div class="component-doc" data-component="steps">
+<h1>UiSteps 步骤条</h1>
+<p class="sub">显示多步流程进行到哪一步。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">纯展示的步骤条，三种状态同时可见：</p>
+<ul class="md-list"><li><b>已完成</b>：实心品牌色圆形 + 对勾，连接线也变为品牌色</li><li><b>当前</b>：圆形描边为品牌色、数字为品牌色，外圈一层浅色光晕，标题加粗</li><li><b>未开始</b>：灰色描边圆形 + 序号，标题次要色</li></ul>
+<p class="sub">演示是三步、当前停在第 2 步（第 1 步已完成、第 3 步未开始）：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="steps"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSteps :items=&quot;items&quot; :active=&quot;1&quot; label=&quot;发布流程&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const items = [
+  { label: &quot;填写资料&quot; },
+  { label: &quot;确认信息&quot; },
+  { label: &quot;提交审核&quot; },
+];</pre>
+<p class="sub"><code>active</code> 从 0 开始；越界时钳到首项 / 末项，不改父级的值。</p>
+<h3 id="h3-停在第-1-步">停在第 1 步</h3>
+<p class="sub">没有已完成项时，只有「当前」与「未开始」两态：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="steps-start"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSteps :items=&quot;items&quot; :active=&quot;0&quot; label=&quot;发布流程&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const items = [
+  { label: &quot;填写资料&quot; },
+  { label: &quot;确认信息&quot; },
+  { label: &quot;提交审核&quot; },
+];</pre>
+<h3 id="h3-走完最后一步">走完最后一步</h3>
+<p class="sub"><code>active</code> 指向末项时全部为已完成，没有「未开始」：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="steps-end"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSteps :items=&quot;items&quot; :active=&quot;2&quot; label=&quot;发布流程&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const items = [
+  { label: &quot;填写资料&quot; },
+  { label: &quot;确认信息&quot; },
+  { label: &quot;提交审核&quot; },
+];</pre>
+<h3 id="h3-步数多时">步数多时</h3>
+<p class="sub">每项有最小宽度，放不下就<b>横向滚动</b>，不会把标题压成一字一行：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="steps-many"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSteps :items=&quot;items&quot; :active=&quot;4&quot; label=&quot;发布流程&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const items = [
+  { label: &quot;填写资料&quot; },
+  { label: &quot;确认信息&quot; },
+  { label: &quot;提交审核&quot; },
+  { label: &quot;等待审批&quot; },
+  { label: &quot;支付&quot; },
+  { label: &quot;发货&quot; },
+  { label: &quot;收货&quot; },
+  { label: &quot;评价&quot; },
+  { label: &quot;完成&quot; },
+];</pre>
+<p class="sub"><b>窄屏（≤640px）自动转纵向</b>：横向排不下三步以上，纵向靠左侧一条线表达顺序，连接线隐藏。</p>
+<h3 id="h3-纵向-主动指定">纵向（主动指定）</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="steps-vertical"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSteps :items=&quot;approvalSteps&quot; :active=&quot;2&quot; direction=&quot;vertical&quot; label=&quot;审批流程&quot; /&gt;</pre></div></div>
+<pre class="lang-ts">const approvalSteps = [
+  { id: &quot;submit&quot;, label: &quot;提交申请&quot; },
+  { id: &quot;finance&quot;, label: &quot;财务审核&quot; },
+  { id: &quot;manager&quot;, label: &quot;总经理审批&quot; },
+  { id: &quot;pay&quot;, label: &quot;打款&quot; },
+];</pre>
+<p class="sub"><b><code>direction=&quot;vertical&quot;</code> 与「窄屏自动退化」不是同一件事：</b></p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="纵向（主动指定）"><table class="table table--cards"><caption class="u-sr-only">纵向（主动指定）</caption><thead><tr><th scope="col"></th><th scope="col">窄屏退化（≤640px）</th><th scope="col"><code>direction=&quot;vertical&quot;</code></th></tr></thead><tbody><tr><td>触发</td><td data-label="窄屏退化（≤640px）">视口宽度</td><td data-label="direction=&amp;quot;vertical&amp;quot;">显式传参</td></tr><tr><td>布局</td><td data-label="窄屏退化（≤640px）">只是堆叠起来</td><td data-label="direction=&amp;quot;vertical&amp;quot;">序号在左、竖线在左、文字在右</td></tr><tr><td>连接线</td><td data-label="窄屏退化（≤640px）"><b>隐藏</b></td><td data-label="direction=&amp;quot;vertical&amp;quot;">保留</td></tr><tr><td>用途</td><td data-label="窄屏退化（≤640px）">横排塞不下时的妥协</td><td data-label="direction=&amp;quot;vertical&amp;quot;">窄栏 / 侧边栏里的审批流本体</td></tr></tbody></table></div>
+<p class="sub">要做窄栏审批流、侧边栏流程，<b>用 <code>direction=&quot;vertical&quot;</code></b> —— 靠窄屏退化得到的只是「堆起来」，没有纵向布局的线与对齐。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiSteps } from &quot;ui-standards&quot;;
+
+const items = [
+  { label: &quot;填写资料&quot; },
+  { label: &quot;确认信息&quot; },
+  { label: &quot;提交审核&quot; },
+];
+
+/* 进度自己持有：提交成功后往前走一步 */
+const active = ref(0);
+
+function next() {
+  if (active.value &lt; items.length - 1) active.value += 1;
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiSteps :items=&quot;items&quot; :active=&quot;active&quot; label=&quot;发布流程&quot; /&gt;
+  &lt;button class=&quot;btn btn--primary&quot; type=&quot;button&quot; @click=&quot;next&quot;&gt;下一步&lt;/button&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>组件不推进进度</b>，<code>active</code> 由你更新。需要「点第几步就看第几步的内容」用 <code>UiStepTabs</code>。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>items</code></td><td data-label="类型"><code>StepItem[]</code></td><td data-label="默认">—</td><td data-label="说明"><b>必需</b>。字段见下表；空数组时不渲染</td></tr><tr><td data-label="属性"><code>active</code></td><td data-label="类型"><code>number</code></td><td data-label="默认"><code>0</code></td><td data-label="说明">当前步骤索引，从 0 开始；越界时钳到首项 / 末项</td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;步骤&quot;</code></td><td data-label="说明">步骤条的可访问名称（<code>&lt;ol aria-label&gt;</code>）</td></tr><tr><td data-label="属性"><code>direction</code></td><td data-label="类型"><code>&quot;default&quot; | &quot;vertical&quot;</code></td><td data-label="默认"><code>&quot;default&quot;</code></td><td data-label="说明">纵向时序号在左、竖线在左</td></tr></tbody></table></div>
+<p class="sub sub--caption"><code>StepItem</code> 的字段：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="说明">步骤标题</td></tr><tr><td data-label="字段"><code>id</code></td><td data-label="类型"><code>string | number</code></td><td data-label="说明">唯一标识，用作渲染 key。省略时用下标</td></tr><tr><td data-label="字段"><code>title</code></td><td data-label="类型"><code>string</code></td><td data-label="说明">兼容字段，等同 <code>label</code>。两者都给时 <code>label</code> 优先</td></tr></tbody></table></div>
+<p class="sub"><code>label</code> 与库内其他列表组件（<code>UiStepTabs</code> / <code>UiSideNav</code> / <code>UiTabs</code> / <code>UiSegmented</code>）一致，新代码用它。</p>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub">无事件、无插槽。步骤内容完全由 <code>items</code> 与 <code>active</code> 决定。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>只有 <code>vertical</code> 一个变体，没有 <code>horizontal</code>。</b> <code>default</code> 就是横向；再造一个名字会让「不传」与「传 horizontal」变成两个语义相同的状态。</li><li><b><code>direction=&quot;vertical&quot;</code> 在窄屏不退化</b>，它本来就是纵向。</li></ul>
+<ul class="md-list"><li><b>不可点击步骤跳转。</b> 步骤条只表示进度，流程控制由外层按钮负责。需要点标签切内容用 <code>UiStepTabs</code>。</li><li><b>没有 <code>desc</code> / 说明行。</b> 每步只有标题与序号标记。要副标题、时间、负责人这类信息，自己在步骤条下方补一段，或改用 <code>UiStepTabs</code> 的面板。</li><li><b>不支持自定义步骤图标。</b> 只有序号与对勾两种标记。</li><li><b>不自动推进。</b> <code>active</code> 自己更新；组件不认识「提交成功」这类业务事件。</li><li><b>步数多时横向滚动，不折行堆叠。</b> 每项有最小宽度，容器放不下就滚动。超过 7–8 步时更该考虑拆成阶段，而不是继续加项。</li><li><b>窄屏转纵向。</b> ≤640px 时改为竖排、连接线隐藏，不是可配置项。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>纯展示，不可点击、不可聚焦。</b> 不在 Tab 顺序里，也不响应方向键。</li><li><b>读屏</b>：外层是 <code>&lt;ol aria-label&gt;</code>，按顺序朗读每一项。每项读作「填写资料、已完成」「确认信息、当前步骤」「提交审核、未开始」—— 对勾、高亮、序号这些视觉差别读屏拿不到，所以状态由一段仅读屏可见的文字补上。当前项另带 <code>aria-current=&quot;step&quot;</code>。</li><li><b>序号不单独朗读</b>：标记层带 <code>aria-hidden</code>，顺序由 <code>&lt;ol&gt;</code> 表达，否则会先听到「1、2、3」再听一遍标题。</li><li><b>文案跟随语言</b>：状态文字走语言包（<code>UiLocaleProvider</code>），切到英文后读作 &quot;Completed&quot; / &quot;Current step&quot; / &quot;Not started&quot;。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

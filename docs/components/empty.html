@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiEmpty 空状态 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiEmpty 空状态</p>
+  </div>
+
+  <div class="component-doc" data-component="empty">
+<h1>UiEmpty 空状态</h1>
+<p class="sub">「这里没有内容」时，说清发生了什么、为什么、现在能做什么。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">一块居中的提示区：图标、标题、一句说明、一组动作按钮。虚线边框表示这里本该有内容。图标 32px 单色；标题 <code>--fs-body</code> 半粗；说明 <code>--fs-ui</code>、次要色，最宽 60ch（约 40 个汉字）。</p>
+<p class="sub">两种最常见的语义各有一个演示。还没创建过：给主按钮引导创建。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="empty"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiEmpty
+  icon=&quot;package&quot;
+  title=&quot;还没有添加产品&quot;
+  desc=&quot;添加后可以在这里管理产品信息、使用要点和试验数据&quot;
+&gt;
+  &lt;template #action&gt;
+    &lt;button class=&quot;btn btn--primary btn--sm&quot; type=&quot;button&quot;&gt;添加第一个产品&lt;/button&gt;
+  &lt;/template&gt;
+&lt;/UiEmpty&gt;</pre></div></div>
+<p class="sub">筛选没结果：动作是撤销条件，用次按钮，不与新任务的主按钮抢注意力。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="empty-filter"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiEmpty
+  icon=&quot;search&quot;
+  title=&quot;没有找到匹配的产品&quot;
+  desc=&quot;试试更换关键词，或搜索产品编号&quot;
+&gt;
+  &lt;template #action&gt;
+    &lt;button class=&quot;btn btn--outline btn--sm&quot; type=&quot;button&quot;&gt;清除筛选&lt;/button&gt;
+  &lt;/template&gt;
+&lt;/UiEmpty&gt;</pre></div></div>
+<p class="sub"><code>#action</code> 插槽要给出下一步动作。没有动作的空状态等于死路。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiEmpty } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiEmpty
+    icon=&quot;package&quot;
+    title=&quot;还没有添加产品&quot;
+    desc=&quot;添加后可以在这里管理产品信息、使用要点和试验数据&quot;
+  &gt;
+    &lt;template #action&gt;
+      &lt;!-- 目前没有 UiButton 组件，按钮用发布类 .btn --&gt;
+      &lt;button class=&quot;btn btn--primary btn--sm&quot; type=&quot;button&quot;&gt;添加第一个产品&lt;/button&gt;
+    &lt;/template&gt;
+  &lt;/UiEmpty&gt;
+&lt;/template&gt;</pre>
+<p class="sub">标题、说明、动作三者缺一不可。只写「暂无数据」是偷懒 —— 用户不知道是没权限、加载失败、还是真的没有。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>icon</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;list-search&quot;</code></td><td data-label="说明">图标名：Tabler 名，或 <code>registerIcons()</code> 注册的。传 <code>&quot;&quot;</code> 不显示图标</td></tr><tr><td data-label="属性"><code>title</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">标题，<b>纯文本</b></td></tr><tr><td data-label="属性"><code>desc</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">说明，<b>纯文本</b>；要行内结构用 <code>#desc</code> 插槽</td></tr><tr><td data-label="属性"><code>titleTag</code></td><td data-label="类型"><code>&quot;p&quot; | &quot;h2&quot; | &quot;h3&quot; | &quot;h4&quot; | &quot;h5&quot; | &quot;h6&quot;</code></td><td data-label="默认"><code>&quot;p&quot;</code></td><td data-label="说明">标题渲染成什么元素。默认是段落，不参与标题导航</td></tr></tbody></table></div>
+<p class="sub">没有尺寸、间距、边框样式一类的属性 —— 这块区域只有一种形态。</p>
+<p class="sub"><b>什么时候改 <code>titleTag</code>：</b> 空状态是某个区块里唯一的内容时（整块列表、整个面板），它实际上就是这个区块的标题。此时传一个与所在层级相符的 <code>h2</code>–<code>h6</code>，读屏用户才能靠标题导航直接跳到「这里为什么是空的」。</p>
+<pre class="lang-vue">&lt;UiEmpty
+  title-tag=&quot;h3&quot;
+  icon=&quot;mail&quot;
+  title=&quot;收件箱是空的&quot;
+  desc=&quot;新消息会出现在这里&quot;
+&gt;
+  &lt;template #action&gt;
+    &lt;button class=&quot;btn btn--outline btn--sm&quot; type=&quot;button&quot;&gt;检查通知设置&lt;/button&gt;
+  &lt;/template&gt;
+&lt;/UiEmpty&gt;</pre>
+<p class="sub">只改变元素标签，不改变视觉：字号、字重、间距仍由 <code>.empty__title</code> 决定。</p>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="插槽"><code>#icon</code></td><td data-label="内容">图标</td><td data-label="说明">替换默认的 32px 图标；插画也是从这里进</td></tr><tr><td data-label="插槽"><code>#title</code></td><td data-label="内容">标题内容</td><td data-label="说明">覆盖 <code>title</code>。外层元素由 <code>titleTag</code> 决定；默认是 <code>&lt;p&gt;</code>，此时内容应为行内</td></tr><tr><td data-label="插槽"><code>#desc</code></td><td data-label="内容">说明内容</td><td data-label="说明">覆盖 <code>desc</code>。外层 <code>.empty__desc</code> 变成 <code>&lt;div&gt;</code>，可放行内代码、列表</td></tr><tr><td data-label="插槽"><code>#action</code></td><td data-label="内容">动作区</td><td data-label="说明">没有默认内容；不传就不渲染这一块</td></tr></tbody></table></div>
+<p class="sub">无事件。</p>
+<h3 id="h3-图标插槽">图标插槽</h3>
+<p class="sub">替换的是图标本身，不是整个图标区 —— 想加底色就自己包一层。换成 <code>&lt;img&gt;</code> 或 SVG 同理，插画也从这里进：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="empty-icon"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiEmpty title=&quot;还没有绑定支付方式&quot; desc=&quot;绑定后才能开通自动续费&quot;&gt;
+  &lt;template #icon&gt;
+    &lt;span class=&quot;empty-icon-badge&quot;&gt;
+      &lt;UiIcon name=&quot;credit-card&quot; :size=&quot;32&quot; /&gt;
+    &lt;/span&gt;
+  &lt;/template&gt;
+  &lt;template #action&gt;
+    &lt;button class=&quot;btn btn--primary btn--sm&quot; type=&quot;button&quot;&gt;绑定支付方式&lt;/button&gt;
+  &lt;/template&gt;
+&lt;/UiEmpty&gt;</pre></div></div>
+<pre class="lang-css">.empty-icon-badge {
+  display: inline-flex;
+  padding: var(--space-4);
+  border-radius: 50%;
+  background: var(--surface-tint);
+  color: var(--text-brand);
+}</pre>
+<h3 id="h3-标题插槽">标题插槽</h3>
+<p class="sub">标题插槽替换标题里的<b>内容</b>，元素标签由 <code>titleTag</code> 决定（默认 <code>&lt;p&gt;</code>）。要并排加徽章、图标时包一层 <code>inline-flex</code>：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="empty-title"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiEmpty icon=&quot;credit-card&quot; desc=&quot;绑定后才能开通自动续费&quot;&gt;
+  &lt;template #title&gt;
+    &lt;span class=&quot;empty-title-row&quot;&gt;
+      &lt;span&gt;还没有绑定支付方式&lt;/span&gt;
+      &lt;span class=&quot;tag tag--warning&quot;&gt;必需&lt;/span&gt;
+    &lt;/span&gt;
+  &lt;/template&gt;
+  &lt;template #action&gt;
+    &lt;button class=&quot;btn btn--primary btn--sm&quot; type=&quot;button&quot;&gt;绑定支付方式&lt;/button&gt;
+  &lt;/template&gt;
+&lt;/UiEmpty&gt;</pre></div></div>
+<pre class="lang-css">.empty-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}</pre>
+<p class="sub">用了 <code>#title</code> 就不要再传 <code>title</code>：插槽生效，属性被忽略。</p>
+<h3 id="h3-说明插槽">说明插槽</h3>
+<p class="sub"><code>desc</code> 属性不解析 HTML。说明里要出现行内代码或链接时，用 <code>#desc</code>：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="empty-desc"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiEmpty icon=&quot;upload&quot; title=&quot;还没有导入任何数据&quot;&gt;
+  &lt;template #desc&gt;
+    &lt;span class=&quot;empty-formats&quot;&gt;
+      支持 &lt;code&gt;.xlsx&lt;/code&gt; 与 &lt;code&gt;.csv&lt;/code&gt;，单文件不超过 &lt;code&gt;10 MB&lt;/code&gt;。
+    &lt;/span&gt;
+  &lt;/template&gt;
+  &lt;template #action&gt;
+    &lt;button class=&quot;btn btn--primary btn--sm&quot; type=&quot;button&quot;&gt;导入文件&lt;/button&gt;
+  &lt;/template&gt;
+&lt;/UiEmpty&gt;</pre></div></div>
+<p class="sub">框架不给裸 <code>&lt;code&gt;</code> 上样式（那条规则只属于 <code>.prose</code>）。要让行内代码带底色和等宽字体，自己补这几行：</p>
+<pre class="lang-css">.empty-formats code {
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}</pre>
+<p class="sub"><code>#desc</code> 的外层是 <code>&lt;div&gt;</code>，放列表、多段文字这类块级内容也不会被拆开。但它保留 <code>.empty__desc</code> 的样式（<code>--fs-ui</code>、次要色、60ch），所以只适合一两句话；整段操作说明应该放到页面上，不要塞进空状态。</p>
+<p class="sub">只传属性时标题与说明都是 <code>&lt;p&gt;</code>，属性值始终按纯文本渲染。</p>
+<h3 id="h3-多个动作">多个动作</h3>
+<p class="sub"><code>#action</code> 是一条居中、可换行的 flex 行，放几个动作都行。主按钮只给一个，其余用次按钮或描边按钮：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="empty-actions"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiEmpty
+  icon=&quot;package&quot;
+  title=&quot;还没有添加产品&quot;
+  desc=&quot;从零新建，或先用模板带入示例数据&quot;
+&gt;
+  &lt;template #action&gt;
+    &lt;button class=&quot;btn btn--primary btn--sm&quot; type=&quot;button&quot;&gt;新建产品&lt;/button&gt;
+    &lt;button class=&quot;btn btn--outline btn--sm&quot; type=&quot;button&quot;&gt;从模板导入&lt;/button&gt;
+  &lt;/template&gt;
+&lt;/UiEmpty&gt;</pre></div></div>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做插图。</b> 内置只有 32px 单色图标；插画要用 <code>#icon</code> 换成 <code>&lt;img&gt;</code> 或 SVG。</li><li><b>不区分「加载中」与「无数据」。</b> 加载态用 <code>UiSkeleton</code>，两者语义不同，别拿空状态顶替加载态。</li><li><b>宽度由父容器决定。</b> 组件不设宽高，也不垂直撑满；在 flex 行里会缩成内容宽。要占满剩余空间，由外层给 <code>flex: 1</code> 或明确高度。</li><li><b>虚线框不可关。</b> 没有 <code>flat</code> / <code>bordered</code> 这类属性；嵌在卡片里时接受这层框，或自己写标记。</li><li><b>标题默认是段落，不是标题元素。</b> 组件不知道自己在页面的第几层，所以默认 <code>titleTag=&quot;p&quot;</code>，不替你猜 <code>h2</code> 还是 <code>h3</code>。需要进入读屏的标题导航时显式传 <code>title-tag</code>。</li><li><b><code>title</code> / <code>desc</code> 是纯文本。</b> 不解析 HTML；要结构用对应插槽。</li><li><b>不内置动作按钮。</b> <code>#action</code> 必须自己给。只写「暂无数据」等于死路 —— 用户不知道是没权限、加载失败、还是真的没有。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>组件本身不接收焦点、无键盘行为；焦点与键盘全由 <code>#action</code> 里的控件承担。</li><li><b>图标是装饰。</b> 内置图标带 <code>aria-hidden=&quot;true&quot;</code>，不会被朗读。</li><li><code>#icon</code> 换成 <code>&lt;img&gt;</code> 时给 <code>alt=&quot;&quot;</code>（纯装饰）；图片本身含信息时才写<code>alt</code>，否则读屏会把它当内容念一遍。</li><li>读屏按文档顺序朗读标题与说明。默认的 <code>&lt;p&gt;</code> 不进入标题导航；传 <code>title-tag</code> 后才会作为对应层级的标题出现在标题列表里。</li><li><b>异步变成空状态时不会主动播报。</b> 组件没有 <code>role=&quot;status&quot;</code> 也没有<code>aria-live</code>；由「有数据」切换到「没有数据」时，需要播报就给外层加<code>role=&quot;status&quot;</code> 或 <code>aria-live=&quot;polite&quot;</code>。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

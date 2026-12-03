@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiLocaleProvider 语言包作用域 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiLocaleProvider 语言包作用域</p>
+  </div>
+
+  <div class="component-doc" data-component="locale-provider">
+<h1>UiLocaleProvider 语言包作用域</h1>
+<p class="sub">在自己的子树里提供组件内置文案的语言。业务文案不受影响。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">没有外观。它不渲染任何元素，只把语言包交给插槽内的后代组件。</p>
+<p class="sub">下面这个演示里，切换语言会改变两处<b>看得见的</b>内置文案：字段标签后的「选填」、上传区里的「把文件拖到这里，或 / 点击选择」。你自己传的 <code>label</code>、<code>placeholder</code> 不会被翻译。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="locale-provider"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiLocaleProvider, UiField, UiInput, UiUpload } from &quot;ui-standards&quot;;
+
+const locale = ref&lt;&quot;zh-CN&quot; | &quot;en&quot;&gt;(&quot;zh-CN&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div&gt;
+    &lt;button class=&quot;btn btn--sm&quot; type=&quot;button&quot; @click=&quot;locale = 'zh-CN'&quot;&gt;中文&lt;/button&gt;
+    &lt;button class=&quot;btn btn--sm&quot; type=&quot;button&quot; @click=&quot;locale = 'en'&quot;&gt;English&lt;/button&gt;
+
+    &lt;UiLocaleProvider :locale=&quot;locale&quot;&gt;
+      &lt;!-- 这两处内置文案会跟着变：「选填」「把文件拖到这里 / 点击选择」 --&gt;
+      &lt;UiField label=&quot;联系人&quot; optional&gt;
+        &lt;UiInput model-value=&quot;&quot; placeholder=&quot;输入姓名&quot; /&gt;
+      &lt;/UiField&gt;
+      &lt;UiUpload label=&quot;附件&quot; /&gt;
+    &lt;/UiLocaleProvider&gt;
+  &lt;/div&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub">只影响组件内置的 50 条文案。业务文案由你传，组件不翻译也不替换。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<p class="sub">在应用根挂一次，把 <code>locale</code> 绑定到一个 ref，切换它就是切换语言：</p>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiLocaleProvider } from &quot;ui-standards&quot;;
+
+const locale = ref&lt;&quot;zh-CN&quot; | &quot;en&quot;&gt;(&quot;zh-CN&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiLocaleProvider :locale=&quot;locale&quot;&gt;
+    &lt;App /&gt;
+  &lt;/UiLocaleProvider&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><code>UiLocaleName</code> 的类型是 <code>&quot;zh-CN&quot; | &quot;en&quot;</code>。用 <code>registerUiLocale()</code> 注册过其他语言后，<code>locale</code> 属性的类型不会自动扩展 —— 那里传字符串需要断言，或者改用 <code>useUiLocale().setLocale()</code>。</p>
+<h3 id="h3-自己的组件也要说多语言-用-t">自己的组件也要说多语言：用 <code>t()</code></h3>
+<p class="sub">内置组件说的 50 条文案，你的组件也能读同一套。<code>useUiLocale()</code> 拿到的 <code>t()</code> 读的就是 Provider 提供的上下文（没有 Provider 时读全局语言），所以<b>语言一切换，你的组件跟着变</b>，不需要自己接 props。</p>
+<p class="sub">下面这个演示里没有任何内置组件，三处文字全部来自 <code>t()</code>：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="locale-provider-t-fn"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { useUiLocale } from &quot;ui-standards&quot;;
+
+/* 在 setup 里取一次。返回的是响应式的：语言变了它会重新求值 */
+const { t } = useUiLocale();
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class=&quot;my-pager&quot;&gt;
+    &lt;!-- 无占位符 --&gt;
+    &lt;button class=&quot;btn btn--outline btn--sm&quot; type=&quot;button&quot;&gt;{{ t(&quot;pagination.prev&quot;) }}&lt;/button&gt;
+
+    &lt;!-- 带占位符：第二参数按名字填 {page} --&gt;
+    &lt;span&gt;{{ t(&quot;pagination.page&quot;, { page: 3 }) }}&lt;/span&gt;
+
+    &lt;button class=&quot;btn btn--outline btn--sm&quot; type=&quot;button&quot;&gt;{{ t(&quot;pagination.next&quot;) }}&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub">三条要记住的：</p>
+<ul class="md-list"><li><b><code>t()</code> 的键只能是内置的 50 条。</b> 参数类型是 <code>UiMessageKey</code>（那 50 个键的联合类型），传别的键会直接报类型错。想翻自己的业务文案，用独立的 i18n 库（如 vue-i18n），本模块不接管。</li><li><b>占位符写成 <code>{name}</code></b>，第二个参数的键名对应。没传的参数会原样留在大括号里，不会被替换成 <code>undefined</code>。</li><li><b>在 <code>setup</code> 里调一次就够。</b> <code>t</code> 本身是普通函数，但读的 <code>messages</code> 是<code>computed</code>，所以在模板或 <code>computed</code> 里调用会随语言切换重新求值；存进普通变量就不再更新。</li></ul>
+<p class="sub"><code>useUiLocale()</code> 还返回 <code>locale</code>（当前语言名的 ref）与 <code>setLocale()</code>（切换语言）。有 Provider 时 <code>setLocale</code> 只改本子树，没有时改全局。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>locale</code></td><td data-label="类型"><code>&quot;zh-CN&quot; | &quot;en&quot;</code></td><td data-label="默认"><code>&quot;zh-CN&quot;</code></td><td data-label="说明">语言名。未知值回退 <code>zh-CN</code>，并在开发期打一条警告</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th></tr></thead><tbody><tr><td data-label="插槽">默认</td><td data-label="内容">应用内容。语言包作用于它的整棵子树</td></tr></tbody></table></div>
+<p class="sub">无事件。切语言是「改 <code>locale</code> 的值」，不是回调。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不是 i18n 方案，只是它的组件入口。</b> 它做一件事：把语言包放进<code>provide</code>。注册语言、取文案、回退规则都在模块里，见<a href="../i18n.html" class="link-brand">语言包</a>。</li><li><b>不自己注册语言。</b> 只认已注册的（内置 <code>zh-CN</code> / <code>en</code>）。加语言用<code>registerUiLocale()</code>，见参考页 04 节。</li><li><b>不侦测浏览器语言。</b> 默认恒为 <code>zh-CN</code>；要跟随得自己读<code>navigator.language</code> 再传进 <code>locale</code>。</li><li><b>嵌套是覆盖，不是并存。</b> 内层 Provider 完全覆盖外层，没有「这段英文、那段中文」在同一层并存。</li><li><b>只管组件内置文案。</b> 字段名、选项名、错误信息由你传入，不进语言包。</li><li><b>不翻 CSS 里的文字。</b> 你自己写的 <code>::after { content: &quot;…&quot; }</code> 不受控。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>不接管任何交互，也不渲染焦点元素。</li><li>语言切换是响应式的：<code>locale</code> 一变，子树里所有组件的内置文案立即更新，不需要刷新。</li><li><code>aria-label</code> 这类只在读屏里出现的文案也会跟着换 —— 视觉上看不出变化是正常的，它本来就不是给眼睛看的。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

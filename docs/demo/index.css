@@ -1,0 +1,202 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
+/* ============================================================
+   演示样式 · index（开始使用）
+   ---------------------------------------------------------
+   只服务首页的几块版面：适合/不适合对照、文件清单、下一步入口、
+   以及两块活验证演示。
+
+   规范样式在 src/styles/ —— 改设计值去那里，不要在这里加。
+   ⚠️ 这里只摆位置，不重新定义卡片的边框/圆角/内边距：
+      那些来自库的 .card / .card--pad，自己写一份会把它压掉
+      （本文件不在 @layer 里，无层规则赢过分层规则）。
+   ============================================================ */
+
+/* ---------- 适合 / 不适合 ---------- */
+.pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.pick__item {
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
+
+/* 左侧色条表达「可用 / 不可用」，不靠背景色 —— 深色模式下
+   浅底会变成刺眼的一块，而色条只占 3px，两种模式都稳。 */
+.pick__item--yes { border-left: 3px solid var(--color-success-main); }
+.pick__item--no  { border-left: 3px solid var(--border-strong); }
+
+.pick__tag {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: .04em;
+  color: var(--text-secondary);
+}
+
+.pick__item--yes .pick__tag { color: var(--color-success-text); }
+
+.pick__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--fs-ui);
+  line-height: 1.65;
+  color: var(--text-body);
+}
+
+.pick__list li {
+  padding-left: var(--space-4);
+  position: relative;
+}
+
+.pick__list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--border-default);
+}
+
+/* ---------- 文件清单 ---------- */
+.filelist {
+  margin-top: var(--space-3);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--surface-card);
+}
+
+.filelist__row {
+  display: grid;
+  grid-template-columns: 7em 1fr;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  font-size: var(--fs-ui);
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.filelist__row:last-child { border-bottom: 0; }
+
+/* ⚠️ 选择器必须比 `.prose code`（0,1,1）更具体。
+   本文件整体在 @layer demo 里，而 `components` 层比 `demo` 层优先 ——
+   层的胜负先于特异性判定，所以「同一来源、不同层」时，层低的规则
+   即使特异性更高也会输。这条以前靠「演示表在层外」赢，入层后必须
+   把特异性提上去，否则首页文件清单里的路径会变成灰底药丸。 */
+.filelist__row .filelist__path {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-brand);
+  background: none;
+  padding: 0;
+}
+
+@media (max-width: 640px) {
+  .filelist__row { grid-template-columns: 1fr; gap: var(--space-1); }
+}
+
+/* ---------- 下一步入口 ---------- */
+.next {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.next__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color var(--motion-color), box-shadow var(--motion-move);
+}
+
+.next__item:hover {
+  border-color: var(--border-brand);
+  box-shadow: var(--shadow-card);
+}
+
+.next__item:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.next__title {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+}
+
+.next__desc {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* ---------- 活验证：接上之后长这样 ---------- */
+.landing-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
+
+.landing-demo__row {
+  display: grid;
+  grid-template-columns: 6em 1fr;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.landing-demo__label {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.landing-demo__icons,
+.landing-demo__states {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.landing-demo__field { max-width: 320px; }
+
+@media (max-width: 640px) {
+  .landing-demo__row { grid-template-columns: 1fr; gap: var(--space-2); }
+}
+}

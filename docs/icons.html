@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图标 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/icons.css">
+<!-- 演示岛由 DemoExtras 渲染，摆位用的 .cdemo__row 在这个文件里。
+     漏了它，演示会紧贴边框、图标之间没有间距。 -->
+<link rel="stylesheet" href="demo/components.css">
+</head>
+<body>
+
+
+
+<div class="container">
+
+  <div class="head">
+    <h1>图标</h1>
+    <p class="lead">Tabler Icons（界面图标，MIT）与 Simple Icons（品牌 logo，CC0），
+      精选 400 个随包发布。24×24 视框、<code>currentColor</code> 继承，界面图标 1.5px 描边。
+      不联网、不依赖运行时 API。</p>
+  </div>
+
+  <section>
+    <h2>01 两个库，两种绘制</h2>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="两个库，两种绘制">
+      <table class="table table--cards">
+<caption class="u-sr-only">两个库，两种绘制</caption>
+        <thead><tr><th scope="col">用途</th><th scope="col">库</th><th scope="col" class="num">可选</th><th scope="col">授权</th><th scope="col">绘制</th></tr></thead>
+        <tbody>
+          <tr class="hl">
+            <td class="k" data-label="用途">界面图标</td>
+            <td data-label="库"><b>Tabler Icons</b></td>
+            <td class="num" data-label="可选">6,286</td>
+            <td class="ok" data-label="授权">MIT</td>
+            <td data-label="绘制">stroke 描边，24×24 网格、端点统一</td>
+          </tr>
+          <tr class="hl">
+            <td class="k" data-label="用途">品牌 logo</td>
+            <td data-label="库"><b>Simple Icons</b></td>
+            <td class="num" data-label="可选">3,739</td>
+            <td class="ok" data-label="授权">CC0 1.0</td>
+            <td data-label="绘制">fill 填充，含微信 / 支付宝 / B站 / 小红书等</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <b>品牌图标必须带 <code>brand</code>。</b>两套绘制方式相反 ——
+      给填充路径描边会多出一圈，给描边路径填充会糊成黑块。
+      组件按 <code>brand</code> 切换渲染，界面图标不用管。
+    </div>
+
+    <h3>为什么不用运行时 API</h3>
+    <p class="sub"><code>@iconify/vue</code> 默认从 <code>api.iconify.design</code> 取图标，
+      是外网依赖。设计系统不能假设使用方联网。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="为什么不用运行时 API">
+      <table class="table table--cards">
+<caption class="u-sr-only">为什么不用运行时 API</caption>
+        <thead><tr><th scope="col">方案</th><th scope="col">离线</th><th scope="col">结论</th></tr></thead>
+        <tbody>
+          <tr class="no"><td class="k" data-label="方案">运行时 API</td><td class="no" data-label="离线">否</td><td data-label="结论">不可用</td></tr>
+          <tr class="hl"><td class="k" data-label="方案">构建期生成本地数据</td><td class="ok" data-label="离线">是</td><td data-label="结论"><b>采用</b></td></tr>
+          <tr><td class="k" data-label="方案">逐个 import 图标组件</td><td class="ok" data-label="离线">是</td><td data-label="结论">每个图标进 JS 包，无法统一描边</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>图标内容直接渲染进 DOM，没有外部引用。</b>不需要复制图标文件，也不需要配置
+      sprite 路径。<code>&lt;use href="data:…#id"&gt;</code> 在库构建后会取不到 symbol，
+      内联渲染绕开这一整类问题。
+    </div>
+  </section>
+
+  <section>
+    <h2>02 精选集，不是全量</h2>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="精选集，不是全量">
+      <table class="table table--cards">
+<caption class="u-sr-only">精选集，不是全量</caption>
+        <thead><tr><th scope="col">范围</th><th scope="col" class="num">图标数</th><th scope="col" class="num">原始</th><th scope="col" class="num">gzip</th><th scope="col">随包发布</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="范围">精选集（默认）</td><td class="num" data-label="图标数">400</td><td class="num" data-label="原始">170 KB</td><td class="num" data-label="gzip">47 KB</td><td class="ok" data-label="随包发布"><b>是</b></td></tr>
+          <tr><td class="k" data-label="范围">Tabler 全量</td><td class="num" data-label="图标数">6,286</td><td class="num" data-label="原始">2.1 MB</td><td class="num" data-label="gzip">340 KB</td><td class="no" data-label="随包发布">否</td></tr>
+          <tr><td class="k" data-label="范围">Simple Icons 全量</td><td class="num" data-label="图标数">3,739</td><td class="num" data-label="原始">4.7 MB</td><td class="num" data-label="gzip">1.8 MB</td><td class="no" data-label="随包发布">否</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="sub">330 个界面图标按 12 类组织：导航、搜索筛选、操作、状态、用户权限、媒体文件、
+      数据图表、通信、设备系统、商务、时间、杂项；另有 71 个品牌 logo。
+      缺图标见 <a href="#add-icons" class="link-brand">第 10 节</a>，不要把全量打进包里。</p>
+  </section>
+
+  <section>
+    <h2>03 规格</h2>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="规格">
+      <table class="table table--cards">
+<caption class="u-sr-only">规格</caption>
+        <thead><tr><th scope="col">项</th><th scope="col">值</th><th scope="col">由谁保证</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="项">视框</td><td class="mono" data-label="值">0 0 24 24</td><td data-label="由谁保证">两套库原生一致</td></tr>
+          <tr><td data-label="项">描边</td><td class="mono" data-label="值">1.5px</td><td data-label="由谁保证">CSS 统一设置，不写在图标数据里</td></tr>
+          <tr class="hl"><td data-label="项">端点与连接</td><td class="mono" data-label="值">round</td><td data-label="由谁保证">Tabler 原生；CSS 兜底</td></tr>
+          <tr><td data-label="项">颜色</td><td class="mono" data-label="值">currentColor</td><td data-label="由谁保证">两套库都只输出 <code>currentColor</code></td></tr>
+          <tr><td data-label="项">对齐</td><td class="mono" data-label="值">vertical-align: -0.15em</td><td data-label="由谁保证">CSS，与相邻文字基线对齐</td></tr>
+          <tr class="no"><td data-label="项">图标数据里写死颜色</td><td data-label="值">—</td><td data-label="由谁保证">会破坏主题切换与深色模式</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      品牌 logo 是填充路径，没有描边可调。<code>48px</code> 一档描边降到 1.25，
+      已写进 <code>.icon--48</code>。
+    </div>
+  </section>
+
+  <section>
+    <h2>04 组件接口</h2>
+    <p class="sub">一个组件，五个尺寸档。<b>属性、插槽与无障碍细节见
+      <a href="components/icon.html" class="link-brand">组件页</a></b>——
+      这里不重复一份属性表，免得两处各自漂移。</p>
+
+    <div data-demo="icon-interface"></div>
+
+    <pre><span class="k">import</span> { UiIcon } <span class="k">from</span> <span class="c">'ui-standards'</span>
+
+&lt;UiIcon name=<span class="c">"search"</span> /&gt;                <span class="c">&lt;!-- 默认 20px --&gt;</span>
+&lt;UiIcon name=<span class="c">"search"</span> :size=<span class="c">"24"</span> /&gt;
+&lt;UiIcon name=<span class="c">"github"</span> brand /&gt;           <span class="c">&lt;!-- 品牌 logo --&gt;</span>
+&lt;UiIcon name=<span class="c">"star-filled"</span> /&gt;          <span class="c">&lt;!-- 实心：自动按填充渲染 --&gt;</span>
+&lt;UiIcon name=<span class="c">"x"</span> label=<span class="c">"关闭"</span> /&gt;        <span class="c">&lt;!-- 无文字时必须给 label --&gt;</span></pre>
+  </section>
+
+  <section>
+    <h2>05 界面图标（Tabler · 330 个）</h2>
+    <p class="sub">点任意图标复制 <code>name</code>。</p>
+    <div data-demo="icon-wall"></div>
+  </section>
+
+  <section>
+    <h2>06 品牌 logo（Simple Icons · 71 个）</h2>
+    <p class="sub">填充路径，渲染方式由 <code>brand</code> 属性切换。点任意图标复制名字。</p>
+    <div data-demo="brand-wall"></div>
+    <div class="note">
+      <b>品牌色是约定俗成的。</b>表达「官方渠道」时用品牌色，纯装饰场景才用
+      <code>currentColor</code>。不要给 logo 加圆角、阴影、描边。
+    </div>
+  </section>
+
+  <section>
+    <h2>07 在代码里用它</h2>
+    <p class="sub"><code>UiIcon</code> 的属性、插槽、无障碍行为全在
+      <a href="components/icon.html" class="link-brand">组件页</a>。这里只给三条最常查的结论：</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="在代码里用它">
+      <table class="table table--cards">
+<caption class="u-sr-only">在代码里用它</caption>
+        <thead><tr><th scope="col">问题</th><th scope="col">结论</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="问题">大小怎么定</td><td data-label="结论">五档 <code>16 / 20 / 24 / 32 / 48</code>，绝对像素，默认 20。不随父级字号缩放</td></tr>
+          <tr class="hl"><td data-label="问题">要不要写 <code>label</code></td><td data-label="结论">旁边有文字就不写（自动 <code>aria-hidden</code>）；只有图标没有文字时必写</td></tr>
+          <tr><td data-label="问题">纯图标要能点</td><td data-label="结论">用 <code>UiIconButton</code>，点击区域与可访问名称一并处理</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <b>名字写错不报错，只是显示空白。</b>控制台会警告一次。
+      改完图标看一眼页面，或对照第 05、06 节的图标墙。
+    </div>
+  </section>
+
+  <section id="add-icons">
+    <h2>08 添加图标</h2>
+    <p class="sub">缺图标时在自己的项目里补，不需要改依赖包。</p>
+
+    <h3>选择器</h3>
+    <p class="sub">打开 <a href="icon-picker.html" class="link-brand" target="_blank" rel="noopener">图标选择器</a>
+      （新窗口），两个库合计 10,025 个图标。</p>
+    <ol>
+      <li>搜名字，点卡片选中。虚线框标「已内置」的不可选 —— 精选集里已有。</li>
+      <li>点「导出文件」，得到 <code>my-icons.ts</code>。</li>
+      <li>放到 <code>src/icons/</code>，在入口调用一次：</li>
+    </ol>
+    <pre><span class="c">// src/main.ts</span>
+<span class="k">import</span> { registerMyIcons } from <span class="c">'./icons/my-icons'</span>
+
+registerMyIcons()</pre>
+    <p class="sub">补充图标时点「导入已有文件」选回上次的 <code>my-icons.ts</code>，
+      接着挑，再导出覆盖同一个文件。</p>
+
+    <h3>手动注册</h3>
+    <p class="sub">从 <a href="https://tabler.io/icons" target="_blank" rel="noopener" class="link-brand">tabler.io/icons</a>
+      复制 SVG 里的 <code>&lt;path&gt;</code>，去掉 <code>stroke-width</code> 属性，
+      在应用入口传一张表 —— 一次传多个，不用逐个调用。</p>
+    <pre><span class="c">// src/main.ts</span>
+<span class="k">import</span> { registerIcons } from <span class="c">'ui-standards'</span>
+
+registerIcons({
+  <span class="k">'rocket'</span>: <span class="k">'&lt;path fill="none" stroke="currentColor" d="M4 13a8 8 0 0 1 7 7…"/&gt;'</span>,
+  <span class="c">// 非 24×24 视框：把视框一起给出</span>
+  <span class="k">'wide'</span>: { body: <span class="k">'&lt;path d="…"/&gt;'</span>, viewBox: <span class="k">'0 0 32 24'</span> },
+})
+
+<span class="c">// 品牌 logo 走填充渲染，加第二个参数</span>
+registerIcons({
+  <span class="k">'my-brand'</span>: <span class="k">'&lt;path fill="currentColor" d="…"/&gt;'</span>,
+}, { brand: <span class="k">true</span> })</pre>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="手动注册">
+      <table class="table table--cards">
+<caption class="u-sr-only">手动注册</caption>
+        <thead><tr><th scope="col">写法</th><th scope="col">形态</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="写法">普通图标</td><td data-label="形态">名字 → 标记字符串，默认 24×24 视框</td></tr>
+          <tr><td data-label="写法">别的视框</td><td data-label="形态">名字 → <code>{ body, viewBox }</code></td></tr>
+          <tr><td data-label="写法">品牌 logo</td><td data-label="形态">第二个参数 <code>{ brand: true }</code></td></tr>
+          <tr><td data-label="写法">实心图标</td><td data-label="形态">标记带 <code>fill="currentColor"</code> 即可，自动按填充渲染</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>使用</h3>
+    <p class="sub">没有类名 —— 图标是 SVG，名字就是唯一标识。尺寸、颜色、对齐由
+      <code>UiIcon</code> 与 <code>.icon</code> 管，不需要为自注册的图标写样式。</p>
+    <div data-demo="registered-icon"></div>
+
+    <pre>&lt;UiIcon name=<span class="k">"rocket"</span> /&gt;                    <span class="c">&lt;!-- 刚注册的界面图标 --&gt;</span>
+&lt;UiIcon name=<span class="k">"rocket"</span> :size=<span class="k">"24"</span> /&gt;           <span class="c">&lt;!-- 换尺寸 --&gt;</span>
+&lt;UiIcon name=<span class="k">"wide"</span> :size=<span class="k">"32"</span> /&gt;               <span class="c">&lt;!-- 32×24 视框的那个 --&gt;</span>
+&lt;UiIcon name=<span class="k">"my-brand"</span> brand /&gt;                <span class="c">&lt;!-- 注册到品牌表的 --&gt;</span>
+&lt;UiIconButton icon=<span class="k">"rocket"</span> label=<span class="k">"启动"</span> /&gt;
+
+<span class="c">&lt;!-- 和内置图标混排：写法完全一样，不需要区分 --&gt;</span>
+&lt;button class=<span class="k">"btn btn--outline btn--sm"</span> type=<span class="k">"button"</span>&gt;
+  &lt;UiIcon name=<span class="k">"download"</span> :size=<span class="k">"16"</span> /&gt;   <span class="c">&lt;!-- 内置 --&gt;</span>
+  内置
+&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--outline btn--sm"</span> type=<span class="k">"button"</span>&gt;
+  &lt;UiIcon name=<span class="k">"rocket"</span> :size=<span class="k">"16"</span> /&gt;     <span class="c">&lt;!-- 自注册 --&gt;</span>
+  自注册
+&lt;/button&gt;</pre>
+
+    <div class="note warn">
+      <b>在应用入口同步注册。</b>不要等接口返回或路由切换后再注册。
+      <br><br>
+      手动注册和选择器导出的文件可以混用。同名会覆盖内置图标。
+      <code>hasIcon(name)</code> 查单个是否存在，<code>listIcons()</code> 列出全部已注册名字。
+    </div>
+  </section>
+
+  <section>
+    <h2>09 授权与署名</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="授权与署名">
+      <table class="table table--cards">
+<caption class="u-sr-only">授权与署名</caption>
+        <thead><tr><th scope="col">库</th><th scope="col">授权</th><th scope="col">需要做什么</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="库">Tabler Icons</td><td class="ok" data-label="授权">MIT</td><td data-label="需要做什么"><b>保留版权声明</b>，已写在生成文件头里，不要删除</td></tr>
+          <tr class="hl"><td class="k" data-label="库">Simple Icons</td><td class="ok" data-label="授权">CC0 1.0</td><td data-label="需要做什么">无需署名，可商用、可修改</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>品牌 logo 的授权与商标权是两件事。</b>CC0 只覆盖 SVG 路径本身，
+      不授予商标使用权。展示「合作方」通常没问题，但不要用别家的 logo
+      暗示背书。
+    </div>
+  </section>
+
+  <section>
+    <h2>10 用在哪</h2>
+    <p class="sub">按场景直接查。</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="用在哪"><table class="table table--cards">
+      <caption class="u-sr-only">用在哪</caption>
+        <thead><tr><th scope="col">场景</th><th scope="col">图标 name</th><th scope="col">说明</th></tr></thead>
+        <tbody>
+          <tr><td data-label="场景">主操作</td><td data-label="图标 name" class="mono">plus</td><td data-label="说明">新建、添加</td></tr>
+          <tr><td data-label="场景">次级操作</td><td data-label="图标 name" class="mono">edit · copy · trash</td><td data-label="图标 name">编辑、复制、删除</td></tr>
+          <tr><td data-label="场景">搜索入口</td><td data-label="图标 name" class="mono">search</td><td data-label="说明">导航栏、列表页</td></tr>
+          <tr><td data-label="场景">筛选排序</td><td data-label="图标 name" class="mono">filter · sort-ascending</td><td data-label="图标 name">列表工具栏</td></tr>
+          <tr><td data-label="场景">成功 / 失败</td><td data-label="图标 name" class="mono">circle-check · circle-x</td><td data-label="图标 name">表单反馈、操作结果</td></tr>
+          <tr><td data-label="场景">警告 / 提示</td><td data-label="图标 name" class="mono">alert-triangle · info-circle</td><td data-label="图标 name">提示块、Toast</td></tr>
+          <tr><td data-label="场景">导航收起</td><td data-label="图标 name" class="mono">menu-2 · x</td><td data-label="说明">汉堡菜单、关闭</td></tr>
+          <tr><td data-label="场景">展开折叠</td><td data-label="图标 name" class="mono">chevron-down · chevron-right</td><td data-label="图标 name">手风琴、树形菜单</td></tr>
+          <tr><td data-label="场景">用户入口</td><td data-label="图标 name" class="mono">user · users · logout</td><td data-label="图标 name">头像菜单、成员管理</td></tr>
+          <tr><td data-label="场景">通知</td><td data-label="图标 name" class="mono">bell</td><td data-label="图标 name">消息中心</td></tr>
+          <tr><td data-label="场景">日期时间</td><td data-label="图标 name" class="mono">calendar · clock</td><td data-label="图标 name">时间选择、列表时间列</td></tr>
+          <tr><td data-label="场景">文件操作</td><td data-label="图标 name" class="mono">file-text · download · upload</td><td data-label="图标 name">附件、导入导出</td></tr>
+          <tr><td data-label="场景">图片</td><td data-label="图标 name" class="mono">photo · photo-off</td><td data-label="图标 name">图片占位、加载失败</td></tr>
+          <tr><td data-label="场景">删除确认</td><td data-label="图标 name" class="mono">alert-triangle · trash</td><td data-label="图标 name">危险操作弹窗</td></tr>
+          <tr><td data-label="场景">空状态</td><td data-label="图标 name" class="mono">list-search · folder-open</td><td data-label="图标 name">列表无数据、目录为空</td></tr>
+          <tr><td data-label="场景">加载中</td><td data-label="图标 name" class="mono">loader-2</td><td data-label="说明">加 <code>.icon--spin</code> 旋转</td></tr>
+          <tr><td data-label="场景">外链</td><td data-label="图标 name" class="mono">external-link</td><td data-label="图标 name">新窗口打开</td></tr>
+          <tr><td data-label="场景">复制</td><td data-label="图标 name" class="mono">copy · clipboard-check</td><td data-label="图标 name">复制成功后换成对勾</td></tr>
+          <tr><td data-label="场景">分享</td><td data-label="图标 name" class="mono">share-2</td><td data-label="图标 name">社交分享</td></tr>
+          <tr><td data-label="场景">设置</td><td data-label="图标 name" class="mono">settings</td><td data-label="图标 name">配置入口</td></tr>
+          <tr><td data-label="场景">第三方登录</td><td data-label="图标 name" class="mono">wechat · alipay · github</td><td data-label="说明"><b>务必加 brand</b></td></tr>
+        </tbody>
+      
+          </table>
+      </div>
+  </section>
+
+</div>
+
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

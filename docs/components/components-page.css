@@ -1,0 +1,332 @@
+/* ============================================================
+   组件页样式 —— 由 build-component-pages.mjs 生成的页面专用
+   ------------------------------------------------------------
+   生成页面里的 Markdown 产物（表格、代码块、列表、提示块）需要
+   少量排版规则。这些不属于设计系统，正式项目不引入。
+   ============================================================ */
+
+/* 面包屑：组件 / 组件名 */
+.crumb {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-2);
+}
+
+/* Markdown 列表：正文里用，缩进与行距比普通 ul 略紧 */
+.md-list {
+  margin: var(--space-3) 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--fs-ui);
+  line-height: 1.75;
+  color: var(--text-body);
+}
+
+.md-list ul {
+  margin-top: var(--space-2);
+  padding-left: var(--space-5);
+  list-style: circle;
+}
+
+.md-list code,
+.component-doc p code,
+.component-doc td code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-subtle);
+  color: var(--text-heading);
+}
+
+/* 段落间距：Markdown 生成的 p.sub 连着出现时不至于挤在一起 */
+.component-doc > p.sub + p.sub { margin-top: var(--space-2); }
+
+/* 块前题头：紧跟着演示 / 代码块 / 表格 / 列表的那一段说明。
+   ------------------------------------------------------------
+   它是**下一块的题头**，不是上一块的脚注。所以它必须离上文更远、
+   离下文更近 —— 否则视觉上会读成「上一段的补充」，而功能上它属于下面。
+
+   原样式的方向是反的：.sub 上边距 4px，而它后面紧跟的块自带 16px，
+   于是上方 4、下方 16 —— 题头贴在前一段屁股上、离它自己的内容很远。
+   实测 page-head 页有 5 处，全站几乎每页都有。
+
+   ⚠️ 用 :has 判断「后面是不是块」而不是给所有 .sub 加：
+      还有大量段落是「上一块的说明」（表格后的解释、代码后的注意），
+      那些的方向本来就该是「离上文近」，不能一起翻。
+
+   ⚠️ 块的 margin-top 要一起收掉，否则两段间距会叠加成 20px。
+   ⚠️ 排除 .sub--caption：表题另有自己的间距规则（见下），
+      它同样以「后面跟着表」为判据，两者会打架。 */
+.component-doc > p.sub:not(.sub--caption):is(
+  :has(+ .demo-pair),
+  :has(+ .code-block),
+  :has(+ .tablewrap),
+  :has(+ .md-list),
+  :has(+ .note)
+) {
+  margin-top: var(--space-5);
+  margin-bottom: var(--space-2);
+}
+.component-doc > p.sub:not(.sub--caption):is(
+  :has(+ .demo-pair),
+  :has(+ .code-block),
+  :has(+ .tablewrap),
+  :has(+ .md-list),
+  :has(+ .note)
+) + :is(.demo-pair, .code-block, .tablewrap, .md-list, .note) {
+  margin-top: 0;
+}
+
+/* 块前题头也可能是**列表**：③ 段开头「三部分自上而下：」+ 三条编号列表
+   + 紧随其后的演示。列表本身是内容，但它引出的下一块同样是它下面那块 ——
+   方向规则一样：离上文远、离下文近。
+   ⚠️ 只认「后面紧跟块」的列表。正文里大多数列表后面跟的是段落，
+      那种是正常内容，不能动。 */
+.component-doc > .md-list:has(+ .demo-pair),
+.component-doc > .md-list:has(+ .code-block) {
+  margin-bottom: var(--space-2);
+}
+.component-doc > .md-list:has(+ .demo-pair) + :is(.demo-pair, .code-block),
+.component-doc > .md-list:has(+ .code-block) + :is(.demo-pair, .code-block) {
+  margin-top: 0;
+}
+
+/* 表题：紧跟在一张表前面、以冒号结尾的短标签
+   （「TabItem：」「SegmentedOption 的字段：」）。
+
+   它引出下面那张表，不是正文，也不是上表的续行。原样式与表内单元格
+   完全同档 —— 14px 正文 + 行内代码带底色，夹在两张表中间时读起来像
+   「表还没结束」（实测踩到过：TabItem 那一行被当成第一张表的最后一行）。
+
+   两个维度同时拉开：字号降到 12（表格正文 14）、字重提到 semibold
+   （表格正文 400）；行内代码去掉底色 —— 表里的 code 是数据，这里的
+   code 是「表名」的一部分，不该长得一样。
+
+   ⚠️ 类名由生成器按「短且以冒号结尾」加上，不是 :has(+ .tablewrap)：
+      CSS 判断不了句子长短，长说明句会被一起压成 12px。 */
+.component-doc > p.sub--caption {
+  margin: var(--space-5) 0 var(--space-1);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+.component-doc > p.sub--caption code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/* ⚠️ 必须是直接子节点（>）。
+   用后代选择器时这三条会命中演示区里的组件标题 —— 卡片标题、页头标题、
+   插槽里的小标题全被顶下 24px。实测卡片标题距卡片顶部 49px（内边距只有
+   24），看起来像卡片自己漏了内边距；而这是「文档站样式溢出到组件」的
+   第四次（前三次：表题被压成正文、Toast 深底深字、页脚标题被撑大）。 */
+.component-doc > h2 { margin-top: var(--space-10); }
+.component-doc > h3 { margin-top: var(--space-6); }
+.component-doc > h4 { margin-top: var(--space-5); }
+
+/* 段内的小组标题。
+   h2 是六段契约，h3 是段内分组（组件属性 / 推送方法 / 推送参数、
+   事件 / 插槽……）。只靠字号大一号时，几张表连排读起来像一张长表。
+
+   判据是「这个标题引出一张表」—— 组标题后面必然跟表格（中间最多隔一句
+   说明），而外观段里的变体标题（默认 / 必填 / 错误态……）后面跟的是
+   演示。不加这个条件的话，一页会出现七八条色条，反而把真正的小节淹掉。
+   :has 是 Baseline 2023，在浏览器基线的 2024 之内。
+
+   ⚠️ 只作用于 .component-doc 的直接子节点：演示岛与代码块里的 h3
+      不属于文档结构，不能被这条规则染上。 */
+.component-doc > h3:is(:has(+ .tablewrap), :has(+ p + .tablewrap)) {
+  margin-top: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+.component-doc > h3:is(:has(+ .tablewrap), :has(+ p + .tablewrap))::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 0.85em;
+  margin-right: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--border-brand);
+  vertical-align: -0.06em;
+}
+
+/* 段落间的分隔线。用较大的上下留白，让「一个外观 → 一个代码块」这组
+   内容各自成块 —— 只靠一行空行时，相邻两组会读成一段连续的内容。 */
+.component-doc hr.rule {
+  margin: var(--space-10) 0;
+  border: 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+/* 紧跟在分隔线后的段落不再叠加顶部间距，避免上边距变成两倍 */
+.component-doc hr.rule + p {
+  margin-top: 0;
+}
+
+/* 代码块：生成页里的 pre 不带高亮 span，统一底色即可 */
+.component-doc pre {
+  margin-top: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface-subtle);
+  color: var(--text-body);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+  overflow-x: auto;
+}
+
+/* 提示块（Markdown 的 > 引用） */
+/* ⚠️ 同样排除 .prose 内部的 .note —— 那是发布资产的语义提示块，
+   铺上文档站这层的底色会把语义变体盖掉。 */
+.component-doc .note:not(.prose .note) {
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--border-brand);
+  border-radius: var(--radius-sm);
+  background: var(--surface-tint);
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+  color: var(--text-body);
+}
+
+/* ============================================================
+   演示与代码配对（演示在上、代码紧随其后）
+   ------------------------------------------------------------
+   「① 外观」里每个形式是**一张卡片**：左半边活的演示，右半边产出它的
+   代码，中间一条分隔线。不是两个并排的卡片 —— 那样两边的底色、圆角、
+   边框各自为政，左右读起来像两块无关的内容。
+
+   ⚠️ 用容器查询而不是视口断点：侧栏 full / mini / hidden 三态下，
+      同一视口宽度对应三种正文可用宽，写视口断点必然有一种是错的。
+      container-type 设在本元素上，查询的是它的**子元素**（容器查询
+      不作用于容器自身）。
+
+   ⚠️ 两栏都是 minmax(0, 1fr)：写成 1fr 时，代码块里最长的那行会把
+      列撑开（pre 的固有宽度），整张卡片被推出容器、页面横向溢出。
+
+   ⚠️ <pre> 在运行时会被包进 .code-block（复制按钮的定位上下文），
+      所以样式要同时管 .code-block 与 pre 两层。
+   ============================================================ */
+.demo-pair {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 1fr;
+  margin-top: var(--space-4);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-media);
+  background: var(--surface-card);
+  overflow: hidden;
+}
+
+/* ⚠️ 带浮层的演示（popover / dropdown / select）不能用 overflow: hidden 裁剪。
+   浮层面板是 position: fixed，装在裁剪容器里会被切掉下半截 ——
+   看起来像「菜单只显示了两项」，其实是整块被裁了。
+   这个修饰类由演示自己在舞台外层加。 */
+.demo-pair--floating .demo-pair__demo {
+  /* 给浮层留出展开空间，避免它盖住下面的代码块看不全 */
+  min-height: 380px;
+}
+.demo-pair--floating {
+  overflow: visible;
+}
+/* 顶部圆角与背景仍然要遮住演示区与代码区的交界 */
+.demo-pair--floating .demo-pair__demo {
+  border-top-left-radius: calc(var(--radius-media) - var(--border-width));
+  border-top-right-radius: calc(var(--radius-media) - var(--border-width));
+}
+.demo-pair--floating .demo-pair__code {
+  border-bottom-left-radius: calc(var(--radius-media) - var(--border-width));
+  border-bottom-right-radius: calc(var(--radius-media) - var(--border-width));
+}
+
+/* 左：演示。去掉里面 .demo 自己的卡片外观 —— 外层已经是卡片了 */
+.demo-pair__demo {
+  display: flex;
+  flex-direction: column;
+  /* 顶部对齐，不垂直居中：右侧代码往往比左侧演示高得多，居中会把
+     一个按钮吊在整块卡片的正中间，看起来像悬空。演示从顶部开始排，
+     与代码块的首行大致齐平。 */
+  justify-content: flex-start;
+  min-width: 0;
+  padding: var(--space-5);
+  /* 不设 max-height：演示内容有多高就多高，整张卡片跟着长。
+     截断会出现「左边半截、右边完整」的错位 —— 内容多的演示（如插槽
+     三种用法）本来就需要完整呈现。 */
+}
+
+.demo-pair__demo > .demo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* 右：代码。比演示区深一档，靠一条分隔线切开 */
+.demo-pair__code {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface-subtle);
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.demo-pair__code .code-block {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 代码块本体在卡片里不再有独立边框与圆角。
+   ⚠️ 换行而不是横向滚动：右栏只有半张卡片宽，一行 60–80 字符的片段
+      必然放不下。挂一条横向滚动条比换行难看得多 —— 而且这里是「看代码」
+      的场合，不是编辑器。保留原有缩进，续行顶到行首。 */
+.demo-pair__code pre {
+  flex: 1;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: var(--space-4) var(--space-5);
+  /* 右上角有复制按钮（.code-block > pre 给了 padding-right 让位），
+     这里的简写会把那条压掉 —— 单独补回右侧留白，否则长行贴着按钮。 */
+  padding-right: calc(var(--space-5) + 44px);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 正文可用宽 ≥620 时并排：620 ≈ 两个 300px 栏 + 分隔线 + 两侧内边距 */
+@container (min-width: 620px) {
+  .demo-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+  .demo-pair__code {
+    border-top: 0;
+    border-left: var(--border-width) solid var(--border-subtle);
+  }
+}
+
+/* 上下排：演示需要整行宽度时用（标签多、表格宽、内容本身横向铺开）。
+   由 Markdown 的 `<!-- demo-layout: stack -->` 显式指定 —— 不按演示名猜。
+
+   为什么必须显式：左右分栏下 .tabs__list 的滚动条是隐藏的（scrollbar-width:
+   none），标签一旦超出就完全看不到 —— 既不换行也不提示，读起来像「这个
+   组件只有两个标签」。这类「内容被静默裁掉」的问题构建期看不出来，
+   只有打开页面量 scrollWidth 才会发现。
+
+   ⚠️ 演示占满整行时，代码块接在下面，分隔线改成横向那条。 */
+.demo-pair--stack { grid-template-columns: minmax(0, 1fr); }
+.demo-pair--stack .demo-pair__code {
+  border-top: var(--border-width) solid var(--border-subtle);
+  border-left: 0;
+}

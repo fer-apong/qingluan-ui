@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>新项目 · 通用 UI 规范</title>
+
+  <!-- ============================================================
+       防闪烁：必须在任何内容绘制前定下深浅色模式。
+       放在 <head> 里同步执行 —— 交给页面底部的外链脚本会让首屏
+       先亮后暗。这里只读一次 localStorage，逻辑最短。
+       ============================================================ -->
+  <script>
+    (function () {
+      try {
+        var m = localStorage.getItem("ui-theme-mode");
+        if (m === "dark" || m === "light") {
+          document.documentElement.setAttribute("data-theme", m);
+        }
+      } catch (e) { /* 隐私模式等，忽略 */ }
+    })();
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

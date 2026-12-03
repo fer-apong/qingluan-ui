@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/components.css">
+<!-- 08 节的三层式页头演示复用 layout 页的 .shell 演示件 -->
+<link rel="stylesheet" href="demo/layout.css">
+</head>
+<body>
+
+
+<div class="container">
+
+  <div class="head">
+    <h1 data-i18n="c.h1">组件</h1>
+    <p class="lead" data-i18n-html="c.lead">组件的契约：属性、事件、插槽、键盘交互、无障碍要求，以及每个组件「做不到什么」。
+      样式全部来自 <span class="mono">src/styles</span>，组件本身不带 <span class="mono">&lt;style scoped&gt;</span>。</p>
+  </div>
+
+  <section>
+    <h2 data-i18n="c.s1.h2">组件目录</h2>
+    <p class="sub" data-i18n-html="c.s1.sub">每个组件一页，固定六段：外观、基础用法、属性、事件与插槽、
+      交互与键盘、边界。<b>「边界」写的是它做不到什么</b> —— 先看这一段能省最多时间。</p>
+
+    <div class="comp-index" id="comp-index"></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="c.s2.h2">01 怎么用</h2>
+    <pre><span class="c">// 1. 引样式（一次）</span>
+<span class="k">import</span> <span class="c">'ui-standards/styles'</span>
+
+<span class="c">// 2. 按需引入组件 —— 图标零配置，不需要额外设置路径</span>
+<span class="k">import</span> { UiModal, UiToast, useToast, UiIcon } <span class="k">from</span> <span class="c">'ui-standards'</span></pre>
+
+    <div class="note" data-i18n-html="c.s2.note">
+      <b>样式不随组件走。</b>组件里没有 <span class="mono">&lt;style scoped&gt;</span>，全部依赖全局类名。
+      这是刻意的：scoped 会生成不可预测的哈希属性，使用方无法覆盖。
+      详见 <span class="mono">ARCHITECTURE.md</span> §7。
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="c.s3.h2">02 Composable</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Composable" data-i18n-attrs="aria-label:c.s3.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="c.s3.cap">Composable</caption>
+        <thead><tr><th scope="col" data-i18n="c.s3.th1">名称</th><th scope="col" data-i18n="c.s3.th2">签名</th><th scope="col" data-i18n="c.s3.th3">用途</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="名称" data-i18n-label="c.s3.th1">useFocusTrap</td><td data-label="签名" data-i18n-label="c.s3.th2"><code>(el, { enabled })</code></td><td data-label="用途" data-i18n-label="c.s3.th3" data-i18n="c.s3.r1">焦点锁在容器内，关闭时还原</td></tr>
+          <tr><td class="k" data-label="名称" data-i18n-label="c.s3.th1">useDismiss</td><td data-label="签名" data-i18n-label="c.s3.th2"><code>({ floating, reference, onDismiss })</code></td><td data-label="用途" data-i18n-label="c.s3.th3" data-i18n="c.s3.r2">点击外部 / Esc / 焦点离开</td></tr>
+          <tr><td class="k" data-label="名称" data-i18n-label="c.s3.th1">useScrollLock</td><td data-label="签名" data-i18n-label="c.s3.th2"><code>(active)</code></td><td data-label="用途" data-i18n-label="c.s3.th3" data-i18n="c.s3.r3">锁定页面滚动，支持嵌套</td></tr>
+          <tr><td class="k" data-label="名称" data-i18n-label="c.s3.th1">useSticky</td><td data-label="签名" data-i18n-label="c.s3.th2"><code>(el)</code></td><td data-label="用途" data-i18n-label="c.s3.th3" data-i18n="c.s3.r4">吸附状态检测 + overflow 祖先诊断</td></tr>
+          <tr><td class="k" data-label="名称" data-i18n-label="c.s3.th1">useToast</td><td data-label="签名" data-i18n-label="c.s3.th2"><code>()</code></td><td data-label="用途" data-i18n-label="c.s3.th3" data-i18n="c.s3.r5">提示队列，最多同时 3 条</td></tr>
+          <tr class="hl"><td class="k" data-label="名称" data-i18n-label="c.s3.th1">registerIcons</td><td data-label="签名" data-i18n-label="c.s3.th2"><code>(icons, { brand })</code></td><td data-label="用途" data-i18n-label="c.s3.th3" data-i18n="c.s3.r6">注册自定义图标，写在你项目源码里，重装依赖不丢；同名覆盖内置</td></tr>
+          <tr><td class="k" data-label="名称" data-i18n-label="c.s3.th1">hasIcon / getIconMarkup</td><td data-label="签名" data-i18n-label="c.s3.th2"><code>(name, { brand })</code></td><td data-label="用途" data-i18n-label="c.s3.th3" data-i18n="c.s3.r7">查图标是否已注册 / 取符号标记</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="c.s4.h2">03 组件开发约定</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="组件开发约定" data-i18n-attrs="aria-label:c.s4.cap">
+      <table class="table table--cards">
+<caption class="u-sr-only" data-i18n="c.s4.cap">组件开发约定</caption>
+        <thead><tr><th scope="col" data-i18n="c.s4.th1">约定</th><th scope="col" data-i18n="c.s4.th2">原因</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="约定" data-i18n-label="c.s4.th1" data-i18n-html="c.s4.r1c1">不用 <code>&lt;style scoped&gt;</code></td><td data-label="原因" data-i18n-label="c.s4.th2" data-i18n="c.s4.r1c2">类名必须可预测、可覆盖；scoped 会生成哈希属性</td></tr>
+          <tr><td class="k" data-label="约定" data-i18n-label="c.s4.th1" data-i18n-html="c.s4.r2c1">setup 顶层不碰 <code>window</code></td><td data-label="原因" data-i18n-label="c.s4.th2" data-i18n="c.s4.r2c2">SSR 会直接崩</td></tr>
+          <tr><td class="k" data-label="约定" data-i18n-label="c.s4.th1" data-i18n-html="c.s4.r3c1">副作用放 <code>onMounted</code></td><td data-label="原因" data-i18n-label="c.s4.th2" data-i18n="c.s4.r3c2">同上</td></tr>
+          <tr class="hl"><td class="k" data-label="约定" data-i18n-label="c.s4.th1" data-i18n-html="c.s4.r4c1">ID 用 <code>useId()</code></td><td data-label="原因" data-i18n-label="c.s4.th2" data-i18n-html="c.s4.r4c2">SSR 水合时 <code>aria-controls</code> 不能错位</td></tr>
+          <tr><td class="k" data-label="约定" data-i18n-label="c.s4.th1" data-i18n="c.s4.r5c1">组件内不 import CSS</td><td data-label="原因" data-i18n-label="c.s4.th2" data-i18n="c.s4.r5c2">会被打进 JS，SSR 重复注入并闪烁</td></tr>
+          <tr><td class="k" data-label="约定" data-i18n-label="c.s4.th1" data-i18n-html="c.s4.r6c1">浮层用 <code>Teleport</code>，目标在挂载后解析</td><td data-label="原因" data-i18n-label="c.s4.th2" data-i18n-html="c.s4.r6c2">SSR 期间 <code>body</code> 不存在</td></tr>
+          <tr class="hl"><td class="k" data-label="约定" data-i18n-label="c.s4.th1" data-i18n="c.s4.r7c1">渲染期禁用随机数与当前时间</td><td data-label="原因" data-i18n-label="c.s4.th2" data-i18n="c.s4.r7c2">SSR 与客户端两次渲染不一致，水合会失配</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+
+<script type="application/json" data-page-i18n>
+{
+  "strings": {
+    "c.h1": "Components",
+    "c.lead": "The contract of each component: props, events, slots, keyboard interaction, accessibility, and what it <em>cannot</em> do. All styles come from <span class=\"mono\">src/styles</span>; components carry no <span class=\"mono\">&lt;style scoped&gt;</span> of their own.",
+    "c.s1.h2": "Component catalog",
+    "c.s1.sub": "One page per component, always six sections: appearance, basic usage, props, events &amp; slots, interaction &amp; keyboard, boundaries. <b>\"Boundaries\" states what the component cannot do</b> — read that section first; it saves the most time.",
+    "c.s2.h2": "01 How to use",
+    "c.s2.note": "<b>Styles do not ship inside components.</b> A component contains no <span class=\"mono\">&lt;style scoped&gt;</span>; everything relies on global classes. This is deliberate: scoped styles generate unpredictable hash attributes that consumers cannot override. See <span class=\"mono\">ARCHITECTURE.md</span> §7.",
+    "c.s3.h2": "02 Composables",
+    "c.s3.cap": "Composables",
+    "c.s3.th1": "Name",
+    "c.s3.th2": "Signature",
+    "c.s3.th3": "Purpose",
+    "c.s3.r1": "Traps focus inside a container and restores it on close",
+    "c.s3.r2": "Outside click / Esc / focus leaving the group",
+    "c.s3.r3": "Locks page scrolling, nesting supported",
+    "c.s3.r4": "Sticky-state detection plus overflow-ancestor diagnosis",
+    "c.s3.r5": "Toast queue, at most 3 visible at once",
+    "c.s3.r6": "Registers custom icons in your own source; survives dependency reinstalls; same-name entries override the built-ins",
+    "c.s3.r7": "Checks whether an icon is registered / returns the symbol markup",
+    "c.s4.h2": "03 Component conventions",
+    "c.s4.cap": "Component conventions",
+    "c.s4.th1": "Convention",
+    "c.s4.th2": "Why",
+    "c.s4.r1c1": "No <code>&lt;style scoped&gt;</code>",
+    "c.s4.r1c2": "Class names must be predictable and overridable; scoped generates hash attributes",
+    "c.s4.r2c1": "No <code>window</code> at the top of <code>setup</code>",
+    "c.s4.r2c2": "SSR would crash outright",
+    "c.s4.r3c1": "Side effects go in <code>onMounted</code>",
+    "c.s4.r3c2": "Same reason as above",
+    "c.s4.r4c1": "IDs via <code>useId()</code>",
+    "c.s4.r4c2": "During SSR hydration <code>aria-controls</code> must not mismatch",
+    "c.s4.r5c1": "Components never import CSS",
+    "c.s4.r5c2": "It would be bundled into JS, injected twice under SSR, and flash",
+    "c.s4.r6c1": "Overlays use <code>Teleport</code>, target resolved after mount",
+    "c.s4.r6c2": "<code>body</code> does not exist during SSR",
+    "c.s4.r7c1": "No random numbers or current time during render",
+    "c.s4.r7c2": "Server and client renders would differ and hydration would mismatch"
+  }
+}
+</script>
+</div>
+
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

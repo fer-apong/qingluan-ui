@@ -1,0 +1,209 @@
+/* ============================================================
+   Prose —— 长文本排版（独立资产）
+   ─────────────────────────────────────────────────────────
+   帮助中心、博客、后台说明页用。与名为「应用」的文档分区无关。
+
+   为什么独立成文件而不是并进 components：
+   · 它管的是「文章正文」的排版，不是产品 UI 组件
+   · 项目要么整块需要（有内容页），要么完全不需要
+   · 独立文件便于按需引入：import "ui-standards/styles/prose.css"
+
+   行宽 720px（中文约 40 字/行），行高 1.75。
+   ============================================================ */
+
+.prose {
+  /* 默认按正文宽度约束；.prose--narrow 显式声明同一件事，
+     语义上更清楚（有些项目会关掉默认约束改用全宽） */
+  max-width: var(--container-text, 720px);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-body);
+}
+
+.prose--narrow { max-width: var(--container-text, 720px); }
+.prose--full { max-width: none; }
+
+.prose > * + * { margin-top: var(--space-4); }
+
+.prose h2 {
+  margin-top: var(--space-10);
+  font-size: var(--fs-h3);
+  line-height: 1.35;
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+}
+
+.prose h3 {
+  margin-top: var(--space-8);
+  font-size: var(--fs-h4);
+  line-height: 1.4;
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+}
+
+.prose h4 {
+  margin-top: var(--space-6);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+}
+
+.prose > h2:first-child,
+.prose > h3:first-child,
+.prose > h4:first-child { margin-top: 0; }
+
+.prose ul,
+.prose ol {
+  padding-left: var(--space-5);
+}
+
+.prose li + li { margin-top: var(--space-1); }
+
+.prose a {
+  color: var(--text-brand);
+  text-underline-offset: 3px;
+}
+
+.prose a:hover { text-decoration-thickness: 2px; }
+
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--border-default);
+  color: var(--text-secondary);
+}
+
+.prose code {
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.prose pre {
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface-subtle);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+}
+
+.prose pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-xl);
+}
+
+/* 图注：figure 归零浏览器的 40px 左右外边距，否则图片比正文缩进一截。
+   figcaption 用次要色小字，与正文拉开一档，不抢图片。 */
+.prose figure { margin: 0; }
+
+.prose figcaption {
+  margin-top: var(--space-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-secondary);
+}
+
+.prose hr {
+  margin-block: var(--space-8);
+  border: 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-ui);
+}
+
+.prose th,
+.prose td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  text-align: left;
+}
+
+.prose th {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+  background: var(--surface-subtle);
+}
+
+/* 提示块 —— 与 docs.css 的 .note 同源，但作为发布资产独立定义 */
+.prose .note {
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--color-primary-100);
+  border-radius: var(--radius-xl);
+  background: var(--surface-tint);
+  font-size: var(--fs-ui);
+}
+
+.prose .note--warn {
+  border-color: var(--color-warning-main);
+  border-left: 3px solid var(--color-warning-main);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+/* 其余三个语义变体。底与字成对取自同一语义色，对比度由 tokens.css
+   保证（text@bg 全部 ≥4.5:1）—— 不要自己配 foreground。 */
+.prose .note--success {
+  border-color: var(--color-success-main);
+  border-left: 3px solid var(--color-success-main);
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.prose .note--error {
+  border-color: var(--color-error-main);
+  border-left: 3px solid var(--color-error-main);
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+}
+
+.prose .note--info {
+  border-color: var(--color-info-main);
+  border-left: 3px solid var(--color-info-main);
+  background: var(--color-info-bg);
+  color: var(--color-info-text);
+}
+
+.prose .note b { color: var(--text-heading); }
+.prose .note--warn b { color: var(--color-warning-text); }
+.prose .note--success b { color: var(--color-success-text); }
+.prose .note--error b { color: var(--color-error-text); }
+.prose .note--info b { color: var(--color-info-text); }
+
+/* ============================================================
+   代码高亮
+   ---------------------------------------------------------
+   由 src/vue/prose/highlight.ts 在挂载后给 `pre > code.language-xxx`
+   上色，产出 <span class="tok tok-k"> 这类结构。
+
+   ⚠️ 标记放在这里而不是靠 JS 注入内联色：主题切换（尤其是深色模式）
+      直接换变量即可，不需要重新跑一遍分词。
+
+   配色与文档站的代码块同源（.k 用品牌色、.c 用次要文字色），
+   所以帮助中心里的代码与文档读起来是一套语言。
+   ============================================================ */
+
+.prose .tok-k { color: var(--text-brand); font-weight: var(--fw-semibold); }
+.prose .tok-s { color: var(--color-success-text); }
+/* 注释与 docs.css 的 pre .c 同一条规则：可读文字用次要档。 */
+.prose .tok-c { color: var(--text-secondary); font-style: italic; }
+.prose .tok-n { color: var(--color-info-text); }
+.prose .tok-f { color: var(--text-heading); }
+.prose .tok-v { color: var(--color-warning-text); }
+.prose .tok-t { color: var(--text-brand); }
+.prose .tok-o { color: var(--text-secondary); }

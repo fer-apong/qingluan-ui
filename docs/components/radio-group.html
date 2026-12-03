@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiRadioGroup 单选组 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiRadioGroup 单选组</p>
+  </div>
+
+  <div class="component-doc" data-component="radio-group">
+<h1>UiRadioGroup 单选组</h1>
+<p class="sub">一组选项里选一个，<code>v-model</code> 绑单个值。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">整组共享一个标题，选项可纵向或横向排列。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
+<h3 id="h3-默认-纵向">默认 · 纵向</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="radio-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiRadioGroup v-model=&quot;picked&quot; label=&quot;方案&quot; :options=&quot;plans&quot; /&gt;</pre></div></div>
+<h3 id="h3-横向排列">横向排列</h3>
+<p class="sub">选项 ≤4 个时横向排更省高度。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="radio-row"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiRadioGroup v-model=&quot;picked&quot; label=&quot;配送方式&quot; direction=&quot;row&quot; :options=&quot;delivery&quot; /&gt;</pre></div></div>
+<h3 id="h3-必填">必填</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="radio-required"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiRadioGroup v-model=&quot;picked&quot; label=&quot;付款方式&quot; required :options=&quot;payments&quot; /&gt;</pre></div></div>
+<h3 id="h3-错误态">错误态</h3>
+<p class="sub">传 <code>error</code> 即在选项下方显示错误行，组带 <code>aria-invalid=&quot;true&quot;</code>；选项本身不变色。常用于「必须选一个」的提交校验。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="radio-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiRadioGroup
+  v-model=&quot;picked&quot;
+  label=&quot;方案&quot;
+  required
+  error=&quot;请选择一个方案&quot;
+  :options=&quot;plans&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-整组禁用">整组禁用</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="radio-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiRadioGroup
+  v-model=&quot;picked&quot;
+  label=&quot;已锁定&quot;
+  disabled
+  hint=&quot;提交后不可更改&quot;
+  :options=&quot;plans&quot;
+/&gt;</pre></div></div>
+<h3 id="h3-单项禁用">单项禁用</h3>
+<p class="sub">选项里带 <code>disabled: true</code> 的那一项不可点，其余照常。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="radio-option-disabled"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiRadioGroup
+  v-model=&quot;picked&quot;
+  label=&quot;方案&quot;
+  :options=&quot;plans&quot;
+  hint=&quot;「定制方案」需单独联系&quot;
+/&gt;</pre></div></div>
+<pre class="lang-ts">const plans = [
+  { value: &quot;basic&quot;, label: &quot;基础方案&quot; },
+  { value: &quot;pro&quot;, label: &quot;标准方案&quot; },
+  { value: &quot;custom&quot;, label: &quot;定制方案&quot;, disabled: true },
+];</pre>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<p class="sub"><code>v-model</code> 绑单个 <code>string | number</code>，是选中项的 <code>value</code>。空串表示一个都没选。</p>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiRadioGroup } from &quot;ui-standards&quot;;
+import type { RadioOption } from &quot;ui-standards&quot;;
+
+const plans: RadioOption[] = [
+  { value: &quot;basic&quot;, label: &quot;基础方案&quot; },
+  { value: &quot;pro&quot;, label: &quot;标准方案&quot; },
+  { value: &quot;custom&quot;, label: &quot;定制方案&quot; },
+];
+
+const picked = ref&lt;string | number&gt;(&quot;basic&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiRadioGroup v-model=&quot;picked&quot; label=&quot;方案&quot; :options=&quot;plans&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>想默认不选。</b> 把初始值设成 <code>&quot;&quot;</code>。单选组没有占位文字 —— 一个都没选时就是全部未选中。</p>
+<p class="sub"><b>和 <code>UiSegmented</code> 怎么选。</b> 两者都是互斥选择。分段控件更紧凑、视觉上像一组开关，适合「换个视图」这类即时切换；单选组逐项带标题，适合表单里的必选项。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>modelValue</code></td><td><code>string | number</code></td><td><code>&quot;&quot;</code></td><td>当前选中值（配 <code>v-model</code>）</td></tr><tr><td><code>options</code></td><td><code>RadioOption[]</code></td><td>必填</td><td>选项列表，字段见 ③ 段末尾的第二张表</td></tr><tr><td><code>label</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>组标题</td></tr><tr><td><code>hint</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>帮助文字，显示在组下方</td></tr><tr><td><code>error</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>错误文字。非空时显示在选项下方，并给组设 <code>aria-invalid</code></td></tr><tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示 <code>*</code></td></tr><tr><td><code>optional</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签后显示「选填」</td></tr><tr><td><code>direction</code></td><td><code>&quot;column&quot; | &quot;row&quot;</code></td><td><code>&quot;column&quot;</code></td><td>排列方向</td></tr><tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>整组禁用</td></tr><tr><td><code>name</code></td><td><code>string</code></td><td>自动生成</td><td>表单字段名。不传时组件自己造一个，保证同组互斥</td></tr></tbody></table></div>
+<p class="sub sub--caption"><code>options</code> 数组里每一项（<code>RadioOption</code>）的字段：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">必填</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>value</code></td><td data-label="类型"><code>string | number</code></td><td data-label="必填">是</td><td data-label="说明">选中后写进 <code>v-model</code> 的值</td></tr><tr><td data-label="字段"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="必填">是</td><td data-label="说明">选项文字</td></tr><tr><td data-label="字段"><code>disabled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="必填">否</td><td data-label="说明">该项不可选</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<h3 id="h3-事件">事件</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table class="table table--cards"><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:modelValue</code></td><td data-label="参数"><code>(value: string | number)</code></td><td data-label="触发时机">选中某一项时</td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;UiRadioGroup v-model=&quot;picked&quot; label=&quot;方案&quot; :options=&quot;plans&quot; @update:model-value=&quot;onChange&quot; /&gt;</pre>
+<pre class="lang-ts">function onChange(value: string | number) {
+  // 单选没有「取消选中」—— 点了就是选中，不会再变回空
+  console.log(&quot;选了&quot;, value);
+}</pre>
+<h3 id="h3-插槽">插槽</h3>
+<p class="sub"><b>没有插槽。</b> 选项由 <code>options</code> 决定，不支持在某一项里放图标或说明文字。需要「选项带说明」的用 <code>UiCardSelect</code>（带 desc 的卡片式单选）。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>单选没有「取消选中」。</b> 点已选中的项不会变回未选状态。要允许清空，在外面加一个「清除」按钮，把 <code>v-model</code> 设回 <code>&quot;&quot;</code>。</li><li><b>不保证至少选一个。</b> <code>required</code> 只画星号，初始值为空时仍然可以一个都不选就提交—— 校验要自己做。</li><li><b>选项不可自定义渲染。</b> 每项只能是一行文字。</li><li><b>不会自动选中第一项。</b> 初始值由你给的 <code>modelValue</code> 决定，空就是全空。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>点击选项文字或圆点</b>都能选中。</li><li><b><code>Tab</code></b> 进入组内，<b><code>↑</code> <code>↓</code></b> 在同组内移动并同步选中（这是单选组的键盘约定：移动焦点即改变选择）。<b><code>Space</code></b> 也能选中当前项。</li><li><b>读屏</b>：整组带 <code>role=&quot;radiogroup&quot;</code> 与指向标题的 <code>aria-labelledby</code>；进入组时先念组名，再报「单选按钮，已选中 / 未选中」。</li><li><b>同组互斥靠共享的 <code>name</code></b>，不传时组件自动生成一个，不需要你操心。</li><li><b>禁用项</b>不响应点击，也会被 <code>↑</code> <code>↓</code> 跳过。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

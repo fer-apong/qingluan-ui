@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 / 注册 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/blocks.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <h1>登录 / 注册</h1>
+    <p class="lead">前台与后台都需要的那一页：一张居中的实心卡片，字段验证、密码可见切换、图片验证码、提交中锁定与反馈都已装配好。
+      <b>复制整段代码，接上你的登录接口</b>即可。装配自 <span class="mono">UiInput / UiField / UiCheckboxGroup / UiToast</span> 与发布类。</p>
+  </div>
+
+  <section>
+    <h2>① 外观</h2>
+    <p class="sub">可以直接操作：留空提交看验证，密码填 error 看登录失败，验证码填错看换图，填好提交看成功；卡片跟随主色与深浅色。</p>
+
+    <div class="blockdemo">
+      <div class="blockdemo__auth"><div data-demo="block-login"></div></div>
+    </div>
+
+    <pre data-block-source="DemoBlockLogin.vue">
+&lt;template&gt;
+  &lt;!-- 登录页装配：卡片居中由 .login-page 负责，
+       页面高度与背景在你的布局里给。 --&gt;
+  &lt;div class="login-page"&gt;
+    &lt;form class="login-card card card--pad stack" @submit.prevent="onSubmit"&gt;
+      &lt;h1 class="login-card__title"&gt;登录&lt;/h1&gt;
+      &lt;p class="login-card__lead"&gt;欢迎回来，请使用工作台账号继续。&lt;/p&gt;
+
+      &lt;UiInput
+        v-model="form.account"
+        label="账号"
+        required
+        placeholder="用户名或邮箱"
+        autocomplete="username"
+        :error="errors.account"
+        @update:model-value="errors.account = ''"
+      /&gt;
+      &lt;UiInput
+        v-model="form.password"
+        label="密码"
+        type="password"
+        password-toggle
+        required
+        placeholder="输入密码"
+        autocomplete="current-password"
+        :error="errors.password"
+        @update:model-value="errors.password = ''"
+      /&gt;
+
+      &lt;!-- 验证码行用 UiField 自绘：标签、错误行与读屏连线归它管。
+           ⚠️ 图与判定都在后端：img 是占位图，换成你的验证码接口地址；
+           「验证码错误」分支对准后端响应，见 onSubmit。 --&gt;
+      &lt;UiField label="验证码" required :error="errors.captcha"&gt;
+        &lt;template #default="{ id: captchaId, describedBy, invalid }"&gt;
+          &lt;div class="login-card__captcha"&gt;
+            &lt;input
+              :id="captchaId"
+              v-model="form.captcha"
+              class="input"
+              :class="{ 'input--error': errors.captcha }"
+              type="text"
+              required
+              placeholder="请输入验证码"
+              maxlength="4"
+              autocomplete="off"
+              :aria-describedby="describedBy"
+              :aria-invalid="invalid || undefined"
+              @input="errors.captcha = ''"
+            &gt;
+            &lt;span class="login-card__captcha-side"&gt;
+              &lt;img
+                class="login-card__captcha-img"
+                :src="captchas[captchaIndex].svg"
+                alt="验证码图片"
+                @click="refreshCaptcha"
+              &gt;
+              &lt;button
+                type="button"
+                class="btn btn--outline btn--icon btn--sm"
+                aria-label="换一张验证码"
+                @click="refreshCaptcha"
+              &gt;
+                &lt;UiIcon name="refresh" :size="16" /&gt;
+              &lt;/button&gt;
+            &lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/template&gt;
+      &lt;/UiField&gt;
+
+      &lt;UiCheckboxGroup
+        v-model="form.remember"
+        :options="[{ value: '7d', label: '7 天内免登录' }]"
+      /&gt;
+
+      &lt;button
+        type="submit"
+        class="btn btn--primary btn--block"
+        :class="{ 'btn--loading': submitting }"
+        :disabled="submitting"
+      &gt;
+        {{ submitting ? "登录中…" : "登录" }}
+      &lt;/button&gt;
+
+      &lt;p class="login-card__links"&gt;
+        &lt;a href="#"&gt;忘记密码&lt;/a&gt;
+        &lt;span aria-hidden="true"&gt;·&lt;/span&gt;
+        &lt;a href="#"&gt;注册账号&lt;/a&gt;
+      &lt;/p&gt;
+    &lt;/form&gt;
+
+    &lt;!-- 提示容器整页一个：本页所有提示都在它里面渲染 --&gt;
+    &lt;UiToast /&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;script setup lang="ts"&gt;
+import { onBeforeUnmount, reactive, ref } from "vue";
+import { UiCheckboxGroup, UiField, UiIcon, UiInput, UiToast, useToast } from "@/vue";
+
+/* ============================================================
+   登录 / 注册
+   ------------------------------------------------------------
+   装配要点：
+     · 登录卡是页面里唯一的实心卡片；卡片居中由 .login-page 负责，
+       页面高度与背景交给你的布局
+     · 验证在提交时集中做，标错后输入即清（模板上的
+       @update:model-value / @input）
+     · 登录失败可演示：密码填 error 模拟后端拒绝（密码标错 + Toast）
+     · 验证码行用 UiField 自绘：行内是输入 + 图 + 刷新的组合，
+       图片与刷新按钮都能换一张
+     · 提交中锁按钮防双击，完成后 Toast 反馈
+     · 「7 天内免登录」是单选项：UiCheckboxGroup 只给一个选项、
+       不带组标签
+
+   接真实数据要改四处：
+     onSubmit 里的 setTimeout（换成登录接口，失败分支给 errors
+     赋值即可标错重试）、验证码图的地址（captchas 占位名单换成
+     接口，刷新 = 重新请求）、成功后的跳转、忘记密码 / 注册的
+     链接地址。
+
+   ⚠️ 验证码由服务端生成与校验（或对登录接口限流）；前端生成、
+      前端校验不构成防护。本页的图与「验证码错误」判定是演示占位。
+   ============================================================ */
+
+const form = reactive({
+  account: "",
+  password: "",
+  captcha: "",
+  remember: [] as (string | number)[],
+});
+
+/* 验证消息与数据分开放：输入时即时清掉自己的标错 */
+const errors = reactive({ account: "", password: "", captcha: "" });
+
+/* 验证码占位图：四张静态图轮换，答案跟图走。
+   真实项目删掉这份名单，img 的 src 换成你的验证码接口。 */
+const captchas = [
+  {
+    code: "4D7K",
+    svg: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='40'%3E%3Crect width='84' height='40' fill='%23dde4ec'/%3E%3Cpath d='M2 30 Q 42 10 82 26' fill='none' stroke='%23a8b6c6' stroke-width='2'/%3E%3Cpath d='M2 10 Q 42 30 82 12' fill='none' stroke='%23b4c0cd' stroke-width='1.5'/%3E%3Ctext x='6' y='27' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(-7 6 27)'%3E4%3C/text%3E%3Ctext x='26' y='28' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(5 26 28)'%3ED%3C/text%3E%3Ctext x='45' y='26' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(-4 45 26)'%3E7%3C/text%3E%3Ctext x='63' y='28' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(8 63 28)'%3EK%3C/text%3E%3C/svg%3E",
+  },
+  {
+    code: "X8P2",
+    svg: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='40'%3E%3Crect width='84' height='40' fill='%23dde4ec'/%3E%3Cpath d='M2 12 Q 42 32 82 10' fill='none' stroke='%23a8b6c6' stroke-width='2'/%3E%3Cpath d='M2 32 Q 42 8 82 30' fill='none' stroke='%23b4c0cd' stroke-width='1.5'/%3E%3Ctext x='6' y='28' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(6 6 28)'%3EX%3C/text%3E%3Ctext x='26' y='26' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(-6 26 26)'%3E8%3C/text%3E%3Ctext x='45' y='28' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(4 45 28)'%3EP%3C/text%3E%3Ctext x='63' y='26' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(-8 63 26)'%3E2%3C/text%3E%3C/svg%3E",
+  },
+  {
+    code: "M6A3",
+    svg: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='40'%3E%3Crect width='84' height='40' fill='%23dde4ec'/%3E%3Cpath d='M2 24 Q 42 6 82 22' fill='none' stroke='%23a8b6c6' stroke-width='2'/%3E%3Cpath d='M2 14 Q 42 34 82 16' fill='none' stroke='%23b4c0cd' stroke-width='1.5'/%3E%3Ctext x='6' y='26' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(-5 6 26)'%3EM%3C/text%3E%3Ctext x='26' y='28' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(7 26 28)'%3E6%3C/text%3E%3Ctext x='45' y='26' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(-7 45 26)'%3EA%3C/text%3E%3Ctext x='63' y='28' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(5 63 28)'%3E3%3C/text%3E%3C/svg%3E",
+  },
+  {
+    code: "T9W5",
+    svg: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='40'%3E%3Crect width='84' height='40' fill='%23dde4ec'/%3E%3Cpath d='M2 10 Q 42 28 82 8' fill='none' stroke='%23a8b6c6' stroke-width='2'/%3E%3Cpath d='M2 34 Q 42 12 82 32' fill='none' stroke='%23b4c0cd' stroke-width='1.5'/%3E%3Ctext x='6' y='28' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(8 6 28)'%3ET%3C/text%3E%3Ctext x='26' y='26' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(-5 26 26)'%3E9%3C/text%3E%3Ctext x='45' y='28' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(6 45 28)'%3EW%3C/text%3E%3Ctext x='63' y='26' font-family='monospace' font-size='19' font-weight='bold' fill='%23465868' transform='rotate(-7 63 26)'%3E5%3C/text%3E%3C/svg%3E",
+  },
+];
+const captchaIndex = ref(0);
+
+const toast = useToast();
+const submitting = ref(false);
+
+function refreshCaptcha(): void {
+  captchaIndex.value = (captchaIndex.value + 1) % captchas.length;
+  form.captcha = "";
+}
+
+function onSubmit(): void {
+  errors.account = form.account.trim() ? "" : "请输入账号";
+  errors.password = form.password ? "" : "请输入密码";
+  errors.captcha = form.captcha.trim() ? "" : "请输入验证码";
+  if (errors.account || errors.password || errors.captcha) {
+    toast.error("请先修正标错的字段");
+    return;
+  }
+  submitting.value = true;
+  /* 模拟请求。真实项目换成登录接口；失败分支给 errors 赋值即可标错重试。
+     下面两个分支模拟服务端响应：密码填 error → 「账号或密码错误」；
+     验证码填错 → 标错、换一张图、清输入。 */
+  window.setTimeout(() =&gt; {
+    submitting.value = false;
+    if (form.password === "error") {
+      errors.password = "账号或密码错误";
+      toast.error("登录失败", { description: "账号或密码错误，请重试" });
+      return;
+    }
+    if (form.captcha.trim().toUpperCase() !== captchas[captchaIndex.value].code) {
+      errors.captcha = "验证码错误";
+      refreshCaptcha();
+      toast.error("验证码错误，已换一张");
+      return;
+    }
+    toast.success("登录成功", { description: "演示环境：不发起真实请求" });
+  }, 800);
+}
+
+/* 组件卸载时清掉未关闭的提示：提示队列是全局单例，不随组件销毁 */
+onBeforeUnmount(() =&gt; toast.clear());
+&lt;/script&gt;
+
+&lt;style scoped&gt;
+/* 卡片在页面里居中。整页高度（min-height）在你的布局里给。
+   列轨必须显式给 minmax(0, 1fr)：place-items: center 的 auto 轨
+   会按内容收缩，卡片跟着缩窄。 */
+.login-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: var(--space-6) var(--space-4);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+}
+
+.login-card__title {
+  margin: 0;
+  color: var(--text-heading);
+}
+
+.login-card__lead {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* 验证码行：窄屏放不下时「图 + 刷新」整组折到输入框下一行
+   （输入框的 100px 基准决定折行点） */
+.login-card__captcha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.login-card__captcha .input {
+  flex: 1 1 100px;
+  min-width: 0;
+}
+
+/* 图与刷新捆绑成组：作为整体参与折行，不拆散 */
+.login-card__captcha-side {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+
+.login-card__captcha-img {
+  width: 84px;
+  height: var(--control-h);
+  flex: none;
+  display: block;
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-input);
+  cursor: pointer;
+}
+
+.login-card__links {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+}
+&lt;/style&gt;
+</pre>
+  </section>
+
+  <section>
+    <h2>② 复制用法</h2>
+    <p class="sub"><span class="mono sec-ref">①</span> 的代码块就是这个区块的<b>完整单文件组件</b>，导入已按包名
+      <span class="mono">ui-standards</span> 写好，复制进项目注册路由即可用。卡片居中由代码里的
+      <span class="mono">.login-page</span> 负责；<b>页面高度与背景由你的布局决定</b> ——
+      想要满屏登录页，给 <span class="mono">.login-page</span> 加 <span class="mono">min-height</span> 即可。</p>
+    <div class="note"><b>复制之前先读代码里的四处接缝注释。</b><span class="mono">onSubmit</span> 里的
+      <span class="mono">setTimeout</span>（换成登录接口，失败分支给 errors 赋值即可标错重试）、
+      验证码图的地址（占位名单换成接口，刷新 = 重新请求）、成功后的跳转、
+      忘记密码与注册的链接地址 —— 除此之外不需要改动。</div>
+  </section>
+
+  <section>
+    <h2>③ 组成与数据入口</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="登录区块的组成与接缝">
+      <table class="table table--cards">
+        <caption>登录区块的组成件、职责与要替换的接缝</caption>
+        <thead>
+          <tr>
+            <th scope="col">装配件</th>
+            <th scope="col">职责</th>
+            <th scope="col">你要替换的接缝</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-label="装配件">.login-page + .login-card</th>
+            <td data-label="装配件">页面装配：卡片居中、限宽 400px；卡片用 <span class="mono">card card--pad</span></td>
+            <td data-label="职责">页面高度、背景、品牌标题文案</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">UiInput × 2</th>
+            <td data-label="装配件">账号、密码（<span class="mono">type="password"</span> + <span class="mono">password-toggle</span> 密码可见切换），带必填验证与标错</td>
+            <td data-label="职责">账号口径（用户名 / 手机 / 邮箱）按你的登录方式调整</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">UiField + 验证码行</th>
+            <td data-label="装配件">标签、错误行与读屏连线由 <span class="mono">UiField</span> 接好；行内是输入框 + 占位图 + 刷新按钮，图与刷新都能换一张</td>
+            <td data-label="职责"><b>图与判定都在后端</b>：占位图名单换成验证码接口，「验证码错误」分支对准后端响应</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">UiCheckboxGroup（单选项）</th>
+            <td data-label="装配件">「7 天内免登录」：单选项不带组标签的用法</td>
+            <td data-label="职责">勾选值的存储（cookie / localStorage）自己接</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">.btn--block</th>
+            <td data-label="装配件">整行宽提交按钮；提交中 <span class="mono">btn--loading</span> + 禁用防双击</td>
+            <td data-label="职责"><span class="mono">onSubmit</span> 的 <span class="mono">setTimeout</span> 换接口；成功后跳转</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">底部链接行</th>
+            <td data-label="装配件">忘记密码 / 注册账号的占位链接</td>
+            <td data-label="职责">两个 <span class="mono">href</span> 地址</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">UiToast + useToast</th>
+            <td data-label="装配件">验证拦截与登录结果的反馈；容器整页只挂一个</td>
+            <td data-label="职责">无需替换</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>④ 交互与键盘</h2>
+    <p class="sub">以下行为属于这段装配本身；单组件的键盘细节看各组件页 ⑥ 段。</p>
+    <ul>
+      <li><b>Tab 顺序 = DOM 顺序</b>：账号 → 密码 → 眼睛按钮 → 验证码 → 换一张 → 免登录 → 登录 → 忘记密码 → 注册。</li>
+      <li><b>字段内按 Enter 都会提交</b>；提交被验证拦下时，焦点与已填内容留在原地。</li>
+      <li><b>眼睛按钮</b>在明文 / 密文间切换（带读屏状态标注），不会触发提交。</li>
+      <li><b>验证码行</b>：图片与刷新按钮都能换一张，换图后验证码输入清空；键盘与读屏走刷新按钮（带 <span class="mono">aria-label</span>），点图片是鼠标快捷方式。</li>
+      <li><b>登录失败分支</b>：后端拒绝时密码字段标错 + Toast 提示，已填内容保留，改完可直接重试（演示里密码填 error 触发）。</li>
+      <li><b>标错后再次输入，自己的错即时清除</b>；登录结果用 Toast 反馈。</li>
+      <li><b>提交中按钮禁用</b>并显示「登录中…」，防止双击重复提交。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>⑤ 边界</h2>
+    <ul>
+      <li><b>登录是模拟的。</b><span class="mono">setTimeout</span> 假装请求了 800 毫秒，不发真实请求，也不写 cookie 或 token；会话与「免登录」的存储全部自己接。演示规则：密码填 error 时返回「账号或密码错误」。</li>
+      <li><b>验证码是演示占位，判定在后端。</b>图像是四张轮换的占位图，「验证码错误」分支模拟服务端响应。接真实项目时，验证码由服务端生成与校验（或对登录接口限流）；前端生成、前端校验的验证码没有防护作用。接入方法见 ② 段四处接缝。</li>
+      <li><b>手机号登录不在装配内。</b>要加就补字段：验证的「集中做 + 输入即清」形状不变。</li>
+      <li><b>第三方登录不在装配内。</b>微信扫码、企业微信、单点登录跳转等都自行追加，按钮仍用发布类 <span class="mono">.btn--outline</span>。</li>
+      <li><b>注册页没有单独演示。</b>同一装配加字段即可；两页共用时把标题与提交文案做成参数。</li>
+    </ul>
+  </section>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

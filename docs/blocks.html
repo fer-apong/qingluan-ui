@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>区块总览 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <h1 data-i18n="b.h1">区块总览</h1>
+    <p class="lead" data-i18n-html="b.lead">这一栏放的是<b>装配体</b>：把本库的组件与样式类拼成的常用页面段 —— 登录、表单页这类每个项目都要写一遍的东西。每一块都是真组件渲染的演示 + <b>完整可复制的单文件代码</b>：复制整段，把接缝换成你的数据与接口，页面就能跑。</p>
+  </div>
+
+  <section>
+    <h2 data-i18n="b.s1.h2">01 这一栏放什么</h2>
+    <p class="sub" data-i18n="b.s1.sub">文档站的资产分三层，各自回答不同的问题：</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="组件、区块与图表的分工" data-i18n-attrs="aria-label:b.s1.cap">
+      <table class="table table--cards">
+        <caption data-i18n="b.s1.cap">组件、区块与图表三层资产的分工</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-i18n="b.s1.th1">层</th>
+            <th scope="col" data-i18n="b.s1.th2">回答的问题</th>
+            <th scope="col" data-i18n="b.s1.th3">交付物</th>
+            <th scope="col" data-i18n="b.s1.th4">去哪看</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-label="层" data-i18n-label="b.s1.th1" data-i18n="b.s1.r1c1">组件</th>
+            <td data-label="回答的问题" data-i18n-label="b.s1.th2" data-i18n="b.s1.r1c2">单个交互件怎么配置</td>
+            <td data-label="交付物" data-i18n-label="b.s1.th3" data-i18n-html="b.s1.r1c3">npm 包里的 <span class="mono">Ui*</span> 组件，按属性与事件使用</td>
+            <td data-label="去哪看" data-i18n-label="b.s1.th4" data-i18n="b.s1.r1c4">「组件」栏目</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="层" data-i18n-label="b.s1.th1" data-i18n="b.s1.r2c1">区块</th>
+            <td data-label="回答的问题" data-i18n-label="b.s1.th2" data-i18n="b.s1.r2c2">多个组件怎么装配成常用页面段</td>
+            <td data-label="交付物" data-i18n-label="b.s1.th3" data-i18n="b.s1.r2c3">完整单文件代码，整段复制、改接缝即用</td>
+            <td data-label="去哪看" data-i18n-label="b.s1.th4" data-i18n="b.s1.r2c4">本栏目</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="层" data-i18n-label="b.s1.th1" data-i18n="b.s1.r3c1">图表</th>
+            <td data-label="回答的问题" data-i18n-label="b.s1.th2" data-i18n="b.s1.r3c2">第三方图表库怎么接</td>
+            <td data-label="交付物" data-i18n-label="b.s1.th3" data-i18n="b.s1.r3c3">选型与接入规范（ECharts 不在本包内）</td>
+            <td data-label="去哪看" data-i18n-label="b.s1.th4" data-i18n="b.s1.r3c4">「图表」页</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" data-i18n-html="b.s1.note"><b>区块不是组件。</b>没有 <span class="mono">UiLoginPage</span> 这类可安装的区块 —— 页面装配必然要按你的品牌、字段与接口大改，装成组件反而逼你跟属性 API 搏斗。代码复制过去就属于你的项目，随意改名与裁剪。</div>
+    <p class="sub" data-i18n-html="b.s1.criteria">收录判据：装配至少三个既有资产、有单个组件讲不了的衔接知识、结构跨项目稳定、在官网 / 前台 / 后台至少一个场景里高频。清单按需求增长；业务场景只出现在演示数据里 —— 页面教的是可迁移的骨架，名字按模式取（「表单页 · 新增/编辑」，而不是「新闻添加表单」）。</p>
+  </section>
+
+  <section>
+    <h2 data-i18n="b.s2.h2">02 怎么用：三步</h2>
+    <ol>
+      <li data-i18n-html="b.s2.li1"><b>挑一块。</b>侧栏「区块」分组里按页面模式选；每块的 ① 外观是真组件渲染的，能直接操作，切主色与深浅色看效果。</li>
+      <li data-i18n-html="b.s2.li2"><b>复制代码。</b>① 外观下方的代码块就是完整单文件组件，导入已按包名 <span class="mono">ui-standards</span> 写好，复制进项目、注册路由即可用。前提是项目已按「开始使用」接好样式入口与组件。</li>
+      <li data-i18n-html="b.s2.li3"><b>换接缝。</b>每块的 ③ 组成与数据入口列了「你要替换的接缝」—— 数据初值、接口调用、链接地址。接缝之外不需要改动。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 data-i18n="b.s3.h2">03 每一块怎么读</h2>
+    <p class="sub" data-i18n="b.s3.sub">所有区块页按同一结构写，五段固定：</p>
+    <ul>
+      <li data-i18n-html="b.s3.li1"><b>① 外观</b> —— 真组件渲染的演示 + 完整可复制代码；</li>
+      <li data-i18n-html="b.s3.li2"><b>② 复制用法</b> —— 复制什么、这一块特有的接缝在哪几行；</li>
+      <li data-i18n-html="b.s3.li3"><b>③ 组成与数据入口</b> —— 每个装配件的职责与要替换的接缝（表）；</li>
+      <li data-i18n-html="b.s3.li4"><b>④ 交互与键盘</b> —— 装配层自身的行为；单组件的键盘细节指向组件页 ⑥ 段；</li>
+      <li data-i18n-html="b.s3.li5"><b>⑤ 边界</b> —— 逐条写明哪些是假的：提交、鉴权、上传指向。复制前先读这一段。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 data-i18n="b.s4.h2">04 边界</h2>
+    <ul>
+      <li data-i18n-html="b.s4.li1"><b>不进发布包。</b>npm 包与整包 zip 里没有区块 —— 区块的交付物就是页面上的代码本身。</li>
+      <li data-i18n-html="b.s4.li2"><b>不是整站模板。</b>区块交付「页面里的一段」；页面高度、路由与业务数据由你的项目决定。</li>
+      <li data-i18n-html="b.s4.li3"><b>演示里的提交、登录都是模拟的。</b>不发真实请求；接缝清单与替换方法在各块的 ⑤ 边界段。</li>
+      <li data-i18n-html="b.s4.li4"><b>单组件的能力边界不在这里重复。</b>比如原生 select 展开面板改不了样式 —— 见各组件页 ⑥ 段。</li>
+    </ul>
+  </section>
+
+
+<script type="application/json" data-page-i18n>
+{
+  "strings": {
+    "b.h1": "Blocks overview",
+    "b.lead": "This section holds <b>assemblies</b>: common page segments built from this library's components and style classes — login, form pages, the things every project writes once. Each block is a live demo rendered by real components plus <b>complete single-file code you can copy</b>: paste the whole thing, swap the seams for your data and APIs, and the page runs.",
+    "b.s1.h2": "01 What this section contains",
+    "b.s1.sub": "The docs site's assets come in three layers, each answering a different question:",
+    "b.s1.cap": "How components, blocks, and charts divide the work",
+    "b.s1.th1": "Layer",
+    "b.s1.th2": "Question answered",
+    "b.s1.th3": "Deliverable",
+    "b.s1.th4": "Where to look",
+    "b.s1.r1c1": "Components",
+    "b.s1.r1c2": "How to configure a single interactive piece",
+    "b.s1.r1c3": "<span class=\"mono\">Ui*</span> components in the npm package, used via props and events",
+    "b.s1.r1c4": "The Components section",
+    "b.s1.r2c1": "Blocks",
+    "b.s1.r2c2": "How several components assemble into a common page segment",
+    "b.s1.r2c3": "Complete single-file code; copy it, swap the seams, done",
+    "b.s1.r2c4": "This section",
+    "b.s1.r3c1": "Charts",
+    "b.s1.r3c2": "How to wire up a third-party charting library",
+    "b.s1.r3c3": "Selection and integration guide (ECharts is not part of this package)",
+    "b.s1.r3c4": "The Charts page",
+    "b.s1.note": "<b>A block is not a component.</b> There is no installable <span class=\"mono\">UiLoginPage</span> — a page assembly always gets reworked for your brand, fields, and APIs; wrapping it as a component would force you to fight a props API instead. Once copied, the code belongs to your project: rename and trim it freely.",
+    "b.s1.criteria": "Inclusion criteria: assembles at least three existing assets, carries integration knowledge no single component can teach, stays structurally stable across projects, and is high-frequency in at least one of marketing / front-office / admin scenarios. The list grows with demand; business scenarios appear only in demo data — pages teach a transferable skeleton, named by pattern (\"Form page · create/edit\", not \"News add form\").",
+    "b.s2.h2": "02 How to use: three steps",
+    "b.s2.li1": "<b>Pick a block.</b> Choose by page pattern in the sidebar's Blocks group; each block's ① Appearance is a live component demo — click around, switch the primary color and dark mode to see it react.",
+    "b.s2.li2": "<b>Copy the code.</b> The code block under ① Appearance is the complete single-file component, imports already written against the package name <span class=\"mono\">ui-standards</span>. Paste it into your project and register the route. The prerequisite is that your project has the style entry and components wired up per Getting started.",
+    "b.s2.li3": "<b>Swap the seams.</b> Each block's ③ Composition & data entry lists \"the seams you replace\" — initial data, API calls, link addresses. Nothing outside the seams needs changing.",
+    "b.s3.h2": "03 How to read each block",
+    "b.s3.sub": "Every block page follows the same five fixed sections:",
+    "b.s3.li1": "<b>① Appearance</b> — a live component demo + complete copyable code;",
+    "b.s3.li2": "<b>② Copying notes</b> — what to copy, and which lines hold this block's specific seams;",
+    "b.s3.li3": "<b>③ Composition & data entry</b> — each assembled piece's job and the seams to replace (table);",
+    "b.s3.li4": "<b>④ Interaction & keyboard</b> — behavior of the assembly layer itself; single-component keyboard details point to section ⑥ of the component page;",
+    "b.s3.li5": "<b>⑤ Boundaries</b> — item by item, what is fake: submit, auth, upload targets. Read this before copying.",
+    "b.s4.h2": "04 Boundaries",
+    "b.s4.li1": "<b>Not in the published package.</b> Blocks are absent from the npm package and the zip — a block's deliverable is the code on the page itself.",
+    "b.s4.li2": "<b>Not a whole-site template.</b> A block delivers \"a segment of a page\"; page height, routing, and business data are your project's decisions.",
+    "b.s4.li3": "<b>Submits and logins in the demos are simulated.</b> No real requests are made; the seam list and replacement notes are in each block's ⑤ Boundaries.",
+    "b.s4.li4": "<b>Single-component limits are not repeated here.</b> For example, the native select's expanded panel cannot be styled — see section ⑥ of each component page."
+  }
+}
+</script>
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

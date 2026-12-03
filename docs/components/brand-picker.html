@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiBrandPicker 主色选择 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiBrandPicker 主色选择</p>
+  </div>
+
+  <div class="component-doc" data-component="brand-picker">
+<h1>UiBrandPicker 主色选择</h1>
+<p class="sub">图标按钮 + 下拉菜单，从预置里挑一套主色，写 <code>&lt;html data-brand&gt;</code>，偏好存 <code>localStorage</code>。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">工具条上一个调色板图标按钮（与旁边的明暗切换同尺寸）。点开是一个 236px 宽的菜单，两类内容：</p>
+<ul class="md-list"><li><b>默认</b> —— 第一项，项目自己生成的主色。色块是「本色 + 斜切留白」的双色块，副行「项目自己生成的主色」。</li><li><b>预置</b> —— 每项由色块 + 色名 + 一句意象短句组成，按色相从赤到紫排列。套数与配色来自 <code>src/theme/presets.json</code>。</li></ul>
+<p class="sub">当前项右侧打勾，整项用 <code>aria-checked</code> 标记。菜单超过视口高度时内部滚动，不把页面一起带走。</p>
+<p class="sub">下面就是那个按钮，点它展开菜单：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="brand-picker"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiBrandPicker /&gt;</pre></div></div>
+<p class="sub">它写的是 <code>&lt;html data-brand&gt;</code>，与深浅色那条轴互不干扰。选中预置后整站变量一起换。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiBrandPicker } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiBrandPicker /&gt;
+&lt;/template&gt;</pre>
+<p class="sub">放在页头工具条里，与 <code>UiDarkModeToggle</code> 并列。页面里放一次就够。</p>
+<h3 id="h3-防首屏闪色">防首屏闪色</h3>
+<p class="sub">组件在 <code>onMounted</code> 才接管，第一帧已经画过默认色。<b>必须</b>把初始化脚本内联进 <code>&lt;head&gt;</code>，与深浅色的脚本并列：</p>
+<pre class="lang-html">&lt;script&gt;
+  // 内容就是 THEME_BRAND_INIT_SCRIPT，也可直接从包里导入再注入
+  (function(){try{var id=localStorage.getItem(&quot;ui-theme-brand&quot;);var all=[&quot;mei-luo-fen&quot;,&quot;yan-zhi-hong&quot;,&quot;jiao-hong&quot;,&quot;huo-xing-cheng&quot;,&quot;feng-ye-cheng&quot;,&quot;cui-wei&quot;,&quot;chun-ye-lv&quot;,&quot;xing-hui-lv&quot;,&quot;bi-qing&quot;,&quot;shi-che-ju-lan&quot;,&quot;sa-lan&quot;,&quot;jing-shi-zi&quot;,&quot;huang-jia-zi&quot;];var d=document.documentElement;if(!id||all.indexOf(id)&lt;0){d.removeAttribute(&quot;data-brand&quot;);}else{d.setAttribute(&quot;data-brand&quot;,id);}}catch(e){}})();
+&lt;/script&gt;</pre>
+<p class="sub">清单里的 id 与 <code>presets.json</code> 必须一致 —— 自建清单时用 <code>THEME_BRAND_INIT_SCRIPT</code> 重新生成这段，不要手抄。</p>
+<h3 id="h3-只留几套">只留几套</h3>
+<p class="sub">传自己的 <code>presets</code> 数组即可。三个字段必需，<code>line</code> 可选：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="只留几套"><table class="table table--cards"><caption class="u-sr-only">只留几套</caption><thead><tr><th scope="col">字段</th><th scope="col">用途</th></tr></thead><tbody><tr><td data-label="字段"><code>id</code></td><td data-label="用途">写进 <code>data-brand</code>，只能用小写字母、数字、连字符</td></tr><tr><td data-label="字段"><code>name</code></td><td data-label="用途">菜单里显示的名字</td></tr><tr><td data-label="字段"><code>primary</code></td><td data-label="用途">色块颜色，取 500 档</td></tr><tr><td data-label="字段"><code>line</code></td><td data-label="用途">副行说明，不传就只显示色名与色块</td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiBrandPicker, type ThemePreset } from &quot;ui-standards&quot;;
+
+const presets: ThemePreset[] = [
+  { id: &quot;brand&quot;, name: &quot;品牌色&quot;, line: &quot;品牌的那一抹&quot;, primary: &quot;#41B5C2&quot; },
+  { id: &quot;accent&quot;, name: &quot;强调色&quot;, line: &quot;只用在关键处&quot;, primary: &quot;#D4042D&quot; },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiBrandPicker :presets=&quot;presets&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub">⚠️ 传自定义 <code>presets</code> 时，对应的 <code>[data-brand=&quot;…&quot;]</code> 变量块也要一起生成。本包只预生成了 <code>presets.json</code> 里那几套。改 <code>presets.json</code> 后跑 <code>npm run build:theme-presets</code>，或在自建构建里按同样的选择器输出变量 —— 只改数组不生成 CSS，菜单会多出一项、点下去没有颜色变化。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>presets</code></td><td data-label="类型"><code>ThemePreset[]</code></td><td data-label="默认">包内 13 套</td><td data-label="说明">可选预置。默认槽不在其中，它恒排第一</td></tr><tr><td data-label="属性"><code>storageKey</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;ui-theme-brand&quot;</code></td><td data-label="说明">localStorage 键名，同域多站时用来隔离</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">名称</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="名称"><code>change</code></td><td data-label="参数"><code>ThemePreset | null</code></td><td data-label="触发时机">选中某项后。<b>切回默认槽时是 <code>null</code></b>，不是 <code>undefined</code></td></tr></tbody></table></div>
+<p class="sub">无插槽。触发器图标与菜单结构固定 —— 这是一个能力，不是一个容器。</p>
+<p class="sub">要自己搭菜单，用 <code>useThemePreset()</code>。返回的是 <code>ref</code> / <code>computed</code>，模板里自动解包，脚本里要写 <code>.value</code>：</p>
+<pre class="lang-ts">import { useThemePreset } from &quot;ui-standards&quot;;
+
+const { current, preset, presetName, presets, setPreset } = useThemePreset();
+
+// current.value      &quot;&quot; | &quot;&lt;preset id&gt;&quot;，空串 = 默认槽
+// preset.value       ThemePreset | undefined
+// presetName.value   展示名；默认槽时是空串
+// presets            ThemePreset[]（本身不是 ref）
+setPreset(&quot;bi-qing&quot;);   // 切到预置
+setPreset(&quot;&quot;);          // 回到默认槽</pre>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>只换预置，不做任意取色。</b> 输入 HEX、拾色器、试色属于「颜色」页的运行时路径；两者互斥，选中预置会清掉自定义试色。</li><li><b>不处理首屏闪色。</b> 必须靠 ② 段那段 <code>&lt;head&gt;</code> 内联脚本。</li><li><b>不读后端偏好。</b> 只认 <code>localStorage</code>；服务端持久化要自己接。</li><li><b>「默认」是独立的一项，不是预置里的一员。</b> 它是项目用生成器写进<code>theme.config.json</code> 的那个主色：没选过时不写 <code>data-brand</code>；切回它就是移除属性。所以换了自家品牌色后，不会出现「只能回到别人的碧青」。</li><li><b>实心面上的文字色由预置数据决定，不按对比度自动翻转。</b> <code>presets.json</code> 顶层声明 <code>&quot;onPrimary&quot;: &quot;light&quot;</code>，每套预置的实心底都是<b>标准色本身</b>，上面<b>固定压白字</b>。自动判定会把白字不足 3:1 的翻成深字，那会让「选的颜色」与「看到的字色」对不上。</li><li><b>由此白字对比度可能低于 4.5:1。</b> 枫叶橙 1.95:1、春夜绿 2.40:1、碧青 2.44:1、梅洛粉 2.93:1。这是设计取舍：品牌色原样出现，文字靠字号与留白辨认。<code>check:contrast</code> 把这一对识别为「声明成对」单独统计，不判失败。</li><li><b>深色模式下实心底也不提亮。</b> 深品牌色（洒蓝、星灰绿、皇家紫、晶石紫）压在深色卡片上亮度差只有 1.04–1.47:1，靠 <code>--solid-ring</code>（内嵌 1px 半透明白边）分出轮廓。</li><li><b>新增预置要重新生成 CSS。</b> 只改 <code>presets.json</code> 而不跑生成器，菜单里会多出一项、点下去没有颜色变化。</li><li><b>预置色值不做完整校验。</b> 生成器会拦色阶倒转/塌缩，但明度带与步进比只给警告 —— 观感问题需要人复核。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>点击调色板按钮展开菜单；再点一次、点外部、按 <code>Esc</code> 关闭。</li><li><code>↑</code> <code>↓</code> 在菜单项之间移动，<code>Home</code> / <code>End</code> 跳首尾，<code>Enter</code> / <code>Space</code> 选中。</li><li>菜单项是 <code>role=&quot;menuitemradio&quot;</code> + <code>aria-checked</code> —— 这是单选状态，不是执行动作。</li><li>选中后焦点回到触发器，菜单关闭。</li><li>写的是 <code>&lt;html data-brand=&quot;&lt;id&gt;&quot;&gt;</code>；样式表按 <code>:root[data-brand]</code> 覆盖颜色变量。</li><li><code>localStorage[&quot;ui-theme-brand&quot;]</code> 记住选择，刷新与切页都保留。</li><li>另一个标签页换了主题，本页通过 <code>storage</code> 事件跟着换。</li><li>同一页面里有多个选择器时，选一处另一处的高亮同步跟上（<code>brandchange</code> 事件）。</li><li>与深浅色是两条独立的轴，可以同时使用。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

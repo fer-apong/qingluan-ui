@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiCard 卡片 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiCard 卡片</p>
+  </div>
+
+  <div class="component-doc" data-component="card">
+<h1>UiCard 卡片</h1>
+<p class="sub">把标题、正文、媒体、底栏收进一张卡片。可点击时渲染成链接。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">带边框、圆角与内边距的内容块。三种基本形态，一个演示只演示一件事：</p>
+<h3 id="h3-基础">基础</h3>
+<p class="sub">标题 + 正文。内边距 24px 由卡片自己给，不需要外层再加工具类。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-basic"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard title=&quot;标准装&quot; text=&quot;适合团队日常使用，供应稳定，10 件/套&quot; /&gt;</pre></div></div>
+<h3 id="h3-可点击">可点击</h3>
+<p class="sub">传 <code>interactive</code> 时整块渲染成 <code>&lt;a&gt;</code>，悬停加阴影并上移 2px。<b>必须同时传 <code>href</code></b> —— 没有地址的 <code>&lt;a&gt;</code> 不可聚焦、也不会被读屏当成链接，看起来能点但键盘用户完全够不到（开发期会给出警告）。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-interactive"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard title=&quot;型号 A1&quot; text=&quot;入门型号，适合小团队&quot; href=&quot;#products&quot; interactive /&gt;</pre></div></div>
+<h3 id="h3-带底栏">带底栏</h3>
+<p class="sub"><code>#footer</code> 是卡片最下面一条 flex 行：左价格、右操作。适合「商品卡」这类需要同时展示价格与动作的场景。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-footer"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard title=&quot;型号 A1&quot; text=&quot;入门型号，适合小团队&quot;&gt;
+  &lt;template #footer&gt;
+    &lt;span class=&quot;text-mono&quot;&gt;¥ 1,299&lt;/span&gt;
+    &lt;span class=&quot;card-foot-actions&quot;&gt;
+      &lt;button class=&quot;btn btn--outline btn--sm&quot; type=&quot;button&quot;&gt;对比&lt;/button&gt;
+      &lt;button class=&quot;btn btn--primary btn--sm&quot; type=&quot;button&quot;&gt;加入购物车&lt;/button&gt;
+    &lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiCard&gt;</pre></div></div>
+<pre class="lang-css">.card-foot-actions { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); }</pre>
+<ul class="md-list"><li><b>底栏与正文的间距由组件给足。</b> 卡片自身有 24px 内边距时，底栏不再重复缩进，与标题、正文的左边缘对齐。细节见 ⑤ 段。</li><li><b>底栏不做分隔线，也不自动换行。</b> 动作多到放不下时自己改成两行。</li><li><code>interactive</code> 的卡片里<b>不要放按钮</b>：整块是 <code>&lt;a&gt;</code>，里面的按钮会落进链接，浏览器会把它拆成两个链接。这种场景用非交互卡片。</li></ul>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiCard } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiCard title=&quot;标准装&quot; text=&quot;适合团队日常使用，供应稳定，10 件/套&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub">正文要放列表、多段文字或链接时，用默认插槽：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-rich"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard title=&quot;标准装包含&quot;&gt;
+  &lt;ul class=&quot;card-list&quot;&gt;
+    &lt;li&gt;主机 ×1&lt;/li&gt;
+    &lt;li&gt;电源适配器 ×1&lt;/li&gt;
+    &lt;li&gt;说明书与保修卡&lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;template #footer&gt;
+    &lt;span class=&quot;text-mono&quot;&gt;¥ 1,299&lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiCard&gt;</pre></div></div>
+<pre class="lang-css">.card-list { margin: 0; padding-left: 1.2em; font-size: var(--fs-ui); line-height: 1.8; color: var(--text-secondary); }</pre>
+<p class="sub"><b><code>text</code> 属性只接受纯文本。</b> 里面写 <code>&lt;ul&gt;</code> 会被当成字面标签显示。需要结构就用默认插槽 —— 插槽渲染成 <code>&lt;div class=&quot;card__text&quot;&gt;</code>，可以放任意块级元素。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>title</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">标题；也可用 <code>#title</code> 插槽</td></tr><tr><td data-label="属性"><code>text</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">正文，<b>纯文本</b>；也可用默认插槽</td></tr><tr><td data-label="属性"><code>interactive</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">可点击：渲染成 <code>&lt;a&gt;</code> 并加悬停态。<b>必须同时传 <code>href</code></b></td></tr><tr><td data-label="属性"><code>href</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">—</td><td data-label="说明">可点击时的链接地址</td></tr><tr><td data-label="属性"><code>flat</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">去掉边框与背景，用于嵌套</td></tr><tr><td data-label="属性"><code>padded</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>true</code></td><td data-label="说明">是否加内边距。有 <code>#media</code> 时自动交给正文区</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th><th scope="col">替换掉什么</th><th scope="col">换来的效果</th></tr></thead><tbody><tr><td data-label="插槽">默认</td><td data-label="内容">正文</td><td data-label="替换掉什么"><code>text</code> 属性</td><td data-label="换来的效果">正文里放多段文字、列表、链接</td></tr><tr><td data-label="插槽"><code>#media</code></td><td data-label="内容">顶部媒体区</td><td data-label="替换掉什么">——</td><td data-label="换来的效果">图片、图表、色块；存在时内边距交给 <code>.card__body</code></td></tr><tr><td data-label="插槽"><code>#title</code></td><td data-label="内容">标题行内容</td><td data-label="替换掉什么"><code>title</code> 属性</td><td data-label="换来的效果">标题旁加状态徽章、图标</td></tr><tr><td data-label="插槽"><code>#footer</code></td><td data-label="内容">底栏</td><td data-label="替换掉什么">——</td><td data-label="换来的效果">价格 + 操作按钮并排</td></tr></tbody></table></div>
+<p class="sub">组件不发出事件；可点击时走原生 <code>&lt;a&gt;</code> 的导航。</p>
+<h3 id="h3-媒体区">媒体区</h3>
+<p class="sub"><code>#media</code> 是一条固定 16:9 的裁切带：里面的图片按 <code>object-fit: cover</code> 铺满，不会被拉变形。卡片有媒体时，内边距自动从卡片本身移到 <code>.card__body</code>，所以图片能贴到卡片边缘。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-media"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard title=&quot;型号 A1&quot; text=&quot;入门型号，适合小团队&quot;&gt;
+  &lt;template #media&gt;
+    &lt;div class=&quot;card-media-fill&quot;&gt;
+      &lt;UiIcon name=&quot;photo&quot; :size=&quot;40&quot; /&gt;
+    &lt;/div&gt;
+  &lt;/template&gt;
+  &lt;template #footer&gt;
+    &lt;span class=&quot;text-mono&quot;&gt;¥ 1,299&lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiCard&gt;</pre></div></div>
+<p class="sub"><code>.card-media-fill</code> 是示例自己的样式（渐变底 + 居中）：</p>
+<pre class="lang-css">.card-media-fill {
+  display: flex; align-items: center; justify-content: center;
+  height: 100%;
+  background: linear-gradient(135deg, var(--color-primary-100), var(--color-primary-300));
+  color: var(--color-primary-800);
+}</pre>
+<ul class="md-list"><li>真图片直接写 <code>&lt;img&gt;</code> 即可，<code>.card__media &gt; img</code> 已经负责铺满与裁切。</li><li><b><code>#media</code> 不支持自定义宽高比。</b> 固定 16:9，与图片规范一致；要别的比例用普通 <code>&lt;div&gt;</code> 自己拼，不要指望这条插槽。</li></ul>
+<h3 id="h3-标题插槽">标题插槽</h3>
+<p class="sub"><code>#title</code> 替换标题里的文字。标题元素本身是 <code>&lt;h3 class=&quot;card__title&quot;&gt;</code>，插槽内容是<b>行内</b>的 —— 想加徽章就包一层 <code>inline-flex</code>。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-title"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard text=&quot;面向小团队的入门型号，标配 16 GB 内存。&quot;&gt;
+  &lt;template #title&gt;
+    &lt;span class=&quot;card-title-row&quot;&gt;
+      &lt;span&gt;型号 A1&lt;/span&gt;
+      &lt;span class=&quot;tag tag--success&quot;&gt;现货&lt;/span&gt;
+    &lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiCard&gt;</pre></div></div>
+<pre class="lang-css">.card-title-row { display: inline-flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }</pre>
+<ul class="md-list"><li>用了 <code>#title</code> 就不要再传 <code>title</code> 属性，两者同时写时插槽生效、属性被忽略。</li><li>可点击卡片（<code>interactive</code>）的链接名称来自标题与正文。标题插槽里<b>必须保留文字</b>，只放一个图标会得到一个没有名字的链接。</li></ul>
+<h3 id="h3-底栏插槽">底栏插槽</h3>
+<p class="sub"><code>#footer</code> 是卡片最下面一条 flex 行（<code>align-items: center</code>），左对齐、不换行。它替换掉「组件默认不画底栏」这个状态 —— 不传就没有底栏，</p>
+<p class="sub"><b>能换来的是：</b> 底栏里放几个东西、怎么排，完全由你定。两个动作 + 价格按「价格在左、动作在右」排是最常见的形态（见 ① 段的「带底栏」），也可以只放一行说明文字：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-footer-note"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard title=&quot;型号 A1&quot; text=&quot;入门型号，适合小团队&quot;&gt;
+  &lt;template #footer&gt;
+    &lt;span class=&quot;card-foot-note&quot;&gt;预计 3 个工作日内发货&lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiCard&gt;</pre></div></div>
+<pre class="lang-css">.card-foot-note { font-size: var(--fs-sm); color: var(--text-muted); }</pre>
+<ul class="md-list"><li><b>底栏不自动换行。</b> 东西多到放不下时自己改成两行。</li><li><b>底栏不画分隔线。</b> 它靠留白与正文分开；需要分割线请自己加 border。</li><li><code>interactive</code> 的卡片里<b>不要放按钮</b>。整块是 <code>&lt;a&gt;</code>，里面的按钮会落进链接，浏览器会把它拆成两个链接。</li></ul>
+<h3 id="h3-不要内边距时">不要内边距时</h3>
+<p class="sub">传 <code>padded=&quot;false&quot;</code>：卡片、正文区、底栏都不留内边距，留白完全由内容自己控制。适合卡片里嵌表格、嵌整幅图这类「内容自带边距」的情况。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="card-flush"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCard title=&quot;型号 A1&quot; text=&quot;正文贴边，内边距交给你自己控制。&quot; :padded=&quot;false&quot;&gt;
+  &lt;template #footer&gt;
+    &lt;span class=&quot;text-mono&quot;&gt;¥ 1,299&lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiCard&gt;</pre></div></div>
+<ul class="md-list"><li>有 <code>#media</code> 时不需要传它 —— 媒体区本来就会让内边距转交给正文区。</li><li><b>传了 <code>padded=&quot;false&quot;</code> 就要自己负责留白。</b> 正文贴着卡片边缘是可读的下限，不是设计意图；通常要配合外层或内容自身的 padding。</li></ul>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做等高网格。</b> 多张卡片并排时高度由内容决定，需要对齐请在外层用 grid 并给卡片 <code>height: 100%</code>。</li><li><b>不支持横向布局。</b> 媒体永远在上方。需要左图右文请自己用 <code>.row</code> 拼。</li><li><b>不做 hover 缩放/位移动效。</b> 只有阴影变化（可点击时）与 2px 上移；更强的动效会干扰密集列表的扫读。</li><li><b><code>interactive</code> 时不支持嵌套链接与按钮。</b> 里面的交互元素会落进外层的<code>&lt;a&gt;</code>，浏览器会把它拆成两个链接，行为不可预测。需要卡片内有按钮时，用非交互卡片 + 底栏。</li><li><b><code>text</code> 是纯文本。</b> 不解析 HTML；需要结构用默认插槽。</li><li><b>没有 <code>loading</code> / <code>disabled</code> 态。</b> 加载中请用 <code>UiSkeleton</code> 占位。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b><code>interactive</code></b>：整块是 <code>&lt;a&gt;</code>，可聚焦、<code>Enter</code> 跳转、右键可「在新标签打开」。悬停时加阴影并上移 2px，焦点环用 <code>--focus-ring</code>。</li><li><b>非交互</b>：纯 <code>&lt;div&gt;</code>，不可聚焦，也没有悬停态。</li><li><b>读屏</b>：链接的可访问名称来自标题与正文，所以<b>必须至少提供 <code>title</code> 或默认插槽</b>，否则会得到一个没有名字的链接。嵌套卡片（<code>flat</code>）不会额外增加导航层级 —— 内层卡片不要也用 <code>interactive</code>。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

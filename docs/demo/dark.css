@@ -1,0 +1,59 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
+/* ============================================================
+   演示样式 · dark
+   ─────────────────────────────────────────────────────────
+   仅服务于本页的演示件（色板、栅格可视化、层级示意图等）。
+   正式项目不引入这个目录。
+
+   规范样式在 src/styles/ —— 改设计值去那里，不要在这里加。
+   ============================================================ */
+
+.ok-note{background:var(--color-success-bg);border:1px solid var(--color-success-main);border-left:3px solid var(--color-success-main);color:var(--color-success-text)}
+.ok-note b{color:inherit}
+
+td:first-child{color:var(--text-secondary)}
+td.mono,th.mono{font-family:var(--font-mono);font-size:var(--fs-sm)}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:6px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
+
+/* 深浅对比演示：两块并排，各自带着自己的底色，不受当前模式影响 ——
+   它们展示的就是两套取值本身。 */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.pane{border-radius:var(--radius-card);overflow:hidden;border:1px solid var(--border-subtle)}
+.pane__body{padding:22px}
+.pane__tag{font-size:var(--fs-sm);font-family:var(--font-mono);letter-spacing:.04em;font-weight:600;padding:7px 14px;display:block}
+.pane .t{font-size:var(--fs-ui);font-weight:600;margin-bottom:6px}
+.pane .d{font-size:var(--fs-sm);line-height:1.65}
+@media (max-width:780px){ .pair{grid-template-columns:1fr} }
+
+/* 阶梯条：三档 ink 并排 */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border-radius:var(--radius-media);overflow:hidden;margin-top:16px;border:1px solid var(--border-subtle)}
+.steps div{padding:22px 16px 16px;min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.steps .n{font-size:var(--fs-sm);font-family:var(--font-mono);font-weight:600}
+.steps .v{font-size:var(--fs-xs);font-family:var(--font-mono);opacity:.8}
+.steps .r{font-size:var(--fs-sm);opacity:.85;margin-top:6px}
+
+/* 模式开关演示 */
+.modebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding:16px 20px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:14px}
+.modebar .lb{font-size:var(--fs-sm);color:var(--text-secondary);margin-right:4px}
+.mbtn{font:inherit;font-size:var(--fs-ui);font-weight:500;border:0;cursor:pointer;padding:8px 15px;border-radius:99px;background:var(--surface-subtle);color:var(--text-body);transition:background-color var(--motion-color), color var(--motion-color)}
+.mbtn:hover{background:var(--border-subtle)}
+.mbtn.on{background:var(--action-primary);color:var(--text-on-primary)}
+.modebar .cur{margin-left:auto;font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary)}
+
+/* 组件差异对照 */
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:16px}
+.cmpbox{border-radius:var(--radius-media);padding:20px;border:1px solid var(--border-subtle)}
+.foot{font-size:var(--fs-sm);color:var(--text-secondary);margin-top:8px;line-height:1.6}
+}

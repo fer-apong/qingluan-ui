@@ -1,0 +1,57 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
+/* ============================================================
+   演示样式 · pages
+   ---------------------------------------------------------
+   仅服务于「页面形态」页的演示舞台：给四个形态一个边界，
+   让读者看清「这是整页的排列」，而不是四个孤立的组件。
+
+   ⚠️ 这里只定义舞台与「分组小标题」两件演示件。
+      形态内部的间距、分栏、字段排列全部用发布类
+      （.row / .col / .col-auto / .stack / .card--pad）——
+      演示里自造类名的话，读者照抄骨架时那些类在他项目里不存在。
+
+   正式项目不引入这个目录。规范样式在 src/styles/。
+   ============================================================ */
+
+/* 舞台：左边框标出作用范围，与「排版」页的 .tsdemo 同一语言。
+   不加背景色 —— 会与形态内部的 .card / .surface 打架。 */
+.shapedemo {
+  margin-top: 16px;
+  padding: 20px 20px 20px 24px;
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--border-brand);
+  border-radius: var(--radius-media);
+  overflow-x: auto;
+}
+
+/* 舞台内的最大宽度：真实后台的内容列很少铺满视口。
+   限到 760px 是为了让「字段纵向排列」「描述列表两列」看得出来 ——
+   铺满演示格以后所有形态都变成一条横线，什么都演示不到。 */
+.shapedemo__stage {
+  max-width: 760px;
+}
+
+/* 设置页的分组小标题。
+   ⚠️ 它不是发布类，故意不放进 src/styles —— 分组标题该用 h2 还是 h3
+      取决于页面在整站的层级，库不替使用方猜。
+      演示里用 h3（它在 UiPageHead 的标题之下），样式与「页面形态」页
+      第 05 节给出的那段 CSS 逐字一致，读者照抄即得同一效果。 */
+.settings__group {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+}

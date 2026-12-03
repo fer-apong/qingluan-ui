@@ -1,0 +1,952 @@
+/* ============================================================
+   浮层与页面结构组件
+   ─────────────────────────────────────────────────────────
+   这一批是「必须封成组件」的部分：它们需要焦点管理、aria、
+   键盘交互、滚动锁。纯 CSS 写法覆盖不全，每个项目自己写都会写错。
+
+   样式全部落在 @layer components（由 index.css 声明）。
+
+   命名见 ARCHITECTURE.md §5：
+     site-header  产品页头（logo + 主导航 + 操作区）
+     page-head    页面标题区（h1 + 导语）
+     card / modal / drawer / popover / dropdown / toast
+   ============================================================ */
+
+/* ============================================================
+   Modal —— 模态对话框
+   ─────────────────────────────────────────────────────────
+   结构由 <dialog> 承担（原生 top-layer + Esc + 焦点管理的基础），
+   但焦点陷阱与滚动锁仍由组件补上 —— 原生只在 showModal 时
+   把焦点移到 dialog 内，Tab 循环仍会跑出去。
+
+   为什么不用 div + 固定定位：
+   原生 <dialog> 的 showModal() 会进入 top-layer，天然高于任何
+   z-index，不需要我们维护层叠数值；而且 ::backdrop 是浏览器
+   提供的，不必自己写一层遮罩。
+   ============================================================ */
+
+.modal {
+  /* 重置浏览器对 dialog 的默认样式 */
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  color: var(--text-body);
+  box-shadow: var(--shadow-modal);
+  width: min(560px, calc(100vw - var(--space-8) * 2));
+  /* ⚠️ dvh 不是 vh：手机键盘弹出时 vh 不变、可见区变小，
+     长表单的底部按钮会被键盘顶到看不见的地方。 */
+  max-height: min(80dvh, 720px);
+  overflow: hidden;
+
+  /* ⚠️ margin: auto 必须显式写。
+     原生 dialog 靠 UA 的 `margin: auto` 在 inset: 0 里居中，
+     而 base.css 的 `* { margin: 0 }` 写进了作者层 ——
+     作者样式稳定赢过 UA 样式，于是面板被钉在左上角（实测 top:0 left:0）。
+     写字面值比依赖原生默认值稳。 */
+  margin: auto;
+
+  /* 进场：从下方略抬升 + 淡入。手机档覆盖成完整的贴底滑入。 */
+  animation: modal-in var(--duration-base) var(--ease-standard) both;
+}
+
+.modal--closing {
+  animation: modal-out 160ms var(--ease-standard) both;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes modal-out {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 8px; }
+}
+
+/* ---------- 尺寸档 ----------
+   四档按「内容类型」分，不按像素方便分：
+     sm    一句话确认（删除、退出）
+     md    默认：短表单、说明
+     lg    两列表单、表格、多段内容
+     full  几乎满屏，用于需要对照大量数据的编辑
+   没有任意宽度档 —— 档位之外不存在值，与字号阶梯同一条规矩。 */
+.modal--sm { width: min(400px, calc(100vw - var(--space-8) * 2)); }
+.modal--md { width: min(560px, calc(100vw - var(--space-8) * 2)); }
+.modal--lg { width: min(760px, calc(100vw - var(--space-8) * 2)); }
+.modal--full {
+  width: min(1120px, calc(100vw - var(--space-10) * 2));
+  max-height: min(88dvh, 960px);
+}
+
+/* 打开时不要用 margin:auto 居中 —— 原生 dialog 的居中依赖 UA 样式，
+   在部分版本里会被 width 覆盖。显式写死更稳。 */
+.modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal::backdrop {
+  background: rgba(8, 20, 19, 0.48);
+  /* 遮罩淡入避免生硬出现；减少动效时由 tokens.css 的全局规则压到 0.01ms */
+  animation: modal-backdrop-in var(--motion-move, 180ms) ease-out;
+}
+
+.modal--closing::backdrop {
+  animation: modal-backdrop-out 160ms var(--ease-standard) both;
+}
+
+@keyframes modal-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.modal__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-3);
+}
+
+.modal__heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal__title {
+  font-size: var(--fs-h4);
+  font-weight: var(--fw-semibold);
+  line-height: 1.4;
+  color: var(--text-heading);
+}
+
+/* 标题下一句说明。它是 aria-describedby 的目标 —— 读屏打开时会念
+   这一段，所以只能放「这是什么、要做什么」，不能把整段表单塞进来。 */
+.modal__desc {
+  margin-top: var(--space-1);
+  font-size: var(--fs-ui);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.modal__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--space-5) var(--space-5);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-body);
+}
+
+.modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5) var(--space-5);
+  border-top: var(--border-width) solid var(--border-subtle);
+  background: var(--surface-card);
+}
+
+/* 窄屏：贴底显示，接近原生 action sheet 的手感 */
+@media (max-width: 640px) {
+  .modal {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 90dvh;
+    margin: auto 0 0;
+    /* 贴底时上面两个角比桌面档小一级（16 → 12）。
+       贴底面板的两角是「贴住边缘」的观感，用桌面那档在底部显得过圆。 */
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    /* 手机上是整块从下往上滑出来，12px 的位移看不出来 */
+    animation: modal-sheet-in var(--duration-base) var(--ease-standard) both;
+  }
+
+  .modal--closing {
+    animation: modal-sheet-out 160ms var(--ease-standard) both;
+  }
+
+  @keyframes modal-sheet-in {
+    from { opacity: 0; translate: 0 100%; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes modal-sheet-out {
+    from { opacity: 1; translate: 0 0; }
+    to { opacity: 0; translate: 0 100%; }
+  }
+}
+
+/* ============================================================
+   Drawer —— 侧边抽屉
+   ─────────────────────────────────────────────────────────
+   手机菜单、筛选面板用。也用 <dialog>，理由同上。
+   ============================================================ */
+
+.drawer {
+  padding: 0;
+  border: 0;
+  background: var(--surface-card);
+  color: var(--text-body);
+  box-shadow: var(--shadow-modal);
+  max-width: 100vw;
+  /* dvh 不是 vh：手机上键盘弹出时 vh 不变、可见区变小 */
+  max-height: 100dvh;
+  height: 100dvh;
+  width: min(380px, 90vw);
+  overflow: hidden;
+
+  /* 进场：从贴边那一侧滑入。方向由 .drawer--left / --right 定。 */
+  animation: drawer-in-right var(--duration-base) var(--ease-standard) both;
+}
+
+.drawer--closing {
+  animation: drawer-out-right 160ms var(--ease-standard) both;
+}
+
+@keyframes drawer-in-right {
+  from { opacity: 0; translate: 100% 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes drawer-out-right {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 100% 0; }
+}
+
+.drawer--left {
+  animation-name: drawer-in-left;
+}
+
+.drawer--left.drawer--closing {
+  animation-name: drawer-out-left;
+}
+
+@keyframes drawer-in-left {
+  from { opacity: 0; translate: -100% 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes drawer-out-left {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: -100% 0; }
+}
+
+/* 宽度档：抽屉是「在主内容旁边做事」，三档按内容量分。
+   detail（详情）用 md，筛选表单用 lg，快速操作 sm。 */
+.drawer--sm { width: min(300px, 90vw); }
+.drawer--md { width: min(380px, 90vw); }
+.drawer--lg { width: min(520px, 90vw); }
+
+.drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer::backdrop {
+  background: rgba(8, 20, 19, 0.48);
+  animation: modal-backdrop-in var(--motion-move, 180ms) ease-out;
+}
+
+.drawer--closing::backdrop {
+  animation: modal-backdrop-out 160ms var(--ease-standard) both;
+}
+
+.drawer--right { margin: 0 0 0 auto; }
+.drawer--left { margin: 0 auto 0 0; }
+
+.drawer__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.drawer__heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.drawer__title {
+  min-width: 0;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+}
+
+/* 标题下一句说明。它是 aria-describedby 的目标 —— 读屏打开时会念这一段。 */
+.drawer__desc {
+  margin-top: var(--space-1);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.drawer__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-5);
+}
+
+.drawer__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-top: var(--border-width) solid var(--border-subtle);
+  background: var(--surface-card);
+}
+
+/* 窄屏：占满宽度，从贴边侧滑入。
+   ⚠️ 与宽度档的 min() 不冲突 —— 90vw 在窄屏下已经接近全宽，
+      这里显式设 100vw 是为了消掉那 10% 的缝。 */
+@media (max-width: 640px) {
+  .drawer--sm,
+  .drawer--md,
+  .drawer--lg {
+    width: 100vw;
+    max-width: 100vw;
+  }
+}
+
+/* ============================================================
+   Popover / Dropdown —— 浮层本体
+   ─────────────────────────────────────────────────────────
+   定位由 @floating-ui/vue 计算（坐标写在内联 style 上），
+   这里只管外观。两者共用一套壳，差别在内容语义：
+     popover  任意内容（富文本、表单）
+     dropdown 菜单列表（必须带 role="menu"，键盘走方向键）
+   ============================================================ */
+
+.popover,
+.dropdown__panel {
+  /* floating-ui 返回坐标后写 inline style，这里给初始值兜底 */
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z-overlay);
+  width: max-content;
+  max-width: min(320px, calc(100vw - var(--space-8)));
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  color: var(--text-body);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+}
+
+.popover--plain { padding: 0; }
+
+/* ---------- 进场动画 ----------
+   方向感知：从哪一侧展开，就从哪一侧位移进来。用 data-side（组件按
+   flip 之后的实际方向写入）选动画，所以翻转到上方时动画也跟着翻。
+   只做进场不做出场：菜单是高频操作，「打开→点一项→关」再加 150ms
+   会明显变迟钝；模态框、抽屉那类低频浮层才值得等退场。 */
+.popover,
+.dropdown__panel {
+  animation: popover-in 120ms var(--ease-standard) both;
+}
+
+/* ⚠️ 必须带 .popover / .dropdown__panel 前缀。裸的 [data-side] 会命中
+   页面上任何带这个属性的元素 —— 包括使用方自己的组件。 */
+.popover[data-side="bottom"],
+.dropdown__panel[data-side="bottom"] { animation-name: popover-in-from-top; }
+
+.popover[data-side="top"],
+.dropdown__panel[data-side="top"] { animation-name: popover-in-from-bottom; }
+
+.popover[data-side="right"],
+.dropdown__panel[data-side="right"] { animation-name: popover-in-from-left; }
+
+.popover[data-side="left"],
+.dropdown__panel[data-side="left"] { animation-name: popover-in-from-right; }
+
+@keyframes popover-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popover-in-from-top {
+  from { opacity: 0; translate: 0 -4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes popover-in-from-bottom {
+  from { opacity: 0; translate: 0 4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes popover-in-from-left {
+  from { opacity: 0; translate: -4px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes popover-in-from-right {
+  from { opacity: 0; translate: 4px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.dropdown__panel {
+  min-width: 180px;
+  max-width: 280px;
+  padding: var(--space-1);
+}
+
+/* ---------- 菜单项的内部结构 ----------
+   图标列固定宽，没有图标的项留空位 —— 「有的有图标、有的没有」时
+   标签左边缘才对得齐。这是数据驱动渲染存在的首要理由。 */
+.dropdown__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+}
+
+.dropdown__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 分隔线与分组之间留一点呼吸，但不加粗 —— 菜单里用粗线会把
+   列表切得支离破碎，一眼看下去像多个独立面板。 */
+.dropdown__divider {
+  height: 0;
+  margin: var(--space-1) var(--space-2);
+  border: 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.dropdown__group + .dropdown__group { margin-top: var(--space-1); }
+
+/* 带两行内容的菜单（预置主题这种「色块 + 色名 + 短句」）需要更宽，
+   否则色名与短句都会被挤成两行。 */
+.dropdown__panel:has(.brand-picker__swatch) { min-width: 236px; }
+
+/* 菜单变长（预置主题 16 项）后会在视口高度不足时滚动。
+   滚动容器不要带 overscroll 传递：滚到底时把页面一起带走，
+   用户会以为菜单「滑走了」。 */
+.dropdown__panel {
+  overscroll-behavior: contain;
+}
+
+.dropdown__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  /* 触摸目标：菜单项在触摸设备上要 ≥44px，见下方媒体查询 */
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-body);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dropdown__item:hover:not(:disabled),
+.dropdown__item[data-highlighted] {
+  background: var(--surface-subtle);
+  color: var(--text-heading);
+}
+
+.dropdown__item:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+/* 两种禁用写法都要认：<button disabled>，以及需要保持可聚焦的 aria-disabled。 */
+.dropdown__item:disabled,
+.dropdown__item[aria-disabled="true"] {
+  color: var(--text-muted);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.dropdown__item--danger { color: var(--color-error-text); }
+.dropdown__item--danger:hover { background: var(--color-error-bg); }
+
+/* 菜单的分组标题。不可聚焦、不可点，只给列表一个名字。 */
+.dropdown__label {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* 预置主题菜单：色块 + 色名 + 一句意象短句 + 当前项勾选。
+   色块用行内 style 写死各预置的主色 —— 它展示的是「那个主题是什么颜色」，
+   不能跟随当前主题变，否则所有色块会变成同一种颜色。
+
+   副行放短句而不是色值：色值对使用方没有决策价值，而空着又会让
+   每一项显得单薄。短句同时也是一条记忆线索 —— 十三项里挑颜色时，
+   「雨过天青，瓷从窑里醒」比 #41B5C2 更容易被认出来。 */
+.brand-picker__swatch {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.brand-picker__text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.brand-picker__name { font-weight: 500; }
+
+/* 默认槽的色块：色值就是 --color-primary-default（项目自己生成的主色）。
+   这个变量由生成器写在 :root，预置块不会覆盖它 —— 所以切到任何预置后，
+   这一格仍然显示「我的色」而不是当前预置的颜色。 */
+.brand-picker__swatch--default {
+  background:
+    linear-gradient(
+      135deg,
+      var(--color-primary-default) 0 62%,
+      var(--surface-card) 62% 100%
+    );
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12),
+    0 0 0 1px var(--border-subtle);
+}
+
+.brand-picker__line {
+  /* 12px 而不是 --fs-xs（10px）：这是一整句话，不是刻度数字。
+     色阶上的微型字可以 10px，成句的说明在 10px 下几乎读不出来。
+     颜色用 --text-secondary 而不是写死的灰：它在深色模式会换成浅字，
+     写死 #6b6b6b 压深色卡面只有 2.56:1。 */
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.brand-picker__check { color: var(--text-brand); }
+
+.dropdown__sep {
+  height: var(--border-width);
+  margin: var(--space-1) 0;
+  background: var(--border-subtle);
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .dropdown__item { min-height: 44px; }
+}
+
+/* ============================================================
+   Toast —— 轻提示
+   ─────────────────────────────────────────────────────────
+   固定定位在视口右下，同时最多 3 条。
+   用 aria-live="polite"（不是 assertive）：assertive 会打断
+   读屏用户正在读的内容，只有紧急错误才该用。
+   ============================================================ */
+
+.toast-region {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+/* 内层：给离场中的条目提供定位上下文 */
+.toast-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.toast {
+  /* 提示条本身要能接收鼠标（悬停暂停），所以把外层的 none 收回来 */
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 240px;
+  max-width: 380px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid var(--border-subtle);
+  /* ⚠️ 这里不能用 --text-inverse：它在深色模式下会翻成深色
+     （#0a0a0a），而 --surface-dark 在两种模式下都是深色 ——
+     结果是深底配深字，完全读不出来。
+     Toast 的底色恒为深色，文字就恒为浅色，不要跟随主题翻转。 */
+  background: var(--surface-dark);
+  color: var(--color-neutral-0);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  pointer-events: auto;
+}
+
+.toast--success { border-left: 3px solid var(--color-success-main); }
+.toast--warning { border-left: 3px solid var(--color-warning-main); }
+.toast--error   { border-left: 3px solid var(--color-error-main); }
+.toast--info    { border-left: 3px solid var(--color-info-main); }
+
+.toast__text { flex: 1; min-width: 0; }
+
+/* 标题 + 说明的两段式。只写「出错了」用户不知道该怎么办，
+   所以提示应当是「短标题 + 一句解释」。 */
+.toast__title {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  line-height: 1.4;
+}
+
+.toast__desc {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  opacity: 0.8;
+}
+
+.toast__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -2px -4px -2px 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+.toast__close:hover { opacity: 1; background: rgba(255, 255, 255, 0.12); }
+.toast__close:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+
+/* ---------- 进出场动画 ----------
+
+   ⚠️ 时长必须与 UiToast 里 TransitionGroup 的预期一致 ——
+      Vue 自己按 CSS 的 transition-duration 决定何时真正移除节点，
+      所以只写 CSS 就够，但**两条都要写**：进场与离场。
+      只写进场时，删除会瞬间消失（Vue 找不到可等的过渡）。
+
+   ⚠️ 离场时高度要收起来。只做 opacity 的话，条目在淡出的那 180ms 里
+      仍占着位置，下面的条目要等它彻底消失才动 —— 看起来像卡了一下。
+      grid-template-rows: 0fr 是当下唯一不用写死高度的做法。 */
+.toast {
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.toast-enter-active,
+.toast-leave-active {
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+/* 离场时同时收高度：让下面的条目立刻上移，而不是等 DOM 移除 */
+.toast-leave-active {
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+
+/* 队列移动时（中间一条被移除）剩下的条目平滑上移 */
+.toast-move {
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+/* 减少动效：直接出现与消失，不做位移 */
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter-from,
+  .toast-leave-to {
+    transform: none;
+  }
+
+  .toast,
+  .toast-enter-active,
+  .toast-leave-active,
+  .toast-move {
+    transition-duration: 1ms;
+  }
+}
+
+@media (max-width: 640px) {
+  .toast-region { left: var(--space-4); right: var(--space-4); bottom: var(--space-4); }
+  .toast { max-width: none; }
+}
+
+/* ============================================================
+   Lightbox —— 图片灯箱
+   ---------------------------------------------------------
+   全黑满屏、无标题栏无底栏。与 .modal 共用「原生 dialog + 焦点陷阱
+   + 滚动锁」的基座，但形态完全不同（见 UiLightbox 顶部注释）。
+
+   ⚠️ 退回按钮 / 图片的用户手势都由原生 dialog 的 ::backdrop 承接，
+      不需要自己画遮罩层 —— 自画一层还得处理 z-index 与点击穿透。
+   ============================================================ */
+
+.lightbox {
+  --lightbox-motion: 180ms;
+
+  width: 100%;
+  max-width: 100vw;
+  max-height: 100dvh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+/* ⚠️ 0.94 → 0.97。实测采样：0.94 时被遮住的页面文字在 9% 亮度下
+   仍能辨认轮廓（rgb(23,24,24) 的侧栏），读者会不自觉地去读背景。
+   灯箱的任务是「只看这张图」，所以压到几乎全黑。
+   ⚠️ 不用纯黑：纯黑与图片的边界会消失，卡片圆角看不出来。 */
+.lightbox::backdrop {
+  background: rgba(8, 10, 10, 0.97);
+}
+
+/* 满屏容器本身不接收点击（点到图片以外的地方要能关），
+   所以背景由 ::backdrop 承担，内容区自己管自己的点击 */
+.lightbox__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  gap: var(--space-3);
+  animation: lightbox-in var(--lightbox-motion) var(--ease-out);
+}
+
+.lightbox--closing .lightbox__inner {
+  animation: lightbox-out var(--lightbox-motion) var(--ease-in) forwards;
+}
+
+@keyframes lightbox-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes lightbox-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+.lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--control-h-sm);
+  flex: none;
+}
+
+/* 计数用等宽数字：从「3 / 7」跳到「4 / 7」时两位数的宽度不变 */
+.lightbox__count {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.lightbox__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.lightbox__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-h-sm);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--control-radius-sm);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: var(--fs-ui);
+  cursor: pointer;
+  transition: background-color var(--motion-color), border-color var(--motion-color);
+}
+
+.lightbox__btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.lightbox__btn:focus-visible {
+  outline: 0;
+  border-color: var(--color-neutral-0);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28);
+}
+
+/* 图片视口：
+   ⚠️ 不写 width: 100% —— 只给 max-width / max-height 时浏览器取
+      min(自然尺寸, 上限)，小图不会被放大糊掉。
+   ⚠️ 普通图 object-fit: contain（完整显示、不裁）；
+      超长图把高度上限去掉、容器纵向滚动。 */
+/* ⚠️ 两种态（适应 / 原尺寸）必须用同一套布局，否则切态时图片会跳。
+   实测：原先适应态是 flex + align-items: center（垂直居中）、
+   切到 --scroll 变成 display: block（顶对齐）—— 一张本来就小于容器的图，
+   点了「原尺寸」尺寸没变、位置却跳了 216px（正好是居中空档的一半）。
+   读者会以为图片被移动了。
+
+   现在两态都用 flex 居中，只有 overflow-y 与滚动条不同。 */
+.lightbox__viewport {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* ⚠️ 只加「能滚」，**不改 display** —— 改 display 会让居中失效。
+   但必须把垂直对齐从 center 改成 flex-start：图片比容器高时，
+   center 会把它上下各裁掉一截（实测顶部超出 26px，标题被切掉）；
+   而顶对齐时从顶部开始、下方溢出部分可滚。
+
+   ⚠️ 这一条只在「图片溢出」时生效（由 --scroll 类控制），
+      所以不会影响「图比容器矮时的居中」—— 两态的视觉不会跳。 */
+.lightbox__viewport--scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-items: flex-start;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.36) transparent;
+}
+
+.lightbox__viewport--scroll::-webkit-scrollbar { width: 8px; }
+.lightbox__viewport--scroll::-webkit-scrollbar-track { background: transparent; }
+.lightbox__viewport--scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.36);
+  border-radius: var(--radius-pill);
+}
+
+.lightbox__img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  height: auto;
+  width: auto;
+  object-fit: contain;
+}
+
+/* 超长图 / 原尺寸：去掉高度上限，让容器纵向滚动。
+   ⚠️ 这里**不能**借时间线的变量 —— 灯箱是独立资产，
+      引 --timeline-image-max-h 会让它离开时间线就失效（实测：高度塌掉）。
+   ⚠️ 仍然只写 max-width、不写 width: 100% —— 小图不放大。
+      超长图与「点开原尺寸」共用这一条：两者都是「不要缩小，
+      超出的部分滚动看」。 */
+/* 可点击的图：光标提示能切尺寸。
+   ⚠️ 两种态都要有反馈：
+       适应态 → zoom-in（点了变大）
+       原尺寸态 → zoom-out（点了缩回适应）
+      只写一种的话，切到原尺寸后光标还在说「点我放大」，
+      而它其实会缩小 —— 与动作相反的提示比没有更糟。 */
+.lightbox__img--interactive {
+  cursor: zoom-in;
+}
+
+.lightbox__img--interactive[aria-pressed="true"] {
+  cursor: zoom-out;
+}
+
+.lightbox__img--interactive:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.32);
+}
+
+.lightbox__img--long {
+  max-width: 100%;
+  max-height: none;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+}
+
+.lightbox__caption {
+  flex: none;
+  margin: 0 auto;
+  max-width: 72ch;
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.78);
+  text-align: center;
+}
+
+/* 左右切换：贴在视口两侧，垂直居中。窄屏下压到边缘外一点，
+   尽量少遮图。 */
+.lightbox__nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--color-neutral-0);
+  cursor: pointer;
+  transition: background-color var(--motion-color);
+}
+
+.lightbox__nav:hover { background: rgba(255, 255, 255, 0.24); }
+.lightbox__nav:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.32);
+}
+
+.lightbox__nav--prev { left: var(--space-2); }
+.lightbox__nav--next { right: var(--space-2); }
+
+@media (max-width: 640px) {
+  .lightbox__inner { padding: var(--space-2); }
+  .lightbox__nav--prev { left: var(--space-1); }
+  .lightbox__nav--next { right: var(--space-1); }
+}
+
+/* 减少动效：不做淡入淡出，直接出现 */
+@media (prefers-reduced-motion: reduce) {
+  .lightbox__inner,
+  .lightbox--closing .lightbox__inner {
+    animation-duration: 1ms;
+  }
+}

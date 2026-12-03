@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSwitch 开关 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSwitch 开关</p>
+  </div>
+
+  <div class="component-doc" data-component="switch">
+<h1>UiSwitch 开关</h1>
+<p class="sub">二值状态，改动立即生效，不需要点保存。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">标签在开关<b>右侧</b> —— 它说明的是「这个开关控制什么」，读起来像一句陈述。每种形式都配有产出它的代码，左右并排；窄屏时自动上下堆叠。</p>
+<h3 id="h3-开启">开启</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="switch-md"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSwitch v-model=&quot;notify&quot; label=&quot;接收订单通知&quot; /&gt;</pre></div></div>
+<h3 id="h3-关闭">关闭</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="switch-off"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSwitch v-model=&quot;publish&quot; label=&quot;公开联系方式&quot; /&gt;</pre></div></div>
+<h3 id="h3-小号-32px">小号 · 32px</h3>
+<p class="sub">用于表格行内、列表项这类紧凑位置。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="switch-sm"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSwitch v-model=&quot;compact&quot; label=&quot;紧凑模式&quot; size=&quot;sm&quot; /&gt;</pre></div></div>
+<h3 id="h3-错误态">错误态</h3>
+<p class="sub">开关本身没有「非法值」，但表单提交失败时仍需要指出这一项 —— 传 <code>error</code> 显示错误行。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="switch-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSwitch v-model=&quot;agreed&quot; label=&quot;必须同意&quot; error=&quot;需要同意后才能继续&quot; /&gt;</pre></div></div>
+<h3 id="h3-禁用-关闭">禁用 · 关闭</h3>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="switch-disabled-off"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSwitch v-model=&quot;locked&quot; label=&quot;已锁定&quot; disabled /&gt;</pre></div></div>
+<h3 id="h3-禁用-开启">禁用 · 开启</h3>
+<p class="sub">表示「当前已开启且不允许改」，比如由更高权限设定的开关。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="switch-disabled-on"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSwitch v-model=&quot;forced&quot; label=&quot;强制开启&quot; disabled /&gt;</pre></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<p class="sub"><code>v-model</code> 绑一个 <code>boolean</code>：<code>true</code> 是开、<code>false</code> 是关。</p>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiSwitch } from &quot;ui-standards&quot;;
+
+const notify = ref(true);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiSwitch v-model=&quot;notify&quot; label=&quot;接收订单通知&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>开关和复选框怎么选。</b> 开关是「立即生效」，改动就等于提交，适合设置项；复选框是「待提交」，勾完还要点保存，适合表单。混用会让用户不确定改动什么时候生效。</p>
+<p class="sub"><b><code>label</code> 怎么写。</b> 只写控制对象（「接收订单通知」），不要写成问句（「是否接收订单通知？」）—— 开关本身已经表达了「开 / 关」。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>modelValue</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">是否开启（配 <code>v-model</code>）</td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">开关右侧的文字</td></tr><tr><td data-label="属性"><code>hint</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">帮助文字，显示在开关下方</td></tr><tr><td data-label="属性"><code>error</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">错误文字。非空时标红并设 <code>aria-invalid</code></td></tr><tr><td data-label="属性"><code>size</code></td><td data-label="类型"><code>&quot;sm&quot; | &quot;md&quot;</code></td><td data-label="默认"><code>&quot;md&quot;</code></td><td data-label="说明">小号 32px / 默认 40px</td></tr><tr><td data-label="属性"><code>disabled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">禁用</td></tr><tr><td data-label="属性"><code>name</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">—</td><td data-label="说明">表单字段名</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<h3 id="h3-事件">事件</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="事件"><table class="table table--cards"><caption class="u-sr-only">事件</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:modelValue</code></td><td data-label="参数"><code>(value: boolean)</code></td><td data-label="触发时机">点击开关、或键盘切换时</td></tr><tr><td data-label="事件"><code>change</code></td><td data-label="参数"><code>(value: boolean)</code></td><td data-label="触发时机">与上一个同一时刻发出</td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;UiSwitch v-model=&quot;notify&quot; label=&quot;接收订单通知&quot; @change=&quot;savePref&quot; /&gt;</pre>
+<pre class="lang-ts">function savePref(value: boolean) {
+  // 每次拨动都会走到这里，可以直接发请求 —— 开关是「立即生效」的语义
+  localStorage.setItem(&quot;notify&quot;, String(value));
+}</pre>
+<h3 id="h3-插槽">插槽</h3>
+<p class="sub"><b>标签可以用默认插槽替换</b>，用于在文字旁放图标或补充说明：</p>
+<pre class="lang-vue">&lt;UiSwitch v-model=&quot;notify&quot;&gt;
+  &lt;UiIcon name=&quot;bell&quot; :size=&quot;16&quot; /&gt; 接收订单通知
+&lt;/UiSwitch&gt;</pre>
+<p class="sub">除默认插槽外没有其他插槽，也没有替换开关本体的入口。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>没有「不确定」状态。</b> 只有开 / 关两态。需要三态（如「部分选中」）请用<code>UiCheckboxGroup</code> 自己组合。</li><li><b>不做二次确认。</b> 拨动即生效。危险操作（如「关闭全部通知」）要么在 <code>error</code> 里说清后果，要么改成复选框 + 保存按钮。</li><li><b>开关本体不可替换。</b> 尺寸只有 <code>sm</code> / <code>md</code> 两档，颜色跟随品牌色，不提供自定义。</li><li><b>点 <code>hint</code> 与 <code>error</code> 不切换。</b> 只有开关本身与 <code>label</code> 文字在同一个 <code>&lt;label&gt;</code> 里；提示文字在外面，点它没有反应。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>点击开关或其右侧文字</b>都能切换。</li><li><b><code>Space</code></b> 切换；<code>Tab</code> 聚焦、<code>Shift + Tab</code> 离开。焦点环在开关轨道外圈。</li><li><b>读屏</b>播报为「开关」而不是「复选框」—— 组件用了 <code>role=&quot;switch&quot;</code>。</li><li><b>关闭态也会被念出</b>，不会因为视觉上是灰的就被跳过。</li><li><b>禁用态</b>不可聚焦，Tab 会跳过；<code>disabled</code> 时不会触发 <code>change</code>。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

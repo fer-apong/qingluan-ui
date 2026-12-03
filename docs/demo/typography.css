@@ -1,0 +1,193 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
+/* ============================================================
+   演示样式 · typography
+   ─────────────────────────────────────────────────────────
+   仅服务于本页的演示件（色板、栅格可视化、层级示意图等）。
+   正式项目不引入这个目录。
+
+   规范样式在 src/styles/ —— 改设计值去那里，不要在这里加。
+   ============================================================ */
+
+/* 字体栈列表 */
+.stack{margin-top:16px;border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden}
+.stack .row{display:grid;grid-template-columns:28px 1fr 220px;gap:14px;align-items:center;padding:13px 20px;border-bottom:1px solid var(--border-subtle);font-size:var(--fs-ui)}
+.stack .row:last-child{border-bottom:0}
+.stack .row .n{font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--text-secondary)}
+.stack .row .f{font-weight:600;color:var(--text-heading);font-family:var(--font-mono);font-size:var(--fs-ui)}
+.stack .row .why{font-size:var(--fs-sm);color:var(--text-secondary);text-align:right}
+.stack .row.hi{background:var(--surface-tint)}
+.stack .row.hi .f,.stack .row.hi .why{color:var(--text-brand)}
+.stack .row.fb .f{color:var(--text-secondary);font-weight:500}
+
+/* 选字机制 —— 按「汉字 / 英文 / 数字」分组，每组只标一次来源。
+   逐字标注会把说明挤成一排小字，读不出重点；分组后一眼能看出
+   「这三类字符分别落到了哪个字体」。
+
+   文字色刻意用固定的深档（primary-900 / neutral-800），不用
+   --text-on-tint：深色模式下 primary-100 仍是浅色，而
+   --text-on-tint 会翻成浅色字，压在浅底上就看不清了。 */
+.mech{margin-top:16px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:14px;padding:22px}
+.mech .seq{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}
+.mech .grp{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;padding:13px 15px 11px;border-radius:12px;border:1px solid transparent}
+/* 三张对比卡用「浅底 / 中底 / 无底」区分，全部走语义 token ——
+   固定色阶在深色模式下不会翻转，卡片会变成浅底浅字。 */
+.mech .grp--zh{background:var(--surface-tint-2);border-color:transparent;color:var(--text-on-tint)}
+.mech .grp--lat{background:var(--surface-subtle);border-color:var(--border-subtle);color:var(--text-heading)}
+.mech .grp--num{background:var(--surface-subtle);border-color:var(--border-subtle);color:var(--text-heading)}
+.mech .grp__chars{display:flex;font-size:var(--fs-h2);line-height:1.25;letter-spacing:.02em}
+/* 中文补偿 25 个单位：同一字重下汉字的竖笔比拉丁细约 12%
+   （实测 400 档：中文 0.075em、Geist 0.085em），
+   抬到 425 后两者竖笔都是 0.085em，并排看才等粗。
+   两个字体都是可变字体，所以能取 425 这种非标准档位。 */
+.mech .grp--zh .grp__chars{font-weight:425}
+.mech .grp__meta{display:flex;flex-direction:column;gap:2px;font-family:var(--font-mono);font-size:var(--fs-sm);line-height:1.5}
+.mech .grp__meta b{font-size:var(--fs-xs);font-weight:600;letter-spacing:.08em;opacity:.75}
+.mech .grp--zh .grp__meta{color:var(--text-on-tint)}
+.mech .grp--lat .grp__meta{color:var(--text-secondary)}
+.mech .grp--num .grp__meta{color:var(--text-secondary)}
+
+/* 字号阶梯 —— 每行的字号直接读 token，改了 token 字样自动跟着变，
+   不会出现「文档写 16、实际渲染 15」这种漂移。 */
+.fs{margin-top:16px;border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden;background:var(--surface-card)}
+.fs__group{padding:10px 20px;background:var(--surface-subtle);border-bottom:1px solid var(--border-subtle);font-size:var(--fs-sm);font-weight:600;color:var(--text-heading);letter-spacing:.02em}
+.fs__group span{font-weight:400;color:var(--text-secondary);margin-left:8px}
+/* 四列：token 名 / 视觉示例 / 用在哪 / 怎么写。
+   最后一列是「演示 → 代码」的对应关系，不能省 —— 只有渲染结果没有写法，
+   读者不知道该用什么标签或类。 */
+/* 行内强调：直接渲染真实段落，与下方代码块逐句对应。
+   不另造演示类 —— span 上用的就是发布类本身。 */
+.textdemo{margin-top:16px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:14px;padding:22px}
+.textdemo__lab{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-secondary);letter-spacing:.04em;margin-bottom:14px}
+/* 不在这里写 font-size / line-height —— 演示样式未进 @layer，
+   写了会压过 .page-head__lead 这类发布类，演示就与代码不符。
+   正文的字号与行高由 base.css 继承下来。 */
+.textdemo p + p{margin-top:var(--space-4)}
+.textdemo--hero{padding:28px 24px 26px}
+.textdemo--hero .btn{margin-top:var(--space-5)}
+/* 这是「在项目里加一个修饰类」的示范：值来自页面上的代码块，
+   不是发布类。演示区必须用同一份定义，否则看到的效果和代码对不上。 */
+.display-title{font-size:var(--fs-display);line-height:var(--lh-display);font-weight:var(--fw-semibold);letter-spacing:-.02em}
+@media(max-width:767px){.display-title{font-size:var(--fs-h1);line-height:1.2}}
+
+/* 字重夹取：同一段字、同一字号，只有 font-weight 不同。
+   200 与 400 必须长得一样、900 与 700 必须长得一样，才证明「被夹到边界」。 */
+.wproof{display:grid;grid-template-columns:46px 1fr 230px;gap:16px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--border-subtle)}
+.wproof:last-child{border-bottom:0}
+.wproof__k{font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--text-brand);font-weight:600}
+.wproof__v{font-size:28px;line-height:1.3;color:var(--text-heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wproof__r{font-size:var(--fs-sm);color:var(--text-secondary);text-align:right}
+@media(max-width:900px){
+  .wproof{grid-template-columns:46px 1fr}
+  .wproof__r{grid-column:2;text-align:left}
+}
+
+/* 等宽栈对比：左边是 ✗ 的声明，右边是同一段文字的实际字形 */
+.monopair{display:grid;grid-template-columns:22px 250px 1fr 250px;gap:16px;align-items:center;padding:11px 0;border-bottom:1px solid var(--border-subtle)}
+.monopair:last-child{border-bottom:0}
+.monopair__tag{font-weight:600;color:var(--color-error-main)}
+.monopair:last-child .monopair__tag{color:var(--color-success-main)}
+.monopair__decl{font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--text-secondary);overflow-wrap:anywhere}
+.monopair__sample{font-size:var(--fs-body);color:var(--text-body)}
+/* 两个样本同字号，只差字体栈 —— 否则看到的是大小差异，不是字形差异 */
+.mono-bad{font-family:monospace}
+.mono-good{font-family:var(--font-mono)}
+.monopair__why{font-size:var(--fs-sm);color:var(--text-secondary)}
+@media(max-width:900px){
+  .monopair{grid-template-columns:22px 1fr;gap:6px 10px}
+  /* 样张与说明都要显式落到第二列：四个子项里只有 why 显式放置时，
+     sample 会按自动流掉进 22px 的图标列 —— 一字一行竖排
+     （真机 390 实测踩到；宽屏四列无此问题）。 */
+  .monopair__sample{grid-column:2}
+  .monopair__why{grid-column:2}
+}
+
+.fs__row{display:grid;grid-template-columns:150px 1fr 190px 210px;gap:18px;align-items:baseline;padding:15px 20px;border-bottom:1px solid var(--border-subtle)}
+.fs__row:last-child{border-bottom:0}
+.fs__meta{display:flex;flex-direction:column;gap:3px}
+.fs__meta code{font-family:var(--font-mono);font-size:var(--fs-sm);background:none;padding:0;color:var(--text-brand);font-weight:600}
+.fs__meta span{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-secondary);letter-spacing:.02em}
+.fs__demo{color:var(--text-heading);min-width:0;overflow-wrap:anywhere}
+.fs__demo .lat{color:var(--text-secondary);font-weight:400}
+.fs__use{font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.6;text-align:right}
+.fs__use code{font-size:var(--fs-xs)}
+/* 写法列：等宽、可换行，与示例同高对齐 */
+.fs__code{font-family:var(--font-mono);font-size:var(--fs-xs);line-height:1.65;color:var(--text-secondary);overflow-wrap:anywhere}
+.fs__code b{color:var(--text-brand);font-weight:600}
+@media(max-width:1100px){
+  .fs__row{grid-template-columns:140px 1fr 190px;gap:14px}
+  .fs__code{grid-column:1/-1;padding-top:8px;border-top:1px dashed var(--border-subtle)}
+}
+@media(max-width:900px){
+  .fs__row{grid-template-columns:1fr;gap:6px;padding:14px 18px}
+  .fs__meta{flex-direction:row;align-items:baseline;gap:10px}
+  .fs__use{text-align:left}
+  .fs__code{grid-column:auto}
+}
+
+/* 字重 —— 同一个字重在两个字号下各看一遍：
+   大字号看笔画形态，小字号看会不会糊。 */
+.wrow{display:flex;flex-direction:column;margin-top:12px}
+/* 两列：字重标记 / 视觉示例。
+   「该怎么写」不放在这里 —— 字重不是独立类，
+   一档字重对应多个元素，写成标签清单反而看不清。见下方 .wmap。 */
+.wrow .w{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--border-subtle)}
+.wrow .w:last-child{border-bottom:0}
+.wrow .w .tag{font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--text-secondary)}
+.wrow .w .big{font-size:var(--fs-h4);color:var(--text-heading)}
+.wrow .w .small{font-size:var(--fs-ui);color:var(--text-body);margin-top:4px}
+@media(max-width:700px){ .wrow .w{grid-template-columns:1fr;gap:4px} }
+
+/* 字重落到哪些真实控件上。
+   这里不造假文字：每一格都是发布类本身，粗细就是它出厂的样子。 */
+.wmap{margin-top:14px;border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden}
+.wmap__row{display:grid;grid-template-columns:170px 1fr 240px;gap:18px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border-subtle);background:var(--surface-card)}
+.wmap__row:last-child{border-bottom:0}
+.wmap__k{display:flex;align-items:center;gap:9px}
+.wmap__k .tag{font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--text-secondary)}
+.wmap__k code{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-brand);font-weight:600}
+.wmap__demo{display:flex;flex-wrap:wrap;align-items:center;gap:16px;min-width:0}
+.wmap__note{font-size:var(--fs-sm);line-height:1.6;color:var(--text-secondary)}
+.wmap__p{font-size:var(--fs-body);color:var(--text-body)}
+.wmap__input{width:auto;min-width:150px;flex:0 1 auto}
+.wmap__h{font-size:var(--fs-h4);line-height:1.4;font-weight:var(--fw-semibold);color:var(--text-heading)}
+/* 真实表格：th 与 td 的字重由发布样式给出，这里只裁尺寸塞进一行 */
+.wmap__mini{border-collapse:collapse;font-size:var(--fs-ui)}
+.wmap__mini th,.wmap__mini td{padding:6px 11px;white-space:nowrap}
+/* 700 那行的每个示例都带一句说明：粗的是整块还是只有那个小方块 */
+.wmap__demo--badges{align-items:flex-start;gap:22px}
+.wmap__badge{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.wmap__cap{font-size:var(--fs-xs);line-height:1.5;color:var(--text-secondary)}
+@media(max-width:1023px){
+  .wmap__row{grid-template-columns:1fr;gap:10px}
+  .wmap__note{text-align:left}
+}
+
+/* 状态卡 */
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:16px}
+.stat .s{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:15px 17px}
+.stat .s .k{font-size:var(--fs-xs);color:var(--text-secondary)}
+/* 指标卡的值是「思源 ✓」「14 个」这类中英混排结论，不是代码 ——
+   用无衬线字体 + 等宽数字。套等宽字体的话中文会掉到宋体，
+   而这里恰恰是在讲字体，出现一个宋体的「思源」最刺眼。 */
+.stat .s .v{font-size:var(--fs-h4);font-weight:600;color:var(--text-heading);font-variant-numeric:tabular-nums;margin-top:5px;letter-spacing:-.02em}
+.stat .s .d{font-size:var(--fs-sm);color:var(--text-secondary);margin-top:2px}
+
+@media(max-width:900px){
+  .stack .row{grid-template-columns:24px 1fr;gap:10px}
+  .stack .row .why{grid-column:2;text-align:left}
+  .tsrow{grid-template-columns:84px 1fr;gap:12px}
+  .tsrow .spec{display:none}
+}
+}

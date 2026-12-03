@@ -1,0 +1,1168 @@
+/* ============================================================
+   页面结构组件
+   ─────────────────────────────────────────────────────────
+   这一批是规范页里已经讲清楚、但没有落成可复用代码的部分：
+   页头、导航、页脚、页面标题区、卡片、长文排版。
+
+   命名区分（ARCHITECTURE.md §5）：
+     site-header  产品级页头：logo + 主导航 + 操作区
+     site-footer  产品级页脚：品牌区 + 链接栏 + 版权
+     page-head    页面标题区：h1 + 导语
+   ============================================================ */
+
+/* ============================================================
+   PageHead —— 页面标题区
+   ============================================================ */
+
+.page-head {
+  padding: var(--space-12) 0 var(--space-2);
+}
+
+.page-head__title {
+  font-size: var(--fs-h1);
+  line-height: 1.2;
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.015em;
+  color: var(--text-heading);
+}
+
+.page-head__lead {
+  max-width: 64ch;
+  margin-top: var(--space-3);
+  font-size: var(--fs-lead);
+  line-height: var(--lh-body);
+  color: var(--text-secondary);
+}
+
+.page-head__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.page-head__meta b {
+  color: var(--text-heading);
+  font-weight: var(--fw-semibold);
+}
+
+/* 内页的紧凑头部：上方留白减半 */
+.page-head--compact { padding-top: var(--space-8); }
+
+@media (max-width: 767px) {
+  .page-head { padding-top: var(--space-8); }
+  .page-head__title { font-size: var(--fs-h2); }
+  .page-head__lead { font-size: var(--fs-body); }
+  .page-head--compact { padding-top: var(--space-6); }
+}
+
+/* ============================================================
+   SiteHeader —— 产品页头
+   ─────────────────────────────────────────────────────────
+   三种形态（layout 规范 §09）：
+     单行式    logo + 主导航 + 操作区，一行放下
+     两行式    品牌行 + 主导航行
+     三层式    工具条 + 品牌行 + 主导航行
+
+   ⚠️ 页头用 position: relative，不用 fixed。
+      需求是「页头随页面滚走、只留主导航吸顶」——
+      fixed 的层永远停在视口上，做不到「滚走」。
+      主导航单独用 .site-header__nav + u-sticky。
+   ============================================================ */
+
+.site-header {
+  position: relative;
+  z-index: var(--z-sticky);
+  background: var(--surface-glass, var(--surface-card));
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+/* 浮在 hero 上时（玻璃效果）：页头 absolute，背景透明 */
+.site-header--overlay {
+  position: absolute;
+  inset: 0 0 auto;
+  background: transparent;
+  border-bottom: 0;
+  color: #fff;
+}
+
+/* overlay 的白字必须逐个落到链接上：logo 与导航链接都有自己的显式
+   color（继承翻不动它们），只写上面那条 color:#fff 时「文字转白」
+   只在继承链上成立 —— 实测 logo/链接保持近黑压深色 hero（1.2:1）。
+   hover 的浅灰底块在透明页头上换成半透明白；当前项的品牌色压深色
+   hero 对比度不稳（主色明度跨度大），改用半透明白底块承担强调。 */
+.site-header--overlay .site-header__logo,
+.site-header--overlay .site-nav__link {
+  color: #fff;
+}
+.site-header--overlay .site-nav__link:hover {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+.site-header--overlay .site-nav__link.is-active {
+  color: #fff;
+  background: rgb(255 255 255 / 0.2);
+}
+.site-header--overlay .site-nav__link.is-active:hover {
+  background: rgb(255 255 255 / 0.26);
+  color: #fff;
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 64px;
+}
+
+/* 单行式：导航紧跟品牌、操作区推到最右。
+   gap 只给相邻元素，导航和操作区之间需要留白隔开。 */
+.site-header__inner > .site-nav { margin-left: var(--space-2); min-width: 0; }
+.site-header__inner > .site-header__actions { margin-left: auto; }
+
+/* 三层式的工具条。
+   三段式的层次靠「由小到大」表达：
+     工具条 32px / 12px 字 / 浅底 —— 辅助信息，最弱
+     导航行留白更大 / 14px 字 —— 主入口
+     品牌行 76px / 18px 字 —— 站点身份，最强
+   之前工具条是 40px 且文字与正文同色，只靠一条分隔线区分，
+   三段看上去像同一层的三行。 */
+.site-header__utility {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  height: 32px;
+  font-size: var(--fs-sm);
+  /* 辅助行里的电话、邮箱是正文级文字，不是占位符。 */
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+/* 浮层页头下工具条不铺底色：整块是透明的，单独一条灰带很突兀 */
+.site-header--overlay .site-header__utility {
+  background: transparent;
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* 两行式 / 三层式的品牌行。
+   字号比单行式大一档：这里品牌独占一行，是整块页头里最强的一层。 */
+.site-header__brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: 76px;
+}
+
+.site-header__brand-row .site-header__logo { font-size: var(--fs-lead); }
+
+.site-header__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+  text-decoration: none;
+  white-space: nowrap;
+  /* 长中文会把相邻元素顶出去，必须允许收缩 */
+  min-width: 0;
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+
+/* 主导航（吸顶的那一层）。
+   ⚠️ 必须有上下内边距。导航项自身有 40px 高与圆角，行内不留白时
+      悬停底色的圆角直接压在分隔线上，看起来像「贴纸压住了线」。
+   4px 是「看得出是独立一块」的最小值，再加整行就过高了。 */
+.site-header__nav {
+  padding: var(--space-1) 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+@media (max-width: 767px) {
+  .site-header__inner { height: 56px; }
+  .site-header__brand-row { height: 60px; }
+  .site-header__utility { display: none; }
+}
+
+/* ============================================================
+   SiteNav —— 主导航
+   ─────────────────────────────────────────────────────────
+   变体：
+     .site-nav            产品主导航（窄屏收进抽屉）
+     .site-nav--docs      文档目录（窄屏横向滚动，无二级菜单）
+
+   ⚠️ site-nav--docs 是变体，不是另一套实现：同一结构、
+      同一令牌，只改「窄屏溢出策略」与「无二级菜单」两项。
+   ============================================================ */
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.site-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+
+.site-nav__link:hover {
+  background: var(--surface-subtle);
+  color: var(--text-heading);
+}
+
+/* 当前项：只换文字色，不加底块。
+   ⚠️ 原先是 surface-tint 底 + 8px 圆角。两/三层式里导航行上方紧贴
+      一条分隔线，圆角的弧边与直线相接，视觉上像「贴纸压住了线」。
+      改成品牌色文字 + 加粗：没有边角冲突，也仍然比未选中项明显。
+
+   ⚠️ 不要用下划线补强调：导航行下方就是页头底边，两条线会打架。
+   ⚠️ 必须补 :hover —— 通用的 hover 规则会把字色改成 heading，
+      盖掉品牌色，「这是当前页」当场消失。 */
+.site-nav__link.is-active {
+  color: var(--text-brand);
+  font-weight: var(--fw-semibold);
+}
+
+.site-nav__link.is-active:hover {
+  background: var(--surface-subtle);
+  color: var(--text-brand);
+}
+
+.site-nav__link:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+/* 文档变体：窄屏横向滚动。
+   平级链接多时靠滚动而不是抽屉 —— 十几个链接塞进抽屉反而更难找。 */
+.site-nav--docs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.site-nav--docs::-webkit-scrollbar { display: none; }
+
+@media (max-width: 767px), (pointer: coarse) {
+  .site-nav__link { min-height: 44px; }
+}
+
+/* ============================================================
+   SiteFooter —— 产品级页脚
+   ─────────────────────────────────────────────────────────
+   背景固定 ink-800，文字用中性灰亮端。
+   不用 --surface-dark：它在深色模式下会变成「比页面更亮」的
+   抬升面，页脚反而浮起来，层级是反的。
+
+   配色对照（压 ink-800）：
+     neutral-100 12.3:1 · neutral-300 9.6:1 · neutral-400 7.6:1
+   全部满足正文 4.5:1，深浅两种模式取值相同。
+   ============================================================ */
+
+/* 与正文之间的间距按断点收窄，和页面的垂直节奏同一套刻度。
+   这一段是页脚唯一的下方留白来源 —— 页面容器的最后一个区块
+   通常只有 margin-top，没有下内边距。 */
+.site-footer {
+  margin-top: var(--space-section);
+  padding: var(--space-12) 0 var(--space-8);
+  background: var(--color-ink-800);
+  color: var(--color-neutral-300);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+
+.site-footer__brand {
+  flex: 0 1 320px;
+  min-width: 0;
+}
+
+.site-footer__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-h4);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+  color: var(--color-neutral-100);
+  text-decoration: none;
+}
+
+.site-footer__logo:focus-visible {
+  outline: 0;
+  border-radius: var(--radius-xs);
+  box-shadow: 0 0 0 2px var(--color-neutral-100);
+}
+
+.site-footer__tagline {
+  margin-top: var(--space-3);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-body);
+  color: var(--color-neutral-400);
+}
+
+/* 链接栏：按实际分组数分列。
+   ⚠️ 不要写死 repeat(5, ...)：只有四组时会留一个空列，右半边整片空白 ——
+      「最多五栏」是上限，不是固定值。
+   列数由组件按 groups.length 加修饰类给出（--2 … --5）。用类而不是
+   行内 style：行内样式在 CSP 下会被拦，这个仓库已因此定过规矩
+   （见 .col-center 的注释）。插槽路径没有分组数，回落到 5 列。 */
+.site-footer__cols {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  flex: 1 1 520px;
+  gap: var(--space-8) var(--space-6);
+}
+.site-footer__cols--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.site-footer__cols--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.site-footer__cols--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.site-footer__cols--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+/* 一栏 = 标题 + 若干链接。
+   grid 里它只是普通子项；手机端 .site-footer__cols 转成 flex，
+   需要显式等分（flex: 1 1 0）才不会被内容宽度撑开 —— 见下方 767 档。 */
+.site-footer__col { min-width: 0; }
+
+/* 分组的可访问标题用 <p role="heading" aria-level="2">，不是 <h2>：
+   使用方的全局 h2 规则通常是未分层的，而本文件在 @layer 内 ——
+   未分层样式无论权重多低都会赢，页脚标题会被撑成正文标题字号。
+   保留 role 让读屏仍可按标题跳转，视觉完全由这个类决定。
+
+   标题与链接同字号（14px），靠字重和颜色分层级。不要再把标题
+   降一档到 12px —— 那会小于链接，出现「内容比标题大」的倒挂。 */
+.site-footer__heading {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  line-height: 1.5;
+  color: var(--color-neutral-100);
+}
+
+.site-footer__link {
+  display: block;
+  padding: 3px 0;
+  font-size: var(--fs-ui);
+  line-height: 1.6;
+  color: var(--color-neutral-400);
+  text-decoration: none;
+  transition: color var(--motion-color);
+}
+
+.site-footer__link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-footer__link:focus-visible {
+  outline: 0;
+  border-radius: var(--radius-xs);
+  box-shadow: 0 0 0 2px var(--color-neutral-100);
+}
+
+/* 底栏里的行内链接（授权说明等），不占一整行 */
+.site-footer__link--inline {
+  display: inline;
+  padding: 0;
+}
+
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-10);
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--border-dark);
+  font-size: var(--fs-sm);
+  color: var(--color-neutral-400);
+}
+
+.site-footer__copy {
+  margin: 0;
+}
+
+.site-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-5);
+}
+
+@media (max-width: 1023px) {
+  .site-footer { margin-top: var(--space-section-md); }
+  .site-footer__cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .site-footer {
+    margin-top: var(--space-section-sm);
+    padding: var(--space-10) 0 var(--space-6);
+  }
+  .site-footer__inner { gap: var(--space-8); }
+
+  /* 手机端转 flex，子项 .col 五等分（flex: 1 1 0）。
+     ⚠️ 字号必须降到 12px：14px 下最长的「组件契约」是 56px，
+        360px 视口每栏只有约 50px，会折行。12px 时为 48px，放得下。
+     栏间距收到 8px —— 12px 时每多 4px 间距就少 0.8px 栏宽，
+     这一档的余量本来就只剩 2px。
+     这里必须显式写 display:flex —— 本文件在 components 层，
+     会压过 layout 层 .row 的 display:flex（桌面要 grid）。 */
+  .site-footer__cols {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    flex-basis: 100%;
+    gap: var(--space-5) var(--space-2);
+  }
+  /* 等分后各栏同宽，文字居中才整齐；.col 已带 min-width:0。 */
+  .site-footer__col { flex: 1 1 0; text-align: center; }
+  .site-footer__heading,
+  .site-footer__link { font-size: var(--fs-sm); }
+  .site-footer__bottom { margin-top: var(--space-8); }
+}
+
+/* 320px 这类极窄视口：五等分每栏只剩约 45px，
+   「组件契约」「快速开始」（48px）会折成两行。放弃单行，
+   ／改为每行三栏的三行布局 —— 栏宽回到约 77px，标签都能放下。 */
+@media (max-width: 359px) {
+  .site-footer__col { flex: 1 1 28%; }
+}
+
+/* ============================================================
+   Card —— 内容卡片
+   ─────────────────────────────────────────────────────────
+   surfaces 规范 §05 的「卡片 CARD」配方：
+     圆角 16 · 边框 1px --border-subtle · 内边距 24 · 默认无阴影
+   hover 态去掉边框改用 shadow-card —— 不要在边框上再叠阴影。
+   ============================================================ */
+
+.card {
+  background: var(--surface-card);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.card--pad { padding: var(--space-card); }
+
+.card--interactive {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow var(--motion-move), transform var(--motion-move);
+}
+
+.card--interactive:hover {
+  box-shadow: var(--shadow-card);
+  transform: translateY(-2px);
+}
+
+.card--interactive:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.card--flat { background: transparent; border-color: transparent; }
+
+.card__media {
+  overflow: hidden;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  aspect-ratio: 16 / 9;
+}
+
+.card__media > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card__body { padding: var(--space-card); }
+
+.card__title {
+  /* ⚠️ 显式清零。base.css 的 `* { margin: 0 }` 在 reset 层，而使用方的
+     `h3 { margin-top: … }` 通常不在层里 —— 无层规则稳定赢过分层规则，
+     标题会被顶下一整段距离（文档站实测 24px，卡片顶部看起来像漏了内边距）。 */
+  margin: 0;
+  font-size: var(--fs-h4);
+  line-height: 1.4;
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+}
+
+.card__text {
+  margin-top: var(--space-2);
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.card__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-card) var(--space-card);
+}
+
+/* ⚠️ 卡片自身有内边距时（无媒体区的普通卡片），底栏不能再缩进一次。
+   卡片 .card--pad 已经给了 24px，底栏再来一份就变成 48px ——
+   实测底栏内容比标题多缩进一倍、离底边也远一倍，整块内容"挤在中间"。
+   改为不带内边距 + 一个上间距，与上下两条边的距离都回到 24px。
+   间距用 space-card 而不是 space-4：有媒体区的卡片
+   （正文区 padding-bottom 就是 24）文字到底栏的距离也是 24，两种卡片一致。
+   有媒体区的卡片不套 card--pad，底栏仍走上面那条规则（与正文区对齐）。 */
+.card--pad .card__foot {
+  padding: 0;
+  margin-top: var(--space-card);
+}
+
+/* padded=false：卡片本身、正文区、底栏都不留内边距。
+   ⚠️ 底栏的 padding 是硬编码在 .card__foot 上的，不跟着 padded 走 ——
+      不覆盖这条的话，传了 padded=false 正文贴边、底栏却还缩进，
+      看起来像「下半截被裁了」。 */
+.card--flush .card__body { padding: 0; }
+.card--flush .card__foot { padding: 0; }
+
+/* ============================================================
+   深色面 —— 局部深色区块（不是整页页脚）
+   ─────────────────────────────────────────────────────────
+   页脚用 .site-footer。促销条、报价区这类「页面中间的一块深色」
+   用 .dark-panel：背景取 --surface-dark，描边用半透明白
+   （--ring-dark）—— 深底上再叠深灰边框等于隐形。
+
+   文字压到 neutral-100 / 300，对比度 7.6–12.3:1。
+   ============================================================ */
+
+.dark-panel {
+  padding: var(--space-6);
+  border-radius: var(--radius-card);
+  background: var(--surface-dark);
+  box-shadow: var(--ring-dark);
+  color: var(--color-neutral-100);
+}
+
+.dark-panel__title {
+  font-size: var(--fs-h4);
+  line-height: 1.4;
+  font-weight: var(--fw-semibold);
+  margin-bottom: var(--space-2);
+}
+
+.dark-panel__text {
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+  color: var(--color-neutral-300);
+}
+
+/* ============================================================
+   浅底高亮块 —— 推荐位、摘要、需要「跳出来」的一小段
+   ─────────────────────────────────────────────────────────
+   背景 --surface-tint，文字 --text-on-tint：这一对由生成器
+   保证对比度，不要自己配 foreground。
+   ============================================================ */
+
+.tint-box {
+  padding: var(--space-4);
+  border-radius: var(--radius-media);
+  background: var(--surface-tint);
+}
+
+.tint-box__title {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--text-on-tint);
+}
+
+.tint-box__text {
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+  color: var(--text-body);
+}
+
+/* ============================================================
+   Prose 已拆出为独立资产
+   ─────────────────────────────────────────────────────────
+   见 src/styles/prose.css。它服务于长文本页面（帮助中心、博客），
+   与产品组件是两类东西，所以不与 components 同文件。
+   ============================================================ */
+
+/* ============================================================
+   后台侧边导航（UiSideNav）
+   ------------------------------------------------------------
+   三种形态靠修改变量实现，不写三套规则：
+
+     --side-nav-w        当前宽度
+     --side-nav-pad      左右内边距
+     --side-nav-item-px  单项横向内边距
+
+   mini 只改这几个值 + 隐藏文字，结构完全不变 —— 这样
+   full ↔ mini 切换不会引起 DOM 重建，也不会丢焦点。
+
+   ⚠️ hidden 态用宽度 0 + overflow hidden，而不是 display:none：
+      display:none 会让侧栏内的可聚焦元素全部消失，
+      而使用方通常还要用它做「唤出后自动聚焦第一项」。
+   ============================================================ */
+.side-nav {
+  /* 默认宽度来自公共令牌 —— 使用方的外框按同一个变量预留列宽，
+     这里再写一次 220px 就会变成两份拷贝。 */
+  --side-nav-w: var(--side-nav-width);
+  --side-nav-pad: var(--space-3);
+  --side-nav-item-px: var(--space-2);
+
+  display: flex;
+  flex-direction: column;
+  width: var(--side-nav-w);
+  height: 100%;
+  background: var(--surface-card);
+  border-right: var(--border-width) solid var(--border-subtle);
+  transition: width var(--motion-move);
+}
+
+.side-nav--mini {
+  --side-nav-w: var(--side-nav-width-mini);
+  --side-nav-pad: var(--space-1);
+  --side-nav-item-px: 0;
+}
+
+.side-nav--hidden {
+  --side-nav-w: 0px;
+  --side-nav-pad: 0px;
+  border-right: 0;
+  overflow: hidden;
+}
+
+/* ---------- 抽屉形态 ----------
+   窄屏覆盖层：fixed 挂载、off-canvas 隐藏，滑入由 --drawer-open 切换。
+   恒以 full 形态渲染（宽度与内边距锁定 full 档），使用方断点驱动
+   drawer / drawerOpen 两个属性。遮罩 Teleport 到 body（nav 的 transform
+   会劫持 fixed 后代），样式在本文件 side-nav__mask。 */
+.side-nav--drawer {
+  --side-nav-w: var(--side-nav-width);
+  --side-nav-pad: var(--space-3);
+  --side-nav-item-px: var(--space-2);
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-modal);
+  transform: translateX(-100%);
+  transition: transform var(--motion-move);
+}
+.side-nav--drawer.side-nav--drawer-open {
+  transform: translateX(0);
+  box-shadow: var(--shadow-pop);
+}
+
+.side-nav__mask {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-modal) - 1);
+  background: rgba(10, 10, 10, .45);
+  opacity: 0;
+  /* ⚠️ 关闭态必须关掉指针事件：opacity:0 只是看不见，
+     fixed 全屏的它仍会拦下整页的点击（页内导航、演示按钮全废）——
+     实测踩过。打开态才恢复拦截。 */
+  pointer-events: none;
+  transition: opacity var(--motion-move);
+}
+.side-nav__mask--open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---------- 品牌区 ---------- */
+.side-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  /* 与右侧工具条同高（--topbar-h），两条底边才对得齐。
+     底部分割线保留：它是「应用标题」与「导航列表」之间唯一的分界，
+     去掉后品牌名会和第一个分组标题挨在一起，两种标题层级难以区分。 */
+  height: var(--topbar-h);
+  flex: none;
+  padding: 0 var(--side-nav-pad);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.side-nav__brand-mark {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--color-primary-500);
+}
+
+.side-nav__brand-text {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+  color: var(--text-heading);
+}
+
+.side-nav--mini .side-nav__brand-text { display: none; }
+.side-nav--mini .side-nav__brand { justify-content: center; }
+
+/* ---------- 滚动区 ---------- */
+.side-nav__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3) var(--side-nav-pad);
+  scrollbar-width: thin;
+}
+
+.side-nav__group + .side-nav__group { margin-top: var(--space-5); }
+
+.side-nav__group-title {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  /* 分组标题是导航的一部分，要读得出来 —— 层级靠字号与字重，
+     不靠把颜色压到 3:1 以下。 */
+  color: var(--text-secondary);
+  letter-spacing: .04em;
+  padding: 0 var(--side-nav-item-px);
+  margin-bottom: var(--space-2);
+  white-space: nowrap;
+}
+
+.side-nav__list,
+.side-nav__sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ---------- 单项 ---------- */
+.side-nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--side-nav-item-px);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-ui);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+
+.side-nav__item:hover { background: var(--surface-subtle); color: var(--text-heading); }
+
+.side-nav__item:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.side-nav__item--active {
+  /* 实心品牌块：底色与文字色成对取自自适应层（--action-primary /
+     --text-on-primary）。自动判定模式下亮主色留 500 档、文字翻深；
+     预置主题声明了固定白字，就是标准色 + 白字。
+
+     为什么不是「品牌色文字 + 浅底」：深色下 --surface-tint 已经退化成
+     中性灰（#4b4e4d），品牌色只剩文字那一处点缀，整块读起来像黑白灰。
+
+     ⚠️ 不加描边。导航里的层级与选中态各走一条通道：层级靠缩进，
+        选中靠底色 + 文字色。再加一圈边框会和下一级的实心块叠在
+        一起（父级也带 --active），看着像两个框打架。
+
+     ⚠️ 但深色模式下有四个预置的实心色几乎等于侧栏底
+        （洒蓝 1.04:1、星灰绿 1.12:1、皇家紫 1.39:1、晶石紫 1.48:1），
+        只靠底色看不出选中。补一条左侧指示条 —— 它是「标记」而不是
+        「边框」：只占左边 3px、60% 高度，不构成第二个框。
+
+     ⚠️ 指示条只给「自己是选中项」的项，排除父级 —— 父级是透明底，
+        在上面画白条等于凭空多出一根线。
+
+     ⚠️ 指示条带 45% 透明度。不透明的白条会和侧栏底同色（亮色下两者
+        都是白的），看着像色块被挖掉一块；半透明后它变成色块上的浅色
+        高亮。alpha 取 0.45 是量出来的：深色下它相对侧栏底仍有 5:1 以上
+        （保底作用不丢），亮色下相对块色 1.4–2:1（读作高亮，不读作缺口）。 */
+  position: relative;
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+  font-weight: var(--fw-medium);
+}
+
+.side-nav__item--active:not(.side-nav__item--parent)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 3px;
+  height: 60%;
+  border-radius: 0 2px 2px 0;
+  background: var(--text-on-primary);
+  opacity: 0.45;
+}
+
+/* ⚠️ 必须显式写 hover。
+    `.side-nav__item:hover` 是 (0,2,0)，`.side-nav__item--active` 是 (0,1,0) ——
+   hover 会赢，选中项一悬停就变回普通项的样子（底色换成 surface-subtle、
+   文字变 heading 色），选中态整个消失。实测确认过。 */
+.side-nav__item--active:hover {
+  background: var(--action-primary-hover);
+  color: var(--text-on-primary);
+}
+
+/* 父级「当前项在它下面」与「自己就是选中项」不是一回事。
+   两者都带 --active：若都做实心，点开「组件」看某一篇文档时
+   父级和子级会同时是两个实心块，视觉上重复。
+
+   父级只加粗 + 品牌文字，不加底。
+   --text-brand 压侧栏底：浅色 6.72:1、深色 5.47:1，两种模式都达标。 */
+.side-nav__item--parent.side-nav__item--active {
+  background: transparent;
+  color: var(--text-brand);
+}
+
+.side-nav__item--parent.side-nav__item--active:hover {
+  background: var(--surface-subtle);
+  color: var(--text-brand);
+}
+
+.side-nav__item--disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* 子级缩进。用 padding 而不是 margin：margin 会让 hover 底色
+   跟着缩进，视觉上像"悬空的块"。 */
+.side-nav__item--depth-1 { padding-left: calc(var(--space-5) + var(--space-2)); }
+
+.side-nav__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.side-nav__badge {
+  flex: none;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  line-height: 18px;
+}
+
+.side-nav__item--active .side-nav__badge {
+  /* 选中项本身是实心品牌块，badge 若继续用 --action-primary
+     在浅色下就是同一个色，整个融掉。改为「同色系叠加」：底是半透明的
+     黑（配白字时）或白（配深字时），字仍是选中项的文字色 ——
+     比值由叠加层决定，不与主块对称，主块临界时角标仍读得清。 */
+  background: var(--solid-badge-bg);
+  color: var(--text-on-primary);
+}
+
+.side-nav__chevron {
+  flex: none;
+  transition: transform var(--motion-move);
+}
+.side-nav__item--open .side-nav__chevron { transform: rotate(180deg); }
+
+/* mini：图标居中、文字与角标隐藏 */
+.side-nav--mini .side-nav__item {
+  justify-content: center;
+  padding: 0;
+}
+
+/* tooltip 的包裹盒：让它在 mini 下按图标尺寸成盒。
+   默认 <span> 在 flex 行里宽度由内容决定 —— 里面没有内容时就是 0×0，
+   hover 永远命中不了，tooltip 一次都不会出现。
+   inline-flex 让它包住图标，尺寸与图标一致。 */
+.side-nav--mini .side-nav__item .tooltip-ref {
+  display: inline-flex;
+  align-items: center;
+}
+.side-nav--mini .side-nav__text,
+.side-nav--mini .side-nav__badge,
+.side-nav--mini .side-nav__chevron,
+.side-nav--mini .side-nav__group-title { display: none; }
+
+/* ---------- mini 浮层 ---------- */
+.side-nav__parent { position: relative; }
+
+.side-nav__flyout-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.side-nav__flyout-trigger:hover { background: var(--surface-subtle); color: var(--text-heading); }
+
+/* ⚠️ UiPopover 把 class 透传给它自己的 <button>，所以 .side-nav__flyout
+   落在**按钮**上而不是浮层面板。不显式清掉浏览器默认样式，这一格就是
+   一个带 2px outset 边框的原生按钮 —— 视觉上像多出来的方块。
+   （mini 模式下曾因此出现「多一个图标」：父项一个、这个按钮一个。） */
+button.side-nav__flyout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button.side-nav__flyout:hover { background: var(--surface-subtle); }
+
+/* mini 下当前页在这个分组里：触发器自己带选中底。
+   ⚠️ 必须写在 button.side-nav__flyout 之后并带上 button 前缀 ——
+      通用 .side-nav__item--active 是 (0,1,0)，而 button.side-nav__flyout
+      是 (0,1,1)，后者会把底色改回 transparent，选中态整个消失。
+   hover 同理：不显式写 hover，选中块一悬停就退回普通底色。 */
+button.side-nav__flyout.side-nav__item--active {
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+}
+
+button.side-nav__flyout.side-nav__item--active:hover {
+  background: var(--action-primary-hover);
+  color: var(--text-on-primary);
+}
+
+.side-nav__flyout-title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-secondary);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  white-space: nowrap;
+}
+
+/* ---------- 浮层内容（mini 模式） ----------
+   不设固定高度：高度由内容决定；只有超出视口可用空间时，
+   才由 UiPopover 的 size 中间件压 max-height 并允许滚动。 */
+.side-nav__flyout-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 148px;
+}
+
+.side-nav__item--flyout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-ui);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.side-nav__item--flyout:hover { background: var(--surface-subtle); color: var(--text-heading); }
+
+.side-nav__item--flyout.side-nav__item--active {
+  position: relative;
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+  font-weight: var(--fw-medium);
+}
+
+/* 与主列表同一条指示条：深色下深预置的实心色会和弹层底重合，
+   没有这条就分不出选中。透明度同主列表（见上面的说明）。 */
+.side-nav__item--flyout.side-nav__item--active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 3px;
+  height: 60%;
+  border-radius: 0 2px 2px 0;
+  background: var(--text-on-primary);
+  opacity: 0.45;
+}
+
+.side-nav__item--flyout .side-nav__text { flex: 1; min-width: 0; }
+
+/* 有子级的项：右侧 chevron 提示还能再展开一层。
+   ⚠️ 用图标不用「>」字符：字符的宽度与基线随字体漂，图标是固定尺寸。 */
+.side-nav__flyout-chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-secondary);
+  transition: transform var(--motion-move);
+}
+
+.side-nav__item--has-children.is-open .side-nav__flyout-chevron {
+  transform: rotate(90deg);
+}
+
+/* 嵌套层：靠左内边距递进，在同一面板里向下展开 —— 侧栏不动，
+   鼠标也不必追着新窗口跑。 */
+.side-nav__flyout-nested {
+  padding-left: var(--space-3);
+}
+
+/* ---------- 底部形态切换 ---------- */
+.side-nav__foot {
+  flex: none;
+  padding: var(--space-2) var(--side-nav-pad);
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.side-nav__mode-btn {
+  /* 文字独占整行、真正居中。
+     ⚠️ 不要用 flex + gap + justify-content: center —— 那样居中
+        的是「图标 + 间隙 + 文字」这个整体，文字本身会偏右 14px
+        （实测按钮中心 110，文字中心 124）。图标改用绝对定位到左侧。 */
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: center;
+  cursor: pointer;
+}
+
+.side-nav__mode-btn > .icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-2);
+  transform: translateY(-50%);
+}
+
+.side-nav__mode-text {
+  line-height: 32px;
+}
+
+.side-nav__mode-btn:hover { background: var(--surface-subtle); color: var(--text-heading); }
+.side-nav__mode-btn:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+
+/* 触摸设备：整项撑到 44px */
+@media (max-width: 767px), (pointer: coarse) {
+  .side-nav__item { min-height: 44px; }
+}
+
+/* 三级缩进：组件分类 → 组件页 */
+.side-nav__item--depth-2 { padding-left: calc(var(--space-6) + var(--space-3)); font-size: var(--fs-sm); }
+
+/* 二/三级列表不再画左侧引导线：层级已经由缩进表达（顶级文字缩进 20px、
+   二级 40px，相差 20px 足够读出从属关系），而且子级本来就没有图标 ——
+   竖线是同一件事的第三条线索，长了会干扰视线。 */
+
+/* ---------- 紧凑形态：后台式页脚，只有一行 ----------
+   与完整形态共用 .site-footer__bottom 的分隔线与字号，
+   区别只是「品牌从上方移到行内」。不新造一套字号或间距。 */
+.site-footer--compact {
+  /* 后台式页脚：它是内容列的最后一条，不是「页面的最深一层」——
+     所以背景与文字跟随明暗，和顶部工具条同一个取法（都是 --surface-page）。
+
+     ⚠️ 完整形态（非 compact）仍然固定用 ink-800。那是刻意的：
+        产品页脚在深浅两种模式下都该是最深的一层，理由见 .site-footer 的注释。
+        两种形态的视觉意图不同，不要互相套用。 */
+  background: var(--surface-page);
+  color: var(--text-secondary);
+  border-top: var(--border-width) solid var(--border-subtle);
+
+  /* 高度对齐左侧「收起导航」那一条，两边的顶边线才能连成一条。
+     侧栏底部区 = 按钮 32 + 上下内边距 2×8 + 上边框 1 = 49。
+     这里用同样的算式而不是写死 49px —— 按钮尺寸改了这一起跟着改。 */
+  min-height: calc(var(--control-h-sm) + 2 * var(--space-2) + var(--border-width));
+  display: flex;
+  align-items: center;
+  margin-top: 0;
+  padding: var(--space-2) 0;
+}
+
+/* compact 形态下的文字色：完整形态那套是为深底配的浅字，
+   放在浅底上会看不见，必须整体换成语义文字色。 */
+.site-footer--compact .site-footer__logo { color: var(--text-heading); }
+.site-footer--compact .site-footer__copy { color: var(--text-secondary); }
+.site-footer--compact .site-footer__legal { color: var(--text-secondary); }
+.site-footer--compact .site-footer__link { color: var(--text-secondary); }
+.site-footer--compact .site-footer__link:hover { color: var(--text-heading); }
+
+.site-footer__bottom--compact {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  gap: var(--space-2) var(--space-5);
+}
+
+.site-footer__logo--inline {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  margin-right: auto;
+}
+
+/* 窄屏：品牌与版权换行，仍保持两行以内 */
+@media (max-width: 640px) {
+  .site-footer__bottom--compact {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+  .site-footer__logo--inline { margin-right: 0; }
+}

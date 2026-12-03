@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图标选择器 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/icon-picker.css">
+</head>
+<body>
+
+
+
+<div class="container">
+
+  <div class="head">
+    <h1>图标选择器</h1>
+    <p class="lead">从 10,025 个图标里挑出你要的，导出成一个文件放进项目。
+      选中结果存在这台浏览器里，导出的文件写在你自己的源码中，
+      重装依赖、升级版本都不会丢。</p>
+  </div>
+
+  <section>
+    <h2>01 怎么用</h2>
+    <div class="note">
+      <b>搜 → 点 → 导出。</b>虚线框标「已内置」的不可选（精选集里已有）。
+      嫌它们占结果可以勾「隐藏内置」。
+    </div>
+
+    <pre><span class="c">// 导出后在应用入口调用一次。文件里已带这个函数，
+// 界面图标与品牌图标一起注册，不需要逐个注册。</span>
+<span class="k">import</span> { registerMyIcons } from <span class="c">'./icons/my-icons'</span>
+
+registerMyIcons()</pre>
+
+    <p class="sub">之后在任意组件里按名字取用。<b>没有类名</b> —— 图标是 SVG，
+      名字就是唯一标识，尺寸与颜色由组件管：</p>
+
+    <pre>&lt;UiIcon name=<span class="k">"rocket"</span> /&gt;                    <span class="c">&lt;!-- 刚挑的界面图标 --&gt;</span>
+&lt;UiIcon name=<span class="k">"rocket"</span> :size=<span class="k">"24"</span> /&gt;           <span class="c">&lt;!-- 换尺寸 --&gt;</span>
+&lt;UiIcon name=<span class="k">"my-brand"</span> brand /&gt;            <span class="c">&lt;!-- 挑的品牌 logo --&gt;</span>
+&lt;UiIconButton icon=<span class="k">"rocket"</span> label=<span class="k">"启动"</span> /&gt;  <span class="c">&lt;!-- 做成按钮 --&gt;</span>
+
+<span class="c">&lt;!-- 放在按钮、表格、空状态里都一样 --&gt;</span>
+&lt;button class=<span class="k">"btn btn--primary"</span> type=<span class="k">"button"</span>&gt;
+  &lt;UiIcon name=<span class="k">"rocket"</span> /&gt;
+  启动
+&lt;/button&gt;</pre>
+
+    <p class="sub">要补图标时点「导入已有文件」选回上次的文件，接着挑，
+      再导出覆盖同一个文件。</p>
+
+    <div class="note warn">
+      这个页面只在规范仓库里可用，不随 npm 包发布。
+    </div>
+  </section>
+
+  <section>
+    <h2>02 挑图标</h2>
+
+    <div class="ip-toolbar">
+      <input id="ipSearch" class="input" type="search" placeholder="搜索图标名，例如 lock、user、arrow-right" aria-label="搜索图标名">
+      <div class="ip-tabs" role="tablist" aria-label="图标库">
+        <button class="ip-tab is-active" type="button" role="tab" aria-selected="true" data-set="ui">界面图标</button>
+        <button class="ip-tab" type="button" role="tab" aria-selected="false" data-set="brand">品牌 logo</button>
+      </div>
+      <!-- 精选集里已有的图标不可选。留这个开关是因为搜常见词时它们能占掉
+           一半结果，看着碍事；关掉只是把它们藏起来，不影响可选范围。 -->
+      <label class="ip-toggle">
+        <input id="ipHideBuiltin" type="checkbox">
+        <span>隐藏内置</span>
+      </label>
+    </div>
+
+    <p class="sub" id="ipStatus" aria-live="polite">正在加载图标库…</p>
+
+    <!-- 图标网格由脚本渲染：分片按需加载，不一次性拉一万个 -->
+    <div id="ipGrid" class="ip-grid" role="listbox" aria-label="可选图标" aria-multiselectable="true"></div>
+    <div class="ip-more">
+      <button id="ipMore" class="btn btn--outline" type="button" hidden>加载更多</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>03 已选</h2>
+    <p class="sub">清单可以逐个移除。选中状态存在这台浏览器里，换浏览器或清缓存会丢 ——
+      导出的文件是唯一凭据。</p>
+    <div id="ipSelected" class="ip-selected"></div>
+  </section>
+
+  <!-- 操作条：sticky 贴视口底部。
+       放在 .container 末尾（而不是 section 03 里面）—— sticky 的活动范围受
+       包含块限制，塞进 section 03 就只能在页面最底部那一小段里吸底，
+       滚图标网格时根本看不到。作为 .container 的最后一个子元素，
+       它的自然位置在整页末尾，于是从第一屏起就吸在视口底部，
+       滚到底时自然落回内容流，不会盖住页脚。 -->
+  <div class="ip-bar">
+    <!-- aria-live 只挂在计数上：
+         每次点选都念一遍最多 6 个名字太吵，而完整清单在 03 节里，
+         读屏用户需要细节时去那里读。按钮不进 live region ——
+         否则每次选中都会把「清空、导出文件」也念一遍。 -->
+    <div class="ip-bar__info">
+      <span class="ip-bar__count" id="ipCount" aria-live="polite">还没选中图标</span>
+      <!-- 图标条：这里显示图形而不是名字 —— 挑完最后一眼要确认的是
+           「加对了没有」，名字（alert-octagon-filled）认不出来，图形认得出来。
+           完整名字在 03 节，这里只做视觉确认。 -->
+      <!-- 图标本身在 iconSVG() 里已带 aria-hidden，容器不必再遮 ——
+           否则放在这里的临时消息（导入结果）也一起被读屏跳过了。 -->
+      <span class="ip-bar__thumb" id="ipThumbs">
+        <span class="ip-bar__hint" id="ipBarHint" role="status">在网格里点一下即可加入</span>
+      </span>
+    </div>
+    <div class="ip-bar__actions">
+      <!-- 导入 = 把上一次导出的文件读回来。分批挑、隔几天再补，
+           都靠这一步接上，否则第二次导出只有第二批。 -->
+      <input id="ipImport" type="file" accept=".ts,.js,.mjs,.json" hidden>
+      <button id="ipImportBtn" class="btn btn--outline btn--sm" type="button">导入已有文件</button>
+      <button id="ipReset" class="btn btn--outline btn--sm" type="button" disabled>清空</button>
+      <button id="ipExport" class="btn btn--primary btn--sm" type="button" disabled>导出文件</button>
+    </div>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script>
+/* ============================================================
+   图标选择器
+   ─────────────────────────────────────────────────────────
+   数据来自 docs/icon-data/（由 scripts/build-icon-catalog.mjs 生成）：
+
+     catalog.json     两个库的总数与分片条目数
+     ui-names.json    全部界面图标名（有序）
+     ui-0.json …      分片内容 { 名字: 标记 }
+
+   全量 6.5 MB，一次全拉会让页面卡死。名字索引 143 KB 一次拉完
+   用于搜索；点开哪一片才拉哪一片的内容。
+
+   名字数组有序，分片是对它按字节预算的前缀切分，所以「名字序号 →
+   片号」用 catalog 里的 counts 累加即可换算。
+
+   ⚠️ 选中项连标记一起存。只存名字的话，刷新后「已选」清单里的
+      图标画不出来 —— 对应分片可能一个都没拉过。选中那一刻标记
+      一定在内存里（用户刚看着它点的），顺手存下最省事，
+      也让离线时已选清单仍然完整。
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* 跨页监听登记：切页时由 DocsPage 统一解绑（见 docs/page-runtime.js）。
+     本页还有两个异步尾巴必须一起收：搜索防抖的 timer 与操作条高度的
+     ResizeObserver —— 换页后它们会继续跑，读到的却是已移除的节点。 */
+  var P = window.DocsPage || {
+    on: function (t, ty, h) { t.addEventListener(ty, h); },
+    observe: function (o) { return o; },
+    timeout: function (fn, ms) { return window.setTimeout(fn, ms); },
+  };
+
+  var DATA = "./icon-data/";
+  var STORE_KEY = "ui-standards:icon-picker:v2";
+  var STORE_KEY_V1 = "ui-standards:icon-picker:v1";
+  var PAGE_SIZE = 240;   // 每次「加载更多」追加多少个
+  var VIEW_BOX = "0 0 24 24";
+
+  var searchEl = document.getElementById("ipSearch");
+  var statusEl = document.getElementById("ipStatus");
+  var gridEl = document.getElementById("ipGrid");
+  var moreBtn = document.getElementById("ipMore");
+  var selectedEl = document.getElementById("ipSelected");
+  var exportBtn = document.getElementById("ipExport");
+  var importBtn = document.getElementById("ipImportBtn");
+  var importEl = document.getElementById("ipImport");
+  var countEl = document.getElementById("ipCount");
+  var thumbsEl = document.getElementById("ipThumbs");
+  var barHintEl = document.getElementById("ipBarHint");
+  /* 操作条上的临时消息（导入结果、导出进度）。有值时盖住图标条，
+     几秒后自动回到图标条 —— 这两件事不该抢同一块位置。 */
+  var barMessage = "";
+  var resetBtn = document.getElementById("ipReset");
+  var hideBuiltinEl = document.getElementById("ipHideBuiltin");
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".ip-tab"));
+
+  var state = {
+    catalog: null,
+    set: "ui",
+    /* 每个库：全部名字、名字→序号、片号边界、已加载的片内容 */
+    libs: {},
+    /* 当前展示：筛选后的名字数组 + 已渲染到第几个 */
+    filtered: [],
+    shown: 0,
+    query: "",
+    selected: {},   // { 'ui:lock': { body: '<path …/>' } }
+    builtin: {},    // { 'ui:search': true } —— 精选集里已有的，不可选
+    hideBuiltin: false,
+  };
+
+  /* ---------- 选中项持久化 ---------- */
+  function loadSelected() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY) || localStorage.getItem(STORE_KEY_V1);
+      if (!raw) return;
+      var parsed = JSON.parse(raw) || {};
+      Object.keys(parsed).forEach(function (k) {
+        var v = parsed[k];
+        /* v1 存的是 true，没有标记。先留空，启动时补拉一次。 */
+        state.selected[k] = v && typeof v === "object"
+          ? { body: typeof v.body === "string" ? v.body : "" }
+          : { body: "" };
+      });
+    } catch (e) {
+      /* 隐私模式 / 禁用存储时忽略：功能仍可用，只是关掉页面会丢 */
+    }
+  }
+  function saveSelected() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state.selected));
+    } catch (e) { /* 同上 */ }
+  }
+  var selCount = function () { return Object.keys(state.selected).length; };
+  var keyOf = function (set, name) { return set + ":" + name; };
+  var setOf = function (k) { return k.slice(0, k.indexOf(":")); };
+  var nameOf = function (k) { return k.slice(k.indexOf(":") + 1); };
+
+  /* ---------- 加载 ---------- */
+  function getJSON(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(url + " → HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  function prepareLib(set) {
+    if (state.libs[set]) return Promise.resolve(state.libs[set]);
+    return getJSON(DATA + set + "-names.json").then(function (names) {
+      var counts = state.catalog.sets[set].counts;
+      /* 片号边界：cum[i] 是第 i 片的结束序号 */
+      var cum = [], acc = 0, index = {};
+      for (var i = 0; i < counts.length; i++) { acc += counts[i]; cum.push(acc); }
+      for (var j = 0; j < names.length; j++) index[names[j]] = j;
+      state.libs[set] = { names: names, index: index, cum: cum, chunks: {} };
+      return state.libs[set];
+    });
+  }
+
+  function chunkOf(lib, index) {
+    for (var i = 0; i < lib.cum.length; i++) if (index < lib.cum[i]) return i;
+    return lib.cum.length - 1;
+  }
+
+  /* 拉取指定片，返回 Promise（并发去重） */
+  function loadChunk(set, idx) {
+    var lib = state.libs[set];
+    if (lib.chunks[idx]) return Promise.resolve(lib.chunks[idx]);
+    if (lib.chunks["p" + idx]) return lib.chunks["p" + idx];
+    lib.chunks["p" + idx] = getJSON(DATA + set + "-" + idx + ".json").then(function (data) {
+      lib.chunks[idx] = data;
+      return data;
+    });
+    return lib.chunks["p" + idx];
+  }
+
+  /* 把一段名字按片分组，只拉需要的片 */
+  function ensureBodies(set, names) {
+    var lib = state.libs[set];
+    var need = {};
+    names.forEach(function (n) {
+      var i = lib.index[n];
+      if (i !== undefined) need[chunkOf(lib, i)] = true;
+    });
+    return Promise.all(Object.keys(need).map(function (i) {
+      return loadChunk(set, Number(i));
+    }));
+  }
+
+  /* 某个名字的标记（所在片已加载时才有） */
+  function bodyOf(set, name) {
+    var lib = state.libs[set];
+    if (!lib) return "";
+    var i = lib.index[name];
+    if (i === undefined) return "";
+    var c = lib.chunks[chunkOf(lib, i)];
+    return (c && c[name]) || "";
+  }
+
+  /* ---------- 内置集 ----------
+     精选集那 330 + 71 个图标全在选择器的全量数据里，使用方很可能
+     挑到已经内置的。不标出来，导出的就是一份遮蔽内置图标的副本 ——
+     以后库里改进这个图标，他永远收不到。 */
+  function loadBuiltin() {
+    return getJSON("../src/icons/manifest.json").then(function (m) {
+      (m.icons && m.icons.ui ? m.icons.ui : []).forEach(function (n) { state.builtin["ui:" + n] = true; });
+      (m.icons && m.icons.brand ? m.icons.brand : []).forEach(function (n) { state.builtin["brand:" + n] = true; });
+    }).catch(function () { state.builtin = {}; });
+  }
+
+  /* ---------- 渲染 ---------- */
+  function iconSVG(set, body, size) {
+    if (!body) return "";
+    /* 填充路径要按填充渲染，否则会被 .icon 描一圈边，比真实用上去胖一号 */
+    var filled = body.indexOf('fill="currentColor"') >= 0 && body.indexOf("stroke=") < 0;
+    var cls = "icon icon--" + size + (filled ? " icon--filled" : "");
+    return '<svg class="' + cls + '" viewBox="' + VIEW_BOX + '" aria-hidden="true">' + body + "</svg>";
+  }
+
+  function renderGrid(reset) {
+    var set = state.set;
+    if (reset) { gridEl.innerHTML = ""; state.shown = 0; }
+    var end = Math.min(state.filtered.length, state.shown + PAGE_SIZE);
+    var slice = state.filtered.slice(state.shown, end);
+    if (!slice.length) {
+      if (!state.filtered.length) {
+        gridEl.innerHTML = '<p class="ip-empty">没有匹配的图标。换一个关键词试试，或清空搜索看全部。</p>';
+      }
+      moreBtn.hidden = true;
+      return Promise.resolve();
+    }
+
+    return ensureBodies(set, slice).then(function () {
+      var html = slice.map(function (name) {
+        var k = keyOf(set, name);
+        var isBuiltin = !!state.builtin[k];
+        var on = !isBuiltin && state.selected[k];
+
+        /* 内置的已随包发布，不需要再导出一份副本 —— 导出只会遮蔽内置图标，
+           以后库里改进它，使用方收不到。所以整格不可选。
+
+           用 aria-disabled 而不是 disabled：仍可聚焦、仍会被读屏念出来，
+           使用者才知道「这个不用加」，而不是遇到一个凭空不能点的格子。 */
+        var cls = "ip-cell" + (isBuiltin ? " is-builtin" : on ? " is-on" : "");
+        var aria = isBuiltin
+          ? ' aria-disabled="true"'
+          : ' aria-selected="' + (on ? "true" : "false") + '" data-name="' + name + '"';
+        var title = isBuiltin ? name + "（已内置，无需添加）" : name;
+        var badge = isBuiltin ? '<span class="ip-cell__builtin">已内置</span>' : "";
+
+        return '<button type="button" class="' + cls + '" role="option"' + aria +
+          ' title="' + title + '">' +
+          badge + iconSVG(set, bodyOf(set, name), 24) +
+          '<span class="ip-cell__name">' + name + "</span></button>";
+      }).join("");
+      gridEl.insertAdjacentHTML("beforeend", html);
+      state.shown = end;
+      moreBtn.hidden = state.shown >= state.filtered.length;
+      updateStatus();
+    });
+  }
+
+  function updateStatus() {
+    var total = state.filtered.length;
+    var loaded = state.shown;
+    var lib = state.libs[state.set];
+    var all = lib ? lib.names.length : 0;
+    var builtinInResult = state.filtered.filter(function (n) {
+      return state.builtin[keyOf(state.set, n)];
+    }).length;
+
+    var tail = builtinInResult
+      ? "（其中 " + builtinInResult + " 个已内置，不可选）"
+      : "";
+    if (state.query) {
+      statusEl.textContent = "搜索「" + state.query + "」命中 " + total + " 个，已显示 " + loaded + " 个" + tail;
+    } else {
+      statusEl.textContent = "共 " + all + " 个，已显示 " + loaded + " 个" + tail;
+    }
+  }
+
+  function applyFilter() {
+    var lib = state.libs[state.set];
+    if (!lib) return;
+    var q = state.query.toLowerCase();
+    var names = q
+      ? lib.names.filter(function (n) { return n.indexOf(q) >= 0; })
+      : lib.names.slice();
+    if (state.hideBuiltin) {
+      names = names.filter(function (n) { return !state.builtin[keyOf(state.set, n)]; });
+    }
+    state.filtered = names;
+    return renderGrid(true);
+  }
+
+  /* ---------- 选中 ---------- */
+  gridEl.addEventListener("click", function (e) {
+    var cell = e.target.closest(".ip-cell");
+    if (!cell) return;
+    /* 内置格没有 data-name，且带 aria-disabled —— 点它什么都不发生。
+       这里再判一次，防止将来改了模板却漏了守卫。 */
+    if (cell.classList.contains("is-builtin")) return;
+    var name = cell.getAttribute("data-name");
+    if (!name) return;
+    var k = keyOf(state.set, name);
+    if (state.selected[k]) {
+      delete state.selected[k];
+      cell.classList.remove("is-on");
+      cell.setAttribute("aria-selected", "false");
+    } else {
+      state.selected[k] = { body: bodyOf(state.set, name) };
+      cell.classList.add("is-on");
+      cell.setAttribute("aria-selected", "true");
+    }
+    saveSelected();
+    renderSelected();
+  });
+
+  /* ---------- 已选清单 ----------
+     两处要同步：03 节里的可移除清单，和底部常驻操作条。
+     操作条是滚动画布时的唯一反馈 —— 挑图标时视线在网格上。 */
+  function renderSelected() {
+    var keys = Object.keys(state.selected);
+
+    var ui = keys.filter(function (k) { return k.indexOf("ui:") === 0; }).map(nameOf);
+    var brand = keys.filter(function (k) { return k.indexOf("brand:") === 0; }).map(nameOf);
+
+    /* 底部操作条 */
+    if (!keys.length) {
+      countEl.textContent = "还没选中图标";
+      exportBtn.disabled = true;
+      resetBtn.disabled = true;
+    } else {
+      countEl.textContent = "已选 " + keys.length + " 个";
+      exportBtn.disabled = false;
+      resetBtn.disabled = false;
+    }
+    renderBarThumbs(keys);
+
+    /* 03 节的详细清单：每个 chip 画出图标本身，光看名字认不出挑了什么 */
+    if (!keys.length) {
+      selectedEl.innerHTML = '<p class="ip-empty">还没有选中任何图标。在上面的网格里点一下即可。</p>';
+      return;
+    }
+
+    function chips(list, set) {
+      return list.map(function (n) {
+        var k = keyOf(set, n);
+        var entry = state.selected[k] || {};
+        var builtin = state.builtin[k] ? '<span class="ip-chip__builtin">内置</span>' : "";
+        return '<span class="ip-chip" data-set="' + set + '" data-name="' + n + '">' +
+          iconSVG(set, entry.body, 16) + builtin +
+          '<span class="ip-chip__name">' + n + '</span>' +
+          '<button type="button" class="ip-chip__x" aria-label="移除 ' + n + '">×</button></span>';
+      }).join("");
+    }
+
+    selectedEl.innerHTML =
+      '<div class="ip-sel-group"><span class="ip-sel-lab">界面图标 ' + ui.length + '</span>' +
+      '<div class="ip-sel-list">' + chips(ui, "ui") + "</div></div>" +
+      '<div class="ip-sel-group"><span class="ip-sel-lab">品牌 logo ' + brand.length + '</span>' +
+      '<div class="ip-sel-list">' + chips(brand, "brand") + "</div></div>";
+  }
+
+  /* ---------- 操作条上的图标条 ----------
+     挑完最后一眼确认的是「加对了没有」。名字（alert-octagon-filled）
+     认不出来，图形认得出来 —— 所以这里画图标，不印名单。
+
+     顺序取最后几个：刚点的那一个必须出现在视野里。Object.keys 对
+     字符串键保持插入顺序，所以倒序即「最新的在左」。 */
+  var BAR_THUMBS = 8;
+
+  function renderBarThumbs(keys) {
+    if (barMessage) {
+      barHintEl.hidden = false;
+      barHintEl.textContent = barMessage;
+      thumbsEl.querySelectorAll(".ip-bar__icon, .ip-bar__more").forEach(function (el) { el.remove(); });
+      return;
+    }
+
+    barHintEl.hidden = keys.length > 0;
+    if (!keys.length) {
+      barHintEl.textContent = "在网格里点一下即可加入";
+      thumbsEl.querySelectorAll(".ip-bar__icon, .ip-bar__more").forEach(function (el) { el.remove(); });
+      return;
+    }
+
+    var recent = keys.slice(-BAR_THUMBS).reverse();
+    var html = recent.map(function (k) {
+      var set = setOf(k);
+      var entry = state.selected[k] || {};
+      var svg = iconSVG(set, entry.body, 24);
+      if (!svg) return "";
+      /* title 给鼠标悬停用：图形认得出，名字只在需要时补一刀 */
+      return '<span class="ip-bar__icon" title="' + nameOf(k) + '">' + svg + "</span>";
+    }).join("");
+
+    if (keys.length > BAR_THUMBS) {
+      html += '<span class="ip-bar__more">+' + (keys.length - BAR_THUMBS) + "</span>";
+    }
+
+    thumbsEl.querySelectorAll(".ip-bar__icon, .ip-bar__more").forEach(function (el) { el.remove(); });
+    thumbsEl.insertAdjacentHTML("beforeend", html);
+  }
+
+  /* 临时消息：导入结果、导出进度。几秒后回到图标条。 */
+  var barTimer = 0;
+  function flashBar(text) {
+    barMessage = text;
+    renderBarThumbs(Object.keys(state.selected));
+    window.clearTimeout(barTimer);
+    barTimer = P.timeout(function () {
+      barMessage = "";
+      renderBarThumbs(Object.keys(state.selected));
+    }, 2600);
+  }
+
+  selectedEl.addEventListener("click", function (e) {
+    var x = e.target.closest(".ip-chip__x");
+    if (!x) return;
+    var chip = x.closest(".ip-chip");
+    delete state.selected[keyOf(chip.getAttribute("data-set"), chip.getAttribute("data-name"))];
+    saveSelected();
+    renderSelected();
+    /* 网格里对应的卡片也要取消高亮 */
+    var cell = gridEl.querySelector('.ip-cell[data-name="' + chip.getAttribute("data-name") + '"]');
+    if (cell) { cell.classList.remove("is-on"); cell.setAttribute("aria-selected", "false"); }
+  });
+
+  /* ---------- 导入 --------------
+     读回上一次导出的文件。分批挑、隔几天再补都靠这一步接上 ——
+     没有它，第二次导出只有第二批。 */
+  function parseExported(text) {
+    var trimmed = text.trim();
+
+    /* JSON：要么是 { MY_ICONS, MY_BRAND_ICONS }，要么直接是 { 名字: 标记 } */
+    if (trimmed.charAt(0) === "{") {
+      var json = JSON.parse(trimmed);
+      if (json.MY_ICONS || json.MY_BRAND_ICONS) {
+        return { ui: json.MY_ICONS || {}, brand: json.MY_BRAND_ICONS || {} };
+      }
+      return { ui: json, brand: {} };
+    }
+
+    function blockOf(constName) {
+      var m = new RegExp("(?:export\\s+)?const\\s+" + constName + "\\b").exec(text);
+      if (!m) return null;
+      var open = text.indexOf("{", m.index);
+      if (open < 0) return null;
+      var depth = 0;
+      for (var p = open; p < text.length; p++) {
+        var ch = text.charAt(p);
+        if (ch === "{") depth++;
+        else if (ch === "}") { depth--; if (depth === 0) return text.slice(open + 1, p); }
+      }
+      return null;
+    }
+
+    function pairsOf(block) {
+      var out = {};
+      if (!block) return out;
+      var re = /["']([^"']+)["']\s*:\s*"((?:[^"\\]|\\.)*)"/g, m;
+      while ((m = re.exec(block))) {
+        try { out[m[1]] = JSON.parse('"' + m[2] + '"'); } catch (err) { out[m[1]] = m[2]; }
+      }
+      return out;
+    }
+
+    return { ui: pairsOf(blockOf("MY_ICONS")), brand: pairsOf(blockOf("MY_BRAND_ICONS")) };
+  }
+
+  function mergeImported(parsed) {
+    var added = 0, known = 0, builtin = 0;
+    [["ui", parsed.ui], ["brand", parsed.brand]].forEach(function (pair) {
+      var set = pair[0], map = pair[1] || {};
+      Object.keys(map).forEach(function (name) {
+        var k = keyOf(set, name);
+        /* 旧文件里可能含已内置的名字（那时候还能选）。跳过并报出来，
+           而不是悄悄丢掉 —— 使用者需要知道那一项已经不用自己带了。 */
+        if (state.builtin[k]) { builtin++; return; }
+        if (state.selected[k]) { known++; return; }
+        state.selected[k] = { body: map[name] };
+        added++;
+      });
+    });
+    saveSelected();
+    renderSelected();
+    /* 网格里已渲染的卡片同步高亮 */
+    Object.keys(state.selected).forEach(function (k) {
+      if (setOf(k) !== state.set) return;
+      var cell = gridEl.querySelector('.ip-cell[data-name="' + nameOf(k) + '"]');
+      if (cell) { cell.classList.add("is-on"); cell.setAttribute("aria-selected", "true"); }
+    });
+    return { added: added, known: known, builtin: builtin };
+  }
+
+  importBtn.addEventListener("click", function () { importEl.click(); });
+
+  importEl.addEventListener("change", function () {
+    var file = importEl.files && importEl.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var result = mergeImported(parseExported(String(reader.result || "")));
+        var notes = [];
+        if (result.known) notes.push(result.known + " 个已在清单里");
+        if (result.builtin) notes.push(result.builtin + " 个已内置、不用自己带");
+        flashBar("导入 " + result.added + " 个" + (notes.length ? "，" + notes.join("，") : ""));
+      } catch (err) {
+        flashBar("导入失败：文件读不出图标数据，确认是这里导出的 my-icons.ts");
+      }
+      importEl.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  /* ---------- 导出 ---------- */
+  function toTs(obj) {
+    return Object.keys(obj).sort().map(function (k) {
+      return "  " + JSON.stringify(k) + ": " + JSON.stringify(obj[k]) + ",";
+    }).join("\n");
+  }
+
+  exportBtn.addEventListener("click", function () {
+    var keys = Object.keys(state.selected);
+    var uiNames = keys.filter(function (k) { return k.indexOf("ui:") === 0; }).map(nameOf);
+    var brandNames = keys.filter(function (k) { return k.indexOf("brand:") === 0; }).map(nameOf);
+
+    /* 进度和结果都写在常驻操作条上：点导出时视线在底部，
+       statusEl 在 02 节，看不到。 */
+    flashBar("正在准备导出…");
+    Promise.all([
+      uiNames.length ? loadBodies("ui", uiNames) : Promise.resolve({}),
+      brandNames.length ? loadBodies("brand", brandNames) : Promise.resolve({}),
+    ]).then(function (res) {
+      var ui = res[0], brand = res[1];
+      var sources = [];
+      if (uiNames.length) sources.push(" * 图标来源：Tabler Icons（MIT）Copyright (c) 2020-2026 Paweł Kuna");
+      if (brandNames.length) sources.push(" * 品牌图标：Simple Icons（CC0 1.0，无需署名）");
+      var lines = [
+        "/* ============================================================",
+        " * 项目自选图标 —— 由「通用 UI 规范 · 图标选择器」导出",
+        " * ------------------------------------------------------------",
+        " * 用法：",
+        " *   import { registerMyIcons } from './icons/my-icons'",
+        " *   registerMyIcons()      // 在应用入口调用一次",
+        " *",
+        " * 之后 <UiIcon name=\"rocket\" /> 即可用。图标不占类名 ——",
+        " * 名字就是唯一标识，没有为每个图标生成 CSS 类。",
+        " *",
+        " * 数据写在你自己的源码里，重装依赖、升级版本都不会丢。",
+        " * 补图标：把本文件导回图标选择器，接着挑，再导出覆盖本文件。",
+        ...sources,
+        " * ============================================================ */",
+        "",
+        "import { registerIcons } from 'ui-standards'",
+        "",
+        "export const MY_ICONS: Record<string, string> = {",
+        uiNames.length ? toTs(ui) : "",
+        "}",
+        "",
+        "export const MY_BRAND_ICONS: Record<string, string> = {",
+        brandNames.length ? toTs(brand) : "",
+        "}",
+        "",
+        "/** 注册本文件的全部图标。在应用入口同步调用一次即可。 */",
+        "export function registerMyIcons(): void {",
+        "  registerIcons(MY_ICONS)",
+        "  registerIcons(MY_BRAND_ICONS, { brand: true })",
+        "}",
+        "",
+      ];
+      var blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "my-icons.ts";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+
+      flashBar("已导出 " + keys.length + " 个图标");
+      statusEl.textContent = "已导出 " + keys.length + " 个图标";
+    });
+  });
+
+  /* 导出时按库整批取内容（可能跨越多个分片） */
+  function loadBodies(set, names) {
+    return ensureBodies(set, names).then(function () {
+      var out = {};
+      names.forEach(function (n) {
+        var body = bodyOf(set, n);
+        if (body) out[n] = body;
+      });
+      return out;
+    });
+  }
+
+  /* ---------- 交互 ---------- */
+  var timer = null;
+  searchEl.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = P.timeout(function () {
+      state.query = (searchEl.value || "").trim();
+      applyFilter();
+    }, 180);
+  });
+
+  moreBtn.addEventListener("click", function () { renderGrid(false); });
+
+  hideBuiltinEl.addEventListener("change", function () {
+    state.hideBuiltin = !!hideBuiltinEl.checked;
+    applyFilter();
+  });
+
+  resetBtn.addEventListener("click", function () {
+    if (!selCount()) return;
+    state.selected = {};
+    saveSelected();
+    renderSelected();
+    Array.prototype.forEach.call(gridEl.querySelectorAll(".ip-cell.is-on"), function (c) {
+      c.classList.remove("is-on");
+      c.setAttribute("aria-selected", "false");
+    });
+  });
+
+  tabs.forEach(function (t) {
+    t.addEventListener("click", function () {
+      if (t.classList.contains("is-active")) return;
+      tabs.forEach(function (x) {
+        x.classList.remove("is-active");
+        x.setAttribute("aria-selected", "false");
+      });
+      t.classList.add("is-active");
+      t.setAttribute("aria-selected", "true");
+      state.set = t.getAttribute("data-set");
+      state.query = "";
+      searchEl.value = "";
+      gridEl.innerHTML = "";
+      statusEl.textContent = "正在加载…";
+      prepareLib(state.set).then(applyFilter).then(updateStatus);
+    });
+  });
+
+  /* ---------- 操作条高度 → CSS 变量 ----------
+     「回到顶部」气泡与操作条都占右下角。气泡在组件里是 fixed 定位，
+     不知道这里有一条 70–120px 高的常驻条，会正好压住「导出文件」。
+     实测高度写进 --ip-bar-h，由 icon-picker.css 用来抬升气泡。
+     用 ResizeObserver 而不是写死数字：名字串换行、窄屏两行、
+     字号变化都会改变高度，写死的值必然在某个情况下失准。 */
+  if (window.ResizeObserver) {
+    var barEl = document.querySelector(".ip-bar");
+    P.observe(new ResizeObserver(function () {
+      if (!barEl.isConnected) return;
+      var h = Math.round(barEl.getBoundingClientRect().height);
+      document.documentElement.style.setProperty("--ip-bar-h", h + "px");
+    })).observe(barEl);
+  }
+
+  /* ---------- 启动 ---------- */
+  loadSelected();
+  renderSelected();
+  Promise.all([getJSON(DATA + "catalog.json"), loadBuiltin()])
+    .then(function (r) {
+      state.catalog = r[0];
+      return prepareLib("ui");
+    })
+    .then(function () { return applyFilter(); })
+    .then(function () { return updateStatus(); })
+    .then(hydrateSelected)
+    .catch(function (e) {
+      statusEl.textContent = "图标库加载失败：" + e.message + "（请确认用 http:// 打开本页）";
+    });
+
+  /* 从旧版选择器迁移过来的选中项只有名字、没有标记。
+     补拉一次所在分片 —— 这就是「刷新后已选清单能画出来」的保证。 */
+  function hydrateSelected() {
+    var missing = Object.keys(state.selected).filter(function (k) {
+      return !state.selected[k].body;
+    });
+    if (!missing.length) return Promise.resolve();
+    var sets = {};
+    missing.forEach(function (k) { sets[setOf(k)] = true; });
+    return Promise.all(Object.keys(sets).map(function (set) {
+      return prepareLib(set).then(function () {
+        var names = missing.filter(function (k) { return setOf(k) === set; }).map(nameOf);
+        return ensureBodies(set, names);
+      });
+    })).then(function () {
+      missing.forEach(function (k) {
+        state.selected[k].body = bodyOf(setOf(k), nameOf(k));
+      });
+      saveSelected();
+      renderSelected();
+    });
+  }
+})();
+</script>
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

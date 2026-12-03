@@ -1,0 +1,1224 @@
+/* ============================================================
+   内容展示与导航组件
+   ─────────────────────────────────────────────────────────
+   这一批是「页面里反复出现、但不含复杂交互」的部分。
+   样式先于组件存在，组件只负责结构和状态。
+
+   命名遵循 ARCHITECTURE.md §5：
+     breadcrumb   面包屑
+     list         列表（普通 / 描述型）
+     steps        步骤条
+     tooltip      文字提示
+   ============================================================ */
+
+/* ============================================================
+   Breadcrumb —— 面包屑
+   ─────────────────────────────────────────────────────────
+   层级导航。最后一项是当前页，不可点击。
+   ============================================================ */
+
+.breadcrumb {
+  /* <ol> 默认带序号和缩进，必须清掉 ——
+     面包屑的层级由内容表达，不需要数字编号。 */
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+}
+
+.breadcrumb__link {
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 2px 4px;
+  border-radius: var(--radius-xs);
+  transition: color var(--motion-color), background-color var(--motion-color);
+}
+
+.breadcrumb__link:hover {
+  color: var(--text-heading);
+  background: var(--surface-subtle);
+}
+
+.breadcrumb__link:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+/* 当前页：最重的一档，与前面几层的链接拉开差距 */
+.breadcrumb__current {
+  color: var(--text-heading);
+  font-weight: var(--fw-medium);
+  padding: 2px 4px;
+}
+
+/* 中间层没有地址的分组节点：既不是链接、也不是当前页。
+   ⚠️ 不要复用 .breadcrumb__current —— 那会把中间层画成当前页的样子。 */
+.breadcrumb__text {
+  color: var(--text-secondary);
+  padding: 2px 4px;
+}
+
+/* 分隔符用伪元素，避免在 DOM 里塞装饰字符被读屏念出来 */
+.breadcrumb__item + .breadcrumb__item::before {
+  content: "/";
+  margin-right: var(--space-1);
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   List —— 列表
+   ─────────────────────────────────────────────────────────
+   两种形态：
+     .list          普通列表（可选分隔线）
+     .desc-list     描述列表（label-value 对，后台详情页高频）
+   ============================================================ */
+
+.list {
+  list-style: none;
+  margin: 0;
+  /* 行内左右各有 8px 内边距，列表自身反向让出同样的宽度 ——
+     这样标题左边缘与页面其他内容对齐，而可点区域仍然是整行。
+     用 padding 而不用负 margin：负 margin 会让元素比容器宽，
+     在窄容器里直接造成横向溢出。 */
+  padding: 0 var(--space-2);
+  margin-inline: calc(var(--space-2) * -1);
+}
+
+.list--divided > .list__item + .list__item {
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+/* <li> 只负责列表语义与分隔线，不参与布局 ——
+   可点的那一行是它里面的 .list__row（<a> / <button> / <div>）。 */
+.list__item {
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+  color: var(--text-body);
+}
+
+/* 一行内容：图标 + 主体 + 右侧元信息。
+   ⚠️ 必须清掉 <button> 的原生外观（边框、背景、字体、内边距），
+      否则列表项会变成一个带 2px outset 边框的按钮；<a> 也要去掉下划线。 */
+.list__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  /* ⚠️ 不要用负外边距把可点区域撑出列表。
+      负 margin 会让整行比父容器宽出 16px（实测 row 273–616 / ul 281–608），
+      横向溢出检查会判这一页溢出，而且右侧边缘被裁掉。
+      对齐靠内边距：整行宽度 100%，左右各留 8px，视觉上与标题左边缘对齐。 */
+  width: 100%;
+  padding: var(--space-3) var(--space-2);
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+/* 可点时的悬停与焦点。纯展示项（<div>，没有 interactive 也没有 href）
+   不给这两条 —— 看着能点却没反应比没有样式更糟。 */
+.list__row--interactive {
+  cursor: pointer;
+  transition: background-color var(--motion-color), color var(--motion-color);
+}
+
+.list__row--interactive:hover {
+  background: var(--surface-subtle);
+}
+
+.list__row--interactive:hover .list__title {
+  color: var(--text-brand);
+}
+
+.list__row--interactive:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.list__icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--text-muted);
+}
+
+.list__row--interactive:hover .list__icon {
+  color: var(--text-heading);
+}
+
+.list__body {
+  flex: 1;
+  min-width: 0;
+  /* span 默认 inline，标题和说明会挤在同一行 */
+  display: block;
+}
+
+.list__title {
+  display: block;
+  font-weight: var(--fw-medium);
+  color: var(--text-heading);
+}
+
+.list__desc {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.list__meta {
+  flex: none;
+  font-size: var(--fs-sm);
+  /* 元信息（时间、数量）是可读文字 —— 禁用档压卡片只有 3.03:1。 */
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 描述列表 ---------- */
+
+/* ⚠️ 两个容易写错的地方：
+
+   ① 左列宽度必须**整张表统一**。
+      结构是 dl > div.desc-list__row > (dt + dd)，如果让每一行各自
+      做一个 grid，那每行的 max-content 只按自己那个标签算 ——
+      「客户」28px、「收货地址」56px，于是右列起点逐行漂移，
+      看起来像没对齐。实测过：右列 x 在 333 / 347 / 361 三档之间跳。
+
+      正解是外层 dl 定列宽、每行用 subgrid 继承这两列。
+      subgrid 属于 Baseline 2023（Safari 16+），本仓库基线是 2024，
+      可以用。
+
+   ② 不写死左列像素。
+      给固定宽度会在长标签上截断，而截断的标签是最难查的一类内容
+      缺陷 —— 读者以为字段没了。
+
+   ⚠️ 也要兼容「直接 dt/dd、没有 row 包装」的手写标记（classes.html
+      里是公开写法）：那种结构在外层 dl 上本来就是两列 grid，
+      下面的 subgrid 规则不参与。 */
+.desc-list {
+  /* 按自身宽度判窄屏，不按视口 —— 同一个详情页放进 320 宽的侧栏里时，
+     1280 的视口仍然是「窄」，媒体查询判不出来。与日历同一条理由。 */
+  container-type: inline-size;
+
+  display: grid;
+  /* 左列按所有行的最长标签取宽（整张表统一），右列吃掉剩余空间 */
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+}
+
+/* 组件渲染的行：把自己接进外层的两列，而不是另起一套 grid。
+   ⚠️ 不要写成 display: grid + 自己的 grid-template-columns ——
+      那正是「每行各算列宽」的错法。 */
+.desc-list__row {
+  display: grid;
+  grid-template-columns: subgrid;
+  /* 这一行只占两列，横向与父级对齐；纵向自己一行 */
+  grid-column: 1 / -1;
+  /* 行内两组（dt/dd）之间的纵向间距由父级的 row-gap 给，
+     这里不能再加 —— 叠加会让行距变成三倍。 */
+}
+
+.desc-list__term {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  /* 标签加一点字重。⚠️ 只靠颜色分层不够：深色下 --text-secondary
+     与 --text-body 只差 1.26:1（#c2c2c2 vs #d9d9d9），堆叠后两行
+     贴在一起，读者分不出哪个是标签。字重是跨明暗都有效的那一层。 */
+  font-weight: var(--fw-medium);
+}
+
+.desc-list__detail {
+  margin: 0;
+  color: var(--text-body);
+  /* 长 URL、长编号必须能折行 —— 否则整行被撑宽，
+     在窄容器里造成横向滚动。 */
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 一个 dt 配多个 dd 时（插槽版），后续的 dd 都落在右列 */
+.desc-list__row > .desc-list__detail:not(:first-of-type) {
+  grid-column: 2;
+}
+
+/* 空值占位。用「—」而不是留白：留白会让读者以为这一项不存在，
+   而实际上是「有过这个字段、值为空」。两者在详情页里含义不同。 */
+.desc-list__empty {
+  color: var(--text-faint);
+}
+
+/* ---------- 堆叠：一行一个标签、下面是它的值 ----------
+
+   ⚠️ 堆叠后的间距是这里最容易做错的一处，实测踩过：
+      第一版把 dl 的 gap 设成 space-1（4px），结果**组内**（标签→值）
+      与**组间**（值→下一个标签）都是 4px。读者看到的是四行等距文字，
+      「订单号」被读成上一项的第二行 —— 分组关系彻底丢失。
+
+      正确的关系是反过来的：组内要**紧**（2px，几乎连在一起），
+      组间要**松**（12px，明显断开）。间距本身承担分组，不靠颜色。
+
+   所以堆叠模式一律 row-gap: 0，组间距离由「非首行加 margin-top」给。
+   两种结构（组件渲染的 .desc-list__row / 手写的直接 dt-dd）都要覆盖。 */
+
+/* 窄容器自动堆叠 */
+@container (max-width: 420px) {
+  .desc-list {
+    grid-template-columns: 1fr;
+    row-gap: 0;
+  }
+
+  .desc-list__term {
+    font-size: var(--fs-sm);
+  }
+
+  /* 组内：标签与它的值贴紧 */
+  .desc-list__detail {
+    margin-top: 2px;
+  }
+
+  /* 组间：与上一项拉开 */
+  .desc-list__row + .desc-list__row,
+  .desc-list > .desc-list__term:not(:first-child) {
+    margin-top: var(--space-3);
+  }
+}
+
+/* 强制堆叠（页面要求窄栏，但容器本身够宽） */
+.desc-list--stack {
+  grid-template-columns: 1fr;
+  row-gap: 0;
+}
+
+.desc-list--stack .desc-list__term {
+  font-size: var(--fs-sm);
+}
+
+.desc-list--stack .desc-list__detail {
+  margin-top: 2px;
+}
+
+.desc-list--stack .desc-list__row + .desc-list__row,
+.desc-list--stack > .desc-list__term:not(:first-child) {
+  margin-top: var(--space-3);
+}
+
+/* ============================================================
+   Steps —— 步骤条
+   ─────────────────────────────────────────────────────────
+   横向流程。当前步骤之前的用品牌色，之后用中性色。
+   移动端改为纵向（横向在 400px 里塞不下 3 步以上）。
+   ============================================================ */
+
+.steps {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  /* ⚠️ max-width: 100% 不能省。flex 子项的 min-width 会参与父级宽度计算：
+      只写 overflow-x: auto 时，.steps 自身仍会被内容撑到 773px
+      （实测 767/768 视口溢出 5–6px，880 视口溢出 129px）——
+      overflow 裁的是绘制，不约束自身尺寸。 */
+  max-width: 100%;
+  /* 步数多、或容器窄时横向滚动，而不是把每一项压成「一字一行」——
+     实测 9 步塞进 327px 时每项只剩 12px 宽、标题竖成一列，
+     既读不出也看不出进度。横向滚动至少保住可读性。
+     `check-overflow` 的溢出判定会把被滚动容器裁住的元素排除在外
+     （它沿祖先链看 overflow-x），所以这里是有意为之的滚动，不是漏网。 */
+  overflow-x: auto;
+  /* 滚动到当前步时不要带动整页横向滚动 */
+  overscroll-behavior-x: contain;
+}
+
+.steps__item {
+  /* flex-basis: auto + 最小宽度，让每项按内容占宽；
+     空间不够时由 .steps 横向滚动，而不是无限压缩。
+     空间富余时 flex-grow 把剩余宽度均分 —— 与原来的 flex: 1 观感一致。 */
+  flex: 1 0 auto;
+  min-width: 6.5em;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  /* ⚠️ 必须定位：里面那段仅读屏可见的状态文字是 position: absolute 的，
+      祖先链上没有定位元素时它会相对页面根定位 —— 于是跑到 overflow-x
+      的裁剪范围之外，直接把 documentElement.scrollWidth 撑宽
+      （实测 880 视口下溢出 129px，而视觉上一切正常）。 */
+  position: relative;
+}
+
+.steps__marker {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: var(--border-width) solid var(--border-default);
+  background: var(--surface-card);
+  /* 序号是读得出来的正文（12px 半粗），不是占位符 —— --text-muted 压卡片
+     只有 3.03:1，check:contrast 会判失败。层次靠圆环与字重表达。 */
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.steps__label {
+  padding-top: 3px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* 已完成 */
+.steps__item--done .steps__marker {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+}
+
+.steps__item--done .steps__label { color: var(--text-body); }
+
+/* 当前 */
+.steps__item--active .steps__marker {
+  border-color: var(--action-primary);
+  color: var(--text-brand);
+  box-shadow: 0 0 0 3px rgb(var(--color-focus-rgb) / 0.14);
+}
+
+.steps__item--active .steps__label {
+  color: var(--text-heading);
+  font-weight: var(--fw-semibold);
+}
+
+/* 步骤之间的连接线：用伪元素，不占 DOM */
+.steps__item:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  height: var(--border-width);
+  margin-top: 12px;
+  background: var(--border-subtle);
+}
+
+.steps__item--done:not(:last-child)::after {
+  background: var(--action-primary);
+}
+
+/* ---------- 纵向：真正的步骤纵排 ----------
+   ⚠️ 与下面 640px 以下的自动退化不是同一件事：
+      那段只是「横排塞不下就堆起来」，没有纵向布局的线与对齐；
+      这一段是使用方显式要求的纵向形态（窄栏审批流）。
+
+   结构：每项 = 左列（序号 + 竖线）+ 右列（文字）。
+   竖线用 ::after 画在序号下方，不占 DOM。 */
+.steps--vertical {
+  flex-direction: column;
+  gap: var(--space-5);
+  overflow-x: visible;
+}
+
+.steps--vertical .steps__item {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  /* 竖线要靠 ::after 的绝对定位接到下一项，所以这一项要有定位上下文 */
+  position: relative;
+}
+
+/* 竖线：从序号底边一直画到下一项的序号顶。
+   ⚠️ 用 top: 24px + bottom: -20px 而不是 height: 100% ——
+      100% 是这一项的高度，够不到 gap 那一段，线会断成两截。
+      gap 是 space-5（20px），所以 bottom 取负的同一个数。 */
+.steps--vertical .steps__item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: calc(24px + var(--space-2));
+  bottom: calc(-1 * var(--space-5));
+  width: var(--border-width);
+  height: auto;
+  margin-top: 0;
+  /* 横排那条是 flex: 1，纵向用不上 */
+  flex: none;
+}
+
+.steps--vertical .steps__item--done:not(:last-child)::after {
+  background: var(--action-primary);
+}
+
+/* 纵向时文字与序号顶对齐，并给一点行高补偿 ——
+   24px 的序号与 14px 的文字基线不同高，纯顶对齐会显得文字偏上。 */
+.steps--vertical .steps__label {
+  padding-top: 2px;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  /* ⚠️ 只作用于横向（default）的自动退化。
+      显式 vertical 在窄屏仍要有竖线与网格 —— 那是它的本体，
+      不是「塞不下时的妥协」。所以下面这条带 :not(.steps--vertical)。 */
+  .steps:not(.steps--vertical) {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .steps:not(.steps--vertical) .steps__item:not(:last-child)::after {
+    display: none;
+  }
+}
+
+/* ============================================================
+   StepTabs —— 可点击的步骤导航 + 面板
+   ─────────────────────────────────────────────────────────
+   与 .steps 共用「圆点序号 + 连接线」的视觉语汇，区别是：
+     .steps      纯展示，不可点，无面板
+     .step-tabs  可点，切换下方的面板
+
+   连接线用 tab 的 ::before 而不是 flex 伪元素拉一条：
+   这里的每一项是独立按钮，宽度由文字决定，不能像 .steps 那样
+   用 flex:1 平分 —— 平分会让短标签的点击区变得很长，看起来
+   像一块空白可点，实际点的是相邻项。
+
+   ⚠️ 线性连接线必须在「按钮之间的空隙」里画，所以要给 list 设
+      gap，并让 ::before 向左延伸到相邻按钮上。用 left: calc(-1 * gap)
+      接住；不写会让线段在按钮边缘断开，视觉上像一串孤立的圆点。
+   ============================================================ */
+.step-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.step-tabs__list {
+  --step-tabs-gap: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--step-tabs-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-tabs__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color var(--motion-color);
+}
+
+/* 连接线：除最后一项外，向右延伸穿过间隙。
+   ⚠️ 用 --border-default 而不是 --border-subtle：#EDEDED 在 16px 这么短的
+      线段上几乎看不见，实测截图里就是一片空白，看起来像几个孤立的圆点。
+      连接线短就要求对比更明显；.steps 能用 subtle 是因为它横跨很长。 */
+/* 连接线：画在按钮右侧的空隙里，宽度 = 列表 gap。
+   ⚠️ `:not(:last-child)` 只能排除整组最后一项，排除不了**换行后每行的
+      末项** —— 实测 5 步折成两行时，第 3 项（第一行末项）右边多出一截
+      悬空的线，看起来像还有第 6 步。CSS 判不出「这一项是否行尾」，
+      折行与否改由组件测量后加 .step-tabs__list--wrapped 关掉整组连接线
+      （见 UiStepTabs 的 measureWrap）。 */
+.step-tabs__tab:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: var(--step-tabs-gap);
+  height: var(--border-width);
+  background: var(--border-default);
+  transform: translateY(-50%);
+}
+
+.step-tabs__list--wrapped .step-tabs__tab::before { display: none; }
+
+.step-tabs__marker {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: var(--border-width) solid var(--border-default);
+  background: var(--surface-card);
+  /* 与 .steps__marker 同一条：序号是正文级文字，用次要档。 */
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  transition: background var(--motion-color), border-color var(--motion-color),
+    color var(--motion-color);
+}
+
+.step-tabs__label {
+  white-space: nowrap;
+}
+
+.step-tabs__tab:hover { color: var(--text-heading); }
+.step-tabs__tab:hover .step-tabs__marker { border-color: var(--border-strong); }
+
+/* 键盘焦点必须可见 —— roving tabindex 下焦点位置全靠视觉提示 */
+.step-tabs__tab:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.step-tabs__tab[aria-selected="true"] {
+  color: var(--text-heading);
+  font-weight: var(--fw-semibold);
+}
+
+.step-tabs__tab[aria-selected="true"] .step-tabs__marker {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: var(--text-on-primary);
+}
+
+.step-tabs__panel {
+  min-width: 0;
+}
+
+/* 面板内容之间的间距：面板里常放标题 + 说明 + 代码块 */
+.step-tabs__panel > :first-child { margin-top: 0; }
+
+/* 触摸设备：把点击区提到 44px。
+   ⚠️ 只加高按钮、不加宽 —— 横向相邻的点击区重叠会抢点击。 */
+@media (pointer: coarse) {
+  .step-tabs__marker {
+    width: 32px;
+    height: 32px;
+  }
+  .step-tabs__tab {
+    min-height: var(--control-h-touch);
+  }
+}
+
+/* 窄屏：横排放不下时换行，连接线仍然只在同一行内相接。
+   刻意不改成纵向 —— 纵向的连接线要重画，而这里更需要的是
+   「四个步骤名一眼能扫完」。 */
+@media (max-width: 640px) {
+  .step-tabs__list {
+    --step-tabs-gap: var(--space-3);
+    row-gap: var(--space-2);
+  }
+  .step-tabs__tab:not(:last-child)::before { display: none; }
+}
+
+/* ============================================================
+   Tooltip —— 文字提示
+   ─────────────────────────────────────────────────────────
+   纯展示，不带交互（不支持点击、不能放按钮）。
+   需要交互请用 UiPopover。
+
+   定位由 @floating-ui/vue 计算，坐标写在内联 style 上。
+   ============================================================ */
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z-overlay);
+  max-width: 240px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-dark);
+  /* 与 Toast 同理：底色恒为深色，文字就恒为浅色 */
+  color: var(--color-neutral-0);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  pointer-events: none;
+  text-align: center;
+  box-shadow: var(--shadow-pop);
+}
+
+/* 减少动效时不做淡入 */
+@media (prefers-reduced-motion: no-preference) {
+  .tooltip {
+    animation: tooltip-in var(--motion-color) ease-out;
+  }
+
+  @keyframes tooltip-in {
+    from { opacity: 0; transform: translateY(2px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* ============================================================
+   进度条补充：不确定态
+   ---------------------------------------------------------
+   `.progress--indeterminate` 由 UiProgress 在「不传 value」时自己加。
+   ⚠️ 外层要 position: relative —— 平移用的是 transform，
+      没有定位上下文时它会相对最近的定位祖先跑，跑到进度条外面。
+      而 .progress 有 overflow: hidden，正好把它裁掉，
+      看起来就是「条一直在原地不动」。
+   ⚠️ 减少动效时要有一个能读懂的静态观感：40% 宽度停在左侧，
+      而不是「一条都没有」（后者看起来像 bug）。
+   ============================================================ */
+
+.progress--indeterminate {
+  position: relative;
+}
+
+.progress--indeterminate .progress__bar {
+  /* 不确定态没有真实进度，宽度写死 40% 作为扫描线 */
+  width: 40%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .progress--indeterminate .progress__bar {
+    animation: progress-indeterminate 1.4s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 不动时停在靠左的位置，读者仍然看得出「这里在等」 */
+  .progress--indeterminate .progress__bar {
+    transform: translateX(0);
+    opacity: 0.6;
+  }
+}
+
+@keyframes progress-indeterminate {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}
+
+/* ============================================================
+   BackToTop —— 回到顶部
+   ---------------------------------------------------------
+   悬浮在视口右下角的正圆图标按钮。
+
+   位置用 inset-inline-end / inset-block-end 而不是 right / bottom：
+   逻辑属性在 RTL 语言下会自动镜像到左下角，不需要另写一套规则。
+
+   ⚠️ 距离要用 safe-area-inset-*：iPhone 横屏时底部有 Home 指示条，
+      不避让会被它盖住一半。env() 在不支持的浏览器里回退成 0。
+
+   ⚠️ 层级只用 --z-sticky 这一档：它必须高于内容，但**必须低于**
+      抽屉与 Toast。否则打开模态框时它会浮在遮罩上面，
+      用户点到的是一块实际不可见区域。
+   ============================================================ */
+.back-to-top {
+  position: fixed;
+  inset-inline-end: calc(var(--space-6) + env(safe-area-inset-right, 0px));
+  inset-block-end: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-sticky);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 正圆：宽高相等 + 50% 圆角。44px 是触摸目标底线，桌面也够用。 */
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: 50%;
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+
+  /* 隐藏用 opacity + visibility，不用 display:none ——
+     后者会让过渡失效，出现「突然蹦出来」的观感；
+     也保留可聚焦性判断（下面用 pointer-events 挡住不可见时的点击）。 */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--motion-color),
+    visibility var(--motion-color),
+    color var(--motion-color),
+    border-color var(--motion-color),
+    transform var(--motion-move);
+}
+
+.back-to-top--visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.back-to-top:hover {
+  color: var(--text-heading);
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.back-to-top:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring), var(--shadow-pop);
+}
+
+/* 减少动效：去掉位移，只留透明度。
+   位移会触发前庭不适，而淡入淡出不会。 */
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top {
+    transition: opacity var(--motion-color), visibility var(--motion-color);
+  }
+  .back-to-top:hover { transform: none; }
+}
+
+/* 窄屏：按钮略小、离边更近，避免在 320px 下挤占内容 */
+@media (max-width: 640px) {
+  .back-to-top {
+    inset-inline-end: var(--space-4);
+    inset-block-end: var(--space-4);
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* ============================================================
+   Timeline —— 时间线
+   ---------------------------------------------------------
+   按时间顺序展示「已经发生过的事」。只读、全量显示。
+
+   结构：
+     ol.timeline > li.timeline__item
+       span.timeline__axis > span.timeline__dot   ← 圆点
+       div.timeline__body                          ← 时间 / 标题 / 正文 / 图片 / 附加 / 操作
+
+   两种方向：
+     .timeline--vertical    轴在左，内容在右（默认）
+     .timeline--horizontal  轴在上，每项定宽横排，溢出横向滚动
+
+   ⚠️ 图片比例永不扭曲：只用 object-fit: cover / contain，
+      禁止 fill；也禁止同时写死 width + height。
+   ============================================================ */
+
+.timeline {
+  /* 圆点直径。序号或图标都装在里面 */
+  --timeline-dot: 24px;
+  /* 纵向：轴与内容之间的距离 */
+  --timeline-gap: var(--space-3);
+  /* 一条记录与下一条之间的距离（竖线要盖住这段） */
+  --timeline-item-gap: var(--space-5);
+  /* 横向：每项的宽度。⚠️ 定宽是必须的 —— 内容长短不一时，
+     不定宽会让长内容的项吃掉整屏、短的挤成一团。这是公开覆盖钩子。 */
+  --timeline-item-w: 300px;
+  /* 单图宽度上限。不写 100% 是为了不把小图放大 */
+  --timeline-image-max: 416px;
+  /* 单图高度上限 */
+  --timeline-image-max-h: 320px;
+  /* 横向时图片区的固定总高。公开覆盖钩子 */
+  --timeline-image-row-h: 150px;
+
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-ui);
+  line-height: 1.7;
+}
+
+/* ---------- 纵向（默认） ---------- */
+
+.timeline--vertical {
+  display: flex;
+  flex-direction: column;
+  gap: var(--timeline-item-gap);
+}
+
+.timeline--vertical .timeline__item {
+  display: grid;
+  grid-template-columns: var(--timeline-dot) minmax(0, 1fr);
+  gap: var(--timeline-gap);
+  position: relative;
+}
+
+/* 轴：只占一列，里面放圆点；竖线用 ::after 从圆点底边画到下一条 */
+.timeline--vertical .timeline__axis {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.timeline--vertical .timeline__item:not(:last-child) .timeline__axis::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(var(--timeline-dot) + var(--space-2));
+  /* ⚠️ 用 bottom 负值跨过 item 之间的 gap。用 height: 100% 只到本项底部，
+     线会在 gap 处断成两截。 */
+  bottom: calc(-1 * var(--timeline-item-gap));
+  width: var(--border-width);
+  translate: -50% 0;
+  background: var(--border-default);
+}
+
+/* ---------- 横向 ---------- */
+
+.timeline--horizontal {
+  display: flex;
+  gap: var(--space-5);
+  /* ⚠️ overflow-x: auto 本身就是「小于容器不出现、大于容器才出现」，
+     不需要 JS 判断。 */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  /* 每项对齐到起点，滚动时不会停在半张卡片上 */
+  scroll-snap-type: x proximity;
+  padding-bottom: var(--space-3);
+
+  /* 滚动条美化：双路。
+     ⚠️ 必须两条都写 —— 本仓库基线是 Chromium 111 / Safari 16.4，
+        而 scrollbar-color 要到 Chromium 121 / Safari 18。
+        只写标准属性在基线内多数浏览器上等于没美化。
+     ⚠️ 绝不写 scrollbar-width: none —— UiTabs 药丸式踩过：
+        溢出时滚动条消失，被截掉的项没有任何提示。 */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.timeline--horizontal::-webkit-scrollbar { height: 8px; }
+.timeline--horizontal::-webkit-scrollbar-track { background: transparent; }
+.timeline--horizontal::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.timeline--horizontal .timeline__item {
+  flex: none;
+  width: var(--timeline-item-w);
+  scroll-snap-align: start;
+  display: grid;
+  /* 横向时轴在上：圆点 + 横线一行，内容在下面 */
+  grid-template-rows: var(--timeline-dot) auto;
+  gap: var(--timeline-gap);
+}
+
+.timeline--horizontal .timeline__axis {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.timeline--horizontal .timeline__item:not(:last-child) .timeline__axis::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--timeline-dot) + var(--space-2));
+  /* 跨过 item 之间的 gap */
+  right: calc(-1 * var(--space-5) - var(--space-2));
+  top: 50%;
+  height: var(--border-width);
+  translate: 0 -50%;
+  background: var(--border-default);
+}
+
+/* ---------- 圆点 ---------- */
+
+.timeline__dot {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--timeline-dot);
+  height: var(--timeline-dot);
+  border-radius: 50%;
+  border: var(--border-width-emphasis) solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ⚠️ 默认态（无 icon、无 index、无 tone）画**实心小点**，不是空心环。
+   空心环在读过的界面里几乎一律表示「未完成 / 未开始」——
+   而时间线里的每条都已经是发生过的事实。实测截图里那圈空心圆
+   看起来像「这条还没发生」，与语义相反。
+
+   用 ::before 画一个小圆点，尺寸是圆点直径的 1/3。 */
+.timeline__dot--default:not(.timeline__dot--index)::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+
+/* 有语义色时，小点跟着变色而不是加粗圆环 */
+.timeline__dot--success:not(.timeline__dot--index)::before { background: var(--color-success-main); }
+.timeline__dot--warning:not(.timeline__dot--index)::before { background: var(--color-warning-main); }
+.timeline__dot--error:not(.timeline__dot--index)::before   { background: var(--color-error-main); }
+
+/* 有语义色时外环弱化 —— 两圈同色会显得笨重 */
+.timeline__dot--success,
+.timeline__dot--warning,
+.timeline__dot--error {
+  border-color: var(--border-subtle);
+}
+
+/* 语义色：只改圆点，不改整条背景 —— 红色边框混在十条正常记录里，
+   眼睛会先看到框后看到内容；一屏十条红色会让「重要」失去意义。 */
+.timeline__dot--success { border-color: var(--color-success-main); color: var(--color-success-text); }
+.timeline__dot--warning { border-color: var(--color-warning-main); color: var(--color-warning-text); }
+.timeline__dot--error   { border-color: var(--color-error-main);   color: var(--color-error-text); }
+
+/* 有图标时圆点里不再放数字，边框收细一档 —— 图标本身有笔画，
+   双层描边会糊成一团。 */
+.timeline__dot .icon { flex: none; }
+
+.timeline__dot--index { font-weight: var(--fw-semibold); }
+
+/* pending 圆点里转圈的图标 */
+.timeline__spin {
+  animation: timeline-spin 1s linear infinite;
+}
+
+@keyframes timeline-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline__spin { animation: none; }
+}
+
+/* ---------- 内容 ---------- */
+
+.timeline__body {
+  min-width: 0;
+}
+
+/* 时间：等宽数字 + 次要色。它是索引信息，不该比标题抢眼 */
+.timeline__time {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.timeline__title {
+  margin: 0;
+  font-weight: var(--fw-medium);
+  color: var(--text-heading);
+}
+
+.timeline__time + .timeline__title { margin-top: 2px; }
+
+.timeline__desc {
+  margin: 0;
+  color: var(--text-body);
+}
+
+.timeline__title + .timeline__desc,
+.timeline__time + .timeline__desc { margin-top: var(--space-1); }
+
+.timeline__author {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.timeline__author-link { color: var(--text-brand); }
+
+.timeline__pending-text {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* ---------- 图片 ----------
+
+   ⚠️ 比例永不扭曲。两种合法写法：
+      cover   按比例缩放到盖住方块，裁掉溢出（不扭曲）
+      contain 按比例缩放到完整显示（不扭曲）
+      非法：object-fit: fill、同时写死 width + height。
+
+   ⚠️ 永不放大超过自然尺寸：只写 max-width / max-height，
+      不写 width: 100% —— 浏览器取 min(自然宽, 上限)。
+
+   布局（纵向）：
+      1 张  原比例，限宽 --timeline-image-max、限高 --timeline-image-max-h
+            高/宽 > 3 的超长图：横向铺满容器宽，底部渐隐提示可滚动
+      2 张  2 列 1:1
+      3 张  3 列 1:1
+      4 张  2 列 2 行 1:1
+   横向：一律 16:9（一排卡片高度要齐，否则像锯齿）。
+*/
+
+.timeline__images {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  /* ⚠️ 图片区不给无限宽：正文可以铺满一列，图片不行 ——
+     854px 宽的正文里两张图各 405px，时间线会被压成图集。
+     与单图同一个上限，视觉上图片块宽度一致。 */
+  max-width: var(--timeline-image-max);
+}
+
+.timeline__images--2 { grid-template-columns: repeat(2, 1fr); }
+.timeline__images--3 { grid-template-columns: repeat(3, 1fr); }
+.timeline__images--4 { grid-template-columns: repeat(2, 1fr); }
+
+.timeline--vertical .timeline__images--1 {
+  display: block;
+}
+
+.timeline__image-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--radius-media);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+/* ⚠️ 不要写 :disabled 样式（除 cursor 以外）——
+   preview: false 时按钮仍然可用（要发 image-preview 事件），
+   只是不弹灯箱。给成禁用外观会让人以为点不了。 */
+.timeline__image-btn:disabled {
+  cursor: default;
+}
+
+.timeline__image-btn:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.timeline__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-media);
+}
+
+/* 2/3/4 张：1:1 */
+.timeline__images--2 .timeline__image-btn,
+.timeline__images--3 .timeline__image-btn,
+.timeline__images--4 .timeline__image-btn {
+  aspect-ratio: 1;
+}
+
+/* 单张（纵向）：原比例，限宽限高，不裁 */
+.timeline--vertical .timeline__images--1 .timeline__image-btn {
+  width: auto;
+  max-width: var(--timeline-image-max);
+}
+
+.timeline--vertical .timeline__images--1 .timeline__image {
+  width: auto;
+  max-width: var(--timeline-image-max);
+  max-height: var(--timeline-image-max-h);
+  height: auto;
+  object-fit: contain;
+}
+
+/* 超长图（高/宽 > 3）：横向铺满容器宽，高度由比例决定（会被裁到可视区），
+   点开灯箱看完整长图。⚠️ 底部渐隐是静态提示，不是假的可点元素。 */
+.timeline--vertical .timeline__images--1 .timeline__image-btn--long {
+  width: 100%;
+  max-width: var(--timeline-image-max);
+  position: relative;
+}
+
+.timeline--vertical .timeline__images--1 .timeline__image-btn--long::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--space-8);
+  border-radius: 0 0 var(--radius-media) var(--radius-media);
+  background: linear-gradient(to bottom, transparent, rgba(10, 10, 10, 0.55));
+  pointer-events: none;
+}
+
+
+/* ⚠️ 特异性必须压过「单图」那条（3 个类），否则 width: auto / contain
+   会赢，长图又被缩回 43px 宽 —— 实测踩过：只写 2 个类，浏览器按
+   「后写不等于更强」的规则让 3 类那条生效。
+   这里刻意多带一个 .timeline__images--1，凑到 4 个类。 */
+.timeline--vertical .timeline__images--1 .timeline__image--long {
+  width: 100%;
+  max-width: 100%;
+  height: var(--timeline-image-max-h);
+  object-fit: cover;
+  /* 长图从顶部看起 —— 顶部是标题与第一屏内容，信息量最大 */
+  object-position: top center;
+}
+
+/* 横向：图片区**总高固定**，不按张数算各自比例。
+   ⚠️ 这是横向的关键 —— 若按「每张 16:9」算，1 张在 300px 卡里是
+      300×169、2 张各 150×84、3 张各 100×56，同一排卡片高度差三倍，
+      横向滚动时像锯齿。实测踩过。
+
+   做法：图片区给固定高度，1 张铺满整行、2 张各占一半、3 张各占三分之一 ——
+   每张仍 cover（不扭曲），只是块高一致。 */
+.timeline--horizontal .timeline__images {
+  height: var(--timeline-image-row-h);
+  gap: var(--space-1);
+}
+
+.timeline--horizontal .timeline__image-btn {
+  height: 100%;
+}
+
+.timeline--horizontal .timeline__images--1 { grid-template-columns: 1fr; }
+.timeline--horizontal .timeline__images--2 { grid-template-columns: repeat(2, 1fr); }
+.timeline--horizontal .timeline__images--3 { grid-template-columns: repeat(3, 1fr); }
+.timeline--horizontal .timeline__images--4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
+
+/* ---------- 附加数据行 ---------- */
+
+.timeline__meta {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-sm);
+}
+
+.timeline__meta-label { color: var(--text-secondary); }
+
+.timeline__meta-value {
+  margin: 0;
+  color: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 操作 ---------- */
+
+.timeline__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  font-size: var(--fs-sm);
+}
+
+.timeline__action {
+  color: var(--text-brand);
+  cursor: pointer;
+}
+
+.timeline__action--danger { color: var(--color-error-text); }
+
+.timeline__action:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-xs);
+}

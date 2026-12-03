@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>官网首屏 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/blocks.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <h1>官网首屏</h1>
+    <p class="lead">官网 hero 的装配：玻璃页头浮层 + 深色 hero + 文案与 CTA 组 + 截图轮播，窄屏纵向堆叠，
+      分列用发布类栅格。<b>复制整段代码，把品牌与接缝换成你的产品</b>即可。装配自
+      <span class="mono">UiSiteHeader / UiCarousel</span> 与 <span class="mono">.btn</span>、栅格、令牌色阶等发布类。
+      演示品牌是本库自己的「青鸾」（官网语境，与后台各块的审批宇宙互不相干）。</p>
+  </div>
+
+  <section>
+    <h2>① 外观</h2>
+    <p class="sub">可以直接操作：切主色与深浅色，光斑与眉题跟主色走、截图卡跟主题走；右侧轮播可翻页；
+      窄屏两栏折纵排（文案先、轮播后）；页头导航窄屏横向滚动。CTA 点了会提示「未接入」——演示不发真实请求。</p>
+
+    <div class="blockdemo">
+      <div class="blockdemo__hero"><div data-demo="block-hero"></div></div>
+    </div>
+
+    <pre data-block-source="DemoBlockHero.vue">&lt;template&gt;
+  &lt;!-- 官网首屏装配（演示品牌：青鸾 UI 框架——本库自己的品牌，官网语境
+       与后台各块的审批宇宙互不相干）。
+       页头玻璃浮层压深色 hero；左文案右截图轮播，窄屏纵向堆叠。
+       分列用发布类栅格（g-12 g-lg-*），不再手写两栏样式。 --&gt;
+  &lt;div class="hero-page"&gt;
+    &lt;UiSiteHeader overlay brand="青鸾" :links="links"&gt;
+      &lt;!-- 反白 logo：overlay 页头压深色底，用全白版；
+           真实项目换成你的 logo（下面的 import 路径就是接缝） --&gt;
+      &lt;template #logo&gt;
+        &lt;img class="hero-page__logo" :src="logoInverse" alt="青鸾 QINGLUAN" /&gt;
+      &lt;/template&gt;
+      &lt;template #actions&gt;
+        &lt;a class="hero-page__signin" href="#" @click.prevent="note('登录')"&gt;登录&lt;/a&gt;
+        &lt;button type="button" class="btn btn--primary btn--sm" @click="note('开始使用')"&gt;开始使用&lt;/button&gt;
+      &lt;/template&gt;
+    &lt;/UiSiteHeader&gt;
+
+    &lt;!-- 两栏 = 发布类栅格：窄屏各占满一行（g-12），≥1024 起平分。
+         对齐与避让是分列之外的排印，仍在这里（见样式注释） --&gt;
+    &lt;div class="grid-12 hero-page__body"&gt;
+      &lt;div class="g-12 g-lg-6 hero-page__copy"&gt;
+        &lt;p class="hero-page__eyebrow"&gt;QINGLUAN · VUE 3 组件工具包&lt;/p&gt;
+        &lt;!-- 标题断行手动控制（br 标签）：窄列里自动断行会把「这件事」拆出孤字 --&gt;
+        &lt;h1 class="hero-page__title"&gt;界面这件事，&lt;br /&gt;别再从零拼&lt;/h1&gt;
+        &lt;p class="hero-page__lead"&gt;
+          组件、令牌与整页装配一次配齐，行为与无障碍都已接好；一处主色配置，
+          色阶与深色方案整套生成——把时间花在你的业务上。
+        &lt;/p&gt;
+        &lt;div class="hero-page__cta"&gt;
+          &lt;button type="button" class="btn btn--primary btn--lg" @click="note('开始使用')"&gt;开始使用&lt;/button&gt;
+          &lt;button type="button" class="btn btn--ghost btn--lg" @click="note('查看组件')"&gt;查看组件&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;p class="hero-page__trust"&gt;Vue 3 · 深浅色与多品牌开箱即用 · 后端无关&lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;div class="g-12 g-lg-6 hero-page__visual"&gt;
+        &lt;!-- 截图轮播：文档站当前样貌。img 的 import 路径就是接缝——
+             真实项目换成你的产品截图。截图要定高（aspect-ratio），
+             否则加载前高度为 0，轮播切页会跳（轮播组件页 ⑤ 段）。 --&gt;
+        &lt;!-- 浅色截图配暗色控件（controls-tone），窄列里按钮压图（
+             arrow-position=inside）内容最大化——两属性常配对出现 --&gt;
+        &lt;UiCarousel controls-tone="dark" arrow-position="inside" label="青鸾界面预览"&gt;
+          &lt;UiCarouselItem v-for="s in slides" :key="s.caption" :label="s.caption"&gt;
+            &lt;img class="hero-page__shot" :src="s.src" :alt="s.alt" /&gt;
+          &lt;/UiCarouselItem&gt;
+        &lt;/UiCarousel&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;UiToast /&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;script setup lang="ts"&gt;
+import { onBeforeUnmount } from "vue";
+import { UiCarousel, UiCarouselItem, UiSiteHeader, UiToast, useToast } from "ui-standards";
+import type { SiteNavLink } from "ui-standards";
+/* 资产走静态 import：构建期打包进产物，运行时路径不会在构建后失效。
+   —— 这几行就是接缝：真实项目换成你的 logo 与产品截图 */
+import logoInverse from "../../../demo/qingluan-logo-inverse.svg";
+import shotShell from "../../../demo/qingluan-shot-shell.jpg";
+import shotTheme from "../../../demo/qingluan-shot-theme.jpg";
+import shotComponents from "../../../demo/qingluan-shot-components.jpg";
+import shotDark from "../../../demo/qingluan-shot-dark.jpg";
+
+const toast = useToast();
+
+/* ============================================================
+   官网首屏（Hero）
+   ------------------------------------------------------------
+   装配要点：
+     · 页头 overlay（玻璃浮层、白字）压在深色 hero 上——overlay 只把
+       文字转白，压浅色 hero 会看不清（组件页边界明写）；深色渐变 +
+       主色光斑是它最稳的搭档。hero 根必须 position: relative，
+       它是浮层（absolute）的定位基准
+     · 品牌区用 #logo 插槽放图：深色底配反白版 logo（全白），
+       浅底页头用正常版
+     · 两栏分列用发布类栅格（grid-12 + g-12 g-lg-6 × 2）：
+       窄屏纵向堆叠是栅格自带的，不用手写断点；对齐（垂直居中）
+       与页头避让是分列之外的排印，在样式里
+     · 主 CTA 实心、次 CTA ghost（白字半透明，天生配深色底）；
+       页头的轻 CTA 是小档（btn--sm），与主区大档重复出现是官网常态
+     · 眉题与光斑用主色浅阶 / color-mix 跟主题走：换主色整块跟着变
+     · 轮播是 UiCarousel 默认形态（一屏一张、纯图标翻页钮）；
+       每张截图定高（aspect-ratio），高度不随图片加载跳动
+
+   接真实项目要改四处：
+     资产 import（logo 与产品截图，换成你的文件）、
+     links 的导航项（「#」换成你的路由）、
+     文案区（眉题 / 标题 / 导语 / 信任行，换成你的产品话术）、
+     slides 的标题与 alt（随你的截图换）。
+     CTA 的 note() 换成真实入口。
+
+   ⚠️ min-height 是演示素坯；真实项目要满屏首屏改 100svh
+      （比 100vh 稳：手机地址栏收放不会跳）。
+   ============================================================ */
+
+/* 导航项。真实项目换成你的栏目与路由；演示里没有别的页面可去 */
+const links: SiteNavLink[] = [
+  { href: "#", label: "产品" },
+  { href: "#", label: "定价" },
+  { href: "#", label: "文档" },
+];
+
+/* 轮播截图。真实项目换成你的产品截图；alt 写清界面里有什么 */
+const slides = [
+  {
+    src: shotShell,
+    caption: "整页装配 · 后台外壳",
+    alt: "后台系统界面：侧栏导航、工作台问候语与待审申请卡片",
+  },
+  {
+    src: shotTheme,
+    caption: "十三套预置主题，一处配置全站换色",
+    alt: "主题页：按色相排列的十三个主题色按钮",
+  },
+  {
+    src: shotComponents,
+    caption: "组件开箱即用，行为与无障碍已接好",
+    alt: "组件页：按分类排列的组件目录卡片",
+  },
+  {
+    src: shotDark,
+    caption: "深色模式开箱即用",
+    alt: "深色模式下的组件目录页",
+  },
+];
+
+function note(what: string): void {
+  toast.info(`演示环境：「${what}」未接入，替换成你的路由或流程`);
+}
+
+/* 组件卸载时清掉未关闭的提示：提示队列是全局单例，不随组件销毁 */
+onBeforeUnmount(() =&gt; toast.clear());
+&lt;/script&gt;
+
+&lt;style scoped&gt;
+/* hero 根：relative 是页头浮层（overlay = absolute）的定位基准；
+   深色底是 overlay 白字的前提。背景三层：纯色兜底（渐变加载前、
+   对比度检查取的就是它）+ 主色光斑 + 纵向渐变。
+   光斑用 color-mix 掺出主色的半透明——颜色来自令牌，换主色跟着变。
+   ⚠️ 光斑中心避让页头横带：页头文字全宽横贯，压进光斑亮心的
+   笔画会把对比度拉到 3:1 以下（实测踩过）。中心放在轮播后面。 */
+.hero-page {
+  position: relative;
+  min-height: 640px;
+  color: #fff;
+  background-color: #0b1424;
+  background-image:
+    radial-gradient(50% 32% at 78% 44%, color-mix(in oklab, var(--color-primary-400) 30%, transparent), transparent 70%),
+    linear-gradient(168deg, #142440 0%, #0a1222 62%);
+}
+
+/* 两栏的排印部分：垂直居中对齐 + 页头避让 + 素坯限宽。
+   分列交给上面的栅格类（g-12 g-lg-*），这里不写 grid-template */
+.hero-page__body {
+  /* 视觉列与文案列底对齐：图挂在文案块底部，重心下移不显飘 */
+  align-items: end;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  /* 顶部内边距 = 页头高 + 呼吸：overlay 浮在内容上面，主体要让位 */
+  padding: 116px clamp(24px, 6vw, 56px) 72px;
+}
+
+/* 眉题：主色浅阶 + 字距，压深底读得清 */
+.hero-page__eyebrow {
+  margin: 0 0 var(--space-3);
+  color: var(--color-primary-200);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.2em;
+}
+.hero-page__title {
+  margin: 0 0 var(--space-4);
+  color: #fff;
+  /* 上限用 h1 档：手动断成两行后每行 5–6 字，大字档放不下 */
+  font-size: clamp(30px, 4.6vw, var(--fs-h1));
+  line-height: 1.2;
+}
+.hero-page__lead {
+  margin: 0 0 var(--space-6);
+  max-width: 34em;
+  color: #c6d2e2;
+  font-size: var(--fs-lead);
+  line-height: 1.7;
+}
+/* CTA 组：主按钮实心、次按钮 ghost（白字半透明，天生配深色底）。
+   能换行（flex-wrap）——窄屏两个大按钮挤一行会溢出 */
+.hero-page__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+}
+.hero-page__trust {
+  margin: 0;
+  color: #9fb0c3;
+  font-size: var(--fs-ui);
+}
+
+/* 页头里的反白 logo 与登录链接（插槽 / actions） */
+.hero-page__logo {
+  display: block;
+  height: 26px;
+  width: auto;
+}
+.hero-page__signin {
+  color: #fff;
+  font-size: var(--fs-ui);
+  text-decoration: none;
+  margin-right: var(--space-3);
+}
+.hero-page__signin:hover {
+  text-decoration: underline;
+}
+/* 极窄视口（≤480）藏登录链接：nav 是 min-width:0 的可收缩子项，
+   容器被压窄后内容（overflow: visible）会画进 actions 的地盘——
+   两个白字叠在一起。登录入口让路，真实项目收进汉堡抽屉 */
+@media (max-width: 480px) {
+  .hero-page__logo {
+    height: 20px;
+  }
+  .hero-page__signin {
+    display: none;
+  }
+}
+
+/* 截图：深底上浮浅框（产品截图位）。16:10 定高——
+   高度不随图片加载跳动（轮播组件页 ⑤ 段） */
+.hero-page__shot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: 0 24px 48px rgb(0 0 0 / 0.35);
+}
+&lt;/style&gt;
+</pre>
+  </section>
+
+  <section>
+    <h2>② 复制用法</h2>
+    <p class="sub"><span class="mono sec-ref">①</span> 的代码块就是这个区块的<b>完整单文件组件</b>，导入已按包名
+      <span class="mono">ui-standards</span> 写好，复制进项目注册路由即可用。文案在
+      <span class="mono">links</span> 与文案区里，资产与截图换成你的即成。</p>
+    <div class="note"><b>复制之前先读代码里的四处接缝注释。</b>资产
+      <span class="mono">import</span>（logo 与产品截图——<b>必换接缝</b>：演示里的文件不在你的项目里，
+      不换构建期就报错，比静默死链诚实）、<span class="mono">links</span>
+      的导航项（「#」换成你的路由地址）、文案区（眉题 / 标题 / 导语 / 信任行）、
+      <span class="mono">slides</span> 的标题与 <span class="mono">alt</span>（随你的截图换）——
+      CTA 的 <span class="mono">note()</span> 换成真实入口。</div>
+    <div class="note"><b>截图是文档站当前样貌。</b>演示里放的是本文档站的四屏（后台外壳、主题、组件、深色），
+      让你先看到「装配出来长什么样」；真实项目换成<b>你的产品截图</b>，统一 16:10（轮播高度才不会跳）。
+      截图走静态 <span class="mono">import</span> 进构建，不走运行时字符串路径——
+      后者构建后会失效（踩过的坑，见「图片」页）。</div>
+    <div class="note"><b>官网语境独立于后台各块。</b>演示品牌「青鸾」是本库自己的品牌，
+      与「表单页 / 列表页 / 详情页 / 后台外壳」的审批宇宙互不相干。
+      这一块的深色底、白字、大标题排版也是官网常态：营销页不受文档站浅色基调约束。</div>
+  </section>
+
+  <section>
+    <h2>③ 组成与数据入口</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="官网首屏区块的组成与接缝">
+      <table class="table table--cards">
+        <caption>官网首屏区块的组成件、职责与要替换的接缝</caption>
+        <thead>
+          <tr>
+            <th scope="col">装配件</th>
+            <th scope="col">职责</th>
+            <th scope="col">你要替换的接缝</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-label="装配件">UiSiteHeader（overlay）</th>
+            <td data-label="装配件">玻璃浮层白字页头：<span class="mono">#logo</span> 插槽放反白 logo 图 + 主导航 +
+              登录与轻 CTA。overlay 只改视觉（绝对定位、透明底、文字转白），
+              浅色 hero 上会看不清——对比度是使用方的责任（组件页边界明写）；
+              深色底配<b>反白版 logo</b>，浅底页头用正常版</td>
+            <td data-label="职责">logo 的 import 换成你的文件；<span class="mono">links</span> 换成你的栏目；
+              登录与轻 CTA 的点击行为换成真实入口</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">两栏栅格</th>
+            <td data-label="装配件">发布类栅格分列：<span class="mono">grid-12</span> 容器 +
+              <span class="mono">g-12 g-lg-7 / g-lg-5</span>——窄屏各占满一行（堆叠），
+              ≥1024 起平分（6:6，列比可调），断点行为由栅格类承担，装配里不写两栏媒体查询</td>
+            <td data-label="职责">列比（7/5）按你的文案长度调整；对齐与避让是分列之外的排印，见样式注释</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">hero 根</th>
+            <td data-label="装配件"><span class="mono">position: relative</span> 是浮层的定位基准；
+              深色底是白字页头的前提。背景三层：纯色兜底 + 主色光斑（<span class="mono">color-mix</span>
+              掺令牌色，换主色跟着变）+ 纵向渐变</td>
+            <td data-label="职责">换品牌色只动令牌，不用改结构；要浅色首屏就换普通页头形态（见 ⑤）</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">文案区</th>
+            <td data-label="装配件">眉题（主色浅阶 + 字距）→ 大标题 → 导语 → 信任行；
+              标题字号 <span class="mono">clamp()</span> 收放，窄屏不破行</td>
+            <td data-label="职责">全部话术换成你的产品文案；信任行写真实承诺，别把演示文案当承诺上线</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">CTA 组</th>
+            <td data-label="装配件">主按钮 <span class="mono">btn--primary btn--lg</span>、次按钮
+              <span class="mono">btn--ghost btn--lg</span>（白字半透明底，天生配深色底）；
+              页头再放一个 <span class="mono">btn--sm</span> 轻 CTA——大小档重复出现是官网常态。
+              <span class="mono">flex-wrap</span> 兜窄屏换行</td>
+            <td data-label="职责">点击行为（演示里是 <span class="mono">note()</span> 提示）换成真实入口；
+              按钮文案与档位按你的转化策略调整</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">截图轮播 UiCarousel</th>
+            <td data-label="装配件">默认形态（一屏一张、纯图标翻页钮）：四屏文档站截图，
+              边框圆角阴影浮在深底上。截图 16:10 定高
+              （<span class="mono">aspect-ratio</span>）——高度不随图片加载跳动（轮播组件页 ⑤ 段）；
+              两列底对齐，图挂在文案块底部</td>
+            <td data-label="职责"><span class="mono">slides</span> 的图、标题与 <span class="mono">alt</span>
+              换成你的产品截图（import 是必换接缝）；统一比例</td>
+          </tr>
+          <tr>
+            <th scope="row" data-label="装配件">UiToast + useToast</th>
+            <td data-label="装配件">CTA 点击的反馈（演示里提示「未接入」）；容器整块只挂一个</td>
+            <td data-label="职责">接真实入口后可整个删掉</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>④ 交互与键盘</h2>
+    <p class="sub">以下行为属于这段装配本身；单组件的键盘细节看组件页 ⑥ 段。</p>
+    <ul>
+      <li><b>Tab 顺序 = DOM 顺序</b>：页头（logo → 导航链接 → 登录 → 轻 CTA）→ 文案区两个 CTA →
+        轮播的翻页控件与页指示（键盘行为见 Carousel 组件页 ⑥ 段）。</li>
+      <li><b>导航是原生链接</b>：Enter 跳转、右键可「在新标签打开」。窄屏导航横向滚动是组件行为——
+        Tab 仍能移到屏幕外的链接，浏览器会自动把它滚进视野（SiteHeader 组件页 ⑥ 段）。</li>
+      <li><b>CTA 点击</b>：演示里弹提示说明未接入；真实项目换成跳转、弹窗或注册表单。
+        看起来可点的东西点下去必须有反应——换了入口就删掉占位提示。</li>
+      <li><b>深浅色</b>：hero 深色底<b>不随主题翻转</b>（官网首屏的刻意选择，见 ⑤）；
+        轮播里第三、四张就是深色模式的文档站实拍——两种模式的观感直接在演示里可见。</li>
+      <li><b>主色</b>：切预置主色或自定义主色，光斑与眉题跟着变——颜色全来自令牌，装配里没有写死的品牌色。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>⑤ 边界</h2>
+    <ul>
+      <li><b>登录 / 开始使用是模拟的。</b>演示里只弹提示，不发真实请求；真实入口你来接。</li>
+      <li><b>导航链接是「#」占位。</b>演示环境没有别页可去；复制时换成你的路由地址。</li>
+      <li><b>资产 import 是必换接缝。</b>logo 与四张截图的 import 指向文档站的文件，
+        你的项目里没有——不换构建期就报错（这是刻意的设计：比运行时静默死链诚实）。
+        截图统一 16:10，素材与授权自备。</li>
+      <li><b>演示截图是文档站当前样貌。</b>文档站大改版后这四张会过时，要跟着重新截——
+        真实项目放你自己的产品截图，没有这层维护负担。</li>
+      <li><b>汉堡抽屉不在装配内。</b>SiteHeader 组件不做移动端抽屉菜单（边界明写），窄屏导航横向滚动；
+        需要汉堡菜单自己用 <span class="mono">UiDrawer</span> 组合，触发按钮放 <span class="mono">#actions</span>。</li>
+      <li><b>「滚过 hero 后页头变实底」要自己监听滚动。</b>overlay 只改视觉，不处理滚动后的样式切换
+        （组件页边界明写）。</li>
+      <li><b>浅色 hero 不适用本装配。</b>overlay 页头文字转白，压浅色首屏看不清——浅色首屏用普通页头
+        （页头在 hero 上方，不浮层），或者把对比度责任接下来：给页头加深色底、换浅色图，
+        并逐条量压字对比度（方法见「图片」页 02 节）。</li>
+      <li><b><span class="mono">min-height: 640px</span> 是演示素坯。</b>真实项目要满屏首屏改
+        <span class="mono">100svh</span>（比 <span class="mono">100vh</span> 稳：手机地址栏收放不会跳）；
+        内容超过一屏时自然伸长，不会被截断。</li>
+      <li><b>内容限宽由你的容器体系决定。</b>装配里的 <span class="mono">max-width: 1200px</span>
+        是素坯上限；接入你的栅格容器后删掉这一条。</li>
+      <li><b>hero 的图片知识在「图片」页。</b>满屏 hero 为什么不能用固定比例、高度怎么定、按设备出图、
+        图上压字的对比度怎么量——见「图片」页 02 节；本页教的是整屏装配，不重复那份知识。</li>
+    </ul>
+  </section>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

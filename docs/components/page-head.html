@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiPageHead 页面标题区 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiPageHead 页面标题区</p>
+  </div>
+
+  <div class="component-doc" data-component="page-head">
+<h1>UiPageHead 页面标题区</h1>
+<p class="sub">页面顶部的 <code>&lt;h1&gt;</code> + 一句导语 + 可选的元信息行。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">标题区只有文字，没有背景、图片或按钮。三部分自上而下：</p>
+<ol class="md-list"><li><b>标题</b> —— 渲染成 <code>&lt;h1&gt;</code>，一页只能有一个</li><li><b>导语</b> —— 一句说明这页解决什么问题，最宽 64 个字符（超出折行）</li><li><b>元信息</b> —— 可选的一行：版本、更新时间、标签这类附属信息。等宽字体、字号比导语小一档，多个项目之间自动留间距</li></ol>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPageHead title=&quot;页面标题&quot; lead=&quot;一句话说明这个页面解决什么问题。&quot;&gt;
+  &lt;template #meta&gt;
+    &lt;span&gt;版本 v2.0.0&lt;/span&gt;
+    &lt;span&gt;更新于 2026-10-26&lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiPageHead&gt;</pre></div></div>
+<p class="sub">内页用 <code>compact</code>：上方留白从 48px 降到 32px。适合「列表 → 详情」这类已经在页面中段的标题区。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head-compact"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPageHead compact title=&quot;订单详情&quot; lead=&quot;查看与修改单条订单。&quot; /&gt;</pre></div></div>
+<h3 id="h3-已经在容器里时用-fluid">已经在容器里时用 <code>fluid</code></h3>
+<p class="sub">组件默认自带一层 <code>.container</code>（限宽居中）。如果它已经在一个有内边距的容器里（SPA 应用壳、文档正文列、卡片）再套一层会<b>多缩进一次</b>。此时传 <code>fluid</code>，组件只渲染内容，不再包容器。</p>
+<p class="sub"><b>页面级装配（页头与字段、面包屑、描述列表等平铺混排）一律用 <code>fluid</code></b>：这些组件都贴容器左缘，默认形态的内层缩进会让页头与内容参差 —— 页头与内容共享同一条左缘，间距由装配层统一给。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head-fluid"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;div class=&quot;app-main&quot;&gt;
+  &lt;UiPageHead fluid title=&quot;页面标题&quot; lead=&quot;外层已经是容器，这里不再套一层。&quot;&gt;
+    &lt;template #meta&gt;
+      &lt;span&gt;版本 v2.0.0&lt;/span&gt;
+      &lt;span&gt;更新于 2026-10-26&lt;/span&gt;
+    &lt;/template&gt;
+  &lt;/UiPageHead&gt;
+&lt;/div&gt;</pre></div></div>
+<p class="sub">演示里的虚线框代表外层容器，真实项目里没有这个框。</p>
+<p class="sub"><b>什么时候该传 <code>fluid</code>：</b> 把它放进任何已经有水平内边距的元素里时都该传。判断方法 —— 打开页面看一眼标题的左边缘是否比下方的正文更靠右，偏了就是多缩进了一层。</p>
+<h3 id="h3-叠在背景图上-hero">叠在背景图上（hero）</h3>
+<p class="sub">hero 是<b>布局原语，不是组件</b> —— 它只管「占多高」，其余各归各的：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="叠在背景图上（hero）"><table class="table table--cards"><caption class="u-sr-only">叠在背景图上（hero）</caption><thead><tr><th scope="col">关注点</th><th scope="col">归谁</th></tr></thead><tbody><tr><td data-label="关注点">占多高、怎么随视口变</td><td data-label="归谁"><code>.hero</code>（<code>layout</code> 层，已发布）</td></tr><tr><td data-label="关注点">图片怎么填、要不要叠遮罩</td><td data-label="归谁"><code>.img-frame</code> / <code>.img-frame--scrim</code></td></tr><tr><td data-label="关注点">标题、导语、元信息排版</td><td data-label="归谁"><code>UiPageHead</code>（传 <code>fluid</code>）</td></tr></tbody></table></div>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head-hero"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;section class=&quot;hero&quot;&gt;
+  &lt;div class=&quot;img-frame img-frame--none img-frame--scrim&quot;&gt;
+    &lt;img
+      src=&quot;/hero-workspace.webp&quot;
+      srcset=&quot;/hero-workspace-960.webp 960w, /hero-workspace.webp 1280w&quot;
+      sizes=&quot;100vw&quot;
+      alt=&quot;&quot;
+      width=&quot;1280&quot;
+      height=&quot;822&quot;
+      loading=&quot;eager&quot;
+      fetchpriority=&quot;high&quot;
+    /&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;container&quot;&gt;
+    &lt;UiPageHead
+      fluid
+      title=&quot;专注产品研发&quot;
+      lead=&quot;适合多场景使用的高性能工作站。&quot;
+    &gt;
+      &lt;template #meta&gt;&lt;span&gt;2026 年度新品&lt;/span&gt;&lt;/template&gt;
+    &lt;/UiPageHead&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</pre></div></div>
+<pre class="lang-css">/* 叠在图上要白字反色 —— .hero 不管配色，浅色 hero 用深字、深色用浅字。 */
+.hero .page-head__title,
+.hero .page-head__lead { color: #fff; }
+.hero .page-head__lead { opacity: 0.92; }
+.hero .page-head__meta { color: rgba(255, 255, 255, 0.82); }
+
+/* 压在图上时要去掉标题区自己的上下留白 —— .hero 已经给了 padding-bottom，
+   再叠一层会让文字离底边过远、离顶部过近。 */
+.hero .page-head { padding-top: 0; }
+.hero .container { padding-bottom: 0; }</pre>
+<p class="sub"><b>不用写任何高度规则。</b> <code>.hero</code> 已经处理好了三件事：</p>
+<ul class="md-list"><li>高度跟随视口（<code>70svh</code>，加 <code>min-height: 420px</code> 与 <code>max-height: 760px</code>）。固定比例在手机竖屏只占 30% 可用高、手机横屏却超出屏幕 —— 依据见「图片」页第 02 节。</li><li>里面的 <code>.img-frame</code> 自动铺满、<code>object-fit: cover</code> 自动居中。</li><li>内容容器自动压在图片之上（<code>.hero &gt; .container</code> 有 <code>position: relative</code>）。</li></ul>
+<p class="sub"><b>两点必须自己处理：</b></p>
+<ul class="md-list"><li><b>白字反色。</b> <code>.hero</code> 只管高度、不管配色 —— 强制白色会在浅色图上读不出来。上面那几行 CSS 是必需的，不是可选的美化。</li><li><b>对比度。</b> <code>--scrim</code> 的下半部渐变只压到 68% 黑，浅色图配白字仍可能不够。深色图不够深就换图，或把遮罩调深 —— 组件不会替你算。</li></ul>
+<p class="sub"><b>图片本身：</b> <code>alt=&quot;&quot;</code>（纯装饰背景，文字已在 HTML 里；承载信息的图不能留空）、 <code>srcset</code> 按视口出图（不要让手机下载 1280px）。圆角用 <code>.img-frame--none</code> —— <code>.img-frame</code> 默认带卡片圆角，hero 要贴边。</p>
+<div class="note">文档站这张示例图来自 Wikimedia Commons 的 CC0 图片。 <b>组件与规范本身不带任何图片</b> —— 图片是你的资产，<code>.hero</code> 只提供尺寸与分层。</div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiPageHead } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiPageHead title=&quot;表单与交互&quot; lead=&quot;全部重写原生控件外观。&quot;&gt;
+    &lt;template #meta&gt;
+      &lt;span&gt;版本 v2.0.0&lt;/span&gt;
+      &lt;span&gt;更新于 2026-10-26&lt;/span&gt;
+    &lt;/template&gt;
+  &lt;/UiPageHead&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>title</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">标题文字；也可用默认插槽</td></tr><tr><td data-label="属性"><code>lead</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">导语；也可用 <code>#lead</code> 插槽</td></tr><tr><td data-label="属性"><code>compact</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">内页模式：上方留白减半</td></tr><tr><td data-label="属性"><code>fluid</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">不渲染内层 <code>.container</code>，用于已经在容器里的场景</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub">无事件。</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th><th scope="col">替换掉什么</th><th scope="col">换来的效果</th></tr></thead><tbody><tr><td data-label="插槽">默认</td><td data-label="内容">标题</td><td data-label="替换掉什么"><code>title</code> 属性</td><td data-label="换来的效果">标题里放图标、状态徽章</td></tr><tr><td data-label="插槽"><code>#lead</code></td><td data-label="内容">导语</td><td data-label="替换掉什么"><code>lead</code> 属性</td><td data-label="换来的效果">导语里放链接、强调文字</td></tr><tr><td data-label="插槽"><code>#meta</code></td><td data-label="内容">元信息行</td><td data-label="替换掉什么">——</td><td data-label="换来的效果">版本、日期、标签；整块不传就不渲染</td></tr></tbody></table></div>
+<h3 id="h3-属性-vs-插槽-什么时候用哪个">属性 vs 插槽：什么时候用哪个</h3>
+<p class="sub"><b>属性传纯文本，插槽放结构。</b> 两者不是二选一的能力，是同一块内容的两种写法 —— 用了插槽，同名属性就被忽略。</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="属性 vs 插槽：什么时候用哪个"><table class="table table--cards"><caption class="u-sr-only">属性 vs 插槽：什么时候用哪个</caption><thead><tr><th scope="col"></th><th scope="col"><code>title</code> / <code>lead</code> 属性</th><th scope="col">默认插槽 / <code>#lead</code> 插槽</th></tr></thead><tbody><tr><td>接受</td><td data-label="title / lead 属性">纯文本</td><td data-label="默认插槽 / #lead 插槽">任意行内内容</td></tr><tr><td>适合</td><td data-label="title / lead 属性">标题与导语只是一句话</td><td data-label="默认插槽 / #lead 插槽">标题要图标、徽章；导语要链接、强调</td></tr><tr><td>代码量</td><td data-label="title / lead 属性">一行属性</td><td data-label="默认插槽 / #lead 插槽">一段 <code>&lt;template&gt;</code></td></tr></tbody></table></div>
+<p class="sub"><b>判断标准：标题或导语里有没有「第二个东西」。</b> 只是换个说法、加个粗体，用属性就够；要加图标、徽章、链接，就必须用插槽 —— 属性是字符串，写不了元素。</p>
+<p class="sub">标题里放图标与徽章：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head-title-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPageHead lead=&quot;标题里带图标与状态徽章。&quot;&gt;
+  &lt;template #default&gt;
+    &lt;span class=&quot;phdemo__title&quot;&gt;
+      &lt;UiIcon name=&quot;package&quot; :size=&quot;28&quot; /&gt;
+      &lt;span&gt;订单详情&lt;/span&gt;
+      &lt;span class=&quot;tag tag--success&quot;&gt;已完成&lt;/span&gt;
+    &lt;/span&gt;
+  &lt;/template&gt;
+  &lt;template #meta&gt;
+    &lt;span&gt;版本 v2.0.0&lt;/span&gt;
+    &lt;span&gt;更新于 2026-10-26&lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiPageHead&gt;</pre></div></div>
+<pre class="lang-css">.phdemo__title { display: inline-flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }</pre>
+<p class="sub">导语里放链接：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="page-head-lead-slot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPageHead title=&quot;发布新版本&quot;&gt;
+  &lt;template #lead&gt;
+    发布前请先读完 &lt;a class=&quot;link-brand&quot; href=&quot;/docs/release-checklist&quot;&gt;发布检查清单&lt;/a&gt;，
+    其中列出的 6 项必须全部通过。
+  &lt;/template&gt;
+&lt;/UiPageHead&gt;</pre></div></div>
+<ul class="md-list"><li><b>图标与徽章之间要有 <code>gap</code>。</b> <code>&lt;h1&gt;</code> 是块级元素，里面的图标、文字、徽章会按基线排在一起、紧贴着 —— 上面那行 <code>inline-flex</code> 是必需的，不是可选的美化。</li><li>默认插槽里放的不是纯文字时，<code>&lt;h1&gt;</code> 的可访问名称仍来自这段内容 —— <b>必须有文字</b>，只放一个图标会得到一个没有名字的主标题。</li><li><code>#meta</code> 的内容按行内项排列，相邻项之间自动留间距，但<b>不加分隔符</b> （竖线、圆点要自己写）。</li></ul>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>一页只能有一个。</b> 它渲染 <code>&lt;h1&gt;</code>，出现两次会让文档大纲出现两个主标题，读屏用户按标题跳转时会分不清哪个是页面标题。</li><li><b>不自动生成面包屑。</b> 面包屑是导航，用 <code>UiBreadcrumb</code>，放在标题区之前。</li><li><b>不做背景图 / 大图 hero。</b> 只有文字区。带图的头图自己拼，或者用 <code>UiSiteHeader</code> 的 <code>overlay</code> 叠在 hero 上。</li><li><b><code>#meta</code> 不加分隔符。</b> 项与项之间只有间距（等宽字体下两段信息很容易读成一串）。要竖线或圆点分隔，自己在插槽里写。</li><li><b>导语最宽 64 个字符。</b> 超出折行；不提供更宽或更窄的档位。</li><li><b>不提供「返回上一页」按钮。</b> 返回是导航行为，放在面包屑或<code>UiPageHead</code> 之外的工具栏里。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>纯展示</b>：没有可聚焦元素、没有键盘行为、不发事件。</li><li><b><code>#meta</code> 里的链接</b>（如果有）是原生 <code>&lt;a&gt;</code>，照常可聚焦、<code>Enter</code> 跳转。</li><li><b>读屏</b>：标题是 <code>&lt;h1&gt;</code>，是页面的主标题；导语与元信息是普通文本，不参与标题大纲。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

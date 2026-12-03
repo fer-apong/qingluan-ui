@@ -1,0 +1,140 @@
+/* ⚠️ 本文件整体包在 @layer demo 里（见文件末尾的收尾括号）。
+   ------------------------------------------------------------
+   为什么必须包：@layer 的规则是「层内规则一律低于层外规则」——
+   演示样式表原来在层外，与组件同名的规则会**无条件**压过组件样式，
+   实测同名的有 modal / drawer / dropdown__panel / page-head__title /
+   card__text / tabs / tag / field / img-frame / hero / container 等几十处。
+   .dp 复制品曾因此让 UiDatePicker 的区间中段高亮长期不生效。
+
+   层的顺序在 src/styles/index.css 声明：reset → tokens → layout →
+   components → utilities → demo → overrides。
+   演示层在 utilities 之后、使用方覆盖层之前：演示能改自己的舞台，
+   但盖不过使用方在 overrides 里的覆盖。 */
+@layer demo {
+/* ============================================================
+   演示样式 · colors
+   ─────────────────────────────────────────────────────────
+   仅服务于本页的演示件（色板、栅格可视化、层级示意图等）。
+   正式项目不引入这个目录。
+
+   规范样式在 src/styles/ —— 改设计值去那里，不要在这里加。
+   ============================================================ */
+
+/* 色板与演示件直接用 tokens.css 的变量名，不再另起短别名 ——
+   两套名字并存时，读代码的人要来回对照才知道是同一个值。 */
+/* body 的字体 / 字号 / 行高 / 颜色 / 背景均已由 base.css 统一设置，
+   这里不再重复声明。 */
+
+/* 表格 —— 与 layout / typography / surfaces 保持一致 */
+tr.ours td{background:var(--surface-tint-2)}
+tr.ours td:first-child{color:var(--text-on-tint);font-weight:600}
+
+/* 色阶 */
+/* ⚠️ 列数不写死：repeat(10,1fr) 在手机上每格只剩三十来像素，
+   hex 标签伸出格子被 overflow:hidden 剪掉（真机 390 实测）。
+   auto-fit + minmax(min(68px,100%),1fr) 让列数跟着容器走 ——
+   390 下 5 列两行，宽屏仍是 10 列一行。68 按最长标签
+   （7 位 hex 加内边距）量的。 */
+.scale{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(68px,100%),1fr));border-radius:12px;overflow:hidden;margin-top:20px;border:1px solid var(--border-subtle)}
+.scale div{height:96px;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 7px;gap:1px}
+.scale .lbl{font-size:var(--fs-xs);font-weight:600;opacity:.9}
+.scale .hex{font-family:var(--font-mono);font-size:var(--fs-xs);opacity:.72}
+
+/* A/B 对比 */
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.abitem{border-radius:12px;overflow:hidden;border:1px solid var(--border-subtle)}
+.abitem .top{padding:26px 22px;color:#fff}
+.abitem .top .name{font-size:var(--fs-sm);opacity:.85;letter-spacing:.02em}
+.abitem .top .big{font-size:var(--fs-h3);font-weight:600;margin-top:6px;letter-spacing:-.02em}
+.abitem .meta{padding:12px 22px;background:var(--surface-card);font-size:var(--fs-sm);color:var(--text-secondary)}
+.abitem .meta b{color:var(--text-body);font-weight:500}
+.pin{display:inline-block;font-size:var(--fs-xs);font-weight:600;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+
+/* 文字色 */
+.txtrow{display:grid;grid-template-columns:52px 1fr 92px 78px;gap:16px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border-subtle)}
+/* 窄屏：四列排不下，拆成两行 —— 第一行「标签 + 示例」，第二行「色值 + 对比度」。
+   实测 390px 下原四列会超出容器 5px，导致横向滚动。 */
+@media(max-width:767px){
+  .txtrow{grid-template-columns:40px 1fr auto;gap:3px 10px;padding:12px 0;align-items:center}
+  .txtrow>span:nth-child(3){grid-column:2;grid-row:2}
+  .txtrow>span:nth-child(4){grid-column:3;grid-row:2}
+}
+.txtrow:last-child{border-bottom:0}
+/* 文字色样本的底板：跟随主题。
+   ⚠️ 不能固定成 --color-neutral-0（恒为白）：样本里的文字用的是
+   --text-heading / --text-body 这类会随主题翻转的令牌，深色模式下
+   就变成「浅字压白底」，实测 1.1:1。底板跟主题走，样本才代表真实取值。 */
+.txtrow .lx{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:8px;padding:8px 10px;font-size:var(--fs-ui)}
+.txtrow .lv{font-size:var(--fs-sm);color:var(--text-secondary)}
+.cr{font-family:var(--font-mono);font-size:var(--fs-sm);text-align:right}
+.pass{color:var(--color-success-text)}
+/* 对比度判定文字：用语义 token，写死品牌深档在深色底上只有 2:1 */
+.cr.warn{color:var(--color-warning-text)}
+.note.warn{background:var(--color-warning-bg);border-color:var(--color-warning-main);border-left:3px solid var(--color-warning-main)}
+.note.warn b{color:var(--color-warning-text)}
+
+/* 组件 */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.lab{font-size:var(--fs-sm);font-weight:600;color:var(--text-secondary);letter-spacing:.04em;text-transform:uppercase;margin-bottom:14px}
+/* 高亮块与深色面都用发布组件（.tint-box / .dark-panel），
+   演示不再另造一套同名不同值的类 —— 否则示例和代码会各说各话。 */
+.swatchrow{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.chip{width:88px;border-radius:9px;overflow:hidden;border:1px solid var(--border-subtle);background:var(--surface-card)}
+.chip .c{height:52px}
+.chip .t{padding:6px 8px;font-size:var(--fs-xs);color:var(--text-secondary);font-family:var(--font-mono)}
+
+/* 规则表 */
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.rule{background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:12px;padding:16px 18px}
+.rule .h{font-size:var(--fs-ui);font-weight:600;color:var(--text-heading);margin-bottom:6px}
+.rule .b{font-size:var(--fs-ui);color:var(--text-secondary);line-height:1.6}
+.rule.yes{border-left:3px solid var(--border-brand)}
+.rule.no{border-left:3px solid var(--border-default)}
+
+/* ---------- 设定主色 ---------- */
+.picker{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin-top:18px;padding:20px;background:var(--surface-card);border:1px solid var(--border-subtle);border-radius:14px}
+.picker__field{display:flex;align-items:center;gap:10px}
+.picker__label{font-size:var(--fs-sm);color:var(--text-secondary)}
+.picker__hex{width:132px;font-family:var(--font-mono);font-size:var(--fs-ui);letter-spacing:.02em;text-transform:lowercase}
+/* 原生拾色器：各平台外观差异大，把它压成一块可点的色板 */
+.picker__swatch{width:44px;height:40px;padding:0;border:1px solid var(--border-default);border-radius:9px;background:var(--surface-card);cursor:pointer;appearance:none;-webkit-appearance:none}
+.picker__swatch::-webkit-color-swatch-wrapper{padding:3px}
+.picker__swatch::-webkit-color-swatch{border:0;border-radius:6px}
+.picker__swatch::-moz-color-swatch{border:0;border-radius:6px}
+.picker__actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+
+/* 应用后的确认反馈。空的时候不占位（content 为空、零宽），
+   出现时行内展开 —— 不给这块预留高度，避免平时多一条空白。 */
+.picker__status{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:var(--fs-ui);font-weight:500;color:var(--color-success-text);
+  opacity:0;transform:translateY(2px);
+  transition:opacity var(--motion-color), transform var(--motion-color);
+}
+.picker__status.is-on{opacity:1;transform:none}
+.picker__status b{font-family:var(--font-mono);font-weight:600}
+.picker__hint{flex-basis:100%;font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.6}
+.picker__hint code{font-size:var(--fs-sm)}
+
+/* 校验结论 */
+.verdict{margin-top:14px;padding:16px 20px;border-radius:12px;font-size:var(--fs-ui);line-height:1.7;border:1px solid var(--border-subtle);background:var(--surface-card)}
+.verdict.is-ok{border-color:var(--color-success-main);background:var(--color-success-bg);color:var(--color-success-text)}
+.verdict.is-warn{border-color:var(--color-warning-main);background:var(--color-warning-bg);color:var(--color-warning-text)}
+.verdict.is-fail{border-color:var(--color-error-main);background:var(--color-error-bg);color:var(--color-error-text)}
+.verdict__head{font-weight:600;margin-bottom:6px}
+.verdict ul{margin:0;padding-left:18px}
+.verdict li{margin-top:3px}
+
+/* 自动判定：三块预览 */
+.autocards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;margin-top:16px}
+.autocard{border:1px solid var(--border-subtle);border-radius:12px;overflow:hidden;background:var(--surface-card)}
+.autocard__demo{padding:22px;display:flex;flex-direction:column;gap:6px;justify-content:center;min-height:104px}
+.autocard__demo .t{font-size:var(--fs-ui);font-weight:600}
+.autocard__demo .d{font-size:var(--fs-sm);opacity:.82}
+.autocard__meta{padding:11px 16px;border-top:1px solid var(--border-subtle);font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.6}
+.autocard__meta b{color:var(--text-body);font-weight:600}
+.autocard__meta .k{font-family:var(--font-mono);font-size:var(--fs-sm)}
+.focusdemo2{display:inline-block;padding:9px 13px;border-radius:8px;border:1px solid var(--border-brand);box-shadow:var(--focus-ring);background:var(--surface-card);font-size:var(--fs-ui);color:var(--text-secondary)}
+.solidbtn{font:inherit;font-size:var(--fs-ui);font-weight:500;border:0;cursor:pointer;border-radius:9px;padding:10px 18px;background:var(--action-primary);color:var(--text-on-primary);box-shadow:var(--shadow-button)}
+.solidbtn:hover{background:var(--action-primary-hover)}
+}

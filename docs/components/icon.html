@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiIcon 图标 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiIcon 图标</p>
+  </div>
+
+  <div class="component-doc" data-component="icon">
+<h1>UiIcon 图标</h1>
+<p class="sub">内置 330 个界面图标与 71 个品牌 logo，<code>import</code> 即用，不需要配置 sprite 路径。缺图标时用 <code>registerIcons()</code> 补，见 ⑤ 段。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">按像素取尺寸的方形图标，五档：16 / 20 / 24 / 32 / 48。<b>默认 20。</b></p>
+<p class="sub">颜色跟随文字色（<code>currentColor</code>），不单独设色。描边粗细由 CSS 给：默认 1.5，48px 档降到 1.25 —— 大图标用细线才不显笨重。</p>
+<p class="sub">演示把同一个图标排在五个档位上：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="icon"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiIcon name=&quot;search&quot; :size=&quot;16&quot; /&gt;
+&lt;UiIcon name=&quot;search&quot; :size=&quot;20&quot; /&gt;
+&lt;UiIcon name=&quot;search&quot; :size=&quot;24&quot; /&gt;
+&lt;UiIcon name=&quot;search&quot; :size=&quot;32&quot; /&gt;
+&lt;UiIcon name=&quot;search&quot; :size=&quot;48&quot; /&gt;</pre></div></div>
+<p class="sub">尺寸是<b>绝对像素</b>，不随父级字号缩放。只有这五档，传别的值落回 20。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiIcon } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;!-- 装饰性图标：旁边有文字，读屏应跳过 --&gt;
+  &lt;button class=&quot;btn btn--primary&quot; type=&quot;button&quot;&gt;
+    &lt;UiIcon name=&quot;plus&quot; /&gt;
+    新建产品
+  &lt;/button&gt;
+
+  &lt;!-- 只有图标、没有文字：必须给 label --&gt;
+  &lt;UiIcon name=&quot;x&quot; :size=&quot;20&quot; label=&quot;关闭&quot; /&gt;
+
+  &lt;!-- 品牌 logo：传 brand --&gt;
+  &lt;UiIcon name=&quot;github&quot; :size=&quot;24&quot; brand /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>名字写错不报错，只是显示空白。</b> 控制台会警告一次，页面上看不出区别 —— 改完图标要真的看一眼。内置名有类型提示；自注册的名字没有，用 <code>hasIcon()</code> 先查：</p>
+<pre class="lang-ts">import { hasIcon, listIcons } from &quot;ui-standards&quot;;
+
+hasIcon(&quot;rocket&quot;);     // 单个是否存在
+listIcons();           // 全部已注册的名字</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>name</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">—</td><td data-label="说明"><b>必需</b>。内置名有类型提示；自注册的名字直接写</td></tr><tr><td data-label="属性"><code>size</code></td><td data-label="类型"><code>16 | 20 | 24 | 32 | 48</code></td><td data-label="默认"><code>20</code></td><td data-label="说明">绝对像素，不随字号缩放。别的值落回 20</td></tr><tr><td data-label="属性"><code>brand</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">从品牌表查找（填充渲染）</td></tr><tr><td data-label="属性"><code>filled</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认">自动判断</td><td data-label="说明">强制按填充渲染。标记里带 <code>fill=&quot;currentColor&quot;</code> 且无 <code>stroke=</code> 时自动为真</td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">可访问名称。只有图标没有文字时必传</td></tr><tr><td data-label="属性"><code>strokeWidth</code></td><td data-label="类型"><code>number</code></td><td data-label="默认"><code>1.5</code></td><td data-label="说明">描边粗细，单位是 24×24 坐标系而非屏幕像素。填充图标上无效</td></tr></tbody></table></div>
+<p class="sub"><code>strokeWidth</code> 一般不要改 —— 五档尺寸的默认粗细已经配对，手工改会破坏跨尺寸的视觉一致性。</p>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub">无事件、无插槽。图标内容完全由 <code>name</code> 决定，不能往里面塞子元素。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不用外部 sprite。</b> 图标数据内联进 JS 包（约 160 KB 原始），换取<code>import</code> 即用、不需要部署 sprite 文件。代价是包体积。</li><li><b>内置的是精选集，不是全量。</b> 缺图标用 <code>registerIcons()</code> 补：名字 → 标记字符串，默认 24×24 视框；别的视框传 <code>{ body, viewBox }</code>；品牌加<code>{ brand: true }</code>。一次传整张表。</li><li><b>注册必须在应用入口同步完成。</b> 不能等接口返回或路由切换后再注册 —— 已渲染的图标不会回头更新，会一直空着。</li><li><b>不做旋转 / 脉冲等动画。</b> 动效由使用方的 CSS 负责。</li><li><b>没有类名。</b> 图标是 SVG，不是 CSS 组件。不需要为每个图标生成 class，尺寸与颜色由组件和 <code>.icon</code> 类管。</li><li><b>同名会覆盖内置图标。</b> 替换某个图标时有用，但也会遮住库里那一份。</li><li><b>品牌图标必须传 <code>brand</code>。</b> 品牌是填充路径，用描边渲染会多出一圈边。</li><li><b>名字拼错不报错。</b> 渲染为空 + 控制台警告一次。自注册的名字没有类型提示，用 <code>hasIcon(name)</code> 查。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li>图标本身不可聚焦、不可点击。要能点用 <code>UiIconButton</code>，或自己包一层<code>.icon-btn</code> 并给 <code>aria-label</code>。</li><li><b>无 <code>label</code> 时</b> <code>aria-hidden=&quot;true&quot;</code>，读屏完全跳过 —— 旁边已有文字时用这种。</li><li><b>有 <code>label</code> 时</b> <code>role=&quot;img&quot;</code> + <code>aria-label</code>，读屏朗读该名称。这是「图标单独表意」的唯一正确做法。</li><li>图标 + 颜色的组合不能单独承载状态（色盲用户分不出红绿），必须配文字。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

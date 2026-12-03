@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>颜色 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<script>
+/* 防闪烁：在任何内容绘制前定下深浅色模式。
+   放在 <head> 里同步执行 —— 交给页面底部的外链脚本会让首屏先亮后暗。 */
+(function () {
+  try {
+    var m = localStorage.getItem("ui-color-mode");
+    if (m === "dark" || m === "light") document.documentElement.setAttribute("data-theme", m);
+  } catch (e) { /* 隐私模式等，忽略 */ }
+})();
+</script>
+<script src="color-core.browser.js"></script>
+<script src="theme-presets.browser.js"></script>
+<script src="theme-live.js"></script>
+<link rel="stylesheet" href="demo/colors.css">
+</head>
+<body>
+
+
+
+<div class="container">
+
+  <h1>颜色系统</h1>
+  <p class="lead">默认主色 <span class="mono" data-fill="var:--color-primary-500">#41B5C2</span>，只是一套起点值、不是品牌绑定。在下面直接输入色值或用拾色器取色，<b>整页色阶、对比度判定与自适应结论会立即重算</b>；确定后把它写进 <span class="mono">src/styles/theme.config.json</span> 再跑一次生成器，就固化进产物。</p>
+
+  <section>
+    <h2>01 设定主色</h2>
+    <p class="sub">输入十六进制色值，或用拾色器取一个色 —— 它就是主色 500 档，浅色档和深色档由它推导。</p>
+
+    <div class="picker">
+      <div class="picker__field">
+        <label class="picker__label" for="hexInput">主色</label>
+        <input id="hexInput" class="input picker__hex" type="text" value="#41B5C2"
+               spellcheck="false" autocomplete="off" maxlength="7">
+        <input id="colorInput" class="picker__swatch" type="color" value="#41B5C2" aria-label="用拾色器选择主色">
+      </div>
+      <div class="picker__actions">
+        <button class="solidbtn" id="applyBtn" type="button">应用</button>
+        <button class="btn-neutral" id="resetBtn" type="button" title="丢弃本页应用的试色与当前预置主题，回到构建产物里的主色" style="font:inherit;font-size:var(--fs-ui);font-weight:500;border:0;cursor:pointer;border-radius:9px;padding:10px 18px;background:var(--surface-subtle);color:var(--text-body)">恢复出厂色</button>
+        <!-- 应用后的结果反馈。role=status + aria-live 让读屏也念出来；
+             空的时候不占位，出现时行内展开 -->
+        <span class="picker__status" id="applyStatus" role="status" aria-live="polite"></span>
+      </div>
+      <p class="picker__hint" id="pickerHint">
+        支持六位与三位简写（<code>#41B5C2</code> / <code>#41b</code>），三位简写按「红绿蓝各一位」展开。
+        改动记在这台浏览器里，刷新和切页都还在；想临时试色又不想留痕，用
+        <code>colors.html?primary=%2341B5C2</code> 打开。
+      </p>
+    </div>
+
+    <div class="verdict" id="verdict" role="status" aria-live="polite"></div>
+
+    <div class="note">
+      <b>这里应用的颜色会成为主题选择器的「默认」色。</b>点「应用」后按钮旁会给确认，
+      颜色同时写进 <span class="mono">--color-primary-default</span> —— 之后在任意预置与
+      「默认」之间切换，它都能拿回来。想让所有项目成员都拿到这个色，
+      仍要把它写进 <span class="mono">theme.config.json</span> 并重跑生成器。
+    </div>
+
+    <p class="sub" style="margin-top:var(--space-4)">本页只是试色。<b>定下来之后两步固化</b>：改
+      <span class="mono">src/styles/theme.config.json</span> 的 <span class="mono">primary</span>，
+      在仓库根目录跑一次生成器。</p>
+    <pre><span class="c">/* src/styles/theme.config.json */</span>
+{
+  <span class="k">"primary"</span>: <span class="k">"#41B5C2"</span>
+}
+
+<span class="c"># 仓库根目录。重写 tokens.generated.css，看到「全部通过」即生效</span>
+node src/theme/build-theme.mjs</pre>
+    <p class="sub" style="margin-top:var(--space-2)">色阶、<span class="mono">--action-primary</span>、
+      <span class="mono">--text-on-primary</span>、<span class="mono">--text-brand</span>、
+      <span class="mono">--border-brand</span> 都在这一步算出来 —— 不要手改生成文件。
+      在自己的项目里改用 <span class="mono">npx ui-theme init</span> 与
+      <span class="mono">npx ui-theme build</span>，配置与产物都落在项目内，
+      详见<a class="link-brand" href="index.html">「开始使用」</a>。</p>
+
+    <h3 class="subhead">文字色是算出来的，不是挑出来的</h3>
+    <p class="sub">主色深浅一变，压在上面的字就该跟着换。规则是<b>白色优先、以 3:1 为翻转线</b>：
+      白字压 500 达 3:1 就用白字（小号文字另需 4.5:1，会把底色自动升一档）；不到 3:1 才翻成深色
+      <span class="mono">#0a0a0a</span>。不用「谁对比度高就用谁」——橙、红、深蓝的黑字对比度本来就高于白字，
+      按取最高会把按钮全部翻成黑字，和品牌意图正好相反。</p>
+
+    <div class="autocards">
+      <div class="autocard">
+        <div class="autocard__demo" id="pvSolid" style="background:var(--action-primary);color:var(--text-on-primary)">
+          <span class="t">实心主色面</span>
+          <span class="d">按钮、徽章、选中项都用这一组</span>
+        </div>
+        <div class="autocard__meta">
+          底色 <span class="k"><span data-fill="var:--action-primary">—</span>（<span data-fill="step:--action-primary">—</span>）</span><br>
+          文字 <span class="k" data-fill="var:--text-on-primary">—</span> ·
+          对比 <b data-fill="contrast:--action-primary|--text-on-primary">—</b>
+        </div>
+      </div>
+
+      <div class="autocard">
+        <div class="autocard__demo" style="background:var(--surface-card)">
+          <span class="t" style="color:var(--text-brand)">品牌文字与链接</span>
+          <span class="d" style="color:var(--text-secondary)">站在白底和卡片上，要 ≥4.5:1</span>
+        </div>
+        <div class="autocard__meta">
+          文字色 <span class="k" data-fill="var:--text-brand">—</span>（<span data-fill="step:--text-brand">—</span>）·
+          压白底 <b data-fill="contrast:--text-brand|#ffffff">—</b>
+        </div>
+      </div>
+
+      <div class="autocard">
+        <div class="autocard__demo" style="background:var(--surface-card);gap:12px">
+          <span class="focusdemo2">聚焦态</span>
+          <span class="d" style="font-size:var(--fs-sm);color:var(--text-secondary)">焦点环与选中边框压白底要 ≥3:1，否则浅色主色下焦点会消失</span>
+        </div>
+        <div class="autocard__meta">
+          边框色 <span class="k" data-fill="var:--border-brand">—</span>（<span data-fill="step:--border-brand">—</span>）·
+          压白底 <b data-fill="contrast:--border-brand|#ffffff">—</b>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>02 主色阶</h2>
+    <p class="sub">500 是品牌基准色。50–200 用于浅底、徽章、高亮区块；600–900 用于 hover、按压、深色文字。</p>
+    <div class="scale" id="scalePrimary"></div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="主色阶">
+      <table class="table table--cards">
+<caption class="u-sr-only">主色阶</caption>
+        <thead><tr><th scope="col">档位</th><th scope="col" class="mono">色值</th><th scope="col" class="mono">白字对比</th><th scope="col">用在哪</th></tr></thead>
+        <tbody id="scaleTable"></tbody>
+      </table>
+    </div>
+    <pre><span class="c">&lt;!-- 用语义 token 表达「用途」，而不是直接抄档位号。
+     下面三条覆盖绝大多数场景 --&gt;</span>
+&lt;span class=<span class="k">"tag tag--brand"</span>&gt;主推产品&lt;/span&gt;        <span class="c">&lt;!-- 浅底深字，内部是 50/100 档 --&gt;</span>
+&lt;a class=<span class="k">"link-brand"</span> href=<span class="k">"/product"</span>&gt;查看全部 →&lt;/a&gt;    <span class="c">&lt;!-- 600/700 档 --&gt;</span>
+&lt;div class=<span class="k">"box--brand"</span>&gt;…&lt;/div&gt;                 <span class="c">&lt;!-- 品牌色描边 --&gt;</span>
+
+<span class="c">&lt;!-- 确实需要取档位时，按用途选，不要按「看着顺眼」选 --&gt;</span>
+&lt;div class=<span class="k">"box--tint"</span>&gt;浅底区&lt;/div&gt;
+&lt;button class=<span class="k">"btn btn--primary"</span>&gt;主按钮&lt;/button&gt;      <span class="c">&lt;!-- 内部走 --action-primary --&gt;</span></pre>
+    <pre><span class="c">/* .link-brand 是发布类（随 index.css 提供），直接可用。
+   下面两个按用途命名，不要做成 .border-brand / .bg-tint 这类属性类。 */</span>
+<span class="k">.box--brand</span> { border: <span class="k">var(--border-width)</span> solid <span class="k">var(--border-brand)</span>; }
+<span class="k">.box--tint</span>  { background: <span class="k">var(--surface-tint)</span>; }</pre>
+  </section>
+
+  <section>
+    <h2>03 中性色阶与品牌暗面</h2>
+    <p class="sub">底色不用纯白，卡片才用纯白，白卡片自然浮起来。暗面不用纯黑，而是带主色相的同源深色 —— 纯黑配品牌色有割裂感。</p>
+    <div class="note">
+      <b>三档 ink 各有明确职责，明度步进 0.12（与中性灰阶深端对齐）：</b>
+      ink-700 深色区块与深色卡片、ink-800 页脚与大面积深色、ink-900 最深底。
+      <br><br>
+      <b>彩度按「该明度下色域内可达上限」的 55% 取，而不是主色彩度的比例。</b>
+      可达彩度随明度骤降且随色相差异极大（同一个 L=0.30 处，青的可达上限约 0.05、蓝约 0.11），
+      用统一比例会得到「蓝很蓝、青几乎没色」——保证不了色相可读。
+    </div>
+    <div class="scale">
+      <div style="background:var(--color-neutral-0);color:var(--color-neutral-800)"><span class="lbl">0</span><span class="hex">#ffffff</span></div>
+      <div style="background:var(--color-neutral-50);color:var(--color-neutral-800)"><span class="lbl">50 页底</span><span class="hex">#f9f9f9</span></div>
+      <div style="background:var(--color-neutral-100);color:var(--color-neutral-800)"><span class="lbl">100</span><span class="hex">#f4f4f4</span></div>
+      <div style="background:var(--color-neutral-200);color:var(--color-neutral-800)"><span class="lbl">200 描边</span><span class="hex">#ededed</span></div>
+      <div style="background:var(--color-neutral-300);color:var(--color-neutral-900)"><span class="lbl">300</span><span class="hex">#d9d9d9</span></div>
+      <div style="background:var(--color-neutral-400);color:var(--color-neutral-900)"><span class="lbl">400</span><span class="hex">#c2c2c2</span></div>
+      <div style="background:var(--color-neutral-500);color:#fff"><span class="lbl">500 图标·占位</span><span class="hex">#949494</span></div>
+      <div style="background:var(--color-neutral-600);color:#fff"><span class="lbl">600</span><span class="hex">#6b6b6b</span></div>
+      <div style="background:var(--color-neutral-800);color:#fff"><span class="lbl">800 正文</span><span class="hex">#262626</span></div>
+      <div style="background:var(--color-neutral-900);color:#fff"><span class="lbl">900 标题</span><span class="hex">#0a0a0a</span></div>
+    </div>
+    <div class="note warn">
+      <b>灰阶的明度步进是不均匀的，这是刻意的。</b>
+      <br><br>
+      实测步进：0–200 之间约 0.015–0.021，200–400 约 0.061–0.071，500–600 之间是 0.155。
+      看起来差十倍，但不同区段在干不同的活：
+      <br>
+      · <b>0–200 故意挨得近</b>——它们是「同一块白色区域的层次」（卡片 / 页底 / 次级表面），拉开就会变成明显的灰块，白卡片浮不起来；
+      <br>
+      · <b>500→600 那个大跳是保护</b>——500 是 3.03:1（只够图标和占位符），600 是 5.33:1（够正文）。
+      中间不留值，就不会有人拿一档 4:1 的灰去当正文用（WCAG 要求 4.5:1）。
+      <br><br>
+      <b>关于 700：它当前没有任何语义 token 指向</b>（600 是次要文字、800 是正文）。
+      保留它是为色阶的对称与未来扩展，<b>不要以为它有现成职责</b>。
+    </div>
+    <div class="swatchrow" style="margin-top:var(--space-4)">
+      <div class="chip"><div class="c" style="background:var(--color-ink-700)"></div><div class="t">ink-700 深色区块<br><span data-fill="var:--color-ink-700">—</span></div></div>
+      <div class="chip"><div class="c" style="background:var(--color-ink-800)"></div><div class="t">ink-800 页脚<br><span data-fill="var:--color-ink-800">—</span></div></div>
+      <div class="chip"><div class="c" style="background:var(--color-ink-900)"></div><div class="t">ink-900 最深底<br><span data-fill="var:--color-ink-900">—</span></div></div>
+    </div>
+    <pre><span class="c">&lt;!-- 表面按层级取语义 token：页底 → 次级 → 卡片 → 深色。
+     前两级由 body 与 th 自带，不需要在任何元素上写背景 --&gt;</span>
+&lt;body&gt;                                          <span class="c">&lt;!-- --surface-page --&gt;</span>
+  &lt;table&gt;&lt;thead&gt;…&lt;/thead&gt;&lt;/table&gt;               <span class="c">&lt;!-- th 自动 --surface-subtle --&gt;</span>
+  &lt;div class=<span class="k">"card"</span>&gt;…&lt;/div&gt;                      <span class="c">&lt;!-- --surface-card --&gt;</span>
+  &lt;footer class=<span class="k">"site-footer"</span>&gt;…&lt;/footer&gt;             <span class="c">&lt;!-- --color-ink-800 --&gt;</span>
+&lt;/body&gt;
+
+<span class="c">&lt;!-- 自定义深色区块：见「表面」页 05 节 ⑦ 的 .dark-panel 三个类 --&gt;</span>
+&lt;div class=<span class="k">"dark-panel"</span>&gt;品牌暗面&lt;/div&gt;
+
+<span class="c">&lt;!-- 需要更深一档（如深色模式的页面底）时，定义一个场景类 --&gt;</span>
+&lt;div class=<span class="k">"page-deep"</span>&gt;…&lt;/div&gt;</pre>
+    <pre><span class="c">/* 只有确实需要一个「比页底更深」的区块时才加这一条 */</span>
+<span class="k">.page-deep</span> { background: <span class="k">var(--color-ink-900)</span>; color: <span class="k">var(--color-neutral-100)</span>; }</pre>
+  </section>
+
+  <section>
+    <h2>04 文字色</h2>
+    <p class="sub">四级层次。弱化色只用于占位符和禁用态，不用于正文。</p>
+    <div class="card card--pad">
+      <div class="txtrow">
+        <span class="lv">标题</span>
+        <span class="lx" style="color:var(--text-heading);font-size:var(--fs-h4);font-weight:var(--fw-semibold)">公司简介</span>
+        <span class="mono" style="font-size:var(--fs-sm)">#0a0a0a</span>
+        <span class="cr pass">18.8:1</span>
+      </div>
+      <div class="txtrow">
+        <span class="lv">正文</span>
+        <span class="lx" style="color:var(--text-body)">主要从事企业软件产品的筛选、集成与推广。</span>
+        <span class="mono" style="font-size:var(--fs-sm)">#262626</span>
+        <span class="cr pass">14.4:1</span>
+      </div>
+      <div class="txtrow">
+        <span class="lv">次要</span>
+        <span class="lx" style="color:var(--text-secondary)">覆盖笔记本电脑、显示器、外设等品类</span>
+        <span class="mono" style="font-size:var(--fs-sm)">#6b6b6b</span>
+        <span class="cr pass">5.3:1</span>
+      </div>
+      <div class="txtrow">
+        <span class="lv">弱化</span>
+        <span class="lx" style="color:var(--text-muted)">请输入产品名称或编号</span>
+        <span class="mono" style="font-size:var(--fs-sm)" data-fill="var:--color-neutral-500">#949494</span>
+        <span class="cr warn">3.03:1</span>
+      </div>
+      <div class="txtrow">
+        <span class="lv">品牌</span>
+        <span class="lx" style="color:var(--text-brand);font-weight:500">查看全部产品 →</span>
+        <span class="mono" style="font-size:var(--fs-sm)" data-fill="var:--text-brand">—</span>
+        <span class="cr pass" data-fill="contrast:--text-brand|--color-neutral-0">—</span>
+      </div>
+      <div class="txtrow">
+        <span class="lv">反白</span>
+        <span class="lx" style="background:var(--color-ink-800);color:var(--color-neutral-0)">品质 · 品德 · 品牌</span>
+        <span class="mono" style="font-size:var(--fs-sm)">#ffffff on ink</span>
+        <span class="cr pass">13.6:1</span>
+      </div>
+    </div>
+    <pre><span class="c">&lt;!-- 四级层次各自对应一个现成元素，不需要写字重或颜色 --&gt;</span>
+&lt;h2&gt;公司简介&lt;/h2&gt;                       <span class="c">&lt;!-- --text-heading --&gt;</span>
+&lt;p&gt;主要从事企业软件产品的筛选、集成与推广。&lt;/p&gt;   <span class="c">&lt;!-- --text-body --&gt;</span>
+&lt;p class=<span class="k">"card__text"</span>&gt;覆盖笔记本电脑、显示器等品类&lt;/p&gt;         <span class="c">&lt;!-- --text-secondary --&gt;</span>
+&lt;input class=<span class="k">"input"</span> placeholder=<span class="k">"请输入产品名称或编号"</span>&gt;  <span class="c">&lt;!-- 占位符 --text-muted --&gt;</span>
+
+<span class="c">&lt;!-- 品牌文字：链接与可点击文字，不要用 --color-primary-500 --&gt;</span>
+&lt;a class=<span class="k">"link-brand"</span> href=<span class="k">"/product"</span>&gt;查看全部产品 →&lt;/a&gt;
+
+<span class="c">&lt;!-- 反白：深色底上不要用 #fff 当正文色，用 neutral 的亮端 --&gt;</span>
+&lt;div class=<span class="k">"dark-panel"</span>&gt;品质 · 品德 · 品牌&lt;/div&gt;</pre>
+    <p class="sub" style="margin-top:var(--space-2)">这四级里只有第二级需要解释：
+      <span class="mono">.card__text</span> 已带 <span class="mono">--text-secondary</span>，
+      用在卡片说明里；如果不在卡片里，就按用途命名一个类，<b>不要提供
+      <span class="mono">.text-secondary</span> 这类按属性命名的通用类</b>
+      —— 那等于开放视觉工具类（见「表面」页第 06 节）。
+      <span class="mono">.link-brand</span> 是发布类，随 <span class="mono">index.css</span> 一起提供。</p>
+  </section>
+
+  <section>
+    <h2>05 语义色（固定，不参与主色推导）</h2>
+    <p class="sub">成功／警告／错误／信息是<b>约定</b>，不是装饰。绿色代表好、红色代表坏是跨文化的普遍认知，所以它们的色相写死，不跟着主色变。</p>
+
+    <div class="card card--pad" style="margin-top:var(--space-4)">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+        <div>
+          <div style="font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:8px">成功 · SUCCESS · 色相 150°</div>
+          <div style="background:var(--color-success-bg);border-radius:10px;padding:14px">
+            <div style="color:var(--color-success-text);font-weight:600;font-size:var(--fs-ui)">产品资料已提交</div>
+            <div style="color:var(--color-success-text);font-size:var(--fs-sm);margin-top:4px;opacity:.85">3 个工作日内回复</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+            <span style="background:var(--color-success-main);color:var(--color-on-main);font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
+            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">字压 main 4.36:1</span>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:8px">警告 · WARNING · 色相 80°</div>
+          <div style="background:var(--color-warning-bg);border-radius:10px;padding:14px">
+            <div style="color:var(--color-warning-text);font-weight:600;font-size:var(--fs-ui)">库存不足 200 件</div>
+            <div style="color:var(--color-warning-text);font-size:var(--fs-sm);margin-top:4px;opacity:.85">建议提前下单</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+            <span style="background:var(--color-warning-main);color:var(--color-on-main);font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
+            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">字压 main 3.70:1</span>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:8px">错误 · ERROR · 色相 27°</div>
+          <div style="background:var(--color-error-bg);border-radius:10px;padding:14px">
+            <div style="color:var(--color-error-text);font-weight:600;font-size:var(--fs-ui)">优惠码无效</div>
+            <div style="color:var(--color-error-text);font-size:var(--fs-sm);margin-top:4px;opacity:.85">请核对后重新输入</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+            <span style="background:var(--color-error-main);color:var(--color-on-main);font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
+            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">字压 main 5.40:1</span>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:8px">信息 · INFO · 色相 255°</div>
+          <div style="background:var(--color-info-bg);border-radius:10px;padding:14px">
+            <div style="color:var(--color-info-text);font-weight:600;font-size:var(--fs-ui)">2026 秋季新品已上架</div>
+            <div style="color:var(--color-info-text);font-size:var(--fs-sm);margin-top:4px;opacity:.85">查看完整产品清单</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+            <span style="background:var(--color-info-main);color:var(--color-on-main);font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:6px">标签</span>
+            <span class="mono" style="font-size:var(--fs-sm);color:var(--text-secondary)">字压 main 4.88:1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <pre><span class="c">&lt;!-- 标签：状态色是现成的修饰类，不要自己配 background --&gt;</span>
+&lt;span class=<span class="k">"tag tag--success"</span>&gt;已通过&lt;/span&gt;
+&lt;span class=<span class="k">"tag tag--warning"</span>&gt;库存不足&lt;/span&gt;
+&lt;span class=<span class="k">"tag tag--error"</span>&gt;已驳回&lt;/span&gt;
+
+<span class="c">&lt;!-- 提示块：.note--* 四个变体都有，放在 .prose 里生效 --&gt;</span>
+&lt;div class=<span class="k">"note note--success"</span>&gt;产品资料已提交&lt;/div&gt;
+&lt;div class=<span class="k">"note note--warn"</span>&gt;库存不足 200 件&lt;/div&gt;
+
+<span class="c">&lt;!-- 不要在 main 上用白字压小号正文：警告 main 上白字只有 3.70:1，仅够大字。</span>
+<span class="c">     实心提示请用 --color-on-main 作字色，深色模式下它会自动翻成深字。 --&gt;</span>
+&lt;span style=<span class="k">"background:var(--color-warning-main);color:var(--color-on-main)"</span>&gt;即将截止&lt;/span&gt;</pre>
+
+
+    <div class="note warn">
+      <b>语义色有两个使用限制。</b>
+      <br><br>
+      ① <b>色相写死，不要改。</b>把它做成主色的互补色会出问题：主色是绿时「错误」变成藕荷紫，
+      用户读不出这是报错；主色是红时主按钮和报错长得一样。
+      <br><br>
+      ② <b>警告色 main 上不要压小号白字</b>（3.70:1，只够图标与大字）。
+      警告类元素用 <code>bg + text</code> 这一对，或把字号提到 18px 以上。
+    </div>
+
+    <div class="tablewrap" style="margin-top:var(--space-4)" tabindex="0" role="region" aria-label="语义色对应的用途">
+      <table class="table table--cards">
+<caption class="u-sr-only">语义色对应的用途</caption>
+        <thead><tr><th scope="col">Token</th><th scope="col">用途</th></tr></thead>
+        <tbody>
+          <tr class="ours"><td data-label="Token">--color-success-bg / main / text</td><td data-label="用途">提交成功、库存充足、操作完成</td></tr>
+          <tr><td data-label="Token">--color-warning-bg / main / text</td><td data-label="用途">库存不足、即将截止、需注意</td></tr>
+          <tr><td data-label="Token">--color-error-bg / main / text</td><td data-label="用途">校验失败、优惠码无效、提交出错</td></tr>
+          <tr><td data-label="Token">--color-info-bg / main / text</td><td data-label="用途">通知、提示、补充说明</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>06 组件示例</h2>
+    <p class="sub">这套色落到实际控件上的样子。</p>
+    <div class="card card--pad">
+      <div class="grid2">
+        <div>
+          <div class="lab">按钮</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <button class="btn btn--primary">立即咨询</button>
+            <button class="btn btn--secondary">了解更多</button>
+            <button class="btn btn--outline">查看产品</button>
+          </div>
+          <div class="lab" style="margin-top:var(--space-6)">标签与徽章</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <span class="tag tag--brand">主推产品</span>
+            <span class="tag">产品追溯</span>
+            <span class="tag">耐磨性强</span>
+          </div>
+        </div>
+        <div>
+          <div class="lab">输入框</div>
+          <input class="input" placeholder="请输入产品名称或编号">
+          <div class="lab" style="margin-top:var(--space-6)">浅底高亮块</div>
+          <div class="tint-box">
+            <div class="tint-box__title">标准装 · 主推</div>
+            <div class="tint-box__text">适合团队规模化使用，供应稳定</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dark-panel" style="margin-top:var(--space-5)">
+      <h3 class="dark-panel__title">品牌暗面</h3>
+      <p class="dark-panel__text">用于页脚、深色区块。同色相深色，比纯黑更贴品牌色，不会显得割裂。</p>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button class="btn btn--primary">联系我们</button>
+      </div>
+    </div>
+    <pre><span class="c">&lt;!-- 本节用到的都是发布类，可直接照抄 --&gt;</span>
+&lt;button class=<span class="k">"btn btn--primary"</span>&gt;立即咨询&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--secondary"</span>&gt;了解更多&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--outline"</span>&gt;查看产品&lt;/button&gt;
+
+&lt;span class=<span class="k">"tag tag--brand"</span>&gt;主推产品&lt;/span&gt;   <span class="c">&lt;!-- 徽章 --&gt;</span>
+&lt;span class=<span class="k">"tag"</span>&gt;耐磨性强&lt;/span&gt;             <span class="c">&lt;!-- 中性标签 --&gt;</span>
+
+&lt;input class=<span class="k">"input"</span> placeholder=<span class="k">"请输入产品名称或编号"</span>&gt;
+
+<span class="c">&lt;!-- 浅底高亮块：用 --surface-tint 与 --text-on-tint 配对 --&gt;</span>
+&lt;div class=<span class="k">"tint-box"</span>&gt;
+  &lt;div class=<span class="k">"tint-box__title"</span>&gt;标准装 · 主推&lt;/div&gt;
+  &lt;div class=<span class="k">"tint-box__text"</span>&gt;适合团队日常使用，供应稳定&lt;/div&gt;
+&lt;/div&gt;
+
+<span class="c">&lt;!-- 品牌暗面：背景 --surface-dark，文字压到 neutral-100 / 300 --&gt;</span>
+&lt;div class=<span class="k">"dark-panel"</span>&gt;
+  &lt;h3 class=<span class="k">"dark-panel__title"</span>&gt;品牌暗面&lt;/h3&gt;
+  &lt;p class=<span class="k">"dark-panel__text"</span>&gt;用于页脚、深色区块&lt;/p&gt;
+  &lt;button class=<span class="k">"btn btn--primary"</span>&gt;联系我们&lt;/button&gt;
+&lt;/div&gt;</pre>
+    <div class="note">
+      <b>这两组都是发布组件，不用自己定义。</b><code>.tint-box</code> 与
+      <code>.dark-panel</code> 连同各自的 <code>__title</code> / <code>__text</code>
+      都在 <span class="mono">components-structure.css</span> 里，
+      配对色（<code>--text-on-tint</code>、<code>--color-neutral-300</code>）已经接好。
+      <br><br>
+      什么时候用得着它们：<b>需要一块和页面拉开层次的区域</b> ——
+      推荐位、摘要、促销条。不要自己拿背景色拼一块出来。
+    </div>
+  </section>
+
+  <section>
+    <h2>07 用色决策表</h2>
+    <p class="sub">做界面时直接查这张表。<b>不要临时挑颜色</b>——每个角色都已定好，挑了就会出现同一种用途三个色值的情况。</p>
+
+    <h3>表面</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="文字">
+      <table class="table table--cards">
+<caption class="u-sr-only">表面</caption>
+        <thead><tr><th scope="col">用途</th><th scope="col">Token</th><th scope="col">值</th><th scope="col">为什么</th></tr></thead>
+        <tbody>
+          <tr class="ours"><td data-label="用途">页面底色</td><td class="mono" data-label="Token">--surface-page</td><td class="mono" data-label="值"><span class="swatch" style="background:#f9f9f9"></span>#f9f9f9</td><td data-label="为什么">不用纯白，卡片才能浮起来</td></tr>
+          <tr><td data-label="用途">卡片 / 浮层</td><td class="mono" data-label="Token">--surface-card</td><td class="mono" data-label="值"><span class="swatch" style="background:#fff"></span>#ffffff</td><td data-label="为什么">纯白只留给需要抬起的表面</td></tr>
+          <tr><td data-label="用途">次级表面（表头、内嵌块）</td><td class="mono" data-label="Token">--surface-subtle</td><td class="mono" data-label="值"><span class="swatch" style="background:#f4f4f4"></span>#f4f4f4</td><td data-label="为什么">比页面底色再灰一档</td></tr>
+          <tr><td data-label="用途">高亮浅底（推荐标签、提示块）</td><td class="mono" data-label="Token">--surface-tint</td><td class="mono" data-label="值"><span class="swatch" style="background:var(--surface-tint)"></span><span data-fill="var:--surface-tint">—</span></td><td data-label="为什么">品牌色的极浅版，不抢主色</td></tr>
+          <tr><td data-label="用途">深色区块 / 页脚</td><td class="mono" data-label="Token">--surface-dark</td><td class="mono" data-label="值"><span class="swatch" style="background:var(--surface-dark)"></span><span data-fill="var:--surface-dark">—</span></td><td data-label="为什么">同色相深色，不用纯黑</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>文字</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="交互与边界">
+      <table class="table table--cards">
+<caption class="u-sr-only">文字</caption>
+        <thead><tr><th scope="col">用途</th><th scope="col">Token</th><th scope="col">值</th><th scope="col">对比度</th></tr></thead>
+        <tbody>
+          <tr class="ours"><td data-label="用途">标题</td><td class="mono" data-label="Token">--text-heading</td><td class="mono" data-label="值"><span class="swatch" style="background:#0a0a0a"></span>#0a0a0a</td><td class="mono ok" data-label="对比度">18.8:1</td></tr>
+          <tr class="ours"><td data-label="用途">正文（默认）</td><td class="mono" data-label="Token">--text-body</td><td class="mono" data-label="值"><span class="swatch" style="background:#262626"></span>#262626</td><td class="mono ok" data-label="对比度">14.4:1</td></tr>
+          <tr><td data-label="用途">次要文字（日期、单位、注释）</td><td class="mono" data-label="Token">--text-secondary</td><td class="mono" data-label="值"><span class="swatch" style="background:#6b6b6b"></span>#6b6b6b</td><td class="mono ok" data-label="对比度">5.3:1</td></tr>
+          <tr><td data-label="用途">占位符 / 禁用态 / 图标</td><td class="mono" data-label="Token">--text-muted</td><td class="mono" data-label="值"><span class="swatch" style="background:#949494"></span><span data-fill="var:--color-neutral-500">#949494</span></td><td class="mono no" data-label="对比度">3.03:1：够图标与图形边界，<b>仍不足正文</b></td></tr>
+          <tr><td data-label="用途">品牌文字 / 链接</td><td class="mono" data-label="Token">--text-brand</td><td class="mono" data-label="值"><span class="swatch" style="background:var(--text-brand)"></span><span data-fill="var:--text-brand">—</span></td><td class="mono ok" data-fill="contrast:--text-brand|--color-neutral-0" data-label="对比度">—</td></tr>
+          <tr><td data-label="用途">深色面上的文字</td><td class="mono" data-label="Token">--text-inverse</td><td class="mono" data-label="值"><span class="swatch" style="background:#fff"></span>#ffffff</td><td class="mono ok" data-label="对比度">13.6:1</td></tr>
+          <tr><td data-label="用途">深色面上的次要文字</td><td class="mono" data-label="Token">--text-inverse-muted</td><td class="mono" data-label="值">rgba(255,255,255,.68)</td><td class="mono ok" data-label="对比度">约 8:1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>交互与边界</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="状态">
+      <table class="table table--cards">
+<caption class="u-sr-only">交互与边界</caption>
+        <thead><tr><th scope="col">用途</th><th scope="col">Token</th><th scope="col">值</th><th scope="col">注意</th></tr></thead>
+        <tbody>
+          <tr class="ours"><td data-label="用途">主按钮底</td><td class="mono" data-label="Token">--action-primary</td><td class="mono" data-label="值"><span class="swatch" style="background:var(--action-primary)"></span><span data-fill="var:--action-primary">—</span></td><td data-label="注意"><span data-fill="var:--text-on-primary">—</span>字 <b data-fill="contrast:--action-primary|--text-on-primary">—</b>，判定见第 01 节</td></tr>
+          <tr><td data-label="用途">主按钮 hover</td><td class="mono" data-label="Token">--action-primary-hover</td><td class="mono" data-label="值"><span class="swatch" style="background:var(--action-primary-hover)"></span><span data-fill="var:--action-primary-hover">—</span></td><td data-label="注意">悬停档，同组对比见第 01 节</td></tr>
+          <tr><td data-label="用途">主按钮阴影</td><td class="mono" data-label="Token">--shadow-button</td><td class="mono" data-label="值">品牌色 · 16% 透明</td><td data-label="注意">不用黑色，黑色会发脏</td></tr>
+          <tr><td data-label="用途">次按钮底</td><td class="mono" data-label="Token">--action-neutral</td><td class="mono" data-label="值"><span class="swatch" style="background:#f4f4f4"></span>#f4f4f4</td><td data-label="注意">—</td></tr>
+          <tr><td data-label="用途">聚焦态</td><td class="mono" data-label="Token">--focus-ring</td><td class="mono" data-label="值">品牌色 · 3px 14%</td><td data-label="注意">必须可见，不可去掉 outline 而不给替代</td></tr>
+          <tr><td data-label="用途">选中 / 强调边框</td><td class="mono" data-label="Token">--border-brand</td><td class="mono" data-label="值">1px <span class="swatch" style="background:var(--border-brand)"></span><span data-fill="var:--border-brand">—</span></td><td data-label="注意">与 focus-ring 成对使用；浅色主色下自动用更深一档</td></tr>
+          <tr><td data-label="用途">卡片边框 / 分隔线</td><td class="mono" data-label="Token">--border-subtle</td><td class="mono" data-label="值">1px <span class="swatch" style="background:#ededed"></span>#ededed</td><td data-label="注意">全站只用一种</td></tr>
+          <tr><td data-label="用途">输入框边框</td><td class="mono" data-label="Token">--border-default</td><td class="mono" data-label="值">1px <span class="swatch" style="background:#d9d9d9"></span>#d9d9d9</td><td data-label="注意">比卡片深一档。<b>1.41:1 不足以让低视力用户看见边界</b>——这是刻意的取舍，见「表面」页</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>状态</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="表格">
+      <table class="table table--cards">
+<caption class="u-sr-only">状态</caption>
+        <thead><tr><th scope="col">用途</th><th scope="col">底 / 字</th><th scope="col">对比度</th><th scope="col">限制</th></tr></thead>
+        <tbody>
+          <tr><td data-label="用途">成功</td><td class="mono" data-label="底 / 字">#e0fae4 / #0b5d2a</td><td class="mono ok" data-label="对比度">7.26:1</td><td data-label="限制">—</td></tr>
+          <tr><td data-label="用途">警告</td><td class="mono" data-label="底 / 字">#fff0d7 / #775300</td><td class="mono ok" data-label="对比度">6.19:1</td><td data-label="限制"><b>不要用 main 配白字写正文</b>（3.70:1）</td></tr>
+          <tr><td data-label="用途">错误</td><td class="mono" data-label="底 / 字">#ffebe8 / #89211e</td><td class="mono ok" data-label="对比度">7.96:1</td><td data-label="限制">—</td></tr>
+          <tr><td data-label="用途">信息</td><td class="mono" data-label="底 / 字">#e7f1ff / #194d8a</td><td class="mono ok" data-label="对比度">7.46:1</td><td data-label="限制">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>六条硬规则</h3>
+    <div class="rules">
+      <div class="rule yes">
+        <div class="h">实心面上的文字不要写死</div>
+        <div class="b">实心面上的文字色由配置里的 <span class="mono">onPrimary</span> 决定（见「主题」页第 03 节）：写了就固定用那个，不写则白字优先、不足 3:1 翻深。组件只用 <span class="mono">--text-on-primary</span>，不要自己判断。</div>
+      </div>
+      <div class="rule yes">
+        <div class="h">主色阴影用品牌色</div>
+        <div class="b">不用黑色。品牌色带透明度让按钮有实体感，黑色会发脏；用 <span class="mono">--color-action-rgb</span> 引用分量，换主色时自动跟随。</div>
+      </div>
+      <div class="rule yes">
+        <div class="h">品牌文字用 <span class="mono">--text-brand</span></div>
+        <div class="b">链接、可点击文字用生成器选出的档位（默认 <span data-fill="var:--text-brand">—</span>，压白底 <b data-fill="contrast:--text-brand|#ffffff">—</b>）。500 档当文字太浅，小字号读不清。</div>
+      </div>
+      <div class="rule yes">
+        <div class="h">底色不用纯白、正文不用纯黑</div>
+        <div class="b">页面 <span class="mono">#f9f9f9</span>、卡片才用白；正文 <span class="mono">#262626</span>、标题才用 <span class="mono">#0a0a0a</span>。</div>
+      </div>
+      <div class="rule no">
+        <div class="h">主色不铺大面积底色</div>
+        <div class="b">整屏铺主色会让白字既刺眼又不够清。要带品牌倾向的底，用 50/100 这些浅色阶。</div>
+      </div>
+      <div class="rule no">
+        <div class="h">弱化色不当正文</div>
+        <div class="b"><span class="mono">#949494</span> 在白底是 3.03:1，够图标和图形边界，<b>但仍不足正文所需的 4.5:1</b>。只用于占位符、禁用态、装饰性文字。</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>08 深色模式</h2>
+    <p class="sub">本页只讲浅色取值。深色方案见
+      <a class="link-brand" href="dark.html">「深色」页</a> —— 表面分层、文字取色、
+      边框、阴影、语义色调整、图片处理都在那里。</p>
+    <div class="note">
+      深色取值由生成器算出，跟着主色走：换主色时浅色与深色两套一起重算。
+      想直接看效果，点右上角的明暗开关。
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   颜色页 —— 拾色器与色阶渲染
+   ─────────────────────────────────────────────────────────
+   全部数值都从 ColorCore 现算，不写死：这个页面的职责就是
+   「让主色可见」，写死的色值在换主色后会立刻变成假话。
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* 跨页监听登记：切页时由 DocsPage 统一解绑（见 docs/page-runtime.js）。
+     直接 addEventListener 会在换页后继续响应主题切换，
+     闭包里读到的却是已经移除的节点。 */
+  var P = window.DocsPage || { on: function (t, ty, h) { t.addEventListener(ty, h); } };
+
+  var CC = window.ColorCore;
+  var hexInput = document.getElementById("hexInput");
+  var colorInput = document.getElementById("colorInput");
+  var applyBtn = document.getElementById("applyBtn");
+  var resetBtn = document.getElementById("resetBtn");
+  var verdict = document.getElementById("verdict");
+  var scaleEl = document.getElementById("scalePrimary");
+  var tableEl = document.getElementById("scaleTable");
+
+  var USE = {
+    50: "浅底 / 高亮区块", 100: "徽章底 / 悬停浅底", 200: "浅色描边 / 图表",
+    300: "装饰线 / 图标", 400: "次级强调", 500: "主按钮 / 品牌标识",
+    600: "悬停 / 小号文字", 700: "品牌文字 / 链接", 800: "深色文字", 900: "深色底",
+  };
+
+  /* ---------- 01 节的校验结论 ---------- */
+  function renderVerdict(r) {
+    var level = r.band.level;
+    var head = level === "ok" ? "✓ 可作为基准色" : level === "warn" ? "⚠ 可用，但建议复核" : "✗ 不能作为基准色";
+
+    var items = r.band.issues.map(function (i) { return i.text; }).concat(r.notes);
+    if (!items.length) items.push("色阶单调、无塌缩，明度落在可用带内。");
+
+    verdict.className = "verdict is-" + level;
+    verdict.innerHTML =
+      '<div class="verdict__head">' + head + "　" + r.hex +
+      '　<small>OKLCH ' + (r.oklch.L * 100).toFixed(1) + "% / C " + r.oklch.C.toFixed(3) +
+      " / H " + r.oklch.H.toFixed(1) + "°</small></div>" +
+      "<ul>" + items.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>" +
+      (level === "fail"
+        ? '<div style="margin-top:var(--space-2)">最近的可用色：<b id="suggestHex">' + (CC.suggestUsable(r.hex) || "—") + "</b>　" +
+          '<button type="button" id="useSuggest" style="font:inherit;font-size:var(--fs-sm);font-weight:600;border:0;background:transparent;text-decoration:underline;cursor:pointer;color:inherit">用它</button></div>'
+        : "");
+
+    var btn = document.getElementById("useSuggest");
+    if (btn) {
+      btn.onclick = function () {
+        var hex = document.getElementById("suggestHex").textContent.trim();
+        if (CC.normalizeHex(hex)) commit(hex, true);
+      };
+    }
+  }
+
+  /* ---------- 02 节的色阶 ---------- */
+  function renderScale(r) {
+    scaleEl.innerHTML = CC.STEPS.map(function (s) {
+      var hex = r.primary[s];
+      /* 标号文字的取色分两种：
+         500 档是品牌实心面，与按钮同一口径 —— 用 r.onPrimary（预置声明
+         白字时就是白字）；其余九档是浅/深色底，仍按 3:1 翻转，否则
+         50、100 档上的白字根本看不见。 */
+      var col = s === 500 ? r.onPrimary
+        : (CC.contrast(hex, "#ffffff") >= 3 ? "#ffffff" : "#0a0a0a");
+      return '<div style="background:' + hex + ";color:" + col + '">' +
+        '<span class="lbl">' + s + (s === 500 ? " 基准" : "") + "</span>" +
+        '<span class="hex">' + hex + "</span></div>";
+    }).join("");
+
+    tableEl.innerHTML = CC.STEPS.map(function (s) {
+      var hex = r.primary[s];
+      var cr = CC.contrast(hex, "#ffffff");
+      var style = cr >= 4.5 ? "color:var(--color-success-text);font-weight:600"
+        : cr >= 3 ? "color:var(--color-warning-text);font-weight:600"
+        : "color:var(--color-error-text);font-weight:600";
+      return "<tr" + (s === 500 ? ' class="ours"' : "") + ">" +
+        '<td class="mono">' + s + (s === 500 ? " ★" : "") + "</td>" +
+        '<td class="mono">' + hex + "</td>" +
+        '<td class="mono" style="' + style + '">' + cr + ":1</td>" +
+        "<td>" + USE[s] + "</td></tr>";
+    }).join("");
+  }
+
+  /* ---------- 应用结果的即时反馈 ----------
+     改色是纯视觉变化，页面上没有「已保存」这类可感知的状态 ——
+     用户点完「应用」只能靠对比自己判断有没有生效。
+     这里明确回一句：应用了哪个色、记没记住、是不是整站生效。
+
+     ⚠️ 只在用户主动确认（点应用 / 回车）时报，边打边算不报 ——
+        每敲一个字符弹一次「已应用」是噪声。 */
+  var statusEl = document.getElementById("applyStatus");
+
+  /* 确认信息保持到用户下一次改色，不自动消失。
+     一闪而过的 toast 会让人错过它、然后不确定「到底生效没有」；
+     而这条信息在语义上是「当前已应用的值」，本来就该一直准确。 */
+  function markApplied(hex, persisted) {
+    if (!statusEl) return;
+    statusEl.innerHTML =
+      '<span aria-hidden="true">✓</span> 已应用 <b class="mono">' + hex + "</b>" +
+      (persisted ? " · 已记住，整站生效" : " · 仅本次预览");
+    statusEl.classList.add("is-on");
+  }
+
+  function clearStatus() {
+    if (!statusEl) return;
+    statusEl.classList.remove("is-on");
+    statusEl.textContent = "";
+  }
+
+  /* 「恢复出厂色」的确认。文案用「已恢复」，与「已应用」区分开 ——
+     两者都会改变页面颜色，但一个是采用了你的输入，一个是丢弃了它。 */
+  function markReset(hex) {
+    if (!statusEl) return;
+    statusEl.innerHTML =
+      '<span aria-hidden="true">↺</span> 已恢复出厂色 <b class="mono">' + hex + "</b>";
+    statusEl.classList.add("is-on");
+  }
+
+  /* ---------- 统一提交：应用 + 重算 + 回填 ----------
+     opts.announce 为真时给出「已应用」反馈（用户主动确认的动作）。 */
+  function commit(hex, persist, opts) {
+    var normalized = CC.normalizeHex(hex);
+    if (!normalized) return false;
+
+    var persisted = persist !== false;
+    var r = window.ThemeLive.apply(normalized, { persist: persisted });
+    hexInput.removeAttribute("aria-invalid");
+    hexInput.value = normalized;
+    colorInput.value = normalized;
+    renderVerdict(r);
+    renderScale(r);
+    window.ThemeLive.fill();
+    if (opts && opts.announce) markApplied(normalized, persisted);
+    return true;
+  }
+
+  /** 只在「确认过」的时刻报错（失焦、点应用）——
+   *  打字途中的 #0e7 一定不合法，边打边闪红是噪声 */
+  function reportInvalid() {
+    hexInput.setAttribute("aria-invalid", "true");
+    verdict.className = "verdict is-fail";
+    verdict.innerHTML = '<div class="verdict__head">✗ 不是合法的十六进制颜色</div>' +
+      "<ul><li>请输入 <b>#RRGGBB</b> 或 <b>#RGB</b>，例如 <span class='mono'>#41B5C2</span>。</li></ul>";
+  }
+
+  /* ---------- 事件 ---------- */
+  /* 边打边算：合法就立刻应用，不合法先不动（等失焦再报错）。
+     ⚠️ 输入时只认六位：#41b 是「#41B5C2 打了一半」，但按三位简写规则
+        它是合法的 #4411bb —— 边打边应用会让颜色在半途跳一下。
+        三位简写只在失焦、回车、点应用时才当输入完成处理。 */
+  function isCompleteHex(v) {
+    return /^#?[0-9a-fA-F]{6}$/.test(v.trim());
+  }
+  hexInput.addEventListener("input", function () {
+    var v = hexInput.value.trim();
+    /* 用户开始改值，上一条「已应用」就不再准确了 */
+    clearStatus();
+    if (isCompleteHex(v)) commit(v, true);
+  });
+  hexInput.addEventListener("blur", function () {
+    var v = CC.normalizeHex(hexInput.value.trim());
+    // 失焦即视为「输入完成」：三位简写在这里展开并按展开值应用，
+    // 否则输入框显示 #00ee77、页面却还是旧色，两边对不上。
+    if (v) { commit(v, true); return; }
+    if (hexInput.value.trim()) reportInvalid();
+  });
+  hexInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (!commit(hexInput.value, true, { announce: true })) reportInvalid();
+    }
+  });
+  colorInput.addEventListener("input", function () {
+    clearStatus();
+    commit(colorInput.value, true);
+  });
+  applyBtn.addEventListener("click", function () {
+    if (!commit(hexInput.value, true, { announce: true })) reportInvalid();
+  });
+
+  resetBtn.addEventListener("click", function () {
+    clearStatus();
+    window.ThemeLive.reset();
+    /* 「恢复出厂色」= 回到构建产物里的主色：清掉本页应用的试色、
+       连同当前预置主题（data-brand）一起。只清前者的话，用户选着
+       一套预置时点下去颜色不会变。
+
+       ⚠️ 这里不叫「恢复默认」：主题选择器的「默认」槽是「当前生效的
+          项目主色」，其中可能正是刚应用的自定义色 —— 两个「默认」
+          含义相反，读者会分不清。 */
+    var root = document.documentElement;
+    if (root.hasAttribute("data-brand")) {
+      root.classList.add("theme-switching");
+      root.removeAttribute("data-brand");
+      void root.offsetHeight;
+      root.classList.remove("theme-switching");
+      try { localStorage.removeItem("ui-theme-brand"); } catch (e) { /* 隐私模式 */ }
+      document.dispatchEvent(new CustomEvent("brandsync", { detail: { id: null } }));
+    }
+    // URL 里的 ?primary= 优先级最高，不清掉它就不会真的回到出厂色
+    try {
+      var url = new URL(location.href);
+      if (url.searchParams.has("primary")) {
+        url.searchParams.delete("primary");
+        history.replaceState(null, "", url.pathname + (url.search || "") + url.hash);
+      }
+    } catch (e) { /* 老浏览器，忽略 */ }
+
+    var hex = window.ThemeLive.current();
+    var r = window.ThemeLive.resolved();
+    hexInput.removeAttribute("aria-invalid");
+    hexInput.value = hex || "";
+    colorInput.value = hex || "#000000";
+    renderVerdict(r);
+    renderScale(r);
+    window.ThemeLive.fill();
+    /* 与「应用」对称：动作要有可感知的结果，否则用户只能自己比对颜色 */
+    if (hex) markReset(hex);
+  });
+
+  /* 主题变了就重算整页：色阶条、表格、01 节的结论卡片都是主色的函数。
+     ⚠️ 不能只看 e.detail.resolved —— 选中预置主题时 theme-live 走的是
+        reset()，事件的 detail 只有 { hex: null }，没有 resolved。
+        此前这里直接 return，于是「卡片色值跟着变了、色阶条还是旧的」。
+        取不到就用 ThemeLive.resolved() 现算，两条路径都覆盖。 */
+  function syncFromTheme() {
+    var r = window.ThemeLive.resolved();
+    if (!r) return;
+    if (CC.normalizeHex(hexInput.value) !== r.hex) {
+      hexInput.value = r.hex;
+      colorInput.value = r.hex;
+    }
+    renderVerdict(r);
+    renderScale(r);
+    window.ThemeLive.fill();
+  }
+
+  P.on(document, "themechange", function (e) {
+    if (e.detail && e.detail.resolved) {
+      renderVerdict(e.detail.resolved);
+      renderScale(e.detail.resolved);
+      return;
+    }
+    syncFromTheme();
+  });
+
+  /* ---------- 初始化 ---------- */
+  var cur = window.ThemeLive.current() || "#41B5C2";
+  hexInput.value = cur;
+  colorInput.value = cur;
+  var init = window.ThemeLive.resolved();
+  renderVerdict(init);
+  renderScale(init);
+})();
+</script>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

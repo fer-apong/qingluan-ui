@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiProgress 进度条 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiProgress 进度条</p>
+  </div>
+
+  <div class="component-doc" data-component="progress">
+<h1>UiProgress 进度条</h1>
+<p class="sub">长任务的进度。传 <code>value</code> 是确定进度，不传就是「在跑，但不知道多久」。</p>
+<h2 id="h2-外观">① 外观</h2>
+<h3 id="h3-两档高度与三种语义色">两档高度与三种语义色</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="progress-tone"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiProgress :value=&quot;62&quot; label=&quot;上传中&quot; /&gt;
+&lt;UiProgress :value=&quot;100&quot; tone=&quot;success&quot; label=&quot;已完成&quot; /&gt;
+&lt;UiProgress :value=&quot;38&quot; tone=&quot;error&quot; label=&quot;失败&quot; /&gt;
+&lt;UiProgress :value=&quot;62&quot; size=&quot;md&quot; label=&quot;大号&quot; /&gt;</pre></div></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="两档高度与三种语义色"><table class="table table--cards"><caption class="u-sr-only">两档高度与三种语义色</caption><thead><tr><th scope="col">档位</th><th scope="col">高度</th><th scope="col">用于</th></tr></thead><tbody><tr><td data-label="档位"><code>sm</code>（默认）</td><td data-label="高度">4px</td><td data-label="用于">表格行内、文件列表 —— 挤在文字旁边</td></tr><tr><td data-label="档位"><code>md</code></td><td data-label="高度">8px</td><td data-label="用于">整页加载、批量导入 —— 大面积等待</td></tr></tbody></table></div>
+<h3 id="h3-不确定态">不确定态</h3>
+<p class="sub">不传 <code>value</code> 就是不确定态：一条扫描线来回跑。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="progress-indeterminate"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;p class=&quot;sub&quot;&gt;正在连接服务器…&lt;/p&gt;
+&lt;UiProgress label=&quot;正在连接服务器&quot; /&gt;
+
+&lt;p class=&quot;sub&quot;&gt;正在校验文件…&lt;/p&gt;
+&lt;UiProgress label=&quot;正在校验文件&quot; size=&quot;md&quot; /&gt;</pre></div></div>
+<p class="sub"><b>「不传 <code>value</code>」和「传 <code>value=0</code>」是两件事。</b> 前者说「不知道还要多久」，后者说「确定进度是 0%」。用哪个由你知道多少决定，不是由样式决定。</p>
+<h3 id="h3-按步数而不是百分比">按步数而不是百分比</h3>
+<p class="sub"><code>max</code> 改变满值。传 <code>max=&quot;5&quot;</code> 就是「5 步里走了几步」：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="progress-steps"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiButton, UiProgress } from &quot;ui-standards&quot;;
+
+const stepTotal = 5;
+const stepDone = ref(2);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;p class=&quot;sub&quot;&gt;已完成 {{ stepDone }} / {{ stepTotal }} 项&lt;/p&gt;
+  &lt;UiProgress :value=&quot;stepDone&quot; :max=&quot;stepTotal&quot; label=&quot;导入进度&quot; /&gt;
+  &lt;UiButton size=&quot;sm&quot; :disabled=&quot;stepDone &gt;= stepTotal&quot; @click=&quot;stepDone += 1&quot;&gt;
+    再完成一项
+  &lt;/UiButton&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub"><code>max</code> 不是 100 时，读屏念的是「3 / 5」而不是百分比 —— 分不清「3/5」和「60%」对用的人是负担。</p>
+<h3 id="h3-旁边有可见读数时">旁边有可见读数时</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="progress-label"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;div class=&quot;desc-demo__row&quot;&gt;
+  &lt;span class=&quot;sub&quot;&gt;导入订单.xlsx&lt;/span&gt;
+  &lt;span class=&quot;sub desc-demo__pct&quot;&gt;{{ pct }}%&lt;/span&gt;
+&lt;/div&gt;
+&lt;UiProgress :value=&quot;pct&quot; label=&quot;导入订单.xlsx&quot; /&gt;</pre></div></div>
+<p class="sub"><b>有可见文字时仍然要传 <code>label</code>。</b> 可见文字与读屏名称是两套：读屏只念 <code>aria-label</code>，看不到旁边那行。「导入订单.xlsx」在这儿既是给人看的，也是读屏唯一能知道「这是哪个文件的进度条」的来源。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiProgress } from &quot;ui-standards&quot;;
+
+const pct = ref(0);
+
+async function upload(file: File) {
+  /* 上传逻辑由你负责；这里只假设它回调进度 */
+  await uploadWithProgress(file, (value) =&gt; {
+    pct.value = value;
+  });
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiProgress :value=&quot;pct&quot; label=&quot;上传附件&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub"><b>不内置请求逻辑。</b> 进度从哪来由你决定 —— 可以是 <code>XMLHttpRequest</code> 的 <code>upload.onprogress</code>、<code>fetch</code> + <code>ReadableStream</code> 的已读字节数，或者一个轮询接口返回的百分比。</p>
+<pre class="lang-vue">&lt;!-- 不确定态：接口还没返回总大小的时候 --&gt;
+&lt;UiProgress label=&quot;正在准备上传&quot; /&gt;
+
+&lt;!-- 完成 --&gt;
+&lt;UiProgress :value=&quot;100&quot; tone=&quot;success&quot; label=&quot;上传完成&quot; /&gt;
+
+&lt;!-- 失败 --&gt;
+&lt;UiProgress :value=&quot;pct&quot; tone=&quot;error&quot; label=&quot;上传失败&quot; /&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>value</code></td><td data-label="类型"><code>number</code></td><td data-label="默认"><code>undefined</code></td><td data-label="说明">当前进度。<b>不传即不确定态</b>；传 <code>0</code> 是「确定进度为 0」</td></tr><tr><td data-label="属性"><code>max</code></td><td data-label="类型"><code>number</code></td><td data-label="默认"><code>100</code></td><td data-label="说明">满值。传 5 表示按「第几步 / 共几步」用</td></tr><tr><td data-label="属性"><code>size</code></td><td data-label="类型"><code>&quot;sm&quot; | &quot;md&quot;</code></td><td data-label="默认"><code>&quot;sm&quot;</code></td><td data-label="说明">高度档位，4px / 8px</td></tr><tr><td data-label="属性"><code>tone</code></td><td data-label="类型"><code>&quot;brand&quot; | &quot;success&quot; | &quot;error&quot;</code></td><td data-label="默认"><code>&quot;brand&quot;</code></td><td data-label="说明">语义色。成功表示完成、失败表示出错</td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">可访问名称。<b>旁边有可见文字时也要传</b></td></tr><tr><td data-label="属性"><code>text</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">覆盖读屏读数，如「已完成 3 / 5 项」</td></tr></tbody></table></div>
+<p class="sub"><b>越界值会被钳住。</b> <code>value</code> 小于 0 按 0、大于 <code>max</code> 按 <code>max</code>；画出来的宽度与读出来的数值用的是同一个钳过的值，不会出现「条满了但读屏念 120%」。</p>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub"><b>没有事件，也没有插槽。</b> 它是纯展示结构：给数值，画出来。</p>
+<p class="sub">需要「进度条右边跟一个取消按钮」这类组合时，用布局包一层：</p>
+<pre class="lang-vue">&lt;div class=&quot;row&quot;&gt;
+  &lt;UiProgress :value=&quot;pct&quot; label=&quot;导入订单.xlsx&quot; /&gt;
+  &lt;UiButton size=&quot;sm&quot; tone=&quot;secondary&quot; @click=&quot;cancel&quot;&gt;取消&lt;/UiButton&gt;
+&lt;/div&gt;</pre>
+<p class="sub">不做成插槽是刻意的：插槽一开，每条进度条都会长出自己的排版，而进度条的排版只有一种合理形态。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做请求。</b> 不内置上传、不轮询、不知道数据从哪来。它只接收一个数。</li><li><b>不做动画过渡的配置。</b> 宽度变化走 <code>--motion-progress</code>；系统开了「减少动态效果」时由 CSS 直接关掉，没有单独开关。</li><li><b>不做分段进度。</b> 多段（成功 / 失败 / 剩余）用三根进度条叠放，或自己画；组件只有一条填充。</li><li><b>不做环形。</b> 只有条形。环形进度在中文后台里几乎没有真实用途，而它要单独一套几何与动画。</li><li><b>不自动转 <code>success</code>。</b> 到 100 时仍是你配的色调。完成感由文案（<code>tone</code> + 旁边一句「上传完成」）表达，不是由组件猜。</li><li><b>没有可见的百分比文字。</b> 组件只画条；读数位置（右侧、下方、居中）取决于版面，由你摆。这也是为什么 <code>label</code> 必须传 —— 不加可见文字时，读屏唯一的名称来源就是它。</li><li><b><code>value</code> 是 <code>undefined</code> 时不能传 <code>text</code>。</b> 不确定态没有数值可读，传了也不会播报（<code>aria-valuetext</code> 在不确定态下没有意义）。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>没有交互。</b> 不可点、不可聚焦、不进 Tab 顺序。</li><li><b>读屏</b>：容器是 <code>role=&quot;progressbar&quot;</code>，确定态带 <code>aria-valuemin=&quot;0&quot;</code>、<code>aria-valuemax</code>、<code>aria-valuenow</code>、<code>aria-valuetext</code>。不确定态<b>省略 <code>aria-valuenow</code></b> —— 这是 ARIA 表达「不知道进度」的标准做法。</li><li><b>数值变化时会播报</b>（取决于读屏设置，多数会节流到每秒一次），所以不必自己再写一个 <code>aria-live</code> 区域。</li><li><b>减少动效</b>：不确定态的扫描动画会停止，条停在靠左位置并降低不透明度 —— 仍然看得出「这里在等」，而不是一条空白。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

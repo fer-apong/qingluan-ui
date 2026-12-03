@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图表 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/charts.css">
+</head>
+<body>
+
+
+
+<div class="container">
+
+  <div class="head">
+    <h1>图表</h1>
+    <p class="lead">后台与数据页面常用的图表。图表用 <b>Apache ECharts</b>，本库不提供图表组件 ——
+      这一页给安装、配色对齐、放进页面的写法，以及几处<b>不报错但会坏</b>的地方。
+      照下面的代码接，图表会和整站长得一样。</p>
+  </div>
+
+  <section>
+    <h2>01 用 ECharts 6</h2>
+    <p class="sub">两个包都装在你自己的项目里，<code>ui-standards</code> 不带它们。</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="图表技术选型">
+      <table class="table table--cards">
+<caption class="u-sr-only">图表技术选型</caption>
+        <thead><tr><th scope="col">项</th><th scope="col">要求</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="项">图表库</td><td data-label="要求">Apache ECharts <b>6.x</b></td></tr>
+          <tr><td class="k" data-label="项">Vue 绑定</td><td data-label="要求"><code>vue-echarts</code> 8.x（与 ECharts 6 配套）</td></tr>
+          <tr class="hl"><td class="k" data-label="项">渲染器</td><td data-label="要求">canvas（默认）。需要矢量输出时用 svg</td></tr>
+          <tr><td class="k" data-label="项">引入方式</td><td data-label="要求">按需注册，见 02 节</td></tr>
+          <tr class="hl"><td class="k" data-label="项">版本写法</td><td data-label="要求">写 <code>^6</code> 或固定版本，<b>不要写 <code>*</code></b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <b>必须用 6.x。</b>5.x 的 <code>setTheme()</code> 是空函数，切换深浅色只能销毁重建实例 ——
+      会丢图例选中与缩放位置，还闪一帧空白。
+    </div>
+  </section>
+
+  <section>
+    <h2>02 安装与注册</h2>
+
+    <pre><span class="c"># 装到项目自己这里</span>
+npm i echarts@^6 vue-echarts@^8</pre>
+
+    <p class="sub">只注册用得上的图表与组件。<b>下面的写法就是本页演示在跑的那份：</b></p>
+
+    <pre><span class="c">// chart.ts —— 按需注册</span>
+<span class="k">import</span> { use } <span class="k">from</span> <span class="s">"echarts/core"</span>;
+<span class="k">import</span> { BarChart, LineChart, PieChart } <span class="k">from</span> <span class="s">"echarts/charts"</span>;
+<span class="k">import</span> {
+  GridComponent, TooltipComponent, LegendComponent,
+  TitleComponent, AriaComponent,
+} <span class="k">from</span> <span class="s">"echarts/components"</span>;
+<span class="k">import</span> { CanvasRenderer } <span class="k">from</span> <span class="s">"echarts/renderers"</span>;
+<span class="k">import</span> VChart <span class="k">from</span> <span class="s">"vue-echarts"</span>;
+
+use([
+  BarChart, LineChart, PieChart,
+  GridComponent, TooltipComponent, LegendComponent, TitleComponent, AriaComponent,
+  CanvasRenderer,
+]);
+
+<span class="k">export</span> { VChart };</pre>
+
+    <div class="note warn">
+      <b>漏注册不会报错，只会悄悄不生效。</b>没注册 <code>TooltipComponent</code> 就没有提示框；
+      没注册 <code>AriaComponent</code>，<code>aria</code> 选项被完全忽略 —— 容器上没有
+      <code>role</code> 也没有描述，而画面看起来正常。
+    </div>
+
+    <p class="sub">急着看效果可以先全量引入，但它会让体积翻倍，只在临时验证时用：</p>
+
+    <pre><span class="c">// 应急出口：一条 import 拿到全部图表与组件</span>
+<span class="k">import</span> <span class="s">"echarts"</span>;</pre>
+
+    <div class="note">
+      <b>图表只该出现在有图表的页面里。</b>用动态 <code>import()</code> 让它单独打包，
+      别放进首屏主包 —— 否则每个页面都要多下载两百来 KB。
+    </div>
+  </section>
+
+  <section>
+    <h2>03 颜色与字体</h2>
+    <p class="sub">这两处不改，图表里的字和颜色与整页都对不上。</p>
+
+    <h3 class="subhead">一、CSS 变量不能直接用</h3>
+    <p class="sub">ECharts 不解析 CSS 变量，写 <code>"var(--x)"</code> 不生效，而且不报错：</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="CSS 变量交给 ECharts 的结果">
+      <table class="table table--cards">
+<caption class="u-sr-only">CSS 变量交给 ECharts 的结果</caption>
+        <thead><tr><th scope="col">写法</th><th scope="col">渲染器</th><th scope="col">结果</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="mono" data-label="写法"><code>color: "var(--chart-1)"</code></td><td data-label="渲染器">canvas</td><td data-label="结果">画成默认灰，<b>不报错</b></td></tr>
+          <tr><td class="mono" data-label="写法"><code>color: "var(--chart-1)"</code></td><td data-label="渲染器">svg</td><td data-label="结果">图形直接不显示，<b>不报错</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="sub">用 <code>getComputedStyle</code> 把令牌读成色值，再交给 ECharts：</p>
+
+    <pre><span class="c">/* 读令牌 → 组装主题对象 */</span>
+<span class="k">function</span> buildChartTheme(el) {
+  <span class="k">const</span> cs = getComputedStyle(el);
+  <span class="k">const</span> token = (name) =&gt; cs.getPropertyValue(name).trim();
+
+  <span class="k">return</span> {
+    color: [<span class="s">"#1f74bf"</span>, <span class="s">"#b54b41"</span>, <span class="s">"#7f5bb6"</span>, <span class="s">"#00837e"</span>, <span class="s">"#a54c8b"</span>, <span class="s">"#867000"</span>],
+    backgroundColor: <span class="s">"transparent"</span>,
+    textStyle: {
+      fontFamily: token(<span class="s">"--font-sans"</span>),
+      fontSize: 12,
+      color: token(<span class="s">"--text-secondary"</span>),
+    },
+    categoryAxis: {
+      axisLine:  { lineStyle: { color: token(<span class="s">"--border-default"</span>) } },
+      axisLabel: { color: token(<span class="s">"--text-secondary"</span>) },
+      splitLine: { lineStyle: { color: token(<span class="s">"--border-subtle"</span>) } },
+    },
+    valueAxis: { <span class="c">/* 同上 */</span> },
+    tooltip: {
+      backgroundColor: token(<span class="s">"--surface-card"</span>),
+      borderColor: token(<span class="s">"--border-subtle"</span>),
+      textStyle: { color: token(<span class="s">"--text-body"</span>) },
+      extraCssText: <span class="s">"z-index: calc(var(--z-modal) + 5);"</span>,   <span class="c">// 见 04 节</span>
+    },
+  };
+}</pre>
+
+    <div class="note">
+      <b>读令牌要用图表自己的容器</b>，不要用 <code>document.documentElement</code>。
+      图表放进深色区块时，容器上的值才是它真正继承到的。
+    </div>
+
+    <h3 class="subhead">二、色板</h3>
+    <p class="sub">ECharts 的默认色板在浅色背景上偏淡，<b>九色里有六个低于 3:1</b>（最低 1.46:1），
+      投影和低亮度屏上看不清。用下面这组，浅色与深色各一套：</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="图表色板">
+      <table class="table table--cards">
+<caption class="u-sr-only">图表色板</caption>
+        <thead><tr><th scope="col">顺序</th><th scope="col">浅色</th><th scope="col">深色</th><th scope="col">压背景的对比度（浅 / 深）</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="顺序">1</td><td class="mono" data-label="浅色">#1f74bf</td><td class="mono" data-label="深色">#6db0f4</td><td class="mono" data-label="压背景的对比度（浅 / 深）">4.87 / 5.96</td></tr>
+          <tr><td class="k" data-label="顺序">2</td><td class="mono" data-label="浅色">#b54b41</td><td class="mono" data-label="深色">#ed8c80</td><td class="mono" data-label="压背景的对比度（浅 / 深）">5.19 / 5.63</td></tr>
+          <tr><td class="k" data-label="顺序">3</td><td class="mono" data-label="浅色">#7f5bb6</td><td class="mono" data-label="深色">#b699eb</td><td class="mono" data-label="压背景的对比度（浅 / 深）">5.15 / 5.68</td></tr>
+          <tr><td class="k" data-label="顺序">4</td><td class="mono" data-label="浅色">#00837e</td><td class="mono" data-label="深色">#2ac3bb</td><td class="mono" data-label="压背景的对比度（浅 / 深）">4.62 / 6.25</td></tr>
+          <tr><td class="k" data-label="顺序">5</td><td class="mono" data-label="浅色">#a54c8b</td><td class="mono" data-label="深色">#dd8cc3</td><td class="mono" data-label="压背景的对比度（浅 / 深）">5.24 / 5.60</td></tr>
+          <tr class="hl"><td class="k" data-label="顺序">6</td><td class="mono" data-label="浅色">#867000</td><td class="mono" data-label="深色">#c3aa48</td><td class="mono" data-label="压背景的对比度（浅 / 深）">4.85 / 5.95</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>同屏系列超过六个时，靠图例和直接标注区分，不要再加色相。</b>
+      色越多，「哪条是哪条」越难读。这套色值本库没有做成令牌，直接用上面的值，或写进项目自己的配置里。
+    </div>
+
+    <h3 class="subhead">三、字体</h3>
+    <p class="sub">ECharts 默认字体在 Windows 上是微软雅黑、其他平台是 sans-serif，与本站字体栈不是一套。
+      显式传 <code>textStyle.fontFamily</code>，见上方的主题构造。</p>
+
+    <div class="note warn">
+      <b>canvas 画完之后不会因为字体加载完成而重绘。</b>初始化图表前要等
+      <code>document.fonts.ready</code>，否则图里是回退字体的字形 ——
+      之后换主题也换不掉，因为主题只改颜色。
+    </div>
+
+    <h3 class="subhead">四、切换深浅色与主色</h3>
+    <p class="sub">深浅色写在 <code>&lt;html data-theme&gt;</code>、主色写在
+      <code>&lt;html data-brand&gt;</code>，是两条独立的轴。图表要在它们变化时重算颜色。</p>
+
+    <pre><span class="c">/* 三条都要盯：手动切深浅、换主色、跟随系统时的系统偏好变化 */</span>
+<span class="k">const</span> observer = <span class="k">new</span> MutationObserver(applyTheme);
+observer.observe(document.documentElement, {
+  attributes: <span class="k">true</span>,
+  attributeFilter: [<span class="s">"data-theme"</span>, <span class="s">"data-brand"</span>],
+});
+
+<span class="c">// 跟随系统时 data-theme 没有值，属性变化收不到系统切换</span>
+matchMedia(<span class="s">"(prefers-color-scheme: dark)"</span>).addEventListener(<span class="s">"change"</span>, applyTheme);
+
+<span class="k">function</span> applyTheme() {
+  chart.setTheme(buildChartTheme(hostEl));
+}</pre>
+
+    <div class="note">
+      <b>不要用 <code>useTheme().resolved</code> 驱动图表换色。</b>它各实例之间不同步 ——
+      点一下切换按钮，别处的组件拿到的还是旧值。以 DOM 属性为准。
+    </div>
+  </section>
+
+  <section>
+    <h2>04 放进页面</h2>
+    <p class="sub">最基本的用法，一个柱状图：</p>
+
+    <div class="demo">
+      <div data-demo="chart-bar"></div>
+    </div>
+
+    <pre><span class="c">&lt;!-- 模板：高度由外层给 --&gt;</span>
+&lt;<span class="k">div</span> style=<span class="s">"height: 320px"</span>&gt;
+  &lt;<span class="k">VChart</span> :option=<span class="k">"option"</span> :theme=<span class="k">"theme"</span> autoresize /&gt;
+&lt;/<span class="k">div</span>&gt;
+
+<span class="c">// 脚本：option 只写数据，颜色与字体交给 theme</span>
+<span class="k">const</span> option = {
+  tooltip: { trigger: <span class="s">"axis"</span>, axisPointer: { type: <span class="s">"shadow"</span> } },
+  grid: { left: 8, right: 8, top: 16, bottom: 8, containLabel: <span class="k">true</span> },
+  xAxis: { type: <span class="s">"category"</span>, data: months },
+  yAxis: { type: <span class="s">"value"</span> },
+  series: [{ name: <span class="s">"销量"</span>, type: <span class="s">"bar"</span>, data: values }],
+};</pre>
+
+    <h3 class="subhead">一、高度必须自己给</h3>
+    <p class="sub">ECharts 不认内容高度。容器没有确定高度时它画出空白，只在控制台留一句警告 ——
+      页面看起来就是「图表没出来」。</p>
+
+    <div class="note">
+      <b>给固定高度，不要给百分比。</b><code>height: 100%</code> 要求祖先链上每一层都有确定高度，
+      中途任何一层没给就塌成 0。卡片里的图用 220–240，正文里的用 260–320。
+    </div>
+
+    <h3 class="subhead">二、隐藏容器里要先开 autoresize</h3>
+    <p class="sub">标签页的非当前面板、收起的折叠面板，里面的容器尺寸都是 0。</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="隐藏容器里的图表">
+      <table class="table table--cards">
+<caption class="u-sr-only">隐藏容器里的图表</caption>
+        <thead><tr><th scope="col">场景</th><th scope="col">不处理的结果</th><th scope="col">写法</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="场景">标签页的非当前面板</td><td data-label="不处理的结果">切回来是空白</td><td data-label="写法">加 <code>autoresize</code>，尺寸恢复后自动重画</td></tr>
+          <tr><td class="k" data-label="场景">折叠面板收起后展开</td><td data-label="不处理的结果">同上</td><td data-label="写法">同上；或用 <code>v-if</code> 让它在展开时才创建</td></tr>
+          <tr class="hl"><td class="k" data-label="场景">模态框 / 抽屉里</td><td data-label="不处理的结果">首次打开时尺寸不对</td><td data-label="写法">同上，另见下一节的层级说明</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subhead">三、提示框的层级会盖住 Toast</h3>
+    <p class="sub">ECharts 把提示框的层级设得极高（9999999）并挂到 <code>&lt;body&gt;</code> 上，
+      会盖住全站的提示与模态框。</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="提示框的层级处理">
+      <table class="table table--cards">
+<caption class="u-sr-only">提示框的层级处理</caption>
+        <thead><tr><th scope="col">场景</th><th scope="col">写法</th><th scope="col">说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="场景">页面上的图表</td><td class="mono" data-label="写法"><code>extraCssText: "z-index: calc(var(--z-modal) + 5)"</code></td><td data-label="说明">从令牌算出来，不新造数字</td></tr>
+          <tr><td class="k" data-label="场景">模态框 / 抽屉里</td><td class="mono" data-label="写法"><code>appendToBody: false</code></td><td data-label="说明">让提示留在浮层内部，不跳到外面</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subhead">四、图表作为卡片内容</h3>
+    <p class="sub">后台里最常见的形态：标题由卡片给，图表下面配一张数据表。</p>
+
+    <div class="chartdemo-plain"><div data-demo="chart-card"></div></div>
+
+    <pre><span class="c">&lt;!-- 标题由卡片提供，图表不要再渲染一份 --&gt;</span>
+&lt;<span class="k">UiCard</span> title=<span class="s">"流量来源"</span>&gt;
+  &lt;<span class="k">p</span>&gt;单位：次；占比按总访问量计算。&lt;/<span class="k">p</span>&gt;
+
+  &lt;<span class="k">div</span> style=<span class="s">"height: 240px; max-width: 360px; margin-inline: auto"</span>&gt;
+    &lt;<span class="k">VChart</span> :option=<span class="k">"option"</span> :theme=<span class="k">"theme"</span> autoresize /&gt;
+  &lt;/<span class="k">div</span>&gt;
+
+  &lt;<span class="c">&lt;!-- 数据表：见 05 节 --&gt;</span>
+  &lt;<span class="k">table</span> class=<span class="s">"table table--cards"</span>&gt;…&lt;/<span class="k">table</span>&gt;
+&lt;/<span class="k">UiCard</span>&gt;</pre>
+
+    <h3 class="subhead">五、深色区块里的图表</h3>
+    <p class="sub">放进 <code>.dark-panel</code> 这类深色块时，要同时给那块加
+      <code>data-theme="dark"</code>。只涂深色背景不带这个属性，令牌仍是浅色值 ——
+      刻度会变成深灰压深底，几乎看不见。</p>
+
+    <div class="demo">
+      <div data-demo="chart-line"></div>
+    </div>
+
+    <pre><span class="c">&lt;!-- 局部深色：数据属性决定令牌，不只是涂个底色 --&gt;</span>
+&lt;<span class="k">div</span> class=<span class="s">"dark-panel"</span> data-theme=<span class="s">"dark"</span>&gt;
+  &lt;<span class="k">h3</span>&gt;月度订单：线上与线下&lt;/<span class="k">h3</span>&gt;
+  &lt;<span class="k">div</span> style=<span class="s">"height: 320px"</span>&gt;
+    &lt;<span class="k">VChart</span> :option=<span class="k">"option"</span> :theme=<span class="k">"theme"</span> autoresize /&gt;
+  &lt;/<span class="k">div</span>&gt;
+&lt;/<span class="k">div</span>&gt;</pre>
+
+    <div class="note">
+      <b>换主题用 <code>setTheme()</code>，不要销毁重建。</b><code>setTheme()</code> 会保留
+      图例选中与缩放位置；重建实例会丢掉这些，还闪一帧空白。
+    </div>
+  </section>
+
+  <section>
+    <h2>05 无障碍</h2>
+    <p class="sub">canvas 里的内容读屏读不到，提示框只有鼠标和触摸能触发。下面三件事都要做。</p>
+
+    <h3 class="subhead">一、自己写描述</h3>
+    <p class="sub">打开 <code>aria</code> 会给容器加上 <code>role="img"</code> 和一句描述，
+      但自动生成的描述不能用 —— 它会把维度序号念进去（「一月的数据是 0，120」）。
+      每条图自己写一句，写结论不写图表类型：</p>
+
+    <pre><span class="c">// option 里加 aria</span>
+aria: {
+  enabled: <span class="k">true</span>,
+  label: {
+    description: <span class="s">"上半年销量逐月上升，6 月最高 1330 件，约为 1 月的 1.6 倍。"</span>,
+  },
+},</pre>
+
+    <div class="note">
+      <b><code>aria</code> 只在注册了 <code>AriaComponent</code> 时生效。</b>漏注册时它被静默忽略，
+      容器上没有 <code>role</code> 也没有描述，而画面完全正常。
+    </div>
+
+    <h3 class="subhead">二、配一张数据表</h3>
+    <p class="sub">描述是一句话，回答不了「三月到底多少」。要有表 ——
+      它同时对读屏用户、键盘用户和「屏幕反光读不清刻度」的人有效。</p>
+
+    <div class="note warn">
+      <b>键盘用户到不了提示框。</b>图表容器不可聚焦，Tab 键进不去。
+      关键数据只写在提示框里，等于只对鼠标用户可见。
+    </div>
+
+    <h3 class="subhead">三、色盲</h3>
+    <p class="sub"><code>aria.decal.show: true</code> 会给系列叠加纹理，让分不清颜色的用户也能区分系列。
+      代价是面积图与饼图会变吵 —— 单系列没有「区分」的需求，开纹理只是增加噪声。</p>
+
+    <p class="sub">更省事的做法是<b>直接标注</b>：把系列名或数值画在图形旁边
+      （<code>label.show: true</code>），读者不必来回对照图例。纹理留给线很多、标不下的情况。</p>
+
+    <div class="note">
+      <b>图表内文字的对比度要自己看一遍。</b>自动检查只看得到页面上的文字，
+      canvas 里的字不在覆盖范围内。刻度色用 <code>--text-secondary</code>，不要用 <code>--text-muted</code>。
+    </div>
+  </section>
+
+  <section>
+    <h2>06 注意事项</h2>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="图表做不到什么">
+      <table class="table table--cards">
+<caption class="u-sr-only">图表做不到什么</caption>
+        <thead><tr><th scope="col">做不到</th><th scope="col">说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="做不到"><b>本库不提供图表组件</b></td><td data-label="说明">用 ECharts，按本页写法接入</td></tr>
+          <tr><td class="k" data-label="做不到"><b>不做服务端出图</b></td><td data-label="说明">需要静态图片时单独生成；分享图不要用交互图表顶</td></tr>
+          <tr class="hl"><td class="k" data-label="做不到"><b>没有图表色令牌</b></td><td data-label="说明">色值见 03 节，直接复制或写进项目配置</td></tr>
+          <tr><td class="k" data-label="做不到"><b>CSS 的减弱动效管不到图表</b></td><td data-label="说明">动画画在 canvas 里。要自己读 <code>prefers-reduced-motion</code> 并传 <code>animation: false</code></td></tr>
+          <tr class="hl"><td class="k" data-label="做不到"><b>颜色不能写 <code>var()</code></b></td><td data-label="说明">用 <code>getComputedStyle</code> 读成色值再传</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subhead">验收清单</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="图表验收清单">
+      <table class="table table--cards">
+<caption class="u-sr-only">图表验收清单</caption>
+        <thead><tr><th scope="col">检查</th><th scope="col">正常的样子</th><th scope="col">不对说明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k" data-label="检查">字体</td><td data-label="正常的样子">刻度与图例的字和正文一致，不是雅黑 / sans-serif</td><td data-label="不对说明">没传 <code>textStyle.fontFamily</code>，或没等字体就绪</td></tr>
+          <tr><td class="k" data-label="检查">切深色</td><td data-label="正常的样子">刻度变亮、系列色换成深色那套</td><td data-label="不对说明">没走 <code>setTheme()</code>，或缺 <code>data-theme</code> 监听</td></tr>
+          <tr class="hl"><td class="k" data-label="检查">换主色</td><td data-label="正常的样子">图表配色跟着换</td><td data-label="不对说明">没观察 <code>data-brand</code>，或主题对象被缓存了</td></tr>
+          <tr><td class="k" data-label="检查">亮色系列</td><td data-label="正常的样子">每个系列在背景上都看得清</td><td data-label="不对说明">用了 ECharts 默认色板</td></tr>
+          <tr class="hl"><td class="k" data-label="检查">读屏</td><td data-label="正常的样子">念出一句有结论的描述</td><td data-label="不对说明">没开 <code>aria</code>，或没注册 <code>AriaComponent</code></td></tr>
+          <tr><td class="k" data-label="检查">精确数值</td><td data-label="正常的样子">不靠悬停也能读到具体数</td><td data-label="不对说明">只给了提示框，没有数据表或直接标注</td></tr>
+          <tr class="hl"><td class="k" data-label="检查">标签页里</td><td data-label="正常的样子">切回来图正常显示</td><td data-label="不对说明">没开 <code>autoresize</code></td></tr>
+          <tr><td class="k" data-label="检查">Toast 能看见</td><td data-label="正常的样子">全站提示压在图表之上</td><td data-label="不对说明">提示框的层级没覆盖</td></tr>
+          <tr class="hl"><td class="k" data-label="检查">减少动效</td><td data-label="正常的样子">系统开了减弱动效时不做入场动画</td><td data-label="不对说明">只依赖 CSS，没读 <code>prefers-reduced-motion</code></td></tr>
+          <tr><td class="k" data-label="检查">首屏体积</td><td data-label="正常的样子">没有图表的页面不下载 ECharts</td><td data-label="不对说明">静态 import，没用动态 <code>import()</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

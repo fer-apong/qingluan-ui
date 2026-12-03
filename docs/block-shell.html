@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>后台外壳 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/blocks.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <h1>后台外壳</h1>
+    <p class="lead">后台系统的壳骨架：侧栏全高（展开 / 图标栏 / 遮罩抽屉三态）+ 顶栏（语言 / 主色 / 深浅）
+      + 内容区独立滚动 + 页脚。<b>复制整段代码，把菜单树与内容页换成你的</b>即可。
+      装配自 <span class="mono">UiSideNav / UiBrandPicker / UiDarkModeToggle / UiDataTable / UiCard / UiPageHead</span> 与发布类。
+      演示数据与「表单页 / 列表页 / 详情页」区块同一叙事宇宙 —— 这个壳就是托着它们跑的骨架。</p>
+  </div>
+
+  <section>
+    <h2>① 外观</h2>
+    <p class="sub">可以直接操作：点侧栏切换三个内容页（当前项高亮与页头同步）；
+      顶栏切语言、主色、深浅色；工作台与设置页是卡片分组；
+      <b>缩窄浏览器窗口</b>看侧栏三态降级 —— 宽屏展开 → 中屏图标栏 → 窄屏遮罩抽屉
+      （「菜单」把手唤出，Esc / 点遮罩 / 点导航项关闭）；侧栏底部的形态切换按钮手动展开 / 收起；
+      工作台的「去处理」按钮是壳内导航的演示。</p>
+
+    <div class="blockdemo">
+      <div class="blockdemo__shell"><div data-demo="block-shell"></div></div>
+    </div>
+
+    <pre data-block-source="DemoBlockShell.vue">&lt;template&gt;
+  &lt;!-- 后台外壳（演示数据：审批后台，与「列表页」「详情页」「表单页」区块同一叙事宇宙——
+       这个壳就是托着那些页面跑的骨架）。
+       侧栏全高；顶栏（语言 / 主色 / 深浅）；内容区独立滚动；页脚。
+       真实项目里给壳根 100dvh（这里 100% 跟随演示舞台的高度）。 --&gt;
+  &lt;div class="shell-page h-full"&gt;
+    &lt;!-- 侧栏容器：全高。responsive 三态（展开/图标栏/抽屉）由组件
+         内建状态机管理，装配层只剩把手（抽屉态才渲染）与内容切换。 --&gt;
+    &lt;div class="shell-page__nav"&gt;
+      &lt;UiSideNav
+        :groups="nav"
+        :active-id="activeId"
+        responsive
+        :drawer-open="drawerOpen"
+        brand="审批后台"
+        :show-mode-toggle="!drawerOpen"
+        label="主导航"
+        @navigate="onNavigate"
+        @update:mode="mode = $event"
+        @update:drawer-open="drawerOpen = $event"
+      /&gt;
+    &lt;/div&gt;
+
+    &lt;div class="shell-page__main"&gt;
+      &lt;!-- 顶栏：把手（移动端）+ 当前页名 + 语言 / 主色 / 深浅。
+           三件都是包内组件：写 html[data-brand] / [data-theme] / 语言包上下文。 --&gt;
+      &lt;header class="shell-page__topbar"&gt;
+      &lt;button
+        v-if="mode === 'drawer'"
+        type="button"
+        class="icon-btn shell-page__menu"
+        aria-label="打开导航"
+        @click="drawerOpen = true"
+      &gt;
+        &lt;UiIcon name="menu-2" :size="20" /&gt;
+      &lt;/button&gt;
+        &lt;span class="shell-page__crumb"&gt;{{ crumb }}&lt;/span&gt;
+        &lt;div class="shell-page__tools"&gt;
+          &lt;UiBrandPicker /&gt;
+          &lt;UiDarkModeToggle /&gt;
+          &lt;select class="shell-page__lang" :value="locale" aria-label="界面语言" @change="onLocale"&gt;
+            &lt;option value="zh-CN"&gt;中文&lt;/option&gt;
+            &lt;option value="en"&gt;English&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/div&gt;
+      &lt;/header&gt;
+
+      &lt;!-- 内容区：独立滚动。页面级装配直接铺，分组靠卡片与分割线 --&gt;
+      &lt;div class="shell-page__content"&gt;
+        &lt;!-- 工作台：壳内导航（切 activeId），不是路由跳转 --&gt;
+        &lt;template v-if="activeId === 'home'"&gt;
+          &lt;UiPageHead fluid compact title="工作台" lead="上午好。今天有 3 件申请待审，最早的一件已等了 6 天。"&gt;
+            &lt;template #meta&gt;&lt;span&gt;演示环境 · 不发起真实请求&lt;/span&gt;&lt;/template&gt;
+          &lt;/UiPageHead&gt;
+          &lt;div class="stack shell-page__body"&gt;
+            &lt;UiCard title="待审申请"&gt;
+              &lt;ul class="shell-page__todos"&gt;
+                &lt;li&gt;A-1025 · 李冉 · 设备采购 · 2026-11-21 提交&lt;/li&gt;
+                &lt;li&gt;A-1029 · 吴桐 · 场地预订 · 2026-11-24 提交&lt;/li&gt;
+                &lt;li&gt;A-1030 · 陈晓 · 设备采购 · 2026-11-25 提交&lt;/li&gt;
+              &lt;/ul&gt;
+              &lt;div class="row row--end shell-page__card-foot"&gt;
+                &lt;div class="col-auto"&gt;
+                  &lt;button type="button" class="btn btn--primary" @click="goApprovals"&gt;去处理&lt;/button&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/UiCard&gt;
+            &lt;UiCard title="公告"&gt;
+              &lt;p&gt;本季度的审批额度与流程调整已发布，详见制度页。&lt;/p&gt;
+            &lt;/UiCard&gt;
+          &lt;/div&gt;
+        &lt;/template&gt;
+
+        &lt;!-- 审批列表：极简版（只保留表格与分页）。
+             完整装配（筛选、批量、三态）见「列表页」区块 --&gt;
+        &lt;template v-else-if="activeId === 'approvals'"&gt;
+          &lt;UiPageHead fluid compact title="审批列表" lead="壳内切页的示例内容；完整装配见「列表页」区块。"&gt;
+            &lt;template #meta&gt;&lt;span&gt;演示环境 · 不发起真实请求&lt;/span&gt;&lt;/template&gt;
+          &lt;/UiPageHead&gt;
+          &lt;UiDataTable
+            caption="审批列表"
+            :columns="columns"
+            :data="rows"
+            row-key="id"
+            :page-size="5"
+          &gt;
+            &lt;template #cell-status="{ value }"&gt;
+              &lt;span class="tag" :class="statusTag[value] || 'tag--info'"&gt;{{ value }}&lt;/span&gt;
+            &lt;/template&gt;
+          &lt;/UiDataTable&gt;
+        &lt;/template&gt;
+
+        &lt;!-- 设置：偏好开关，演示第三页的卡片分组 --&gt;
+        &lt;template v-else&gt;
+          &lt;UiPageHead fluid compact title="设置" lead="偏好开关是示例：真实项目换成你的配置面板。"&gt;
+            &lt;template #meta&gt;&lt;span&gt;演示环境 · 不发起真实请求&lt;/span&gt;&lt;/template&gt;
+          &lt;/UiPageHead&gt;
+          &lt;div class="stack shell-page__body"&gt;
+            &lt;UiCard title="通知偏好"&gt;
+              &lt;div class="stack shell-page__prefs"&gt;
+                &lt;UiSwitch v-model="notifyMail" label="每日待办汇总邮件" /&gt;
+                &lt;UiSwitch v-model="notifyPush" label="审批结果推送" /&gt;
+              &lt;/div&gt;
+            &lt;/UiCard&gt;
+          &lt;/div&gt;
+        &lt;/template&gt;
+      &lt;/div&gt;
+
+      &lt;!-- 页脚：内容区滚动的收尾 --&gt;
+      &lt;footer class="shell-page__footer"&gt;
+        &lt;span&gt;审批后台 · 演示环境&lt;/span&gt;
+        &lt;span&gt;v1.0&lt;/span&gt;
+      &lt;/footer&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;script setup lang="ts"&gt;
+import { computed, ref } from "vue";
+import {
+  UiBrandPicker,
+  UiCard,
+  UiDarkModeToggle,
+  UiDataTable,
+  UiIcon,
+  UiPageHead,
+  UiSideNav,
+  UiSwitch,
+  provideUiLocale,
+} from "ui-standards";
+import type { SideNavGroup, SideNavItem, SideNavMode, UiLocaleName } from "ui-standards";
+
+/* ============================================================
+   后台外壳
+   ------------------------------------------------------------
+   装配要点：
+     · 壳 = 侧栏（全高）+ 顶栏 + 内容区（独立滚动）+ 页脚。
+       壳根要拿到高度：真实项目给 100dvh，本演示跟随舞台的固定高度。
+       内容区滚起来之后，window 级悬浮件（如 UiBackToTop）监听不到
+       它——要用悬浮件就得选「整页滚动」的壳形态（取舍见页面 ⑤ 边界）
+     · 顶栏三件都是包内组件：UiBrandPicker 写 html[data-brand]（主色，
+       需要接入预置主题，见「开始使用」）、UiDarkModeToggle 写
+       html[data-theme]、语言切壳内的语言包上下文（provideUiLocale）
+     · 侧栏状态机归装配层管：≥1024 展开（full）、640–1023 图标栏
+       （mini）、&lt;640 遮罩抽屉——抽屉本体（fixed + 遮罩 + Esc + 焦点）
+       由组件 drawer / drawer-open 态接管，装配层只写断点与把手
+     · 内容切换 = activeId + 条件渲染（壳内导航）；真实项目接
+       vue-router 后把这三个 template 换成 RouterView，
+       activeId 从路由取
+     · 抽屉的唤出把手必须在侧栏之外（组件注释把这条定为使用方职责）；
+       Esc / 点遮罩 / 点导航项都收抽屉
+     · 「去处理」按钮从工作台切到审批列表——壳内导航的演示
+
+   接真实数据要改两处：
+     nav 的菜单树（换成接口返回的、已按权限裁剪好的结果）、
+     rows / columns（简版列表换成你的数据；完整列表装配见「列表页」
+     区块）。三个内容页接 vue-router 时：activeId 从路由取，
+     navigate 回调里 router.push。语言切换在真实项目里用
+     app.use(uiI18n, { locale }) 全局接，壳里不必自己 provide。
+
+   ⚠️ 断点按视口（matchMedia）不按容器：后台外壳跟视口走是常态；
+      跨断点会覆盖手动切换的形态——真实项目由布局系统统一管。
+   ============================================================ */
+
+/* 语言包上下文：壳内 provide，切的是组件内置文案（按钮 aria 等）。
+   真实项目用 app.use(uiI18n, { locale }) 全局接 */
+const locale = ref&lt;UiLocaleName&gt;("zh-CN");
+provideUiLocale(locale);
+
+function onLocale(e: Event): void {
+  locale.value = (e.target as HTMLSelectElement).value as UiLocaleName;
+}
+
+/* 菜单树。真实项目换成接口返回的、已按权限裁剪好的结果 */
+const nav: SideNavGroup[] = [
+  {
+    id: "g-work",
+    title: "工作",
+    items: [{ id: "home", label: "工作台", icon: "dashboard" }],
+  },
+  {
+    id: "g-approval",
+    title: "审批",
+    items: [
+      { id: "approvals", label: "审批列表", icon: "list" },
+      { id: "settings", label: "设置", icon: "settings" },
+    ],
+  },
+];
+
+/* 当前内容页。真实项目接 vue-router 后从路由取 */
+const activeId = ref("home");
+const crumb = computed(
+  () =&gt; ({ home: "工作台", approvals: "审批列表", settings: "设置" })[activeId.value] ?? "",
+);
+
+/* 侧栏形态由组件 responsive 状态机管理（update:mode 通知当前档位），
+   把手只在抽屉态渲染；drawer-open 的开合归使用方（把手在侧栏外），
+   收归组件（Esc / 遮罩 / 导航项） */
+const mode = ref&lt;SideNavMode&gt;("full");
+const drawerOpen = ref(false);
+
+function onNavigate(item: SideNavItem): void {
+  activeId.value = item.id;
+}
+
+function goApprovals(): void {
+  activeId.value = "approvals";
+}
+
+/* 简版列表的数据与列：与「列表页」区块同一套演示事实 */
+const columns = [
+  { key: "name", label: "申请人" },
+  { key: "task", label: "事项" },
+  { key: "status", label: "状态" },
+  { key: "date", label: "提交日期" },
+];
+
+const rows = [
+  { id: "A-1024", name: "陈晓", task: "差旅报销", status: "通过", date: "2026-11-20" },
+  { id: "A-1025", name: "李冉", task: "设备采购", status: "待审", date: "2026-11-21" },
+  { id: "A-1026", name: "王冕", task: "合同用印", status: "通过", date: "2026-11-21" },
+  { id: "A-1027", name: "赵一鸣", task: "服务器扩容", status: "驳回", date: "2026-11-22" },
+  { id: "A-1028", name: "周雨", task: "培训报名", status: "通过", date: "2026-11-24" },
+  { id: "A-1029", name: "吴桐", task: "场地预订", status: "待审", date: "2026-11-24" },
+  { id: "A-1030", name: "陈晓", task: "设备采购", status: "待审", date: "2026-11-25" },
+];
+
+const statusTag: Record&lt;string, string&gt; = {
+  通过: "tag--success",
+  待审: "tag--info",
+  驳回: "tag--error",
+};
+
+const notifyMail = ref(true);
+const notifyPush = ref(false);
+&lt;/script&gt;
+
+&lt;style scoped&gt;
+/* 壳骨架：侧栏全高；顶栏 / 内容 / 页脚三段，内容区独立滚动。
+   壳根的 h-full（高度链配方用词）在模板上；⚠️ 行高必须锁定壳根
+   （minmax(0, 100%)）：内容列若写 height:100%，在 auto 行里是循环
+   引用——浏览器按内容高解析，行会被内容撑破壳根（grid item 的
+   min-height:auto 又放大它）。列不写高度，交给 stretch；
+   min-height:0 允许内容区收缩出滚动。 */
+.shell-page {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 100%);
+}
+.shell-page__nav {
+  min-height: 0;
+}
+/* 侧栏自身已带高度契约（.side-nav 根 height:100% + __scroll 内滚），
+   容器给足高度即可，不需要替它操心 */
+
+.shell-page__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 顶栏：与侧栏品牌区同高（--topbar-h），两条底边对得齐 */
+.shell-page__topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--topbar-h);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.shell-page__menu {
+  flex: none;
+}
+.shell-page__crumb {
+  color: var(--text-secondary);
+  font-size: var(--fs-ui);
+  /* 允许收缩：极窄视口（320）下顶栏三件套的固有宽和会超过视口，
+     当前页名让路收省略号——不收缩时整条顶栏把页面撑出横向滚动 */
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.shell-page__tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.shell-page__lang {
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-body);
+  font-size: var(--fs-ui);
+}
+
+/* 内容区：独立滚动；内边距让页面不贴边 */
+.shell-page__content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4) var(--space-5) var(--space-6);
+}
+.shell-page__body {
+  padding-top: var(--space-4);
+}
+.shell-page__todos {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--text-body);
+}
+.shell-page__card-foot {
+  margin-top: var(--space-4);
+}
+.shell-page__prefs {
+  padding: var(--space-2) 0;
+}
+
+/* 页脚 */
+.shell-page__footer {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: var(--fs-ui);
+}
+
+/* 窄屏：抽屉本体（fixed + 遮罩 + 滑入）由组件 drawer 态接管，
+   侧栏脱离文档流后第一列自动塌缩，装配层只剩内边距微调 */
+@media (max-width: 639.98px) {
+  .shell-page__content {
+    padding: var(--space-3) var(--space-4) var(--space-5);
+  }
+}
+/* 极窄视口（≤359.98）藏语言下拉：三件套的固有宽和超过 320 视口，
+   语言切换让路——真实项目收进抽屉或设置页 */
+@media (max-width: 359.98px) {
+  .shell-page__lang {
+    display: none;
+  }
+}
+&lt;/style&gt;
+</pre>
+  </section>
+
+  <section>
+    <h2>② 复制用法</h2>
+    <p class="sub"><span class="mono sec-ref">①</span> 的代码块就是这个区块的<b>完整单文件组件</b>，导入已按包名
+      <span class="mono">ui-standards</span> 写好，复制进项目注册路由即可用。菜单树在
+      <span class="mono">nav</span> 里，简版列表数据在 <span class="mono">rows</span> 里。</p>
+    <div class="note"><b>复制之前先读代码里的两处接缝注释。</b><span class="mono">nav</span>
+      菜单树（换成接口返回的、已按权限裁剪好的结果）、<span class="mono">rows / columns</span>
+      （简版列表换成你的数据）—— 除此之外，接 vue-router 时把三个内容页换成
+      <span class="mono">RouterView</span>，<span class="mono">activeId</span> 从路由取、
+      <span class="mono">navigate</span> 回调里 <span class="mono">router.push</span>
+      （接法见代码注释）。</div>
+    <div class="note"><b>三个内容页是简版示意。</b>真实页面的完整装配别在这里重复：
+      审批列表（筛选、批量、三态）见「列表页」区块，单据处理见「详情页」区块，
+      申请提交见「表单页」区块 —— 壳只管托着它们。</div>
+    <p class="sub">区块是什么、与组件和图表的分工、整体用法，见 <a href="blocks.html">「区块」总览</a>；
+      组件本身的用法与边界看各组件页，本页只写这一块自己的接缝。</p>
+  </section>
+
+  <section>
+    <h2>③ 组成与数据入口</h2>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="后台外壳区块的组成与接缝">
+      <table class="table table--cards">
+        <caption>后台外壳区块的组成件、职责与要替换的接缝</caption>
+        <thead>
+          <tr>
+            <th scope="col">装配件</th>
+            <th scope="col">职责</th>
+            <th scope="col">你要替换的接缝</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th data-label="装配件" scope="row">UiSideNav</th>
+            <td data-label="装配件">侧栏：展开 / 图标栏两态、树形菜单、品牌区、底部形态切换按钮；
+              点导航发 <span class="mono">navigate</span> 事件，跳不跳由装配层定</td>
+            <td data-label="职责"><span class="mono">nav</span> 菜单树换成接口返回的、<b>已按权限裁剪好的</b>结果；
+              <span class="mono">brand</span> 换你的产品名</td>
+          </tr>
+          <tr>
+            <th data-label="装配件" scope="row">侧栏状态机（装配层）</th>
+            <td data-label="装配件"><span class="mono">matchMedia</span> 视口断点（1024 / 640）驱动三态降级；
+              跨断点会覆盖手动切换的形态（真实项目由布局系统统一管）</td>
+            <td data-label="职责">断点数值按你的布局调整</td>
+          </tr>
+          <tr>
+            <th data-label="装配件" scope="row">遮罩抽屉（装配层 CSS）</th>
+            <td data-label="装配件">窄屏 fixed 滑入滑出 + 遮罩；Esc / 点遮罩 / 点导航项都关闭；
+              唤出把手在侧栏<b>之外</b>（组件把这条定为使用方职责）；
+              组件的 hidden 态是「0 宽 + 不可交互」，不用于抽屉</td>
+            <td data-label="职责">无需替换（滑入动效时长可调）</td>
+          </tr>
+          <tr>
+            <th data-label="装配件" scope="row">内容切换（装配层）</th>
+            <td data-label="装配件"><span class="mono">activeId</span> + 条件渲染，当前项高亮与页头同步；
+              「去处理」按钮是壳内导航的演示</td>
+            <td data-label="职责">接 vue-router：<span class="mono">activeId</span> 从路由取，
+              <span class="mono">navigate</span> 里 <span class="mono">router.push</span></td>
+          </tr>
+          <tr>
+            <th data-label="装配件" scope="row">工作台页</th>
+            <td data-label="装配件">极简页：欢迎语 + 待办摘要（与列表数据对得上）+ 去处理按钮</td>
+            <td data-label="职责">换成你的工作台内容</td>
+          </tr>
+          <tr>
+            <th data-label="装配件" scope="row">审批列表页（UiDataTable 简版）</th>
+            <td data-label="装配件">纯表格 + 分页 + 状态胶囊；<b>完整装配见「列表页」区块</b>，
+              这里只是壳的示例内容</td>
+            <td data-label="职责"><span class="mono">rows / columns</span> 换你的数据</td>
+          </tr>
+          <tr>
+            <th data-label="装配件" scope="row">设置页</th>
+            <td data-label="装配件">占位页：演示三个内容页的切换与高亮</td>
+            <td data-label="职责">换成你的配置面板</td>
+          </tr>
+          <tr>
+            <th data-label="装配件" scope="row">顶栏（装配层）</th>
+            <td data-label="装配件">把手（移动端）+ 当前页名 + 三件包内组件：
+              <span class="mono">UiBrandPicker</span>（写 <span class="mono">html[data-brand]</span> 换主色）、
+              <span class="mono">UiDarkModeToggle</span>（写 <span class="mono">html[data-theme]</span> 换深浅）、
+              语言下拉（切语言包上下文）。顶栏高度与侧栏品牌区同高
+              （<span class="mono">--topbar-h</span>），两条底边对得齐</td>
+            <td data-label="职责">语言下拉在真实项目里用 <span class="mono">app.use(uiI18n)</span> 全局接；
+              主色切换需要接入预置主题（见「开始使用」）；工具项按你的业务增删</td>
+          </tr>
+          <tr>
+            <th data-label="装配件" scope="row">UiCard（内容分组）</th>
+            <td data-label="装配件">工作台与设置页的卡片：待办、公告、通知偏好 —— 「卡片只留给页里
+              的一块」的用法；内容区有内边距，页面不贴边</td>
+            <td data-label="职责">换成你的内容；不需要卡片就摊平 + 分割线</td>
+          </tr>
+          <tr>
+            <th data-label="装配件" scope="row">页脚（装配层）</th>
+            <td data-label="装配件">内容区滚动的收尾：产品名与版本，弱化色</td>
+            <td data-label="职责">文案按你的产品写；不需要就删</td>
+          </tr>
+          <tr>
+            <th data-label="装配件" scope="row">UiPageHead（fluid）</th>
+            <td data-label="装配件">每个内容页的标题与导语；页头随内容切换</td>
+            <td data-label="职责">各页文案按你的业务写</td>
+          </tr>
+        </tbody>
+              <caption>后台外壳区块的组成件、职责与要替换的接缝</caption>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>④ 交互与键盘</h2>
+    <p class="sub">以下行为属于这段装配本身；单组件的键盘细节看各组件页 ⑥ 段。</p>
+    <ul>
+      <li><b>Tab 顺序 = DOM 顺序</b>：侧栏（品牌区 → 导航 → 形态切换）→ 把手（抽屉态）→ 内容区。</li>
+      <li><b>抽屉关闭有三条路</b>：Esc、点遮罩、点导航项——三条都通，缺一条都会困住用户。</li>
+      <li><b>形态切换按钮</b>：展开 / 图标栏之间切换，<span class="mono">aria-label</span>
+        随形态更新（组件负责）；窄屏抽屉态下不显示（抽屉里没有切换的意义）。</li>
+      <li><b>当前项</b>：导航当前项的高亮与读屏播报由组件负责（<span class="mono">aria-current</span>）。</li>
+      <li><b>顶栏控件</b>：主色与深浅切换由组件播报状态；语言下拉是原生
+        <span class="mono">select</span>，键盘操作走原生行为（带
+        <span class="mono">aria-label</span>）。</li>
+      <li><b>内容切换不丢焦点</b>：点导航后焦点仍在导航上，读屏继续念新内容——
+        别在切换时手动 focus 内容区，那会打断读屏轨迹。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>⑤ 边界</h2>
+    <ul>
+      <li><b>内容切换是壳内条件渲染，不是路由。</b>演示不引路由依赖；接 vue-router 的改法见
+        ② 的接缝注释——三个内容页换成 RouterView，侧栏只管发事件。</li>
+      <li><b>菜单权限裁剪在服务端。</b>组件要的是「已按权限裁剪好的最终结果」——
+        前端藏菜单不构成权限控制。</li>
+      <li><b>顶栏不在装配内。</b>搜索、通知、用户菜单没有行业标准答案，是业务区，自拼；
+        品牌由侧栏品牌区承担，页面标题由各内容页的页头承担。</li>
+      <li><b>滚动形态是壳定高 + 内容区独立滚动。</b>UiBackToTop 这类 window 级悬浮件
+        在这个形态下失效（它们监听 window），所以壳里没有放回顶按钮；要用悬浮件就得选
+        「整页滚动」的壳形态。内容滚动区自带 <span class="mono">overscroll-behavior</span>，
+        滚到底不会带动页面。</li>
+      <li><b>主色切换依赖预置主题。</b>UiBrandPicker 写的是 <span class="mono">html[data-brand]</span>——
+        项目按「开始使用」接入预置主题后它才真的换色；壳本身不携带主题机制。</li>
+      <li><b>顶栏是业务区。</b>搜索、通知、用户菜单没有行业标准答案，自拼；
+        本块只放语言 / 主色 / 深浅三件（它们是包内能力，复制即可用）。</li>
+      <li><b>断点按视口不按容器。</b>本页舞台比浏览器窗口窄，所以抽屉要在<b>窄视口</b>下才能看到；
+        后台外壳跟视口走是常态，但要知道舞台宽度 ≠ 视口宽度的演示局限。</li>
+      <li><b>简版列表只是壳的示例内容。</b>完整列表装配（筛选、批量、三态）见「列表页」区块；
+        单据处理与账单明细见「详情页」区块；申请提交见「表单页」区块。</li>
+      <li><b>组件级边界不在这里重复。</b>比如 mini 形态的浮层子菜单行为 —— 见各组件页 ⑥ 段。</li>
+    </ul>
+  </section>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

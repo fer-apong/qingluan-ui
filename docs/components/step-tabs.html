@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiStepTabs 步骤导航 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiStepTabs 步骤导航</p>
+  </div>
+
+  <div class="component-doc" data-component="step-tabs">
+<h1>UiStepTabs 步骤导航</h1>
+<p class="sub">把一段长流程拆成几步，点哪一步就看哪一步的内容。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">横向的序号圆点 + 步骤名，当前项高亮；下方是这一步的内容面板。点哪一步就看哪一步，可以直接跳步。</p>
+<p class="sub">演示有三步：填写资料 / 确认信息 / 提交审核，面板内容各不相同。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="step-tabs"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiStepTabs v-model=&quot;active&quot; :steps=&quot;steps&quot; label=&quot;发布流程&quot;&gt;
+  &lt;template #fill&gt;
+    &lt;p&gt;第一步：填写标题、描述与负责人。&lt;/p&gt;
+  &lt;/template&gt;
+  &lt;template #confirm&gt;
+    &lt;p&gt;第二步：核对信息。&lt;/p&gt;
+  &lt;/template&gt;
+  &lt;template #submit&gt;
+    &lt;p&gt;第三步：提交后进入审核队列。&lt;/p&gt;
+  &lt;/template&gt;
+&lt;/UiStepTabs&gt;</pre></div></div>
+<pre class="lang-ts">const steps = [
+  { id: &quot;fill&quot;, label: &quot;填写资料&quot; },
+  { id: &quot;confirm&quot;, label: &quot;确认信息&quot; },
+  { id: &quot;submit&quot;, label: &quot;提交审核&quot; },
+];</pre>
+<p class="sub">面板走具名插槽，插槽名 = <code>step.id</code>。没有默认插槽兜底 —— 一个公用插槽只会得到「切了标签但内容不变」。</p>
+<h3 id="h3-步骤多时折行">步骤多时折行</h3>
+<p class="sub">一行放不下时列表换行，<b>整组连接线会关掉</b>——连接线只能画在「项与项之间」，画到行尾那段就是悬空的，看起来像还有下一步。下面这条被限制在窄容器里，放不下五步：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="step-tabs-five"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiStepTabs v-model=&quot;active&quot; :steps=&quot;steps&quot; label=&quot;下单流程&quot;&gt;
+  &lt;template #cart&gt;&lt;p&gt;第 1 步：核对商品与数量。&lt;/p&gt;&lt;/template&gt;
+  &lt;template #address&gt;&lt;p&gt;第 2 步：选择或新增收货地址。&lt;/p&gt;&lt;/template&gt;
+  &lt;template #pay&gt;&lt;p&gt;第 3 步：选择支付方式并确认金额。&lt;/p&gt;&lt;/template&gt;
+  &lt;template #ship&gt;&lt;p&gt;第 4 步：仓库出库后填写运单号。&lt;/p&gt;&lt;/template&gt;
+  &lt;template #done&gt;&lt;p&gt;第 5 步：订单完成，可发起售后。&lt;/p&gt;&lt;/template&gt;
+&lt;/UiStepTabs&gt;</pre></div></div>
+<pre class="lang-ts">const steps = [
+  { id: &quot;cart&quot;, label: &quot;购物车&quot; },
+  { id: &quot;address&quot;, label: &quot;收货地址&quot; },
+  { id: &quot;pay&quot;, label: &quot;支付&quot; },
+  { id: &quot;ship&quot;, label: &quot;发货&quot; },
+  { id: &quot;done&quot;, label: &quot;完成&quot; },
+];</pre>
+<h3 id="h3-序号从-0-开始">序号从 0 开始</h3>
+<p class="sub"><code>start</code> 控制起始序号。后端步骤数组常以 0 起，此时传 <code>start=&quot;0&quot;</code> 让序号与数组下标对齐：</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="step-tabs-zero"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiStepTabs v-model=&quot;active&quot; :steps=&quot;steps&quot; :start=&quot;0&quot; label=&quot;内容流程&quot;&gt;
+  &lt;template #draft&gt;&lt;p&gt;数组下标 0：草稿状态。&lt;/p&gt;&lt;/template&gt;
+  &lt;template #review&gt;&lt;p&gt;数组下标 1：等待评审。&lt;/p&gt;&lt;/template&gt;
+  &lt;template #publish&gt;&lt;p&gt;数组下标 2：已发布。&lt;/p&gt;&lt;/template&gt;
+&lt;/UiStepTabs&gt;</pre></div></div>
+<pre class="lang-ts">const steps = [
+  { id: &quot;draft&quot;, label: &quot;草稿&quot; },
+  { id: &quot;review&quot;, label: &quot;评审&quot; },
+  { id: &quot;publish&quot;, label: &quot;发布&quot; },
+];</pre>
+<h3 id="h3-步骤与内容都来自接口">步骤与内容都来自接口</h3>
+<p class="sub">日常最常见的场景：步骤列表与每步内容都是接口返回的，不是手写死的。这时<b>插槽名也是动态的</b> —— 用 <code>v-for</code> + 动态插槽名（<code>#[step.id]</code>），一个循环覆盖全部步骤，不必为每一步手写一个 <code>&lt;template&gt;</code>：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="step-tabs-dynamic"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { onMounted, ref } from &quot;vue&quot;;
+import { UiStepTabs } from &quot;ui-standards&quot;;
+
+interface StepData {
+  id: string;
+  label: string;
+  body: string;
+  tips: string[];
+}
+
+const steps = ref&lt;StepData[]&gt;([]);
+/* 当前步骤可能先于数据到达（从 URL / localStorage 恢复） */
+const active = ref(&quot;approve&quot;);
+const loading = ref(true);
+
+onMounted(async () =&gt; {
+  steps.value = await fetch(&quot;/api/expense/steps&quot;).then((r) =&gt; r.json());
+  loading.value = false;
+});
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;p v-if=&quot;loading&quot;&gt;正在加载步骤…&lt;/p&gt;
+  &lt;UiStepTabs v-else v-model=&quot;active&quot; :steps=&quot;steps&quot; label=&quot;报销流程&quot;&gt;
+    &lt;!-- 插槽名来自数据：一个 v-for 覆盖全部步骤 --&gt;
+    &lt;template v-for=&quot;step in steps&quot; :key=&quot;step.id&quot; #[step.id]&gt;
+      &lt;p&gt;{{ step.body }}&lt;/p&gt;
+      &lt;ul v-if=&quot;step.tips.length&quot;&gt;
+        &lt;li v-for=&quot;tip in step.tips&quot; :key=&quot;tip&quot;&gt;{{ tip }}&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/template&gt;
+  &lt;/UiStepTabs&gt;
+&lt;/template&gt;</pre></div></div>
+<pre class="lang-css">ul { margin: var(--space-2) 0 0; padding-left: 1.2em; font-size: var(--fs-sm); color: var(--text-secondary); }</pre>
+<p class="sub">三件事值得注意：</p>
+<ul class="md-list"><li><b><code>#[step.id]</code> 是动态插槽名。</b> <code>steps</code> 有几项就生成几个插槽，增删步骤不用改模板，数据驱动场景要的就是这一点。</li><li><b><code>steps</code> 为空时组件什么都不渲染。</b> 加载中要自己给占位（上面的 <code>v-if=&quot;loading&quot;</code>），否则用户看到的是一片空白。</li><li><b><code>active</code> 可以先于数据到达。</b> 传了一个 <code>steps</code> 里还不存在的 id 时，组件回退到第一项而不是整组空白；数据到了之后如果那个 id 在列表里，会自动切回它。下面演示里当前步就是先设为「审批」、数据 700ms 后才到。</li></ul>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiStepTabs } from &quot;ui-standards&quot;;
+
+const steps = [
+  { id: &quot;install&quot;, label: &quot;装包&quot; },
+  { id: &quot;style&quot;, label: &quot;引样式&quot; },
+  { id: &quot;use&quot;, label: &quot;用组件&quot; },
+];
+const active = ref(&quot;install&quot;);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiStepTabs v-model=&quot;active&quot; :steps=&quot;steps&quot; label=&quot;接入步骤&quot;&gt;
+    &lt;template #install&gt;
+      &lt;p&gt;第一步的内容。&lt;/p&gt;
+    &lt;/template&gt;
+    &lt;template #style&gt;
+      &lt;p&gt;第二步的内容。&lt;/p&gt;
+    &lt;/template&gt;
+    &lt;template #use&gt;
+      &lt;p&gt;第三步的内容。&lt;/p&gt;
+    &lt;/template&gt;
+  &lt;/UiStepTabs&gt;
+&lt;/template&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>steps</code></td><td data-label="类型"><code>StepTabItem[]</code></td><td data-label="默认">—</td><td data-label="说明"><b>必需</b>。每项 <code>{ id, label }</code>，<code>id</code> 同时是插槽名</td></tr><tr><td data-label="属性"><code>modelValue</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">第一项的 <code>id</code></td><td data-label="说明">当前步骤。传了就是受控，不传组件自己管；<b>值不在 <code>steps</code> 里时回退到第一项</b></td></tr><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">取语言包</td><td data-label="说明">tablist 的可访问名称</td></tr><tr><td data-label="属性"><code>start</code></td><td data-label="类型"><code>number</code></td><td data-label="默认"><code>1</code></td><td data-label="说明">起始序号。传 <code>0</code> 则从 0 开始编号</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">名称</th><th scope="col">类型</th><th scope="col">触发时机 / 用途</th></tr></thead><tbody><tr><td data-label="名称"><code>update:modelValue</code></td><td data-label="类型"><code>(id: string) =&gt; void</code></td><td data-label="触发时机 / 用途">点击或键盘切换步骤时</td></tr><tr><td data-label="名称">同名具名插槽</td><td data-label="类型"><code>{ id }</code></td><td data-label="触发时机 / 用途">每个 <code>steps[i].id</code> 对应一个插槽，放这一步的内容</td></tr></tbody></table></div>
+<p class="sub"><b>没有默认插槽。</b> 四个步骤共用一段内容只会得到「切了但内容不变」，那正是这个组件要避免的情况。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>它是导航，不是向导。</b> 不校验、不推进、不阻止跳步 —— 想限制「必须按顺序」得自己在 <code>update:modelValue</code> 里判断要不要接受这次切换。</li><li><b>不显示完成状态。</b> 序号永远是数字，不会变成对勾；<code>UiSteps</code> 才有已完成 / 当前 / 未开始三态。</li><li><b>不支持纵向布局。</b> 一直横向排列，步骤多时换行。折行后<b>整组连接线关闭</b> —— 线只能画在项与项之间，行尾那段会变成悬空的短线。</li><li><b>受控值无效时回退到第一项。</b> 传了不存在的 <code>id</code>（数据晚到、步骤被裁、id 写错）时按第一项渲染，不会出现「所有面板都隐藏、整组 Tab 也进不去」。但组件不会替你修正父级的值，<code>update:modelValue</code> 也只在真实切换时发出。</li><li><b>面板内容同时只挂一个。</b> 非当前面板是 <code>v-show</code> 隐藏而非销毁，所以面板内组件的状态会被保留 —— 想每次进入都重置，自己在面板里处理。</li><li><b>步骤项的视觉只有序号 + 文字。</b> 不支持图标或自定义标记。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>点击</b>：点任一步骤即切换，不需要先聚焦再回车。</li><li><b>Tab</b>：整组只占一个 Tab 位（roving tabindex），进入的是当前项。</li><li><b>← →</b>：在步骤间切换，焦点跟着走。</li><li><b>Home / End</b>：跳到第一步 / 最后一步。</li><li><b>读屏</b>：语义是标签页（<code>tablist</code> / <code>tab</code> / <code>tabpanel</code>），每项朗读「步骤名，第 N 项，共 M 项」；面板带 <code>tabindex=&quot;0&quot;</code>，键盘用户可以直接进去读内容。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>
