@@ -20,13 +20,13 @@
     </button>
     <UiBrandPicker />
     <UiDarkModeToggle />
-    <DocsLangToggle />
+    <DocsLangMenu />
   </div>
 </template>
 
 <script setup lang="ts">
 import { UiBrandPicker, UiDarkModeToggle, UiIcon } from "@/vue";
-import DocsLangToggle from "./DocsLangToggle.vue";
+import DocsLangMenu from "./DocsLangMenu.vue";
 import { setDrawerOpen, sidenavMode } from "./shell-state";
 import { useSiteT } from "./site-i18n";
 
@@ -39,7 +39,7 @@ import { useSiteT } from "./site-i18n";
    三条轴互不干扰：
      UiBrandPicker      换主色，写 <html data-brand>
      UiDarkModeToggle   换明暗，写 <html data-theme>
-     DocsLangToggle     换站点语言，写 localStorage + <html lang>
+     DocsLangMenu       换站点语言，写 localStorage + <html lang>
 
    ⚠️ 版本号不放在工具条：整站只保留页脚一处（site.ts）。
    ============================================================ */

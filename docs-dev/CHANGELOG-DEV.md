@@ -6727,4 +6727,29 @@ API 与令牌。）
 ### 删除
 
 - 临时端到端验证脚本（`.tmp-verify-lang.mjs`，跑完即删，不入库）。
- 
+
+## 2026-12-03 · 语言菜单与演示岛双语
+
+**依据存档**：[archive/2026-12-03-语言菜单与演示岛双语.md](archive/2026-12-03-语言菜单与演示岛双语.md)
+
+### 新增
+
+| 项 | 作用 |
+|---|---|
+| `docs/src/docs/DocsLangMenu.vue` | 语言切换改下拉菜单（仿 UiBrandPicker：图标按钮 → UiPopover → menuitemradio 勾选），替换两态循环按钮；语言名各自语言书写，加语言只加数组项 |
+
+### 修改
+
+- `site-i18n.ts`：新增 `lang.*`（菜单）与 `di.*` / `dl.*`（首页两个演示岛）
+  双侧键；演示文案属文档站，不进库语言包（UiMessages 是类型化契约）。
+- `DemoInstallSteps.vue` / `DemoLanding.vue`：硬编码中文改走站点字典
+  （useSiteT 响应式），随站点语言切换；代码块与注释保持原文（代码同源）。
+- `DocsToolbar.vue` 接入 DocsLangMenu。
+- 版本 3.9.1 全链：package.json / site.ts VERSION / README 与 ARCHITECTURE
+  与 starter 与「开始使用」页钉版（含英文字典里的版本标记）。
+
+### 删除
+
+- `docs/src/docs/DocsLangToggle.vue`（两态循环按钮，菜单形态替代）。
+- 临时端到端验证脚本（`.tmp-verify-menu.mjs`，跑完即删，不入库）。
+

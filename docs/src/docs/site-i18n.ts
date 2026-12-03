@@ -47,6 +47,30 @@ const zh = {
   "cat.structure": "结构与导航",
   "cat.content": "内容占位",
   "cat.data": "数据展示",
+  /* 语言菜单（文档站自己的切换入口；语言名用各自语言书写，不翻译） */
+  "lang.label": "语言",
+  "lang.current": "语言：{name}",
+  /* 演示岛文案：首页两个岛的硬编码中文改走这份字典。
+     代码块与注释不翻译（代码同源，复制即用）。 */
+  "di.label": "三分钟接入",
+  "di.s1": "装包",
+  "di.s2": "生成配色",
+  "di.s3": "引样式",
+  "di.s4": "用组件",
+  "di.themeSub": "一条命令做三件事：写 <code>ui.config.json</code>、建 <code>src/styles/</code>、把两行 import 接到你的样式入口。之后改主色只需要改配置再跑 <code>build</code>。",
+  "di.themeNote": "<b>配置与产物都落在你自己项目里，不在 <code>node_modules</code>。</b>重装依赖、升级版本、<code>npm ci</code> 都不会丢 —— 它们就是普通源码文件。<br><br>生成器会拒绝不可用的主色并说明原因（明度超出可用带、色阶不单调等），同时给出最近的可用色。<b>照着换一个，不要改阈值</b>。",
+  "di.styleWarn": "<b>顺序不能反。</b><code>ui-theme init</code> 会把你的 <code>tokens.generated.css</code> 接在规范样式之后 —— 两者都是 <code>:root</code> 变量，后引入的赢。手动调整时若把生成结果放前面，页面会静默用回包内默认主色。",
+  "di.styleNote": "<b>要用主色选择</b>（页头那个调色板按钮）：样式入口已经带上了 <code>theme-presets.generated.css</code>，组件直接用 <code>&lt;UiBrandPicker /&gt;</code> 即可。预置清单位于 <code>src/theme/presets.json</code>；改完要重新生成 CSS 变量块，使用方项目里把对应的变量块一起放进自己的样式入口。",
+  "di.useSub": "图标名直接写，不需要配路径，也不需要复制 sprite —— 组件内置图标数据。名字写错不会报错，只是显示空白：用之前先查 <a class=\"link-brand\" href=\"icons.html\">「图标」页</a>。",
+  "dl.icons": "图标",
+  "dl.form": "表单控件",
+  "dl.fieldLabel": "项目名称",
+  "dl.fieldPlaceholder": "输入一个名称",
+  "dl.fieldError": "必填",
+  "dl.states": "控件状态",
+  "dl.btnOnLabel": "按钮 · 已启用",
+  "dl.btnOffLabel": "按钮 · 未启用",
+  "dl.secondary": "次要按钮",
 } as const;
 
 export type SiteKey = keyof typeof zh;
@@ -76,6 +100,27 @@ const en: Record<SiteKey, string> = {
   "cat.structure": "Structure & navigation",
   "cat.content": "Content & placeholders",
   "cat.data": "Data display",
+  "lang.label": "Language",
+  "lang.current": "Language: {name}",
+  "di.label": "Three-minute setup",
+  "di.s1": "Install",
+  "di.s2": "Theme",
+  "di.s3": "Styles",
+  "di.s4": "Use",
+  "di.themeSub": "One command does three things: writes <code>ui.config.json</code>, creates <code>src/styles/</code>, and wires the two import lines into your style entry. After that, changing the primary color is just editing the config and running <code>build</code>.",
+  "di.themeNote": "<b>The config and its output live in your own project, not in <code>node_modules</code>.</b> Reinstalling dependencies, upgrading versions, and <code>npm ci</code> never lose them — they are ordinary source files.<br><br>The generator rejects unusable primary colors and explains why (lightness outside the usable band, a non-monotonic scale, ...) while suggesting the nearest usable color. <b>Pick the suggestion; do not adjust thresholds</b>.",
+  "di.styleWarn": "<b>The order cannot be reversed.</b> <code>ui-theme init</code> attaches your <code>tokens.generated.css</code> after the base styles — both define <code>:root</code> variables, and the later import wins. If you place the generated file first, the page silently falls back to the package's default primary color.",
+  "di.styleNote": "<b>To use the primary-color picker</b> (the palette button in the toolbar): the style entry already includes <code>theme-presets.generated.css</code>, so components can use <code>&lt;UiBrandPicker /&gt;</code> directly. The preset list lives in <code>src/theme/presets.json</code>; after editing it, regenerate the CSS variable block and add that block to your own style entry.",
+  "di.useSub": "Icon names are written directly — no paths to configure, no sprite to copy; the component carries built-in data. A misspelled name does not error, it just renders blank: check the <a class=\"link-brand\" href=\"icons.html\">Icons page</a> before using one.",
+  "dl.icons": "Icons",
+  "dl.form": "Form controls",
+  "dl.fieldLabel": "Project name",
+  "dl.fieldPlaceholder": "Enter a name",
+  "dl.fieldError": "Required",
+  "dl.states": "Control states",
+  "dl.btnOnLabel": "Button · Enabled",
+  "dl.btnOffLabel": "Button · Disabled",
+  "dl.secondary": "Secondary button",
 };
 
 /** 非响应式读取，给 main.ts 这类「创建时读一次」的场景 */
