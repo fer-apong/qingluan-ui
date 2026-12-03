@@ -36,7 +36,7 @@ npm 包不在公共 registry 上，从 git tag 安装（版本可控，升级显
 从 git 安装会先跑一次完整构建，首次安装稍慢：
 
 ```bash
-npm i ui-standards@"git+https://gitee.com/D_apong/qingluan-ui.git#v3.9.0"
+npm i ui-standards@"git+https://gitee.com/D_apong/qingluan-ui.git#v3.9.1"
 npx ui-theme init      # 写主色配置 + 接线样式入口
 npx ui-theme build     # 生成令牌到项目里
 ```
