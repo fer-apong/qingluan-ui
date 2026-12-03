@@ -10,6 +10,23 @@ decisions are recalculated.
 The rules were distilled from real projects. When you start a new project, you
 change the color, not the rules.
 
+## Documentation site
+
+**Read online**: <https://fer-apong.github.io/qingluan-ui/> (GitHub Pages;
+switch between Chinese and English from the toolbar).
+
+Run it locally:
+
+```bash
+git clone https://gitee.com/D_apong/qingluan-ui.git
+cd qingluan-ui && npm install
+npm run dev
+# → http://127.0.0.1:5189/docs/index.html
+```
+
+The docs site is itself the first consumer of this system: its typography,
+components, and dark mode all come from the same tokens.
+
 ## Fit and non-fit
 
 Decide before you install; it is cheaper than uninstalling.
@@ -104,23 +121,6 @@ Component-owned text (pagination, calendar, upload, empty states, ...) ships
 as zh-CN and en. `setUiLocale("en")` switches it everywhere at once; use
 `UiLocaleProvider` to scope a language to a subtree. Your business copy is
 passed in as props and never enters the language packs.
-
-## Documentation site
-
-**Read online**: <https://fer-apong.github.io/qingluan-ui/> (GitHub Pages;
-switch between Chinese and English from the toolbar).
-
-Run it locally:
-
-```bash
-git clone https://gitee.com/D_apong/qingluan-ui.git
-cd qingluan-ui && npm install
-npm run dev
-# → http://127.0.0.1:5189/docs/index.html
-```
-
-The docs site is itself the first consumer of this system: its typography,
-components, and dark mode all come from the same tokens.
 
 ## License
 

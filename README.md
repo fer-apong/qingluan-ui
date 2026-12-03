@@ -7,6 +7,22 @@
 
 规范从真实项目沉淀而来。换新项目时只改主色，不改规则。
 
+## 文档站
+
+**在线阅读**：<https://fer-apong.github.io/qingluan-ui/>（GitHub Pages；
+右上角可切换中英文）。
+
+本地跑：
+
+```bash
+git clone https://gitee.com/D_apong/qingluan-ui.git
+cd qingluan-ui && npm install
+npm run dev
+# → http://127.0.0.1:5189/docs/index.html
+```
+
+文档站本身就是这套规范的第一个使用方：排版、组件、深色模式都来自同一套令牌。
+
 ## 适合与不适合
 
 先判断要不要用，比装上去再拆便宜。
@@ -36,7 +52,7 @@ npm 包不在公共 registry 上，从 git tag 安装（版本可控，升级显
 从 git 安装会先跑一次完整构建，首次安装稍慢：
 
 ```bash
-npm i ui-standards@"git+https://gitee.com/D_apong/qingluan-ui.git#v3.9.2"
+npm i ui-standards@"git+https://gitee.com/D_apong/qingluan-ui.git#v3.9.3"
 npx ui-theme init      # 写主色配置 + 接线样式入口
 npx ui-theme build     # 生成令牌到项目里
 ```
@@ -86,22 +102,6 @@ import { UiModal } from 'ui-standards'
 组件自带文案（分页、日历、上传、空状态等）内置 zh-CN / en 两套，
 `setUiLocale("en")` 一处切换全站生效；也可以用 `UiLocaleProvider` 给子树指定语言。
 业务文案由你传入，不进语言包。
-
-## 文档站
-
-**在线阅读**：<https://fer-apong.github.io/qingluan-ui/>（GitHub Pages；
-右上角可切换中英文）。
-
-本地跑：
-
-```bash
-git clone https://gitee.com/D_apong/qingluan-ui.git
-cd qingluan-ui && npm install
-npm run dev
-# → http://127.0.0.1:5189/docs/index.html
-```
-
-文档站本身就是这套规范的第一个使用方：排版、组件、深色模式都来自同一套令牌。
 
 ## 授权
 
