@@ -3,6 +3,14 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.9.3] - 2026-12-03
+
+### 变更（文档站）
+
+- README（中英）的「文档站」一节从页底前置到页首导语之后。在线阅读
+  地址是访问者最需要的信息，不应排在安装与特性清单之后；GitHub 与
+  Gitee 共用同一份 README，改一处两边同步。
+
 ## [3.9.2] - 2026-12-03
 
 ### 新增
