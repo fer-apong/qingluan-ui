@@ -6753,3 +6753,22 @@ API 与令牌。）
 - `docs/src/docs/DocsLangToggle.vue`（两态循环按钮，菜单形态替代）。
 - 临时端到端验证脚本（`.tmp-verify-menu.mjs`，跑完即删，不入库）。
 
+## 2026-12-03 · 文档站上线 GitHub Pages
+
+**依据存档**：[archive/2026-12-03-文档站上线-GitHub-Pages.md](archive/2026-12-03-文档站上线-GitHub-Pages.md)
+
+### 新增
+
+| 项 | 作用 |
+|---|---|
+| `.github/workflows/deploy-docs.yml` | 文档站部署：推 main 即 `DOCS_BASE=/qingluan-ui/ npm run build:docs` → 整树上传 Pages；workflow_dispatch 手动触发；并发组取消旧部署 |
+
+### 修改
+
+- README（中英）「文档站」一节补线上地址 `fer-apong.github.io/qingluan-ui/`。
+- 版本 3.9.2 全链（package.json / site.ts VERSION / 四处钉版 / 首页中英版本标记）。
+
+### 删除
+
+- 无。
+

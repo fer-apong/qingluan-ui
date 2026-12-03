@@ -3,6 +3,19 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.9.2] - 2026-12-03
+
+### 新增
+
+- **文档站上线 GitHub Pages**：<https://fer-apong.github.io/qingluan-ui/>。
+  新增部署 workflow（推 main 即构建部署，也可在 Actions 页手动触发），
+  子路径构建走既有的 `DOCS_BASE` 机制；产物根补一个跳转页对齐
+  nginx 的 `/ → docs/index.html` 重定向。
+
+### 变更
+
+- README（中英）的「文档站」一节补上线地址；本地运行步骤保留。
+
 ## [3.9.1] - 2026-12-03
 
 ### 变更（文档站）

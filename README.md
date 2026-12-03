@@ -36,7 +36,7 @@ npm 包不在公共 registry 上，从 git tag 安装（版本可控，升级显
 从 git 安装会先跑一次完整构建，首次安装稍慢：
 
 ```bash
-npm i ui-standards@"git+https://gitee.com/D_apong/qingluan-ui.git#v3.9.1"
+npm i ui-standards@"git+https://gitee.com/D_apong/qingluan-ui.git#v3.9.2"
 npx ui-theme init      # 写主色配置 + 接线样式入口
 npx ui-theme build     # 生成令牌到项目里
 ```
@@ -88,6 +88,11 @@ import { UiModal } from 'ui-standards'
 业务文案由你传入，不进语言包。
 
 ## 文档站
+
+**在线阅读**：<https://fer-apong.github.io/qingluan-ui/>（GitHub Pages；
+右上角可切换中英文）。
+
+本地跑：
 
 ```bash
 git clone https://gitee.com/D_apong/qingluan-ui.git

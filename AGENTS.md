@@ -86,7 +86,17 @@
   后在导出仓把 main 与版本 tag 推向两个远端；
   旧 Gitee 仓 `ui-design-standards` 已转私有，留作完整历史备份，
   工作仓库 origin 指向它，每次发版随手推增量。
-- 本基线（patch）`v3.9.1`：**语言菜单 + 演示岛双语**（v3.9.0 发布后
+- 本基线（patch）`v3.9.2`：**文档站上线 GitHub Pages**。部署 workflow
+  （`.github/workflows/deploy-docs.yml`，推 main 即部署）+ 产物根 meta
+  跳转页对齐 nginx 302；README（中英）补线上地址
+  `fer-apong.github.io/qingluan-ui/`。**首次启用要维护者在仓库
+  Settings → Pages → Source 选「GitHub Actions」再手动跑一次 workflow**
+  （一次性网页操作）。国内入口暂不做：Gitee Pages 实名审核且对新仓库
+  基本停摆，OSS+CDN 需备案域名——两条件具备时翻案（存档有判定）。
+  本地子路径构建实测通过；Git Bash 的 MSYS 路径转换坑只在本地
+  （MSYS_NO_PATHCONV=1），workflow 在 Linux 不受影响。
+  见 `archive/2026-12-03-文档站上线-GitHub-Pages.md`。
+- 上一基线（patch）`v3.9.1`：**语言菜单 + 演示岛双语**（v3.9.0 发布后
   维护者真机走查反馈的两项收尾）。语言切换从两态循环改为下拉菜单
   （`DocsLangMenu` 仿 `UiBrandPicker` 的弹层模式，加语言只加数组项，
   语言名各自语言书写）；「开始使用」页两个演示岛的文案改走站点字典
@@ -125,7 +135,7 @@
   后台外壳 / 官网首屏），动区块前先读 `docs-dev/archive/` 对应存档；
   演示叙事圣经（后台宇宙 / 人物池 / 单据清单）在
   `archive/2026-11-27-演示叙事统一审批后台宇宙.md`，官网类块另立语境。
-- 版本：`3.9.1`（发版说明见根 `CHANGELOG.md`；该文件不进公开导出）。
+- 版本：`3.9.2`（发版说明见根 `CHANGELOG.md`；该文件不进公开导出）。
 - **发布路线图（维护者裁定）**：3.x 区块整体已收尾 → 本轮起开源公开
   （导出制，双公开远端 qingluan-ui）→ 4.x 起按实际使用反馈升级功能。
   仪表盘区块与动态明细行编辑：等有实际需求再做（2026-12-01 维护者裁定，
