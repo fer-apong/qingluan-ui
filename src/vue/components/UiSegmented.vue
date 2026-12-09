@@ -61,7 +61,7 @@ const emit = defineEmits<{
 }>();
 
 /* 滑块家族（小）：选中块的底色挪到滑行的指示器上（机制见 useGlide
-   顶部注释，规约见 DEVELOPMENT.md §13）。--glide 类挂载后才加上：
+   顶部注释，）。--glide 类挂载后才加上：
    无 JS / SSR 首屏的选中态仍是选项自带的实心底，渐进增强。
    视觉选中（is-visual-active）等胶囊到位才交接；aria-pressed 语义
    点击即更新 —— 飞行途中目标项保持灰度。 */

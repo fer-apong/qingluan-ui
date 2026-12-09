@@ -202,7 +202,7 @@ function select(id: string): void {
 }
 
 /* 滑块家族（中）：pill 变体的选中底色挪到滑行的指示器上
-   （机制见 useGlide 顶部注释，规约见 DEVELOPMENT.md §13）。
+   （机制见 useGlide 顶部注释，）。
    underline 变体不参与 —— 下划线是内容型切换的样式语言，不是胶囊。
    --glide 类挂载后才加上：无 JS / SSR 首屏的选中态仍是标签自带的实心底。 */
 const listEl = ref<HTMLElement | null>(null);
