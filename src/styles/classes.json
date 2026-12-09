@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 809
+    "total": 817
   },
   "groups": [
     {
@@ -1925,6 +1925,27 @@
           "kind": "组件",
           "note": "分段控件：整体是填充底，选中项是实心品牌块",
           "file": "components.css"
+        },
+        {
+          "name": "is-visual-active",
+          "selector": ".segmented__item.is-visual-active",
+          "kind": "组件",
+          "note": "选中项同时支持两种语义写法：aria-pressed 切换状态（全部/在售/已下架）aria-selected 切换视图 —— 用 role=\"tab\" 时该写这个",
+          "file": "components.css"
+        },
+        {
+          "name": "segmented--glide",
+          "selector": ".segmented--glide",
+          "kind": "组件",
+          "note": "滑块家族（Segmented）：同 Tabs 的滑行胶囊（DEVELOPMENT.md §13）。选项文字包在 .segmented__label 里才能浮到滑块上层 —— 裸文本节点无法参与 z 分层。仅 JS 挂载后启用（--glide 类由组件加上）；静止态选中样式一字不动，胶囊到位后与实心底重合。",
+          "file": "components.css"
+        },
+        {
+          "name": "segmented__glide",
+          "selector": ".segmented__glide",
+          "kind": "组件",
+          "note": "滑块家族（Segmented）：同 Tabs 的滑行胶囊（DEVELOPMENT.md §13）。选项文字包在 .segmented__label 里才能浮到滑块上层 —— 裸文本节点无法参与 z 分层。仅 JS 挂载后启用（--glide 类由组件加上）；静止态选中样式一字不动，胶囊到位后与实心底重合。",
+          "file": "components.css"
         }
       ]
     },
@@ -2113,6 +2134,27 @@
           "selector": ".tabs__list--pill",
           "kind": "组件",
           "note": "药丸的圆角是半高（约 16px），间隔必须明显大于它才不会相切。12px 是「看得出是两个独立药丸」的最小值，再小就粘在一起。",
+          "file": "components.css"
+        },
+        {
+          "name": "is-active",
+          "selector": ".tabs__list--pill .tabs__tab.is-active",
+          "kind": "组件",
+          "note": "药丸的圆角是半高（约 16px），间隔必须明显大于它才不会相切。12px 是「看得出是两个独立药丸」的最小值，再小就粘在一起。",
+          "file": "components.css"
+        },
+        {
+          "name": "tabs__list--glide",
+          "selector": ".tabs__list--pill.tabs__list--glide",
+          "kind": "组件",
+          "note": "滑块家族（Tabs · pill 变体）：滑行胶囊。机制与规约见 DEVELOPMENT.md §13 与 useGlide 顶部注释；仅 JS 挂载后启用（--glide 类由组件加上）。⚠️ 静止态样式一字不动：选中标签仍是自己的实心底（可被对比度检查计算），胶囊到位后与实心底 1:1 重合 —— 胶囊只在滑行途中可见，它是「移动的选中态」，不是第二份选中样式。层序：胶囊 z1 掠过别的标签上方，但每个标签的内容（图标 / 文字计数）z2 浮在胶囊上 —— 滑行途中文字不被盖住。",
+          "file": "components.css"
+        },
+        {
+          "name": "tabs__glide",
+          "selector": ".tabs__glide",
+          "kind": "组件",
+          "note": "键盘焦点环不能被胶囊盖住：聚焦（含聚焦在当前项上）时按钮整体浮到胶囊上层 —— 底色与胶囊同色，浮上来没有视觉跳变。",
           "file": "components.css"
         }
       ]
@@ -4104,13 +4146,6 @@
           "file": "components-structure.css"
         },
         {
-          "name": "is-active",
-          "selector": ".site-header--overlay .site-nav__link.is-active",
-          "kind": "组件",
-          "note": "overlay 的白字必须逐个落到链接上：logo 与导航链接都有自己的显式color（继承翻不动它们），只写上面那条 color:#fff 时「文字转白」只在继承链上成立 —— 实测 logo/链接保持近黑压深色 hero（1.2:1）。hover 的浅灰底块在透明页头上换成半透明白；当前项的品牌色压深色hero 对比度不稳（主色明度跨度大），改用半透明白底块承担强调。",
-          "file": "components-structure.css"
-        },
-        {
           "name": "site-header__inner",
           "selector": ".site-header__inner",
           "kind": "组件",
@@ -4553,35 +4588,49 @@
         },
         {
           "name": "side-nav__item--parent",
-          "selector": ".side-nav__item--active:not(.side-nav__item--parent)::before",
+          "selector": ".side-nav__item--active:not(.side-nav__item--parent) .side-nav__text, .side-nav_",
           "kind": "组件",
-          "note": "实心品牌块：底色与文字色成对取自自适应层（--action-primary text-on-primary）。自动判定模式下亮主色留 500 档、文字翻深；预置主题声明了固定白字，就是标准色 + 白字。为什么不是「品牌色文字 + 浅底」：深色下 --surface-tint 已经退化成中性灰（#4b4e4d），品牌色只剩文字那一处点缀，整块读起来像黑白灰。⚠️ 不加描边。导航里的层级与选中态各走一条通道：层级靠缩进，选中靠底色 + 文字色。再加一圈边框会和下一级的实心块叠在一起（父级也带 --active），看着像两个框打架。⚠️ 但深色模式下有四个预置的实心色几乎等于侧栏底（洒蓝 1.04:1、星灰绿 1.12:1、皇家紫 1.39:1、晶石紫 1.48:1），只靠底色看不出选中。补一条左侧指示条 —— 它是「标记」而不是「边框」：只占左边 3px、60% 高度，不构成第二个框。⚠️ 指示条只给「自己是选中项」的项，排除父级 —— 父级是透明底，在上面画白条等于凭空多出一根线。⚠️ 指示条带 45% 透明度。不透明的白条会和侧栏底同色（亮色下两者都是白的），看着像色块被挖掉一块；半透明后它变成色块上的浅色高亮。alpha 取 0.45 是量出来的：深色下它相对侧栏底仍有 5:1 以上（保底作用不丢），亮色下相对块色 1.4–2:1（读作高亮，不读作缺口）。",
+          "note": "活跃项文字必须显式压色：.side-nav__text 有自己的 text-secondary 直接规则，继承打不过它——不写这条，实心块上的文字永远是浅灰而非正白（走查实测：维护者对照 DevTools 抓出）。",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "side-nav__text",
+          "selector": ".side-nav__item--active:not(.side-nav__item--parent) .side-nav__text, .side-nav_",
+          "kind": "组件",
+          "note": "活跃项文字必须显式压色：.side-nav__text 有自己的 text-secondary 直接规则，继承打不过它——不写这条，实心块上的文字永远是浅灰而非正白（走查实测：维护者对照 DevTools 抓出）。",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "side-nav__badge",
+          "selector": ".side-nav__item--active:not(.side-nav__item--parent) .side-nav__text, .side-nav_",
+          "kind": "组件",
+          "note": "活跃项文字必须显式压色：.side-nav__text 有自己的 text-secondary 直接规则，继承打不过它——不写这条，实心块上的文字永远是浅灰而非正白（走查实测：维护者对照 DevTools 抓出）。",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "side-nav--glide",
+          "selector": ".side-nav--glide .side-nav__scroll",
+          "kind": "组件",
+          "note": "滑块家族（SideNav）：滑行胶囊挂在 .side-nav__scroll 里，随内容滚动。机制与三态规约见 DEVELOPMENT.md §13 与 useGlide 顶部注释；仅 JS 挂载后启用（--glide 类由组件加上）。⚠️ 静止态样式一字不动：--active 的实心块、左侧指示条、悬停重刷全部原样保留（对比度可算、a11y 零回归），胶囊只在滑行途中可见、到位后与实心块 1:1 重合 —— 它是「移动的选中态」，不是第二份选中样式。深色下四个预置实心色接近侧栏底的保险，重合态由solid-ring 兜（实心块自己没有圈，胶囊有）。层序：胶囊 z1 掠过别的项上方，各项内容（图标 / 文字 / 角标）z2 浮在胶囊上 —— 滑行途中文字不被盖住。",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "side-nav__glide",
+          "selector": ".side-nav__glide",
+          "kind": "组件",
+          "note": "胶囊文字加粗到 semibold：500 的细白字在青底抗锯齿下读作灰白，600 让正白「实」起来 —— 维护者走查裁定",
           "file": "components-structure.css"
         },
         {
           "name": "side-nav__item--disabled",
           "selector": ".side-nav__item--disabled",
           "kind": "组件",
-          "note": "父级「当前项在它下面」与「自己就是选中项」不是一回事。两者都带 --active：若都做实心，点开「组件」看某一篇文档时父级和子级会同时是两个实心块，视觉上重复。父级只加粗 + 品牌文字，不加底。text-brand 压侧栏底：浅色 6.72:1、深色 5.47:1，两种模式都达标。",
+          "note": "胶囊文字加粗到 semibold：500 的细白字在青底抗锯齿下读作灰白，600 让正白「实」起来 —— 维护者走查裁定",
           "file": "components-structure.css"
         },
         {
           "name": "side-nav__item--depth-1",
           "selector": ".side-nav__item--depth-1",
-          "kind": "组件",
-          "note": "子级缩进。用 padding 而不是 margin：margin 会让 hover 底色跟着缩进，视觉上像\"悬空的块\"。",
-          "file": "components-structure.css"
-        },
-        {
-          "name": "side-nav__text",
-          "selector": ".side-nav__text",
-          "kind": "组件",
-          "note": "子级缩进。用 padding 而不是 margin：margin 会让 hover 底色跟着缩进，视觉上像\"悬空的块\"。",
-          "file": "components-structure.css"
-        },
-        {
-          "name": "side-nav__badge",
-          "selector": ".side-nav__badge",
           "kind": "组件",
           "note": "子级缩进。用 padding 而不是 margin：margin 会让 hover 底色跟着缩进，视觉上像\"悬空的块\"。",
           "file": "components-structure.css"
@@ -5472,7 +5521,7 @@
           "name": "steps__label",
           "selector": ".steps__label",
           "kind": "组件",
-          "note": "序号是读得出来的正文（12px 半粗），不是占位符 —— --text-muted 压卡片只有 3.03:1，check:contrast 会判失败。层次靠圆环与字重表达。",
+          "note": "推进时的状态变化（待办→当前→完成）用颜色过渡呈现；判据 = 导向。不做位移/缩放 —— 序号对齐是步骤条的骨架。",
           "file": "components-content.css"
         },
         {
@@ -6075,6 +6124,13 @@
           "selector": ".theme-switching, .theme-switching *, .theme-switching *::before, .theme-switchi",
           "kind": "行为",
           "note": "切换主题（主色 / 深浅色）时临时关闭全部过渡。⚠️ 不加这一条，颜色会卡在旧值：任何列进 transition 的属性，只要它的值来自「正在变化的 CSS 变量」，过渡就不会重新解析变量。表现是「换了主题，按钮背景还是旧色」，而且 hover 一切正常，极难怀疑到过渡头上。详见「主题」页第 05 节。由 useThemePreset / useTheme 在切换瞬间加上，同步强制重排后移除。用同步重排而不是 requestAnimationFrame：后台标签页里 rAF 不触发，守卫类会永久挂着，整个页面从此失去过渡。",
+          "file": "utilities.css"
+        },
+        {
+          "name": "rise-in",
+          "selector": ".rise-in",
+          "kind": "行为",
+          "note": "一次性入场：淡入 + 上移 6px。判据 = 引导（该看哪里）。交错用法：父级给每项写 style=\"--rise-i: 0..n\"，延迟按序号步进 30ms；序号超过 3 就失去「引导」变成「表演」—— 超过的项不写 --rise-i。「减少动效」下全局兜底把动画压到瞬时，等价于直接可见（透明度终点是 1，瞬时完成即可见），无需单独处理。",
           "file": "utilities.css"
         }
       ]

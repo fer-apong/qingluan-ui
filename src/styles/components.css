@@ -722,10 +722,30 @@
 /* 选中项同时支持两种语义写法：
    aria-pressed  切换状态（全部/在售/已下架）
    aria-selected 切换视图 —— 用 role="tab" 时该写这个 */
-.segmented__item[aria-pressed="true"],
-.segmented__item[aria-selected="true"] {
+.segmented__item.is-visual-active {
   background: var(--action-primary);
   color: var(--text-on-primary);
+}
+
+/* 滑块家族（Segmented）：同 Tabs 的滑行胶囊（DEVELOPMENT.md §13）。
+   选项文字包在 .segmented__label 里才能浮到滑块上层 —— 裸文本节点
+   无法参与 z 分层。仅 JS 挂载后启用（--glide 类由组件加上）；
+   静止态选中样式一字不动，胶囊到位后与实心底重合。 */
+.segmented--glide { position: relative; }
+.segmented--glide .segmented__item { position: relative; }
+.segmented--glide .segmented__item > * { position: relative; z-index: 2; }
+.segmented--glide .segmented__item:focus-visible { z-index: 2; }
+
+.segmented__glide {
+  left: 0;
+  top: 0;
+  will-change: transform;
+  position: absolute;
+  z-index: 1;
+  border-radius: calc(var(--radius-lg) - 3px);
+  background: var(--action-primary);
+  pointer-events: none;
+  opacity: 0;
 }
 /* 焦点环是键盘可达性的必需品，不是装饰边框 —— 与选中块无关，只在
    键盘聚焦时出现。 */
@@ -1001,9 +1021,36 @@
   background: var(--surface-subtle);
 }
 .tabs__list--pill .tabs__tab::after { display: none; }
-.tabs__list--pill .tabs__tab[aria-selected="true"] {
+.tabs__list--pill .tabs__tab.is-active {
   background: var(--action-primary);
   color: var(--text-on-primary);
+}
+
+/* 滑块家族（Tabs · pill 变体）：滑行胶囊。机制与规约见 DEVELOPMENT.md
+   §13 与 useGlide 顶部注释；仅 JS 挂载后启用（--glide 类由组件加上）。
+
+   ⚠️ 静止态样式一字不动：选中标签仍是自己的实心底（可被对比度检查
+      计算），胶囊到位后与实心底 1:1 重合 —— 胶囊只在滑行途中可见，
+      它是「移动的选中态」，不是第二份选中样式。
+   层序：胶囊 z1 掠过别的标签上方，但每个标签的内容（图标 / 文字 /
+   计数）z2 浮在胶囊上 —— 滑行途中文字不被盖住。 */
+.tabs__list--pill.tabs__list--glide { position: relative; }
+.tabs__list--pill.tabs__list--glide .tabs__tab { position: relative; }
+.tabs__list--pill.tabs__list--glide .tabs__tab > * { position: relative; z-index: 2; }
+/* 键盘焦点环不能被胶囊盖住：聚焦（含聚焦在当前项上）时按钮整体
+   浮到胶囊上层 —— 底色与胶囊同色，浮上来没有视觉跳变。 */
+.tabs__list--pill.tabs__list--glide .tabs__tab:focus-visible { z-index: 2; }
+
+.tabs__glide {
+  left: 0;
+  top: 0;
+  will-change: transform;
+  position: absolute;
+  z-index: 1;
+  border-radius: var(--radius-pill);
+  background: var(--action-primary);
+  pointer-events: none;
+  opacity: 0;
 }
 
 /* ============================================================
@@ -1950,6 +1997,19 @@ thead th {
 tbody th {
   font-weight: var(--fw-semibold);
   color: var(--text-heading);
+}
+
+/* 行悬停：变色不变形。
+   表格的核心资产是列对齐 —— 动效只许换底色，不许动几何（整行放大
+   会拆掉扫读的列引导线，鼠标扫过一排行时还会整表闪烁）。
+   判据 = 反馈 + 引导（这一行是哪一行）。底色与表头同用 --surface-subtle，
+   深浅两模式都有现成对比度实测。sticky 列的悬停覆盖见行悬停验收项。 */
+tbody tr {
+  transition: background-color var(--motion-color);
+}
+
+tbody tr:hover {
+  background: var(--surface-subtle);
 }
 
 /* 合计行。
@@ -3307,7 +3367,7 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 }
 
 /* 选中的药丸上，计数块要跟着反色，否则灰底灰字在品牌色上糊成一片 */
-.tabs__list--pill .tabs__tab[aria-selected="true"] .tabs__count {
+.tabs__list--pill .tabs__tab.is-active .tabs__count {
   background: rgba(255, 255, 255, .22);
   color: var(--text-on-primary);
 }

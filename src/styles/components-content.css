@@ -375,6 +375,10 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
+  /* 推进时的状态变化（待办→当前→完成）用颜色过渡呈现；
+     判据 = 导向。不做位移/缩放 —— 序号对齐是步骤条的骨架。 */
+  transition: background-color var(--motion-color), border-color var(--motion-color),
+    color var(--motion-color), box-shadow var(--motion-color);
 }
 
 .steps__label {

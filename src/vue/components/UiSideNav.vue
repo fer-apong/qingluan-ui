@@ -21,6 +21,7 @@
         'side-nav--collapsed': effectiveMode === 'hidden',
         'side-nav--drawer': isDrawerForm,
         'side-nav--drawer-open': isDrawerForm && drawerOpen,
+        'side-nav--glide': glideOn,
       },
     ]"
     :aria-label="label"
@@ -55,17 +56,18 @@
 
         <ul class="side-nav__list">
           <li v-for="item in group.items" :key="item.id">
-            <SideNavNode
-              :item="item"
-              :depth="0"
-              :active-id="activeId"
-              :mode="effectiveMode"
-              :default-icon="defaultIcon"
-              :open-ids="openIds"
-              :expanded-ids="expandedIds"
-              @navigate="onNavigate"
-              @toggle="onNodeToggle"
-            />
+      <SideNavNode
+        :item="item"
+        :depth="0"
+        :active-id="activeId"
+        :visual-active-id="visualActiveId"
+        :mode="effectiveMode"
+        :default-icon="defaultIcon"
+        :open-ids="openIds"
+        :expanded-ids="expandedIds"
+        @navigate="onNavigate"
+        @toggle="onNodeToggle"
+      />
           </li>
         </ul>
       </div>
@@ -94,6 +96,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { attachGlide, type GlideHandle } from "../composables/useGlide";
 import UiIcon from "./UiIcon.vue";
 import SideNavNode from "./SideNavNode.vue";
 import { useUiLocale } from "../i18n";
@@ -325,6 +328,11 @@ function onNavigate(item: SideNavItem): void {
    ============================================================ */
 const responsiveMode = ref<SideNavMode>("full");
 
+/* 视觉当前项：语义（activeId / aria-current）点击即更新，
+   视觉选中样式等胶囊滑到位（onArrive）才交接 —— 避免「目标项先变色、
+   滑块再压过去」的重影。飞行途中两者皆空 = 全灰，只有胶囊是主题色。 */
+const visualActiveId = ref(props.activeId);
+
 const effectiveMode = computed<SideNavMode>(() =>
   props.responsive ? responsiveMode.value : props.mode,
 );
@@ -482,6 +490,71 @@ async function syncActiveIntoView(): Promise<void> {
 
 onMounted(() => {
   void syncActiveIntoView();
+});
+
+/* ============================================================
+   滑块家族（大）：当前项的实心块挪到滑行的指示器上，挂在
+   .side-nav__scroll 里随内容滚动。行为规约见 DEVELOPMENT.md §13：
+     · 同级滑、跨层切 —— mayAnimate 比较两者是否同一层列表
+     · 抽屉态不滑 —— 抽屉出入场是该状态的唯一动效主语
+     · 展开 / 收起 / 形态切换 / 抽屉开合之后一律跳切（结构运动优先，
+       规约第 1 条）；mini 的浮层有自己的高亮，指示器不出栏
+     · 目标选择器分级：真当前项（叶子，aria-current="page"）优先；
+       mini 下叶子在浮层里、栏内不可见，指示器落在带 --active 的
+       浮层触发器上（当前分支的宏观标记）
+   ============================================================ */
+const glideOn = ref(false);
+let glide: GlideHandle | null = null;
+
+onMounted(async () => {
+  await nextTick();
+  glideOn.value = true;
+  await nextTick();
+  const scroller = rootEl.value?.querySelector<HTMLElement>(".side-nav__scroll");
+  if (!scroller) return;
+  glide = attachGlide({
+    getContainer: () =>
+      rootEl.value?.querySelector<HTMLElement>(".side-nav__scroll") ?? null,
+    selectors: ['[aria-current="page"]', ".side-nav__flyout.side-nav__item--active"],
+    pillClass: "side-nav__glide",
+    mayAnimate: (from, to) => from.closest("ul") === to.closest("ul"),
+    followScroll: true,
+    onArrive: () => {
+      visualActiveId.value = props.activeId;
+    },
+  });
+});
+
+watch(
+  () => props.activeId,
+  async () => {
+    /* 语义先走，视觉清空等胶囊到位（飞行途中目标项保持灰度） */
+    visualActiveId.value = "";
+    await nextTick();
+    glide?.move(!isDrawerForm.value);
+  },
+);
+
+/* 结构变化 → 跳切（规约第 1 条）。⚠️ 两个刻意的防误触：
+   ① 不监听 props.groups：使用方（文档站）的 groups 是 computed，
+      每次软导航都会因链接前缀变化重建对象——监听它会让「激活滑行」
+      在每次导航后被结构跳切掐死（实测：胶囊永远瞬移）。
+   ② 监听序列化内容而不是数组本身：路径自动展开的 watch 每次导航都会
+      重换 expandedIds 数组（内容不变、身份变了），按身份监听同样会
+      每次误触。数据几何的真实变化由 useGlide 的 ResizeObserver 兜底。 */
+watch(
+  () =>
+    JSON.stringify([expandedIds.value, openIds.value]) +
+    "|" + effectiveMode.value + "|" + String(props.drawerOpen),
+  async () => {
+    await nextTick();
+    glide?.move(false);
+  },
+);
+
+onBeforeUnmount(() => {
+  glide?.detach();
+  glide = null;
 });
 
 defineExpose({ scrollActiveIntoView });

@@ -20,7 +20,7 @@ export interface NavLink {
 }
 
 /** 包版本与规范定稿日期。改版时只改这一处。 */
-export const VERSION = "v3.9.3 · 2026-12-03";
+export const VERSION = "v3.10.0 · 2026-12-09";
 
 /** 总览即「开始使用」—— 定位、环境、接入、分发都在这一页。 */
 export const HOME: NavLink = {

@@ -98,3 +98,20 @@
 .theme-switching *::after {
   transition: none !important;
 }
+
+/* 一次性入场：淡入 + 上移 6px。判据 = 引导（该看哪里）。
+   交错用法：父级给每项写 style="--rise-i: 0..n"，延迟按序号步进 30ms；
+   序号超过 3 就失去「引导」变成「表演」—— 超过的项不写 --rise-i。
+   「减少动效」下全局兜底把动画压到瞬时，等价于直接可见（透明度终点
+   是 1，瞬时完成即可见），无需单独处理。 */
+.rise-in {
+  animation: rise-in var(--motion-enter) both;
+  animation-delay: calc(var(--rise-i, 0) * 30ms);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

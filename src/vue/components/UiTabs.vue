@@ -1,8 +1,12 @@
 <template>
   <div class="tabs" :class="{ 'tabs--pill': variant === 'pill' }">
     <div
+      ref="listEl"
       class="tabs__list"
-      :class="{ 'tabs__list--pill': variant === 'pill' }"
+      :class="{
+        'tabs__list--pill': variant === 'pill',
+        'tabs__list--glide': variant === 'pill' && glideOn,
+      }"
       role="tablist"
       :aria-label="label || t('tabs.label')"
     >
@@ -14,7 +18,7 @@
         role="tab"
         class="tabs__tab"
         :class="{
-          'is-active': tab.id === activeId,
+          'is-active': tab.id === visualActiveId,
           'tabs__tab--disabled': tab.disabled,
         }"
         :aria-selected="tab.id === activeId"
@@ -60,7 +64,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useId, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
+import { attachGlide, type GlideHandle } from "../composables/useGlide";
 import { useUiLocale } from "../i18n";
 import UiIcon from "./UiIcon.vue";
 
@@ -195,6 +200,86 @@ function select(id: string): void {
   internal.value = id;
   emit("update:modelValue", id);
 }
+
+/* 滑块家族（中）：pill 变体的选中底色挪到滑行的指示器上
+   （机制见 useGlide 顶部注释，规约见 DEVELOPMENT.md §13）。
+   underline 变体不参与 —— 下划线是内容型切换的样式语言，不是胶囊。
+   --glide 类挂载后才加上：无 JS / SSR 首屏的选中态仍是标签自带的实心底。 */
+const listEl = ref<HTMLElement | null>(null);
+const glideOn = ref(false);
+/* 视觉选中项：语义（aria-selected / 面板切换）点击即更新，
+   选中底色等胶囊到位才交接 —— 飞行途中目标标签保持灰度 */
+const visualActiveId = ref(activeId.value);
+let glide: GlideHandle | null = null;
+
+function glideOptions() {
+  return {
+    getContainer: () => listEl.value,
+    selectors: ['.tabs__tab[aria-selected="true"]'],
+    pillClass: "tabs__glide",
+    followScroll: true,
+    onArrive: () => {
+      visualActiveId.value = activeId.value;
+    },
+  };
+}
+
+onMounted(async () => {
+  if (props.variant !== "pill") return;
+  await nextTick();
+  glideOn.value = true;
+  await nextTick();
+  glide = attachGlide(glideOptions());
+});
+
+/* 激活变化 → 滑行（同一列表内，无跨层级的概念）。连点时 useGlide
+   从当前插值位置重新起滑 —— 可中断重定向。
+   非胶囊变体没有滑块，视觉选中直接跟随语义。 */
+watch(activeId, async () => {
+  if (props.variant !== "pill") {
+    visualActiveId.value = activeId.value;
+    return;
+  }
+  visualActiveId.value = "";
+  await nextTick();
+  glide?.move(true);
+});
+
+/* 结构变化（标签增删）与变体切换：跳切，不与滑行叠加。
+   变体离开 pill 时整个指示器退场，回来时重建。 */
+watch(
+  () => props.tabs,
+  async () => {
+    await nextTick();
+    glide?.move(false);
+  },
+  { deep: true },
+);
+
+watch(
+  () => props.variant,
+  async (variant) => {
+    await nextTick();
+    if (variant !== "pill") {
+      glideOn.value = false;
+      glide?.detach();
+      glide = null;
+      visualActiveId.value = activeId.value;
+      return;
+    }
+    if (!glide) {
+      glideOn.value = true;
+      await nextTick();
+      glide = attachGlide(glideOptions());
+    }
+    glide.move(false);
+  },
+);
+
+onBeforeUnmount(() => {
+  glide?.detach();
+  glide = null;
+});
 
 /**
  * 方向键在**可用项**之间循环。

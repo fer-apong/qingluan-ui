@@ -826,6 +826,14 @@
   font-weight: var(--fw-medium);
 }
 
+/* 活跃项文字必须显式压色：.side-nav__text 有自己的 text-secondary
+   直接规则，继承打不过它——不写这条，实心块上的文字永远是浅灰而非
+   正白（走查实测：维护者对照 DevTools 抓出）。 */
+.side-nav__item--active:not(.side-nav__item--parent) .side-nav__text,
+.side-nav__item--active:not(.side-nav__item--parent) .side-nav__badge {
+  color: var(--text-on-primary);
+}
+
 .side-nav__item--active:not(.side-nav__item--parent)::before {
   content: "";
   position: absolute;
@@ -862,6 +870,39 @@
 .side-nav__item--parent.side-nav__item--active:hover {
   background: var(--surface-subtle);
   color: var(--text-brand);
+}
+
+/* 滑块家族（SideNav）：滑行胶囊挂在 .side-nav__scroll 里，随内容滚动。
+   机制与三态规约见 DEVELOPMENT.md §13 与 useGlide 顶部注释；仅 JS
+   挂载后启用（--glide 类由组件加上）。
+
+   ⚠️ 静止态样式一字不动：--active 的实心块、左侧指示条、悬停重刷
+      全部原样保留（对比度可算、a11y 零回归），胶囊只在滑行途中可见、
+      到位后与实心块 1:1 重合 —— 它是「移动的选中态」，不是第二份
+      选中样式。深色下四个预置实心色接近侧栏底的保险，重合态由
+      --solid-ring 兜（实心块自己没有圈，胶囊有）。
+   层序：胶囊 z1 掠过别的项上方，各项内容（图标 / 文字 / 角标）z2
+   浮在胶囊上 —— 滑行途中文字不被盖住。 */
+.side-nav--glide .side-nav__scroll { position: relative; }
+.side-nav--glide .side-nav__item { position: relative; }
+.side-nav--glide .side-nav__item > * { position: relative; z-index: 2; }
+/* 键盘焦点环不能被胶囊盖住：聚焦（含聚焦在当前项上）时整项浮到
+   胶囊上层 —— 底色与胶囊同色，浮上来没有视觉跳变。 */
+.side-nav--glide .side-nav__item:focus-visible { z-index: 2; }
+/* 胶囊文字加粗到 semibold：500 的细白字在青底抗锯齿下读作灰白，
+   600 让正白「实」起来 —— 维护者走查裁定 */
+.side-nav--glide .side-nav__item--active { font-weight: var(--fw-semibold); }
+
+.side-nav__glide {
+  left: 0;
+  top: 0;
+  will-change: transform;
+  position: absolute;
+  z-index: 1;
+  border-radius: var(--radius-sm);
+  background: var(--action-primary);
+  pointer-events: none;
+  opacity: 0;
 }
 
 .side-nav__item--disabled {

@@ -5,7 +5,7 @@
     v-if="!hasChildren"
     class="side-nav__item"
     :class="{
-      'side-nav__item--active': item.id === activeId,
+      'side-nav__item--active': item.id === visualActiveId,
       'side-nav__item--disabled': item.disabled,
       'side-nav__item--depth-1': depth === 1,
       'side-nav__item--depth-2': depth >= 2,
@@ -47,7 +47,7 @@
       type="button"
       class="side-nav__item side-nav__item--parent"
       :class="{
-        'side-nav__item--active': isAncestorActive(item),
+        'side-nav__item--active': isAncestorVisual(item),
         'side-nav__item--disabled': item.disabled,
         'side-nav__item--depth-1': depth === 1,
         'side-nav__item--depth-2': depth >= 2,
@@ -77,7 +77,7 @@
       v-else
       ref="flyoutRef"
       class="side-nav__flyout"
-      :class="{ 'side-nav__item--active': isAncestorActive(item) }"
+      :class="{ 'side-nav__item--active': isAncestorVisual(item) }"
       :aria-label="item.label"
       :title="item.label"
       :aria-current="isAncestorActive(item) ? 'true' : undefined"
@@ -110,6 +110,7 @@
       :items="item.children ?? []"
       :depth="depth + 1"
       :active-id="activeId"
+      :visual-active-id="visualActiveId"
       :mode="mode"
       :default-icon="defaultIcon"
       :open-ids="openIds"
@@ -144,7 +145,10 @@ import type { SideNavItem, SideNavMode } from "./UiSideNav.vue";
 const props = defineProps<{
   item: SideNavItem;
   depth: number;
+  /** 语义当前项：驱动 aria-current，点击即更新 */
   activeId: string;
+  /** 视觉当前项：驱动选中样式，胶囊到位才交接 */
+  visualActiveId: string;
   mode: SideNavMode;
   /** 一级项的兜底图标 */
   defaultIcon?: string;
@@ -173,12 +177,21 @@ const leafIcon = computed(() => {
   return props.depth === 0 ? (props.defaultIcon ?? "") : "";
 });
 
-/** 当前项在子级里时，父级也要高亮 —— 否则用户看不出自己在哪个大类 */
-function isAncestorActive(item: SideNavItem): boolean {
+/** 某个 id 的当前项在子级里时，父级也要高亮 */
+function isAncestorOf(item: SideNavItem, id: string): boolean {
   if (!item.children) return false;
   return item.children.some(
-    (child) => child.id === props.activeId || isAncestorActive(child),
+    (child) => child.id === id || isAncestorOf(child, id),
   );
+}
+
+function isAncestorActive(item: SideNavItem): boolean {
+  return isAncestorOf(item, props.activeId);
+}
+
+/** 视觉版：当前项（或其祖先）在视觉上落位了才高亮 */
+function isAncestorVisual(item: SideNavItem): boolean {
+  return isAncestorOf(item, props.visualActiveId);
 }
 
 function onClick(): void {

@@ -13,7 +13,7 @@ import { getUiLocale, useUiLocale, type UiLocaleName } from "@/vue";
      brand.*    品牌区（侧栏顶部）
      nav.*      外壳导航
      group.*    侧栏六个分组（DocsSidebar 的 GROUPS id）
-     cat.*      组件页五个分类（component-nav.ts 的 group id）
+     cat.*      组件页八个分类（component-nav.ts 的 group id）
      copy.*     代码块复制按钮（main.ts）
      toc.*      页内目录（DocsToc）
      footer.*   页脚（DocsFooter）
@@ -47,6 +47,9 @@ const zh = {
   "cat.structure": "结构与导航",
   "cat.content": "内容占位",
   "cat.data": "数据展示",
+  "cat.theme": "主题与语言",
+  "cat.common": "通用",
+  "cat.other": "其他",
   /* 语言菜单（文档站自己的切换入口；语言名用各自语言书写，不翻译） */
   "lang.label": "语言",
   "lang.current": "语言：{name}",
@@ -100,6 +103,9 @@ const en: Record<SiteKey, string> = {
   "cat.structure": "Structure & navigation",
   "cat.content": "Content & placeholders",
   "cat.data": "Data display",
+  "cat.theme": "Theme & language",
+  "cat.common": "General",
+  "cat.other": "Others",
   "lang.label": "Language",
   "lang.current": "Language: {name}",
   "di.label": "Three-minute setup",

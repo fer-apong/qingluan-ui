@@ -243,7 +243,12 @@ async function runScripts(steps: ScriptStep[]): Promise<void> {
     } else {
       const script = document.createElement("script");
       script.dataset.docsPageScript = "";
-      script.textContent = step.code;
+      /* 重放在 IIFE 里执行：页级脚本的顶层 const / let 不进入全局作用域。
+         ⚠️ 不包的话，同一页软导航第二次进入时全局词法重复声明直接抛
+            SyntaxError，runScripts 整体中断——后面的演示岛挂载、回填、
+            滚动恢复全部被跳过（实测：typography.html 第二次进入）。
+            多脚本共享顶层绑定的写法本站没有（各自绑定各自的 DOM）。 */
+      script.textContent = `(function(){\n${step.code}\n})();`;
       document.head.appendChild(script);
     }
   }
