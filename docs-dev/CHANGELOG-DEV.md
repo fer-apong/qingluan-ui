@@ -6800,3 +6800,85 @@ API 与令牌。）
 
 - 无。
 
+## 2026-12-08 · 青鸾Admin全栈定型与分层命名
+
+**依据存档**：[archive/2026-12-08-青鸾Admin全栈定型与分层命名.md](archive/2026-12-08-青鸾Admin全栈定型与分层命名.md)
+
+### 新增
+
+| 项 | 作用 |
+|---|---|
+| `docs-dev/DEVELOPMENT-ADMIN.md` | 平台层（青鸾Admin）唯一开发参考：定位与北极星、三层命名、目录与导出、技术基线、三层运行形态与切换三档边界、安全默认清单、协同开发模型、v1 范围与验收、快照节 |
+| `docs-dev/archive/2026-12-08-青鸾Admin全栈定型与分层命名.md` | 本轮存档：Admin 翻案为全栈（后端 Java，否 .NET/Node/Go）、接活生产资料定位、三层命名、双模式设计与切换边界、安全默认、干扰源判定 |
+
+### 修改
+
+- `AGENTS.md`：§1 摘要表加平台层/产品层行；§2 选读表加
+  `DEVELOPMENT-ADMIN.md` 路由；§5 快照整节重写（Admin 全栈定型、
+  路线图修订）；待办 #9 参数更新（Java 后端 / 契约先行 / 验收两条 /
+  代码生成器排 v1.x）；已判定不做增补站外干扰源一条。
+
+### 删除
+
+- 无。
+
+## 2026-12-08 · 等保二级友好基线
+
+**依据存档**：[archive/2026-12-08-等保二级友好基线.md](archive/2026-12-08-等保二级友好基线.md)
+
+### 新增
+
+| 项 | 作用 |
+|---|---|
+| `docs-dev/archive/2026-12-08-等保二级友好基线.md` | 安全设计按等保二级友好定位（认证对象是部署系统，产品负责零改造过检）；审计日志升格依据；三级差异点后移判定 |
+
+### 修改
+
+- `docs-dev/DEVELOPMENT-ADMIN.md`：§6 安全默认按等保二级技术基线改写
+  并增补三条（口令复杂度与定期更换、会话空闲超时自动退出、安全审计
+  最小闭环）；§5 交付层补《等保二级部署清单》；§8 增补等保友好说明
+  与三级差异点后移行；§11 快照更新。
+
+### 删除
+
+- 无。
+
+## 2026-12-09 · 动效体系与滑块家族立项
+
+**依据存档**：[archive/2026-12-09-动效体系与滑块家族立项.md](archive/2026-12-09-动效体系与滑块家族立项.md)
+
+### 新增
+
+| 项 | 作用 |
+|---|---|
+| `src/vue/composables/useGlide.ts` | 滑块家族指示器原语：CSS transition 版 FLIP（transform 落位 + width/height 尺寸过渡，全引擎零差异），减速缓动落位（**无形变无弹动**——形变方案走查对照后放弃，维护者裁定宁缺毋滥）、距离自适应时长（200–300ms）、可中断重定向、ResizeObserver 几何比对式重定位、SSR 与测试环境全兜底 |
+| `docs-dev/DEVELOPMENT.md` §13「动效体系」 | 判据四条与红线、令牌与工具类、滑块家族三态规约、静止态不许挪动（对比度检查硬边界）、表格行悬停原则、验收门禁 |
+| `docs-dev/archive/2026-12-09-动效体系与滑块家族立项.md` | 立项存档：审计结论（动效地基已存在、缺口三块）、判据修正（动效非 AI 味，零散动效才是）、毛玻璃否决、表格行变色不变形、滑块家族行为规约与三态矩阵、实现教训（检查器看不见兄弟元素） |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `src/styles/tokens.css` | 新增 `--motion-enter`（入场语义组合）；`--ease-spring` 曾随形变方案加入、同轮随方案放弃移除 |
+| `src/styles/utilities.css` | 新增 `.rise-in` 一次性入场类（`--rise-i` 交错，步进 30ms） |
+| `src/styles/components.css` | `tbody tr` 悬停着色（变色不变形）；Tabs pill 与 Segmented 的滑块层序（胶囊 z1、内容 z2、focus-visible 提 z）与胶囊样式 |
+| `src/styles/components-structure.css` | SideNav 滑块层序与胶囊样式（静止态样式不动，胶囊只在滑行途中可见） |
+| `src/styles/components-content.css` | `.steps__marker` 推进状态补颜色过渡（导向判据） |
+| `src/vue/components/UiTabs.vue` / `UiSegmented.vue` / `UiSideNav.vue` | 接入 useGlide：挂载后启用滑块、激活变化滑行、结构变化跳切；Segmented 选项文字包 label 层 |
+| `AGENTS.md` | §5 快照更新（动效立项与实现状态、Admin 两轮裁定的后续） |
+
+### 走查修复（dev server 实测发现）
+
+| 位置 | 改动 |
+|---|---|
+| `docs/src/docs/site-i18n.ts` | **存量缺陷**：组件分类已增至八个，站点字典只有前五个的 `cat.*` 键——`theme / common / other` 三键缺失，`t()` 返回 undefined，侧栏这三行文字为空。补齐中英各三键；「五个分类」注释同步更正。`check-docs-i18n` 不覆盖壳字典与 component-nav 的对账，属检查盲区（记入待办盲区思路，未立项） |
+| `src/vue/components/UiSideNav.vue` | 滑块被结构跳切误触掐死（走查实测：胶囊永远瞬移）三处根因：① 结构监听混入 `props.groups`——文档站的 groups 是 computed，每次软导航因链接前缀重建对象而误触；② 路径自动展开 watch 每次导航重换 expandedIds 数组，身份变化被深度监听捕获；③ useGlide 的 ResizeObserver 无条件跳切——软导航换页瞬间页面滚动条闪现/消失，容器宽度抖动即触发。修正：①②改为序列化内容监听（内容不变不跳切），③改为「当前项几何真的变了才跳切」 |
+| `src/vue/composables/useGlide.ts` | RO 回调改为几何比对式重定位：滚动条抖动不再掐死进行中的滑行。**卡顿教训：滑行严禁过渡 left/top（布局属性，逐帧强制重排，走查实测「卡顿不丝滑」）——落位必须走 transform（合成器动画）**；650ms 试验参数回调为距离自适应 200–300ms |
+| `src/styles/tokens.css` + `useGlide.ts` | **引擎差异缺陷（走查实测：维护者浏览器无动画，仪器浏览器正常）**：`--ease-spring` 的行内注释写在值里且跨行——Chromium 剥离注释，Firefox 按规范保留注释原文，脚本读出的缓动是脏值，`animate()` 直接抛异常。修正：注释移到声明上方；读取侧加缓动合法性校验（非 `cubic-bezier(`/关键字开头一律用字面量兜底）；`animate` 加 try/catch 退化为直接定位。教训成文：**令牌值里不写行内注释** |
+| `src/styles/components*.css` + `useGlide.ts` | 胶囊曾拆成两层并做方向性拉长（封顶 55%，正交恒定——首版 12% 正交微缩被走查否掉），**形变与弹动随后整体放弃**（对称缩放假弹、方向性形变不可逼近——维护者裁定宁缺毋滥），视觉回归胶囊本层、皮肤层与拉长代码移除 |
+
+### 删除
+
+| 项 | 原因 |
+|---|---|
+| `docs-dev/audit-motion.md` | 审计工作文档，内容已并入本条目对应的立项存档（按其文档头约定销项） | 

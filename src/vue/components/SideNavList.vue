@@ -5,6 +5,7 @@
         :item="node"
         :depth="depth"
         :active-id="activeId"
+        :visual-active-id="visualActiveId"
         :mode="mode"
         :default-icon="defaultIcon"
         :open-ids="openIds"
@@ -39,6 +40,8 @@ withDefaults(
     items: SideNavItem[];
     depth: number;
     activeId: string;
+    /** 视觉当前项：胶囊到位才交接 */
+    visualActiveId: string;
     mode: SideNavMode;
     defaultIcon?: string;
     openIds: string[];
