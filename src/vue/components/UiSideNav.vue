@@ -557,5 +557,7 @@ onBeforeUnmount(() => {
   glide = null;
 });
 
-defineExpose({ scrollActiveIntoView });
+/* 外部开关（顶栏把手）走同一个方法：响应式回写 + 事件都在里面，
+   外壳不必也不该自己碰 responsiveMode —— 两份真相的警告依旧成立 */
+defineExpose({ scrollActiveIntoView, toggleMode });
 </script>

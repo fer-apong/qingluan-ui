@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { api } from "@/api/client";
+import { applyPreference } from "@/composables/usePreferenceSync";
 
 /** me 接口的形状（契约公共模型 Me）。 */
 export interface Me {
@@ -45,11 +46,14 @@ export const useAuthStore = defineStore("auth", {
       } finally {
         this.checked = true;
       }
+      /* 偏好同步器：服务端真源 → html 属性 + 本地存储（下次首屏防闪） */
+      applyPreference(this.me?.preference);
       return this.me;
     },
     async login(username: string, password: string) {
       this.me = await api.post<Me>("/auth/login", { username, password });
       this.checked = true;
+      applyPreference(this.me.preference);
     },
     async logout() {
       await api.post("/auth/logout");

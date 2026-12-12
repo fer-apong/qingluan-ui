@@ -4,6 +4,7 @@ import com.qingluan.admin.common.ApiException;
 import com.qingluan.admin.entity.User;
 import com.qingluan.admin.mapper.FileMapper;
 import com.qingluan.admin.mapper.UserMapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,11 +72,15 @@ public class ProfileService {
                 && !"custom".equals(primaryKind)) {
             throw badRequest("VALIDATION_FAILED", "主色类型取值不合法");
         }
-        user.setPrefColorMode(colorMode);
-        user.setPrefPrimaryKind(primaryKind);
-        user.setPrefPresetId("preset".equals(primaryKind) ? presetId : null);
-        user.setPrefCustomColor("custom".equals(primaryKind) ? customColor : null);
-        userMapper.updateById(user);
+        /* ⚠️ 用 UpdateWrapper 显式置空：MP 的 updateById 默认忽略 null 字段，
+           「预置切回默认」时 presetId / customColor 清不掉，会留下
+           kind=default 却带 presetId 的矛盾数据（实测抓到）。 */
+        userMapper.update(null, new LambdaUpdateWrapper<User>()
+                .eq(User::getId, userId)
+                .set(User::getPrefColorMode, colorMode)
+                .set(User::getPrefPrimaryKind, primaryKind)
+                .set(User::getPrefPresetId, "preset".equals(primaryKind) ? presetId : null)
+                .set(User::getPrefCustomColor, "custom".equals(primaryKind) ? customColor : null));
     }
 
     private User requireUser(String userId) {
