@@ -3,6 +3,17 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.11.4] - 2026-12-12
+
+### 新增（侧栏分组节奏）
+
+- **UiSideNav 分组间分割线**：分组循环内 `groupIndex > 0` 时渲染
+  UiSeparator（跟随侧栏族描边 `--border-sidebar`），组与组、独立项与
+  分组之间的呼吸感由细线承担，不靠无限加大留白（Payload 同款结构）。
+- 侧栏令牌族补 `--text-sidebar-faint` 槽（引用 `--text-faint`，
+  4.5:1 压线过 AA）：分组标题切 faint 槽——它是不可点的分区标记，
+  弱化到次要色之下仍有 AA 兜底（维护者裁定的颜色弱化落点）。
+
 ## [3.11.3] - 2026-12-12
 
 ### 变更
