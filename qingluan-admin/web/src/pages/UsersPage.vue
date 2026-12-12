@@ -4,7 +4,7 @@ import {
   UiBadge, UiDataTable, UiDrawer, UiIcon, UiInput, UiModal,
   UiPageHead, UiPagination, UiPopover, UiTree,
 } from "ui-standards";
-import type { DataTableColumn, TreeItem, TreeKey } from "ui-standards";
+import type { DataTableColumn, PopoverEntry, TreeItem, TreeKey } from "ui-standards";
 import { api } from "@/api/client";
 
 /**
@@ -43,8 +43,8 @@ interface UserRow {
 }
 
 /* 表格插槽的 row 是框架的 Record<string, unknown>（行同构数据模型），
-   页面行类型收窄走这个出口 —— v3.11.0 起有真类型，垫片时代模板里
-   的直接 as 会编译失败 */
+   页面行类型收窄走这个出口 —— 表格插槽的 row 是框架的
+   Record<string, unknown>，模板里直接 as 行类型会编译失败 */
 function asRow(row: Record<string, unknown>): UserRow {
   return row as unknown as UserRow;
 }
@@ -84,14 +84,13 @@ const columns: DataTableColumn[] = [
 ];
 
 /* 行操作菜单照「数据列表表格」页的操作列约定收纳进 ⋮（shadcn-admin
-   的排版纪律：行内文字按钮排一排既占地又乱）。类型靠推断
-   （PopoverEntry 尚未从包导出——框架侧待补，见 CHANGELOG-DEV）。 */
-function rowActions(row: UserRow) {
+   的排版纪律：行内文字按钮排一排既占地又乱）。 */
+function rowActions(row: UserRow): PopoverEntry[] {
   const disabled = row.status === "disabled";
   return [
     { key: "edit", label: "编辑", icon: "edit" },
     { key: "reset", label: "重置密码", icon: "key" },
-    { type: "divider" as const },
+    { type: "divider" },
     disabled
       ? { key: "enable", label: "启用", icon: "user-check" }
       : { key: "disable", label: "停用", icon: "ban", danger: true },
@@ -137,7 +136,7 @@ async function loadTree() {
 
 async function loadRoles() {
   // 角色清单需要 page:role；无权限的操作者（如人事专员）拿不到——
-  // 编辑抽屉里的角色勾选此时降级为不展示（契约缺口记入存档）
+  // 编辑抽屉里的角色勾选此时降级为不展示（无 page:role 时拿不到角色目录，契约缺口待补）
   try {
     allRoles.value = await api.get<Role[]>("/roles");
   } catch {

@@ -2569,7 +2569,18 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 ### 删除
 
-- 无。**没有给 `UiProse` 加 `lang` 属性** —— 理由见存档：一篇文章里通常
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。**没有给 `UiProse` 加 `lang` 属性** —— 理由见存档：一篇文章里通常
   同时有 shell / json / ts，容器级属性只能表达其中一种，且会与
   `language-xxx` 形成两份真相。
 -
@@ -2603,7 +2614,18 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-11-04 · 侧边导航页整理与浮层导航修复
 
@@ -2748,7 +2770,18 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-11-05 · 步骤条页整理与读屏状态（v2.4.35）
 
@@ -2820,7 +2853,18 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-11-05 · 发版 tag 统一为注解式
 
@@ -2837,7 +2881,18 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-11-05 · 回到顶部页整理与真实组件演示（v2.4.37）
 
@@ -2869,7 +2924,18 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 ### 删除
 
-- 无。 
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。 
 
 ## 2026-11-05 · 空状态页整理与插槽标签修正（v2.4.39）
 
@@ -4369,7 +4435,18 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ### 修出来的缺陷
 
@@ -4421,7 +4498,18 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ### 顺带修掉的两个真缺陷
 
@@ -4458,7 +4546,18 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ### 修出来的三个真缺陷
 
@@ -4515,7 +4614,18 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ### 修出来的四处真缺陷
 
@@ -4579,7 +4689,18 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-11-14 · 演示排版按内容高矮定
 
@@ -4616,7 +4737,18 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ### 教训
 
@@ -4666,7 +4798,18 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ### 追加：base 一致性检查
 
@@ -4778,7 +4921,18 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-11-17 · 灯箱页改写给使用者（v2.16.4）
 
@@ -4877,7 +5031,18 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-11-17 · 时间线演示补齐与侧栏展开（v2.16.1）
 
@@ -4949,7 +5114,18 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-11-17 · 时间线、灯箱与步骤条纵向（v2.16.0）
 
@@ -5046,7 +5222,18 @@ body，断言全部从 `document` 查 —— 与 `toast.spec.ts` 同一套写法
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-11-17 · 分页页码序列恒定宽度（v2.15.1）
 
@@ -5290,7 +5477,18 @@ body，断言全部从 `document` 查 —— 与 `toast.spec.ts` 同一套写法
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-11-16 · 树补默认节点形态演示（v2.13.2）
 
@@ -5318,7 +5516,18 @@ body，断言全部从 `document` 查 —— 与 `toast.spec.ts` 同一套写法
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-11-16 · 树形组件点击缺陷与 ④ 段演示（v2.13.1）
 
@@ -5380,7 +5589,18 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-11-16 · 树形组件取舍
 
@@ -5468,7 +5688,18 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 ### 删除
 
-- 无。**二维码不做组件**（判定与理由见存档）。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。**二维码不做组件**（判定与理由见存档）。
 
 ## 2026-11-16 · 描述列表与进度条组件化
 
@@ -5519,7 +5750,18 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ### 下一轮开工前必须读的三条
 
@@ -5558,7 +5800,18 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ### 浏览器实测（1440 / 820 两档，逐项量过）
 
@@ -5854,7 +6107,18 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-11-19 · 瀑布流取舍
 
@@ -5873,7 +6137,18 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ### 这一轮定了什么
 
@@ -5978,7 +6253,18 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-11-24 · 字段横排形态与短值控件宽度
 
@@ -6015,7 +6301,18 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-11-25 · 登录块改版与UiInput密码可见切换
 
@@ -6117,7 +6414,18 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 ## 2026-11-25 · UiDataTable 分页脚两处修正（自造缺陷，不出号）
 
 **依据存档**：[archive/2026-11-25-UiDataTable数据表立项.md](archive/2026-11-25-UiDataTable数据表立项.md)
@@ -6770,7 +7078,18 @@ API 与令牌。）
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 
 ## 2026-12-03 · README 文档站入口前置
@@ -6798,7 +7117,18 @@ API 与令牌。）
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-12-08 · 青鸾Admin全栈定型与分层命名
 
@@ -6820,7 +7150,18 @@ API 与令牌。）
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-12-08 · 等保二级友好基线
 
@@ -6841,7 +7182,18 @@ API 与令牌。）
 
 ### 删除
 
-- 无。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |。
 
 ## 2026-12-09 · 动效体系与滑块家族立项
 
@@ -7172,7 +7524,18 @@ API 与令牌。）
 
 ### 删除
 
-- 无（admin 的 ui-standards.d.ts 垫片等 admin 钉 v3.11.0 后由接线轮删）。
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |（admin 的 ui-standards.d.ts 垫片等 admin 钉 v3.11.0 后由接线轮删）。
 
 ## 2026-12-12 · 走查回访修复（并入未发布的 v3.11.0）
 
@@ -7198,6 +7561,17 @@ API 与令牌。）
 ### 删除
 
 - 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） |
 
 ## 2026-12-12 · admin钉版与页面装配续批
 
@@ -7227,4 +7601,15 @@ API 与令牌。）
 
 ### 删除
 
-- 无 
+- 无
+
+### 追加（同日下半轮：偏好闭环 + v3.11.1 patch + MP 陷阱）
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/composables/usePreferenceSync.ts` | **偏好启动同步器**（§8.8 胶水件）：me.preference → html 属性 + 框架 init 脚本同键的本地存储（防闪缓存）；接进 auth store 的 ensureMe / login 两个咽喉点；custom 主色超出预置清单时下次首屏被框架 init 剥回默认——与框架口径一致，不另造持久化 |
+| 本仓 `src/vue/index.ts` + 版本 v3.11.1 | **patch 出号**：补导出 `PopoverEntry` 族五类型 + `THEME_ATTRIBUTE`（typed 消费方缺口）；公开导出 adf796b + tag 双推 |
+| `qingluan-admin/server/.../profile/ProfileService.java` | **MP null 更新陷阱修复**：updateById 默认忽略 null 字段，预置切回默认时 presetId 清不掉（kind=default 带残留 presetId 的矛盾数据，真机抓到）；改 LambdaUpdateWrapper 显式置空，真机往返验证 |
+| 真机验证记录 | 偏好全链路（选色 → 保存服务端 → 硬刷新 → 同步器回放 data-brand + 存储 + 主色实值）；CSV 接口字节级验证（BOM 三字节在位 + Content-Disposition 文件名解析）；登录流实测（hint 真实点击） |
+| 公开仓泄漏事故与回滚 | 第一次 v3.11.1 导出泄漏扫描失败但**提交与 tag 已先行落盘**（脚本顺序缺陷），泄漏的 UsersPage 注释进了公开历史并被推送；回滚：公开仓 reset 到 v3.11.0 重导 + 删 tag 强推修正（暴露窗口数分钟、无消费方）。**脚本顺序缺陷要修：先扫描后提交** |
+| 真机夹具缺陷记账 | AuthFlow 测试 JVM 的首启发放覆写 `data/admin-password.txt`，与 demo 服务器共用 data/ 工作目录——hint 口令与演示库哈希错位、登录静默失败；测试应改用临时目录（待修） | 

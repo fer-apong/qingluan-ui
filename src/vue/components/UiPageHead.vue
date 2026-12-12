@@ -1,5 +1,5 @@
 <template>
-  <div class="page-head" :class="{ 'page-head--compact': compact }">
+  <div class="page-head" :class="{ 'page-head--compact': compact, 'page-head--dense': dense }">
     <!-- fluid：不渲染内层 .container。给「已经在一个有内边距的容器里」
          的场景用（SPA 应用壳、文档正文列）。默认 false 保持原有行为 ——
          直接放在 body 下时才需要容器来限宽居中。 -->
@@ -40,9 +40,15 @@ withDefaults(
     lead?: string;
     /** 紧凑模式：上方留白减半，用于内页 */
     compact?: boolean;
+    /**
+     * 密集档：标题降一档（--fs-h3）+ 上方留白压平。给**常驻顶栏的
+     * 后台外壳**用 —— 顶栏面包屑已承担页名，大标题只做正文的锚点，
+     * 44px 的显示级规格在密集场景会把首屏顶下去一半。
+     */
+    dense?: boolean;
     /** 不渲染内层容器：用于已经在容器里的场景 */
     fluid?: boolean;
   }>(),
-  { title: "", lead: "", compact: false, fluid: false },
+  { title: "", lead: "", compact: false, dense: false, fluid: false },
 );
 </script>

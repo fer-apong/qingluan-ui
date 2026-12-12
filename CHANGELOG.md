@@ -3,6 +3,17 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.11.2] - 2026-12-12
+
+### 新增（后台外壳密度档）
+
+- **UiPageHead `dense`**：标题降界面级 h3 档 + 上方留白压平——给
+  常驻顶栏的后台外壳用，顶栏面包屑承担页名语境后，44px 显示级
+  大标题会把密集首屏顶掉近四分之一。
+- **UiSideNav 暴露 `toggleMode()`**：顶栏外部开关走与侧栏内按钮
+  同一个方法（响应式回写与事件都在内），外壳不必触碰
+  responsiveMode。
+
 ## [3.11.1] - 2026-12-12
 
 ### 修复

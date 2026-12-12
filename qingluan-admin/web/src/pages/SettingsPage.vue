@@ -9,8 +9,8 @@ import { useAuthStore } from "@/stores/auth";
  * 系统设置（表单型 · 业务参数档）：后台改、即时生效、存库。
  * 控件全部用框架组件：布尔参数走 UiSwitch、其余 UiInput（组件自带
  * label/hint）；整体仍是「待提交」表单——保存按钮统一提交，开关
- * 仅本地绑定（框架开关语义是「立即生效」，此处为统一保存的已知
- * 偏差，注释存档）。恢复初始按钮仅 demo 模式。
+ * 仅本地绑定（框架开关语义是「立即生效」，统一保存的场景下这是
+ * 已知偏差，与开关指南一致的处理是本地绑定 + 统一提交）。恢复初始按钮仅 demo 模式。
  */
 const router = useRouter();
 const auth = useAuthStore();

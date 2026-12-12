@@ -96,6 +96,17 @@
   接线轮没跑后端测试）。**框架缺口记账**：PopoverEntry 类型未从
   包导出（typed 消费方只能推断），排 v3.11.1 patch。存档
   `docs-dev/archive/2026-12-12-admin钉版与页面装配续批.md`。
+  **同日下半轮**：**框架 v3.11.1 patch 出号**（补 PopoverEntry 族 +
+  THEME_ATTRIBUTE 导出；admin 重钉；公开导出 adf796b 双推——第一次
+  导出泄漏扫描失败但提交/tag 已先行落盘并推送，公开仓 reset 重导 +
+  强推修正，**导出脚本「先扫描后提交」顺序缺陷待修**）；**偏好启动
+  同步器落地**（me.preference → html 属性 + 防闪存储，接 ensureMe /
+  login 咽喉点；偏好全链路真机闭环：选色→保存→硬刷新回放）；CSV
+  接口字节级验证（BOM 在位）；**MP null 更新陷阱修复**（updateById
+  忽略 null 字段致 presetId 清不掉，LambdaUpdateWrapper 显式置空，
+  真机往返验证）；**测试夹具缺陷记账**（AuthFlow 测试 JVM 首启发放
+  覆写 data/admin-password.txt 与 demo 服务器共用目录，hint 口令错
+  位登录静默失败，测试应改临时目录待修）。
 
 - **2026-12-12 走查回访修复（并入未发布的 v3.11.0）**。维护者真机
   查看后回访四点：UiScrollArea 高度（组件不动——从不设高度，父容器

@@ -106,7 +106,7 @@ async function openSend() {
   sendRecipients.value = [];
   sendError.value = "";
   sendOpen.value = true;
-  // 选人数据源：有 page:user 权限才拿得到用户目录（契约缺口，存档记账）
+  // 选人数据源：有 page:user 权限才拿得到用户目录（无权限时收件人为手输，契约缺口待补）
   try {
     const body = await api.get<{ list: { id: string; displayName: string; username: string }[] }>(
       "/users?size=200");
