@@ -814,16 +814,21 @@
   scrollbar-width: thin;
 }
 
-.side-nav__group + .side-nav__group { margin-top: var(--space-5); }
+.side-nav__group-sep {
+  margin-block: var(--space-4) var(--space-2);
+  /* 分隔线跟随侧栏族描边（分割线组件默认 --border-subtle） */
+  border-color: var(--border-sidebar);
+}
+.side-nav__group-sep + .side-nav__group { margin-top: var(--space-3); }
 
 .side-nav__group-title {
   display: block;
   font-size: var(--fs-sm);
-  /* 分组标题是「分区标记」不是要读的正文 —— 弱化靠字重（regular），
-     颜色保持次要色：可读文字不进 muted 是对比度硬规矩，
-     Payload 同款观感（小字、不加重、留白承担分组）。 */
+  /* 分组标题是「分区标记」不是要读的正文，也不是可点项 —— 弱化走
+     faint 槽（最后可读档 4.5:1 压线过 AA，颜色规则允许的最后一站），
+     字重 regular + 组间分割线：标记弱化后，节奏与呼吸感靠线和留白。 */
   font-weight: var(--fw-regular);
-  color: var(--text-sidebar);
+  color: var(--text-sidebar-faint);
   letter-spacing: .04em;
   padding: 0 var(--side-nav-item-px);
   margin-bottom: var(--space-2);
