@@ -3,6 +3,55 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.11.0] - 2026-12-11
+
+### 新增（组件）
+
+- **UiBadge**：状态标签，六档语气（neutral / brand / success / warning /
+  error / info）。样式复用 `.tag` 类 —— 语义四档「底用 bg 档、字用
+  text 档」，不引入第二套配色。
+- **UiSeparator**：分割线，横向 `<hr>`（复用 `.divider`）与纵向
+  `role="separator"` 两形态；间距由容器 gap 出，线不带 margin。
+- **UiAlert**：行内提示，四档语气。error 用打断式播报（`role="alert"`），
+  其余礼貌播报（`role="status"`）；图标按语气自动给，`#actions` 放动作。
+- **UiScrollArea**：滚动区 —— 细轨滚动条（颜色取 `--border-strong`，
+  深浅自适应）+ 键盘可达（传 `label` 才有 region 语义与 Tab 焦点）。
+
+### 新增（令牌）
+
+- **侧栏独立令牌族**五槽：`--surface-sidebar` / `--surface-sidebar-accent` /
+  `--text-sidebar` / `--text-sidebar-strong` / `--border-sidebar`。默认取值
+  引用主内容语义令牌（观感不变）；要给侧栏单独换肤，覆盖这一族即可，
+  侧栏内部类已全部改引本族。
+- **图表色板令牌** `--chart-1` … `--chart-5`：动作色打头、四个语义色跟上，
+  深浅一致性由语义令牌兜底。var() 交给 ECharts 会静默失效（图表页实测），
+  使用方仍需 `getComputedStyle` 读成实值。
+- **`--content-max: 1440px`**：后台外壳内容区的排宽上限，配容器查询使用
+  （配方见「后台外壳」区块 —— `container-type` 写在滚动容器上，约束加给
+  直接子级）。
+
+### 变更
+
+- **UiCard 结构化头部**：新增 `description` 属性 / `#description` /
+  `#actions` 插槽 —— 标题下副题 + 头部右侧动作区。头部三件都不传时
+  DOM 与老用法一致（非破坏性）。
+- **UiDataTable 列宽提示**：`DataTableColumn` 新增 `width`；操作列约定
+  （`key: "actions"` + `align: "right"` + `#cell-actions`）进组件页。
+- **UiDrawer 桌面档改版**：md 380→480、lg 520→560，新增 xl=600
+  （后台表单抽屉的实测顺手值）；**窄屏（≤640px）改为全宽贴底的
+  bottom sheet** —— 高度由内容决定并封顶 86dvh，动画改从底部滑入
+  （与 UiModal 手机形态同一套配方）。
+- **UiPopover 菜单语义即 UiDropdownMenu**：items 模式已内建菜单语义
+  （role=menu、方向键、分隔线、danger 标红），不再另立组件名。
+
+### 修复
+
+- **types 死指针**：package.json 的 types 入口指向 `./dist/vue/index.d.ts`，
+  但 build 链从不产出它（fresh clone 安装拿到 implicit any）。现改为
+  `vite build` 之后追加 `build:types`（顺序不能反 —— vite 会清空 outDir）。
+- 减少动效的「保反馈清单」补表格行：`tbody tr` 的悬停变色保留
+  150ms 过渡，不再被全局瞬时压缩。
+
 ## [3.10.0] - 2026-12-09
 
 ### 新增（动效体系）

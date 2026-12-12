@@ -120,6 +120,10 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
         "title": "轻提示"
       },
       {
+        "slug": "alert",
+        "title": "行内提示"
+      },
+      {
         "slug": "tabs",
         "title": "标签页"
       },
@@ -178,6 +182,14 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
         "title": "回到顶部"
       },
       {
+        "slug": "separator",
+        "title": "分割线"
+      },
+      {
+        "slug": "scroll-area",
+        "title": "滚动区"
+      },
+      {
         "slug": "desc-list",
         "title": "描述列表"
       },
@@ -224,6 +236,10 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
       {
         "slug": "progress",
         "title": "进度条"
+      },
+      {
+        "slug": "badge",
+        "title": "状态标签"
       }
     ]
   },

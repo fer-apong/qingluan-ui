@@ -1,0 +1,15 @@
+# 演示形态：内置 H2（单文件、MySQL 兼容模式），首启自动建库；
+# Flyway 双 location：db/migration 表结构（与 prod 共用）+
+# db/demo 演示种子（仅 demo 加载，交付版客户库里没有演示人物）。
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/qingluan;MODE=MySQL;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: qingluan
+    password: ""
+  flyway:
+    enabled: true
+    locations: classpath:db/migration, classpath:db/demo
+
+qingluan:
+  mode: demo

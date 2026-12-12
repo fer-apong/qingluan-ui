@@ -1,0 +1,98 @@
+openapi: 3.1.0
+info:
+  title: 青鸾Admin API 契约
+  version: 0.2.0
+  description: |
+    前后端唯一接缝。契约冻结后：前端按此打 mock（MSW），后端按此实现；
+    切换真后端只改前端 baseURL。逐条真源在本文件与 paths/ 分域文件，
+    参考文档不留逐条副本。
+
+    权限点约定（x-permission 扩展字段）：
+    - 无标注 = 登录即可（公开接口单独标注 public）
+    - page:xxx = 页面级（菜单与路由可见性）
+    - 模块:动作 = 按钮级（写操作，前端藏按钮 + 后端兜底拒绝，两层都实现）
+servers:
+  - url: /api
+tags:
+  - name: auth
+  - name: user
+  - name: org
+  - name: role
+  - name: settings
+  - name: audit
+  - name: profile
+  - name: file
+  - name: dashboard
+  - name: message
+paths:
+  /auth/login:
+    $ref: "./paths/auth.yaml#/login"
+  /auth/logout:
+    $ref: "./paths/auth.yaml#/logout"
+  /auth/me:
+    $ref: "./paths/auth.yaml#/me"
+  /auth/password:
+    $ref: "./paths/auth.yaml#/password"
+  /auth/captcha:
+    $ref: "./paths/auth.yaml#/captcha"
+  /auth/demo-hint:
+    $ref: "./paths/auth.yaml#/demoHint"
+  /users:
+    $ref: "./paths/user.yaml#/users"
+  /users/{id}:
+    $ref: "./paths/user.yaml#/user"
+  /users/{id}/status:
+    $ref: "./paths/user.yaml#/status"
+  /users/{id}/password-reset:
+    $ref: "./paths/user.yaml#/passwordReset"
+  /users/{id}/roles:
+    $ref: "./paths/user.yaml#/roles"
+  /org/tree:
+    $ref: "./paths/org.yaml#/tree"
+  /org/depts:
+    $ref: "./paths/org.yaml#/depts"
+  /org/depts/{id}:
+    $ref: "./paths/org.yaml#/dept"
+  /roles:
+    $ref: "./paths/role.yaml#/roles"
+  /roles/{id}:
+    $ref: "./paths/role.yaml#/role"
+  /settings:
+    $ref: "./paths/settings.yaml#/settings"
+  /settings/reset-demo:
+    $ref: "./paths/settings.yaml#/resetDemo"
+  /audit/logins:
+    $ref: "./paths/audit.yaml#/logins"
+  /audit/changes:
+    $ref: "./paths/audit.yaml#/changes"
+  /audit/export:
+    $ref: "./paths/audit.yaml#/export"
+  /profile:
+    $ref: "./paths/profile.yaml#/profile"
+  /profile/avatar:
+    $ref: "./paths/profile.yaml#/avatar"
+  /profile/preference:
+    $ref: "./paths/profile.yaml#/preference"
+  /files:
+    $ref: "./paths/file.yaml#/upload"
+  /files/{id}:
+    $ref: "./paths/file.yaml#/download"
+  /dashboard/summary:
+    $ref: "./paths/dashboard.yaml#/summary"
+  /messages:
+    $ref: "./paths/message.yaml#/messages"
+  /messages/unread-count:
+    $ref: "./paths/message.yaml#/unreadCount"
+  /messages/{id}:
+    $ref: "./paths/message.yaml#/message"
+  /messages/{id}/receipts:
+    $ref: "./paths/message.yaml#/receipts"
+  /messages/read:
+    $ref: "./paths/message.yaml#/read"
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: QL_SESSION
+      description: 服务端会话（不透明令牌）。单会话策略；改密 / 停用 / 角色权限变更即作废相关会话。

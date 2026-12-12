@@ -163,7 +163,11 @@ use([
 
     <div class="note">
       <b>同屏系列超过六个时，靠图例和直接标注区分，不要再加色相。</b>
-      色越多，「哪条是哪条」越难读。这套色值本库没有做成令牌，直接用上面的值，或写进项目自己的配置里。
+      色越多，「哪条是哪条」越难读。五个系列以内优先用令牌
+      <code>--chart-1</code> … <code>--chart-5</code>（动作色打头、四个语义色跟上，
+      深浅一致性由语义令牌兜底），读成实值的方法同上。
+      这组六色是六系列场景的候选值，没有做成令牌 ——
+      直接复制，或写进项目自己的配置里。
     </div>
 
     <h3 class="subhead">三、字体</h3>
@@ -355,7 +359,7 @@ aria: {
         <tbody>
           <tr class="hl"><td class="k" data-label="做不到"><b>本库不提供图表组件</b></td><td data-label="说明">用 ECharts，按本页写法接入</td></tr>
           <tr><td class="k" data-label="做不到"><b>不做服务端出图</b></td><td data-label="说明">需要静态图片时单独生成；分享图不要用交互图表顶</td></tr>
-          <tr class="hl"><td class="k" data-label="做不到"><b>没有图表色令牌</b></td><td data-label="说明">色值见 03 节，直接复制或写进项目配置</td></tr>
+          <tr class="hl"><td class="k" data-label="做不到"><b>图表色令牌只有五槽</b></td><td data-label="说明"><code>--chart-1..5</code>（03 节）；六系列候选值直接复制，不做令牌</td></tr>
           <tr><td class="k" data-label="做不到"><b>CSS 的减弱动效管不到图表</b></td><td data-label="说明">动画画在 canvas 里。要自己读 <code>prefers-reduced-motion</code> 并传 <code>animation: false</code></td></tr>
           <tr class="hl"><td class="k" data-label="做不到"><b>颜色不能写 <code>var()</code></b></td><td data-label="说明">用 <code>getComputedStyle</code> 读成色值再传</td></tr>
         </tbody>

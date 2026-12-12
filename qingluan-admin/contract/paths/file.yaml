@@ -1,0 +1,46 @@
+upload:
+  post:
+    tags: [file]
+    operationId: uploadFile
+    summary: 上传文件（一套底盘服务所有口）
+    description: |
+      登录即可。类型白名单 + 大小限制（取系统设置的上传限制参数）+
+      路径校验；返回文件 id，头像与消息附件引用 id。下载走鉴权流式接口，
+      不存在静态可直链地址。
+    security: [{ sessionCookie: [] }]
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [file]
+            properties:
+              file:
+                type: string
+                format: binary
+    responses:
+      "201":
+        description: 已上传，返回文件引用
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/FileRef" }
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"
+download:
+  get:
+    tags: [file]
+    operationId: downloadFile
+    summary: 下载文件（鉴权流式）
+    description: 登录即可；无会话一律拒绝。
+    security: [{ sessionCookie: [] }]
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    responses:
+      "200":
+        description: 文件流
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      "404":
+        $ref: "../components.yaml#/components/responses/NotFound"

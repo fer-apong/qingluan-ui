@@ -51,6 +51,39 @@
     <p class="dt-demo__note">已选 {{ picked.length }} 项<template v-if="picked.length">：{{ picked.join("、") }}</template></p>
   </div>
 
+  <!-- admin 形态：状态列 UiBadge + 操作列（列宽提示 + 右对齐 + 行内菜单）。
+       真实项目里 rowActions 按 row.id 生成；演示用同一组动作。 -->
+  <div v-else-if="variant === 'actions'">
+    <UiDataTable
+      caption="待办审批"
+      :columns="adminColumns"
+      :data="approvals"
+      row-key="id"
+      :page-size="2"
+    >
+      <template #cell-status="{ value }">
+        <UiBadge :tone="statusTone(value)" :text="value" />
+      </template>
+      <template #cell-actions>
+        <!-- 触发器 = 弹层自己的按钮 + icon-btn 类：内容放 #trigger，
+             不嵌第二个按钮（默认插槽在 items 模式下是面板内容，
+             塞进去触发器就是个空按钮——走查实测踩过） -->
+        <UiPopover
+          :items="rowActions"
+          placement="bottom-end"
+          class="icon-btn icon-btn--sm"
+          aria-label="行操作"
+          @select="onRowAction"
+        >
+          <template #trigger>
+            <UiIcon name="dots-vertical" :size="18" />
+          </template>
+        </UiPopover>
+      </template>
+    </UiDataTable>
+    <p class="dt-demo__note">点了「{{ actionNote || "行操作菜单试试" }}」</p>
+  </div>
+
   <!-- 行选择 + 分页：勾选键随翻页累积 -->
   <UiDataTable
     v-else
@@ -67,17 +100,20 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { UiDataTable, type DataTableColumn } from "@/vue";
+import { UiBadge, UiDataTable, UiIcon, UiPopover, type DataTableColumn } from "@/vue";
+import type { BadgeTone } from "@/vue";
 
 /* ============================================================
    UiDataTable 演示岛
    ------------------------------------------------------------
-   五个变体：
+   六个变体：
      basic         列定义 + 数据（状态列用单元格插槽放语义标签）
      sort          可排序表头（sort-change 事件回显）
      cards         卡片模式（外面套窄舞台；data-label 由列名自动生成）
      uncontrolled  非受控选择（default-selected-keys 起效）
+     select-cards  选择 + 卡片模式
      select        受控选择 + 客户端分页
+     actions       admin 形态：UiBadge 状态列 + 操作列约定 + 行内菜单
 
    ⚠️ cards 必须套窄舞台——演示格宽屏下超过容器阈值就不进卡片模式，
       那一格什么都演示不到（仓库既有教训）。
@@ -86,7 +122,9 @@ import { UiDataTable, type DataTableColumn } from "@/vue";
    ============================================================ */
 
 withDefaults(
-  defineProps<{ variant?: "basic" | "sort" | "cards" | "uncontrolled" | "select-cards" | "select" }>(),
+  defineProps<{
+    variant?: "basic" | "sort" | "cards" | "uncontrolled" | "select-cards" | "select" | "actions";
+  }>(),
   { variant: "basic" },
 );
 
@@ -113,6 +151,35 @@ const selectColumns: DataTableColumn[] = [
   { key: "task", label: "事项" },
   { key: "status", label: "状态" },
 ];
+
+/* 操作列约定：key 不落在行数据上，宽度提示 + 右对齐，
+   格子内容走 #cell-actions 插槽 */
+const adminColumns: DataTableColumn[] = [
+  { key: "name", label: "申请人" },
+  { key: "task", label: "事项" },
+  { key: "status", label: "状态" },
+  { key: "actions", label: "操作", align: "right", width: "72px" },
+];
+
+function statusTone(value: unknown): BadgeTone {
+  if (value === "通过") return "success";
+  if (value === "待审") return "warning";
+  return "info";
+}
+
+const rowActions = [
+  { key: "edit", label: "编辑", icon: "edit" },
+  { key: "copy", label: "复制为草稿", icon: "copy" },
+  { type: "divider" as const },
+  { key: "remove", label: "删除", icon: "trash", danger: true },
+];
+
+const actionNote = ref("");
+
+function onRowAction(key: string): void {
+  const item = rowActions.find((a) => "key" in a && a.key === key);
+  actionNote.value = item && "label" in item ? (item.label as string) : key;
+}
 
 const records = [
   { id: "A-1024", name: "陈晓", task: "差旅报销", status: "通过", score: 92 },

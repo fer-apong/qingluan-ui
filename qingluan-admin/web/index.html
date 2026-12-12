@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>青鸾Admin</title>
+    <script>
+      /* 主题启动脚本（口径照框架 init-script.ts，admin 侧内联）：
+         ① 深浅色（ui-theme-mode）② 预置主色（ui-theme-brand）。
+         必须在样式之前、内容之前执行，否则首帧画错再跳。 */
+      (function(){try{var m=localStorage.getItem("ui-theme-mode")||"system";var d=document.documentElement;if(m==="light"||m==="dark"){d.setAttribute("data-theme",m);}else{d.removeAttribute("data-theme");}}catch(e){}})();
+      (function(){try{var id=localStorage.getItem("ui-theme-brand");var d=document.documentElement;if(id){d.setAttribute("data-brand",id);}else{d.removeAttribute("data-brand");}}catch(e){}})();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

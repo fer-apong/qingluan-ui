@@ -1,0 +1,117 @@
+login:
+  post:
+    tags: [auth]
+    operationId: login
+    summary: 登录
+    description: |
+      公开接口。失败限流防暴力破解；验证码开关开启时必带验证码字段；
+      同账号新登录挤掉旧会话（单会话策略）。成功返回会话 cookie（QL_SESSION）。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [username, password]
+            properties:
+              username: { type: string }
+              password: { type: string }
+              captchaToken: { type: string }
+              captchaCode: { type: string }
+    responses:
+      "200":
+        description: 登录成功，返回身份与会话 cookie
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/Me" }
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"
+logout:
+  post:
+    tags: [auth]
+    operationId: logout
+    summary: 登出（作废当前会话）
+    security: [{ sessionCookie: [] }]
+    responses:
+      "204": { description: 已作废 }
+me:
+  get:
+    tags: [auth]
+    operationId: me
+    summary: 当前身份（含权限点集合与界面偏好）
+    security: [{ sessionCookie: [] }]
+    responses:
+      "200":
+        description: 身份信息
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/Me" }
+      "401":
+        $ref: "../components.yaml#/components/responses/Unauthorized"
+password:
+  put:
+    tags: [auth]
+    operationId: changePassword
+    summary: 修改本人密码
+    description: 复杂度校验按可配置参数；成功后本人全部会话作废（含当前，需重新登录）。
+    security: [{ sessionCookie: [] }]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [oldPassword, newPassword]
+            properties:
+              oldPassword: { type: string }
+              newPassword: { type: string }
+    responses:
+      "204": { description: 已修改，全部会话作废 }
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"
+captcha:
+  get:
+    tags: [auth]
+    operationId: getCaptcha
+    summary: 图形验证码（一次性）
+    description: 公开接口。验证码开关关闭时前端不调用；端点始终存在。
+    responses:
+      "200":
+        description: 验证码
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/Captcha" }
+demoHint:
+  get:
+    tags: [auth]
+    operationId: getDemoHint
+    summary: 演示账号提示（仅演示模式）
+    description: |
+      公开接口。**仅 demo 模式存在此端点，交付版 404**。返回可登录的
+      演示账号与其固定演示口令；初始管理员不在此列（口令首启随机生成，
+      见启动窗口输出或 data/admin-password.txt）。
+    responses:
+      "200":
+        description: 演示账号与固定口令
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accounts, demoPassword, adminHint]
+              properties:
+                accounts:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      username: { type: string }
+                      displayName: { type: string }
+                      roleNames:
+                        type: array
+                        items: { type: string }
+                demoPassword:
+                  type: string
+                  description: 种子账号的固定演示口令（demo 专属）
+                adminHint:
+                  type: string
+                  description: 初始管理员口令的获取指引（中文）

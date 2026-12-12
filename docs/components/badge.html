@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiBadge 状态标签 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiBadge 状态标签</p>
+  </div>
+
+  <div class="component-doc" data-component="badge">
+<h1>UiBadge 状态标签</h1>
+<p class="sub">表格状态列、列表元信息里的彩色小标签。语义四档 + 中性灰，文字与底色的配对沿用 Foundation 的 <code>.tag</code> 类 —— 组件补的是语义语气这一个开关，不引入第二套配色。</p>
+<h2 id="h2-外观">① 外观</h2>
+<h3 id="h3-六档语气">六档语气</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="badge-neutral"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiBadge text=&quot;草稿&quot; /&gt;</pre></div></div>
+<p class="sub">中性是默认档：没有语义指向的状态（草稿、归档）用它。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="badge-success"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiBadge tone=&quot;success&quot; text=&quot;已通过&quot; /&gt;</pre></div></div>
+<p class="sub">成功档：审批通过、同步完成、已生效。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="badge-warning"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiBadge tone=&quot;warning&quot; text=&quot;待审核&quot; /&gt;</pre></div></div>
+<p class="sub">警告档：待审核、额度不足 —— 需要人看一眼但还不是错误。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="badge-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiBadge tone=&quot;error&quot; text=&quot;已驳回&quot; /&gt;</pre></div></div>
+<p class="sub">错误档：已驳回、同步失败。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="badge-info"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiBadge tone=&quot;info&quot; text=&quot;进行中&quot; /&gt;</pre></div></div>
+<p class="sub">信息档：进行中、处理中这类中性提示。它比借 brand 档合适 —— brand 随主色变，语义应该固定。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="badge-brand"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiBadge tone=&quot;brand&quot; text=&quot;置顶&quot; /&gt;</pre></div></div>
+<p class="sub">品牌档：随主色变的强调（置顶、官方）。<b>语义与主色无关的状态不要用它</b> —— 换主色后含义就漂了。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiBadge } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiBadge tone=&quot;success&quot; text=&quot;已通过&quot; /&gt;
+&lt;/template&gt;</pre>
+<p class="sub">放进表格状态列：</p>
+<pre class="lang-vue">&lt;UiDataTable :columns=&quot;columns&quot; :data=&quot;rows&quot; caption=&quot;用户列表&quot;&gt;
+  &lt;template #cell-status=&quot;{ value }&quot;&gt;
+    &lt;UiBadge :tone=&quot;toneOf(value)&quot; :text=&quot;value&quot; /&gt;
+  &lt;/template&gt;
+&lt;/UiDataTable&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>tone</code></td><td data-label="类型"><code>&quot;neutral&quot; | &quot;brand&quot; | &quot;success&quot; | &quot;warning&quot; | &quot;error&quot; | &quot;info&quot;</code></td><td data-label="默认"><code>&quot;neutral&quot;</code></td><td data-label="说明">语义语气</td></tr><tr><td data-label="属性"><code>text</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">文字；也可用默认插槽</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub"><b>没有事件。</b> 标签不是交互元素；要「点标签筛选」的话在外层自己包链接或按钮。</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">作用域</th><th scope="col">用途</th></tr></thead><tbody><tr><td data-label="插槽">默认插槽</td><td data-label="作用域">—</td><td data-label="用途">覆盖 <code>text</code>，放图标 + 文字之类的组合</td></tr></tbody></table></div>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做「点标签出菜单」。</b> 标签是状态展示；要操作就别把它画成标签。</li><li><b>状态必须带文字。</b> 红绿色盲分不出成功与错误两档底色，信息要落在文字上 —— 只换成色点等于丢信息。</li><li><b>不做尺寸档。</b> 标签只有一种尺寸（12px 字号、6px 圆角）；要更大的强调块用 UiAlert。</li><li><b>不做可删除标签。</b> 可删除的筛选项是 UiFilterChips 的职责，两者的交互契约不同。</li><li><b><code>tone</code> 是开关不是调色板。</b> 想要别的颜色，说明这不是「状态」，用 <code>.tag</code> 类自己写或换组件。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>没有交互。</b> 不可聚焦、不进 Tab 顺序、不响应点击。</li><li><b>读屏</b>：渲染为带文字的行内元素，念出文字本身；没有额外角色 —— 状态的含义在文字里，不在装饰里。</li><li><b>在表格状态列里使用时</b>，格子内容随行的读法走，不需要给标签加 <code>aria-label</code>。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

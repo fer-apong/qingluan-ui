@@ -1,0 +1,322 @@
+components:
+  schemas:
+    Error:
+      type: object
+      description: 统一错误结构。message 一律中文、直接给原因与修法。
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          examples: ["AUTH_LOGIN_LOCKED", "ORG_DELETE_HAS_USERS"]
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+
+    PageResult:
+      type: object
+      required: [list, total, page, size]
+      properties:
+        list:
+          type: array
+        total:
+          type: integer
+          format: int64
+        page:
+          type: integer
+        size:
+          type: integer
+
+    Preference:
+      type: object
+      description: 用户界面偏好。未设主色 = 交付配置的品牌色（默认槽）。
+      properties:
+        colorMode:
+          type: string
+          enum: [light, dark, system]
+          default: system
+        primary:
+          type: object
+          properties:
+            kind:
+              type: string
+              enum: [default, preset, custom]
+            presetId:
+              type: string
+            custom:
+              type: string
+              description: 自定义主色，#RRGGBB
+
+    RoleRef:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+
+    User:
+      type: object
+      required: [id, username, displayName, deptId, status, roles, createdAt]
+      properties:
+        id: { type: string }
+        username:
+          type: string
+          description: 登录名，唯一。姓名全拼、重名尾加序号（li ran、li ran2）
+        displayName:
+          type: string
+          description: 显示名，可重名
+        deptId: { type: string }
+        deptPath:
+          type: string
+          description: 部门完整路径，如 技术中心 / 软件开发部 / 二组
+        position:
+          type: string
+          description: 岗位名片（纯显示字段，不带任何权限）
+        status:
+          type: string
+          enum: [enabled, disabled]
+        roles:
+          type: array
+          items: { $ref: "#/components/schemas/RoleRef" }
+        createdAt: { type: string, format: date-time }
+        lastLoginAt: { type: string, format: date-time, nullable: true }
+
+    UserCreate:
+      type: object
+      required: [username, displayName, deptId, roleIds]
+      properties:
+        username: { type: string }
+        displayName: { type: string }
+        deptId: { type: string }
+        position: { type: string }
+        roleIds:
+          type: array
+          items: { type: string }
+        password:
+          type: string
+          description: 缺省时后端生成随机初始口令，响应一次性返回明文
+
+    UserUpdate:
+      type: object
+      properties:
+        displayName: { type: string }
+        deptId: { type: string }
+        position: { type: string }
+        roleIds:
+          type: array
+          items: { type: string }
+
+    Role:
+      type: object
+      required: [id, name, permissions, builtin, userCount]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        permissions:
+          type: array
+          items: { type: string }
+          description: 权限点集合（枚举进契约公共模型，无独立接口）
+        builtin:
+          type: boolean
+          description: 内置角色（系统管理员）不可删
+        userCount: { type: integer }
+
+    Dept:
+      type: object
+      required: [id, name, path]
+      properties:
+        id: { type: string }
+        parentId: { type: string, nullable: true }
+        name: { type: string }
+        path:
+          type: string
+          description: 完整路径，如 技术中心 / 软件开发部 / 二组
+        sortOrder: { type: integer }
+        userCount: { type: integer }
+
+    DeptNode:
+      allOf:
+        - $ref: "#/components/schemas/Dept"
+        - type: object
+          properties:
+            children:
+              type: array
+              items: { $ref: "#/components/schemas/DeptNode" }
+
+    FileRef:
+      type: object
+      required: [id, name, size]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        size: { type: integer }
+        contentType: { type: string }
+
+    Message:
+      type: object
+      required: [id, fromUser, text, sentAt]
+      properties:
+        id: { type: string }
+        fromUser:
+          type: object
+          properties:
+            id: { type: string }
+            displayName: { type: string }
+        text:
+          type: string
+          description: 纯文本
+        attachments:
+          type: array
+          items: { $ref: "#/components/schemas/FileRef" }
+        sentAt: { type: string, format: date-time }
+        readAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: 收件视角：本人已读时间
+        readCount:
+          type: integer
+          description: 发送视角：已读人数
+        recipientCount:
+          type: integer
+          description: 发送视角：收件总人数
+
+    MessageSend:
+      type: object
+      required: [recipientIds, text]
+      properties:
+        recipientIds:
+          type: array
+          items: { type: string }
+          maxItems: 500
+        text:
+          type: string
+          maxLength: 5000
+        attachmentIds:
+          type: array
+          maxItems: 5
+          items: { type: string }
+
+    LoginLog:
+      type: object
+      required: [id, username, success, at]
+      properties:
+        id: { type: string }
+        username: { type: string }
+        displayName: { type: string }
+        ip: { type: string }
+        success: { type: boolean }
+        reason:
+          type: string
+          description: 失败原因（中文），如 口令错误、验证码错误、已锁定
+        at: { type: string, format: date-time }
+
+    ChangeLog:
+      type: object
+      required: [id, actor, action, target, at]
+      properties:
+        id: { type: string }
+        actor:
+          type: object
+          properties:
+            id: { type: string }
+            displayName: { type: string }
+        action:
+          type: string
+          description: 中文动作，如 授予角色、变更参数
+        target:
+          type: string
+        detail: { type: string }
+        at: { type: string, format: date-time }
+
+    DashboardSummary:
+      type: object
+      properties:
+        counts:
+          type: object
+          properties:
+            users: { type: integer }
+            roles: { type: integer }
+            depts: { type: integer }
+        recentLogins:
+          type: array
+          items: { $ref: "#/components/schemas/LoginLog" }
+        settingsOverview:
+          type: object
+          additionalProperties: true
+          description: 当前参数速览（按查看者权限裁剪）
+
+    Captcha:
+      type: object
+      required: [token, imageBase64]
+      properties:
+        token:
+          type: string
+          description: 一次性令牌，登录时回传
+        imageBase64:
+          type: string
+
+    Me:
+      type: object
+      description: 一次返回前端所需的全部身份信息
+      required: [id, username, displayName, roles, permissions, preference]
+      properties:
+        id: { type: string }
+        username: { type: string }
+        displayName: { type: string }
+        deptPath: { type: string }
+        position: { type: string }
+        roles:
+          type: array
+          items: { $ref: "#/components/schemas/RoleRef" }
+        permissions:
+          type: array
+          items: { type: string }
+          description: 权限点全量集合；前端路由表按此过滤菜单与按钮
+        preference:
+          $ref: "#/components/schemas/Preference"
+        mustChangePassword:
+          type: boolean
+          description: 首登强制改密标记（存库；重启丢会话不丢标记）
+
+  responses:
+    Unauthorized:
+      description: 未登录或会话已作废
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: 已登录但无权限点（后端兜底拒绝）
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: 资源不存在
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    BadRequest:
+      description: 参数或业务校验失败（message 中文给原因与修法）
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    Size:
+      name: size
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 20 }
+    Sort:
+      name: sort
+      in: query
+      schema: { type: string }
+    Keyword:
+      name: keyword
+      in: query
+      schema: { type: string }

@@ -6881,4 +6881,320 @@ API 与令牌。）
 
 | 项 | 原因 |
 |---|---|
-| `docs-dev/audit-motion.md` | 审计工作文档，内容已并入本条目对应的立项存档（按其文档头约定销项） | 
+| `docs-dev/audit-motion.md` | 审计工作文档，内容已并入本条目对应的立项存档（按其文档头约定销项） |
+
+## 2026-12-10 · adminV1数据宇宙与范围裁定
+
+**依据存档**：[archive/2026-12-10-adminV1数据宇宙与范围裁定.md](archive/2026-12-10-adminV1数据宇宙与范围裁定.md)
+
+### 新增
+
+| 项 | 作用 |
+|---|---|
+| `docs-dev/archive/2026-12-10-adminV1数据宇宙与范围裁定.md` | adminV1 专项第一轮存档（四批）：一批——演示/正式双模式、v1 范围（平台域 + 站内信，业务域不进）、两级权限模型、宇宙规则（人物池/组织三层/审计种子/日期锚点/hint/恢复初始）、反清单、审批线定位；二批——技术地基（服务端会话非 JWT、会话作废三规则、Flyway、统一 API 形态、下载鉴权、离线重置、菜单前端过滤、上传 id 制、MSW mock、轮询兼心跳）与用户界面偏好（存账号、品牌色默认槽）；三批——页面清单与装配形态（**四类型标注**、左树右表、用户详情整页对账单风格、站内信双视角、交互约定、框架联动批次五件）；四批——接口清单裁定要点（40 条按域、轮询 30 秒、登录名规则、demo 权限点分配、真源 = contract/ yaml）；27 条否掉项含审批全进、层级发送规则、JWT、孔乙己入宇宙、hover 竖条、详情用抽屉、接口清单进参考文档等 |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `docs-dev/DEVELOPMENT-ADMIN.md` §5 | 新增「演示 / 正式双模式」数据形态块（demo 种子 / 正式干净初始化，开关留配置层与高危档同级） |
+| `docs-dev/DEVELOPMENT-ADMIN.md` §4 | 技术基线表新增：会话（服务端会话非 JWT + 三条作废规则）、Flyway、口令哈希/CSRF、API 形态（统一前缀/错误/分页/防重/ISO8601）、契约 mock（MSW）；接缝行更新（contract/ 目录、MSW、契约对账）；前端行更新（路由表前端持有 + 权限点过滤） |
+| `docs-dev/DEVELOPMENT-ADMIN.md` §6 | 新增第 11–13 条（下载走鉴权流式接口、写操作防重与分页上限、运行日志与审计分离且禁敏感信息）；原口令豁免条顺延为第 14 条、元规则第 15 条 |
+| `docs-dev/DEVELOPMENT-ADMIN.md` §8 | 全节回填（第一批产出）：8.1 功能范围（平台域清单含组织维护/审计 CSV/个人中心、业务域不进）、8.2 权限模型（两级颗粒度、岗位不带权限、行级不进）、8.3 双模式、8.4 站内信边界（权限点发信 / 纯文本+附件 / 强制已读回执 / 就近折叠）、8.5 演示数据宇宙（人物池映射表、组织树三层、审计种子、日期锚点、hint 规则、恢复初始）、8.6 反清单；「明确后移」新增审批线+审批单（v1.x 薄形态）与站内信 WebSocket/富文本两行 |
+| `docs-dev/DEVELOPMENT-ADMIN.md` §8 第二批 | 新增 8.7 契约公共约定（me 返回内容、登录名/显示名、上传 id 制、离线重置）、8.8 用户界面偏好（存账号、品牌色默认槽）；8.4 轮询 30 秒兼会话心跳；8.5 demo 权限点分配；「待专项」收窄为 contract 落盘随脚手架轮 |
+| `docs-dev/DEVELOPMENT-ADMIN.md` §8 第三四批 | 新增 8.9 页面清单与装配约定（11 页按列表/表单/**详情**/面板四类型标注、用户管理左组织树右表、**用户详情整页 `/users/:id` 对账单风格规约七条 + 读进详情页改用抽屉 + 登录痕迹按权限裁剪**、站内信双视角页签+回执弹窗挂行、外壳顶栏四件、交互约定含抽屉 480px/窄屏全宽贴底、行反馈框架自带明示、框架联动批次前置）、8.10 接口域清单（40 条按域 + 关键约定：无物理删除/删除拒绝条件/改密全会话作废/轮询 30 秒写死/权限点枚举无接口/登录名全拼规则/demo 权限点分配；逐条真源 = contract/ yaml）；§11 快照更新（三四批裁定 + 框架联动批次五件 + 待专项清零） |
+| `docs-dev/DEVELOPMENT-ADMIN.md` §11 | 快照更新（四批裁定全貌、框架联动批次五件、待专项清零、脚手架轮动作清单） |
+| `AGENTS.md` §5 + 待办 | 快照更新（adminV1 专项第一轮四批裁定与当前状态）；待办优先级 2 新增第 8 条「Admin 倒逼的框架联动批次」五件；发布路线图句更新（框架批次先于 admin 页面层） |
+
+### 删除
+
+| 项 | 原因 |
+|---|---|
+| （无） | 本轮纯文档，无删除项 |
+
+## 2026-12-10 · admin脚手架轮
+
+**依据存档**：[archive/2026-12-10-admin脚手架轮.md](archive/2026-12-10-admin脚手架轮.md)
+
+### 新增
+
+| 项 | 作用 |
+|---|---|
+| `qingluan-admin/contract/` | OpenAPI 3.1 契约 40 条全量落盘（主文件 + components 公共模型 + paths 十域，12 文件）；权限点以 x-permission 标注每条操作；redocly bundle 校验全绿（跨文件 $ref 全解析）。修两处落盘即发现的自造错（跨文件相对路径、孤立 path 项） |
+| `qingluan-admin/server/` | Spring Boot 3.5.16 Maven 工程：主类、启动自检骨架（数据库 / 数据目录检查，中文报错）、安全骨架占位（认证轮替换）、SPA 回退、`/api/health` 探针、集成测试骨架（mem H2）、application{,-demo,-prod}.yml（ISO8601 口径、日志轮转、prod 全环境变量）、Flyway 目录 + mvnw wrapper |
+| `qingluan-admin/web/` | Vue 3 + pinia + vue-router + 青鸾UI 工程：路由表（前端持有、每页权限点 meta）、auth store（me / 权限点判断）、fetch 统一中文错误封装、登录 / 工作台 / 通用占位三页、MSW mock 骨架（宇宙子集手写数据）；`npm install + vue-tsc + vite build` 全绿 |
+| `qingluan-admin/start-demo.cmd|.sh`、`README.md` | 一键启动脚本（demo profile）；公开说明（快速开始 / 换皮四配置点 / 开发模式） |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `qingluan-admin/server/pom.xml` | 首编译自造缺陷修复：补 `spring-boot-starter-jdbc`（缺它 DataSource 自动配置条件不满足，无 DataSource bean，集成测试上下文起不来）；补依赖后 `mvn test` 全绿（JDK 21.0.13 本机安装，winget + 用户级 JAVA_HOME） |
+| `docs-dev/DEVELOPMENT-ADMIN.md` | §4 Spring Boot 钉版行更新（3.5.16）；§11 快照重写（脚手架轮状态 + 首编译通过 + 待办：建表轮、认证轮、CI、框架批次六件） |
+| `AGENTS.md` | §5 快照新增脚手架轮完成段（含首编译通过、框架批次增至六件）；待办第 8 条补 ⑥（npm 包 types 死指针——exports 声明的声明目录在发布产物缺失，admin 垫片过关） |
+| `.gitignore` | 新增 admin 构建产物条目（web/node_modules、web/dist、server/target、server/data 等） |
+
+### 删除
+
+| 项 | 原因 |
+|---|---|
+| （无） | 本轮纯新增脚手架，无删除项 |
+
+## 2026-12-11 · admin建表轮
+
+**依据存档**：[archive/2026-12-11-admin建表轮.md](archive/2026-12-11-admin建表轮.md)
+
+### 新增
+
+| 项 | 作用 |
+|---|---|
+| `server/src/main/resources/db/migration/V1__baseline.sql` | 基线十表：dept / users / role + role_permission + user_role / file / message + message_recipient / audit_login + audit_change / settings / app_meta；RBAC 规范化、审计无删改语义、偏好内联、上传底盘随机存储名 |
+| `server/src/main/resources/db/demo/V900__demo_seed.sql` | 宇宙种子（仅 demo location）：九人物 / 五角色（新增单能力「消息发布员」）/ 十二部门 / 四消息七收件行（含强制已读回执状态）/ 九登录审计（含失败限流演示）/ 一授权变更 / 五业务参数；日期相对首启倒推、锚点写 app_meta；种子人物统一演示口令 bcrypt 实算、admin 行占位哈希（真实口令由认证轮首启发放）；日期函数 H2 原生（实测 MySQL 方言 DATE_FORMAT 在 H2 不存在，错误 90022） |
+| `server/src/test/java/com/qingluan/admin/SeedUniverseTest.java` | 种子机器验证：八项计数断言（9/5/12/4/7/9/1/5），种子漂移即红灯；`mvn test` 两测试全绿 |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `server/src/main/resources/application-demo.yml` | Flyway 双 location：db/migration（与 prod 共用）+ db/demo（仅 demo；prod 显式单 location 排除种子） |
+| `docs-dev/DEVELOPMENT-ADMIN.md` §11 | 快照重写（建表轮完成 + 待办：认证轮、恢复初始接口、CI、框架批次六件） |
+| `AGENTS.md` §5 | 快照新增建表轮完成段 |
+
+### 删除
+
+| 项 | 原因 |
+|---|---|
+| （无） | 本轮纯新增建表与种子，无删除项 |
+
+## 2026-12-11 · admin认证轮
+
+**依据存档**：[archive/2026-12-11-admin认证轮.md](archive/2026-12-11-admin认证轮.md)
+
+### 新增
+
+| 项 | 作用 |
+|---|---|
+| `server/.../security/SessionStore.java` | 服务端会话存储：不透明令牌、单会话挤旧、滑动空闲过期、revokeAllForUser（改密/停用/角色变更三规则的机器接口）；会话带权限点快照 |
+| `server/.../security/TokenAuthFilter.java` | 会话认证过滤器：cookie 校验 + 权限点填入 SecurityContext + CSRF 纵深第二道（写方法自定义头）+ 空闲超时读业务参数表（后台改即时生效） |
+| `server/.../auth/`（AuthService / AuthController / DemoHintController / LoginRateLimiter / PasswordPolicy / CaptchaService） | 登录（限流 15 分钟窗 5 次、验证码开关即时生效、防枚举同文案、审计全接线）、登出、me（权限点+偏好+首登标记一次返回）、改密（固定复杂度规则 ≥10 位四类字符、全会话作废含当前、审计）、自绘图形验证码（一次性 5 分钟防重放）、demo hint（种子账号 + 固定演示口令 + admin 指引） |
+| `server/.../config/SecurityConfig.java` | 安全骨架替换：STATELESS、公开面收敛四接口、@EnableMethodSecurity 兜底就绪、BCrypt |
+| `server/.../common/`（ApiException / GlobalExceptionHandler） | 统一错误出口：{code, message 中文} 一种形状（业务 40x / 权限 403 / 会话 401 / 校验 / 500） |
+| `server/.../bootstrap/AdminBootstrap.java` | 首启发放：随机 12 位四类口令 → bcrypt 写回 admin + 首登强制改密标记 → 写 data/admin-password.txt + 打印控制台（双通道）→ app_meta 标记不再重发 |
+| `server/src/test/java/.../AuthFlowIntegrationTest.java` | 认证主干 11 项断言（CSRF / hint / 登录 / me / 失败审计 / 限流锁定 / 单会话挤旧 / 改密全流程 / 停用 / 验证码开关 / 首启发放），`mvn test` 13 测试全绿 |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `qingluan-admin/contract/` | 升 0.2.0：+`/auth/demo-hint`（x-demo-only 语义以 @Profile 实现机器边界）；redocly 校验全绿 |
+| `server/.../bootstrap/StartupCheckRunner.java` | @Order(10) 显式先行（口令发放 @Order(20) 在自检之后） |
+| `docs-dev/DEVELOPMENT-ADMIN.md` §11 | 快照重写（认证轮完成 + 待办：用户管理轮、其余域、前端接线轮、CI、框架批次六件） |
+| `AGENTS.md` §5 | 快照新增认证轮完成段 |
+
+### 删除
+
+| 项 | 原因 |
+|---|---|
+| `server/.../config/SecuritySkeletonConfig.java` | permitAll 占位被真实认证实现替换（本轮新增 SecurityConfig） |
+
+- 
+
+### 删除
+
+-
+
+## 2026-12-11 · admin用户管理轮
+
+**依据存档**：[archive/2026-12-11-admin用户管理轮.md](archive/2026-12-11-admin用户管理轮.md)
+
+### 新增
+
+| 项 | 作用 |
+|---|---|
+| `server/pom.xml`（MP 引入） | MyBatis-Plus 3.5.19：starter + **mybatis-plus-jsqlparser 独立构件**（3.5.9 起分页插件拆包，缺它编译不过——实测抓出） |
+| `server/.../config/MybatisPlusConfig.java` + `entity/`（User / Dept / Role）+ `mapper/`（五个 Mapper，join 聚合走 SQL 注解） | MP 接线：@MapperScan、分页插件、实体三件 |
+| `server/.../common/`（AuditService / RandomPasswords） | 审计出口统一（change / login 两口径）；随机口令生成共用（新增 / 重置 / 首启发放一处实现） |
+| `server/.../user/`（UserService / UserController） | 用户域 7 条接口：列表（部门含下级 / 状态 / 关键词筛选）、详情、新增（一次性口令 + 首登标记）、编辑、启停（作废会话 + 自守卫）、重置密码（作废 + 审计）、改角色（作废 + 审计 + 自守卫）；@PreAuthorize 逐条 |
+| `server/.../org/`（OrgService / OrgController） | 组织域 4 条接口：树（登录即可）、增（三层上限）、改（防环 + 子树超层校验）、删（有人 / 有子级分码拒绝）；审计全接线 |
+| `server/src/test/java/.../UserOrgIntegrationTest.java` | 9 项断言（独立测试库 userorgtest 隔离套件状态）：权限兜底 403 实测、双筛选、一次性口令 E2E、停用 / 改角色会话作废实测、自守卫、组织 CRUD 五防线、挪部门路径更新 |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `server/.../auth/AuthService.java` | 迁移 MyBatis-Plus（用户 / 角色查询走 mapper，行为等价，AuthFlow 11 项全绿背书）；审计出口换 AuditService |
+| `server/.../bootstrap/AdminBootstrap.java` | 随机口令生成换共用 RandomPasswords |
+| `docs-dev/DEVELOPMENT-ADMIN.md` §11 | 快照重写（用户管理轮完成 + 待办：其余域、前端接线轮、CI、框架批次六件） |
+| `AGENTS.md` §5 | 快照新增用户管理轮完成段 |
+
+### 删除
+
+| 项 | 原因 |
+|---|---|
+| （无） | 本轮无删除项 |
+
+## 2026-12-11 · admin实现轮
+
+**依据存档**：[archive/2026-12-11-admin实现轮.md](archive/2026-12-11-admin实现轮.md)
+
+### 新增
+
+| 项 | 作用 |
+|---|---|
+| `server/.../settings/`（Service / Controller / ResetDemoController / DemoResetService） | 设置读改（未知键 400 + 审计）+ 恢复初始接口（@Profile demo 交付版 404）：作废全会话 → FK 逆序清 13 表 → classpath 重跑 V900（锚点重置）→ 清 uploads → 口令重发（软重装） |
+| `server/.../audit/AuditController.java` | 登录 / 变更两分页（筛选）+ CSV 导出（UTF-8 带 BOM，Excel 直开不乱码） |
+| `server/.../profile/`（ProfileService / ProfileController） | 资料读改、头像引用、界面偏好持久化（枚举校验，存用户账号） |
+| `server/.../dashboard/DashboardController.java` | 工作台聚合一条，审计块 / 参数速览按权限裁剪（无权限给空集） |
+| `server/.../message/`（Service / Controller / Message 实体 / 两个 Mapper） | 站内信全链路：双视角分页、发送（收件人 ≤500 / 文本 ≤5000 / 附件 ≤5 校验）、读信即写强制回执、回执名单、全部 / 批量已读、软删、未读数兼心跳 |
+| `server/.../file/`（FileService / FileController / StoredFile 实体 / FileMapper） | 上传底盘（扩展名白名单 10 类、大小读业务参数、年月目录随机存储名）+ 鉴权流式下载（RFC 5987 文件名） |
+| `server/src/main/resources/db/migration/V2__message_attachment.sql` | 消息附件引用表——建表轮遗漏按「结构演进只增脚本」补上（Flyway 增量首次演习） |
+| `server/src/test/java/.../DomainIntegrationTest.java` | 六域 6 项断言（独立测试库 domaintest，恢复初始固定最后跑），含恢复初始 E2E |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `server/.../security/SessionStore.java` | 新增 revokeAll()（恢复初始后作废全部会话） |
+| `server/.../bootstrap/AdminBootstrap.java` | 发放逻辑提炼 issueIfNeeded() 公开方法（首启与恢复初始共用） |
+| `server/.../settings/DemoResetService.java` | 种子脚本 classpath 加载（jar 内可用）+ FK 逆序 CLEAN_ORDER 含 V2 新表 |
+| `docs-dev/DEVELOPMENT-ADMIN.md` §11 | 快照重写（后端全域收官 + 待办仅剩前端接线轮 / CI / 框架批次） |
+| `AGENTS.md` §5 | 快照新增实现轮完成段 |
+
+### 删除
+
+| 项 | 原因 |
+|---|---|
+| （无） | 本轮无删除项 |
+
+## 2026-12-11 · admin前端接线轮
+
+**依据存档**：[archive/2026-12-11-admin前端接线轮.md](archive/2026-12-11-admin前端接线轮.md)
+
+### 新增
+
+| 项 | 作用 |
+|---|---|
+| `web/src/layouts/ShellLayout.vue` | 后台外壳：UiSideNav 三态（菜单由路由表 + 权限点过滤，navigate 接 router.push）+ 顶栏（面包屑 / 铃铛未读 30 秒轮询兼心跳 / 用户名 / 退出）+ 内容区 |
+| `web/src/pages/LoginPage.vue`（重写） | 登录真实现：三态（登录 → 强制改密 → 回登录）——mustChangePassword=true 原地切改密表单（新口令 + 策略 hint），提交后全会话作废回登录页用新口令重登；demo hint 含 admin + 实际口令（后端读发放文件返回，仅 demo profile）；验证码自适应（AUTH_CAPTCHA_INVALID 驱动）；错误中文透传 |
+| `web/src/pages/DashboardPage.vue`（重写） | 工作台装配：三计数 + 最近登录表 + 参数速览（后端按权限裁剪） |
+| `web/src/pages/UsersPage.vue`（重写） | 用户管理装配：左组织树（UiTree）+ 右用户表（UiDataTable）+ 部门含下级筛选 + 关键词搜索 + 新增 / 编辑抽屉（角色勾选）+ 启停 + 重置密码弹窗（一次性明文）+ 分页 |
+| `web/src/pages/MessagesPage.vue`（重写） | 站内信装配：双视角页签、读信抽屉（打开即写回执）、回执弹窗（已读 / 未读名单）、发送抽屉（选人目录，无目录权限诚实降级）、软删 |
+| `web/src/pages/SettingsPage.vue`（重写） | 设置装配：动态参数表单（保存即时生效）+ 恢复初始按钮（仅 demo 构建，UiModal 确认后回登录页） |
+| `web/src/api/client.ts`（重写） | 统一错误解析 + `onUnauthorized` 订阅（返回退订函数）+ `postForm` multipart |
+| `web/src/stores/auth.ts` | +ensureMe（路由守卫只探一次）+reset |
+| `web/src/router/index.ts`（重写） | 外壳嵌套路由 + 登录守卫（未登录带原地址跳登录、已登录回工作台、页面权限点不足进 403） |
+| `web/src/ui-standards.d.ts` | 类型垫片全量声明补全：UiIcon / UiCard / UiPageHead / UiBrandPicker / UiDarkModeToggle / UiIconButton / UiTextarea / UiTabs / UiPagination / UiSwitch / UiDescList / DescItem / SideNavItem；UiPageHead 运行时被当原生元素渲染（与 types 死指针同源）——工作台页头先用朴素标题兜底，联动批次修复后换回 |
+| `web/src/pages/SettingsPage.vue`（重写） | 裸 input 换 UiSwitch（布尔参数）/ UiInput（文本参数），组件自带 label + hint；表单口径「待提交」与框架开关语义的偏差以注释存档 |
+| `web/src/pages/MessagesPage.vue` | 裸页签换 UiTabs、裸 textarea 换 UiTextarea；删自造页签 CSS 与死 switchBox 函数 |
+| `web/src/pages/UsersPage.vue` | 自造分页按钮换 UiPagination |
+| `web/src/pages/DashboardPage.vue`（重写） | 裸 dl 换 UiDescList、section 换 UiCard、UiPageHead 因包产物缺口先用朴素标题兜底 |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `web/src/layouts/ShellLayout.vue` | **走查修复 ④（导航整页加载）**：菜单项带 href 被组件渲染成 `<a>` 且不拦默认跳转，点菜单即整页加载——改为项不带 href（按钮形态），navigate 按 id 查路径 router.push，外壳常驻只换内容区 |
+| `server/.../auth/AuthService.java` + `mapper/RoleMapper.java` | **走查修复 ⑥（真机浏览器）**：demo hint 角色全显示「普通员工」——对照表按 user_id 分组、查找却用 username（叠加 H2 别名小写化）；修正后浏览器实测角色正确（人事专员/安全审计员/消息发布员） |
+| `web/src/pages/MessagesPage.vue` | **走查修复 ⑦**：页面级空态文案与 UiDataTable 内建空态重复——删页面级文案 |
+| `web/src/layouts/ShellLayout.vue` | **走查修复 ③（视觉三连）**：品牌区接**青鸾真 logo**（双 img 彩版/反白 + 深色两半覆盖，口径照文档站 DocsSidebar；素材 = docs/demo/ 两支 SVG 入 public/）；菜单六项配内置图标（dashboard/users/shield/mail/history/settings，名经 UI_ICONS 清单核验）；顶栏文字按钮换无边框 UiIconButton（bell/user/logout，未读徽标叠 bell 上 + --solid-ring 轮廓） |
+| `web/src/layouts/ShellLayout.vue`（重写） | **走查修复 ②：第一版外壳为自绘 flex，违反自家壳子规矩**（侧栏不满高 / 顶栏与品牌区不同高 / 无页脚 / 硬编码颜色深浅割裂）。照「后台外壳」区块装配骨架重写：100dvh + grid 高度链配方、UiSideNav responsive 三态（抽屉把手侧栏外）、顶栏 --topbar-h 同高 + UiBrandPicker/UiDarkModeToggle 三件套、内容区独立滚动、页脚压底、UiIcon 把手；全部颜色改令牌 |
+| `web/src/api/client.ts` | **走查修复 ①（首次真机）**：fetch 封装漏发 CSRF 自定义头，登录被过滤器 403 拦截（后端行为正确、中文报错正常显示）——全部请求统一携带 `X-Requested-With`；头合并顺序锁定（init 不可覆盖凭据与安全头） |
+| `web/src/pages/`（四页 + 登录页） | 硬编码颜色全部换令牌（--border-subtle / --text-secondary / --text-muted / --color-primary / --color-error-main / --surface-card / --surface-subtle），深浅模式自洽 |
+| `web/src/ui-standards.d.ts` | 类型垫片补全：UiIcon / UiCard / UiPageHead / UiBrandPicker / UiDarkModeToggle + SideNavItem |
+| `web/src/main.ts` | MSW 引导移除（mock 目录删除、msw 依赖卸载）——切真后端 |
+| `web/src/App.vue` | UiToast 挂载 + 401 统一出口订阅（清登录态带原地址跳登录） |
+| `server/src/main/resources/application.yml` + `web/vite.config.ts` + `qingluan-admin/README.md` | **端口钉 8090**（8080 被本机 IIS 站点占用，探针打到 IIS 404 的迷惑现场实测） |
+| `server/.../AdminApplication.java` | 启动端口预检：绑定失败中文报错给三条修法（把本次故障变成承诺的样例） |
+| `docs-dev/DEVELOPMENT-ADMIN.md` §11 | 快照重写（前端接线轮完成 / E2E 烟雾通过 / 四页占位待续批 / 契约缺口两处记账） |
+| `AGENTS.md` §5 | 快照新增前端接线轮完成段 |
+
+### 删除
+
+| 项 | 原因 |
+|---|---|
+| `web/src/mock/`、msw 依赖 | 后端实现完成，mock 退役（裁定：退役就删干净，不留回退两套数据源） |
+
+## 2026-12-11 · 框架组件对标分析
+
+**依据存档**：[archive/2026-12-11-框架组件对标分析.md](archive/2026-12-11-框架组件对标分析.md)
+
+### 新增
+
+- 
+
+### 修改
+
+- 
+
+### 删除
+
+-
+
+## 2026-12-11 · 框架联动批次实施（v3.11.0）
+
+**依据存档**：[archive/2026-12-11-框架联动批次实施.md](archive/2026-12-11-框架联动批次实施.md)
+（同日另有对标分析存档：`2026-12-11-框架组件对标分析.md`，其实施部分由本轮落地，
+其中「现状」两处过期——UiPopover items 模式已是菜单语义、UiPagination 页码组已存在——
+本轮核对后收敛范围，未新建 UiDropdownMenu、未改 UiPagination。）
+
+### 新增
+
+| 位置 | 内容 |
+|---|---|
+| `src/vue/components/UiBadge.vue` | 状态标签，六档语气，样式复用 `.tag` 类 |
+| `src/vue/components/UiSeparator.vue` | 分割线，横向 `<hr>` / 纵向 `role="separator"` |
+| `src/vue/components/UiAlert.vue` | 行内提示四档语气，error 打断播报，图标自动，`#actions` 动作区 |
+| `src/vue/components/UiScrollArea.vue` | 细轨滚动条 + region 键盘可达（传 label 才有） |
+| `src/styles/tokens.css` | 侧栏独立令牌族五槽（默认引用语义令牌，观感零变化）；`--chart-1..5`（引用语义色）；`--content-max: 1440px` |
+| `src/styles/layout.css` | `.divider--v` 竖向分割线 |
+| `src/styles/components.css` | `.alert` 族（语义四档 bg/text 配对）；`:where(.alert__actions) :where(.btn)` 兜默认墨（深色实测 2.96:1 → 修复，:where 归零特异性不抢变体） |
+| `src/styles/components-structure.css` | `.scroll-area` 族；`.card__head / __heading / __desc / __actions` 结构化头部；侧栏内部类改引 sidebar 令牌族 |
+| `docs-dev/components/{badge,separator,alert,scroll-area}.md` | 四份组件页（六段齐全） |
+| `docs/src/docs/demos/Demo{Badge,Separator,Alert,ScrollArea}.vue` | 四个演示岛；DemoAlert 的重试按钮接真实交互（error→success 翻转，走查抓出「能点必须真能点」违例后补） |
+| `src/vue/__tests__/{badge,separator,alert,scroll-area}.spec.ts` | 四份单测；card/drawer spec 追加结构化头部与 xl 档 |
+| `DEVELOPMENT.md` §6 | build 链序规矩：`build:types` 必须排在 `vite build` 之后（清 outDir），types 死指针的根因成文 |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `src/styles/components-overlay.css` | 抽屉桌面档 md 380→480、lg 520→560、新增 xl=600；窄屏 ≤640px 整体改贴底 bottom sheet（86dvh 封顶、顶角 12px、sheet 动画） |
+| `src/vue/components/UiDrawer.vue` | `DrawerSize` 加 `"xl"` |
+| `src/vue/components/UiCard.vue` | `description` 属性 / `#description` / `#actions`；头部三件都不传时 DOM 不变 |
+| `src/vue/components/UiDataTable.vue` + `table-context.ts` | `DataTableColumn.width` 列宽提示；操作列约定进组件页 |
+| `src/vue/index.ts` | 四件新组件导出（含类型） |
+| `package.json` | `build` 追加 `build:types`（排最后）；版本 3.11.0 |
+| `docs/src/docs/demos/DemoBlockShell.vue` + `docs/block-shell.html` | 内容区容器查询排宽配方（两处同源过 check-blocks） |
+| `docs/src/docs/demos/DemoDataTable.vue` + `DemoExtras.ts` | `actions` 变体（UiBadge 状态列 + 操作列 + 行内菜单） |
+| `docs/charts.html` | 图表色板两处旧结论改写：五槽令牌为 ≤5 系列默认路径，六色候选值保留 |
+| `docs-dev/components/{card,data-table,drawer}.md` | 三页同步加深内容 |
+| `README.md` / `ARCHITECTURE.md` / `starter/package.json` / `docs/index.html` / `docs/src/docs/site.ts` | 安装命令与版本号 v3.11.0 |
+
+### 删除
+
+- 无（admin 的 ui-standards.d.ts 垫片等 admin 钉 v3.11.0 后由接线轮删）。
+
+## 2026-12-12 · 走查回访修复（并入未发布的 v3.11.0）
+
+**依据存档**：[archive/2026-12-12-走查回访修复.md](archive/2026-12-12-走查回访修复.md)
+（维护者真机查看 v3.11.0 后回访四点，逐条讨论后落地，不发新号。）
+
+### 新增
+
+- 无
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `docs-dev/components/scroll-area.md` | ② 基础用法改「父容器限定」主例（flex 剩余空间 + min-height:0）；写明演示的 max-height 是舞台需要。组件不动 |
+| `src/styles/components-structure.css` | 卡片头部：动作区 `margin-top: -2px` 中心对齐标题行（28px 行 vs 32px 控件的机制）；副题 `margin-bottom: space-3` 与正文拉开分组间距。标题色核实已用 `--text-heading`（文字梯度顶档）不动 |
+| `docs/src/docs/demos/DemoDataTable.vue` | 操作列触发器根因修复：内容误放默认插槽（items 模式下是面板内容），触发器成了空按钮——改为 `#trigger` 放裸 UiIcon + `class="icon-btn icon-btn--sm"` 挂 Popover 根（32px ghost） |
+| `docs-dev/components/data-table.md` | 操作列示例同步规范触发器写法 + 警示注释 |
+| `src/styles/components-overlay.css` | 抽屉与模态窄屏贴底块 `100vw` → `100%`：实测 500px 视口（经典滚动条 15px）下面板右缘溢出可视区 15px，右顶角被滚动条盖成直角；vw 含滚动条宽而 fixed 包含块不含（机制进存档） |
+| `docs/src/docs/demos/DemoScrollArea.vue` + 注册 + `scroll-area.md` | ② 基础用法补渲染演示 `scroll-area-shell`（壳定高 + 头部固定 + 滚动区 flex 拿剩余）——维护者指出「有代码没显示效果」；全量审计 59 页后仅此一处缺口（其余 ② 的效果在 ① 或片段不可渲染），不立「② 必须挂演示」的通用规矩 |
+| `DemoExtras.ts`（DemoCard head 变体）+ `card.md` | 维护者多轮回访打磨动作区：①「按钮还是大」——规格已到头（btn--sm 即文字按钮最小档，无 mini 档），体积感来自描边底色，改 `btn--text`，规矩成文：头部动作区用轻语气控件，描边/实心抢标题视觉；②「动作配图标」——改 `UiButton tone="text" size="sm" icon="columns"` 组件写法（raw button 换组件，icon 接线由组件保证），规矩补全：带文字的动作配图标，一排纯文字按钮显得乱 |
+
+### 删除
+
+- 无 

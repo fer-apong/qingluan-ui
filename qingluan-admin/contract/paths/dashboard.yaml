@@ -1,0 +1,15 @@
+summary:
+  get:
+    tags: [dashboard]
+    operationId: getDashboardSummary
+    summary: 工作台统计速览（聚合一条）
+    description: 登录即可；内容按查看者权限点裁剪（页面权限按 demo 权限点分配）。
+    security: [{ sessionCookie: [] }]
+    responses:
+      "200":
+        description: 速览数据
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/DashboardSummary" }
+      "401":
+        $ref: "../components.yaml#/components/responses/Unauthorized"

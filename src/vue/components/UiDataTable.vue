@@ -282,8 +282,14 @@ watch(totalPages, (n) => {
   }
 });
 
-/* ---- 列辅助 ---- */
+/* ---- 列辅助 ----
+   width 是提示值：auto 布局的表格把它当首选宽，内容更宽时仍会撑开。
+   操作列约定：columns 里放 { key: "actions", label: "操作",
+   align: "right", width: "96px" }，格子内容走 #cell-actions 插槽。 */
 function colStyle(col: DataTableColumn): Record<string, string> {
-  return col.align ? { "text-align": col.align } : {};
+  const style: Record<string, string> = {};
+  if (col.align) style["text-align"] = col.align;
+  if (col.width) style.width = col.width;
+  return style;
 }
 </script>

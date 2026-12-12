@@ -1,0 +1,57 @@
+settings:
+  get:
+    tags: [settings]
+    operationId: getSettings
+    summary: 读取业务参数组
+    description: 页面权限 page:settings。参数属切换三档的业务参数档（后台改、即时生效、存库）。
+    security: [{ sessionCookie: [] }]
+    x-permission: page:settings
+    responses:
+      "200":
+        description: 参数组（键值 + 中文名 + 说明）
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+                properties:
+                  value: { type: string }
+                  label: { type: string }
+                  description: { type: string }
+      "401":
+        $ref: "../components.yaml#/components/responses/Unauthorized"
+  put:
+    tags: [settings]
+    operationId: updateSettings
+    summary: 修改业务参数（即时生效）
+    description: 按钮权限 settings:edit。审计记录本次变更。
+    security: [{ sessionCookie: [] }]
+    x-permission: settings:edit
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: { type: string }
+    responses:
+      "200": { description: 已生效 }
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"
+resetDemo:
+  post:
+    tags: [settings]
+    operationId: resetDemoData
+    summary: 恢复初始数据（仅演示模式）
+    description: |
+      按钮权限 settings:resetDemo。**仅 demo 模式存在此端点，交付版 404**。
+      一键回到刚灌完种子的状态：清演示期产生的全部数据，恢复首登标记与
+      hint 口令显示，重置日期锚点为恢复当天，界面偏好回种子态。
+    security: [{ sessionCookie: [] }]
+    x-permission: settings:resetDemo
+    x-demo-only: true
+    responses:
+      "204": { description: 已恢复；当前会话一并作废，重新登录 }
+      "404":
+        $ref: "../components.yaml#/components/responses/NotFound"

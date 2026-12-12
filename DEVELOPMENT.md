@@ -280,6 +280,7 @@ scripts/             仓库自己的生成与校验脚本（不进使用方项�
 
 ```bash
 npm run dev               # 文档站开发服务
+npm run build             # typecheck → vite 构建 → build:types 产出 dist/vue/*.d.ts
 npm run build:docs        # 构建文档站到 dist-docs/（部署用这个，不是 vite build）
 npm run serve             # 用静态服务器预览构建产物
 npm run build:theme       # 重算色阶（改主色后必跑）
@@ -289,6 +290,12 @@ npm run check:all         # check + typecheck + 测试 + 视口回归（改完�
 npm run docs:new          # 建本轮存档 + 追加日志条目
 npm run gen:inventory     # 重新生成 §8 的组件清单
 ```
+
+**`build:types` 必须排在 `vite build` 之后**：vite 默认清空 outDir，
+先产出来的 `dist/vue/*.d.ts` 会被擦掉。这条链序曾是「types 死指针」
+的根因 —— package.json 的 types 入口声明了 `./dist/vue/index.d.ts`，
+但 build 链上没有任何一步产出它，使用方（严格 TS 工程）拿到 implicit
+any。构建顺序动过之后，去包里确认 `dist/vue/index.d.ts` 真的在。
 
 **部署文档站见 `docs/DEPLOY.md`**（nginx / Cloudflare Pages / Docker 三种配置）。
 两条硬约束写在那边，这里只指路：产物是纯静态、必须配根路径重定向；
@@ -498,7 +505,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 <!-- gen:inventory:start -->
 <!-- 由 npm run gen:inventory 生成，勿手改。新增组件后重跑。 -->
 
-58 个组件，58 个六段齐全，58 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
+62 个组件，62 个六段齐全，62 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
 
 **表单字段**
 
@@ -532,6 +539,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 | `UiPopover` | `popover.md` | ✓ | ✓ |
 | `UiTooltip` | `tooltip.md` | ✓ | ✓ |
 | `UiToast` | `toast.md` | ✓ | ✓ |
+| `UiAlert` | `alert.md` | ✓ | ✓ |
 | `UiTabs` | `tabs.md` | ✓ | ✓ |
 | `UiPagination` | `pagination.md` | ✓ | ✓ |
 
@@ -550,6 +558,8 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 | `UiSteps` | `steps.md` | ✓ | ✓ |
 | `UiStepTabs` | `step-tabs.md` | ✓ | ✓ |
 | `UiBackToTop` | `back-to-top.md` | ✓ | ✓ |
+| `UiSeparator` | `separator.md` | ✓ | ✓ |
+| `UiScrollArea` | `scroll-area.md` | ✓ | ✓ |
 | `UiDescList` | `desc-list.md` | ✓ | ✓ |
 | `UiTimeline` | `timeline.md` | ✓ | ✓ |
 | `UiCarousel` | `carousel.md` | ✓ | ✓ |
@@ -569,6 +579,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 | `UiCountdown` | `countdown.md` | ✓ | ✓ |
 | `UiNumberAnimation` | `number-animation.md` | ✓ | ✓ |
 | `UiProgress` | `progress.md` | ✓ | ✓ |
+| `UiBadge` | `badge.md` | ✓ | ✓ |
 
 **主题与语言**
 

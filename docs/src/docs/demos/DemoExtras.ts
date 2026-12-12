@@ -1,5 +1,5 @@
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref, type PropType } from "vue";
-import { registerIcons } from "@/vue";
+import { registerIcons, UiButton } from "@/vue";
 import IconWall from "./IconWall.vue";
 /* ⚠️ 演示图片必须 import，不能写成运行时字符串。
    `src: "../demo/hero-workspace.webp"` 这类写法 Vite 看不见 —— 它只处理
@@ -316,6 +316,7 @@ export const DemoCard = defineComponent({
         | "footer-note"
         | "rich"
         | "flush"
+        | "head"
       >,
       default: "basic",
     },
@@ -414,6 +415,19 @@ export const DemoCard = defineComponent({
             text: "入门型号，适合小团队",
             href: "#",
             interactive: true,
+          }),
+        ]);
+      }
+
+      /* 结构化头部：description 副题 + actions 动作区（admin 列表卡形态）。
+         传了头部三件之一才出现包裹层 —— 老用法的 DOM 不变。
+         动作区放轻语气控件：btn--text 无边框无底，不与标题抢视觉；
+         带文字的动作配图标（icon 属性）—— 一排纯文字按钮看着乱。 */
+      if (props.variant === "head") {
+        return h("div", { class: "cdemo__card-stage" }, [
+          h(UiCard, { title: "标准装", description: "适合团队日常使用，供应稳定" }, {
+            actions: () => h(UiButton, { tone: "text", size: "sm", icon: "columns" }, () => "对比"),
+            default: () => h("p", null, "正文跟在头部之后，间距由组件拉好。"),
           }),
         ]);
       }

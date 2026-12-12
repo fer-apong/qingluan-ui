@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 817
+    "total": 834
   },
   "groups": [
     {
@@ -1077,6 +1077,13 @@
           "selector": ".divider",
           "kind": "布局",
           "note": "分割线：页面级装配里给字段分组之间做轻分隔（表单页、设置页、详情页）。用类不用裸 hr —— 裸 hr 会吃到 UA 默认边框；语义仍是 <hr>，读屏当分隔符。配 .stack 使用时间距由 gap 出，不另加 margin。",
+          "file": "layout.css"
+        },
+        {
+          "name": "divider--v",
+          "selector": ".divider--v",
+          "kind": "布局",
+          "note": "竖向分割线（UiSeparator vertical / 工具栏内分组）。flex / grid 子项里自动拉满交叉轴（align-self: stretch）；高度不是自动给的 —— 容器要是有高度约束，线随行高走。",
           "file": "layout.css"
         },
         {
@@ -2239,6 +2246,83 @@
           "selector": ".empty__action",
           "kind": "组件",
           "note": "操作区：空状态要给出「现在能做什么」，否则用户只能干看着。用 flex 行接住「一个或两个动作」：多个按钮并排居中、间距统一，单个按钮时与文字居中的效果一致。",
+          "file": "components.css"
+        }
+      ]
+    },
+    {
+      "title": "行内提示（UiAlert）",
+      "kind": "组件",
+      "file": "components.css",
+      "classes": [
+        {
+          "name": "alert",
+          "selector": ".alert",
+          "kind": "组件",
+          "note": "",
+          "file": "components.css"
+        },
+        {
+          "name": "alert--info",
+          "selector": ".alert--info",
+          "kind": "组件",
+          "note": "",
+          "file": "components.css"
+        },
+        {
+          "name": "alert--success",
+          "selector": ".alert--success",
+          "kind": "组件",
+          "note": "",
+          "file": "components.css"
+        },
+        {
+          "name": "alert--warning",
+          "selector": ".alert--warning",
+          "kind": "组件",
+          "note": "",
+          "file": "components.css"
+        },
+        {
+          "name": "alert--error",
+          "selector": ".alert--error",
+          "kind": "组件",
+          "note": "",
+          "file": "components.css"
+        },
+        {
+          "name": "alert__icon",
+          "selector": ".alert__icon",
+          "kind": "组件",
+          "note": "",
+          "file": "components.css"
+        },
+        {
+          "name": "alert__body",
+          "selector": ".alert__body",
+          "kind": "组件",
+          "note": "图标 16px 高于一行的文字，顶部硬对齐会显得「浮」着 —— 下移 2px",
+          "file": "components.css"
+        },
+        {
+          "name": "alert__title",
+          "selector": ".alert__title",
+          "kind": "组件",
+          "note": "图标 16px 高于一行的文字，顶部硬对齐会显得「浮」着 —— 下移 2px",
+          "file": "components.css"
+        },
+        {
+          "name": "alert__text",
+          "selector": ".alert__title + .alert__text",
+          "kind": "组件",
+          "note": "有标题时正文与标题拉开一小档（reset 已清零默认外边距，不补会贴死）；无标题时正文就是第一行，不需要这条",
+          "file": "components.css"
+        },
+        {
+          "name": "alert__actions",
+          "selector": ".alert__actions",
+          "kind": "组件",
+          "note": "有标题时正文与标题拉开一小档（reset 已清零默认外边距，不补会贴死）；无标题时正文就是第一行，不需要这条",
           "file": "components.css"
         },
         {
@@ -4377,10 +4461,38 @@
           "file": "components-structure.css"
         },
         {
+          "name": "card__head",
+          "selector": ".card__head",
+          "kind": "组件",
+          "note": "结构化头部标题 / 副题在左，动作区（筛选、行内按钮、菜单）在右。没有头部三件时组件不渲染这层包裹，普通卡片的 DOM 与以前一致。",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "card__heading",
+          "selector": ".card__heading",
+          "kind": "组件",
+          "note": "结构化头部标题 / 副题在左，动作区（筛选、行内按钮、菜单）在右。没有头部三件时组件不渲染这层包裹，普通卡片的 DOM 与以前一致。",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "card__desc",
+          "selector": ".card__desc",
+          "kind": "组件",
+          "note": "副题：紧跟标题的一句「这是什么」，比正文小一档、同一 muted 色。⚠️ 是头部的属性不是正文 —— 排在标题之后、正文（.card__text）之前。下外边距是它与正文的**分组间距**：标题-副题贴成一对（4px），副题-正文拉开一档（12px）—— 副题与正文同用 --text-secondary （可读文字不进 muted 是硬规矩），层次只能靠字号与间距表达。⚠️ 与正文的间距走相邻 margin 折叠，不另改 .card__text 的历史间距（title+text 的老卡片观感不动）。",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "card__actions",
+          "selector": ".card__actions",
+          "kind": "组件",
+          "note": "副题：紧跟标题的一句「这是什么」，比正文小一档、同一 muted 色。⚠️ 是头部的属性不是正文 —— 排在标题之后、正文（.card__text）之前。下外边距是它与正文的**分组间距**：标题-副题贴成一对（4px），副题-正文拉开一档（12px）—— 副题与正文同用 --text-secondary （可读文字不进 muted 是硬规矩），层次只能靠字号与间距表达。⚠️ 与正文的间距走相邻 margin 折叠，不另改 .card__text 的历史间距（title+text 的老卡片观感不动）。",
+          "file": "components-structure.css"
+        },
+        {
           "name": "card__title",
           "selector": ".card__title",
           "kind": "组件",
-          "note": "",
+          "note": "中心对齐标题行：标题行高 20×1.4=28px，小号控件 32px，顶对齐会让按钮下探 4px 压进副题行 —— 上提 2px 让两者中心重合，视觉上按钮贴住标题一行（上下各冒 2px 不可辨）。动作区约定放小号控件（btn--sm / icon-btn--sm）。",
           "file": "components-structure.css"
         },
         {
@@ -4402,6 +4514,20 @@
           "selector": ".card--flush .card__body",
           "kind": "组件",
           "note": "padded=false：卡片本身、正文区、底栏都不留内边距。⚠️ 底栏的 padding 是硬编码在 .card__foot 上的，不跟着 padded 走 —— 不覆盖这条的话，传了 padded=false 正文贴边、底栏却还缩进，看起来像「下半截被裁了」。",
+          "file": "components-structure.css"
+        }
+      ]
+    },
+    {
+      "title": "滚动区（UiScrollArea）",
+      "kind": "组件",
+      "file": "components-structure.css",
+      "classes": [
+        {
+          "name": "scroll-area",
+          "selector": ".scroll-area",
+          "kind": "组件",
+          "note": "",
           "file": "components-structure.css"
         }
       ]
@@ -4898,49 +5024,56 @@
           "name": "drawer--sm",
           "selector": ".drawer--sm",
           "kind": "组件",
-          "note": "宽度档：抽屉是「在主内容旁边做事」，三档按内容量分。detail（详情）用 md，筛选表单用 lg，快速操作 sm。",
+          "note": "宽度档：抽屉是「在主内容旁边做事」，档位按内容量分。md=480、lg=560、xl=600 是后台表单抽屉的实测顺手值（编辑单条记录 md，多字段 lg，带说明的 xl）；sm=300 留给快速操作。窄屏会整体改成贴底形态（见下方媒体查询），桌面档只约束 ≥641px。",
           "file": "components-overlay.css"
         },
         {
           "name": "drawer--md",
           "selector": ".drawer--md",
           "kind": "组件",
-          "note": "宽度档：抽屉是「在主内容旁边做事」，三档按内容量分。detail（详情）用 md，筛选表单用 lg，快速操作 sm。",
+          "note": "宽度档：抽屉是「在主内容旁边做事」，档位按内容量分。md=480、lg=560、xl=600 是后台表单抽屉的实测顺手值（编辑单条记录 md，多字段 lg，带说明的 xl）；sm=300 留给快速操作。窄屏会整体改成贴底形态（见下方媒体查询），桌面档只约束 ≥641px。",
           "file": "components-overlay.css"
         },
         {
           "name": "drawer--lg",
           "selector": ".drawer--lg",
           "kind": "组件",
-          "note": "宽度档：抽屉是「在主内容旁边做事」，三档按内容量分。detail（详情）用 md，筛选表单用 lg，快速操作 sm。",
+          "note": "宽度档：抽屉是「在主内容旁边做事」，档位按内容量分。md=480、lg=560、xl=600 是后台表单抽屉的实测顺手值（编辑单条记录 md，多字段 lg，带说明的 xl）；sm=300 留给快速操作。窄屏会整体改成贴底形态（见下方媒体查询），桌面档只约束 ≥641px。",
+          "file": "components-overlay.css"
+        },
+        {
+          "name": "drawer--xl",
+          "selector": ".drawer--xl",
+          "kind": "组件",
+          "note": "宽度档：抽屉是「在主内容旁边做事」，档位按内容量分。md=480、lg=560、xl=600 是后台表单抽屉的实测顺手值（编辑单条记录 md，多字段 lg，带说明的 xl）；sm=300 留给快速操作。窄屏会整体改成贴底形态（见下方媒体查询），桌面档只约束 ≥641px。",
           "file": "components-overlay.css"
         },
         {
           "name": "drawer--right",
           "selector": ".drawer--right",
           "kind": "组件",
-          "note": "宽度档：抽屉是「在主内容旁边做事」，三档按内容量分。detail（详情）用 md，筛选表单用 lg，快速操作 sm。",
+          "note": "宽度档：抽屉是「在主内容旁边做事」，档位按内容量分。md=480、lg=560、xl=600 是后台表单抽屉的实测顺手值（编辑单条记录 md，多字段 lg，带说明的 xl）；sm=300 留给快速操作。窄屏会整体改成贴底形态（见下方媒体查询），桌面档只约束 ≥641px。",
           "file": "components-overlay.css"
         },
         {
           "name": "drawer__head",
           "selector": ".drawer__head",
           "kind": "组件",
-          "note": "宽度档：抽屉是「在主内容旁边做事」，三档按内容量分。detail（详情）用 md，筛选表单用 lg，快速操作 sm。",
+          "note": "宽度档：抽屉是「在主内容旁边做事」，档位按内容量分。md=480、lg=560、xl=600 是后台表单抽屉的实测顺手值（编辑单条记录 md，多字段 lg，带说明的 xl）；sm=300 留给快速操作。窄屏会整体改成贴底形态（见下方媒体查询），桌面档只约束 ≥641px。",
           "file": "components-overlay.css"
         },
         {
           "name": "drawer__heading",
           "selector": ".drawer__heading",
           "kind": "组件",
-          "note": "宽度档：抽屉是「在主内容旁边做事」，三档按内容量分。detail（详情）用 md，筛选表单用 lg，快速操作 sm。",
+          "note": "宽度档：抽屉是「在主内容旁边做事」，档位按内容量分。md=480、lg=560、xl=600 是后台表单抽屉的实测顺手值（编辑单条记录 md，多字段 lg，带说明的 xl）；sm=300 留给快速操作。窄屏会整体改成贴底形态（见下方媒体查询），桌面档只约束 ≥641px。",
           "file": "components-overlay.css"
         },
         {
           "name": "drawer__title",
           "selector": ".drawer__title",
           "kind": "组件",
-          "note": "宽度档：抽屉是「在主内容旁边做事」，三档按内容量分。detail（详情）用 md，筛选表单用 lg，快速操作 sm。",
+          "note": "宽度档：抽屉是「在主内容旁边做事」，档位按内容量分。md=480、lg=560、xl=600 是后台表单抽屉的实测顺手值（编辑单条记录 md，多字段 lg，带说明的 xl）；sm=300 留给快速操作。窄屏会整体改成贴底形态（见下方媒体查询），桌面档只约束 ≥641px。",
           "file": "components-overlay.css"
         },
         {

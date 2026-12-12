@@ -1,0 +1,86 @@
+roles:
+  get:
+    tags: [role]
+    operationId: listRoles
+    summary: 角色列表
+    description: 页面权限 page:role。
+    security: [{ sessionCookie: [] }]
+    x-permission: page:role
+    responses:
+      "200":
+        description: 角色列表
+        content:
+          application/json:
+            schema:
+              type: array
+              items: { $ref: "../components.yaml#/components/schemas/Role" }
+      "401":
+        $ref: "../components.yaml#/components/responses/Unauthorized"
+  post:
+    tags: [role]
+    operationId: createRole
+    summary: 新增角色
+    security: [{ sessionCookie: [] }]
+    x-permission: role:add
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [name, permissions]
+            properties:
+              name: { type: string }
+              description: { type: string }
+              permissions:
+                type: array
+                items: { type: string }
+    responses:
+      "201":
+        description: 已创建
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/Role" }
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"
+role:
+  put:
+    tags: [role]
+    operationId: updateRole
+    summary: 编辑角色（含权限点分配）
+    description: 按钮权限 role:edit。权限变更即作废挂该角色的全部会话。
+    security: [{ sessionCookie: [] }]
+    x-permission: role:edit
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name: { type: string }
+              description: { type: string }
+              permissions:
+                type: array
+                items: { type: string }
+    responses:
+      "200":
+        description: 已更新
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/Role" }
+  delete:
+    tags: [role]
+    operationId: deleteRole
+    summary: 删除角色
+    description: 按钮权限 role:delete。内置角色不可删；有人挂着拒绝（错误码 ROLE_DELETE_HAS_USERS）。
+    security: [{ sessionCookie: [] }]
+    x-permission: role:delete
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    responses:
+      "204": { description: 已删除 }
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"

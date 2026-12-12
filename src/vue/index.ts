@@ -71,6 +71,19 @@ export type { LunarDate } from "./lunar";
 export { default as UiCountdown } from "./components/UiCountdown.vue";
 export type { CountdownParts } from "./components/UiCountdown.vue";
 export { default as UiNumberAnimation } from "./components/UiNumberAnimation.vue";
+/* ---------- 行内提示与状态（admin 加深批次） ----------
+   四件 admin 场景反复出现的小件：状态标签、分割线、行内提示、滚动区。
+   样式全部复用 Foundation 既有类（.tag / .divider），组件补的是
+   语义与接线（读屏角色、键盘滚动）—— 不引入第二套配色。
+   UiDropdownMenu 不单独存在：UiPopover 的 items 模式就是菜单语义
+   （role=menu + 方向键 + 分隔线 + danger 标红），再立一个组件名
+   只会多一个名字要记。 */
+export { default as UiBadge } from "./components/UiBadge.vue";
+export type { BadgeTone } from "./components/UiBadge.vue";
+export { default as UiSeparator } from "./components/UiSeparator.vue";
+export { default as UiAlert } from "./components/UiAlert.vue";
+export type { AlertTone } from "./components/UiAlert.vue";
+export { default as UiScrollArea } from "./components/UiScrollArea.vue";
 /* ---------- 折叠与导航 ---------- */
 export { default as UiCollapse } from "./components/UiCollapse.vue";
 export { default as UiCollapseItem } from "./components/UiCollapseItem.vue";

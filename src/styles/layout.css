@@ -396,6 +396,15 @@
   margin: 0;
 }
 
+/* 竖向分割线（UiSeparator vertical / 工具栏内分组）。
+   flex / grid 子项里自动拉满交叉轴（align-self: stretch）；
+   高度不是自动给的 —— 容器要是有高度约束，线随行高走。 */
+.divider--v {
+  border-top: 0;
+  border-left: var(--border-width) solid var(--border-subtle);
+  align-self: stretch;
+}
+
 /* ---------- 数值排版 ---------- */
 
 /* 数值列：等宽数字 + 右对齐。给账单 / 明细表的金额、数量列用。

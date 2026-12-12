@@ -1,0 +1,70 @@
+logins:
+  get:
+    tags: [audit]
+    operationId: listLoginLogs
+    summary: 登录日志分页
+    description: 页面权限 page:audit。审计记录普通管理员不可删改（应用层无删改接口）。
+    security: [{ sessionCookie: [] }]
+    x-permission: page:audit
+    parameters:
+      - { $ref: "../components.yaml#/components/parameters/Page" }
+      - { $ref: "../components.yaml#/components/parameters/Size" }
+      - { name: success, in: query, schema: { type: boolean } }
+      - { $ref: "../components.yaml#/components/parameters/Keyword" }
+    responses:
+      "200":
+        description: 登录日志分页
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "../components.yaml#/components/schemas/PageResult"
+                - type: object
+                  properties:
+                    list:
+                      type: array
+                      items: { $ref: "../components.yaml#/components/schemas/LoginLog" }
+      "401":
+        $ref: "../components.yaml#/components/responses/Unauthorized"
+changes:
+  get:
+    tags: [audit]
+    operationId: listChangeLogs
+    summary: 授权变更等关键操作日志分页
+    security: [{ sessionCookie: [] }]
+    x-permission: page:audit
+    parameters:
+      - { $ref: "../components.yaml#/components/parameters/Page" }
+      - { $ref: "../components.yaml#/components/parameters/Size" }
+      - { $ref: "../components.yaml#/components/parameters/Keyword" }
+    responses:
+      "200":
+        description: 变更日志分页
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "../components.yaml#/components/schemas/PageResult"
+                - type: object
+                  properties:
+                    list:
+                      type: array
+                      items: { $ref: "../components.yaml#/components/schemas/ChangeLog" }
+export:
+  get:
+    tags: [audit]
+    operationId: exportAudit
+    summary: 审计记录 CSV 导出（流式）
+    description: 按钮权限 audit:export。等保「支持导出备份」的最小版。
+    security: [{ sessionCookie: [] }]
+    x-permission: audit:export
+    parameters:
+      - { name: type, in: query, required: true, schema: { type: string, enum: [logins, changes] } }
+    responses:
+      "200":
+        description: CSV 文件流
+        content:
+          text/csv:
+            schema: { type: string, format: binary }
+      "403":
+        $ref: "../components.yaml#/components/responses/Forbidden"

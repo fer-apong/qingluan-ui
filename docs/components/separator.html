@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiSeparator 分割线 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiSeparator 分割线</p>
+  </div>
+
+  <div class="component-doc" data-component="separator">
+<h1>UiSeparator 分割线</h1>
+<p class="sub">组与组之间的轻分隔：表单分区、工具栏内分组、两段不相关的内容。横向是 <code>&lt;hr&gt;</code>，纵向是带 <code>role=&quot;separator&quot;</code> 的竖线。</p>
+<h2 id="h2-外观">① 外观</h2>
+<h3 id="h3-横向">横向</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="separator-horizontal"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;div class=&quot;stack&quot;&gt;
+  &lt;p&gt;第一段：分割线把「不相关的内容」分开。它回答的是「这里换了话题」，不是装饰。&lt;/p&gt;
+  &lt;UiSeparator /&gt;
+  &lt;p&gt;第二段：两条线之间不加多余留白 —— 间距由容器的 gap 统一给。&lt;/p&gt;
+&lt;/div&gt;</pre></div></div>
+<p class="sub">两段内容之间的主题转换。间距由容器的 <code>.stack</code> gap 出，线本身不带 margin —— 配同一套间距体系，不会出现「线两边各多一段死间距」。</p>
+<h3 id="h3-纵向">纵向</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="separator-vertical"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;div class=&quot;row&quot;&gt;
+  &lt;button type=&quot;button&quot; class=&quot;btn btn--outline&quot;&gt;保存&lt;/button&gt;
+  &lt;UiSeparator orientation=&quot;vertical&quot; /&gt;
+  &lt;button type=&quot;button&quot; class=&quot;btn btn--outline&quot;&gt;另存为&lt;/button&gt;
+  &lt;UiSeparator orientation=&quot;vertical&quot; /&gt;
+  &lt;button type=&quot;button&quot; class=&quot;btn btn--danger&quot;&gt;删除&lt;/button&gt;
+&lt;/div&gt;</pre></div></div>
+<p class="sub">工具栏内分组：保存类动作与危险动作隔开。flex / grid 子项里自动拉满行高。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiSeparator } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class=&quot;stack&quot;&gt;
+    &lt;section&gt;第一组字段&lt;/section&gt;
+    &lt;UiSeparator /&gt;
+    &lt;section&gt;第二组字段&lt;/section&gt;
+  &lt;/div&gt;
+&lt;/template&gt;</pre>
+<p class="sub">竖线放进 <code>.row</code> 工具栏：</p>
+<pre class="lang-vue">&lt;div class=&quot;row&quot;&gt;
+  &lt;button class=&quot;btn btn--outline&quot;&gt;保存&lt;/button&gt;
+  &lt;UiSeparator orientation=&quot;vertical&quot; /&gt;
+  &lt;button class=&quot;btn btn--danger&quot;&gt;删除&lt;/button&gt;
+&lt;/div&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>orientation</code></td><td data-label="类型"><code>&quot;horizontal&quot; | &quot;vertical&quot;</code></td><td data-label="默认"><code>&quot;horizontal&quot;</code></td><td data-label="说明">方向。竖线在 flex / grid 里自动拉满交叉轴</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub"><b>没有事件，没有插槽。</b> 分割线不承载内容 —— 要在分割线上放文字（「或」、小标题）那是排版层的事，自己写。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做带文字的分割线。</b> 那是排版模式（patterns 页），不是分割线的属性。</li><li><b>不做粗细与颜色变体。</b> 全站只有 1px <code>--border-subtle</code> 一条线；强调分区用间距与标题，不是加粗线。</li><li><b>纵向线的高度不是自动的。</b> 它随 flex / grid 的交叉轴拉伸；容器没有高度约束时它就是一条 1px 竖线 —— 给容器行高，不给线写死像素。</li><li><b>横向渲染为 <code>&lt;hr&gt;</code></b>，会吃到你项目里对 <code>hr</code> 的全局样式 —— 覆盖时请连带 <code>.divider</code> 类一起考虑。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>没有交互。</b> 不可聚焦、不进 Tab 顺序。</li><li><b>读屏</b>：横向 <code>&lt;hr&gt;</code> 与纵向 <code>role=&quot;separator&quot;</code> 都会被念成「分隔符」，语义就是「这里换了主题」。</li><li><b>纯装饰的分隔不要用它。</b> 只是视觉留白的话，加间距类就够了 —— 多余的分隔符会打断读屏的阅读流。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

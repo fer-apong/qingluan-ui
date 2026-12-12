@@ -90,7 +90,7 @@ import { useScrollLock } from "../composables/useScrollLock";
    ============================================================ */
 
 export type DrawerSide = "left" | "right";
-export type DrawerSize = "sm" | "md" | "lg";
+export type DrawerSize = "sm" | "md" | "lg" | "xl";
 
 /** 关闭原因。与 UiModal 同名同义，便于两者共用处理逻辑。 */
 export type DrawerCloseReason =
@@ -111,7 +111,8 @@ const props = withDefaults(
     description?: string;
     /** 滑出方向，默认右侧 */
     side?: DrawerSide;
-    /** 宽度档位，默认 md（380px） */
+    /** 宽度档位，默认 md（480px）；xl=600。窄屏（≤640px）四档都改为
+        全宽贴底的 bottom sheet，桌面档只约束 ≥641px */
     size?: DrawerSize;
     /** 是否显示关闭按钮 */
     closable?: boolean;
