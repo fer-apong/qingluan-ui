@@ -162,3 +162,42 @@ describe("flat 与标题", () => {
     expect(w.find(".card__title").exists()).toBe(false);
   });
 });
+
+describe("结构化头部（description / actions）", () => {
+  it("description 渲染为标题下的 muted 副题", () => {
+    const w = track(mount(UiCard, { props: { title: "用户数", description: "近 30 天新增", text: "128" } }));
+    expect(w.get(".card__desc").text()).toBe("近 30 天新增");
+    /* 正文仍在副题之后 */
+    expect(w.get(".card__text").text()).toBe("128");
+  });
+
+  it("#actions 渲染在头部右侧", () => {
+    const Host = defineComponent({
+      setup: () => () =>
+        h(UiCard, { title: "列表" }, {
+          actions: () => h("button", { class: "btn" }, "刷新"),
+          default: () => h("p", null, "内容"),
+        }),
+    });
+    const w = track(mount(Host));
+    expect(w.get(".card__actions button").text()).toBe("刷新");
+    /* 有头部三件之一时出现包裹层 */
+    expect(w.find(".card__head").exists()).toBe(true);
+  });
+
+  it("三件都没有时不渲染头部包裹层，DOM 与老用法一致", () => {
+    const w = track(mount(UiCard, { props: { text: "纯正文" } }));
+    expect(w.find(".card__head").exists()).toBe(false);
+  });
+
+  it("#description 插槽优先于属性", () => {
+    const Host = defineComponent({
+      setup: () => () =>
+        h(UiCard, { title: "T", description: "属性" }, {
+          description: () => h("span", null, "插槽"),
+        }),
+    });
+    const w = track(mount(Host));
+    expect(w.get(".card__desc").text()).toBe("插槽");
+  });
+});

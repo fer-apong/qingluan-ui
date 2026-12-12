@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiScrollArea 滚动区 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiScrollArea 滚动区</p>
+  </div>
+
+  <div class="component-doc" data-component="scroll-area">
+<h1>UiScrollArea 滚动区</h1>
+<p class="sub">统一的细轨滚动条 + 键盘可达的滚动区域。两件事手写都容易漏：暗色模式下浏览器默认滚动条突兀；滚动区域对键盘用户是死角（滚轮滚不到没有焦点的东西上）。</p>
+<h2 id="h2-外观">① 外观</h2>
+<h3 id="h3-带可访问名称-region-模式">带可访问名称（region 模式）</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="scroll-area-region"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiScrollArea label=&quot;通知列表&quot; style=&quot;max-height: 168px&quot;&gt;
+  &lt;ul&gt;
+    &lt;li v-for=&quot;n in 10&quot; :key=&quot;n&quot;&gt;第 {{ n }} 条通知 · 内容占位一行&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/UiScrollArea&gt;</pre></div></div>
+<p class="sub">传 <code>label</code> 才有 <code>role=&quot;region&quot;</code> + <code>tabindex=&quot;0&quot;</code>：读屏能报「通知列表，区域」，键盘用户能 Tab 进来滚动。高度约束是使用方的事 —— 演示里用 <code>max-height</code> 造出「必须滚」的场景（真实场景由父容器限定，见 ② 基础用法）。</p>
+<h3 id="h3-纯样式容器">纯样式容器</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="scroll-area-plain"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiScrollArea style=&quot;max-height: 168px&quot;&gt;
+  &lt;ul&gt;
+    &lt;li v-for=&quot;n in 10&quot; :key=&quot;n&quot;&gt;第 {{ n }} 行 · 内容占位一行&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/UiScrollArea&gt;</pre></div></div>
+<p class="sub">不传 <code>label</code> 就只是滚动条样式的 div：不进 Tab 序、不抢焦点 —— 纯装饰容器不配拿焦点。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<p class="sub"><b>真实场景一律由父容器限定高度。</b> 组件不设高度：内容多高它就多高，父容器给高（flex 剩余空间、外层定高）就出滚动条 —— 典型后台用法是「壳的剩余空间全给滚动区」，头部固定、列表滚：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="scroll-area-shell"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiScrollArea } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class=&quot;detail-pane&quot;&gt;
+    &lt;header class=&quot;detail-pane__head&quot;&gt;变更记录 · 头部固定&lt;/header&gt;
+    &lt;UiScrollArea label=&quot;变更记录&quot; style=&quot;flex: 1; min-height: 0&quot;&gt;
+      &lt;ul&gt;
+        &lt;li v-for=&quot;n in 12&quot; :key=&quot;n&quot;&gt;第 {{ n }} 条变更 · 时间与操作人占位&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/UiScrollArea&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+.detail-pane { display: flex; flex-direction: column; height: 260px; }
+.detail-pane__head {
+  flex: none;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+&lt;/style&gt;</pre></div></div>
+<p class="sub">机制就两条：<b>父容器有确定高度</b>（演示舞台用固定高，真实项目里这个高度来自你的布局 —— <code>100dvh</code>、flex 剩余空间都行）；滚动区自己 <code>flex: 1</code> 拿剩余、<code>min-height: 0</code> 允许收缩出滚动。</p>
+<p class="sub">快速验证时也可以直接给一个约束：</p>
+<pre class="lang-vue">&lt;UiScrollArea label=&quot;通知列表&quot; style=&quot;max-height: 240px&quot;&gt;
+  &lt;ul&gt;
+    &lt;li v-for=&quot;n in 20&quot; :key=&quot;n&quot;&gt;第 {{ n }} 条通知&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/UiScrollArea&gt;</pre>
+<p class="sub">① 的两个演示里写 <code>max-height</code> 同样是演示舞台的需要 —— 演示格里内容短，不造一个约束就没有滚动条可看，不是推荐用法。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>label</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">可访问名称。给了才有 region 语义与键盘滚动</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub"><b>没有事件。</b> 滚动是原生行为，组件不代理 <code>scroll</code> 事件 —— 要监听就在内容上自己挂。</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">作用域</th><th scope="col">用途</th></tr></thead><tbody><tr><td data-label="插槽">默认插槽</td><td data-label="作用域">—</td><td data-label="用途">滚动的内容</td></tr></tbody></table></div>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做虚拟滚动。</b> 长列表全量渲染；上万行接专门的虚拟列表库。</li><li><b>不做隐藏滚动条。</b> <code>scrollbar-width</code> 是细轨不是消失 —— 滚动条是「还有内容」的信号，藏掉它内容就会被静默裁切。</li><li><b>不做吸顶 / 吸底滚动条。</b> 滚动条跟随内容；表格的滚动容器是 UiDataTable / UiTable 自带的，不必在外面再包一层。</li><li><b>内容内边距不内置。</b> 滚动条贴着内容边缘 —— 要留白在内容里自己给 padding。</li><li><b><code>label</code> 是门槛不是装饰。</b> 没有名称的 region 是读屏噪音；拿不出一句话说明「这是什么区」就别给它焦点。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>region 模式</b>（传了 <code>label</code>）：容器 <code>tabindex=&quot;0&quot;</code>，Tab 进来后用方向键、PageUp / PageDown 滚动；焦点环与全站同一条 <code>--focus-ring</code>。</li><li><b>纯样式模式</b>：不进 Tab 顺序，键盘用户按页面自然顺序浏览内容 —— 内容本身可聚焦时（链接、按钮）不受影响。</li><li><b>读屏</b>：region 模式下进入时报「名称，区域」；离开时不另播报。</li><li><b>嵌套滚动区</b>：内层滚到底继续滚会带动外层（原生行为，<code>overscroll-behavior: contain</code> 只挡滚动链接不挡滚动本身）。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

@@ -300,13 +300,22 @@ const notifyPush = ref(false);
   font-size: var(--fs-ui);
 }
 
-/* 内容区：独立滚动；内边距让页面不贴边 */
+/* 内容区：独立滚动；内边距让页面不贴边。
+   排宽约束跟内容区（容器）走而不是视口：侧栏展开时内容区变窄，
+   上限自然失效；收起时内容也不会铺满整条视口，超宽屏上居中。
+   ⚠️ container-type 必须写在滚动容器上，约束加给直接子级 ——
+      页头（fluid）与内容共享同一条居中后的左缘。 */
 .shell-page__content {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-4) var(--space-5) var(--space-6);
+  container-type: inline-size;
+}
+.shell-page__content > * {
+  max-width: var(--content-max);
+  margin-inline: auto;
 }
 .shell-page__body {
   padding-top: var(--space-4);

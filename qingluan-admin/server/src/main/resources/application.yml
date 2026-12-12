@@ -1,0 +1,38 @@
+# 青鸾Admin 服务端基础配置（demo / prod 差异见各自 profile 文件）
+server:
+  # 8080 在大量 Windows 机器上被既有服务（IIS 等）占用，钉 8090；
+  # 被占用时启动入口会给出中文报错与修法。
+  port: 8090
+
+spring:
+  application:
+    name: qingluan-admin
+  profiles:
+    # 体验层默认演示模式：只装 JDK 双击启动即得完整系统。
+    # 交付部署显式改为 prod（摩擦本身是安全设计）。
+    active: demo
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+  jackson:
+    # 时间口径：传输 ISO8601 带时区
+    date-format: yyyy-MM-dd'T'HH:mm:ssXXX
+
+# 交付档关闭一切调试面（攻击侦察入口）；接口文档工具未引入即天然关闭
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  file:
+    name: data/logs/app.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 14

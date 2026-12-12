@@ -44,6 +44,10 @@ import DemoTypesetting from "./DemoTypesetting.vue";
 import DemoPagination from "./DemoPagination.vue";
 import DemoLanding from "./DemoLanding.vue";
 import DemoInstallSteps from "./DemoInstallSteps.vue";
+import DemoBadge from "./DemoBadge.vue";
+import DemoSeparator from "./DemoSeparator.vue";
+import DemoAlert from "./DemoAlert.vue";
+import DemoScrollArea from "./DemoScrollArea.vue";
 import DemoCountdown from "./DemoCountdown.vue";
 import DemoNumberAnimation from "./DemoNumberAnimation.vue";
 import DemoBlockForm from "./DemoBlockForm.vue";
@@ -142,8 +146,7 @@ const drawerVariants = (_map: Record<string, unknown>) =>
   );
 
 export const FORM_DEMOS: Record<string, unknown> = {
-  "field-structure": DemoFieldStructure,
-  /* 横排形态（容器级预设 .fields--h） */
+  "field-structure": DemoFieldStructure, /* 横排形态（容器级预设 .fields--h） */
   "field-h-wrap": defineComponent({ setup: () => () => h(DemoFieldH, { variant: "wrap" }) }),
   "field-h-two": defineComponent({ setup: () => () => h(DemoFieldH, { variant: "two" }) }),
   input: DemoInput,
@@ -314,6 +317,8 @@ export const FORM_DEMOS: Record<string, unknown> = {
   }),
   /* ① 外观拆成两个岛：「一个变体只演示一件事」 */
   "card-basic": defineComponent({ setup: () => () => h(DemoCard, { variant: "basic" }) }),
+  /* 结构化头部：description 副题 + actions 动作区（admin 加深批次） */
+  "card-head": defineComponent({ setup: () => () => h(DemoCard, { variant: "head" }) }),
   "card-interactive": defineComponent({
     setup: () => () => h(DemoCard, { variant: "interactive" }),
   }),
@@ -595,6 +600,8 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "data-table-cards": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "cards" }) }),
   "data-table-uncontrolled": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "uncontrolled" }) }),
   "data-table-select-cards": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "select-cards" }) }),
+  /* admin 形态：UiBadge 状态列 + 操作列约定（列宽 + 右对齐 + 行内菜单） */
+  "data-table-actions": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "actions" }) }),
   /* 手写版：只用 .tablewrap + .table 两个类，不挂组件 */
   "table-css-plain": defineComponent({
     setup: () => () => h(DemoTableCss, { variant: "plain" }),
@@ -778,4 +785,38 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "block-detail": DemoBlockDetail,
   "block-shell": DemoBlockShell,
   "block-hero": DemoBlockHero,
+
+  /* ---------- 徽章 / 分割线 / 行内提示 / 滚动区（admin 加深批次） ----------
+     键名逐个字面写出：check-component-pages 用正则从本文件抓名字，
+     动态生成的键它看不见。 */
+  "badge-neutral": defineComponent({ setup: () => () => h(DemoBadge, { variant: "neutral" }) }),
+  "badge-brand": defineComponent({ setup: () => () => h(DemoBadge, { variant: "brand" }) }),
+  "badge-success": defineComponent({ setup: () => () => h(DemoBadge, { variant: "success" }) }),
+  "badge-warning": defineComponent({ setup: () => () => h(DemoBadge, { variant: "warning" }) }),
+  "badge-error": defineComponent({ setup: () => () => h(DemoBadge, { variant: "error" }) }),
+  "badge-info": defineComponent({ setup: () => () => h(DemoBadge, { variant: "info" }) }),
+
+  "separator-horizontal": defineComponent({
+    setup: () => () => h(DemoSeparator, { variant: "horizontal" }),
+  }),
+  "separator-vertical": defineComponent({
+    setup: () => () => h(DemoSeparator, { variant: "vertical" }),
+  }),
+
+  "alert-info": defineComponent({ setup: () => () => h(DemoAlert, { variant: "info" }) }),
+  "alert-success": defineComponent({ setup: () => () => h(DemoAlert, { variant: "success" }) }),
+  "alert-warning": defineComponent({ setup: () => () => h(DemoAlert, { variant: "warning" }) }),
+  "alert-error": defineComponent({ setup: () => () => h(DemoAlert, { variant: "error" }) }),
+  "alert-actions": defineComponent({ setup: () => () => h(DemoAlert, { variant: "actions" }) }),
+
+  "scroll-area-region": defineComponent({
+    setup: () => () => h(DemoScrollArea, { variant: "region" }),
+  }),
+  "scroll-area-plain": defineComponent({
+    setup: () => () => h(DemoScrollArea, { variant: "plain" }),
+  }),
+  /* 基础用法主例：父容器限定（壳定高 + flex 剩余） */
+  "scroll-area-shell": defineComponent({
+    setup: () => () => h(DemoScrollArea, { variant: "shell" }),
+  }),
 };

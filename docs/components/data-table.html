@@ -120,6 +120,57 @@ const picked = ref&lt;string[]&gt;([]);
   /&gt;
 &lt;/template&gt;</pre></div></div>
 <p class="sub">勾选的键来自 <code>row-key</code> 字段的取值，<b>翻页不会丢</b>；数据刷新后，键仍然指向同一行。</p>
+<h3 id="h3-操作列-admin-形态">操作列（admin 形态）</h3>
+<p class="sub">操作列是约定不是新属性：<code>columns</code> 里放一个 <code>key</code> 不落在行数据上的列（惯用 <code>&quot;actions&quot;</code>），宽度提示 + 右对齐，格子内容走 <code>#cell-actions</code> 插槽——状态列用 UiBadge，行内动作收纳进 <code>…</code> 菜单（UiPopover 的 items 模式，方向键与危险项标红由它负责）：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="data-table-actions"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiBadge, UiDataTable, UiIcon, UiPopover } from &quot;ui-standards&quot;;
+import type { BadgeTone } from &quot;ui-standards&quot;;
+
+const columns = [
+  { key: &quot;name&quot;, label: &quot;申请人&quot; },
+  { key: &quot;task&quot;, label: &quot;事项&quot; },
+  { key: &quot;status&quot;, label: &quot;状态&quot; },
+  { key: &quot;actions&quot;, label: &quot;操作&quot;, align: &quot;right&quot;, width: &quot;72px&quot; },
+];
+
+function statusTone(value: string): BadgeTone {
+  if (value === &quot;通过&quot;) return &quot;success&quot;;
+  if (value === &quot;待审&quot;) return &quot;warning&quot;;
+  return &quot;info&quot;;
+}
+
+/* 真实项目里按 row.id 生成；演示用同一组动作 */
+const rowActions = [
+  { key: &quot;edit&quot;, label: &quot;编辑&quot;, icon: &quot;edit&quot; },
+  { key: &quot;copy&quot;, label: &quot;复制为草稿&quot;, icon: &quot;copy&quot; },
+  { type: &quot;divider&quot; },
+  { key: &quot;remove&quot;, label: &quot;删除&quot;, icon: &quot;trash&quot;, danger: true },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiDataTable caption=&quot;待办审批&quot; :columns=&quot;columns&quot; :data=&quot;rows&quot; row-key=&quot;id&quot; :page-size=&quot;2&quot;&gt;
+    &lt;template #cell-status=&quot;{ value }&quot;&gt;
+      &lt;UiBadge :tone=&quot;statusTone(value)&quot; :text=&quot;value&quot; /&gt;
+    &lt;/template&gt;
+    &lt;template #cell-actions&gt;
+      &lt;!-- 触发器 = 弹层自己的按钮 + icon-btn 类（32px、无边框、hover 有底）。
+           ⚠️ 图标放 #trigger 插槽 —— 默认插槽在 items 模式下是面板内容，
+              塞进去触发器就是个没有内容的空按钮。 --&gt;
+      &lt;UiPopover
+        :items=&quot;rowActions&quot;
+        placement=&quot;bottom-end&quot;
+        class=&quot;icon-btn icon-btn--sm&quot;
+        aria-label=&quot;行操作&quot;
+      &gt;
+        &lt;template #trigger&gt;
+          &lt;UiIcon name=&quot;dots-vertical&quot; :size=&quot;18&quot; /&gt;
+        &lt;/template&gt;
+      &lt;/UiPopover&gt;
+    &lt;/template&gt;
+  &lt;/UiDataTable&gt;
+&lt;/template&gt;</pre></div></div>
+<ul class="md-list"><li><code>width</code> 是<b>提示值</b>：auto 布局的表格把它当首选宽，内容更宽仍会被撑开 —— 要硬锁就给这一列短标签。</li><li>操作列在卡片模式下会照常渲染成一张「操作」卡；不想要它出现在手机上，用 <code>#cell-actions</code> 里 <code>v-if</code> 按断点自己收。</li></ul>
 <h3 id="h3-行选择-卡片模式">行选择 × 卡片模式</h3>
 <p class="sub">窄容器里自动卡片化，勾选框固定在<b>卡片右上角</b>：</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="data-table-select-cards"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;!-- 外面这层窄舞台只为演示 —— 真实页面不要加 --&gt;
@@ -157,7 +208,7 @@ onMounted(async () =&gt; {
 <p class="sub">服务端分页的页面：<b>不传 <code>page-size</code></b>，接口一次返回一页， <code>data</code> 只放这一页，翻页由外部的 UiPagination 接查询参数—— 组件不切片，显示你给的那一页。</p>
 <p class="sub"><b>表头也可以来自接口（动态列）。</b> <code>columns</code> 是响应式的数组 prop——写死在前端还是接口返回，组件不区分；接口数据晚到，表格照常渲染出来。</p>
 <p class="sub sub--caption">接口要按下面的格式给表头：</p>
-<div class="tablewrap" tabindex="0" role="region" aria-label="② 基础用法"><table class="table table--cards"><caption class="u-sr-only">② 基础用法</caption><thead><tr><th scope="col">字段</th><th scope="col">必需</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>key</code></td><td data-label="必需">✓</td><td data-label="说明">列的字段名。<b>必须与 <code>data</code> 里每行的字段名对应</b>；也是单元格插槽名 <code>cell-&lt;key&gt;</code> 的来源</td></tr><tr><td data-label="字段"><code>label</code></td><td data-label="必需">✓</td><td data-label="说明">列头文字，卡片模式里就是每张卡的标签</td></tr><tr><td data-label="字段"><code>align</code></td><td data-label="必需">—</td><td data-label="说明"><code>left / center / right</code>，本列内容的水平对齐</td></tr><tr><td data-label="字段"><code>sortable</code></td><td data-label="必需">—</td><td data-label="说明">该列可点击排序</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="② 基础用法"><table class="table table--cards"><caption class="u-sr-only">② 基础用法</caption><thead><tr><th scope="col">字段</th><th scope="col">必需</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>key</code></td><td data-label="必需">✓</td><td data-label="说明">列的字段名。<b>必须与 <code>data</code> 里每行的字段名对应</b>；也是单元格插槽名 <code>cell-&lt;key&gt;</code> 的来源。操作列惯用 <code>&quot;actions&quot;</code>（不落在行数据上）</td></tr><tr><td data-label="字段"><code>label</code></td><td data-label="必需">✓</td><td data-label="说明">列头文字，卡片模式里就是每张卡的标签</td></tr><tr><td data-label="字段"><code>align</code></td><td data-label="必需">—</td><td data-label="说明"><code>left / center / right</code>，本列内容的水平对齐</td></tr><tr><td data-label="字段"><code>sortable</code></td><td data-label="必需">—</td><td data-label="说明">该列可点击排序</td></tr><tr><td data-label="字段"><code>width</code></td><td data-label="必需">—</td><td data-label="说明">列宽提示（如 <code>&quot;96px&quot;</code>）。auto 布局下当首选宽，内容更宽仍会撑开</td></tr></tbody></table></div>
 <p class="sub">后端按约定给，直接赋值即可：</p>
 <pre class="lang-ts">const columns = ref([]);
 
@@ -177,7 +228,7 @@ onMounted(async () =&gt; {
 });</pre>
 <p class="sub">要给其中某列配自定义内容，插槽名由 <code>key</code> 拼接：接口给的 <code>key</code> 是 <code>&quot;status&quot;</code>，插槽就是 <code>#cell-status</code>。</p>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>caption</code></td><td><code>string</code></td><td>—</td><td><b>必需</b>。表格标题，同时是滚动区域的 <code>aria-label</code></td></tr><tr><td><code>columns</code></td><td><code>DataTableColumn[]</code></td><td>—</td><td><b>必需</b>。列定义：<code>key</code>（字段名）、<code>label</code>（列头文字，也是卡片模式的标签）、<code>align</code>（<code>left/center/right</code>）、<code>sortable</code></td></tr><tr><td><code>data</code></td><td><code>Record&lt;string, unknown&gt;[]</code></td><td><code>[]</code></td><td>行数组</td></tr><tr><td><code>row-key</code></td><td><code>string</code></td><td>—</td><td>行键的字段名。<code>selectable</code> 时<b>必填</b>；也是行的 <code>v-for</code> 键</td></tr><tr><td><code>selectable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>行选择：渲染勾选列，选中键走 <code>v-model:selected-keys</code></td></tr><tr><td><code>selected-keys</code></td><td><code>(string | number)[]</code></td><td>—</td><td>受控的选中键列表。不传即非受控（配 <code>default-selected-keys</code>）</td></tr><tr><td><code>page-size</code></td><td><code>number</code></td><td>—</td><td>每页条数。<b>传了它客户端分页才开</b>；不传即服务端模式，显示 data 全部内容</td></tr><tr><td><code>page-sizes</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>每页条数的可选项，传了才出现条数选择器</td></tr><tr><td><code>page</code></td><td><code>number</code></td><td>—</td><td>受控的当前页。不传时组件自己管，从第 1 页起</td></tr><tr><td><code>caption-visible</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标题是否可见。默认只给读屏</td></tr><tr><td><code>responsive</code></td><td><code>&quot;cards&quot; | &quot;scroll&quot;</code></td><td><code>&quot;cards&quot;</code></td><td>窄屏行为，与 UiTable 同一套卡片化（≥10 行自动退横滚）</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>caption</code></td><td><code>string</code></td><td>—</td><td><b>必需</b>。表格标题，同时是滚动区域的 <code>aria-label</code></td></tr><tr><td><code>columns</code></td><td><code>DataTableColumn[]</code></td><td>—</td><td><b>必需</b>。列定义：<code>key</code>（字段名）、<code>label</code>（列头文字，也是卡片模式的标签）、<code>align</code>（<code>left/center/right</code>）、<code>sortable</code>、<code>width</code>（列宽提示）</td></tr><tr><td><code>data</code></td><td><code>Record&lt;string, unknown&gt;[]</code></td><td><code>[]</code></td><td>行数组</td></tr><tr><td><code>row-key</code></td><td><code>string</code></td><td>—</td><td>行键的字段名。<code>selectable</code> 时<b>必填</b>；也是行的 <code>v-for</code> 键</td></tr><tr><td><code>selectable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>行选择：渲染勾选列，选中键走 <code>v-model:selected-keys</code></td></tr><tr><td><code>selected-keys</code></td><td><code>(string | number)[]</code></td><td>—</td><td>受控的选中键列表。不传即非受控（配 <code>default-selected-keys</code>）</td></tr><tr><td><code>page-size</code></td><td><code>number</code></td><td>—</td><td>每页条数。<b>传了它客户端分页才开</b>；不传即服务端模式，显示 data 全部内容</td></tr><tr><td><code>page-sizes</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>每页条数的可选项，传了才出现条数选择器</td></tr><tr><td><code>page</code></td><td><code>number</code></td><td>—</td><td>受控的当前页。不传时组件自己管，从第 1 页起</td></tr><tr><td><code>caption-visible</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标题是否可见。默认只给读屏</td></tr><tr><td><code>responsive</code></td><td><code>&quot;cards&quot; | &quot;scroll&quot;</code></td><td><code>&quot;cards&quot;</code></td><td>窄屏行为，与 UiTable 同一套卡片化（≥10 行自动退横滚）</td></tr></tbody></table></div>
 <p class="sub">其余属性（<code>aria-*</code>、<code>data-*</code>、<code>class</code>）不透传 —— 组件渲染固定结构。</p>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:selectedKeys</code></td><td data-label="参数"><code>(keys: (string | number)[])</code></td><td data-label="触发时机">勾选、取消某一行或点全选后。键来自 <code>row-key</code> 字段取值</td></tr><tr><td data-label="事件"><code>update:page</code></td><td data-label="参数"><code>(page: number)</code></td><td data-label="触发时机">翻页、换每页条数、数据变少页码钳制时</td></tr><tr><td data-label="事件"><code>update:pageSize</code></td><td data-label="参数"><code>(size: number)</code></td><td data-label="触发时机">换每页条数后（同时回第 1 页）</td></tr><tr><td data-label="事件"><code>sort-change</code></td><td data-label="参数"><code>({ key, order })</code></td><td data-label="触发时机">点可排序列后。<code>order</code> 为 <code>&quot;asc&quot; | &quot;desc&quot;</code>。排序状态由组件内部管理</td></tr></tbody></table></div>

@@ -150,6 +150,72 @@ const picked = ref<string[]>([]);
 勾选的键来自 `row-key` 字段的取值，**翻页不会丢**；数据刷新后，
 键仍然指向同一行。
 
+### 操作列（admin 形态）
+
+操作列是约定不是新属性：`columns` 里放一个 `key` 不落在行数据上的列
+（惯用 `"actions"`），宽度提示 + 右对齐，格子内容走 `#cell-actions`
+插槽——状态列用 UiBadge，行内动作收纳进 `…` 菜单（UiPopover 的
+items 模式，方向键与危险项标红由它负责）：
+
+<!-- demo-layout: stack -->
+<!-- demo: data-table-actions -->
+
+```vue
+<script setup lang="ts">
+import { UiBadge, UiDataTable, UiIcon, UiPopover } from "ui-standards";
+import type { BadgeTone } from "ui-standards";
+
+const columns = [
+  { key: "name", label: "申请人" },
+  { key: "task", label: "事项" },
+  { key: "status", label: "状态" },
+  { key: "actions", label: "操作", align: "right", width: "72px" },
+];
+
+function statusTone(value: string): BadgeTone {
+  if (value === "通过") return "success";
+  if (value === "待审") return "warning";
+  return "info";
+}
+
+/* 真实项目里按 row.id 生成；演示用同一组动作 */
+const rowActions = [
+  { key: "edit", label: "编辑", icon: "edit" },
+  { key: "copy", label: "复制为草稿", icon: "copy" },
+  { type: "divider" },
+  { key: "remove", label: "删除", icon: "trash", danger: true },
+];
+</script>
+
+<template>
+  <UiDataTable caption="待办审批" :columns="columns" :data="rows" row-key="id" :page-size="2">
+    <template #cell-status="{ value }">
+      <UiBadge :tone="statusTone(value)" :text="value" />
+    </template>
+    <template #cell-actions>
+      <!-- 触发器 = 弹层自己的按钮 + icon-btn 类（32px、无边框、hover 有底）。
+           ⚠️ 图标放 #trigger 插槽 —— 默认插槽在 items 模式下是面板内容，
+              塞进去触发器就是个没有内容的空按钮。 -->
+      <UiPopover
+        :items="rowActions"
+        placement="bottom-end"
+        class="icon-btn icon-btn--sm"
+        aria-label="行操作"
+      >
+        <template #trigger>
+          <UiIcon name="dots-vertical" :size="18" />
+        </template>
+      </UiPopover>
+    </template>
+  </UiDataTable>
+</template>
+```
+
+- `width` 是**提示值**：auto 布局的表格把它当首选宽，内容更宽仍会被
+  撑开 —— 要硬锁就给这一列短标签。
+- 操作列在卡片模式下会照常渲染成一张「操作」卡；不想要它出现在
+  手机上，用 `#cell-actions` 里 `v-if` 按断点自己收。
+
 ### 行选择 × 卡片模式
 
 窄容器里自动卡片化，勾选框固定在**卡片右上角**：
@@ -210,10 +276,11 @@ prop——写死在前端还是接口返回，组件不区分；接口数据晚�
 
 | 字段 | 必需 | 说明 |
 |---|---|---|
-| `key` | ✓ | 列的字段名。**必须与 `data` 里每行的字段名对应**；也是单元格插槽名 `cell-<key>` 的来源 |
+| `key` | ✓ | 列的字段名。**必须与 `data` 里每行的字段名对应**；也是单元格插槽名 `cell-<key>` 的来源。操作列惯用 `"actions"`（不落在行数据上） |
 | `label` | ✓ | 列头文字，卡片模式里就是每张卡的标签 |
 | `align` | — | `left / center / right`，本列内容的水平对齐 |
 | `sortable` | — | 该列可点击排序 |
+| `width` | — | 列宽提示（如 `"96px"`）。auto 布局下当首选宽，内容更宽仍会撑开 |
 
 后端按约定给，直接赋值即可：
 
@@ -249,7 +316,7 @@ onMounted(async () => {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `caption` | `string` | — | **必需**。表格标题，同时是滚动区域的 `aria-label` |
-| `columns` | `DataTableColumn[]` | — | **必需**。列定义：`key`（字段名）、`label`（列头文字，也是卡片模式的标签）、`align`（`left/center/right`）、`sortable` |
+| `columns` | `DataTableColumn[]` | — | **必需**。列定义：`key`（字段名）、`label`（列头文字，也是卡片模式的标签）、`align`（`left/center/right`）、`sortable`、`width`（列宽提示） |
 | `data` | `Record<string, unknown>[]` | `[]` | 行数组 |
 | `row-key` | `string` | — | 行键的字段名。`selectable` 时**必填**；也是行的 `v-for` 键 |
 | `selectable` | `boolean` | `false` | 行选择：渲染勾选列，选中键走 `v-model:selected-keys` |

@@ -15,9 +15,19 @@
     </div>
 
     <div :class="$slots.media || !padded ? 'card__body' : ''">
-      <h3 v-if="title || $slots.title" class="card__title">
-        <slot name="title">{{ title }}</slot>
-      </h3>
+      <div v-if="hasHead" class="card__head">
+        <div class="card__heading">
+          <h3 v-if="title || $slots.title" class="card__title">
+            <slot name="title">{{ title }}</slot>
+          </h3>
+          <p v-if="description || $slots.description" class="card__desc">
+            <slot name="description">{{ description }}</slot>
+          </p>
+        </div>
+        <div v-if="$slots.actions" class="card__actions">
+          <slot name="actions" />
+        </div>
+      </div>
       <p v-if="text && !$slots.default" class="card__text">{{ text }}</p>
       <div v-else-if="$slots.default" class="card__text">
         <slot />
@@ -31,6 +41,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed, useSlots } from "vue";
 /* ============================================================
    UiCard —— 内容卡片
    ─────────────────────────────────────────────────────────
@@ -57,6 +68,10 @@ const props = withDefaults(
   defineProps<{
     /** 标题文字；也可用 #title 插槽 */
     title?: string;
+    /** 标题下的 muted 副题；也可用 #description 插槽。它与 #text /
+        默认插槽的分工：description 是「这块是什么」的一句话说明，
+        属于头部；正文走默认插槽 */
+    description?: string;
     /** 正文；也可用默认插槽 */
     text?: string;
     /** 是否可点击（渲染成 a）。**必须同时传 href** */
@@ -72,7 +87,19 @@ const props = withDefaults(
      */
     padded?: boolean;
   }>(),
-  { title: "", text: "", interactive: false, href: undefined, flat: false, padded: true },
+  { title: "", description: "", text: "", interactive: false, href: undefined, flat: false, padded: true },
+);
+
+/* 头部区（标题 / 副题 / 动作区）三者缺一就不渲染包裹层，
+   老用法（只有 title）的 DOM 与以前一致 */
+const slots = useSlots();
+const hasHead = computed(
+  () =>
+    Boolean(props.title) ||
+    Boolean(slots.title) ||
+    Boolean(props.description) ||
+    Boolean(slots.description) ||
+    Boolean(slots.actions),
 );
 
 if (props.interactive && !props.href) {

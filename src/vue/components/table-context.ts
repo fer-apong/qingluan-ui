@@ -13,6 +13,11 @@ export interface DataTableColumn {
   align?: "left" | "center" | "right";
   /** 表头是否可以点击排序（客户端排序） */
   sortable?: boolean;
+  /**
+   * 列宽提示（CSS width 值，如 "96px"、"8em"）。auto 布局下表格把它当
+   * 首选宽 —— 内容更宽时仍会被撑开，要硬锁用短标签。
+   */
+  width?: string;
 }
 
 export interface TableSelectContext {

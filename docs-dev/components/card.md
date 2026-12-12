@@ -16,6 +16,37 @@
 <UiCard title="标准装" text="适合团队日常使用，供应稳定，10 件/套" />
 ```
 
+### 结构化头部
+
+标题下加一句副题（`description`）、头部右侧放动作区（`#actions`）——
+后台列表卡与指标卡的形态。传了 `description` / `#description` /
+`#actions` 之一才出现头部包裹层，老用法的 DOM 不变。
+
+<!-- demo-layout: stack -->
+<!-- demo: card-head -->
+
+```vue
+<script setup lang="ts">
+import { UiButton, UiCard } from "ui-standards";
+</script>
+
+<template>
+  <UiCard title="标准装" description="适合团队日常使用，供应稳定">
+    <template #actions>
+      <UiButton tone="text" size="sm" icon="columns">对比</UiButton>
+    </template>
+    正文跟在头部之后，间距由组件拉好。
+  </UiCard>
+</template>
+```
+
+- `description` 是「这块是什么」的一句话说明，属于**头部**；正文走
+  默认插槽。两者的分工：副题负责定调，正文负责内容。
+- `#actions` 靠右对齐（操作按钮靠右的装配取向），放 1–3 个小按钮或
+  行内菜单。**用轻语气控件**（`UiButton tone="text"`、图标按钮）——
+  描边/实心按钮压在标题旁边会抢走标题的视觉优先级；带文字的动作
+  配图标（`icon` 属性），一排纯文字按钮排出来显得乱。
+
 ### 可点击
 
 传 `interactive` 时整块渲染成 `<a>`，悬停加阴影并上移 2px。
@@ -101,6 +132,7 @@ import { UiCard } from "ui-standards";
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `title` | `string` | `""` | 标题；也可用 `#title` 插槽 |
+| `description` | `string` | `""` | 标题下的副题；也可用 `#description` 插槽 |
 | `text` | `string` | `""` | 正文，**纯文本**；也可用默认插槽 |
 | `interactive` | `boolean` | `false` | 可点击：渲染成 `<a>` 并加悬停态。**必须同时传 `href`** |
 | `href` | `string` | — | 可点击时的链接地址 |
@@ -114,6 +146,8 @@ import { UiCard } from "ui-standards";
 | 默认 | 正文 | `text` 属性 | 正文里放多段文字、列表、链接 |
 | `#media` | 顶部媒体区 | —— | 图片、图表、色块；存在时内边距交给 `.card__body` |
 | `#title` | 标题行内容 | `title` 属性 | 标题旁加状态徽章、图标 |
+| `#description` | 副题 | `description` 属性 | 副题里放链接、徽章 |
+| `#actions` | 头部动作区 | —— | 标题右侧放按钮、行内菜单 |
 | `#footer` | 底栏 | —— | 价格 + 操作按钮并排 |
 
 组件不发出事件；可点击时走原生 `<a>` 的导航。

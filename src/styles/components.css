@@ -1151,6 +1151,57 @@
   margin-top: var(--space-5);
 }
 
+/* ============================================================
+   行内提示（UiAlert）
+   ---------------------------------------------------------
+   页面里的常驻提示 —— 与 Toast 的分工：toast 管操作后的即时反馈，
+   alert 是页面状态的一部分，停在原地直到情况变化。
+   颜色配对沿用语义四档的既定口径：底用 bg 档、字用 text 档
+   （≥4.5:1 已校验），图标随文字色 —— 不再引入第二套配色。
+   ============================================================ */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+}
+.alert--info    { background: var(--color-info-bg);    color: var(--color-info-text); }
+.alert--success { background: var(--color-success-bg); color: var(--color-success-text); }
+.alert--warning { background: var(--color-warning-bg); color: var(--color-warning-text); }
+.alert--error   { background: var(--color-error-bg);   color: var(--color-error-text); }
+
+.alert__icon {
+  flex: none;
+  /* 图标 16px 高于一行的文字，顶部硬对齐会显得「浮」着 —— 下移 2px */
+  margin-top: 2px;
+}
+.alert__body {
+  flex: 1;
+  min-width: 0;
+}
+.alert__title {
+  margin: 0;
+  font-weight: var(--fw-semibold);
+}
+/* 有标题时正文与标题拉开一小档（reset 已清零默认外边距，不补会贴死）；
+   无标题时正文就是第一行，不需要这条 */
+.alert__title + .alert__text { margin-top: var(--space-1); }
+.alert__text { color: inherit; }
+.alert__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* 动作区按钮不吃提示色的墨：语义底上的文字是淡色档（深色模式
+   error-text 是淡红），继承进中性按钮底会掉到 3:1 以下（实测
+   2.96:1）。:where 把特异性归零 —— btn--primary / btn--danger /
+   btn--outline 等变体自己的墨色照常赢，这里只兜「裸 .btn」。 */
+:where(.alert__actions) :where(.btn) { color: var(--text-body); }
+
 /* 骨架块：由内联样式或下面的形状类定宽高，这里只管底色与微光动画 */
 .skeleton {
   background: linear-gradient(90deg, var(--surface-subtle) 25%, var(--border-subtle) 37%, var(--surface-subtle) 63%);

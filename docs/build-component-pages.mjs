@@ -53,8 +53,11 @@ const CATEGORIES = [
     id: "overlay",
     title: "浮层与反馈",
     /* lightbox 归这里：它是全屏浮层，与 modal / drawer 同一类交互契约
-       （焦点陷阱、滚动锁、Esc、焦点还原）。 */
-    slugs: ["modal", "drawer", "lightbox", "popover", "tooltip", "toast", "tabs", "pagination"],
+       （焦点陷阱、滚动锁、Esc、焦点还原）。
+       alert 归这里的「反馈」半边：它不是浮层，但读者找「错误提示 /
+       常驻通知」先翻的是反馈类 —— 与 toast 是一组（toast 管即时，
+       alert 管常驻）。 */
+    slugs: ["modal", "drawer", "lightbox", "popover", "tooltip", "toast", "alert", "tabs", "pagination"],
   },
   {
     id: "structure",
@@ -67,8 +70,10 @@ const CATEGORIES = [
          判据仍是「读者会在哪一类里找它」：查详情页骨架的人看「结构」。
          timeline 同理 —— 它是「一页里的时间叙事」，不是控件。
          carousel 同理 —— 它是「一块内容的翻页容器」：首页 hero、
-         商品图集、人员介绍都从这里进，没有谁去「表单」里找轮播。 */
-      "desc-list", "timeline", "carousel",
+         商品图集、人员介绍都从这里进，没有谁去「表单」里找轮播。
+         separator 同理 —— 它是页面结构里的分隔件；scroll-area 是
+         内容区的容器件，都归结构。 */
+      "separator", "scroll-area", "desc-list", "timeline", "carousel",
     ],
   },
   {
@@ -82,7 +87,7 @@ const CATEGORIES = [
        读者找 KPI 卡、订单超时、上传进度会来这里，不会去表单里翻。 */
     id: "data",
     title: "数据展示",
-    slugs: ["data-table", "countdown", "number-animation", "progress"],
+    slugs: ["data-table", "countdown", "number-animation", "progress", "badge"],
   },
   {
     id: "theme",

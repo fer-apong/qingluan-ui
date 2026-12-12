@@ -241,3 +241,17 @@ describe("UiDrawer 无障碍", () => {
     expect(document.getElementById(id!)?.textContent).toContain("一句说明");
   });
 });
+
+describe("UiDrawer 桌面档位（admin 加深批次）", () => {
+  it("xl 档落到类名上", async () => {
+    polyfillDialog();
+    track(
+      mount(UiDrawer, {
+        props: { open: true, title: "T", size: "xl" },
+        attachTo: document.body,
+      }),
+    );
+    await settle();
+    expect(document.body.querySelector("dialog.drawer")!.className).toContain("drawer--xl");
+  });
+});

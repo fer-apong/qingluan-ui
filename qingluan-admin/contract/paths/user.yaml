@@ -1,0 +1,160 @@
+users:
+  get:
+    tags: [user]
+    operationId: listUsers
+    summary: 用户分页列表
+    description: 页面权限 page:user。
+    security: [{ sessionCookie: [] }]
+    x-permission: page:user
+    parameters:
+      - { $ref: "../components.yaml#/components/parameters/Page" }
+      - { $ref: "../components.yaml#/components/parameters/Size" }
+      - { $ref: "../components.yaml#/components/parameters/Sort" }
+      - { $ref: "../components.yaml#/components/parameters/Keyword" }
+      - { name: deptId, in: query, schema: { type: string }, description: 按部门过滤（含下级） }
+      - { name: status, in: query, schema: { type: string, enum: [enabled, disabled] } }
+    responses:
+      "200":
+        description: 用户分页
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "../components.yaml#/components/schemas/PageResult"
+                - type: object
+                  properties:
+                    list:
+                      type: array
+                      items: { $ref: "../components.yaml#/components/schemas/User" }
+  post:
+    tags: [user]
+    operationId: createUser
+    summary: 新增用户
+    description: 按钮权限 user:add。password 缺省时生成随机初始口令并在响应一次性返回明文。
+    security: [{ sessionCookie: [] }]
+    x-permission: user:add
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../components.yaml#/components/schemas/UserCreate" }
+    responses:
+      "201":
+        description: 已创建；初始口令一次性返回
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user: { $ref: "../components.yaml#/components/schemas/User" }
+                initialPassword: { type: string }
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"
+user:
+  get:
+    tags: [user]
+    operationId: getUser
+    summary: 用户详情（详情整页数据源）
+    security: [{ sessionCookie: [] }]
+    x-permission: page:user
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    responses:
+      "200":
+        description: 用户
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/User" }
+      "404":
+        $ref: "../components.yaml#/components/responses/NotFound"
+  put:
+    tags: [user]
+    operationId: updateUser
+    summary: 编辑用户
+    security: [{ sessionCookie: [] }]
+    x-permission: user:edit
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../components.yaml#/components/schemas/UserUpdate" }
+    responses:
+      "200":
+        description: 已更新
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/User" }
+status:
+  put:
+    tags: [user]
+    operationId: setUserStatus
+    summary: 启用 / 停用（无物理删除）
+    description: 按钮权限 user:toggle。停用即作废该用户全部会话。
+    security: [{ sessionCookie: [] }]
+    x-permission: user:toggle
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status]
+            properties:
+              status: { type: string, enum: [enabled, disabled] }
+    responses:
+      "200":
+        description: 已变更
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/User" }
+passwordReset:
+  put:
+    tags: [user]
+    operationId: resetPassword
+    summary: 管理员重置密码
+    description: 按钮权限 user:resetPwd。生成随机口令，响应一次性返回明文；该用户全部会话作废。
+    security: [{ sessionCookie: [] }]
+    x-permission: user:resetPwd
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    responses:
+      "200":
+        description: 已重置；新口令一次性返回
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [initialPassword]
+              properties:
+                initialPassword: { type: string }
+roles:
+  put:
+    tags: [user]
+    operationId: assignRoles
+    summary: 给用户分配角色
+    description: 按钮权限 user:assignRole。角色变更即作废该用户全部会话。
+    security: [{ sessionCookie: [] }]
+    x-permission: user:assignRole
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [roleIds]
+            properties:
+              roleIds:
+                type: array
+                items: { type: string }
+    responses:
+      "200":
+        description: 已分配
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/User" }

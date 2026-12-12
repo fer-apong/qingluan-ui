@@ -75,6 +75,24 @@
         与 --text-on-primary 是同一个道理，深色块里翻成深字。 */
   --color-on-main: #ffffff;
 
+  /* ---------- 图表色板 ----------
+     画布取色专用五槽（对标 shadcn 的 --chart-1..5）。
+       · var() 交给 ECharts 会静默失效（图表页实测结论），使用方先用
+         getComputedStyle 把槽位解析成实值再喂给图表 —— 槽位本身
+         不做组件包装。
+       · 1 号槽给动作色（品牌打头），2–5 号按信息／成功／警告／错误
+         排。深浅一致性由语义令牌的深色块兜底，不另维护一套深色值。
+       · 对比度不另校验：语义 main 压白底与白字压 main 是同一个比值
+         （对比度对称），既定的「白字压 main ≥3:1」已经覆盖浅色画布；
+         深色下 main 提亮成浅色，压深画布远高于 3:1。
+       · 五个色相在红绿色盲下成功与错误可混 —— 需要区分时按图表页
+         的 decal 纹理判据补纹理，不在令牌层解决。 */
+  --chart-1: var(--action-primary);
+  --chart-2: var(--color-info-main);
+  --chart-3: var(--color-success-main);
+  --chart-4: var(--color-warning-main);
+  --chart-5: var(--color-error-main);
+
   /* ---------- 语义：表面 ---------- */
   --surface-page:    var(--color-neutral-50);
   --surface-card:    var(--color-neutral-0);
@@ -88,6 +106,21 @@
   /* 导航等「玻璃」表面的底色：浅色近白半透明、深色近 ink-900。
      深色取值由生成器写入，见 tokens.generated.css 的深色块。 */
   --surface-glass:   rgba(255, 255, 255, 0.94);
+
+  /* ---------- 语义：侧栏（独立令牌族） ----------
+     后台外壳的侧栏可以与主内容区各自换肤（对标 shadcn 的
+     --sidebar 五槽）。默认取值引用主内容的语义令牌 —— 不覆盖时
+     观感与现在完全一致；要给侧栏单独配色，覆盖这一族即可，
+     不必逐个覆盖侧栏内部类。
+     深色一致性跟着引用走，不需要另写一份深色值。
+     槽位对应：surface＝底、accent＝悬停底、text＝默认文字、
+     text-strong＝分组标题与悬停文字、border＝描边。
+     焦点环不单设 —— 与全站同一 --focus-ring。 */
+  --surface-sidebar:        var(--surface-card);
+  --surface-sidebar-accent: var(--surface-subtle);
+  --text-sidebar:           var(--text-secondary);
+  --text-sidebar-strong:    var(--text-heading);
+  --border-sidebar:         var(--border-subtle);
 
   /* ---------- 语义：描边 ---------- */
   --border-subtle: var(--color-neutral-200);
@@ -206,6 +239,17 @@
      ============================================================ */
   --side-nav-width: 220px;
   --side-nav-width-mini: 56px;
+
+  /* ============================================================
+     内容区排宽上限（后台外壳）
+     ---------------------------------------------------------
+     后台外壳的内容区（.shell__content 一类滚动容器）用容器查询按
+     这条上限居中排宽：侧栏展开时内容区变窄、上限自然失效；收起时
+     内容也不会把表格拉到整条视口宽，超宽屏上居中而不是铺满。
+     约束的是「排宽」不是「视口宽」—— 所以用容器查询而不是媒体
+     查询，配 --content-max 使用（配方见「后台外壳」区块）。
+     ============================================================ */
+  --content-max: 1440px;
 
   /* ============================================================
      顶栏高度
@@ -495,7 +539,9 @@
   .stepper__btn,
   .segmented__item,
   .card,
-  .pg {
+  .pg,
+  /* 表格行悬停是「这一行是哪一行」的反馈（§13 判据），保色不保位移 */
+  tbody tr {
     transition-duration: var(--duration-fast) !important;
   }
 

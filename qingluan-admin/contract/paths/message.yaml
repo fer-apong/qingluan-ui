@@ -1,0 +1,144 @@
+messages:
+  get:
+    tags: [message]
+    operationId: listMessages
+    summary: 消息分页（双视角）
+    description: 登录即可。box=received 收到的；box=sent 我发送的（含已读计数）。
+    security: [{ sessionCookie: [] }]
+    parameters:
+      - { $ref: "../components.yaml#/components/parameters/Page" }
+      - { $ref: "../components.yaml#/components/parameters/Size" }
+      - { name: box, in: query, required: true, schema: { type: string, enum: [received, sent] } }
+    responses:
+      "200":
+        description: 消息分页
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "../components.yaml#/components/schemas/PageResult"
+                - type: object
+                  properties:
+                    list:
+                      type: array
+                      items: { $ref: "../components.yaml#/components/schemas/Message" }
+      "401":
+        $ref: "../components.yaml#/components/responses/Unauthorized"
+  post:
+    tags: [message]
+    operationId: sendMessage
+    summary: 发送站内信
+    description: 按钮权限 message:send。纯文本 + 附件 id（≤5 个）；能发全系统任何人（含上级、可群发），不设层级规则。
+    security: [{ sessionCookie: [] }]
+    x-permission: message:send
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../components.yaml#/components/schemas/MessageSend" }
+    responses:
+      "201":
+        description: 已发送
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/Message" }
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"
+unreadCount:
+  get:
+    tags: [message]
+    operationId: getUnreadCount
+    summary: 未读数（30 秒轮询，兼会话心跳）
+    description: 登录即可。轮询即会话空闲的「活跃证明」，一条接口两用；登录页不轮询，页面隐藏降频。
+    security: [{ sessionCookie: [] }]
+    responses:
+      "200":
+        description: 未读数
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [count]
+              properties:
+                count: { type: integer }
+message:
+  get:
+    tags: [message]
+    operationId: readMessage
+    summary: 读消息
+    description: 收件人本人。**打开即写已读回执（强制，无退出选项）**：写本人已读时间。
+    security: [{ sessionCookie: [] }]
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    responses:
+      "200":
+        description: 消息全文
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/Message" }
+      "404":
+        $ref: "../components.yaml#/components/responses/NotFound"
+  delete:
+    tags: [message]
+    operationId: deleteMessage
+    summary: 删除自己收件箱里的消息
+    security: [{ sessionCookie: [] }]
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    responses:
+      "204": { description: 已删除 }
+receipts:
+  get:
+    tags: [message]
+    operationId: listReceipts
+    summary: 回执名单（发送方查自己发的某条）
+    description: 按钮权限 message:send。回执对应每条已发消息，是行的子视图。
+    security: [{ sessionCookie: [] }]
+    x-permission: message:send
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    responses:
+      "200":
+        description: 回执名单
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [read, unread]
+              properties:
+                read:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      userId: { type: string }
+                      displayName: { type: string }
+                      readAt: { type: string, format: date-time }
+                unread:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      userId: { type: string }
+                      displayName: { type: string }
+      "403":
+        $ref: "../components.yaml#/components/responses/Forbidden"
+read:
+  put:
+    tags: [message]
+    operationId: markRead
+    summary: 批量标记已读（ids 或全部）
+    security: [{ sessionCookie: [] }]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              ids:
+                type: array
+                items: { type: string }
+              all: { type: boolean }
+    responses:
+      "204": { description: 已标记 }

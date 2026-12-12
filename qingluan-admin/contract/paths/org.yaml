@@ -1,0 +1,86 @@
+tree:
+  get:
+    tags: [org]
+    operationId: getDeptTree
+    summary: 组织树（选人组件全站复用）
+    description: 登录即可。三层：一级单位—部门—小组。
+    security: [{ sessionCookie: [] }]
+    responses:
+      "200":
+        description: 组织树
+        content:
+          application/json:
+            schema:
+              type: array
+              items: { $ref: "../components.yaml#/components/schemas/DeptNode" }
+      "401":
+        $ref: "../components.yaml#/components/responses/Unauthorized"
+depts:
+  post:
+    tags: [org]
+    operationId: createDept
+    summary: 新增部门
+    description: 按钮权限 org:add。层级 = 一级单位—部门—小组；超三层或父级不存在拒绝（中文报错）。
+    security: [{ sessionCookie: [] }]
+    x-permission: org:add
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [name, parentId]
+            properties:
+              name: { type: string }
+              parentId:
+                type: string
+                description: 父级 id；建一级单位时传空并在界面明示
+              sortOrder: { type: integer }
+    responses:
+      "201":
+        description: 已创建
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/Dept" }
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"
+dept:
+  put:
+    tags: [org]
+    operationId: updateDept
+    summary: 编辑部门（改名 / 排序 / 挪父级）
+    security: [{ sessionCookie: [] }]
+    x-permission: org:edit
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name: { type: string }
+              parentId: { type: string, nullable: true }
+              sortOrder: { type: integer }
+    responses:
+      "200":
+        description: 已更新
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/Dept" }
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"
+  delete:
+    tags: [org]
+    operationId: deleteDept
+    summary: 删除部门
+    description: 按钮权限 org:delete。挂着用户或还有子级一律拒绝（错误码 ORG_DELETE_HAS_USERS / ORG_DELETE_HAS_CHILDREN）。
+    security: [{ sessionCookie: [] }]
+    x-permission: org:delete
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    responses:
+      "204": { description: 已删除 }
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"

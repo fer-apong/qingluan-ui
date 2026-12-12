@@ -1,0 +1,71 @@
+profile:
+  get:
+    tags: [profile]
+    operationId: getProfile
+    summary: 本人完整资料
+    description: 登录即可（都是本人的事）。
+    security: [{ sessionCookie: [] }]
+    responses:
+      "200":
+        description: 本人资料
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "../components.yaml#/components/schemas/Me"
+                - type: object
+                  properties:
+                    avatarFileId: { type: string, nullable: true }
+      "401":
+        $ref: "../components.yaml#/components/responses/Unauthorized"
+  put:
+    tags: [profile]
+    operationId: updateProfile
+    summary: 修改本人资料（显示名等）
+    security: [{ sessionCookie: [] }]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              displayName: { type: string }
+              position: { type: string }
+    responses:
+      "200": { description: 已更新 }
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"
+avatar:
+  put:
+    tags: [profile]
+    operationId: setAvatar
+    summary: 设置头像（引用已上传文件 id）
+    security: [{ sessionCookie: [] }]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [fileId]
+            properties:
+              fileId: { type: string }
+    responses:
+      "204": { description: 已设置 }
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"
+preference:
+  put:
+    tags: [profile]
+    operationId: savePreference
+    summary: 保存界面偏好（深浅色 + 主色）
+    description: 存用户账号（服务端真源）；前端本地缓存仅作防首屏闪色。
+    security: [{ sessionCookie: [] }]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../components.yaml#/components/schemas/Preference" }
+    responses:
+      "204": { description: 已保存 }

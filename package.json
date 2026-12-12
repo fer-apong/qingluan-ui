@@ -1,6 +1,6 @@
 {
   "name": "ui-standards",
-  "version": "3.10.0",
+  "version": "3.11.0",
   "description": "青鸾UI框架（Qingluan UI）：带强观点的通用 UI 设计系统 —— 令牌、布局、组件样式与 Vue 3 组件。",
   "type": "module",
   "license": "MIT",
@@ -39,7 +39,7 @@
     "ui-theme": "src/theme/cli.mjs"
   },
   "scripts": {
-    "build": "vue-tsc --noEmit && vite build",
+    "build": "vue-tsc --noEmit && vite build && npm run build:types",
     "build:classes": "node scripts/build-class-index.mjs",
     "build:component-pages": "node docs/build-component-pages.mjs",
     "build:docs": "npm run clean:docs && vite build --config docs/vite.config.ts",

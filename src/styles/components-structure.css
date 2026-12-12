@@ -508,6 +508,43 @@
 
 .card__body { padding: var(--space-card); }
 
+/* ---------- 结构化头部 ----------
+   标题 / 副题在左，动作区（筛选、行内按钮、菜单）在右。
+   没有头部三件时组件不渲染这层包裹，普通卡片的 DOM 与以前一致。 */
+.card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.card__heading {
+  flex: 1;
+  min-width: 0;
+}
+/* 副题：紧跟标题的一句「这是什么」，比正文小一档、同一 muted 色。
+   ⚠️ 是头部的属性不是正文 —— 排在标题之后、正文（.card__text）之前。
+   下外边距是它与正文的**分组间距**：标题-副题贴成一对（4px），
+   副题-正文拉开一档（12px）—— 副题与正文同用 --text-secondary
+   （可读文字不进 muted 是硬规矩），层次只能靠字号与间距表达。
+   ⚠️ 与正文的间距走相邻 margin 折叠，不另改 .card__text 的历史间距
+      （title+text 的老卡片观感不动）。 */
+.card__desc {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.card__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  /* 中心对齐标题行：标题行高 20×1.4=28px，小号控件 32px，
+     顶对齐会让按钮下探 4px 压进副题行 —— 上提 2px 让两者中心
+     重合，视觉上按钮贴住标题一行（上下各冒 2px 不可辨）。
+     动作区约定放小号控件（btn--sm / icon-btn--sm）。 */
+  margin-top: -2px;
+}
+
 .card__title {
   /* ⚠️ 显式清零。base.css 的 `* { margin: 0 }` 在 reset 层，而使用方的
      `h3 { margin-top: … }` 通常不在层里 —— 无层规则稳定赢过分层规则，
@@ -551,6 +588,34 @@
       看起来像「下半截被裁了」。 */
 .card--flush .card__body { padding: 0; }
 .card--flush .card__foot { padding: 0; }
+
+/* ============================================================
+   滚动区（UiScrollArea）
+   ---------------------------------------------------------
+   细轨滚动条 + 悬停加深。颜色取 --border-strong：浅色是
+   neutral-400，深色是半透明白 —— 两模式都不刺眼（与横向时间线
+   同一口径）。焦点环跟全站一个变量；只有传了 label 的实例才有
+   焦点（组件才挂 tabindex）。
+   ============================================================ */
+.scroll-area {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.scroll-area::-webkit-scrollbar { width: 10px; height: 10px; }
+.scroll-area::-webkit-scrollbar-track { background: transparent; }
+.scroll-area::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border: 3px solid transparent;
+  border-radius: var(--radius-full);
+  background-clip: content-box;
+}
+.scroll-area::-webkit-scrollbar-thumb:hover { background-color: var(--color-neutral-500); }
+.scroll-area:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
 
 /* ============================================================
    深色面 —— 局部深色区块（不是整页页脚）
@@ -642,8 +707,8 @@
   flex-direction: column;
   width: var(--side-nav-w);
   height: 100%;
-  background: var(--surface-card);
-  border-right: var(--border-width) solid var(--border-subtle);
+  background: var(--surface-sidebar);
+  border-right: var(--border-width) solid var(--border-sidebar);
   transition: width var(--motion-move);
 }
 
@@ -710,7 +775,7 @@
   height: var(--topbar-h);
   flex: none;
   padding: 0 var(--side-nav-pad);
-  border-bottom: var(--border-width) solid var(--border-subtle);
+  border-bottom: var(--border-width) solid var(--border-sidebar);
   overflow: hidden;
   white-space: nowrap;
 }
@@ -726,7 +791,7 @@
 .side-nav__brand-text {
   font-size: var(--fs-ui);
   font-weight: var(--fw-semibold);
-  color: var(--text-heading);
+  color: var(--text-sidebar-strong);
 }
 
 .side-nav--mini .side-nav__brand-text { display: none; }
@@ -750,7 +815,7 @@
   font-weight: var(--fw-semibold);
   /* 分组标题是导航的一部分，要读得出来 —— 层级靠字号与字重，
      不靠把颜色压到 3:1 以下。 */
-  color: var(--text-secondary);
+  color: var(--text-sidebar);
   letter-spacing: .04em;
   padding: 0 var(--side-nav-item-px);
   margin-bottom: var(--space-2);
@@ -778,7 +843,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-sidebar);
   font: inherit;
   font-size: var(--fs-ui);
   text-align: left;
@@ -789,7 +854,7 @@
   transition: background-color var(--motion-color), color var(--motion-color);
 }
 
-.side-nav__item:hover { background: var(--surface-subtle); color: var(--text-heading); }
+.side-nav__item:hover { background: var(--surface-sidebar-accent); color: var(--text-sidebar-strong); }
 
 .side-nav__item:focus-visible {
   outline: 0;

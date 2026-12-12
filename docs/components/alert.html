@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiAlert 行内提示 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiAlert 行内提示</p>
+  </div>
+
+  <div class="component-doc" data-component="alert">
+<h1>UiAlert 行内提示</h1>
+<p class="sub">页面里的常驻提示：错误摘要、需要处理的事项、系统通知。它与 UiToast 的分工 —— toast 管「操作后的即时反馈」，自己会消失；alert 是页面状态的一部分，停在原地直到情况变化。</p>
+<h2 id="h2-外观">① 外观</h2>
+<h3 id="h3-四档语气">四档语气</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="alert-info"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiAlert tone=&quot;info&quot; title=&quot;系统将于周日 02:00 维护&quot;&gt;
+  维护期间预计停机 30 分钟，请提前保存正在编辑的内容。
+&lt;/UiAlert&gt;</pre></div></div>
+<p class="sub">信息档：需要知道、不需要行动的公告。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="alert-success"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiAlert tone=&quot;success&quot; title=&quot;已保存&quot;&gt;
+  变更已生效，成员下次登录时使用新权限。
+&lt;/UiAlert&gt;</pre></div></div>
+<p class="sub">成功档：变更已生效的确认。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="alert-warning"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiAlert tone=&quot;warning&quot; title=&quot;存储空间剩余 8%&quot;&gt;
+  达到上限后将无法上传附件，请清理过期文件或扩容。
+&lt;/UiAlert&gt;</pre></div></div>
+<p class="sub">警告档：不看会出事，但还没出事。</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="alert-error"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiAlert tone=&quot;error&quot; title=&quot;保存失败&quot;&gt;
+  登录名已被占用，换一个再试。
+&lt;/UiAlert&gt;</pre></div></div>
+<p class="sub">错误档：操作失败了，必须处理。<b>读屏播报也随语气分档</b>：error 打断当前播报（<code>role=&quot;alert&quot;</code>），其余三档排队播报（<code>role=&quot;status&quot;</code>）。</p>
+<h3 id="h3-带动作区">带动作区</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="alert-actions"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiAlert tone=&quot;error&quot; title=&quot;有 2 条记录同步失败&quot;&gt;
+  失败原因：网络超时。重试只处理失败的那两条。
+  &lt;template #actions&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn btn--sm&quot;&gt;重试&lt;/button&gt;
+  &lt;/template&gt;
+&lt;/UiAlert&gt;</pre></div></div>
+<p class="sub">用户看完就要动手的提示，把动作放在 <code>#actions</code> —— 按钮跟消息同行，不用再找。</p>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiAlert } from &quot;ui-standards&quot;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiAlert tone=&quot;error&quot; title=&quot;保存失败&quot;&gt;
+    登录名已被占用，换一个再试。
+  &lt;/UiAlert&gt;
+&lt;/template&gt;</pre>
+<p class="sub">放进表单顶部做错误摘要：</p>
+<pre class="lang-vue">&lt;form class=&quot;stack&quot;&gt;
+  &lt;UiAlert v-if=&quot;summary.length&quot; :title=&quot;`有 ${summary.length} 项没填对`&quot; tone=&quot;error&quot;&gt;
+    见下方标红的字段。
+  &lt;/UiAlert&gt;
+  &lt;!-- 字段们 --&gt;
+&lt;/form&gt;</pre>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>tone</code></td><td data-label="类型"><code>&quot;info&quot; | &quot;success&quot; | &quot;warning&quot; | &quot;error&quot;</code></td><td data-label="默认"><code>&quot;info&quot;</code></td><td data-label="说明">语气。决定配色、自动图标与读屏播报档位</td></tr><tr><td data-label="属性"><code>title</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">标题；也可用 <code>#title</code> 插槽</td></tr><tr><td data-label="属性"><code>text</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">正文；也可用默认插槽</td></tr><tr><td data-label="属性"><code>icon</code></td><td data-label="类型"><code>string</code></td><td data-label="默认"><code>&quot;&quot;</code></td><td data-label="说明">自定义图标（Tabler 图标名）。不传按语气自动给</td></tr><tr><td data-label="属性"><code>noIcon</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">不渲染图标</td></tr></tbody></table></div>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<p class="sub"><b>组件本身不发事件</b> —— 它是展示件，动作在 <code>#actions</code> 里自己接。</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">作用域</th><th scope="col">用途</th></tr></thead><tbody><tr><td data-label="插槽">默认插槽</td><td data-label="作用域">—</td><td data-label="用途">正文。放链接、多行内容</td></tr><tr><td data-label="插槽"><code>title</code></td><td data-label="作用域">—</td><td data-label="用途">覆盖标题</td></tr><tr><td data-label="插槽"><code>actions</code></td><td data-label="作用域">—</td><td data-label="用途">动作区，渲染在消息右侧。放 1–2 个按钮</td></tr></tbody></table></div>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>不做自动消失。</b> 会消失的是 UiToast；要消失的提示不该用 alert。</li><li><b>不做关闭按钮。</b> 提示何时撤走由页面状态决定（条件渲染 <code>v-if</code>），不是用户点掉的 —— 关闭权在数据，不在用户。</li><li><b>不做弹层形态。</b> 挂在页面流里，不浮起、不遮内容；全局横幅用 UiSiteHeader 或页面自己的布局。</li><li><b>图标自动但可换，语义色不可换。</b> 想要第五种颜色说明这不是四种语气之一 —— 回到「这个提示想说什么」重新归类。</li><li><b>error 的打断式播报要节制。</b> 一页同时挂几个 <code>role=&quot;alert&quot;</code> 会连环打断读屏；只有「必须马上知道」的才用 error。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<ul class="md-list"><li><b>容器本身没有交互。</b> 不可聚焦；<code>#actions</code> 里的按钮自己进 Tab 顺序，行为与页面其他按钮一致。</li><li><b>读屏</b>：<code>error</code> 挂 <code>role=&quot;alert&quot;</code>（立即播报），其余挂 <code>role=&quot;status&quot;</code>（空闲时播报）。标题与正文都会被念出。</li><li><b>图标带 <code>aria-hidden</code></b> —— 它是装饰，语义在文字里。</li><li><b>切语气时读屏不会重新播报</b>：role 变化不触发通知，内容变化才会。动态换文案的场景直接换整个组件（<code>v-if</code> / <code>:key</code>）。</li></ul>
+  </div>
+
+</div>
+<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
+<div id="docs-footer"></div>
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>
