@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { UiCard, UiDataTable, UiDescList } from "ui-standards";
+import { UiCard, UiDataTable, UiDescList, UiPageHead } from "ui-standards";
 import type { DescItem } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 
-/* UiPageHead 在包产物里被当原生元素渲染（Vue 组件解析链路断，与 types
-   死指针同源），联动批次修复后换回。先用朴素标题 + UiCard。 */
-
-/** 工作台（面板型）：平台事实速览。审计块 / 参数速览由后端按权限裁剪。 */
+/** 工作台（面板型）：平台事实速览。审计块 / 参数速览由后端按权限裁剪。
+    页头走 UiPageHead fluid（v3.11.0 换回——导出链核实无断，
+    旧「原生元素渲染」现象与 types 死指针同源，钉新号后消失）。 */
 const auth = useAuthStore();
 
 interface LoginRow {
@@ -61,10 +60,12 @@ function withSuccessText(rows: LoginRow[]) {
 
 <template>
   <main class="dashboard">
-    <h1 class="page-title">工作台</h1>
-    <p class="page-lead">
-      账号 {{ summary?.counts.users ?? 0 }} 个，角色 {{ summary?.counts.roles ?? 0 }} 个，部门 {{ summary?.counts.depts ?? 0 }} 个。
-    </p>
+    <UiPageHead
+      fluid
+      compact
+      title="工作台"
+      :lead="`账号 ${summary?.counts.users ?? 0} 个，角色 ${summary?.counts.roles ?? 0} 个，部门 ${summary?.counts.depts ?? 0} 个。`"
+    />
 
     <div class="dashboard stack">
       <UiCard v-if="summary && summary.recentLogins.length" title="最近登录">
@@ -88,16 +89,7 @@ function withSuccessText(rows: LoginRow[]) {
 
 <style scoped>
 .dashboard {
-  padding: var(--space-4) 0;
-}
-.page-title {
-  margin: 0 0 4px;
-  font-size: 20px;
-}
-.page-lead {
-  margin: 0 0 var(--space-5);
-  font-size: 13px;
-  color: var(--text-secondary);
+  padding: var(--space-4) 0 var(--space-6);
 }
 .stack {
   display: grid;

@@ -34,6 +34,15 @@ export type { ModalSize, ModalCloseReason } from "./components/UiModal.vue";
 export { default as UiDrawer } from "./components/UiDrawer.vue";
 export type { DrawerSize, DrawerSide, DrawerCloseReason } from "./components/UiDrawer.vue";
 export { default as UiPopover } from "./components/UiPopover.vue";
+/* items 模式的数据形状（类型，运行时零成本）——typed 消费方
+   （admin 等）构造菜单数组时需要；v3.11.1 补导出 */
+export type {
+  PopoverEntry,
+  PopoverItem,
+  PopoverDivider,
+  PopoverGroup,
+  PopoverItemRole,
+} from "./components/UiPopover.vue";
 export { default as UiSiteHeader } from "./components/UiSiteHeader.vue";
 export type { SiteNavLink } from "./components/UiSiteHeader.vue";
 export { default as UiSiteFooter } from "./components/UiSiteFooter.vue";
@@ -183,7 +192,7 @@ export { default as UiBackToTop } from "./components/UiBackToTop.vue";
 export { default as UiDarkModeToggle } from "./components/UiDarkModeToggle.vue";
 export { default as UiBrandPicker } from "./components/UiBrandPicker.vue";
 export { default as UiLocaleProvider } from "./components/UiLocaleProvider.vue";
-export { useTheme, THEME_INIT_SCRIPT, THEME_STORAGE_KEY } from "./theme/useTheme";
+export { useTheme, THEME_INIT_SCRIPT, THEME_STORAGE_KEY, THEME_ATTRIBUTE } from "./theme/useTheme";
 export type { ThemeMode, ResolvedTheme, UseThemeOptions, UseThemeReturn } from "./theme/useTheme";
 export { useThemePreset } from "./theme/useThemePreset";
 export type { UseThemePresetOptions, UseThemePresetReturn } from "./theme/useThemePreset";

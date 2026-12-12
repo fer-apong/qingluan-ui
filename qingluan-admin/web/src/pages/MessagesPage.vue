@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { UiDataTable, UiDrawer, UiModal, UiTabs, UiTextarea } from "ui-standards";
+import { UiDataTable, UiDrawer, UiModal, UiPageHead, UiTabs, UiTextarea } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 
@@ -19,6 +19,13 @@ interface MessageRow {
   readAt: string | null;
   recipientCount?: number;
   readCount?: number;
+}
+
+/* 表格插槽的 row 是框架的 Record<string, unknown>（行同构数据模型），
+   页面行类型收窄走这个出口 —— v3.11.0 起有真类型，垫片时代模板里
+   的直接 as 会编译失败 */
+function asRow(row: Record<string, unknown>): MessageRow {
+  return row as unknown as MessageRow;
 }
 
 const box = ref<"received" | "sent">("received");
@@ -99,7 +106,7 @@ async function openSend() {
   sendRecipients.value = [];
   sendError.value = "";
   sendOpen.value = true;
-  // 选人数据源：有 page:user 权限才拿得到用户目录（契约缺口，存档记账）
+  // 选人数据源：有 page:user 权限才拿得到用户目录（无权限时收件人为手输，契约缺口待补）
   try {
     const body = await api.get<{ list: { id: string; displayName: string; username: string }[] }>(
       "/users?size=200");
@@ -147,7 +154,12 @@ onMounted(() => {
 
 <template>
   <main class="messages">
-    <h1 class="page-title">站内信</h1>
+    <UiPageHead
+      fluid
+      compact
+      title="站内信"
+      lead="收到的 / 我发送的双视角；读信即写回执。"
+    />
 
     <div class="messages__tabs">
       <UiTabs
@@ -175,12 +187,12 @@ onMounted(() => {
       row-key="id"
     >
       <template #cell-text="{ row }">
-        <button class="messages__read" type="button" @click="openRead(row as MessageRow)">
-          {{ (row as MessageRow).text.slice(0, 40) }}{{ (row as MessageRow).text.length > 40 ? "…" : "" }}
+        <button class="messages__read" type="button" @click="openRead(asRow(row))">
+          {{ asRow(row).text.slice(0, 40) }}{{ asRow(row).text.length > 40 ? "…" : "" }}
         </button>
       </template>
       <template #cell-actions="{ row }">
-        <button class="messages__action" type="button" @click="removeMessage(row as MessageRow)">删除</button>
+        <button class="messages__action" type="button" @click="removeMessage(asRow(row))">删除</button>
       </template>
     </UiDataTable>
 
@@ -192,8 +204,8 @@ onMounted(() => {
       row-key="id"
     >
       <template #cell-text="{ row }">
-        <button class="messages__read" type="button" @click="openReceipts(row as MessageRow)">
-          {{ (row as MessageRow).text.slice(0, 40) }}{{ (row as MessageRow).text.length > 40 ? "…" : "" }}
+        <button class="messages__read" type="button" @click="openReceipts(asRow(row))">
+          {{ asRow(row).text.slice(0, 40) }}{{ asRow(row).text.length > 40 ? "…" : "" }}
         </button>
       </template>
     </UiDataTable>
@@ -262,10 +274,6 @@ onMounted(() => {
 <style scoped>
 .messages {
   padding: 24px;
-}
-.page-title {
-  margin: 0 0 20px;
-  font-size: 20px;
 }
 .messages__tabs {
   display: flex;

@@ -78,4 +78,30 @@ export const api = {
   delete: <T>(path: string) => request<T>(path, { method: "DELETE" }),
   /** multipart 上传（FormData 直接作 body，浏览器自动设 Content-Type 边界） */
   postForm: <T>(path: string, form: FormData) => request<T>(path, { method: "POST", body: form }),
+  /**
+   * 鉴权下载（审计 CSV 等流式接口）：fetch 带 cookie → blob → 临时
+   * <a> 触发浏览器保存。下载走鉴权流式接口的裁定 —— 不能给 <a href>
+   * 直链（cookie 之外还要带 CSRF 头，且 401 需要走统一出口）。
+   * 404/403 等错误响应先按 JSON 解析成中文错误，不落成损坏的 csv 文件。
+   */
+  download: async (path: string, fallbackName: string): Promise<void> => {
+    const response = await fetch(`/api${path}`, {
+      credentials: "include",
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+    });
+    if (!response.ok) {
+      throw await parseError(response);
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download =
+      response.headers.get("Content-Disposition")?.match(/filename\*?=(?:UTF-8''|")?([^";]+)/i)?.[1] ??
+      fallbackName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  },
 };

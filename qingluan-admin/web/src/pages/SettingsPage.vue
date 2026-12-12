@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import { UiInput, UiModal, UiSwitch } from "ui-standards";
+import { UiInput, UiModal, UiPageHead, UiSwitch } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 
@@ -9,8 +9,8 @@ import { useAuthStore } from "@/stores/auth";
  * 系统设置（表单型 · 业务参数档）：后台改、即时生效、存库。
  * 控件全部用框架组件：布尔参数走 UiSwitch、其余 UiInput（组件自带
  * label/hint）；整体仍是「待提交」表单——保存按钮统一提交，开关
- * 仅本地绑定（框架开关语义是「立即生效」，此处为统一保存的已知
- * 偏差，注释存档）。恢复初始按钮仅 demo 模式。
+ * 仅本地绑定（框架开关语义是「立即生效」，统一保存的场景下这是
+ * 已知偏差，与开关指南一致的处理是本地绑定 + 统一提交）。恢复初始按钮仅 demo 模式。
  */
 const router = useRouter();
 const auth = useAuthStore();
@@ -96,8 +96,12 @@ onMounted(load);
 
 <template>
   <main class="settings">
-    <h1 class="page-title">系统设置</h1>
-    <p class="settings__note">业务参数修改后即时生效，无需重启；全部变更计入审计。</p>
+    <UiPageHead
+      fluid
+      compact
+      title="系统设置"
+      lead="业务参数修改后即时生效，无需重启；全部变更计入审计。"
+    />
 
     <div class="settings__form">
       <template v-for="row in rows" :key="row.key">
@@ -163,10 +167,6 @@ onMounted(load);
   padding: 24px;
   max-width: 720px;
 }
-.page-title {
-  margin: 0 0 8px;
-  font-size: 20px;
-}
 .settings__note {
   color: var(--text-secondary);
   font-size: 13px;
@@ -178,7 +178,9 @@ onMounted(load);
   margin-bottom: 20px;
 }
 .settings__actions {
+  /* 操作按钮靠右（装配取向的固定写法） */
   display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: 14px;
 }

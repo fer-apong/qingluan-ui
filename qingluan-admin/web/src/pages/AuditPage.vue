@@ -1,0 +1,233 @@
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from "vue";
+import { UiBadge, UiDataTable, UiFilterChips, UiInput, UiPageHead, UiPagination, UiTabs } from "ui-standards";
+import type { DataTableColumn } from "ui-standards";
+import { api } from "@/api/client";
+import { useAuthStore } from "@/stores/auth";
+
+/**
+ * 审计（列表型 · 双页签）：登录日志 / 变更日志，等保二级「最小闭环」。
+ * 记录不可删改（后端无删改接口）；CSV 导出走鉴权流式接口（audit:export）。
+ */
+const auth = useAuthStore();
+const canExport = computed(() => auth.hasPermission("audit:export"));
+
+interface LoginLog {
+  id: string;
+  username: string;
+  displayName?: string;
+  ip: string;
+  success: boolean;
+  reason?: string;
+  at: string;
+}
+
+interface ChangeLog {
+  id: string;
+  actor: { id: string; displayName: string };
+  action: string;
+  target: string;
+  detail?: string;
+  at: string;
+}
+
+const tab = ref<"logins" | "changes">("logins");
+const keyword = ref("");
+const resultFilter = ref<(string | number)[]>([]);
+const page = ref(1);
+const size = 20;
+const total = ref(0);
+const rows = ref<LoginLog[] | ChangeLog[]>([]);
+const loading = ref(true);
+const exporting = ref(false);
+const message = ref("");
+
+const loginColumns: DataTableColumn[] = [
+  { key: "displayName", label: "姓名" },
+  { key: "username", label: "登录名" },
+  { key: "ip", label: "IP", width: "140px" },
+  { key: "resultText", label: "结果", width: "160px" },
+  { key: "reason", label: "失败原因" },
+  { key: "atText", label: "时间", width: "170px" },
+];
+
+const changeColumns: DataTableColumn[] = [
+  { key: "actorName", label: "操作人" },
+  { key: "action", label: "动作", width: "140px" },
+  { key: "target", label: "对象" },
+  { key: "detail", label: "明细" },
+  { key: "atText", label: "时间", width: "170px" },
+];
+
+const columns = computed(() => (tab.value === "logins" ? loginColumns : changeColumns));
+
+async function load() {
+  loading.value = true;
+  try {
+    if (tab.value === "logins") {
+      const params = new URLSearchParams({
+        page: String(page.value),
+        size: String(size),
+      });
+      if (keyword.value.trim()) {
+        params.set("keyword", keyword.value.trim());
+      }
+      if (resultFilter.value.length === 1) {
+        params.set("success", resultFilter.value[0] === "ok" ? "true" : "false");
+      }
+      const body = await api.get<{ list: LoginLog[]; total: number }>(`/audit/logins?${params}`);
+      rows.value = body.list.map((log) => ({
+        ...log,
+        resultText: log.success ? "成功" : "失败",
+        atText: log.at.replace("T", " ").slice(0, 19),
+      }));
+      total.value = body.total;
+    } else {
+      const params = new URLSearchParams({
+        page: String(page.value),
+        size: String(size),
+      });
+      if (keyword.value.trim()) {
+        params.set("keyword", keyword.value.trim());
+      }
+      const body = await api.get<{ list: ChangeLog[]; total: number }>(`/audit/changes?${params}`);
+      rows.value = body.list.map((log) => ({
+        ...log,
+        actorName: log.actor?.displayName ?? "—",
+        atText: log.at.replace("T", " ").slice(0, 19),
+      }));
+      total.value = body.total;
+    }
+  } finally {
+    loading.value = false;
+  }
+}
+
+function search() {
+  page.value = 1;
+  void load();
+}
+
+watch(tab, () => {
+  page.value = 1;
+  resultFilter.value = [];
+  keyword.value = "";
+  void load();
+});
+
+async function exportCsv() {
+  exporting.value = true;
+  try {
+    await api.download(`/audit/export?type=${tab.value}`, tab.value === "logins" ? "登录日志.csv" : "变更日志.csv");
+  } finally {
+    exporting.value = false;
+  }
+}
+
+onMounted(async () => {
+  await load();
+});
+</script>
+
+<template>
+  <main class="audit">
+    <UiPageHead
+      fluid
+      compact
+      title="审计"
+      lead="登录与授权变更双记录；只增不改不删，支持 CSV 导出备份。"
+    />
+
+    <div class="audit__toolbar">
+      <UiTabs
+        v-model="tab"
+        :tabs="[
+          { id: 'logins', label: '登录日志' },
+          { id: 'changes', label: '变更日志' },
+        ]"
+        label="审计记录视角"
+      />
+      <span class="audit__spacer" />
+      <button
+        v-if="canExport"
+        class="btn btn--outline"
+        type="button"
+        :disabled="exporting"
+        @click="exportCsv"
+      >{{ exporting ? "导出中…" : "导出 CSV" }}</button>
+    </div>
+
+    <div class="audit__filters">
+      <UiInput v-model="keyword" placeholder="搜索登录名 / 对象" @keydown.enter="search" />
+      <UiFilterChips
+        v-if="tab === 'logins'"
+        v-model="resultFilter"
+        label="结果筛选"
+        :options="[
+          { value: 'ok', label: '成功' },
+          { value: 'fail', label: '失败' },
+        ]"
+        @update:model-value="search"
+      />
+      <button class="btn btn--outline" type="button" @click="search">搜索</button>
+      <span class="audit__spacer" />
+      <span class="audit__total">{{ total }} 条</span>
+    </div>
+
+    <p v-if="message" class="audit__message">{{ message }}</p>
+
+    <UiDataTable
+      :caption="tab === 'logins' ? '登录日志' : '变更日志'"
+      :columns="columns"
+      :data="rows as Record<string, unknown>[]"
+      row-key="id"
+      responsive="scroll"
+      :loading="loading"
+      :page-size="size"
+    >
+      <template v-if="tab === 'logins'" #cell-resultText="{ row }">
+        <UiBadge :tone="row.success ? 'success' : 'error'" :text="row.success ? '成功' : '失败'" />
+      </template>
+    </UiDataTable>
+
+    <UiPagination
+      v-model:page="page"
+      :total-pages="Math.max(1, Math.ceil(total / size))"
+      @update:page="() => void load()"
+    />
+  </main>
+</template>
+
+<style scoped>
+.audit {
+  padding: var(--space-4) 0 var(--space-6);
+}
+.audit__toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.audit__spacer {
+  flex: 1;
+}
+.audit__filters {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+.audit__filters :deep(.input) {
+  max-width: 260px;
+}
+.audit__total {
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+}
+.audit__message {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+}
+</style>
