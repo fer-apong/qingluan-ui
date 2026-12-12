@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import { UiInput, UiModal, UiSwitch } from "ui-standards";
+import { UiInput, UiModal, UiPageHead, UiSwitch } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 
@@ -96,8 +96,12 @@ onMounted(load);
 
 <template>
   <main class="settings">
-    <h1 class="page-title">系统设置</h1>
-    <p class="settings__note">业务参数修改后即时生效，无需重启；全部变更计入审计。</p>
+    <UiPageHead
+      fluid
+      compact
+      title="系统设置"
+      lead="业务参数修改后即时生效，无需重启；全部变更计入审计。"
+    />
 
     <div class="settings__form">
       <template v-for="row in rows" :key="row.key">
@@ -163,10 +167,6 @@ onMounted(load);
   padding: 24px;
   max-width: 720px;
 }
-.page-title {
-  margin: 0 0 8px;
-  font-size: 20px;
-}
 .settings__note {
   color: var(--text-secondary);
   font-size: 13px;
@@ -178,7 +178,9 @@ onMounted(load);
   margin-bottom: 20px;
 }
 .settings__actions {
+  /* 操作按钮靠右（装配取向的固定写法） */
   display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: 14px;
 }

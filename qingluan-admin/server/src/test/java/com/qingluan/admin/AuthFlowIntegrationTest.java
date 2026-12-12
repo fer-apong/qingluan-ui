@@ -79,7 +79,9 @@ class AuthFlowIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         assertTrue(body.contains("liran"));
         assertTrue(body.contains("demoPassword"));
-        assertFalse(body.contains("\"admin\""));
+        /* 接线轮裁定：admin 随首启发放进 hint（角色分组、演示登录通道），
+           覆盖认证轮「hint 不含 admin」的旧口径 —— 见 12-12 存档 */
+        assertTrue(body.contains("admin"));
     }
 
     /* ③ 种子人物登录成功：Me 含角色与空权限点（普通员工） */
@@ -259,7 +261,14 @@ class AuthFlowIntegrationTest {
         assertTrue(Files.exists(Path.of("data", "admin-password.txt")), "口令文件应存在");
         String hint = mockMvc.perform(get("/api/auth/demo-hint"))
                 .andReturn().getResponse().getContentAsString();
-        assertFalse(hint.contains("\"username\":\"admin\""), "hint 账号列表不含 admin");
+        /* 发放的口令应当出现在 hint 里（演示登录通道，接线轮裁定）：
+           从文件读出口令原文断言 hint 携带它 —— 首启到展示的链路闭合 */
+        String password = java.util.Arrays.stream(
+                        Files.readString(Path.of("data", "admin-password.txt")).split("\n"))
+                .filter(line -> line.contains("：") && line.strip().startsWith("口"))
+                .map(line -> line.substring(line.lastIndexOf('：') + 1).trim())
+                .findFirst().orElseThrow();
+        assertTrue(hint.contains(password), "hint 应携带发放的口令");
         assertTrue(hint.contains("liran"), "hint 含种子账号");
     }
 }

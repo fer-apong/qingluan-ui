@@ -20,4 +20,8 @@ public interface UserRoleMapper {
 
     @Select("SELECT COUNT(*) FROM user_role WHERE role_id = #{roleId}")
     int countByRole(@Param("roleId") String roleId);
+
+    /** 删角色前摘成员关联（user_role 外键无级联）。 */
+    @Delete("DELETE FROM user_role WHERE role_id = #{roleId}")
+    int deleteByRole(@Param("roleId") String roleId);
 }

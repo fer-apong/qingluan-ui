@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { UiBrandPicker, UiDarkModeToggle, UiIcon, UiIconButton, UiSideNav } from "ui-standards";
+import { UiBadge, UiBrandPicker, UiDarkModeToggle, UiIcon, UiIconButton, UiSideNav } from "ui-standards";
 import type { SideNavGroup, SideNavMode, SideNavItem } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
@@ -12,10 +12,10 @@ import { useAuthStore } from "@/stores/auth";
  * 行 minmax(0,100%)）；侧栏全高交组件高度契约；顶栏 --topbar-h 与
  * 品牌区同高；内容区独立滚动；页脚压底。全部令牌取色，深浅模式自洽。
  *
- * 差异（相对区块演示）：壳内导航接 vue-router（activeId 从路由取，
- * navigate 里 router.push）；菜单按权限点过滤；顶栏加铃铛未读
- * （30 秒轮询兼会话心跳——UiBadge 框架批次落地后替换计数写法）与
- * 用户菜单；语言切换不进 v1（裁定）。
+ * v3.11.0 装配替换：铃铛未读换 UiBadge（语义四档 bg/text 配对，
+ * 白字压 error-main 在小字号下不达 AA，框架的标签体系刻意不走那条）；
+ * 内容区抄容器查询排宽配方（--content-max + 直接子级居中，侧栏
+ * 展开/收起自动改写可用宽）。
  */
 const route = useRoute();
 const router = useRouter();
@@ -150,7 +150,9 @@ onUnmounted(() => {
         <div class="shell__tools">
           <span class="shell__bell-wrap">
             <UiIconButton icon="bell" label="站内信" @click="router.push('/messages')" />
-            <span v-if="unread > 0" class="shell__unread">{{ unread > 99 ? "99+" : unread }}</span>
+            <span v-if="unread > 0" class="shell__unread">
+              <UiBadge tone="error" :text="unread > 99 ? '99+' : String(unread)" />
+            </span>
           </span>
           <UiBrandPicker />
           <UiDarkModeToggle />
@@ -250,17 +252,11 @@ onUnmounted(() => {
   display: inline-flex;
 }
 .shell__unread {
+  /* 定位归装配层；视觉（底/字色/圆角/字号）全交 UiBadge —— 
+     装配层不再自造计数样式（v3.11.0 起用框架的标签体系） */
   position: absolute;
-  top: -4px;
-  right: -4px;
-  background: var(--color-error-main);
-  /* 深色顶栏上的实心色块靠框架轮廓令牌出边（与预置实心底同方案） */
-  box-shadow: var(--solid-ring);
-  color: #fff;
-  border-radius: 999px;
-  font-size: 11px;
-  line-height: 1;
-  padding: 3px 6px;
+  top: -8px;
+  right: -10px;
   pointer-events: none;
 }
 .shell__content {
@@ -269,6 +265,15 @@ onUnmounted(() => {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-4) var(--space-5) var(--space-6);
+  /* 排宽约束照「后台外壳」区块的配方：container-type 写在滚动容器上，
+     约束加给直接子级 —— 页头（fluid）与内容共享同一条居中后的左缘。
+     侧栏展开/收起改写的是内容区宽（容器），不是视口，所以用容器查询
+     而不是媒体查询；上限 --content-max 由框架令牌给出。 */
+  container-type: inline-size;
+}
+.shell__content > * {
+  max-width: var(--content-max);
+  margin-inline: auto;
 }
 .shell__footer {
   flex: none;

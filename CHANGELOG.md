@@ -3,6 +3,14 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.11.1] - 2026-12-12
+
+### 修复
+
+- 补类型导出：`PopoverEntry` / `PopoverItem` / `PopoverDivider` /
+  `PopoverGroup` / `PopoverItemRole`（UiPopover items 模式的数据形状）
+  与 `THEME_ATTRIBUTE`。typed 消费方此前只能靠推断或垫片。
+
 ## [3.11.0] - 2026-12-11
 
 ### 新增（组件）

@@ -7197,4 +7197,34 @@ API 与令牌。）
 
 ### 删除
 
+- 无
+
+## 2026-12-12 · admin钉版与页面装配续批
+
+**依据存档**：[archive/2026-12-12-admin钉版与页面装配续批.md](archive/2026-12-12-admin钉版与页面装配续批.md)
+
+### 新增
+
+| 位置 | 内容 |
+|---|---|
+| `qingluan-admin/server/src/main/java/com/qingluan/admin/role/` | **角色域后端补齐**（实现轮漏掉、测试也未覆盖——「41 条全实现」对该域不实，前端一调即 500 才暴露）：RoleController + RoleService 四条契约、权限点白名单 20 键与种子同源、内置不可删、删除先摘成员关联、变更入审计 |
+| `qingluan-admin/server/src/test/java/com/qingluan/admin/RoleDomainIntegrationTest.java` | 角色域集成测试四条（列表计数 / 新增校验与重名 / 编辑重建关联 / 内置保护与成员摘除）；另修 AuthFlow 两处过期断言（hint 含 admin 为接线轮裁定，旧断言过期两轮没人发现——接线轮没跑后端测试） |
+| `qingluan-admin/web/src/pages/RolesPage.vue` | 角色管理：列表（权限点计数 / 内置 tag / ⋮ 菜单）+ 编辑抽屉（权限点六分组，Payload 分区块）+ 删除弹窗 |
+| `qingluan-admin/web/src/pages/AuditPage.vue` | 审计：双页签 + 结果筛选 chips + 登录结果 UiBadge + CSV 导出 |
+| `qingluan-admin/web/src/pages/ProfilePage.vue` | 个人中心三分区块：资料（头像）/ 界面偏好（保存写服务端）/ 改密 |
+| `qingluan-admin/web/src/pages/UserDetailPage.vue` | 用户详情对账单风格：单据头 + 键值对 + 角色 tag + 登录痕迹（page:audit 裁剪）+ 时间线 |
+| `DEVELOPMENT-ADMIN.md` §8.9 | 视觉方向裁定：shadcn-admin 纪律 + Payload 分区块融合，落地判据「1 秒分区」 |
+
+### 修改
+
+| 位置 | 改动 |
+|---|---|
+| `qingluan-admin/web/package.json` | ui-standards 钉 v3.11.0（npm 对 git 依赖改 spec 不自动重解析——须显式 install，凭「up to date」会拿旧版）；垫片 ui-standards.d.ts 删除，真类型收窄走 asRow 出口 |
+| `qingluan-admin/web/src/api/client.ts` | 补 `download`（鉴权流式下载，错误按 JSON 解析中文错误） |
+| `qingluan-admin/web/src/layouts/ShellLayout.vue` | 铃铛未读换 UiBadge；内容区抄容器查询排宽配方 |
+| 四页页头 | UiPageHead fluid compact 替换朴素 h1（工作台 / 用户管理 / 站内信 / 系统设置） |
+| 本仓 git | 发版提交 ec6d5c6 + tag v3.11.0；公开导出 472f433 + tag，gitee/github 双推 |
+
+### 删除
+
 - 无 

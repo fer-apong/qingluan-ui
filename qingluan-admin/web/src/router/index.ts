@@ -6,6 +6,10 @@ import ShellLayout from "@/layouts/ShellLayout.vue";
 import LoginPage from "@/pages/LoginPage.vue";
 import DashboardPage from "@/pages/DashboardPage.vue";
 import UsersPage from "@/pages/UsersPage.vue";
+import RolesPage from "@/pages/RolesPage.vue";
+import AuditPage from "@/pages/AuditPage.vue";
+import ProfilePage from "@/pages/ProfilePage.vue";
+import UserDetailPage from "@/pages/UserDetailPage.vue";
 import MessagesPage from "@/pages/MessagesPage.vue";
 import SettingsPage from "@/pages/SettingsPage.vue";
 import PagePlaceholder from "@/pages/PagePlaceholder.vue";
@@ -24,12 +28,12 @@ const routes: RouteRecordRaw[] = [
       { path: "", redirect: "/dashboard" },
       { path: "dashboard", name: "dashboard", component: DashboardPage, meta: { title: "工作台", permission: null } },
       { path: "users", name: "users", component: UsersPage, meta: { title: "用户管理", permission: "page:user" } },
-      { path: "users/:id", name: "user-detail", component: PagePlaceholder, meta: { title: "用户详情", permission: "page:user" } },
-      { path: "roles", name: "roles", component: PagePlaceholder, meta: { title: "角色管理", permission: "page:role" } },
+      { path: "users/:id", name: "user-detail", component: UserDetailPage, meta: { title: "用户详情", permission: "page:user" } },
+      { path: "roles", name: "roles", component: RolesPage, meta: { title: "角色管理", permission: "page:role" } },
       { path: "messages", name: "messages", component: MessagesPage, meta: { title: "站内信", permission: null } },
-      { path: "audit", name: "audit", component: PagePlaceholder, meta: { title: "审计", permission: "page:audit" } },
+      { path: "audit", name: "audit", component: AuditPage, meta: { title: "审计", permission: "page:audit" } },
       { path: "settings", name: "settings", component: SettingsPage, meta: { title: "系统设置", permission: "page:settings" } },
-      { path: "profile", name: "profile", component: PagePlaceholder, meta: { title: "个人中心", permission: null } },
+      { path: "profile", name: "profile", component: ProfilePage, meta: { title: "个人中心", permission: null } },
       { path: "403", name: "forbidden", component: PagePlaceholder, meta: { title: "无权访问", permission: null } },
     ],
   },

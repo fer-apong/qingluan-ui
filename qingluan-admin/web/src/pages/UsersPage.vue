@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { UiDataTable, UiDrawer, UiInput, UiModal, UiPagination, UiTree } from "ui-standards";
-import type { TreeItem, TreeKey } from "ui-standards";
+import {
+  UiBadge, UiDataTable, UiDrawer, UiIcon, UiInput, UiModal,
+  UiPageHead, UiPagination, UiPopover, UiTree,
+} from "ui-standards";
+import type { DataTableColumn, TreeItem, TreeKey } from "ui-standards";
 import { api } from "@/api/client";
 
 /**
@@ -34,6 +37,16 @@ interface UserRow {
   roles: { id: string; name: string }[];
   createdAt: string;
   lastLoginAt: string | null;
+  /** 派生展示列，loadUsers 映射时补齐 */
+  statusText: string;
+  roleNames: string;
+}
+
+/* 表格插槽的 row 是框架的 Record<string, unknown>（行同构数据模型），
+   页面行类型收窄走这个出口 —— v3.11.0 起有真类型，垫片时代模板里
+   的直接 as 会编译失败 */
+function asRow(row: Record<string, unknown>): UserRow {
+  return row as unknown as UserRow;
 }
 
 const rawTree = ref<DeptNode[]>([]);
@@ -60,17 +73,45 @@ const resetPassword = ref("");
 const allRoles = ref<Role[]>([]);
 const depts = ref<Map<string, DeptNode>>(new Map());
 
-const columns = [
+const columns: DataTableColumn[] = [
   { key: "displayName", label: "姓名" },
   { key: "username", label: "登录名" },
   { key: "deptPath", label: "部门" },
   { key: "position", label: "岗位" },
   { key: "roleNames", label: "角色" },
   { key: "statusText", label: "状态" },
-  { key: "actions", label: "操作" },
+  { key: "actions", label: "操作", align: "right", width: "72px" },
 ];
 
+/* 行操作菜单照「数据列表表格」页的操作列约定收纳进 ⋮（shadcn-admin
+   的排版纪律：行内文字按钮排一排既占地又乱）。类型靠推断
+   （PopoverEntry 尚未从包导出——框架侧待补，见 CHANGELOG-DEV）。 */
+function rowActions(row: UserRow) {
+  const disabled = row.status === "disabled";
+  return [
+    { key: "edit", label: "编辑", icon: "edit" },
+    { key: "reset", label: "重置密码", icon: "key" },
+    { type: "divider" as const },
+    disabled
+      ? { key: "enable", label: "启用", icon: "user-check" }
+      : { key: "disable", label: "停用", icon: "ban", danger: true },
+  ];
+}
+
+function onRowAction(row: UserRow, key: string): void {
+  if (key === "edit") openEdit(row);
+  if (key === "reset") askReset(row);
+  if (key === "enable" || key === "disable") void toggleStatus(row);
+}
+
 const treeData = computed<TreeItem[]>(() => buildTree(rawTree.value));
+
+/* 页头导语的范围词：树未选 = 全部部门；选中 = 该部门名 */
+const deptName = computed(() => {
+  if (!selectedDept.value) return "全部部门";
+  const node = rawTree.value.find((n) => String(n.id) === String(selectedDept.value));
+  return node?.name ?? "全部部门";
+});
 
 function buildTree(nodes: DeptNode[]): TreeItem[] {
   return nodes.map((node) => ({
@@ -224,7 +265,12 @@ onMounted(async () => {
 
 <template>
   <main class="users">
-    <h1 class="page-title">用户管理</h1>
+    <UiPageHead
+      fluid
+      compact
+      title="用户管理"
+      :lead="`当前范围：${deptName} · 共 ${total} 人`"
+    />
 
     <div class="users__layout">
       <aside class="users__tree">
@@ -253,12 +299,24 @@ onMounted(async () => {
           row-key="id"
           :loading="loading"
         >
+          <template #cell-statusText="{ row }">
+            <UiBadge
+              :tone="asRow(row).status === 'enabled' ? 'success' : 'error'"
+              :text="asRow(row).statusText"
+            />
+          </template>
           <template #cell-actions="{ row }">
-            <button class="users__action" type="button" @click="openEdit(row as UserRow)">编辑</button>
-            <button class="users__action" type="button" @click="toggleStatus(row as UserRow)">
-              {{ (row as UserRow).status === "enabled" ? "停用" : "启用" }}
-            </button>
-            <button class="users__action" type="button" @click="askReset(row as UserRow)">重置密码</button>
+            <UiPopover
+              :items="rowActions(asRow(row))"
+              placement="bottom-end"
+              class="icon-btn icon-btn--sm"
+              aria-label="行操作"
+              @select="(key: string) => onRowAction(asRow(row), key)"
+            >
+              <template #trigger>
+                <UiIcon name="dots-vertical" :size="16" />
+              </template>
+            </UiPopover>
           </template>
         </UiDataTable>
 
@@ -312,10 +370,6 @@ onMounted(async () => {
 <style scoped>
 .users {
   padding: 24px;
-}
-.page-title {
-  margin: 0 0 20px;
-  font-size: 20px;
 }
 .users__layout {
   display: grid;
