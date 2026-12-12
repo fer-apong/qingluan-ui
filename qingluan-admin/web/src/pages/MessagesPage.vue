@@ -156,7 +156,7 @@ onMounted(() => {
   <main class="messages">
     <UiPageHead
       fluid
-      compact
+      dense
       title="站内信"
       lead="收到的 / 我发送的双视角；读信即写回执。"
     />

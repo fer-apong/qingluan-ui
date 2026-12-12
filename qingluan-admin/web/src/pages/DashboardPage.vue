@@ -62,7 +62,7 @@ function withSuccessText(rows: LoginRow[]) {
   <main class="dashboard">
     <UiPageHead
       fluid
-      compact
+      dense
       title="工作台"
       :lead="`账号 ${summary?.counts.users ?? 0} 个，角色 ${summary?.counts.roles ?? 0} 个，部门 ${summary?.counts.depts ?? 0} 个。`"
     />
