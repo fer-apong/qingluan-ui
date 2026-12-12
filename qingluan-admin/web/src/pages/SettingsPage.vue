@@ -98,7 +98,7 @@ onMounted(load);
   <main class="settings">
     <UiPageHead
       fluid
-      compact
+      dense
       title="系统设置"
       lead="业务参数修改后即时生效，无需重启；全部变更计入审计。"
     />

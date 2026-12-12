@@ -3,6 +3,14 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.11.3] - 2026-12-12
+
+### 变更
+
+- 侧栏分组标题字重 semibold → regular——分组标题是「分区标记」不是
+  要读的正文，弱化靠字重（Payload 同款观感）；颜色保持次要色
+  （可读文字不进 muted 的对比度硬规矩不变）。
+
 ## [3.11.2] - 2026-12-12
 
 ### 新增（后台外壳密度档）

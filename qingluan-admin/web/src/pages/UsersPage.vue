@@ -266,7 +266,7 @@ onMounted(async () => {
   <main class="users">
     <UiPageHead
       fluid
-      compact
+      dense
       title="用户管理"
       :lead="`当前范围：${deptName} · 共 ${total} 人`"
     />

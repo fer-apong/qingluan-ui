@@ -128,7 +128,7 @@ onMounted(async () => {
 
 <template>
   <main class="user-detail">
-    <UiPageHead fluid compact title="用户详情" />
+    <UiPageHead fluid dense title="用户详情" />
 
     <p v-if="notFound" class="user-detail__empty">该用户不存在或已被删除。</p>
 

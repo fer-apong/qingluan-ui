@@ -106,7 +106,18 @@
   忽略 null 字段致 presetId 清不掉，LambdaUpdateWrapper 显式置空，
   真机往返验证）；**测试夹具缺陷记账**（AuthFlow 测试 JVM 首启发放
   覆写 data/admin-password.txt 与 demo 服务器共用目录，hint 口令错
-  位登录静默失败，测试应改临时目录待修）。
+  位登录静默失败，测试应改临时目录待修）。**第三轮（密度档）**：维护者
+  对标 Payload 指认「顶栏 + 页头重复占高」——框架 v3.11.2（UiPageHead
+  `dense` 密集档：标题降 h3 档留白压平；UiSideNav 暴露 `toggleMode()`
+  供顶栏外部开关，不碰 responsiveMode），admin 重钉 + 顶栏重排（形态
+  开关常驻左段、面包屑随行，侧栏内开关关闭——开关只此一处）+ 四页
+  页头 dense（1440 首屏表格上移、多显两行）。**排障教训**：
+  npm install 换装依赖后必须重启 vite dev 并清 .vite 缓存——旧进程
+  持有旧 node_modules 会静默服务旧样式/组件（本轮 dense 不生效的
+  根因，端口被占还会挤到 5175 静默错位）。**仓库形态裁定**：admin
+  0.x 初始开发期随框架主仓单仓演进；admin 成型出 1.0.0 时迁独立仓
+  （界线即 1.0.0，规矩在 DEVELOPMENT-ADMIN §9；过渡期发版节点用
+  admin/v0.x.y tag 命名空间）。
 
 - **2026-12-12 走查回访修复（并入未发布的 v3.11.0）**。维护者真机
   查看后回访四点：UiScrollArea 高度（组件不动——从不设高度，父容器

@@ -46,14 +46,18 @@ const PATH_BY_ID: Record<string, string> = Object.fromEntries(
 const mode = ref<SideNavMode>("full");
 const drawerOpen = ref(false);
 const unread = ref(0);
+/* 顶栏形态开关经侧栏 ref 调 toggleMode（响应式回写在组件内） */
+const sideNavRef = ref<{ toggleMode: () => void } | null>(null);
 let pollTimer: ReturnType<typeof setInterval> | null = null;
 
 const groups = computed<SideNavGroup[]>(() => {
   const items: SideNavItem[] = NAV_ITEMS.filter((item) =>
     item.permission === null || auth.hasPermission(item.permission),
   ).map((item) => ({ id: item.id, label: item.label, icon: item.icon }));
+  /* 分组照 Payload 惯例：独立项（工作台）裸放顶部不加组标题，
+     集合（管理五项）才有分组标记——单项成组是失衡的。 */
   return [
-    { id: "g-work", title: "工作", items: items.filter((i) => i.id === "nav-dashboard") },
+    { id: "g-work", items: items.filter((i) => i.id === "nav-dashboard") },
     {
       id: "g-manage",
       title: "管理",
@@ -115,11 +119,12 @@ onUnmounted(() => {
   <div class="shell">
     <div class="shell__nav">
       <UiSideNav
+        ref="sideNavRef"
         :groups="groups"
         :active-id="activeId"
         responsive
         :drawer-open="drawerOpen"
-        :show-mode-toggle="!drawerOpen"
+        :show-mode-toggle="false"
         label="主导航"
         @navigate="onNavigate"
         @update:mode="mode = $event"
@@ -137,14 +142,29 @@ onUnmounted(() => {
 
     <div class="shell__main">
       <header class="shell__topbar">
+        <!-- 形态开关常驻左段（Payload 布局）：宽档经侧栏 ref 调
+             toggleMode（响应式回写在组件内），抽屉档换抽屉把手；
+             侧栏内按钮关闭（show-mode-toggle=false），开关只此一处 -->
         <button
           v-if="mode === 'drawer'"
           type="button"
-          class="shell__menu"
+          class="icon-btn icon-btn--sm"
           aria-label="打开导航"
           @click="drawerOpen = true"
         >
           <UiIcon name="menu-2" :size="20" />
+        </button>
+        <button
+          v-else
+          type="button"
+          class="icon-btn icon-btn--sm"
+          :aria-label="mode === 'mini' ? '展开导航' : '收起导航'"
+          @click="sideNavRef?.toggleMode()"
+        >
+          <UiIcon
+            :name="mode === 'mini' ? 'layout-sidebar-left-expand' : 'layout-sidebar-left-collapse'"
+            :size="20"
+          />
         </button>
         <span class="shell__crumb">{{ crumb }}</span>
         <div class="shell__tools">
@@ -223,15 +243,6 @@ onUnmounted(() => {
   height: var(--topbar-h);
   padding: 0 var(--space-4);
   border-bottom: 1px solid var(--border-subtle);
-}
-.shell__menu {
-  flex: none;
-  border: 1px solid var(--border-subtle);
-  background: transparent;
-  border-radius: var(--radius-sm);
-  padding: 4px 6px;
-  cursor: pointer;
-  color: var(--text-body);
 }
 .shell__crumb {
   color: var(--text-secondary);

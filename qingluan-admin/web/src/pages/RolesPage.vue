@@ -189,7 +189,7 @@ onMounted(async () => {
   <main class="roles">
     <UiPageHead
       fluid
-      compact
+      dense
       title="角色管理"
       lead="角色是权限点的命名集合；账号可叠加多个角色，岗位不带权限。"
     />
