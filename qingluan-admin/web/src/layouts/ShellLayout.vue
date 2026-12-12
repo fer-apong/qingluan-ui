@@ -235,6 +235,14 @@ onUnmounted(() => {
   min-width: 0;
   min-height: 0;
 }
+/* 侧栏分组的呼吸感：分割线上下与导航常规节奏对齐（12px 对称）——
+   线轻、间距齐，不抢行高。 */
+.shell__nav :deep(.side-nav__group-sep) {
+  margin-block: var(--space-3) var(--space-3);
+}
+.shell__nav :deep(.side-nav__group-sep + .side-nav__group) {
+  margin-top: 0;
+}
 .shell__topbar {
   flex: none;
   display: flex;
