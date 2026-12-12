@@ -244,10 +244,9 @@
   JAVA_HOME），`mvn test` 全绿；框架联动批次增至六件（新增 npm 包
   types 死指针，admin 垫片过关）。存档 `docs-dev/archive/2026-12-10-admin
   脚手架轮.md`。
-- 工作区：**v3.11.0 未提交**（本版 = 框架联动批次 + 12-10 起的 admin
-  维护文档与 `qingluan-admin/` 脚手架实体，按惯例并入本版发版提交）。
-  v3.10.0 已提交、tag 已打（12-08 / 12-09 两轮：动效体系定版 + 走查
-  修复 + 青鸾Admin 全栈平台裁定 + 等保二级基线）。公开发布走
+- 工作区：**基线已迁至 v3.11.4**（v3.11.0→v3.11.4 五个 tag 全部提交并
+  双推 gitee/github；v3.11.4 之后为 admin 侧修复与裁定文档，未打新
+  tag，随下批出号）。公开发布走
   **导出制**：`scripts/export-public.mjs` 负责同步、提交与打 tag，导到
   仓库外兄弟目录（默认 qingluan-ui）；双公开远端已推送（GitHub
   `fer-apong/qingluan-ui`、Gitee `D_apong/qingluan-ui`）；旧 Gitee 仓

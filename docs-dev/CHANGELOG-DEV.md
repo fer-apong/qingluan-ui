@@ -2593,8 +2593,8 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -2659,8 +2659,8 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -2836,8 +2836,8 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -2940,8 +2940,8 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -2989,8 +2989,8 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -3053,8 +3053,8 @@ polite 而非 assertive、键盘与鼠标关闭的焦点差异）。总数 245 �
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -4585,8 +4585,8 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -4669,8 +4669,8 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -4738,8 +4738,8 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -4827,8 +4827,8 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -4923,8 +4923,8 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -4992,8 +4992,8 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -5074,8 +5074,8 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -5218,8 +5218,8 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -5349,8 +5349,8 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -5453,8 +5453,8 @@ v2.10.5  tag=c65642e  commits after tag: 1
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -5582,8 +5582,8 @@ body，断言全部从 `document` 查 —— 与 `toast.spec.ts` 同一套写法
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -5858,8 +5858,8 @@ body，断言全部从 `document` 查 —— 与 `toast.spec.ts` 同一套写法
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -5918,8 +5918,8 @@ body，断言全部从 `document` 查 —— 与 `toast.spec.ts` 同一套写法
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -6012,8 +6012,8 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -6132,8 +6132,8 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -6215,8 +6215,8 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -6286,8 +6286,8 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -6614,8 +6614,8 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -6665,8 +6665,8 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -6802,8 +6802,8 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -6871,8 +6871,8 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -7005,8 +7005,8 @@ v2.13.0 已打 tag 推送候选，所以这批只能出新号（`DEVELOPMENT.md`
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -7690,8 +7690,8 @@ API 与令牌。）
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -7750,8 +7750,8 @@ API 与令牌。）
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -7804,8 +7804,8 @@ API 与令牌。）
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -7857,8 +7857,8 @@ API 与令牌。）
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -8220,8 +8220,8 @@ API 与令牌。）
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -8277,8 +8277,8 @@ API 与令牌。）
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
@@ -8339,8 +8339,8 @@ API 与令牌。）
 
 | 位置 | 内容 |
 |---|---|
-| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点 |
-| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序） |
+| 本仓 `UiSideNav.vue` + `tokens.css` + `components-structure.css` + 版本 v3.11.4（tag 重打） | 分组间 UiSeparator（`groupIndex > 0` 渲染，描边跟随 --border-sidebar）；侧栏族补 faint 槽、组标题切 faint 色（4.5:1 压线过 AA）——维护者要求的颜色弱化落点。**分割线顶到侧栏左右边缘**：负外边距抵消滚动容器横向内边距（--side-nav-pad 随档自适应），两端留缝就不是分割线（维护者指认后修正，CSSOM 几何验证 flush） |
+| 过程教训 | ① 多文件 python 批量编辑在中间断言失败时整体不落盘——UiSideNav 模板修复活了、tokens/CSS 两文件静默丢失，v3.11.4 首次发版缺了半截，真值核查（逐文件 grep + git show tag）才暴露；② tag 已推远端后重打：导出仓 reset 重导 + 删远端 tag 再推（复用泄漏回滚程序）；③ **npm 对 git 依赖的 tag→sha 解析被 package-lock 钉死**——同 spec 字符串重装会复用锁里的旧 commit（tag 重打后内容不更新，admin 侧分割线「没变化」的真正根因），解法 = 删锁条目 + 删包目录强制重解析 |
 
 ### 追加（同日第三轮：密度档 + 顶栏重排，v3.11.2）
 
