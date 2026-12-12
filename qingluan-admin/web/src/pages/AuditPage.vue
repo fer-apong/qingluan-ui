@@ -133,7 +133,7 @@ onMounted(async () => {
   <main class="audit">
     <UiPageHead
       fluid
-      compact
+      dense
       title="审计"
       lead="登录与授权变更双记录；只增不改不删，支持 CSV 导出备份。"
     />

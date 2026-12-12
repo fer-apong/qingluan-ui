@@ -814,15 +814,24 @@
   scrollbar-width: thin;
 }
 
-.side-nav__group + .side-nav__group { margin-top: var(--space-5); }
+.side-nav__group-sep {
+  /* ⚠️ 分割线要顶到侧栏左右边缘：负外边距抵消滚动容器的横向内边距
+     （--side-nav-pad 随 mini/抽屉档自适应），两端留缝就不是分割线了。 */
+  margin-inline: calc(-1 * var(--side-nav-pad));
+  margin-block: var(--space-4) var(--space-2);
+  /* 分隔线跟随侧栏族描边（分割线组件默认 --border-subtle） */
+  border-color: var(--border-sidebar);
+}
+.side-nav__group-sep + .side-nav__group { margin-top: var(--space-3); }
 
 .side-nav__group-title {
   display: block;
   font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  /* 分组标题是导航的一部分，要读得出来 —— 层级靠字号与字重，
-     不靠把颜色压到 3:1 以下。 */
-  color: var(--text-sidebar);
+  /* 分组标题是「分区标记」不是要读的正文，也不是可点项 —— 弱化走
+     faint 槽（最后可读档 4.5:1 压线过 AA，颜色规则允许的最后一站），
+     字重 regular + 组间分割线：标记弱化后，节奏与呼吸感靠线和留白。 */
+  font-weight: var(--fw-regular);
+  color: var(--text-sidebar-faint);
   letter-spacing: .04em;
   padding: 0 var(--side-nav-item-px);
   margin-bottom: var(--space-2);

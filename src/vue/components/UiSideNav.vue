@@ -46,7 +46,11 @@
 
     <!-- 分组 -->
     <div class="side-nav__scroll">
-      <div v-for="group in groups" :key="group.id" class="side-nav__group">
+      <template v-for="(group, groupIndex) in groups" :key="group.id">
+      <!-- 分组之间用分割线组件隔开（Payload 同款结构）：独立项与分组、
+           组与组之间的呼吸感由细线承担，不靠无限加大留白 -->
+      <UiSeparator v-if="groupIndex > 0" class="side-nav__group-sep" />
+      <div class="side-nav__group">
         <!-- ⚠️ 判档用 effectiveMode 而不是 mode：responsive 态下 mode
              归组件管（props.mode 停在默认值），分组标题 / 节点形态若读
              mode，图标栏档会出现「栏已收窄、内容还是展开态」的两份真相。 -->
@@ -71,6 +75,7 @@
           </li>
         </ul>
       </div>
+      </template>
     </div>
 
     <!-- 底部：模式切换（可选）。
@@ -98,6 +103,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { attachGlide, type GlideHandle } from "../composables/useGlide";
 import UiIcon from "./UiIcon.vue";
+import UiSeparator from "./UiSeparator.vue";
 import SideNavNode from "./SideNavNode.vue";
 import { useUiLocale } from "../i18n";
 

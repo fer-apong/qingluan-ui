@@ -151,7 +151,7 @@ onMounted(async () => {
   <main class="profile">
     <UiPageHead
       fluid
-      compact
+      dense
       title="个人中心"
       lead="资料与偏好跟着账号走；改密后全部会话作废，需重新登录。"
     />
