@@ -176,7 +176,7 @@ onUnmounted(() => {
 
       <footer class="shell__footer">
         <span>青鸾Admin · {{ auth.me?.deptPath || "演示环境" }}</span>
-        <span>v0.1.0</span>
+        <span>v0.2.0</span>
       </footer>
     </div>
   </div>
