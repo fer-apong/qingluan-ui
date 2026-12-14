@@ -5,6 +5,8 @@ import { UiBadge, UiBrandPicker, UiDarkModeToggle, UiIcon, UiIconButton, UiSideN
 import type { SideNavGroup, SideNavMode, SideNavItem } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
+import { NAV_GROUPS, NAV_PAGES } from "@/nav.config";
+import type { PageDecl } from "@/nav.config";
 
 /**
  * 后台外壳——照「后台外壳」区块（DemoBlockShell）的装配骨架：
@@ -21,27 +23,8 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 
-interface NavItem {
-  id: string;
-  label: string;
-  path: string;
-  permission: string | null;
-  icon: string;
-}
-
-const NAV_ITEMS: NavItem[] = [
-  { id: "nav-dashboard", label: "工作台", path: "/dashboard", permission: null, icon: "dashboard" },
-  { id: "nav-users", label: "用户管理", path: "/users", permission: "page:user", icon: "users" },
-  { id: "nav-roles", label: "角色管理", path: "/roles", permission: "page:role", icon: "shield" },
-  { id: "nav-messages", label: "站内信", path: "/messages", permission: null, icon: "mail" },
-  { id: "nav-audit", label: "审计", path: "/audit", permission: "page:audit", icon: "history" },
-  { id: "nav-settings", label: "系统设置", path: "/settings", permission: "page:settings", icon: "settings" },
-];
-
-/** id → 路径（navigate 事件不带跳转信息，跳转归装配层）。 */
-const PATH_BY_ID: Record<string, string> = Object.fromEntries(
-  NAV_ITEMS.map((item) => [item.id, item.path]),
-);
+/* 菜单与权限的声明不在外壳——唯一真源是 nav.config.ts（应用页面清单）：
+   分组、条目、按钮权限全在那里，外壳只按权限裁剪后消费。 */
 
 const mode = ref<SideNavMode>("full");
 const drawerOpen = ref(false);
@@ -51,38 +34,44 @@ const sideNavRef = ref<{ toggleMode: () => void } | null>(null);
 let pollTimer: ReturnType<typeof setInterval> | null = null;
 
 const groups = computed<SideNavGroup[]>(() => {
-  const items: SideNavItem[] = NAV_ITEMS.filter((item) =>
-    item.permission === null || auth.hasPermission(item.permission),
-  ).map((item) => ({ id: item.id, label: item.label, icon: item.icon }));
-  /* 分组照 Payload 惯例：独立项（工作台）裸放顶部不加组标题，
-     集合（管理五项）才有分组标记——单项成组是失衡的。 */
+  /* 权限裁剪在这里只做一次（菜单是体验，路由守卫与后端兜底是保证）。
+     分组照 Payload 惯例：裸放项（group: null，如工作台）合成无标题组
+     压顶，集合才有分组标记；分组顺序按清单 order，空组整组消失。 */
+  const visible = NAV_PAGES.filter(
+    (page) => page.permission === null || auth.hasPermission(page.permission),
+  );
+  const toItems = (pages: PageDecl[]): SideNavItem[] =>
+    pages.map((page) => ({ id: page.path, label: page.title, icon: page.icon }));
+  const bare = toItems(visible.filter((page) => page.group === null));
+  const grouped = [...NAV_GROUPS]
+    .sort((a, b) => a.order - b.order)
+    .map((group) => ({
+      id: `g-${group.id}`,
+      title: group.title,
+      items: toItems(visible.filter((page) => page.group === group.id)),
+    }));
   return [
-    { id: "g-work", items: items.filter((i) => i.id === "nav-dashboard") },
-    {
-      id: "g-manage",
-      title: "管理",
-      items: items.filter((i) => i.id !== "nav-dashboard"),
-    },
+    ...(bare.length > 0 ? [{ id: "g-bare", items: bare }] : []),
+    ...grouped,
   ].filter((group) => group.items.length > 0);
 });
 
 const activeId = computed(() => {
-  const matched = NAV_ITEMS.find((item) => route.path.startsWith(item.path));
-  return matched?.id ?? "";
+  /* 菜单项 id 即声明里的 path。 */
+  const matched = NAV_PAGES.find((page) => route.path.startsWith(page.path));
+  return matched?.path ?? "";
 });
 
 const crumb = computed(() => {
-  const matched = NAV_ITEMS.find((item) => route.path.startsWith(item.path));
-  return matched?.label ?? (route.meta.title as string | undefined) ?? "";
+  const matched = NAV_PAGES.find((page) => route.path.startsWith(page.path));
+  return matched?.title ?? (route.meta.title as string | undefined) ?? "";
 });
 
 function onNavigate(item: SideNavItem) {
   // 菜单项不带 href（带 href 会渲染成 <a> 且组件不拦默认跳转 → 整页
-  // 加载）。跳转归装配层：按 id 查路径，router.push 纯客户端换内容区。
-  const target = PATH_BY_ID[item.id];
-  if (target) {
-    void router.push(target);
-  }
+  // 加载）。跳转归装配层：id 即清单里的 path，router.push 纯客户端
+  // 换内容区。
+  void router.push(item.id);
   // 抽屉态下点导航项收抽屉（组件接管 Esc / 遮罩，导航项归装配层）
   drawerOpen.value = false;
 }

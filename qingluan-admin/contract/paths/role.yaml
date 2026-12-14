@@ -44,6 +44,25 @@ roles:
       "400":
         $ref: "../components.yaml#/components/responses/BadRequest"
 role:
+  get:
+    tags: [role]
+    operationId: getRole
+    summary: 角色详情（角色权限配置页的数据源）
+    description: 页面权限 page:role。
+    security: [{ sessionCookie: [] }]
+    x-permission: page:role
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    responses:
+      "200":
+        description: 角色详情
+        content:
+          application/json:
+            schema: { $ref: "../components.yaml#/components/schemas/Role" }
+      "401":
+        $ref: "../components.yaml#/components/responses/Unauthorized"
+      "404":
+        $ref: "../components.yaml#/components/responses/NotFound"
   put:
     tags: [role]
     operationId: updateRole

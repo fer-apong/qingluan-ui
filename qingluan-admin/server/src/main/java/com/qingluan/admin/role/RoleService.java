@@ -26,7 +26,7 @@ public class RoleService {
 
     /** 权限点白名单（与 V900 种子同一份全集；新增权限点先改这里与种子）。 */
     public static final Set<String> PERMISSION_WHITELIST = Set.of(
-            "page:user", "page:org", "page:role", "page:settings", "page:audit",
+            "page:user", "page:role", "page:settings", "page:audit",
             "user:add", "user:edit", "user:toggle", "user:resetPwd", "user:assignRole",
             "org:add", "org:edit", "org:delete",
             "role:add", "role:edit", "role:delete",

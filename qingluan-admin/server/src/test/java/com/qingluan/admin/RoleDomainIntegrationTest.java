@@ -29,8 +29,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 角色域集成测试（契约 role.yaml 四条 + 内置保护 + 审计入账）。
- * 实现轮漏了本域、测试也没覆盖——本类是那次缺口的补账。
+ * 角色域集成测试（契约 role.yaml 五条 + 内置保护 + 审计入账）。
+ * 实现轮漏了本域、测试也没覆盖——本类是那次缺口的补账；⑤详情
+ * 随角色权限配置页（2026-12-14）补入。
  */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:roletest;MODE=MySQL;DATABASE_TO_LOWER=TRUE",
@@ -177,5 +178,19 @@ class RoleDomainIntegrationTest {
         String body = getBody("/api/audit/changes?keyword=删除角色", token());
         assertTrue(body.contains("删除角色"));
         assertFalse(body.contains("质检组长\"},\"detail\":null},\"nothing\""));
+    }
+
+    /* ⑤ 详情：角色权限配置页的数据源——200 带权限点；不存在的 id 404 */
+    @Test
+    @Order(5)
+    void detailReturnsRoleAndMissingGone() throws Exception {
+        mockMvc.perform(get("/api/roles/r-auditor").cookie(new jakarta.servlet.http.Cookie(COOKIE, token())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("r-auditor"))
+                .andExpect(jsonPath("$.name").value("安全审计员"))
+                .andExpect(jsonPath("$.permissions.length()").value(2));
+
+        mockMvc.perform(get("/api/roles/r-missing").cookie(new jakarta.servlet.http.Cookie(COOKIE, token())))
+                .andExpect(status().isNotFound());
     }
 }

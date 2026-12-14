@@ -326,6 +326,7 @@ onMounted(async () => {
 | `page` | `number` | — | 受控的当前页。不传时组件自己管，从第 1 页起 |
 | `caption-visible` | `boolean` | `false` | 标题是否可见。默认只给读屏 |
 | `responsive` | `"cards" \| "scroll"` | `"cards"` | 窄屏行为，与 UiTable 同一套卡片化（≥10 行自动退横滚） |
+| `framed` | `boolean` | `false` | **聚合外框**：外边框 + 圆角 + 末行收线一次给齐（表格卡片观感）。框画在滚动容器上，分页器在框外；默认关，裸表零回归 |
 
 其余属性（`aria-*`、`data-*`、`class`）不透传 —— 组件渲染固定结构。
 

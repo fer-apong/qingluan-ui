@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
 import {
   UiBadge, UiDataTable, UiDrawer, UiIcon, UiInput, UiModal,
   UiPageHead, UiPopover,
@@ -11,9 +12,10 @@ import { useAuthStore } from "@/stores/auth";
 /**
  * 角色管理（列表型）：角色 = 权限点的命名集合，账号可叠加。
  * 视觉方向（§8.9 裁定）：shadcn-admin 纪律（页头层次 / 状态 tag /
- * 行操作 ⋮ 收纳）+ Payload 分区块（编辑抽屉的权限点按语义分六组，
- * 组间留白 + 细线，不做一屏平铺的长清单）。
+ * 行操作 ⋮ 收纳）。名字与说明走轻抽屉；权限分配是重度编辑，进整页
+ * 「角色权限」（数据源 = nav.config.ts，勾选颗粒是页）。
  */
+const router = useRouter();
 const auth = useAuthStore();
 const can = {
   add: computed(() => auth.hasPermission("role:add")),
@@ -29,57 +31,6 @@ interface RoleRow {
   builtin: boolean;
   userCount: number;
 }
-
-/* 权限点目录（与种子 / 后端校验同一份全集，前端静态持有）。
-   组标题是 Payload 式「分区标题」语言：小字次要色。 */
-const PERMISSION_GROUPS: { title: string; items: { key: string; label: string }[] }[] = [
-  {
-    title: "页面访问",
-    items: [
-      { key: "page:user", label: "用户管理" },
-      { key: "page:org", label: "组织架构" },
-      { key: "page:role", label: "角色管理" },
-      { key: "page:settings", label: "系统设置" },
-      { key: "page:audit", label: "审计" },
-    ],
-  },
-  {
-    title: "用户与组织",
-    items: [
-      { key: "user:add", label: "新增用户" },
-      { key: "user:edit", label: "编辑用户" },
-      { key: "user:toggle", label: "启停用户" },
-      { key: "user:resetPwd", label: "重置口令" },
-      { key: "user:assignRole", label: "分配角色" },
-      { key: "org:add", label: "新增部门" },
-      { key: "org:edit", label: "编辑部门" },
-      { key: "org:delete", label: "删除部门" },
-    ],
-  },
-  {
-    title: "角色",
-    items: [
-      { key: "role:add", label: "新增角色" },
-      { key: "role:edit", label: "编辑角色" },
-      { key: "role:delete", label: "删除角色" },
-    ],
-  },
-  {
-    title: "系统参数",
-    items: [
-      { key: "settings:edit", label: "修改系统参数" },
-      { key: "settings:resetDemo", label: "恢复演示数据（demo）" },
-    ],
-  },
-  {
-    title: "审计",
-    items: [{ key: "audit:export", label: "审计 CSV 导出" }],
-  },
-  {
-    title: "站内信",
-    items: [{ key: "message:send", label: "发送站内信" }],
-  },
-];
 
 const rows = ref<RoleRow[]>([]);
 const loading = ref(true);
@@ -112,7 +63,8 @@ function asRow(row: Record<string, unknown>): RoleRow {
 /* 行操作菜单：内置角色不可删（菜单项禁用而不是隐藏——位置稳定） */
 function rowMenu(row: RoleRow) {
   return [
-    { key: "edit", label: "编辑", icon: "edit" },
+    { key: "permissions", label: "权限配置", icon: "shield" },
+    { key: "edit", label: "编辑信息", icon: "edit" },
     row.builtin
       ? { key: "delete", label: "删除（内置不可删）", icon: "trash", danger: true, disabled: true }
       : { key: "delete", label: "删除", icon: "trash", danger: true },
@@ -120,29 +72,26 @@ function rowMenu(row: RoleRow) {
 }
 
 function onRowAction(row: RoleRow, key: string): void {
+  if (key === "permissions") void router.push(`/roles/${row.id}`);
   if (key === "edit") openEdit(row);
   if (key === "delete" && !row.builtin) askDelete(row);
 }
 
-/* ---- 编辑抽屉 ---- */
+/* ---- 信息抽屉（名 / 说明；权限点在整页「角色权限」里配） ---- */
 const drawerOpen = ref(false);
 const saving = ref(false);
 const editingId = ref<string | null>(null);
-const form = ref({ name: "", description: "", permissions: [] as string[] });
+const form = ref({ name: "", description: "" });
 
 function openCreate() {
   editingId.value = null;
-  form.value = { name: "", description: "", permissions: [] };
+  form.value = { name: "", description: "" };
   drawerOpen.value = true;
 }
 
 function openEdit(role: RoleRow) {
   editingId.value = role.id;
-  form.value = {
-    name: role.name,
-    description: role.description,
-    permissions: [...role.permissions],
-  };
+  form.value = { name: role.name, description: role.description };
   drawerOpen.value = true;
 }
 
@@ -150,12 +99,19 @@ async function save() {
   saving.value = true;
   try {
     if (editingId.value) {
-      await api.put(`/roles/${editingId.value}`, form.value);
+      await api.put(`/roles/${editingId.value}`, { ...form.value });
+      drawerOpen.value = false;
+      await loadRoles();
     } else {
-      await api.post("/roles", form.value);
+      /* 新建先立户，随后直跳权限配置页——权限是建号后的第一件事 */
+      const created = await api.post<RoleRow>("/roles", {
+        ...form.value,
+        permissions: [],
+      });
+      drawerOpen.value = false;
+      await loadRoles();
+      void router.push(`/roles/${created.id}`);
     }
-    drawerOpen.value = false;
-    await loadRoles();
   } finally {
     saving.value = false;
   }
@@ -211,6 +167,7 @@ onMounted(async () => {
       :data="rows"
       row-key="id"
       :loading="loading"
+      framed
     >
       <template #cell-permSummary="{ row }">
         {{ asRow(row).permissions.length }} 个权限点
@@ -234,34 +191,15 @@ onMounted(async () => {
       </template>
     </UiDataTable>
 
-    <!-- 编辑抽屉：角色信息 + 权限点六分组（Payload 分区块） -->
+    <!-- 信息抽屉：角色名 / 说明；权限点在整页「角色权限」配置 -->
     <UiDrawer
       v-model:open="drawerOpen"
-      size="lg"
-      :title="editingId ? '编辑角色' : '新增角色'"
-      description="权限点即能力入口；勾选后立即参与下一次权限校验。"
+      :title="editingId ? '编辑角色信息' : '新增角色'"
+      description="权限点在创建后的「角色权限」页里按页面勾选。"
     >
       <div class="roles__form">
         <UiInput v-model="form.name" label="角色名" />
         <UiInput v-model="form.description" label="说明" placeholder="这个角色负责什么" />
-
-        <div
-          v-for="group in PERMISSION_GROUPS"
-          :key="group.title"
-          class="roles__perm-group"
-        >
-          <div class="roles__perm-title">{{ group.title }}</div>
-          <div class="roles__perm-grid">
-            <label
-              v-for="item in group.items"
-              :key="item.key"
-              class="roles__perm-item"
-            >
-              <input v-model="form.permissions" type="checkbox" :value="item.key" />
-              {{ item.label }}
-            </label>
-          </div>
-        </div>
       </div>
       <template #footer>
         <button class="btn btn--outline" type="button" @click="drawerOpen = false">取消</button>
@@ -306,39 +244,9 @@ onMounted(async () => {
   font-size: var(--fs-ui);
   color: var(--text-secondary);
 }
-
-/* 抽屉表单：Payload 分区块 —— 组内紧凑、组间留白 + 细线 */
 .roles__form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-}
-.roles__perm-group {
-  padding-top: var(--space-4);
-  border-top: var(--border-width) solid var(--border-subtle);
-}
-.roles__perm-group:first-of-type {
-  padding-top: 0;
-  border-top: 0;
-}
-.roles__perm-title {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  color: var(--text-secondary);
-  letter-spacing: 0.04em;
-  margin-bottom: var(--space-3);
-}
-.roles__perm-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2) var(--space-4);
-}
-.roles__perm-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--fs-ui);
-  color: var(--text-body);
-  cursor: pointer;
+  gap: var(--space-4);
 }
 </style>

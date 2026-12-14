@@ -203,3 +203,18 @@ describe("卡片模式全选工具条", () => {
     expect(w.emitted("update:selectedKeys")?.at(-1)).toEqual([["r1", "r2", "r3"]]);
   });
 });
+
+/* ---------- 外框（framed） ---------- */
+
+describe("外框 framed", () => {
+  it("默认不带框类；framed 时根元素挂 datatable--framed", () => {
+    const plain = mountTable();
+    expect(plain.find(".datatable").classes()).not.toContain("datatable--framed");
+
+    const framed = mountTable({ framed: true });
+    expect(framed.find(".datatable").classes()).toContain("datatable--framed");
+    /* 框画在滚动容器语义上，类挂在根、CSS 落到 .tablewrap ——
+       结构断言只认根类，视觉归 happy-dom 之外的样式层 */
+    expect(framed.find(".tablewrap").exists()).toBe(true);
+  });
+});

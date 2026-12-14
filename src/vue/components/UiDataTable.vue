@@ -1,5 +1,5 @@
 <template>
-  <div class="datatable">
+  <div class="datatable" :class="{ 'datatable--framed': framed }">
     <div
       v-if="rows.length"
       class="tablewrap"
@@ -148,6 +148,9 @@ const props = withDefaults(
     pageSizes?: number[];
     /** 受控的当前页（配 v-model:page）。不传时组件自己管，从第 1 页起 */
     page?: number;
+    /** 聚合外框：外边框 + 圆角 + 末行收线一次给齐（表格卡片观感）。
+     *  框画在滚动容器上，分页器在框外；默认关（裸表零回归） */
+    framed?: boolean;
   }>(),
   {
     captionVisible: false,
@@ -159,6 +162,7 @@ const props = withDefaults(
     pageSize: undefined,
     pageSizes: () => [],
     page: undefined,
+    framed: false,
   },
 );
 

@@ -1,12 +1,15 @@
 import { createRouter, createWebHistory } from "vue-router";
+import type { Component } from "vue";
 import type { RouteRecordRaw } from "vue-router";
 
 import { useAuthStore } from "@/stores/auth";
+import { NAV_PAGES } from "@/nav.config";
 import ShellLayout from "@/layouts/ShellLayout.vue";
 import LoginPage from "@/pages/LoginPage.vue";
 import DashboardPage from "@/pages/DashboardPage.vue";
 import UsersPage from "@/pages/UsersPage.vue";
 import RolesPage from "@/pages/RolesPage.vue";
+import RolePermissionsPage from "@/pages/RolePermissionsPage.vue";
 import AuditPage from "@/pages/AuditPage.vue";
 import ProfilePage from "@/pages/ProfilePage.vue";
 import UserDetailPage from "@/pages/UserDetailPage.vue";
@@ -15,10 +18,35 @@ import SettingsPage from "@/pages/SettingsPage.vue";
 import PagePlaceholder from "@/pages/PagePlaceholder.vue";
 
 /**
- * 路由表（前端持有，按 me 返回的权限点集合过滤菜单与按钮；后端不下发菜单树）。
+ * 路由表。清单页（nav.config.ts 的 NAV_PAGES）的 path / 标题 / 权限点
+ * 由清单生成，组件在这里按 path 挂接——清单与路由不可能漂移，组件
+ * 挂漏会在启动时抛错；详情页等非菜单路由手写在后。
  * meta.permission = 页面级权限点；null = 登录即可；meta.public = 无需登录。
- * 后端对每个接口还有兜底拒绝——前端过滤是体验，后端拒绝是保证。
+ * 后端对每个接口还有 @PreAuthorize 兜底——前端过滤是体验，后端拒绝是保证。
  */
+const PAGE_COMPONENTS: Record<string, Component> = {
+  "/dashboard": DashboardPage,
+  "/users": UsersPage,
+  "/roles": RolesPage,
+  "/messages": MessagesPage,
+  "/audit": AuditPage,
+  "/settings": SettingsPage,
+};
+
+function navRoute(manifestPath: string): RouteRecordRaw {
+  const page = NAV_PAGES.find((p) => p.path === manifestPath);
+  const component = PAGE_COMPONENTS[manifestPath];
+  if (!page || !component) {
+    throw new Error(`nav.config 与 router 组件映射失配：${manifestPath}`);
+  }
+  return {
+    path: manifestPath.slice(1),
+    name: manifestPath.slice(1).replace(/\//g, "-") || "home",
+    component,
+    meta: { title: page.title, permission: page.permission },
+  };
+}
+
 const routes: RouteRecordRaw[] = [
   { path: "/login", name: "login", component: LoginPage, meta: { title: "登录", public: true } },
   {
@@ -26,13 +54,9 @@ const routes: RouteRecordRaw[] = [
     component: ShellLayout,
     children: [
       { path: "", redirect: "/dashboard" },
-      { path: "dashboard", name: "dashboard", component: DashboardPage, meta: { title: "工作台", permission: null } },
-      { path: "users", name: "users", component: UsersPage, meta: { title: "用户管理", permission: "page:user" } },
+      ...NAV_PAGES.map((page) => navRoute(page.path)),
       { path: "users/:id", name: "user-detail", component: UserDetailPage, meta: { title: "用户详情", permission: "page:user" } },
-      { path: "roles", name: "roles", component: RolesPage, meta: { title: "角色管理", permission: "page:role" } },
-      { path: "messages", name: "messages", component: MessagesPage, meta: { title: "站内信", permission: null } },
-      { path: "audit", name: "audit", component: AuditPage, meta: { title: "审计", permission: "page:audit" } },
-      { path: "settings", name: "settings", component: SettingsPage, meta: { title: "系统设置", permission: "page:settings" } },
+      { path: "roles/:id", name: "role-permissions", component: RolePermissionsPage, meta: { title: "角色权限", permission: "page:role" } },
       { path: "profile", name: "profile", component: ProfilePage, meta: { title: "个人中心", permission: null } },
       { path: "403", name: "forbidden", component: PagePlaceholder, meta: { title: "无权访问", permission: null } },
     ],

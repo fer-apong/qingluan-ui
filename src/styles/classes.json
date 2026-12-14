@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 836
+    "total": 837
   },
   "groups": [
     {
@@ -2897,6 +2897,13 @@
           "selector": ".tablewrap",
           "kind": "组件",
           "note": "",
+          "file": "components.css"
+        },
+        {
+          "name": "datatable--framed",
+          "selector": ".datatable--framed .tablewrap",
+          "kind": "组件",
+          "note": "聚合外框（framed，UiDataTable 的 framed 属性）。「表格像一张卡片」的观感只给一个开关：外边框 + 圆角 + 末行收线一次给齐 —— 拆成 border / radius 两三个自由属性，用着用着必然漂移出好几种组合（本文件开头的表格注释就是前科）。⚠️ 框画在 .tablewrap（滚动容器）上，不画在根元素：分页器在根元素里、框外 ——「框住的是这张表」；窄屏横滚时框定住，滚的是内容。⚠️ 末行行线由框底边接管：行线一路画到最后会在框底抵出双线，最后一行的 border-bottom 归零。⚠️ 内表 margin-top 归零：裸表靠它与上文拉开距离，进了框就是框内顶部的一条空缝。圆角取控件档（--radius-lg，10px）不取卡片档（16px）—— 表格是数据控件，不是卡。默认关：文档站 247 张手写表不带这个类，零回归。",
           "file": "components.css"
         }
       ]

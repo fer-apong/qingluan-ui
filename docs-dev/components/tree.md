@@ -379,6 +379,7 @@ const leaves = checked.value.filter((id) => !byId.get(id)?.children?.length);
 | `icon` | `string` | 否 | Tabler 图标名，与 `UiIcon` 同一套 |
 | `disabled` | `boolean` | 否 | 不可勾选、不可选中、不可展开 |
 | `children` | `TreeItem[]` | 否 | 子级。没有或空数组都算叶子 |
+| `cascadeOnly` | `boolean` | 否 | **聚合子级**：children 只参与勾选级联 / 三态 / 计数 / 过滤，本节点画成叶子（无展开箭头、子级不进 DOM）。过滤命中子树时叶子照常现形。典型用法：权限树里页节点汇总动作权限，细节交给使用方的详情面板 |
 
 字段名与 `SideNavItem` 一致，全库只有这一套节点口径。
 

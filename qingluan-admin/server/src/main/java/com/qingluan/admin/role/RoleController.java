@@ -51,6 +51,12 @@ public class RoleController {
         return ResponseEntity.status(HttpStatus.CREATED).body(role);
     }
 
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('page:role')")
+    public Map<String, Object> detail(@PathVariable String id) {
+        return roleService.detail(id);
+    }
+
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('role:edit')")
     public Map<String, Object> update(@PathVariable String id, @RequestBody UpdateRequest body) {

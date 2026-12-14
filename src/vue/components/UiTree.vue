@@ -383,6 +383,13 @@ function matchedOf(item: TreeItem): boolean {
 function visibleChildrenOf(item: TreeItem): TreeItem[] {
   const list = item.children ?? [];
   const visible = visibleIds.value;
+  /* 聚合子级（cascadeOnly）：参与级联 / 三态 / 计数 / 过滤，但不渲染——
+     本节点画成叶子（visibleChildrenOf 是 hasChildren 的唯一来源）。
+     过滤命中子树时照常现形：搜到叶子通常正是要看到它。 */
+  if (item.cascadeOnly) {
+    if (!visible) return [];
+    return list.filter((child) => visible.has(String(child.id)));
+  }
   if (!visible) return list;
   return list.filter((child) => visible.has(String(child.id)));
 }
@@ -436,6 +443,8 @@ watch(
 function toggleExpand(item: TreeItem): void {
   if (props.disabled || item.disabled) return;
   if (!item.children?.length) return;
+  /* 聚合子级平时不渲染，展开无从谈起；过滤期命中要现形，放行 */
+  if (item.cascadeOnly && !matchedIds.value) return;
 
   const key = String(item.id);
   const willExpand = !expandedOf(item);
