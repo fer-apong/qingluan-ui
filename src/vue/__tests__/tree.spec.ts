@@ -772,3 +772,67 @@ describe("表单集成", () => {
     expect(w.find(".tree").attributes("aria-invalid")).toBeUndefined();
   });
 });
+
+/* ---------- 聚合子级（cascadeOnly） ---------- */
+
+describe("聚合子级 cascadeOnly", () => {
+  /** 甲节点聚合：子级参与级联 / 三态 / 过滤，但平时不渲染 */
+  function makeCascadeTree(): TreeItem[] {
+    const tree = makeTree();
+    (tree[0]!.children as TreeItem[])[0]!.cascadeOnly = true;
+    return tree;
+  }
+
+  it("画成叶子：无展开箭头、子级不进 DOM", () => {
+    const w = track(
+      mountTree({ props: { items: makeCascadeTree(), label: "树", checkable: true, defaultExpanded: ["root"] } }),
+    );
+
+    /* a 画成叶子（箭头占位块），a1/a2 不渲染 */
+    expect(row(w, "a").find(".tree__switcher--leaf").exists()).toBe(true);
+    expect(row(w, "a").attributes("aria-expanded")).toBeUndefined();
+    expect(rowsOf(w)).toEqual(["root", "a", "b"]);
+  });
+
+  it("级联勾选照常：勾聚合节点，update:checked 带隐藏叶子与祖先", async () => {
+    const w = track(
+      mountTree({ props: { items: makeCascadeTree(), label: "树", checkable: true, defaultExpanded: ["root"] } }),
+    );
+
+    await rowEl(w, "a").find(".tree__check").trigger("click");
+    const payload = (w.emitted("update:checked")?.at(-1)?.[0] ?? []) as string[];
+    expect([...payload].sort()).toEqual(["a", "a1", "a2"]);
+  });
+
+  it("三态来自不可见的子级：只勾一个叶子，聚合节点半选", () => {
+    const w = track(
+      mountTree({ props: { items: makeCascadeTree(), label: "树", checkable: true, defaultChecked: ["a1"], defaultExpanded: ["root"] } }),
+    );
+    expect(row(w, "a").attributes("aria-checked")).toBe("mixed");
+  });
+
+  it("过滤命中聚合子级的叶子时现形（连带祖先链）", () => {
+    const w = track(
+      mountTree({
+        props: {
+          items: makeCascadeTree(),
+          label: "树",
+          filter: (item: TreeItem) => item.label.includes("甲一"),
+          pattern: "甲一",
+        },
+      }),
+    );
+    expect(rowsOf(w)).toEqual(["root", "a", "a1"]);
+  });
+
+  it("聚合节点点展开箭头不产生任何展开（键盘左右键同路）", async () => {
+    const w = track(
+      mountTree({ props: { items: makeCascadeTree(), label: "树", defaultExpanded: ["root"] } }),
+    );
+    /* switcher--leaf 是占位块不是按钮，本就没有箭头可点；防御性断言：
+       即便外部硬调 expanded 也无子级可渲染 */
+    await rowEl(w, "a").trigger("click");
+    await nextTick();
+    expect(rowsOf(w)).toEqual(["root", "a", "b"]);
+  });
+});

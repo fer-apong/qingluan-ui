@@ -36,6 +36,11 @@ export interface TreeItem {
   disabled?: boolean;
   /** 子级。没有 children 或空数组都算叶子 */
   children?: TreeItem[];
+  /** 聚合子级：children 只参与勾选级联 / 三态 / 计数 / 过滤，不渲染、
+      不出展开箭头（本节点画成叶子）。过滤命中子树时叶子照常现形。
+      典型用途：权限树里「页节点汇总动作权限，细节交给详情面板」——
+      树能展开到叶子就会和使用方的面板逐字重复。 */
+  cascadeOnly?: boolean;
 }
 
 /** #node 插槽的作用域。
