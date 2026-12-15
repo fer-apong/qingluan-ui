@@ -57,6 +57,21 @@
   { value: &quot;30d&quot;, label: &quot;近 30 天&quot; },
   { value: &quot;quarter&quot;, label: &quot;本季度&quot;, disabled: true },
 ];</pre>
+<h3 id="h3-计数角标">计数角标</h3>
+<p class="sub"><code>#option</code> 作用域插槽（<code>{ option, active }</code>）自定义按钮内容，未读数这类附带信息用 <code>UiBadge</code> 跟在文字后面；计数为 0 时不渲染徽标。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="segmented-badge"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSegmented v-model=&quot;box&quot; label=&quot;站内信视角&quot; :options=&quot;boxes&quot;&gt;
+  &lt;template #option=&quot;{ option }&quot;&gt;
+    &lt;span class=&quot;segmented__label&quot;&gt;
+      {{ option.label }}
+      &lt;UiBadge v-if=&quot;option.value === 'received' &amp;&amp; unread &gt; 0&quot; tone=&quot;error&quot; :text=&quot;String(unread)&quot; /&gt;
+    &lt;/span&gt;
+  &lt;/template&gt;
+&lt;/UiSegmented&gt;</pre></div></div>
+<pre class="lang-ts">const boxes = [
+  { value: &quot;received&quot;, label: &quot;收到的&quot; },
+  { value: &quot;sent&quot;, label: &quot;我发送的&quot; },
+];
+const unread = ref(1);</pre>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <p class="sub"><code>v-model</code> 绑选中项的 <code>value</code>。必须有一项被选中 —— 它没有「空」状态。</p>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
@@ -94,9 +109,10 @@ const view = ref(&quot;all&quot;);
   console.log(&quot;切到&quot;, value);
 }</pre>
 <h3 id="h3-插槽">插槽</h3>
-<p class="sub"><b>没有插槽。</b> 按钮内容只有 <code>label</code> 文字，放不了图标或计数角标。需要图标加计数的标签形式请用 <code>UiTabs</code>（<code>variant=&quot;pill&quot;</code>）。</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="插槽"><table class="table table--cards"><caption class="u-sr-only">插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">作用域</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="插槽"><code>option</code></td><td data-label="作用域"><code>{ option, active }</code></td><td data-label="说明">自定义按钮内容（计数角标这类附带信息）。不传时渲染 <code>label</code> 文字。<code>active</code> 是语义选中，与 <code>aria-pressed</code> 同源；选中底色的视觉交接归滑块管，内容别跟着闪</td></tr></tbody></table></div>
+<p class="sub">自定义时包一层 <code>span.segmented__label</code> 保持文字排版，徽标用 <code>UiBadge</code>。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>不是按钮组。</b> 动作按钮请用普通 <code>&lt;button&gt;</code> 或 <code>UiIconButton</code>。给动作按钮挂<code>aria-pressed</code> 会让读屏念成「可开关的按钮」。</li><li><b>不是标签页。</b> 选项不对应独立面板，所以没有 <code>role=&quot;tablist&quot;</code>，也不带面板切换与方向键导航。需要「点标签换内容」请用 <code>UiTabs</code>。</li><li><b>不支持图标或计数角标。</b> 选项只有文字。</li><li><b>不支持多选。</b> 单选语义；多选筛选用 <code>UiFilterChips</code>。</li><li><b>不支持横向滚动。</b> 选项多时会被容器宽度挤压换行，而不是滚动 —— 适合 3–5 项，更多请改用 <code>UiFilterChips</code>。</li><li><b>必须有选中值。</b> 没有「一个都没选」的状态；<code>modelValue</code> 与所有 <code>value</code> 都不匹配时，所有项都显示为未选中，但这不是设计支持的用法。</li></ul>
+<ul class="md-list"><li><b>不是按钮组。</b> 动作按钮请用普通 <code>&lt;button&gt;</code> 或 <code>UiIconButton</code>。给动作按钮挂<code>aria-pressed</code> 会让读屏念成「可开关的按钮」。</li><li><b>不是标签页。</b> 选项不对应独立面板，所以没有 <code>role=&quot;tablist&quot;</code>，也不带面板切换与方向键导航。需要「点标签换内容」请用 <code>UiTabs</code>。</li><li><b>插槽只管内容，不管行为。</b> <code>#option</code> 能放徽标（见 ① 计数角标），但按钮的语义属性（<code>aria-pressed</code>、<code>disabled</code>）归组件管，插槽替换不了；滑钮几何量在按钮元素上，插槽内容不影响滑行。</li><li><b>不支持多选。</b> 单选语义；多选筛选用 <code>UiFilterChips</code>。</li><li><b>不支持横向滚动。</b> 选项多时会被容器宽度挤压换行，而不是滚动 —— 适合 3–5 项，更多请改用 <code>UiFilterChips</code>。</li><li><b>必须有选中值。</b> 没有「一个都没选」的状态；<code>modelValue</code> 与所有 <code>value</code> 都不匹配时，所有项都显示为未选中，但这不是设计支持的用法。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li><b>点击某项切换选中态</b>，点当前项没有反应（也不发事件）。</li><li><b>按钮都是 <code>type=&quot;button&quot;</code></b>，在表单里不会误触发提交。</li><li><b>键盘</b>：<code>Tab</code> 逐个聚焦，<code>Enter</code> / <code>Space</code> 触发。焦点环是品牌色的 3px 外圈。</li><li><b>读屏</b>：容器 <code>role=&quot;group&quot;</code> + <code>aria-label</code>；每项带 <code>aria-pressed</code>，播报为「按下的按钮」或「未按下的按钮」。</li><li><b>禁用项不响应点击</b>，也会被 <code>Tab</code> 跳过，光标是禁止符；视觉上整块压到 45% 不透明度，与非活动项的暗色文字明显不同。</li><li><b>当前值恰好被禁用时</b>，选中块仍然显示（只是整体变淡）—— 数据变化导致当前选项失效时，用户仍能看出当前停在哪一项，而不是以为一项都没选。</li></ul>
   </div>

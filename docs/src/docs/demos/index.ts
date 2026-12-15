@@ -203,6 +203,7 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "segmented-md": segmentedVariant("md"),
   "segmented-wide": segmentedVariant("wide"),
   "segmented-option-disabled": segmentedVariant("option-disabled"),
+  "segmented-badge": segmentedVariant("badge"),
 
   "chips-md": chipsVariant("md"),
   "chips-single": chipsVariant("single"),

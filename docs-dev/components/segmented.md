@@ -67,6 +67,32 @@ const scopes = [
 ];
 ```
 
+### 计数角标
+
+`#option` 作用域插槽（`{ option, active }`）自定义按钮内容，未读数
+这类附带信息用 `UiBadge` 跟在文字后面；计数为 0 时不渲染徽标。
+
+<!-- demo: segmented-badge -->
+
+```vue
+<UiSegmented v-model="box" label="站内信视角" :options="boxes">
+  <template #option="{ option }">
+    <span class="segmented__label">
+      {{ option.label }}
+      <UiBadge v-if="option.value === 'received' && unread > 0" tone="error" :text="String(unread)" />
+    </span>
+  </template>
+</UiSegmented>
+```
+
+```ts
+const boxes = [
+  { value: "received", label: "收到的" },
+  { value: "sent", label: "我发送的" },
+];
+const unread = ref(1);
+```
+
 ## ② 基础用法
 
 `v-model` 绑选中项的 `value`。必须有一项被选中 —— 它没有「空」状态。
@@ -145,8 +171,11 @@ function reload(value: string | number) {
 
 ### 插槽
 
-**没有插槽。** 按钮内容只有 `label` 文字，放不了图标或计数角标。
-需要图标加计数的标签形式请用 `UiTabs`（`variant="pill"`）。
+| 插槽 | 作用域 | 说明 |
+|---|---|---|
+| `option` | `{ option, active }` | 自定义按钮内容（计数角标这类附带信息）。不传时渲染 `label` 文字。`active` 是语义选中，与 `aria-pressed` 同源；选中底色的视觉交接归滑块管，内容别跟着闪 |
+
+自定义时包一层 `span.segmented__label` 保持文字排版，徽标用 `UiBadge`。
 
 ## ⑤ 边界
 
@@ -154,7 +183,9 @@ function reload(value: string | number) {
   `aria-pressed` 会让读屏念成「可开关的按钮」。
 - **不是标签页。** 选项不对应独立面板，所以没有 `role="tablist"`，也不带面板切换
   与方向键导航。需要「点标签换内容」请用 `UiTabs`。
-- **不支持图标或计数角标。** 选项只有文字。
+- **插槽只管内容，不管行为。** `#option` 能放徽标（见 ① 计数角标），
+  但按钮的语义属性（`aria-pressed`、`disabled`）归组件管，插槽替换
+  不了；滑钮几何量在按钮元素上，插槽内容不影响滑行。
 - **不支持多选。** 单选语义；多选筛选用 `UiFilterChips`。
 - **不支持横向滚动。** 选项多时会被容器宽度挤压换行，而不是滚动 ——
   适合 3–5 项，更多请改用 `UiFilterChips`。
