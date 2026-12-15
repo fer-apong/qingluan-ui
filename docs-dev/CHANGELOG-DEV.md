@@ -8482,3 +8482,29 @@ API 与令牌。）
 
 - 发送抽屉选人数据源从 /users?size=200（page:user 门）切到
   /messages/directory（message:send 门）——契约记账的选人缺口闭环
+
+## 2026-12-15 · 站内信选人区与二次确认补课
+
+**依据存档**：[archive/2026-12-15-站内信选人区与二次确认补课.md](archive/2026-12-15-站内信选人区与二次确认补课.md)
+
+### 新增
+
+- 消息删除确认弹窗（ok-type danger + okLoading，取消/确定两路径
+  真机验过）；重置密码两段弹窗——确认段（确定重置/取消）→ 结果段
+  （新口令仅显示一次/知道了）同窗切换，doReset 死接线修复
+  （askResetOpen 无人调用，原弹窗永远卡「正在生成新口令…」）。
+  E2E 回访实锤：5ddda11 的「二次确认三处」只有退出登录是真的。
+
+### 修改
+
+- 写消息抽屉选人区竖分割线贯通：抽屉体底内边距归零，竖线精确落
+  页脚上沿（pickerBottom = footTop，gap 0）。scoped `:deep` 打不中
+  传送内容（UiDrawer Teleport 根不继承页面作用域 id，规则在场、
+  选择器永不匹配）→ 全局规则 `.drawer__body:has(.messages__picker)`
+  锚定，口径进 drawer.md ⑤ 边界。
+- hide-cancel 幽灵属性清退：UiModal 无此 prop（取消按钮显隐 =
+  cancel-text 空串），写错被 Vue 当透明 attr 静默无效——admin 三处
+  存量（消息详情/回执/重置）改正，口径进 modal.md ⑤ 边界。
+- AGENTS.md 待办第 1 条扩充：插槽名/prop 名写错都静默。
+- 发版节点：admin/v0.3.2（打在 8a434e0）；框架 v3.11.11 文档补课
+  patch 双推。 
