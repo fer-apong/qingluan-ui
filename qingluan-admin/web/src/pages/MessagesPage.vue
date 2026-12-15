@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import {
-  UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiSegmented, UiTextarea, UiTree,
+  UiBadge, UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiSegmented, UiTextarea, UiTree,
 } from "ui-standards";
 import type { TreeItem } from "ui-standards";
 import { api } from "@/api/client";
@@ -367,11 +367,27 @@ onMounted(() => {
       <UiSegmented
         v-model="box"
         :options="[
-          { value: 'received', label: unread > 0 ? `收到的（${unread} 未读）` : '收到的' },
+          { value: 'received', label: '收到的' },
           { value: 'sent', label: '我发送的' },
         ]"
         label="站内信视角"
-      />
+      >
+        <!-- 未读数走框架的标签体系（#option 插槽），不再拼括号文字；
+             口径与顶栏铃铛一致：0 条不渲染。soft 的暗红底压在品牌色
+             选中底上发脏，选中段换 outline（currentColor 白描边白字），
+             未选中段保持 soft 红提示 -->
+        <template #option="{ option, active }">
+          <span class="segmented__label">
+            {{ option.label }}
+            <UiBadge
+              v-if="option.value === 'received' && unread > 0"
+              tone="error"
+              :variant="active ? 'outline' : 'soft'"
+              :text="String(unread)"
+            />
+          </span>
+        </template>
+      </UiSegmented>
     </div>
 
     <UiDataTable
