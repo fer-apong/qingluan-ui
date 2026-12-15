@@ -541,6 +541,9 @@ onMounted(() => {
 }
 
 /* 写消息抽屉：三块铺满高度，发送对象弹性占据剩余空间 */
+:deep(.drawer__body) {
+  padding-bottom: 0;
+}
 .messages__send {
   height: 100%;
   display: flex;
@@ -596,27 +599,26 @@ onMounted(() => {
   font-size: var(--fs-ui);
 }
 
-/* 选人：左树右名单。去盒改线（shadcn 扁平分隔）：标题下横线 +
-   树/名单间竖线，各栏内部滚动（2026-12-15 维护者裁定） */
+/* 选人：左树右名单。去盒改线（shadcn 扁平分隔）：竖分割线贯通
+   上下（上接标题横线、下沿到底部边沿），横线贯通左右——因此
+   分割线容器不带 gap 与内边距，内边距全部收进各栏内部。 */
 .messages__picker {
   flex: 1;
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(140px, 2fr) minmax(0, 3fr);
-  gap: var(--space-4);
   border-top: var(--border-width) solid var(--border-subtle);
-  padding-top: var(--space-3);
 }
 .messages__picker-tree {
   min-height: 0;
   overflow-y: auto;
-  padding-right: var(--space-2);
+  padding: var(--space-3) var(--space-2) var(--space-3) 0;
 }
 .messages__picker-users {
   min-height: 0;
   overflow-y: auto;
   border-left: var(--border-width) solid var(--border-subtle);
-  padding-left: var(--space-3);
+  padding: var(--space-3) 0 var(--space-3) var(--space-3);
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
