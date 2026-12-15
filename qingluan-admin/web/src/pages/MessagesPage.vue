@@ -320,6 +320,30 @@ async function removeMessage(row: MessageRow) {
   await Promise.all([loadBox(), loadUnread()]);
 }
 
+/* 删除二次确认：删了收件人就看不了，先问再动 */
+const deleteConfirmOpen = ref(false);
+const deleteTarget = ref<MessageRow | null>(null);
+const deleting = ref(false);
+
+function askRemove(row: MessageRow) {
+  deleteTarget.value = row;
+  deleteConfirmOpen.value = true;
+}
+
+async function confirmRemove() {
+  if (!deleteTarget.value) {
+    return;
+  }
+  deleting.value = true;
+  try {
+    await removeMessage(deleteTarget.value);
+    deleteConfirmOpen.value = false;
+    deleteTarget.value = null;
+  } finally {
+    deleting.value = false;
+  }
+}
+
 onMounted(() => {
   void loadBox();
   void loadUnread();
@@ -364,7 +388,7 @@ onMounted(() => {
         </button>
       </template>
       <template #cell-actions="{ row }">
-        <button class="messages__action" type="button" @click="removeMessage(asRow(row))">删除</button>
+        <button class="messages__action" type="button" @click="askRemove(asRow(row))">删除</button>
       </template>
     </UiDataTable>
 
@@ -384,7 +408,7 @@ onMounted(() => {
     </UiDataTable>
 
     <!-- 消息详情：居中 Modal（正对内容平视），打开即写强制回执 -->
-    <UiModal v-model:open="readOpen" title="消息详情" size="md" ok-text="关闭" hide-cancel>
+    <UiModal v-model:open="readOpen" title="消息详情" size="md" ok-text="关闭" cancel-text="">
       <template v-if="reading">
         <p class="messages__detail-meta">
           来自：{{ reading.fromDisplayName }} · {{ (reading.sentAt ?? "").replace("T", " ").slice(0, 16) }}
@@ -478,7 +502,7 @@ onMounted(() => {
     </UiDrawer>
 
     <!-- 回执弹窗（挂在每条已发消息上） -->
-    <UiModal v-model:open="receiptsOpen" :title="receiptsTitle" ok-text="关闭" hide-cancel>
+    <UiModal v-model:open="receiptsOpen" :title="receiptsTitle" ok-text="关闭" cancel-text="">
       <h4 class="messages__receipt-title">已读（{{ receiptRead.length }}）</h4>
       <ul class="messages__receipt-list">
         <li v-for="item in receiptRead" :key="item.displayName">
@@ -491,6 +515,19 @@ onMounted(() => {
         <li v-for="item in receiptUnread" :key="item.displayName">{{ item.displayName }}</li>
         <li v-if="!receiptUnread.length">暂无</li>
       </ul>
+    </UiModal>
+
+    <!-- 删除二次确认：误触代价 = 收件人不可再查看 -->
+    <UiModal
+      v-model:open="deleteConfirmOpen"
+      title="删除消息"
+      size="sm"
+      ok-text="删除"
+      ok-type="danger"
+      :ok-loading="deleting"
+      @ok="confirmRemove"
+    >
+      <p>删除后收件人将无法再查看这条消息。确定删除吗？</p>
     </UiModal>
   </main>
 </template>

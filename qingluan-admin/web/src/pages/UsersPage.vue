@@ -71,10 +71,13 @@ const editingId = ref<string | null>(null);
 const form = ref({ username: "", displayName: "", deptId: "", position: "", roleIds: [] as string[] });
 const saving = ref(false);
 
-/* 重置密码弹窗 */
+/* 重置密码弹窗：同一弹窗两段走——先确认（生成新口令会作废该用户全部
+   会话，先问再动），确认后原地切换成结果段（口令只显示一次） */
 const resetOpen = ref(false);
 const resetTarget = ref<UserRow | null>(null);
 const resetPassword = ref("");
+const resetStage = ref<"confirm" | "result">("confirm");
+const resetting = ref(false);
 
 const allRoles = ref<Role[]>([]);
 const depts = ref<Map<string, DeptNode>>(new Map());
@@ -245,6 +248,7 @@ async function toggleStatus(user: UserRow) {
 function askReset(user: UserRow) {
   resetTarget.value = user;
   resetPassword.value = "";
+  resetStage.value = "confirm";
   resetOpen.value = true;
 }
 
@@ -258,9 +262,27 @@ async function doReset() {
   await loadUsers();
 }
 
-function askResetOpen() {
-  // 打开弹窗时即执行重置（口令只显示一次，不提供「看了再决定」）
-  void doReset();
+/* 确认段点「确定重置」：执行后原地切到结果段，弹窗不关；结果段点
+   「知道了」才收。 */
+async function confirmReset() {
+  if (resetStage.value !== "confirm" || !resetTarget.value) {
+    return;
+  }
+  resetting.value = true;
+  try {
+    await doReset();
+    resetStage.value = "result";
+  } finally {
+    resetting.value = false;
+  }
+}
+
+function onResetOk() {
+  if (resetStage.value === "confirm") {
+    void confirmReset();
+  } else {
+    resetOpen.value = false;
+  }
 }
 
 onMounted(async () => {
@@ -369,11 +391,15 @@ onMounted(async () => {
     <UiModal
       v-model:open="resetOpen"
       :title="`重置密码：${resetTarget?.displayName ?? ''}`"
-      ok-text="知道了"
-      hide-cancel
-      @ok="resetOpen = false"
+      :ok-text="resetStage === 'confirm' ? '确定重置' : '知道了'"
+      :cancel-text="resetStage === 'result' ? '' : '取消'"
+      :ok-loading="resetting"
+      @ok="onResetOk"
     >
-      <p v-if="resetPassword" class="users__reset-password">
+      <p v-if="resetStage === 'confirm'">
+        将生成新的初始口令，该用户全部会话立即作废，下次登录需使用新口令并会要求修改。确定重置吗？
+      </p>
+      <p v-else-if="resetPassword" class="users__reset-password">
         新口令（仅显示一次）：<code>{{ resetPassword }}</code>
         <br />该用户全部会话已作废，下次登录需使用新口令并会要求修改。
       </p>
