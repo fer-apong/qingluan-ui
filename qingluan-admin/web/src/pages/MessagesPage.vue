@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { UiDataTable, UiDrawer, UiModal, UiPageHead, UiTabs, UiTextarea } from "ui-standards";
+import { UiDataTable, UiDrawer, UiIcon, UiModal, UiPageHead, UiTabs, UiTextarea } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 
@@ -166,7 +166,7 @@ onMounted(() => {
           class="btn btn--primary"
           type="button"
           @click="openSend"
-        >写消息</button>
+        ><UiIcon name="send" :size="16" class="btn__icon" />写消息</button>
       </template>
     </UiPageHead>
 

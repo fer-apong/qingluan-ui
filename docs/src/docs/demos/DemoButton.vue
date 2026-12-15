@@ -12,8 +12,8 @@
   <!-- 三档尺寸：与输入框同源，同档必然等高 -->
   <div v-else-if="variant === 'size'" class="bdemo__row bdemo__row--inline">
     <UiButton tone="primary" size="sm">小 32px</UiButton>
-    <UiButton tone="primary">默认 40px</UiButton>
-    <UiButton tone="primary" size="lg">大 48px</UiButton>
+    <UiButton tone="primary">默认 36px</UiButton>
+    <UiButton tone="primary" size="lg">大 40px</UiButton>
   </div>
 
   <!-- 图标：前置 / 后置 / 纯图标 -->

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { UiBadge, UiDataTable, UiFilterChips, UiInput, UiPageHead, UiPagination, UiTabs } from "ui-standards";
+import { UiBadge, UiDataTable, UiFilterChips, UiIcon, UiInput, UiPageHead, UiPagination, UiTabs } from "ui-standards";
 import type { DataTableColumn } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
@@ -144,7 +144,7 @@ onMounted(async () => {
           type="button"
           :disabled="exporting"
           @click="exportCsv"
-        >{{ exporting ? "导出中…" : "导出 CSV" }}</button>
+        ><UiIcon name="download" :size="16" class="btn__icon" />{{ exporting ? "导出中…" : "导出 CSV" }}</button>
       </template>
     </UiPageHead>
 

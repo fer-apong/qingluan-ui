@@ -2,10 +2,10 @@
   <!-- 小 · 32px -->
   <UiInput v-if="variant === 'sm'" v-model="a" size="sm" label="产品名" placeholder="请输入产品名" />
 
-  <!-- 默认 · 40px -->
+  <!-- 默认 · 36px -->
   <UiInput v-else-if="variant === 'md'" v-model="b" label="产品名" placeholder="请输入产品名" />
 
-  <!-- 大 · 48px -->
+  <!-- 大 · 40px -->
   <UiInput v-else-if="variant === 'lg'" v-model="c" size="lg" label="产品名" placeholder="请输入产品名" />
 
   <!-- 带图标 -->

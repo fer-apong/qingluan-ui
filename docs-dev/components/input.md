@@ -17,7 +17,7 @@
 <UiInput v-model="name" size="sm" label="产品名" placeholder="请输入产品名" />
 ```
 
-### 默认 · 40px
+### 默认 · 36px
 
 绝大多数场景用这一档，与主按钮等高。
 
@@ -27,7 +27,7 @@
 <UiInput v-model="name" label="产品名" placeholder="请输入产品名" />
 ```
 
-### 大 · 48px
+### 大 · 40px
 
 登录、注册这类只有一两个字段的页面，大尺寸更容易点中。
 
@@ -150,7 +150,7 @@ const name = ref("");
 | `optional` | `boolean` | `false` | 标签后显示「选填」 |
 | `type` | `"text" \| "email" \| "tel" \| "password" \| "search" \| "url" \| "number"` | `"text"` | 原生 type |
 | `placeholder` | `string` | `""` | 占位文字 |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 32 / 40 / 48px |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 32 / 36 / 40px |
 | `disabled` | `boolean` | `false` | 禁用 |
 | `readonly` | `boolean` | `false` | 只读 |
 | `clearable` | `boolean` | `false` | 有内容时显示清除按钮 |

@@ -8,7 +8,7 @@
 单位显示在带边框的按钮组外面。每种形式都配有产出它的代码，左右并排；
 窄屏时自动上下堆叠。
 
-### 默认 · 40px
+### 默认 · 36px
 
 绝大多数场景用这一档，与主按钮等高。
 
@@ -28,7 +28,7 @@
 <UiStepper v-model="qty" label="数量" suffix="件" size="sm" />
 ```
 
-### 大 · 48px
+### 大 · 40px
 
 只有一两个字段的结算、下单页，大尺寸更容易点中。
 
@@ -134,7 +134,7 @@ const qty = ref(10);
 | `required` | `boolean` | `false` | 标签后显示 `*` |
 | `optional` | `boolean` | `false` | 标签后显示「选填」 |
 | `suffix` | `string` | `""` | 右侧单位，如「件」「台」。显示在带边框的按钮组**外面** |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 32 / 40 / 48px |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 32 / 36 / 40px |
 | `disabled` | `boolean` | `false` | 禁用 |
 
 ## ④ 事件与插槽

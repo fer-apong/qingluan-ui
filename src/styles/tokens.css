@@ -308,14 +308,15 @@
      而按钮随尺寸变化，同高并排时角的弧度也不一样。三个号的含义必须
      是「同一档位的所有控件长得一样高、一样圆」。
 
-     高度取 32 / 40 / 48，步长均匀 8px。34 这个值曾经存在于小号上，
-     它打断阶梯且和按钮对不齐，已并入 32。
-     圆角随尺寸递增是必要的：36px 高的控件用 10px 圆角会显得过钝，
-     48px 高仍用 8px 又显得方。
+     高度取 32 / 36 / 40。2026-12-15 从 32 / 40 / 48 重对齐 shadcn 的
+     h-8 / h-9 / h-10 阶梯——维护者判 40px 默认档在后台观感「傻大
+     笨粗」。34 的旧教训依旧有效：不打断阶梯，整组一起动。
+     圆角随尺寸走：36px 档用 10px 圆角过钝（既有判），回落 8px——
+     与 shadcn 的 rounded-md 同值；40px 档 10px，48px 档 12px 保留。
      ============================================================ */
   --control-h-sm: 32px;
-  --control-h:    40px;
-  --control-h-lg: 48px;
+  --control-h:    36px;
+  --control-h-lg: 40px;
   --control-h-touch: 44px;   /* 触摸设备：小号与默认号都提到这个高度 */
 
   --control-px-sm: var(--space-3);   /* 12 */
@@ -323,8 +324,8 @@
   --control-px-lg: var(--space-5);   /* 20 */
 
   --control-radius-sm: var(--radius-md);   /* 8 */
-  --control-radius:    var(--radius-lg);   /* 10 */
-  --control-radius-lg: var(--radius-xl);   /* 12 */
+  --control-radius:    var(--radius-md);   /* 8 —— 36px 档圆角回落 */
+  --control-radius-lg: var(--radius-lg);   /* 10 */
 
   /* 输入框 / 下拉的圆角别名。保留这个名字是因为它有对外语义
      （「输入类控件」），但值必须与 --control-radius 同源，否则

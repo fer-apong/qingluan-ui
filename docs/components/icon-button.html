@@ -28,7 +28,7 @@
 
   <div class="component-doc" data-component="icon-button">
 <h1>UiIconButton 图标按钮</h1>
-<p class="sub">只有图标、没有文字的按钮。图标 20px 太小不能直接点，本组件把它包成 40px 的点击区域，并强制要求可访问名称。</p>
+<p class="sub">只有图标、没有文字的按钮。图标 20px 太小不能直接点，本组件把它包成 36px 的点击区域，并强制要求可访问名称。</p>
 <p class="sub"><b>带文字的按钮用 <a href="button.html" class="link-brand">UiButton</a>。</b> 两者不是替代关系，判据是「这个按钮有没有可能带文字」：工具条上一排纯图标用本组件（<code>label</code> 必填，一排五个不会有人漏写名称）；一个位置现在只有图标、将来可能加文字，或者既要有图标版又要有「图标 + 文字」版，用 <code>UiButton</code>（换形态不用换组件）。两侧的 <code>size</code> 档位、<code>tone</code> 命名、焦点环与禁用态约定是对齐的（本组件的 <code>neutral</code> 对应 <code>UiButton</code> 的 <code>secondary</code>）。</p>
 <h2 id="h2-外观">① 外观</h2>
 <p class="sub">方形按钮，中间一颗 20px 图标。四种形态：</p>
@@ -37,7 +37,7 @@
 &lt;UiIconButton icon=&quot;settings&quot; label=&quot;设置&quot; size=&quot;sm&quot; /&gt;
 &lt;UiIconButton icon=&quot;trash&quot; label=&quot;删除这条记录&quot; tone=&quot;danger&quot; /&gt;
 &lt;UiIconButton icon=&quot;copy&quot; label=&quot;复制&quot; disabled /&gt;</pre></div></div>
-<p class="sub"><b>盒子 40px，图标恒 20px。</b> <code>size</code> 只改盒子（40 → 32），不缩小图标 —— 切档时图标的视觉重量保持一致，变的只有点击区域。触摸设备（视口 ≤767px 或 <code>pointer: coarse</code>）由 CSS 把盒子升到 44px，没有第三档可选。</p>
+<p class="sub"><b>盒子 36px，图标恒 20px。</b> <code>size</code> 只改盒子（36 → 32），不缩小图标 —— 切档时图标的视觉重量保持一致，变的只有点击区域。触摸设备（视口 ≤767px 或 <code>pointer: coarse</code>）由 CSS 把盒子升到 44px，没有第三档可选。</p>
 <h3 id="h3-切换型">切换型</h3>
 <p class="sub">收藏、置顶、静音这类「开 / 关」按钮，用 <code>aria-pressed</code> 表达状态。按下时整块变品牌底色，再点一次关掉：</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="icon-button-toggle"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
@@ -87,7 +87,7 @@ import { UiIconButton } from &quot;ui-standards&quot;;
 <h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>图标不能换尺寸。</b> 两档 <code>size</code> 下图标都是 20px。要 24px 或 48px 图标配按钮，用 <code>UiButton</code> 的默认插槽 + <code>icon-size</code>。</li><li><b>不是带文字的按钮。</b> 需要「图标 + 文字」用 <code>UiButton</code>（<code>icon</code> 属性或<code>#icon</code> 插槽）。本组件的可访问名称完全由 <code>label</code> 承担，塞文字进去会让读屏念两遍。</li><li><b>只接受内置图标名。</b> 从内置精选集或 <code>registerIcons()</code> 注册过的表里按名字取。要放任意 SVG，用 <code>UiButton</code> 的 <code>#icon</code> 插槽。</li><li><b><code>danger</code> 只改颜色。</b> 不做二次确认、不阻止点击 —— 删除确认由调用方自己接（通常是弹 <code>UiModal</code>）。</li><li><b>不做 tooltip。</b> 只有原生 <code>title</code>（单行、约 1 秒延迟、样式不可控）。需要多行提示、快捷键说明或跟随定位时，在外层包一个 <code>UiTooltip</code>。</li><li><b><code>aria-pressed</code> 的视觉只有一种。</b> 按下 = 品牌底色，没有「部分按下」（<code>mixed</code>）的样式。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
-<ul class="md-list"><li><b>点击</b>：整个 40px（触摸 44px）方块可点，不只是图标那 20px。</li><li><b>Tab</b>：正常进入 Tab 顺序，<code>Enter</code> / <code>Space</code> 触发。</li><li><b>焦点环</b>：<code>box-shadow: var(--focus-ring)</code>，与全站其他按钮一致。</li><li><b>禁用</b>：<code>disabled</code> 后不可聚焦、不响应点击，读屏念「按钮，不可用」。</li><li><b>切换型</b>：<code>aria-pressed=&quot;true&quot;</code> 时读屏念「切换按钮，已按下」；再按一次变「未按下」。这是原生 <code>aria-pressed</code> 行为，不需要额外处理。</li><li><b>读屏</b>：名称来自 <code>label</code>；<code>title</code> 不参与可访问名称计算，所以不会念两遍。</li><li><b>悬停</b>：约 1 秒后浏览器显示 <code>title</code>。这只是补位，不要指望它承载必要信息 —— 触摸设备上完全不出现。</li></ul>
+<ul class="md-list"><li><b>点击</b>：整个 36px（触摸 44px）方块可点，不只是图标那 20px。</li><li><b>Tab</b>：正常进入 Tab 顺序，<code>Enter</code> / <code>Space</code> 触发。</li><li><b>焦点环</b>：<code>box-shadow: var(--focus-ring)</code>，与全站其他按钮一致。</li><li><b>禁用</b>：<code>disabled</code> 后不可聚焦、不响应点击，读屏念「按钮，不可用」。</li><li><b>切换型</b>：<code>aria-pressed=&quot;true&quot;</code> 时读屏念「切换按钮，已按下」；再按一次变「未按下」。这是原生 <code>aria-pressed</code> 行为，不需要额外处理。</li><li><b>读屏</b>：名称来自 <code>label</code>；<code>title</code> 不参与可访问名称计算，所以不会念两遍。</li><li><b>悬停</b>：约 1 秒后浏览器显示 <code>title</code>。这只是补位，不要指望它承载必要信息 —— 触摸设备上完全不出现。</li></ul>
   </div>
 
 </div>
