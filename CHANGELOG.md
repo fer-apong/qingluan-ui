@@ -3,6 +3,14 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.11.13] - 2026-12-15
+
+### 文档（计数角标演示口径补课）
+
+- segmented.md 演示与代码块补 `active` 分流：soft 的暗红底压在品牌色
+  选中底上发脏（真机实测），选中段换 `outline`（currentColor 白描边
+  白字），未选中段保持 `soft` 红提示。纯演示/文档改动，admin 不重钉。
+
 ## [3.11.12] - 2026-12-15
 
 ### 新增（admin 站内信页签未读数倒逼）

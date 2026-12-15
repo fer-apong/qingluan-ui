@@ -6,10 +6,15 @@
   <UiSegmented v-else-if="variant === 'option-disabled'" v-model="c" label="数据范围" :options="scopes" />
 
   <UiSegmented v-else-if="variant === 'badge'" v-model="d" label="站内信视角" :options="boxes">
-    <template #option="{ option }">
+    <template #option="{ option, active }">
       <span class="segmented__label">
         {{ option.label }}
-        <UiBadge v-if="option.value === 'received' && unread > 0" tone="error" :text="String(unread)" />
+        <UiBadge
+          v-if="option.value === 'received' && unread > 0"
+          tone="error"
+          :variant="active ? 'outline' : 'soft'"
+          :text="String(unread)"
+        />
       </span>
     </template>
   </UiSegmented>
