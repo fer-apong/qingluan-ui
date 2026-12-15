@@ -6,23 +6,36 @@
   <UiSegmented v-else-if="variant === 'option-disabled'" v-model="c" label="数据范围" :options="scopes" />
 
   <UiSegmented v-else-if="variant === 'badge'" v-model="d" label="站内信视角" :options="boxes">
-    <template #option="{ option, active }">
+    <template #option="{ option }">
       <span class="segmented__label">
         {{ option.label }}
-        <UiBadge
-          v-if="option.value === 'received' && unread > 0"
-          tone="error"
-          :variant="active ? 'outline' : 'soft'"
-          :text="String(unread)"
-        />
+        <i v-if="option.value === 'received' && unread > 0" class="segmented__dot" />
       </span>
     </template>
   </UiSegmented>
 </template>
 
+<style scoped>
+/* 未读红点角标：叠在分段文字右上角（通知点形态）。segmented__label
+   是组件内部元素，页面作用域要 :deep 才命中——演示岛在站点壳里，
+   直接用 :deep */
+.segmented :deep(.segmented__label) {
+  position: relative;
+}
+.segmented__dot {
+  position: absolute;
+  top: -3px;
+  right: -9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-error-main);
+}
+</style>
+
 <script setup lang="ts">
 import { ref } from "vue";
-import { UiBadge, UiSegmented } from "@/vue";
+import { UiSegmented } from "@/vue";
 import type { SegmentedOption } from "@/vue";
 
 /* ============================================================

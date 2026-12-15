@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import {
-  UiBadge, UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiSegmented, UiTextarea, UiTree,
+  UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiSegmented, UiTextarea, UiTree,
 } from "ui-standards";
 import type { TreeItem } from "ui-standards";
 import { api } from "@/api/client";
@@ -372,19 +372,12 @@ onMounted(() => {
         ]"
         label="站内信视角"
       >
-        <!-- 未读数走框架的标签体系（#option 插槽），不再拼括号文字；
-             口径与顶栏铃铛一致：0 条不渲染。soft 的暗红底压在品牌色
-             选中底上发脏，选中段换 outline（currentColor 白描边白字），
-             未选中段保持 soft 红提示 -->
-        <template #option="{ option, active }">
+        <!-- 未读数 = 文字右上角红点角标（铃铛同形态），不再拼括号文字；
+             0 条不渲染。插槽只是开了个口子，角标本体是小圆点 -->
+        <template #option="{ option }">
           <span class="segmented__label">
             {{ option.label }}
-            <UiBadge
-              v-if="option.value === 'received' && unread > 0"
-              tone="error"
-              :variant="active ? 'outline' : 'soft'"
-              :text="String(unread)"
-            />
+            <i v-if="option.value === 'received' && unread > 0" class="messages__dot" />
           </span>
         </template>
       </UiSegmented>
@@ -554,6 +547,20 @@ onMounted(() => {
 }
 .messages__tabs {
   margin-bottom: 16px;
+}
+/* 未读红点角标：叠在分段文字右上角（铃铛同形态）。segmented__label
+   是框架组件内部元素，页面作用域要 :deep 才命中 */
+.messages__tabs :deep(.segmented__label) {
+  position: relative;
+}
+.messages__dot {
+  position: absolute;
+  top: -3px;
+  right: -9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-error-main);
 }
 
 /* 读信文字：hover 品牌色提示可点（触发不明显 → 光标语义补足） */
