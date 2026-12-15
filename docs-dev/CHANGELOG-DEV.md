@@ -8450,3 +8450,10 @@ API 与令牌。）
   角标开盒即有真实数据）
 - 发版节点：框架 v3.11.9 公开导出双推（github 两次瞬断后补推
   成功）；admin/v0.2.5 钉 v3.11.9
+
+### 追加（同日修正轮：v3.11.10——v3.11.9 两个视觉缺陷）
+
+| 位置 | 内容 |
+|---|---|
+| 本仓 `components.css` + `UiBadge.vue` + badge.md | outline 描边 currentColor → **--border-subtle**（深色下 currentColor 是亮色圈，语义文字越亮描边越亮，喧宾夺主；改与行线同源同弱度，语义由文字色承担）；--surface-hover 引用 neutral-100 → **--surface-subtle 半透明**（中性原阶不随深浅翻转，深色下混出半透明白洗、悬停反而变亮；改引 surface-subtle 让深色跟随生成器覆盖）。均维护者真机指认。描边弱化后实测与行线同色同弱度 |
+| `qingluan-admin/web` 钉 v3.11.10（admin/v0.2.6） | 演示宇宙修正（王志远 + admin 收件）随 v3.11.9 已生效，本轮仅重钉 |
