@@ -159,7 +159,16 @@ onMounted(() => {
       dense
       title="站内信"
       lead="收到的 / 我发送的双视角；读信即写回执。"
-    />
+    >
+      <template #actions>
+        <button
+          v-if="canSend"
+          class="btn btn--primary"
+          type="button"
+          @click="openSend"
+        >写消息</button>
+      </template>
+    </UiPageHead>
 
     <div class="messages__tabs">
       <UiTabs
@@ -170,13 +179,6 @@ onMounted(() => {
         ]"
         label="站内信视角"
       />
-      <span class="messages__spacer" />
-      <button
-        v-if="canSend"
-        class="btn btn--primary"
-        type="button"
-        @click="openSend"
-      >写消息</button>
     </div>
 
     <UiDataTable

@@ -105,3 +105,24 @@ describe("容器与形态", () => {
     expect(inner.classList.contains("container")).toBe(false);
   });
 });
+
+/* ---------- 动作槽（#actions） ---------- */
+
+describe("动作槽 actions", () => {
+  it("无槽不渲染动作容器（文档站零回归）", () => {
+    const w = track(mount(UiPageHead, { props: { title: "标题" } }));
+    expect(w.find(".page-head__actions").exists()).toBe(false);
+    expect(w.find(".page-head__row").exists()).toBe(true);
+  });
+
+  it("有槽渲染右对齐动作区，内容进插槽", () => {
+    const w = track(
+      mount(UiPageHead, {
+        props: { title: "标题" },
+        slots: { actions: h("button", { type: "button" }, "新增") },
+      }),
+    );
+    expect(w.get(".page-head__actions").text()).toBe("新增");
+    expect(w.get(".page-head__row .page-head__main h1").text()).toBe("标题");
+  });
+});

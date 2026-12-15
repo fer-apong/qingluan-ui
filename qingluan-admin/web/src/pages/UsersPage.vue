@@ -6,6 +6,7 @@ import {
 } from "ui-standards";
 import type { DataTableColumn, PopoverEntry, TreeItem, TreeKey } from "ui-standards";
 import { api } from "@/api/client";
+import { useAuthStore } from "@/stores/auth";
 
 /**
  * 用户管理（列表型 · 左树右表）：组织树选部门（含下级），右表筛选
@@ -48,6 +49,11 @@ interface UserRow {
 function asRow(row: Record<string, unknown>): UserRow {
   return row as unknown as UserRow;
 }
+
+/* 按钮级权限门（此前缺失：page:user 进页后 user:add 未判断，
+   后端虽兜底、前端按钮不该亮）。行内其余动作按钮的补门随后续轮次。 */
+const auth = useAuthStore();
+const canAdd = computed(() => auth.hasPermission("user:add"));
 
 const rawTree = ref<DeptNode[]>([]);
 const selectedDept = ref<TreeKey | null>(null);
@@ -264,12 +270,16 @@ onMounted(async () => {
 
 <template>
   <main class="users">
-    <UiPageHead
-      fluid
-      dense
-      title="用户管理"
-      :lead="`当前范围：${deptName} · 共 ${total} 人`"
-    />
+    <UiPageHead fluid dense title="用户管理" :lead="`当前范围：${deptName} · 共 ${total} 人`">
+      <template #actions>
+        <button
+          v-if="canAdd"
+          class="btn btn--primary"
+          type="button"
+          @click="openCreate"
+        >新增用户</button>
+      </template>
+    </UiPageHead>
 
     <div class="users__layout">
       <aside class="users__tree">
@@ -285,8 +295,6 @@ onMounted(async () => {
         <div class="users__toolbar">
           <UiInput v-model="keyword" placeholder="搜索登录名 / 姓名" />
           <button class="btn btn--outline" type="button" @click="search">搜索</button>
-          <span class="users__spacer" />
-          <button class="btn btn--primary" type="button" @click="openCreate">新增用户</button>
         </div>
 
         <p v-if="message" class="users__message">{{ message }}</p>
