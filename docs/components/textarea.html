@@ -132,7 +132,7 @@ function validate() {
 <h3 id="h3-插槽">插槽</h3>
 <p class="sub"><b>没有插槽。</b> 中间那块整片都是可编辑区域，没有任何能放额外内容的位置 —— 不像单行输入框左侧有 <code>prefix</code>。需要在文本域旁边放按钮或额外计数器时，由外层容器排布。</p>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>不做富文本。</b> 纯文本，不解析 Markdown 也不解析 HTML。需要格式化请换富文本编辑器。</li><li><b>不做自动增高。</b> 高度只由 <code>rows</code> 与手动拖拽决定，输入变长不会自动撑开 —— 内容超出后在框内滚动，避免长文本把整页往下推。</li><li><b>计数不阻止输入。</b> 到 <code>maxlength</code> 时由浏览器截断，组件不额外提示，也不阻止粘贴。</li><li><b>不支持横向拖拽。</b> 只能上下调整高度。允许横向拖拽会把旁边的字段挤走。</li><li><b>没有 <code>size</code> 属性。</b> 多行控件的「尺寸」就是行数，没有 32 / 40 / 48 这三档。</li><li><b>不做输入格式化。</b> 不帮你处理缩进、不限制行数、不做敏感词过滤。</li></ul>
+<ul class="md-list"><li><b>不做富文本。</b> 纯文本，不解析 Markdown 也不解析 HTML。需要格式化请换富文本编辑器。</li><li><b>不做自动增高。</b> 高度只由 <code>rows</code> 与手动拖拽决定，输入变长不会自动撑开 —— 内容超出后在框内滚动，避免长文本把整页往下推。</li><li><b>计数不阻止输入。</b> 到 <code>maxlength</code> 时由浏览器截断，组件不额外提示，也不阻止粘贴。</li><li><b>不支持横向拖拽。</b> 只能上下调整高度。允许横向拖拽会把旁边的字段挤走。</li><li><b>没有 <code>size</code> 属性。</b> 多行控件的「尺寸」就是行数，没有 32 / 36 / 40 这三档。</li><li><b>不做输入格式化。</b> 不帮你处理缩进、不限制行数、不做敏感词过滤。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <ul class="md-list"><li><b>高度可拖拽。</b> 右下角上下拖动调整高度（<code>resize: vertical</code>），调整结果在本次会话内保留。</li><li><b>键盘行为来自原生 <code>&lt;textarea&gt;</code></b>，组件不拦截：<code>Enter</code> 换行、<code>Tab</code> 离开、<code>Shift + Tab</code> 回到上一个控件。</li><li><b>计数用等宽数字。</b> 数字变化时宽度不抖，右侧的「/ 200」不会左右跳。</li><li><b>点标签聚焦控件。</b> 标签的 <code>for</code> 与控件的 <code>id</code> 已经接好。</li><li><b>读屏</b>：标签名 →「多行文本」→ 帮助 / 错误文字 → 是否必填。有错误时控件带<code>aria-invalid=&quot;true&quot;</code>，错误文字通过 <code>aria-describedby</code> 一并播报。</li><li><b>禁用与只读的区别</b>：禁用不能聚焦、不能选中复制；只读可以聚焦、可以复制，只是内容改不了。</li></ul>
   </div>

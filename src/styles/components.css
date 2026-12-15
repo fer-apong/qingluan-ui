@@ -532,12 +532,13 @@
 .btn__icon { flex: none; }
 
 /* 主按钮：品牌色底 + 品牌色阴影。
-   --solid-ring 在浅色模式是透明的，深色模式给一条半透明白边 ——
-   深品牌色压在深卡片上亮度几乎相同，没有这条边分不出按钮轮廓。 */
+   ⚠️ 不加边框/白边（2026-12-15 裁定：边框不精致）。原深色模式的
+      --solid-ring 半透明白边已摘——轮廓由 --shadow-button 与品牌色
+      自身亮度承担；token 保留（SideNav 滑块兜底仍在用）。 */
 .btn--primary {
   background: var(--action-primary);
   color: var(--text-on-primary);
-  box-shadow: var(--shadow-button), var(--solid-ring);
+  box-shadow: var(--shadow-button);
 }
 .btn--primary:hover { background: var(--action-primary-hover); }
 .btn--primary:active { background: var(--action-primary-active); }

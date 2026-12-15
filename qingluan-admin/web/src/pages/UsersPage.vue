@@ -277,7 +277,7 @@ onMounted(async () => {
           class="btn btn--primary"
           type="button"
           @click="openCreate"
-        >新增用户</button>
+        ><UiIcon name="plus" :size="16" class="btn__icon" />新增用户</button>
       </template>
     </UiPageHead>
 
@@ -294,7 +294,9 @@ onMounted(async () => {
       <section class="users__table">
         <div class="users__toolbar">
           <UiInput v-model="keyword" placeholder="搜索登录名 / 姓名" />
-          <button class="btn btn--outline" type="button" @click="search">搜索</button>
+          <button class="btn btn--outline" type="button" @click="search">
+            <UiIcon name="search" :size="16" class="btn__icon" />搜索
+          </button>
         </div>
 
         <p v-if="message" class="users__message">{{ message }}</p>

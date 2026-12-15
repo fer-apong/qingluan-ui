@@ -74,12 +74,12 @@
 
 ```vue
 <UiButton tone="primary" size="sm">小 32px</UiButton>
-<UiButton tone="primary">默认 40px</UiButton>
-<UiButton tone="primary" size="lg">大 48px</UiButton>
+<UiButton tone="primary">默认 36px</UiButton>
+<UiButton tone="primary" size="lg">大 40px</UiButton>
 ```
 
 触摸设备（视口 ≤767px 或 `pointer: coarse`）把 `sm` 与默认档都提到 44px，
-`lg` 保持 48px。
+`lg` 保持 40px。
 
 ### 图标
 
@@ -201,7 +201,7 @@ import { UiButton } from "ui-standards";
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `tone` | `"primary" \| "secondary" \| "outline" \| "text" \| "danger" \| "ghost"` | `"secondary"` | 色调。主操作要显式写 `primary` |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 32 / 40 / 48px。触摸设备提到 44 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 32 / 36 / 40px。触摸设备提到 44 |
 | `icon` | `string` | — | 前置图标名，与 `UiIcon` 的 `name` 同一套 |
 | `trailing-icon` | `string` | — | 后置图标，用于箭头、外链这类方向性图标 |
 | `icon-size` | `number` | 随档位 | 覆盖图标尺寸（16 或 20） |
@@ -314,6 +314,6 @@ function onSave() {
   「按钮，不可用」。链接形态见 ⑤。
 - **加载中**：`aria-busy="true"`，点击被拦。文字保留在无障碍树里（设为
   透明而不是 `visibility: hidden`），读屏仍能念出按钮名。
-- **触摸**：`sm` 与默认档在触摸设备上提到 44px 高，`lg` 保持 48px。
+- **触摸**：`sm` 与默认档在触摸设备上提到 44px 高，`lg` 保持 40px。
 - **减少动效**：`prefers-reduced-motion` 下转圈仍会转 —— 它是状态指示，
   停住会让用户以为卡死。颜色过渡会关掉。

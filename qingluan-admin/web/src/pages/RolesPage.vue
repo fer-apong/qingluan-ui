@@ -150,7 +150,7 @@ onMounted(async () => {
           class="btn btn--primary"
           type="button"
           @click="openCreate"
-        >新增角色</button>
+        ><UiIcon name="plus" :size="16" class="btn__icon" />新增角色</button>
       </template>
     </UiPageHead>
 
