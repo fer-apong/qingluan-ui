@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 837
+    "total": 838
   },
   "groups": [
     {
@@ -2851,10 +2851,17 @@
           "file": "components.css"
         },
         {
-          "name": "datatable",
-          "selector": ".datatable .pagination",
+          "name": "table-sort--active",
+          "selector": ".table-sort--active .table-sort__mark",
           "kind": "组件",
-          "note": "数据表的分页脚与表格的间距。居右与「操作按钮靠右」同理：右手鼠标是多数，页码与每页条数靠右放，避免从表格右侧甩到左缘的大距离移动。",
+          "note": "UiDataTable：可排序表头是一个按钮（点击排序，th 上带 aria-sort）。按钮继承表头的字体与颜色，箭头占位固定宽 —— 未激活列也留一个↕，激活列变 ↑/↓，翻转换向时表头宽度不跳。",
+          "file": "components.css"
+        },
+        {
+          "name": "datatable",
+          "selector": ".datatable th, .datatable td",
+          "kind": "组件",
+          "note": "数据表的密度与对齐（UiDataTable 作用域，文档站裸表不受影响）。行距用 UI 档——表格全是单行短文本，中文正文行距会把行撑松；单元格居中对齐：操作列按钮撑起的行高，均分留白比吊顶紧凑得多（实测同一像素高度下 middle 的视觉行高明显更矮）；垂直 padding 收一档，水平不动。首列不再弱化：后台列表首列是主键内容（姓名/角色名），文档站「首列=参数名」的弱化口径只留给裸表。",
           "file": "components.css"
         },
         {

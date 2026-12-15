@@ -2028,20 +2028,22 @@ td {
 }
 
 /* 表头。
+   ⚠️ 表头不用底色（shadcn-admin 对齐，2026-12-14 裁定）：层级信号
+      只靠「同字号 + 加粗 + 颜色深」三件，与正文同用 fs-ui，字重
+      --fw-medium（令牌注释本来就是「表头」档，semibold 是偏离）。
+      吸顶表头需要不透明底色遮行，底色由 .table--sticky 自己加回。
    ⚠️ 背景只给 thead 的列头，不能用裸 th 选择器。
       tbody 里的 <th> 是「行标题」（scope="row"），它跟同一行的 <td>
       是平等的兄弟 —— 给整列加表头底色会在第一列拉出一条贯穿到底的
       灰带，看起来像那一列被选中了。行标题只需要「加粗 + 主色」就够了。
-   ⚠️ 字号同理。裸 th 设 fs-sm 会让行标题比同一行的数据小一档，
-      一行里两种字号，读起来像两个层级的表格。 */
-thead th {
-  font-weight: var(--fw-semibold);
-  color: var(--text-heading);
-  font-size: var(--fs-sm);
-  background: var(--surface-subtle);
-  /* ⚠️ 这里不设 nowrap。原来写死 nowrap，长表头（尤其德文复合词与
+   ⚠️ 这里不设 nowrap。原来写死 nowrap，长表头（尤其德文复合词与
      「说明与写法」这类中文短语）不能折行，直接把表格撑宽到出滚动条 ——
      读者为了看一个表头要横向滚。要单行不折的列用 .nowrap 显式声明。 */
+thead th {
+  font-weight: var(--fw-medium);
+  color: var(--text-heading);
+  font-size: var(--fs-ui);
+  background: transparent;
 }
 
 /* 行标题：加粗、主色，但「没有」表头底色与缩小的字号。 */
@@ -2103,6 +2105,9 @@ td:first-child {
   position: sticky;
   top: 0;
   z-index: 1;
+  /* 吸顶必须有不透明底色遮住滚过的行——表头默认已去底色，
+     这里是唯一把底色加回来的地方（2026-12-14 表头去背景裁定）。 */
+  background: var(--surface-subtle);
 }
 
 /* 数字列右对齐 + 等宽字形，便于竖向比较。
@@ -2147,9 +2152,28 @@ td.num {
 .table-sort:hover { color: var(--text-heading); }
 .table-sort__mark {
   width: 1em;
-  display: inline-block;
-  text-align: center;
+  display: inline-flex;
   color: var(--text-secondary);
+}
+.table-sort--active .table-sort__mark {
+  color: var(--text-heading);
+}
+
+/* 数据表的密度与对齐（UiDataTable 作用域，文档站裸表不受影响）。
+   行距用 UI 档——表格全是单行短文本，中文正文行距会把行撑松；
+   单元格居中对齐：操作列按钮撑起的行高，均分留白比吊顶紧凑得多
+   （实测同一像素高度下 middle 的视觉行高明显更矮）；
+   垂直 padding 收一档，水平不动。
+   首列不再弱化：后台列表首列是主键内容（姓名/角色名），文档站
+   「首列=参数名」的弱化口径只留给裸表。 */
+.datatable th,
+.datatable td {
+  vertical-align: middle;
+  padding: 8px 13px;
+  line-height: var(--lh-ui);
+}
+.datatable td:first-child {
+  color: var(--text-body);
 }
 
 /* 数据表的分页脚与表格的间距。
@@ -2243,7 +2267,7 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
    表格是数据控件，不是卡。默认关：文档站 247 张手写表不带这个类，
    零回归。 */
 .datatable--framed .tablewrap {
-  border: var(--border-width) solid var(--border-default);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-lg);
 }
 .datatable--framed .tablewrap table {
