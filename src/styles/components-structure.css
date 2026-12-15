@@ -18,6 +18,26 @@
   padding: var(--space-12) 0 var(--space-2);
 }
 
+/* 动作行并入标题区：页面主操作与标题/导语同行右对齐（shadcn-admin
+   对齐，2026-12-15 裁定）——后台列表页的动作独占一行是纯空耗。
+   无 actions 插槽时整行退化为普通块，文档站零回归。 */
+.page-head__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.page-head--dense .page-head__row {
+  align-items: center;
+}
+.page-head__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .page-head__title {
   font-size: var(--fs-h1);
   line-height: 1.2;

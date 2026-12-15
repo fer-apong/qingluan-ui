@@ -4,14 +4,24 @@
          的场景用（SPA 应用壳、文档正文列）。默认 false 保持原有行为 ——
          直接放在 body 下时才需要容器来限宽居中。 -->
     <div :class="{ container: !fluid }">
-      <h1 class="page-head__title">
-        <slot>{{ title }}</slot>
-      </h1>
-      <p v-if="lead || $slots.lead" class="page-head__lead">
-        <slot name="lead">{{ lead }}</slot>
-      </p>
-      <div v-if="$slots.meta" class="page-head__meta">
-        <slot name="meta" />
+      <div class="page-head__row">
+        <div class="page-head__main">
+          <h1 class="page-head__title">
+            <slot>{{ title }}</slot>
+          </h1>
+          <p v-if="lead || $slots.lead" class="page-head__lead">
+            <slot name="lead">{{ lead }}</slot>
+          </p>
+          <div v-if="$slots.meta" class="page-head__meta">
+            <slot name="meta" />
+          </div>
+        </div>
+        <!-- 页面主动作与标题/导语同行右对齐（shadcn-admin 对齐）：
+             后台列表页的动作独占一行是纯空耗。无插槽时整行退化为
+             普通块，文档站零回归。 -->
+        <div v-if="$slots.actions" class="page-head__actions">
+          <slot name="actions" />
+        </div>
       </div>
     </div>
   </div>

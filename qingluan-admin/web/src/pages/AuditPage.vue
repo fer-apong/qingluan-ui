@@ -136,7 +136,17 @@ onMounted(async () => {
       dense
       title="审计"
       lead="登录与授权变更双记录；只增不改不删，支持 CSV 导出备份。"
-    />
+    >
+      <template #actions>
+        <button
+          v-if="canExport"
+          class="btn btn--outline"
+          type="button"
+          :disabled="exporting"
+          @click="exportCsv"
+        >{{ exporting ? "导出中…" : "导出 CSV" }}</button>
+      </template>
+    </UiPageHead>
 
     <div class="audit__toolbar">
       <UiTabs
@@ -147,14 +157,6 @@ onMounted(async () => {
         ]"
         label="审计记录视角"
       />
-      <span class="audit__spacer" />
-      <button
-        v-if="canExport"
-        class="btn btn--outline"
-        type="button"
-        :disabled="exporting"
-        @click="exportCsv"
-      >{{ exporting ? "导出中…" : "导出 CSV" }}</button>
     </div>
 
     <div class="audit__filters">

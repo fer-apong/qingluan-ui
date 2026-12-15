@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import {
   UiBadge, UiDataTable, UiDrawer, UiIcon, UiInput, UiModal,
-  UiPageHead, UiPopover,
+  UiPageHead, UiPopover, useToast,
 } from "ui-standards";
 import type { DataTableColumn } from "ui-standards";
 import { api } from "@/api/client";
@@ -17,6 +17,7 @@ import { useAuthStore } from "@/stores/auth";
  */
 const router = useRouter();
 const auth = useAuthStore();
+const toast = useToast();
 const can = {
   add: computed(() => auth.hasPermission("role:add")),
   edit: computed(() => auth.hasPermission("role:edit")),
@@ -34,7 +35,6 @@ interface RoleRow {
 
 const rows = ref<RoleRow[]>([]);
 const loading = ref(true);
-const message = ref("");
 
 const columns: DataTableColumn[] = [
   { key: "name", label: "角色" },
@@ -132,7 +132,7 @@ async function doDelete() {
   }
   await api.delete(`/roles/${deleteTarget.value.id}`);
   deleteOpen.value = false;
-  message.value = "已删除";
+  toast.success("已删除");
   await loadRoles();
 }
 
@@ -143,23 +143,16 @@ onMounted(async () => {
 
 <template>
   <main class="roles">
-    <UiPageHead
-      fluid
-      dense
-      title="角色管理"
-      lead="角色是权限点的命名集合；账号可叠加多个角色，岗位不带权限。"
-    />
-
-    <div class="roles__toolbar">
-      <span v-if="message" class="roles__message">{{ message }}</span>
-      <span class="roles__spacer" />
-      <button
-        v-if="can.add.value"
-        class="btn btn--primary"
-        type="button"
-        @click="openCreate"
-      >新增角色</button>
-    </div>
+    <UiPageHead fluid dense title="角色管理">
+      <template #actions>
+        <button
+          v-if="can.add.value"
+          class="btn btn--primary"
+          type="button"
+          @click="openCreate"
+        >新增角色</button>
+      </template>
+    </UiPageHead>
 
     <UiDataTable
       caption="角色列表"
@@ -226,19 +219,6 @@ onMounted(async () => {
 <style scoped>
 .roles {
   padding: var(--space-4) 0 var(--space-6);
-}
-.roles__toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-.roles__spacer {
-  flex: 1;
-}
-.roles__message {
-  font-size: var(--fs-ui);
-  color: var(--text-secondary);
 }
 .roles__muted {
   font-size: var(--fs-ui);
