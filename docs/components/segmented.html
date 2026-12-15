@@ -58,17 +58,12 @@
   { value: &quot;quarter&quot;, label: &quot;本季度&quot;, disabled: true },
 ];</pre>
 <h3 id="h3-计数角标">计数角标</h3>
-<p class="sub"><code>#option</code> 作用域插槽（<code>{ option, active }</code>）自定义按钮内容，未读数这类附带信息用 <code>UiBadge</code> 跟在文字后面；计数为 0 时不渲染徽标。 soft 的暗红底压在品牌色选中底上会发脏——选中段换 <code>outline</code> （currentColor 白描边白字），未选中段保持 <code>soft</code> 红提示。</p>
+<p class="sub"><code>#option</code> 作用域插槽（<code>{ option, active }</code>）自定义按钮内容。通知类红点是标准形态：叠在文字右上角的小圆点（<code>UiBadge</code> 是带文字的标签，放在分段文字后面不是角标）；计数为 0 时不渲染。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="segmented-badge"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiSegmented v-model=&quot;box&quot; label=&quot;站内信视角&quot; :options=&quot;boxes&quot;&gt;
-  &lt;template #option=&quot;{ option, active }&quot;&gt;
+  &lt;template #option=&quot;{ option }&quot;&gt;
     &lt;span class=&quot;segmented__label&quot;&gt;
       {{ option.label }}
-      &lt;UiBadge
-        v-if=&quot;option.value === 'received' &amp;&amp; unread &gt; 0&quot;
-        tone=&quot;error&quot;
-        :variant=&quot;active ? 'outline' : 'soft'&quot;
-        :text=&quot;String(unread)&quot;
-      /&gt;
+      &lt;i v-if=&quot;option.value === 'received' &amp;&amp; unread &gt; 0&quot; class=&quot;seg-dot&quot; /&gt;
     &lt;/span&gt;
   &lt;/template&gt;
 &lt;/UiSegmented&gt;</pre></div></div>
@@ -77,6 +72,17 @@
   { value: &quot;sent&quot;, label: &quot;我发送的&quot; },
 ];
 const unread = ref(1);</pre>
+<p class="sub">红点样式自备（三行要点：绝对定位出文字右上角 + <code>--color-error-main</code> 纯色圆点）：</p>
+<pre class="lang-css">.segmented__label { position: relative; }
+.seg-dot {
+  position: absolute;
+  top: -3px;
+  right: -9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-error-main);
+}</pre>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <p class="sub"><code>v-model</code> 绑选中项的 <code>value</code>。必须有一项被选中 —— 它没有「空」状态。</p>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;

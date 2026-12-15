@@ -69,24 +69,18 @@ const scopes = [
 
 ### 计数角标
 
-`#option` 作用域插槽（`{ option, active }`）自定义按钮内容，未读数
-这类附带信息用 `UiBadge` 跟在文字后面；计数为 0 时不渲染徽标。
-soft 的暗红底压在品牌色选中底上会发脏——选中段换 `outline`
-（currentColor 白描边白字），未选中段保持 `soft` 红提示。
+`#option` 作用域插槽（`{ option, active }`）自定义按钮内容。通知类
+红点是标准形态：叠在文字右上角的小圆点（`UiBadge` 是带文字的标签，
+放在分段文字后面不是角标）；计数为 0 时不渲染。
 
 <!-- demo: segmented-badge -->
 
 ```vue
 <UiSegmented v-model="box" label="站内信视角" :options="boxes">
-  <template #option="{ option, active }">
+  <template #option="{ option }">
     <span class="segmented__label">
       {{ option.label }}
-      <UiBadge
-        v-if="option.value === 'received' && unread > 0"
-        tone="error"
-        :variant="active ? 'outline' : 'soft'"
-        :text="String(unread)"
-      />
+      <i v-if="option.value === 'received' && unread > 0" class="seg-dot" />
     </span>
   </template>
 </UiSegmented>
@@ -98,6 +92,22 @@ const boxes = [
   { value: "sent", label: "我发送的" },
 ];
 const unread = ref(1);
+```
+
+红点样式自备（三行要点：绝对定位出文字右上角 + `--color-error-main`
+纯色圆点）：
+
+```css
+.segmented__label { position: relative; }
+.seg-dot {
+  position: absolute;
+  top: -3px;
+  right: -9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-error-main);
+}
 ```
 
 ## ② 基础用法
