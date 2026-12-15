@@ -8408,3 +8408,25 @@ API 与令牌。）
   保留；RolesPage 删除反馈回归 toast（useToast 通路）
 - UsersPage 补 user:add 按钮级权限门（此前缺失）
 - 发版节点：框架 v3.11.7 公开导出双推；admin/v0.2.2 钉 v3.11.7
+
+## 2026-12-15 · 按钮重整与控件阶梯
+
+**依据存档**：[archive/2026-12-15-按钮重整与控件阶梯.md](archive/2026-12-15-按钮重整与控件阶梯.md)
+
+### 新增
+
+- 框架 v3.11.8：主按钮摘深色 `--solid-ring` 白边（token 保留，
+  SideNav 滑块兜底仍用）；**控件阶梯重对齐 32/36/40**（对齐 shadcn
+  h-8/h-9/h-10，整组一起动不破成组契约），默认档圆角按既有判据
+  回落 8px；admin 四页动作按钮配对应图标（plus/send/download/
+  search，表单提交类保持纯文本）
+- 发版节点：框架 v3.11.8 公开导出双推（github 两次瞬断第三次
+  成功）；admin/v0.2.3 钉 v3.11.8
+
+### 修改
+
+- tokens.css 控件阶梯注释整段重写（记录 40→36 重对齐理由与 34px
+  旧教训的延续）；button/input/stepper/switch/textarea 五份组件页
+  与两份 demo 的阶梯数值同步 32/36/40
+- UsersPage 补 user:add 按钮级权限门（此前缺失，行内其余按钮
+  随后续轮次）
