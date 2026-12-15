@@ -179,6 +179,7 @@ onMounted(async () => {
     <p v-if="message" class="audit__message">{{ message }}</p>
 
     <UiDataTable
+      framed
       :caption="tab === 'logins' ? '登录日志' : '变更日志'"
       :columns="columns"
       :data="rows as Record<string, unknown>[]"
@@ -188,7 +189,9 @@ onMounted(async () => {
       :page-size="size"
     >
       <template v-if="tab === 'logins'" #cell-resultText="{ row }">
-        <UiBadge :tone="row.success ? 'success' : 'error'" :text="row.success ? '成功' : '失败'" />
+        <UiBadge :tone="row.success ? 'success' : 'error'" variant="outline">
+          <UiIcon :name="row.success ? 'circle-check' : 'circle-x'" :size="16" />{{ row.success ? "成功" : "失败" }}
+        </UiBadge>
       </template>
     </UiDataTable>
 

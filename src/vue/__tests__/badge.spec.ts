@@ -47,3 +47,21 @@ describe("文字出口", () => {
     expect(w.get("span").text()).toBe("插槽");
   });
 });
+
+/* ---------- 形态（variant） ---------- */
+
+describe("variant", () => {
+  it("默认 soft：不挂 outline 修饰类", () => {
+    const w = track(mount(UiBadge, { props: { tone: "success", text: "成功" } }));
+    expect(w.get(".tag").classes()).not.toContain("tag--outline");
+    expect(w.get(".tag").classes()).toContain("tag--success");
+  });
+
+  it("outline 挂 tag--outline，tone 类保留（描边色走 currentColor）", () => {
+    const w = track(
+      mount(UiBadge, { props: { tone: "success", text: "成功", variant: "outline" } }),
+    );
+    expect(w.get(".tag").classes()).toContain("tag--outline");
+    expect(w.get(".tag").classes()).toContain("tag--success");
+  });
+});

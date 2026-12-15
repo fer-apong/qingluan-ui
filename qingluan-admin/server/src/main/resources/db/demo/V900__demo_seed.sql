@@ -72,7 +72,7 @@ INSERT INTO users (id, username, display_name, password_hash, must_change_passwo
   ('u-admin',         'admin',         '系统管理员', '$2b$10$e1R9M6fjUR6xlhdzrA9sBe9dGzu/ybk0oDhpJcqKNy3lwlXdYnxoG', TRUE,  NULL,           NULL, 'enabled', DATEADD(HOUR, -320, NOW()), NULL),
   ('u-liran',         'liran',         '李冉',       '$2b$10$827E.SzL4dotqAD3LRLntuePcNUabguaiamDuBGMBX4CPlUUyvui.', FALSE, 'd-zonghezu',   NULL, 'enabled', DATEADD(HOUR, -315, NOW()), DATEADD(HOUR, -312, NOW())),
   ('u-chenxiao',      'chenxiao',      '陈晓',       '$2b$10$827E.SzL4dotqAD3LRLntuePcNUabguaiamDuBGMBX4CPlUUyvui.', FALSE, 'd-zonghezu',   NULL, 'enabled', DATEADD(HOUR, -315, NOW()), DATEADD(HOUR, -295, NOW())),
-  ('u-wangzongjian',  'wangzongjian',  '王总监',     '$2b$10$827E.SzL4dotqAD3LRLntuePcNUabguaiamDuBGMBX4CPlUUyvui.', FALSE, 'd-renshizu',   '部长', 'enabled', DATEADD(HOUR, -315, NOW()), DATEADD(HOUR, -280, NOW())),
+  ('u-wangzhiyuan',  'wangzhiyuan',  '王志远',     '$2b$10$827E.SzL4dotqAD3LRLntuePcNUabguaiamDuBGMBX4CPlUUyvui.', FALSE, 'd-renshizu',   '部长', 'enabled', DATEADD(HOUR, -315, NOW()), DATEADD(HOUR, -280, NOW())),
   ('u-zhaoyiming',    'zhaoyiming',    '赵一鸣',     '$2b$10$827E.SzL4dotqAD3LRLntuePcNUabguaiamDuBGMBX4CPlUUyvui.', FALSE, 'd-zhibanzu',   NULL, 'enabled', DATEADD(HOUR, -315, NOW()), DATEADD(HOUR, -270, NOW())),
   ('u-zhenghaifeng',  'zhenghaifeng',  '郑海峰',     '$2b$10$827E.SzL4dotqAD3LRLntuePcNUabguaiamDuBGMBX4CPlUUyvui.', FALSE, 'd-erzu',       '组长', 'enabled', DATEADD(HOUR, -315, NOW()), DATEADD(HOUR, -250, NOW())),
   ('u-wangmian',      'wangmian',      '王冕',       '$2b$10$827E.SzL4dotqAD3LRLntuePcNUabguaiamDuBGMBX4CPlUUyvui.', FALSE, 'd-erzu',       NULL, 'enabled', DATEADD(HOUR, -315, NOW()), DATEADD(HOUR, -230, NOW())),
@@ -81,7 +81,7 @@ INSERT INTO users (id, username, display_name, password_hash, must_change_passwo
 
 INSERT INTO user_role (user_id, role_id) VALUES
   ('u-admin',        'r-admin'),
-  ('u-wangzongjian', 'r-hr'),
+  ('u-wangzhiyuan', 'r-hr'),
   ('u-zhaoyiming',   'r-auditor'),
   ('u-zhenghaifeng', 'r-staff'),
   ('u-zhenghaifeng', 'r-messenger'),
@@ -103,7 +103,7 @@ INSERT INTO settings (setting_key, setting_value, label, description, updated_at
 INSERT INTO audit_login (id, username, display_name, user_id, ip, success, reason, at) VALUES
   ('al-01', 'liran',        '李冉',     'u-liran',        '192.168.1.21', TRUE,  NULL,     DATEADD(HOUR, -312, NOW())),
   ('al-02', 'chenxiao',     '陈晓',     'u-chenxiao',     '192.168.1.22', TRUE,  NULL,     DATEADD(HOUR, -295, NOW())),
-  ('al-03', 'wangzongjian', '王总监',   'u-wangzongjian', '192.168.1.9',  TRUE,  NULL,     DATEADD(HOUR, -280, NOW())),
+  ('al-03', 'wangzhiyuan', '王志远',   'u-wangzhiyuan', '192.168.1.9',  TRUE,  NULL,     DATEADD(HOUR, -280, NOW())),
   ('al-04', 'zhaoyiming',   '赵一鸣',   'u-zhaoyiming',   '192.168.2.31', TRUE,  NULL,     DATEADD(HOUR, -270, NOW())),
   ('al-05', 'zhenghaifeng', '郑海峰',   'u-zhenghaifeng', '192.168.2.15', TRUE,  NULL,     DATEADD(HOUR, -250, NOW())),
   ('al-06', 'wangmian',     '王冕',     'u-wangmian',     '192.168.2.16', TRUE,  NULL,     DATEADD(HOUR, -230, NOW())),
@@ -112,14 +112,16 @@ INSERT INTO audit_login (id, username, display_name, user_id, ip, success, reaso
   ('al-09', 'chenxiao',     '陈晓',     NULL,             '192.168.1.22', FALSE, '口令错误', DATEADD(HOUR, -72, NOW()));
 
 INSERT INTO audit_change (id, actor_id, actor_name, action, target, detail, at) VALUES
-  ('ac-01', 'u-admin', '系统管理员', '授予角色', '王总监（wangzongjian）', '授予角色：人事专员', DATEADD(HOUR, -240, NOW()));
+  ('ac-01', 'u-admin', '系统管理员', '授予角色', '王志远（wangzhiyuan）', '授予角色：人事专员', DATEADD(HOUR, -240, NOW()));
 
 -- 站内信样本（发送方一行 + 收件人一人一行，已读回执写在收件行）
 INSERT INTO message (id, from_user_id, text, created_at) VALUES
-  ('m-01', 'u-wangzongjian', '关于月底办公物资盘点安排的通知：请各组本周五前提交物资清单，逾期按无需求处理。', DATEADD(HOUR, -144, NOW())),
+  ('m-01', 'u-wangzhiyuan', '关于月底办公物资盘点安排的通知：请各组本周五前提交物资清单，逾期按无需求处理。', DATEADD(HOUR, -144, NOW())),
   ('m-02', 'u-zhenghaifeng', '二组本周值班表调整：周三与周五对调，有冲突的周五前找我换班。',                   DATEADD(HOUR, -72, NOW())),
   ('m-03', 'u-zhaoyiming',   '服务器季度巡检完成，报告已归档到共享盘，请知悉。',                               DATEADD(HOUR, -48, NOW())),
-  ('m-04', 'u-admin',        '欢迎加入青鸾Admin 演示系统：初始口令请妥善保管并尽快修改。',                     DATEADD(HOUR, -192, NOW()));
+  ('m-04', 'u-admin',        '欢迎加入青鸾Admin 演示系统：初始口令请妥善保管并尽快修改。',                     DATEADD(HOUR, -192, NOW())),
+  ('m-05', 'u-wangzhiyuan',  '本月人事异动与合同续签台账已同步至共享盘，请查阅。',                             DATEADD(HOUR, -20, NOW())),
+  ('m-06', 'u-zhenghaifeng', '例行维护窗口更新：本周六 22:00-23:00 系统停机维护，请提前保存工作。',           DATEADD(HOUR, -3, NOW()));
 
 INSERT INTO message_recipient (message_id, recipient_id, read_at, deleted_at) VALUES
   ('m-01', 'u-liran',      DATEADD(HOUR, -120, NOW()), NULL),
@@ -128,4 +130,6 @@ INSERT INTO message_recipient (message_id, recipient_id, read_at, deleted_at) VA
   ('m-02', 'u-zhouyu',     NULL,                               NULL),
   ('m-03', 'u-zhenghaifeng', NULL,                             NULL),
   ('m-04', 'u-zhaoyiming', DATEADD(HOUR, -168, NOW()), NULL),
+  ('m-05', 'u-admin', DATEADD(HOUR, -18, NOW()), NULL),
+  ('m-06', 'u-admin', NULL, NULL),
   ('m-04', 'u-wutong',     DATEADD(HOUR, -150, NOW()), NULL);
