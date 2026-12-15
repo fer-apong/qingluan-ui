@@ -182,6 +182,7 @@ onMounted(() => {
     </div>
 
     <UiDataTable
+      framed
       v-if="box === 'received'"
       caption="收到的消息"
       :columns="receivedColumns"
@@ -199,6 +200,7 @@ onMounted(() => {
     </UiDataTable>
 
     <UiDataTable
+      framed
       v-else
       caption="我发送的消息"
       :columns="sentColumns"

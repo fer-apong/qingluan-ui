@@ -179,6 +179,7 @@ onMounted(async () => {
     <p v-if="message" class="audit__message">{{ message }}</p>
 
     <UiDataTable
+      framed
       :caption="tab === 'logins' ? '登录日志' : '变更日志'"
       :columns="columns"
       :data="rows as Record<string, unknown>[]"

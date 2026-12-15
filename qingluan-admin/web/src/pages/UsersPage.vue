@@ -302,6 +302,7 @@ onMounted(async () => {
         <p v-if="message" class="users__message">{{ message }}</p>
 
         <UiDataTable
+          framed
           caption="用户列表"
           :columns="columns"
           :data="rows"
