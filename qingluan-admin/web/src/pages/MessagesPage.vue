@@ -596,24 +596,27 @@ onMounted(() => {
   font-size: var(--fs-ui);
 }
 
-/* 选人：左树右名单，各自内部滚动 */
+/* 选人：左树右名单。去盒改线（shadcn 扁平分隔）：标题下横线 +
+   树/名单间竖线，各栏内部滚动（2026-12-15 维护者裁定） */
 .messages__picker {
   flex: 1;
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(140px, 2fr) minmax(0, 3fr);
-  gap: var(--space-3);
+  gap: var(--space-4);
+  border-top: var(--border-width) solid var(--border-subtle);
+  padding-top: var(--space-3);
 }
 .messages__picker-tree {
   min-height: 0;
   overflow-y: auto;
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: var(--space-2);
+  padding-right: var(--space-2);
 }
 .messages__picker-users {
   min-height: 0;
   overflow-y: auto;
+  border-left: var(--border-width) solid var(--border-subtle);
+  padding-left: var(--space-3);
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
