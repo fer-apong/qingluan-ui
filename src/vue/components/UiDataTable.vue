@@ -33,10 +33,16 @@
                 v-if="col.sortable"
                 type="button"
                 class="table-sort"
+                :class="{ 'table-sort--active': sortState.key === col.key }"
                 @click="toggleSort(col.key)"
               >
                 {{ col.label }}
-                <span class="table-sort__mark" aria-hidden="true">{{ sortMark(col.key) }}</span>
+                <UiIcon
+                  class="table-sort__mark"
+                  :name="sortMark(col.key)"
+                  :size="16"
+                  aria-hidden="true"
+                />
               </button>
               <template v-else>{{ col.label }}</template>
             </th>
@@ -87,6 +93,7 @@
 <script setup lang="ts">
 import { computed, provide, ref, watch } from "vue";
 import UiEmpty from "./UiEmpty.vue";
+import UiIcon from "./UiIcon.vue";
 import UiPagination from "./UiPagination.vue";
 import UiTableCheck from "./UiTableCheck.vue";
 import {
@@ -226,9 +233,12 @@ const sorted = computed(() => {
   );
 });
 
-function sortMark(key: string): string {
-  if (sortState.value.key !== key) return "↕";
-  return sortState.value.order === "asc" ? "↑" : "↓";
+/* 排序指示图标：未激活列双向箭头弱色占位（表头宽度不跳），
+   激活列单向箭头、随 --table-sort--active 提亮——图标替代 ↕↑↓
+   文本符号（2026-12-14 裁定：能用图标的地方用图标）。 */
+function sortMark(key: string): "chevrons-up-down" | "arrow-up" | "arrow-down" {
+  if (sortState.value.key !== key) return "chevrons-up-down";
+  return sortState.value.order === "asc" ? "arrow-up" : "arrow-down";
 }
 
 function ariaSort(key: string): "ascending" | "descending" | undefined {

@@ -3,6 +3,26 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.11.6] - 2026-12-15
+
+### 变更（表格对齐 shadcn-admin，五项裁定落地）
+
+- **框线同色同宽**：framed 外框从 --border-default 改引
+  --border-subtle，与行分割线同色同宽（一种线，一种分量）。
+- **表头去背景**：不再铺 --surface-subtle 底色；字号升到 fs-ui
+  与正文同号，字重回到 --fw-medium（令牌注释的表头档），颜色保持
+  --text-heading。层级信号 = 同字号 + 加粗 + 颜色深。
+- **吸顶保底**：.table--sticky th 自加不透明底色（表头去背景后，
+  吸顶遮行靠它），这是唯一把底色加回的地方。
+- **UiDataTable 首列不再弱化**：后台列表首列是主键内容（姓名/
+  角色名），文档站「首列=参数名」的弱化口径只留给裸表。
+- **排序头图标化**：↕↑↓ 文本符号换 UiIcon（未激活 chevrons-up-down
+  弱色、激活 arrow-up/arrow-down 提亮），单击循环交互不变；
+  图标优先原则成文（语义可图标化的一律图标/语言性内容不硬换/
+  纯图标控件必带 aria-label）。
+- **数据表密度作用域修正**（.datatable，文档站裸表不动）：行距
+  --lh-body→--lh-ui（表格全是单行短文本）、单元格 middle 对齐、
+  垂直 padding 收一档——操作列按钮撑起的行高视觉紧一大截。
 ## [3.11.5] - 2026-12-14
 
 ### 新增（聚合子级）

@@ -49,8 +49,8 @@ describe("结构生成", () => {
   it("列头与单元格由 columns / data 生成，data-label 来自列名", () => {
     const w = mountTable();
     const heads = w.findAll("thead th").map((t) => t.text());
-    // 可排序列的表头带固定宽度的箭头占位（↕），激活列变 ↑ / ↓
-    expect(heads).toEqual(["名称", "分数 ↕", "状态"]);
+    // 可排序列的表头带排序图标（svg 不进文本），列头文字干净
+    expect(heads).toEqual(["名称", "分数", "状态"]);
     const firstRowCells = w.findAll("tbody tr")[0].findAll("td");
     expect(firstRowCells.map((c) => c.attributes("data-label"))).toEqual(["名称", "分数", "状态"]);
     expect(firstRowCells.map((c) => c.text())).toEqual(["甲", "82", "通过"]);
@@ -97,6 +97,16 @@ describe("客户端排序", () => {
   it("不可排序的列没有按钮", () => {
     const w = mountTable();
     expect(w.findAll("thead th")[0].find("button").exists()).toBe(false);
+  });
+
+  it("排序图标随状态切换：激活列挂 table-sort--active", async () => {
+    const w = mountTable();
+    const btn = () => w.get("thead button");
+    expect(btn().classes()).not.toContain("table-sort--active");
+    expect(btn().find(".table-sort__mark").exists()).toBe(true);
+
+    await btn().trigger("click");
+    expect(btn().classes()).toContain("table-sort--active");
   });
 });
 
