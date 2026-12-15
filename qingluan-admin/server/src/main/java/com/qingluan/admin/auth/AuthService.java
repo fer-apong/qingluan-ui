@@ -33,6 +33,10 @@ import static com.qingluan.admin.common.ApiException.unauthorized;
 @Service
 public class AuthService {
 
+    /** 口令文件路径（与 AdminBootstrap 同一属性：测试指临时目录，与 demo 分流）。 */
+    @org.springframework.beans.factory.annotation.Value("${admin.password-file:data/admin-password.txt}")
+    private String adminPasswordFile;
+
     /** 种子账号的固定演示口令（demo 专属，随 V900 种子入库的哈希对应）。 */
     public static final String DEMO_PASSWORD = "Ql@Demo#2026";
 
@@ -237,7 +241,7 @@ public class AuthService {
         if ("admin".equals(user.getUsername())) {
             try {
                 Files.writeString(
-                        Path.of("data", "admin-password.txt"),
+                        Path.of(adminPasswordFile),
                         """
                         青鸾Admin 管理员口令（已由用户修改）
                         ========================================
@@ -285,7 +289,7 @@ public class AuthService {
     /** 从发放文件读 admin 口令；文件缺失返回 null（前端不显示口令行）。 */
     private String readAdminPasswordFromFile() {
         try {
-            Path file = Path.of("data", "admin-password.txt");
+            Path file = Path.of(adminPasswordFile);
             String text = Files.readString(file);
             for (String line : text.split("\n")) {
                 if (line.strip().startsWith("口") && line.contains("：")) {

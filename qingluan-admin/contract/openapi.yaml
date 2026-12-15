@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 青鸾Admin API 契约
-  version: 0.3.0
+  version: 0.4.0
   description: |
     前后端唯一接缝。契约冻结后：前端按此打 mock（MSW），后端按此实现；
     切换真后端只改前端 baseURL。逐条真源在本文件与 paths/ 分域文件，
@@ -81,6 +81,8 @@ paths:
     $ref: "./paths/dashboard.yaml#/summary"
   /messages:
     $ref: "./paths/message.yaml#/messages"
+  /messages/directory:
+    $ref: "./paths/message.yaml#/directory"
   /messages/unread-count:
     $ref: "./paths/message.yaml#/unreadCount"
   /messages/{id}:

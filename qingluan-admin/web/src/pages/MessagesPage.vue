@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { UiDataTable, UiDrawer, UiIcon, UiModal, UiPageHead, UiTabs, UiTextarea } from "ui-standards";
+import {
+  UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiSegmented, UiTextarea, UiTree,
+} from "ui-standards";
+import type { TreeItem } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 
 /**
- * 站内信（列表型 · 双视角页签）：收到的 / 我发送的；发送抽屉；
- * 回执弹窗挂在每条已发消息上（行的子视图）。读信抽屉打开即写回执。
+ * 站内信（列表型 · 双视角）：收到的 / 我发送的（分段控件槽+滑钮切换）；
+ * 写消息抽屉三块铺满高度（消息内容 / 附件 ≤5 / 发送对象——部门树
+ * 选人，勾选跨部门累积）；消息详情居中 Modal（打开即写强制回执），
+ * 内容文字 hover 品牌色提示可点。选人目录接口与 page:user 解耦：
+ * 能发信（message:send）就能选人，不需要用户管理权限。
  */
 const auth = useAuthStore();
 const canSend = computed(() => auth.hasPermission("message:send"));
@@ -19,6 +25,18 @@ interface MessageRow {
   readAt: string | null;
   recipientCount?: number;
   readCount?: number;
+}
+
+interface AttachmentRef {
+  id: string;
+  name: string;
+  size: number;
+  contentType?: string;
+}
+
+interface MessageDetail extends MessageRow {
+  fromDisplayName: string;
+  attachments: AttachmentRef[];
 }
 
 /* 表格插槽的 row 是框架的 Record<string, unknown>（行同构数据模型），
@@ -35,9 +53,9 @@ const page = ref(1);
 const size = 20;
 const unread = ref(0);
 
-/* 读信抽屉 */
+/* 读信弹窗（打开即写强制回执；详情含附件下载） */
 const readOpen = ref(false);
-const reading = ref<MessageRow | null>(null);
+const reading = ref<MessageDetail | null>(null);
 
 /* 发送抽屉 */
 const sendOpen = ref(false);
@@ -45,14 +63,118 @@ const sending = ref(false);
 const sendError = ref("");
 const sendText = ref("");
 const sendRecipients = ref<string[]>([]);
-const directory = ref<{ id: string; displayName: string; username: string }[]>([]);
-const directoryAvailable = ref(false);
+const sendAttachments = ref<AttachmentRef[]>([]);
+const attaching = ref(false);
+const MAX_ATTACHMENTS = 5;
 
 /* 回执弹窗 */
 const receiptsOpen = ref(false);
 const receiptsTitle = ref("");
 const receiptRead = ref<{ displayName: string; readAt: string }[]>([]);
 const receiptUnread = ref<{ displayName: string }[]>([]);
+
+/* 发送对象：部门树 + 各部门直属人员（目录接口与 page:user 解耦） */
+interface DirectoryUser {
+  id: string;
+  displayName: string;
+  username: string;
+}
+interface DirectoryDept {
+  id: string;
+  name: string;
+  users: DirectoryUser[];
+  children: DirectoryDept[];
+}
+
+const depts = ref<DirectoryDept[]>([]);
+const selectedDept = ref<string | null>(null);
+const directoryLoading = ref(false);
+const uploadLimitMb = ref(0);
+
+const ALL_DEPT = "__all";
+
+function collectUsers(dept: DirectoryDept): DirectoryUser[] {
+  const own = dept.users ?? [];
+  const fromChildren = (dept.children ?? []).flatMap(collectUsers);
+  return [...own, ...fromChildren];
+}
+
+const allUsers = computed(() => depts.value.flatMap(collectUsers));
+const userIdSet = computed(() => new Set(allUsers.value.map((u) => u.id)));
+/** 人员叶子 → 所属部门（点叶子时归位） */
+const leafOwner = computed(() => {
+  const map = new Map<string, string>();
+  const walk = (nodes: DirectoryDept[], deptId: string) => {
+    for (const dept of nodes) {
+      for (const u of dept.users ?? []) map.set(u.id, dept.id);
+      walk(dept.children ?? [], dept.id);
+    }
+  };
+  walk(depts.value, "");
+  return map;
+});
+
+function findDept(nodes: DirectoryDept[], id: string): DirectoryDept | null {
+  for (const dept of nodes) {
+    if (dept.id === id) return dept;
+    const hit = findDept(dept.children ?? [], id);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function collectUsersById(deptId: string): DirectoryUser[] {
+  const dept = findDept(depts.value, deptId);
+  return dept ? collectUsers(dept) : [];
+}
+
+const directoryTreeItems = computed<TreeItem[]>(() => {
+  const build = (nodes: DirectoryDept[]): TreeItem[] =>
+    nodes
+      .map((dept) => {
+        const childDepts = build(dept.children ?? []);
+        const userLeaves: TreeItem[] = (dept.users ?? []).map((u) => ({
+          id: u.id,
+          label: `${u.displayName}（${u.username}）`,
+        }));
+        const item: TreeItem = { id: dept.id, label: dept.name };
+        const children = [...childDepts, ...userLeaves];
+        if (children.length) item.children = children;
+        return item;
+      })
+      .filter((item) => item.children?.length);
+  return [
+    {
+      id: ALL_DEPT,
+      label: "全部部门",
+      children: build(depts.value),
+    },
+  ];
+});
+
+const visibleUsers = computed<DirectoryUser[]>(() => {
+  if (!selectedDept.value || selectedDept.value === ALL_DEPT) return allUsers.value;
+  return collectUsersById(selectedDept.value);
+});
+
+/** 树勾选（UiTree 级联会带回部门键）→ 只留人员键进收件集合 */
+/** 树选中归一化：点人员叶子 = 选中其所属部门（面板显示该部门全部人） */
+function onTreeSelected(key: string | number | null): void {
+  if (key === null) return;
+  const keyStr = String(key);
+  selectedDept.value = leafOwner.value.get(keyStr) ?? keyStr;
+}
+
+function onTreeChecked(keys: (string | number)[]): void {
+  sendRecipients.value = keys.map(String).filter((key) => userIdSet.value.has(key));
+}
+
+function toggleUser(id: string): void {
+  const next = new Set(sendRecipients.value);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  sendRecipients.value = [...next];
+}
 
 const receivedColumns = [
   { key: "fromDisplayName", label: "发件人" },
@@ -65,7 +187,6 @@ const sentColumns = [
   { key: "text", label: "内容" },
   { key: "receiptText", label: "已读 / 总数" },
   { key: "sentAtText", label: "时间" },
-  { key: "actions", label: "" },
 ];
 
 async function loadBox() {
@@ -85,9 +206,8 @@ async function loadUnread() {
   unread.value = result.count;
 }
 
-
 async function openRead(row: MessageRow) {
-  reading.value = await api.get<MessageRow>(`/messages/${row.id}`);
+  reading.value = await api.get<MessageDetail>(`/messages/${row.id}`);
   readOpen.value = true;
   await Promise.all([loadBox(), loadUnread()]);
 }
@@ -101,38 +221,93 @@ async function openReceipts(row: MessageRow) {
   receiptsOpen.value = true;
 }
 
+let limitLoaded = false;
+async function loadUploadLimit() {
+  if (limitLoaded) return;
+  limitLoaded = true;
+  try {
+    const body = await api.get<{ settingsOverview: Record<string, { value: string }> }>("/dashboard/summary");
+    const mb = Number(body.settingsOverview?.upload_max_mb?.value);
+    if (!Number.isNaN(mb) && mb > 0) uploadLimitMb.value = mb;
+  } catch {
+    /* 拉不到就保持占位文案；服务端拒绝错误里仍带数值兜底 */
+  }
+}
+
 async function openSend() {
   sendText.value = "";
   sendRecipients.value = [];
+  sendAttachments.value = [];
   sendError.value = "";
   sendOpen.value = true;
-  // 选人数据源：有 page:user 权限才拿得到用户目录（无权限时收件人为手输，契约缺口待补）
+  void loadDirectory();
+  void loadUploadLimit();
+}
+
+async function loadDirectory() {
+  directoryLoading.value = true;
   try {
-    const body = await api.get<{ list: { id: string; displayName: string; username: string }[] }>(
-      "/users?size=200");
-    directory.value = body.list;
-    directoryAvailable.value = true;
-  } catch {
-    directory.value = [];
-    directoryAvailable.value = false;
+    const body = await api.get<{ depts: DirectoryDept[] }>("/messages/directory");
+    depts.value = body.depts;
+  } finally {
+    directoryLoading.value = false;
   }
+}
+
+/* 附件：上传底盘拿 id，随消息提交（服务端校验 ≤5）。
+   类型白名单在后端（jpg/jpeg/png/gif/pdf/txt/md/zip/xlsx/docx），
+   上传口用 accept 预过滤 + 失败透传后端原话（类型不符这类要说出原因）。 */
+const ATTACH_ACCEPT = ".jpg,.jpeg,.png,.gif,.pdf,.txt,.md,.zip,.xlsx,.docx";
+
+async function onFilesChosen(e: Event): Promise<void> {
+  const input = e.target as HTMLInputElement;
+  sendError.value = "";
+  if (!input.files?.length) return;
+  attaching.value = true;
+  try {
+    for (const file of input.files) {
+      if (sendAttachments.value.length >= MAX_ATTACHMENTS) {
+        sendError.value = `附件最多 ${MAX_ATTACHMENTS} 个`;
+        break;
+      }
+      const form = new FormData();
+      form.append("file", file);
+      const ref = await api.postForm<{ id: string; name: string; size: number }>("/files", form);
+      sendAttachments.value = [...sendAttachments.value, ref];
+    }
+  } catch (err) {
+    sendError.value = err instanceof Error ? err.message : "附件上传失败，请重试";
+  } finally {
+    attaching.value = false;
+    input.value = "";
+  }
+}
+
+function removeAttachment(id: string): void {
+  sendAttachments.value = sendAttachments.value.filter((a) => a.id !== id);
+}
+
+function fmtSize(n: number): string {
+  return n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+}
+
+async function downloadAttachment(a: AttachmentRef): Promise<void> {
+  await api.download(`/files/${a.id}`, a.name);
 }
 
 async function submitSend() {
   sendError.value = "";
   sending.value = true;
   try {
-    const recipientIds = directoryAvailable.value
-      ? sendRecipients.value
-      : [];
     await api.post("/messages", {
-      recipientIds,
       text: sendText.value,
+      recipientIds: sendRecipients.value,
+      attachmentIds: sendAttachments.value.map((a) => a.id),
     });
     sendOpen.value = false;
     box.value = "sent";
     page.value = 1;
-    await loadBox();
+    await Promise.all([loadBox(), loadUnread()]);
   } catch (e) {
     sendError.value = e instanceof Error ? e.message : "发送失败";
   } finally {
@@ -142,8 +317,31 @@ async function submitSend() {
 
 async function removeMessage(row: MessageRow) {
   await api.delete(`/messages/${row.id}`);
-  await loadBox();
-  await loadUnread();
+  await Promise.all([loadBox(), loadUnread()]);
+}
+
+/* 删除二次确认：删了收件人就看不了，先问再动 */
+const deleteConfirmOpen = ref(false);
+const deleteTarget = ref<MessageRow | null>(null);
+const deleting = ref(false);
+
+function askRemove(row: MessageRow) {
+  deleteTarget.value = row;
+  deleteConfirmOpen.value = true;
+}
+
+async function confirmRemove() {
+  if (!deleteTarget.value) {
+    return;
+  }
+  deleting.value = true;
+  try {
+    await removeMessage(deleteTarget.value);
+    deleteConfirmOpen.value = false;
+    deleteTarget.value = null;
+  } finally {
+    deleting.value = false;
+  }
 }
 
 onMounted(() => {
@@ -154,12 +352,7 @@ onMounted(() => {
 
 <template>
   <main class="messages">
-    <UiPageHead
-      fluid
-      dense
-      title="站内信"
-      lead="收到的 / 我发送的双视角；读信即写回执。"
-    >
+    <UiPageHead fluid dense title="站内信">
       <template #actions>
         <button
           v-if="canSend"
@@ -171,11 +364,11 @@ onMounted(() => {
     </UiPageHead>
 
     <div class="messages__tabs">
-      <UiTabs
+      <UiSegmented
         v-model="box"
-        :tabs="[
-          { id: 'received', label: unread > 0 ? `收到的（${unread} 未读）` : '收到的' },
-          { id: 'sent', label: '我发送的' },
+        :options="[
+          { value: 'received', label: unread > 0 ? `收到的（${unread} 未读）` : '收到的' },
+          { value: 'sent', label: '我发送的' },
         ]"
         label="站内信视角"
       />
@@ -195,7 +388,7 @@ onMounted(() => {
         </button>
       </template>
       <template #cell-actions="{ row }">
-        <button class="messages__action" type="button" @click="removeMessage(asRow(row))">删除</button>
+        <button class="messages__action" type="button" @click="askRemove(asRow(row))">删除</button>
       </template>
     </UiDataTable>
 
@@ -214,36 +407,87 @@ onMounted(() => {
       </template>
     </UiDataTable>
 
-
-    <!-- 读信抽屉 -->
-    <UiDrawer v-model:open="readOpen" title="消息详情" side="right">
+    <!-- 消息详情：居中 Modal（正对内容平视），打开即写强制回执 -->
+    <UiModal v-model:open="readOpen" title="消息详情" size="md" ok-text="关闭" cancel-text="">
       <template v-if="reading">
-        <p class="messages__meta">来自：{{ reading.fromDisplayName }}</p>
-        <p class="messages__meta">时间：{{ reading.sentAt }}</p>
+        <p class="messages__detail-meta">
+          来自：{{ reading.fromDisplayName }} · {{ (reading.sentAt ?? "").replace("T", " ").slice(0, 16) }}
+        </p>
         <hr class="messages__divider" />
         <p class="messages__text">{{ reading.text }}</p>
+        <template v-if="reading.attachments?.length">
+          <h4 class="messages__attach-title">附件（{{ reading.attachments.length }}）</h4>
+          <ul class="messages__attach-list">
+            <li v-for="a in reading.attachments" :key="a.id">
+              <button class="messages__file" type="button" @click="downloadAttachment(a)">
+                <UiIcon name="paperclip" :size="16" />
+                <span>{{ a.name }}</span>
+                <span class="messages__meta">{{ fmtSize(a.size) }}</span>
+              </button>
+            </li>
+          </ul>
+        </template>
       </template>
-    </UiDrawer>
+    </UiModal>
 
-    <!-- 发送抽屉 -->
-    <UiDrawer v-model:open="sendOpen" title="写消息" side="right">
+    <!-- 写消息抽屉：三块铺满高度（消息内容 / 附件 / 发送对象） -->
+    <UiDrawer v-model:open="sendOpen" title="写消息" side="right" size="xl">
       <div class="messages__send">
-        <UiTextarea
-          v-model="sendText"
-          label="消息内容"
-          :rows="6"
-          placeholder="纯文本，最多 5000 字"
-        />
-        <p v-if="directoryAvailable" class="messages__meta">选择收件人（可多选）：</p>
-        <div v-if="directoryAvailable" class="messages__recipients">
-          <label v-for="person in directory" :key="person.id" class="messages__recipient">
-            <input v-model="sendRecipients" type="checkbox" :value="person.id" />
-            {{ person.displayName }}（{{ person.username }}）
+        <section class="messages__block">
+          <p class="messages__block-title">消息内容</p>
+          <UiTextarea
+            v-model="sendText"
+            :rows="5"
+            placeholder="纯文本，最多 5000 字"
+          />
+        </section>
+
+        <section class="messages__block">
+          <p class="messages__block-title">附件（{{ sendAttachments.length }}/{{ MAX_ATTACHMENTS }}）</p>
+          <ul v-if="sendAttachments.length" class="messages__filelist">
+            <li v-for="a in sendAttachments" :key="a.id" class="messages__filelist-row">
+              <UiIcon name="paperclip" :size="16" />
+              <span class="messages__filelist-name">{{ a.name }}</span>
+              <span class="messages__meta">{{ fmtSize(a.size) }}</span>
+              <UiIconButton icon="trash" label="移除附件" size="sm" @click="removeAttachment(a.id)" />
+            </li>
+          </ul>
+          <label class="messages__upload">
+            <input type="file" multiple hidden :accept="ATTACH_ACCEPT" @change="onFilesChosen" />
+            <UiIcon name="paperclip" :size="16" />
+            {{ attaching ? "上传中…" : "添加附件" }}
           </label>
-        </div>
-        <p v-else class="messages__meta">
-          当前账号无用户目录权限，暂不能选收件人；联系人管理员代发或申请权限。
-        </p>
+          <p class="messages__hint">支持 jpg / png / gif / pdf / txt / md / zip / xlsx / docx<template v-if="uploadLimitMb">，单个 ≤ {{ uploadLimitMb }} MB</template></p>
+        </section>
+
+        <section class="messages__block messages__block--recipients">
+          <p class="messages__block-title">发送对象（已选 {{ sendRecipients.length }} 人）</p>
+          <div class="messages__picker">
+            <div class="messages__picker-tree">
+              <UiTree
+                :items="directoryTreeItems"
+                :selected="selectedDept"
+                checkable
+                :checked="[...sendRecipients]"
+                label="部门树"
+                @update:selected="onTreeSelected"
+                @update:checked="onTreeChecked"
+              />
+            </div>
+            <div class="messages__picker-users">
+              <label v-for="u in visibleUsers" :key="u.id" class="messages__recipient">
+                <input
+                  type="checkbox"
+                  :checked="sendRecipients.includes(u.id)"
+                  @change="toggleUser(u.id)"
+                />
+                {{ u.displayName }}<span class="messages__meta">（{{ u.username }}）</span>
+              </label>
+              <p v-if="!visibleUsers.length" class="messages__meta">该部门暂无人员</p>
+            </div>
+          </div>
+        </section>
+
         <p v-if="sendError" class="messages__error" role="alert">{{ sendError }}</p>
       </div>
       <template #footer>
@@ -251,14 +495,14 @@ onMounted(() => {
         <button
           class="btn btn--primary"
           type="button"
-          :disabled="sending || !directoryAvailable"
+          :disabled="sending || attaching || !sendText || !sendRecipients.length"
           @click="submitSend"
         >{{ sending ? "发送中…" : "发送" }}</button>
       </template>
     </UiDrawer>
 
     <!-- 回执弹窗（挂在每条已发消息上） -->
-    <UiModal v-model:open="receiptsOpen" :title="receiptsTitle" ok-text="关闭" hide-cancel>
+    <UiModal v-model:open="receiptsOpen" :title="receiptsTitle" ok-text="关闭" cancel-text="">
       <h4 class="messages__receipt-title">已读（{{ receiptRead.length }}）</h4>
       <ul class="messages__receipt-list">
         <li v-for="item in receiptRead" :key="item.displayName">
@@ -272,6 +516,19 @@ onMounted(() => {
         <li v-if="!receiptUnread.length">暂无</li>
       </ul>
     </UiModal>
+
+    <!-- 删除二次确认：误触代价 = 收件人不可再查看 -->
+    <UiModal
+      v-model:open="deleteConfirmOpen"
+      title="删除消息"
+      size="sm"
+      ok-text="删除"
+      ok-type="danger"
+      :ok-loading="deleting"
+      @ok="confirmRemove"
+    >
+      <p>删除后收件人将无法再查看这条消息。确定删除吗？</p>
+    </UiModal>
   </main>
 </template>
 
@@ -280,66 +537,189 @@ onMounted(() => {
   padding: 24px;
 }
 .messages__tabs {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   margin-bottom: 16px;
 }
-.messages__spacer {
-  flex: 1;
-}
-.messages__read,
-.messages__action {
-  border: none;
-  background: transparent;
-  color: var(--color-primary, var(--color-primary));
+
+/* 读信文字：hover 品牌色提示可点（触发不明显 → 光标语义补足） */
+.messages__read {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--text-body);
   cursor: pointer;
-  padding: 2px 4px;
-  font-size: 13px;
   text-align: left;
 }
+.messages__read:hover {
+  color: var(--text-brand);
+}
+
+.messages__action {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.messages__action:hover {
+  color: var(--color-error-text);
+}
 .messages__meta {
-  color: var(--text-secondary, var(--text-secondary));
-  font-size: 13px;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
 }
 .messages__divider {
-  border: none;
-  border-top: 1px solid var(--border, var(--border-subtle));
+  border: 0;
+  border-top: var(--border-width) solid var(--border-subtle);
 }
 .messages__text {
   white-space: pre-wrap;
+  word-break: break-word;
 }
+
 .messages__send {
-  display: grid;
-  gap: 12px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
-.messages__recipients {
-  max-height: 260px;
-  overflow: auto;
-  border: 1px solid var(--border, var(--border-subtle));
-  border-radius: 8px;
-  padding: 8px;
+.messages__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.messages__block--recipients {
+  flex: 1;
+  min-height: 0;
+}
+.messages__hint {
+  color: var(--text-faint);
+  font-size: var(--fs-sm);
+}
+.messages__block-title {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-secondary);
+}
+.messages__upload {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) dashed var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: var(--fs-ui);
+}
+.messages__upload:hover {
+  color: var(--text-body);
+  border-color: var(--border-default);
+}
+.messages__filelist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.messages__filelist-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-ui);
+}
+
+/* 选人：左树右名单。去盒改线（shadcn 扁平分隔）：竖分割线贯通
+   上下（上接标题横线、下沿到底部边沿），横线贯通左右——因此
+   分割线容器不带 gap 与内边距，内边距全部收进各栏内部。 */
+.messages__picker {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  gap: 6px;
+  grid-template-columns: minmax(140px, 2fr) minmax(0, 3fr);
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+.messages__picker-tree {
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-2) var(--space-3) 0;
+}
+.messages__picker-users {
+  min-height: 0;
+  overflow-y: auto;
+  border-left: var(--border-width) solid var(--border-subtle);
+  padding: var(--space-3) 0 var(--space-3) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 .messages__recipient {
-  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-ui);
+  color: var(--text-body);
+  cursor: pointer;
 }
 .messages__error {
-  color: var(--color-danger, var(--color-error-main));
-  font-size: 13px;
-  margin: 0;
+  color: var(--color-error-text);
+  font-size: var(--fs-ui);
 }
 .messages__receipt-title {
-  font-size: 14px;
-  margin: 12px 0 6px;
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
 }
 .messages__receipt-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 13px;
-  display: grid;
-  gap: 4px;
+}
+
+/* 消息详情 Modal */
+.messages__detail-meta {
+  color: var(--text-secondary);
+  font-size: var(--fs-ui);
+}
+.messages__attach-title {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.messages__attach-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.messages__file {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text-body);
+  font-size: var(--fs-ui);
+  cursor: pointer;
+}
+.messages__file:hover {
+  color: var(--text-brand);
+}
+</style>
+
+<style>
+/* UiDrawer 根节点是 <Teleport to="body">：传送出去的根不继承本页的
+   作用域 id，scoped :deep 写得再对也匹配不上抽屉体（规则在场、选择器
+   不命中）。这里用全局规则 + :has 锚定：只命中装着选人区的那个抽屉
+   体，去掉体底内边距，让选人区竖分割线直落页脚上沿——各栏内边距
+   收在各栏内部，线与线相接。 */
+.drawer__body:has(.messages__picker) {
+  padding-bottom: 0;
 }
 </style>

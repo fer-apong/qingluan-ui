@@ -30,6 +30,10 @@ public class AdminBootstrap implements ApplicationRunner {
     private final JdbcTemplate jdbc;
     private final PasswordEncoder passwordEncoder;
 
+    /** 口令文件路径可配置：测试 JVM 用临时目录，避免覆写正式 demo 服务器的文件。 */
+    @org.springframework.beans.factory.annotation.Value("${admin.password-file:data/admin-password.txt}")
+    private String passwordFile;
+
     public AdminBootstrap(JdbcTemplate jdbc, PasswordEncoder passwordEncoder) {
         this.jdbc = jdbc;
         this.passwordEncoder = passwordEncoder;
@@ -54,8 +58,8 @@ public class AdminBootstrap implements ApplicationRunner {
                         + "WHERE username = 'admin'",
                 passwordEncoder.encode(password));
 
-        Files.createDirectories(Path.of("data"));
-        Files.writeString(Path.of("data", "admin-password.txt"), """
+        Files.createDirectories(Path.of(passwordFile).getParent());
+        Files.writeString(Path.of(passwordFile), """
                 青鸾Admin 初始管理员口令
                 ========================
                 生成时间：%s

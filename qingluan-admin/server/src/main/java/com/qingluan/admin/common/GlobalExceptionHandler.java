@@ -1,5 +1,7 @@
 package com.qingluan.admin.common;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -14,6 +16,8 @@ import java.util.Map;
 /** 统一错误出口：所有错误都是同一种形状 {code, message}，message 一律中文。 */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     private static Map<String, Object> body(String code, String message) {
         Map<String, Object> map = new LinkedHashMap<>();
@@ -49,8 +53,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body("VALIDATION_FAILED", message));
     }
 
+    /** 未预期异常必须留痕：静默 500 等于盲区（附件下载 500 的排查即实例）。 */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleUnknown(Exception e) {
+        log.error("未预期异常：{}", e.getMessage(), e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(body("INTERNAL_ERROR", "系统开小差了，请稍后重试；若反复出现请联系管理员"));
     }

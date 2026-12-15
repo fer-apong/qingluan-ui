@@ -31,6 +31,7 @@ import java.nio.file.Path;
  * 规避内存限流器与单会话状态在测试间的串扰；@Order 保证确定性。
  */
 @SpringBootTest(properties = {
+        "admin.password-file=target/admin-password.txt",
         "spring.datasource.url=jdbc:h2:mem:admintest;MODE=MySQL;DATABASE_TO_LOWER=TRUE",
         "spring.datasource.driver-class-name=org.h2.Driver",
         "spring.flyway.enabled=true"
@@ -258,13 +259,13 @@ class AuthFlowIntegrationTest {
         Boolean mustChange = jdbc.queryForObject(
                 "SELECT must_change_password FROM users WHERE username = 'admin'", Boolean.class);
         assertTrue(mustChange != null && mustChange, "admin 应标记首登强制改密");
-        assertTrue(Files.exists(Path.of("data", "admin-password.txt")), "口令文件应存在");
+        assertTrue(Files.exists(Path.of("target", "admin-password.txt")), "口令文件应存在");
         String hint = mockMvc.perform(get("/api/auth/demo-hint"))
                 .andReturn().getResponse().getContentAsString();
         /* 发放的口令应当出现在 hint 里（演示登录通道，接线轮裁定）：
            从文件读出口令原文断言 hint 携带它 —— 首启到展示的链路闭合 */
         String password = java.util.Arrays.stream(
-                        Files.readString(Path.of("data", "admin-password.txt")).split("\n"))
+                        Files.readString(Path.of("target", "admin-password.txt")).split("\n"))
                 .filter(line -> line.contains("：") && line.strip().startsWith("口"))
                 .map(line -> line.substring(line.lastIndexOf('：') + 1).trim())
                 .findFirst().orElseThrow();

@@ -38,6 +38,7 @@ import java.util.Map;
  * 独立测试库（domaintest）；恢复初始数据测试固定最后跑（它清库）。
  */
 @SpringBootTest(properties = {
+        "admin.password-file=target/admin-password.txt",
         "spring.datasource.url=jdbc:h2:mem:domaintest;MODE=MySQL;DATABASE_TO_LOWER=TRUE",
         "spring.datasource.driver-class-name=org.h2.Driver",
         "spring.flyway.enabled=true"
@@ -76,7 +77,7 @@ class DomainIntegrationTest {
 
     private String admin() throws Exception {
         // 管理员口令读首启发放文件（E2E 验证发放通道）
-        String text = Files.readString(Path.of("data", "admin-password.txt"));
+        String text = Files.readString(Path.of("target", "admin-password.txt"));
         String password = java.util.Arrays.stream(text.split("\n"))
                 .filter(line -> line.contains("：") && line.strip().startsWith("口"))
                 .map(line -> line.substring(line.lastIndexOf('：') + 1).trim())
@@ -335,6 +336,26 @@ class DomainIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"recipientIds\":[\"" + liranId + "\"],\"text\":\"" + longText + "\"}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    /* ⑤b 收件人目录：message:send 可见（与 page:user 解耦），树形含人员；无权限 403 */
+    @Test
+    @Order(6)
+    void recipientDirectoryGatedBySendPermission() throws Exception {
+        String adminToken = admin();
+        MvcResult dir = mockMvc.perform(get("/api/messages/directory")
+                        .cookie(new jakarta.servlet.http.Cookie(COOKIE, adminToken)))
+                .andExpect(status().isOk())
+                .andReturn();
+        String body = dir.getResponse().getContentAsString();
+        assertTrue(body.contains("displayName"), "目录含人员");
+        assertTrue(body.contains("children"), "目录为树形");
+
+        // 无 message:send 的周雨 → 403
+        login("zhouyu", DEMO_PASSWORD);
+        mockMvc.perform(get("/api/messages/directory")
+                        .cookie(new jakarta.servlet.http.Cookie(COOKIE, cookie("zhouyu"))))
+                .andExpect(status().isForbidden());
     }
 
     /* ⑥ 恢复初始数据（最后跑）：会话清空、种子重灌、锚点重置、口令重发 */

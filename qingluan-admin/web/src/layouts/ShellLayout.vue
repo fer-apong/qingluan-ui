@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { UiBadge, UiBrandPicker, UiDarkModeToggle, UiIcon, UiIconButton, UiSideNav } from "ui-standards";
+import { UiBadge, UiModal, UiBrandPicker, UiDarkModeToggle, UiIcon, UiIconButton, UiSideNav } from "ui-standards";
 import type { SideNavGroup, SideNavMode, SideNavItem } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
@@ -85,6 +85,8 @@ async function pollUnread() {
   }
 }
 
+const logoutConfirmOpen = ref(false);
+
 async function logout() {
   await auth.logout();
   void router.push("/login");
@@ -166,7 +168,7 @@ onUnmounted(() => {
           <UiBrandPicker />
           <UiDarkModeToggle />
           <UiIconButton icon="user" label="个人中心" @click="router.push('/profile')" />
-          <UiIconButton icon="logout" label="退出登录" @click="logout" />
+          <UiIconButton icon="logout" label="退出登录" @click="logoutConfirmOpen = true" />
         </div>
       </header>
 
@@ -176,10 +178,22 @@ onUnmounted(() => {
 
       <footer class="shell__footer">
         <span>青鸾Admin · {{ auth.me?.deptPath || "演示环境" }}</span>
-        <span>v0.2.0</span>
+        <span>v0.3.0</span>
       </footer>
     </div>
   </div>
+
+  <!-- 退出登录确认：误触代价 = 全会话作废 + 重输口令 -->
+  <UiModal
+    v-model:open="logoutConfirmOpen"
+    title="退出登录"
+    size="sm"
+    ok-text="退出"
+    cancel-text="取消"
+    @ok="logout"
+  >
+    <p>退出后将清除当前会话，需重新登录才能进入系统。确定退出吗？</p>
+  </UiModal>
 </template>
 
 <style scoped>

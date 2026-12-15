@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -56,6 +57,13 @@ public class MessageController {
     @GetMapping("/unread-count")
     public Map<String, Object> unreadCount() {
         return Map.of("count", messageService.unreadCount(currentUserId()));
+    }
+
+    /** 收件人目录：写消息抽屉的选人数据源（message:send，与 page:user 解耦）。 */
+    @GetMapping("/directory")
+    @PreAuthorize("hasAuthority('message:send')")
+    public Map<String, Object> directory() {
+        return messageService.directory();
     }
 
     @PostMapping

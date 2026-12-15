@@ -142,3 +142,25 @@ read:
               all: { type: boolean }
     responses:
       "204": { description: 已标记 }
+directory:
+  get:
+    tags: [message]
+    operationId: listRecipientDirectory
+    summary: 收件人目录（部门树 + 各部门人员）
+    description: 按钮权限 message:send。写消息抽屉的选人数据源——与 page:user 解耦：能发信就能选人，不需要用户管理权限。部门按 sort_order 排序，人员按姓名排序。
+    security: [{ sessionCookie: [] }]
+    x-permission: message:send
+    responses:
+      "200":
+        description: 部门树（人员挂在直属部门下，前端负责「含下级」的聚合展示）
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [depts]
+              properties:
+                depts:
+                  type: array
+                  items: { $ref: "#/components/schemas/DirectoryDept" }
+      "401":
+        $ref: "../components.yaml#/components/responses/Unauthorized"
