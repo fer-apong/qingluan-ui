@@ -8347,4 +8347,48 @@ API 与令牌。）
 | 位置 | 内容 |
 |---|---|
 | 本仓 `UiPageHead.vue` + `components-structure.css` | `dense` 密集档：标题降界面级 h3 + 留白压平——维护者指认「顶栏 + 页头重复占高」（1440 首屏对比 Payload）；UiSideNav 暴露 `toggleMode()`（顶栏外部开关与侧栏内按钮走同一方法，不碰 responsiveMode） |
-| `qingluan-admin/web` 重钉 v3.11.2 | ShellLayout 顶栏重排：形态开关常驻左段（full↔mini 经 ref 调 toggleMode，抽屉态换把手）+ 面包屑随行；四页页头加 dense | 
+| `qingluan-admin/web` 重钉 v3.11.2 | ShellLayout 顶栏重排：形态开关常驻左段（full↔mini 经 ref 调 toggleMode，抽屉态换把手）+ 面包屑随行；四页页头加 dense |
+
+## 2026-12-14 · admin页面清单与权限编辑器轮
+
+**依据存档**：[archive/2026-12-14-admin页面清单与权限编辑器轮.md](archive/2026-12-14-admin页面清单与权限编辑器轮.md)
+
+### 新增
+
+- 框架 v3.11.5：UiTree `cascadeOnly` 聚合子级（5 条组件测试）；
+  UiDataTable `framed` 聚合外框（1 条结构测试）；组件页两份同步
+- 框架 v3.11.6：表格五项对齐 shadcn-admin（同色同宽/表头去背景
+  sticky 保底/首列全色/排序图标/密度作用域），1 条结构测试，全量
+  809 绿；**图标优先原则成文**（语义可图标化一律图标/语言性内容
+  不硬换/纯图标必带 aria-label）
+- admin：`nav.config.ts` 页面清单唯一真源（菜单/路由/白名单四方
+  派生）；`scripts/check-nav.mjs` 四方对账（含负向自测）；角色权限
+  整页编辑器（左树右面板 + 搜索 + 组级整勾 + 保存往返真机验证）；
+  角色信息抽屉瘦身、新增角色直跳配置页
+- server：GET /roles/{id}（契约 0.3.0）+ 集成测试⑤；V901 清退
+  幻影权限点 page:org；mvn 33 绿
+- 发版节点：框架 v3.11.5 / v3.11.6 公开导出双推；admin/v0.2.0
+  （钉 v3.11.5）→ admin/v0.2.1（钉 v3.11.6）
+
+### 修改
+
+- ShellLayout 菜单装配改消费清单（删 NAV_ITEMS/PATH_BY_ID）；
+  路由表清单页由清单生成（组件映射失配启动即抛错）
+- 表格样式（components.css）：表头规格全局演进（去背景/fs-ui/
+  fw-medium），密度三件与首列色翻转为 `.datatable` 作用域——
+  文档站裸表口径不动
+
+### 删除
+
+- 幻影权限点 page:org（白名单/种子/V901 三处）；ShellLayout 的
+  NAV_ITEMS 常量与 PATH_BY_ID 映射
+
+### 过程教训（记账）
+
+- **TaskStop 不杀 node 子进程**：孤儿 vite 持 5174 服务旧框架、
+  新实例静默挤 5175，假阳性骗过两道检查——换依赖后按 PID 杀
+  进程树 + 以行为动作验证
+- **npm file: 软链路径多一层直指盘根**（先 ls 验一眼再 install）
+- **grep 字符类在大写处截断**造出契约漂移假象——对账交给脚本
+- **导出脚本泄漏报告晚于提交**（既有缺陷）：本轮两段跑法绕过
+  （先无 flag 扫描，0 命中再 --commit --tag），脚本待修
