@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
-  UiBadge, UiDataTable, UiDescList, UiDrawer, UiInput,
+  UiBadge, UiDataTable, UiDescList, UiDrawer, UiIcon, UiInput,
   UiPageHead, UiTimeline,
 } from "ui-standards";
 import type { DataTableColumn, DescItem } from "ui-standards";
@@ -138,7 +138,13 @@ onMounted(async () => {
         <div class="user-detail__identity">
           <h2 class="user-detail__name">{{ user.displayName }}</h2>
           <span class="user-detail__username">{{ user.username }}</span>
-          <UiBadge :tone="user.status === 'enabled' ? 'success' : 'error'" :text="user.status === 'enabled' ? '在册' : '已停用'" />
+          <UiBadge
+            :tone="user.status === 'enabled' ? 'success' : 'error'"
+            variant="outline"
+          ><UiIcon
+            :name="user.status === 'enabled' ? 'circle-check' : 'circle-x'"
+            :size="16"
+          />{{ user.status === 'enabled' ? '在册' : '已停用' }}</UiBadge>
         </div>
         <div class="user-detail__head-actions">
           <button class="btn btn--outline btn--sm" type="button" @click="router.push('/users')">返回列表</button>
@@ -160,7 +166,7 @@ onMounted(async () => {
       <section class="user-detail__block">
         <div class="user-detail__block-title">角色</div>
         <div class="user-detail__roles">
-          <UiBadge v-for="role in user.roles" :key="role.id" tone="brand" :text="role.name" />
+          <UiBadge v-for="role in user.roles" :key="role.id" tone="brand" variant="outline" :text="role.name" />
           <span v-if="user.roles.length === 0" class="user-detail__muted">无角色（无任何页面权限，登录即 403 演示夹具）</span>
         </div>
       </section>

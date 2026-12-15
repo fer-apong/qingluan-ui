@@ -1085,6 +1085,16 @@
 .tag--error { background: var(--color-error-bg); color: var(--color-error-text); }
 .tag--info { background: var(--color-info-bg); color: var(--color-info-text); }
 
+/* 描边变体（UiBadge 的 variant="outline"）：透明底 + currentColor
+   描边——描边自动跟随各 tone 的语义文字色，六档 tone 全部免费获得。
+   用途：列表里大量重复的状态（审计页几十行「成功」铺满 filled 色块
+   是视觉噪音）——正常态安静下来，异常态靠语义色仍然可辨。
+   图标 + 文字走默认插槽组合，组件不需要为图标加 API。 */
+.tag--outline {
+  background: transparent;
+  border: var(--border-width) solid currentColor;
+}
+
 /* 可删除标签 */
 .tag__remove {
   position: relative;   /* 供 ::after 定位（撑开点击区用） */
@@ -2063,7 +2073,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background: var(--surface-subtle);
+  background: var(--surface-hover);
 }
 
 /* 合计行。

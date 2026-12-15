@@ -312,8 +312,13 @@ onMounted(async () => {
           <template #cell-statusText="{ row }">
             <UiBadge
               :tone="asRow(row).status === 'enabled' ? 'success' : 'error'"
-              :text="asRow(row).statusText"
-            />
+              variant="outline"
+            >
+              <UiIcon
+                :name="asRow(row).status === 'enabled' ? 'circle-check' : 'circle-x'"
+                :size="16"
+              />{{ asRow(row).statusText }}
+            </UiBadge>
           </template>
           <template #cell-actions="{ row }">
             <UiPopover

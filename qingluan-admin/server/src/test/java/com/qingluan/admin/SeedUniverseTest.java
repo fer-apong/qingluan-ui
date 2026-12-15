@@ -34,7 +34,7 @@ class SeedUniverseTest {
         assertEquals(4, count("message"), "站内信样本");
         assertEquals(7, count("message_recipient"), "收件行（含已读回执状态）");
         assertEquals(9, count("audit_login"), "登录审计：八成功 + 一失败（限流演示）");
-        assertEquals(1, count("audit_change"), "授权变更：王总监获授人事专员");
+        assertEquals(1, count("audit_change"), "授权变更：王志远获授人事专员");
         assertEquals(5, count("settings"), "业务参数五项");
     }
 }

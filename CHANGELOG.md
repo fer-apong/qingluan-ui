@@ -3,6 +3,19 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.11.9] - 2026-12-15
+
+### 新增（状态徽标 outline 形态 + 行悬停软化）
+
+- **UiBadge 加 `variant: soft | outline`**（默认 soft 零回归）：
+  outline = 透明底 + currentColor 描边——描边自动跟随六档语义
+  文字色，全部 tone 免费获得；图标 + 文字走默认插槽组合（图标
+  走 currentColor 自动跟随 tone），组件不为图标单独加 API。
+  用途：列表里大量重复的状态（审计页几十行「成功」铺满 soft
+  色块是视觉噪音）——正常态安静下来，异常态靠语义色可辨。
+- **行悬停软化**：新增 `--surface-hover`（neutral-100 半透明，
+  color-mix 引用，深色自动跟随生成器覆盖），表格行悬停从整档
+  实色改用软化档（shadcn muted/50 对齐）。对比度验收重跑通过。
 ## [3.11.8] - 2026-12-15
 
 ### 变更（按钮重整与控件阶梯）

@@ -166,7 +166,7 @@ onMounted(async () => {
         {{ asRow(row).permissions.length }} 个权限点
       </template>
       <template #cell-builtinText="{ row }">
-        <UiBadge v-if="asRow(row).builtin" tone="brand" text="内置" />
+        <UiBadge v-if="asRow(row).builtin" tone="brand" variant="outline" text="内置" />
         <span v-else class="roles__muted">自建</span>
       </template>
       <template #cell-actions="{ row }">
