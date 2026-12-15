@@ -540,10 +540,6 @@ onMounted(() => {
   word-break: break-word;
 }
 
-/* 写消息抽屉：三块铺满高度，发送对象弹性占据剩余空间 */
-:deep(.drawer__body) {
-  padding-bottom: 0;
-}
 .messages__send {
   height: 100%;
   display: flex;
@@ -677,5 +673,16 @@ onMounted(() => {
 }
 .messages__file:hover {
   color: var(--text-brand);
+}
+</style>
+
+<style>
+/* UiDrawer 根节点是 <Teleport to="body">：传送出去的根不继承本页的
+   作用域 id，scoped :deep 写得再对也匹配不上抽屉体（规则在场、选择器
+   不命中）。这里用全局规则 + :has 锚定：只命中装着选人区的那个抽屉
+   体，去掉体底内边距，让选人区竖分割线直落页脚上沿——各栏内边距
+   收在各栏内部，线与线相接。 */
+.drawer__body:has(.messages__picker) {
+  padding-bottom: 0;
 }
 </style>
