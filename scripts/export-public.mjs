@@ -117,6 +117,16 @@ function scan(dir) {
 }
 scan(TARGET);
 
+/* ⚠️ 泄漏判定必须在提交之前——v3.11.1 事故：扫描失败但提交/tag 已
+   先行落盘并推送，只能 reset 重导 + 强推补救。扫出泄漏在此直接
+   退出，绝不带着泄漏进 git 历史。 */
+if (leaks.length) {
+  console.error(`\n✗ 导出树泄漏内部指针（${leaks.length} 个文件）：`);
+  for (const f of leaks) console.error(`  · ${f}`);
+  console.error("\n  在源头清理后再导出；不要在导出脚本里做文本替换。");
+  process.exit(1);
+}
+
 /* ---------- git 提交与 tag ---------- */
 
 function git(args) {
@@ -151,12 +161,6 @@ if (COMMIT) {
 
 console.log(`✓ 导出 ${copied} 个文件 → ${path.relative(ROOT, TARGET) || TARGET}`);
 if (commitInfo) console.log(`  git：${commitInfo}`);
-if (leaks.length) {
-  console.error(`\n✗ 导出树泄漏内部指针（${leaks.length} 个文件）：`);
-  for (const f of leaks) console.error(`  · ${f}`);
-  console.error("\n  在源头清理后再导出；不要在导出脚本里做文本替换。");
-  process.exit(1);
-}
 console.log(`  泄漏扫描：0 命中（豁免 ${LEAK_EXEMPT.size} 台维护文档对账机器）`);
 if (!COMMIT) {
   console.log("  （未提交。加 --commit 提交，--commit --tag 连 tag 一起打）");

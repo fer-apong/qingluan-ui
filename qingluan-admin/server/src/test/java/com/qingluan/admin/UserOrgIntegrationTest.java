@@ -37,6 +37,7 @@ import java.util.Map;
  * 调用处不得再链 .andReturn()。
  */
 @SpringBootTest(properties = {
+        "admin.password-file=target/admin-password.txt",
         "spring.datasource.url=jdbc:h2:mem:userorgtest;MODE=MySQL;DATABASE_TO_LOWER=TRUE",
         "spring.datasource.driver-class-name=org.h2.Driver",
         "spring.flyway.enabled=true"
@@ -76,7 +77,7 @@ class UserOrgIntegrationTest {
 
     /** 管理员会话：口令读首启发放文件（顺带 E2E 验证发放通道真实可用）。 */
     private String admin() throws Exception {
-        String text = java.nio.file.Files.readString(Path.of("data", "admin-password.txt"));
+        String text = java.nio.file.Files.readString(Path.of("target", "admin-password.txt"));
         String password = java.util.Arrays.stream(text.split("\n"))
                 .filter(line -> line.contains("：") && line.strip().startsWith("口"))
                 .map(line -> line.substring(line.lastIndexOf('：') + 1).trim())

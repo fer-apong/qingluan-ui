@@ -34,6 +34,7 @@ import java.util.Map;
  * 随角色权限配置页（2026-12-14）补入。
  */
 @SpringBootTest(properties = {
+        "admin.password-file=target/admin-password.txt",
         "spring.datasource.url=jdbc:h2:mem:roletest;MODE=MySQL;DATABASE_TO_LOWER=TRUE",
         "spring.datasource.driver-class-name=org.h2.Driver",
         "spring.flyway.enabled=true"
@@ -66,7 +67,7 @@ class RoleDomainIntegrationTest {
     }
 
     private String admin() throws Exception {
-        String text = Files.readString(Path.of("data", "admin-password.txt"));
+        String text = Files.readString(Path.of("target", "admin-password.txt"));
         String password = java.util.Arrays.stream(text.split("\n"))
                 .filter(line -> line.contains("：") && line.strip().startsWith("口"))
                 .map(line -> line.substring(line.lastIndexOf('：') + 1).trim())
