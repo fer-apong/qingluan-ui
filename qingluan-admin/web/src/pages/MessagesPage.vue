@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import {
-  UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiTabs, UiTextarea, UiTree,
+  UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiSegmented, UiTextarea, UiTree,
 } from "ui-standards";
 import type { TreeItem } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 
 /**
- * 站内信（列表型 · 双视角）：收到的 / 我发送的（pill 页签切换）；
+ * 站内信（列表型 · 双视角）：收到的 / 我发送的（分段控件槽+滑钮切换）；
  * 写消息抽屉三块铺满高度（消息内容 / 附件 ≤5 / 发送对象——部门树
  * 选人，勾选跨部门累积）；消息详情居中 Modal（打开即写强制回执），
  * 内容文字 hover 品牌色提示可点。选人目录接口与 page:user 解耦：
@@ -89,6 +89,7 @@ interface DirectoryDept {
 const depts = ref<DirectoryDept[]>([]);
 const selectedDept = ref<string | null>(null);
 const directoryLoading = ref(false);
+const uploadLimitMb = ref(0);
 
 const ALL_DEPT = "__all";
 
@@ -220,6 +221,19 @@ async function openReceipts(row: MessageRow) {
   receiptsOpen.value = true;
 }
 
+let limitLoaded = false;
+async function loadUploadLimit() {
+  if (limitLoaded) return;
+  limitLoaded = true;
+  try {
+    const body = await api.get<{ settingsOverview: Record<string, { value: string }> }>("/dashboard/summary");
+    const mb = Number(body.settingsOverview?.upload_max_mb?.value);
+    if (!Number.isNaN(mb) && mb > 0) uploadLimitMb.value = mb;
+  } catch {
+    /* 拉不到就保持占位文案；服务端拒绝错误里仍带数值兜底 */
+  }
+}
+
 async function openSend() {
   sendText.value = "";
   sendRecipients.value = [];
@@ -227,6 +241,7 @@ async function openSend() {
   sendError.value = "";
   sendOpen.value = true;
   void loadDirectory();
+  void loadUploadLimit();
 }
 
 async function loadDirectory() {
@@ -325,12 +340,11 @@ onMounted(() => {
     </UiPageHead>
 
     <div class="messages__tabs">
-      <UiTabs
+      <UiSegmented
         v-model="box"
-        variant="pill"
-        :tabs="[
-          { id: 'received', label: unread > 0 ? `收到的（${unread} 未读）` : '收到的' },
-          { id: 'sent', label: '我发送的' },
+        :options="[
+          { value: 'received', label: unread > 0 ? `收到的（${unread} 未读）` : '收到的' },
+          { value: 'sent', label: '我发送的' },
         ]"
         label="站内信视角"
       />
@@ -419,7 +433,7 @@ onMounted(() => {
             <UiIcon name="paperclip" :size="16" />
             {{ attaching ? "上传中…" : "添加附件" }}
           </label>
-          <p class="messages__hint">支持 jpg / png / gif / pdf / txt / md / zip / xlsx / docx，单个 ≤ 上传上限</p>
+          <p class="messages__hint">支持 jpg / png / gif / pdf / txt / md / zip / xlsx / docx<template v-if="uploadLimitMb">，单个 ≤ {{ uploadLimitMb }} MB</template></p>
         </section>
 
         <section class="messages__block messages__block--recipients">
@@ -541,6 +555,10 @@ onMounted(() => {
 .messages__block--recipients {
   flex: 1;
   min-height: 0;
+}
+.messages__hint {
+  color: var(--text-faint);
+  font-size: var(--fs-sm);
 }
 .messages__block-title {
   margin: 0;
