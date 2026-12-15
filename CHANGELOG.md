@@ -3,6 +3,16 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.11.12] - 2026-12-15
+
+### 新增（admin 站内信页签未读数倒逼）
+
+- **UiSegmented `#option` 作用域插槽**（`{ option, active }`）：自定义
+  按钮内容——分段里带计数角标（`UiBadge`）这类附带信息。不传插槽仍
+  渲染 `label` 文字，零回归；滑钮几何量在按钮元素上，插槽内容不影响
+  滑行；`active` 与 `aria-pressed` 同源。组件页补「计数角标」演示段；
+  原「没有插槽、放不了计数角标」的边界随真实需求翻案。
+
 ## [3.11.11] - 2026-12-15
 
 ### 文档（组件页口径补课，admin 真机 E2E 反哺）

@@ -827,6 +827,50 @@ describe("选项级 disabled 的视觉与行为", () => {
     expect(items[2]!.attributes("aria-pressed")).toBe("true");
   });
 
+  it("UiSegmented：#option 插槽自定义按钮内容（计数角标），作用域带 option 与 active", async () => {
+    const wrapper = mount(UiSegmented, {
+      props: {
+        label: "站内信视角",
+        modelValue: "received",
+        options: [
+          { value: "received", label: "收到的" },
+          { value: "sent", label: "我发送的" },
+        ],
+      },
+      slots: {
+        option: `
+          <template #option="{ option, active }">
+            <span class="opt-probe" :data-active="active ? 'y' : 'n'">
+              {{ option.label }}<i class="opt-badge">7</i>
+            </span>
+          </template>`,
+      },
+    });
+    /* 插槽接管按钮内容：默认的 label span 不再渲染 */
+    expect(wrapper.find(".segmented__label").exists()).toBe(false);
+    const probes = wrapper.findAll(".opt-probe");
+    expect(probes).toHaveLength(2);
+    expect(probes[0]!.text()).toContain("收到的");
+    expect(probes[0]!.find(".opt-badge").text()).toBe("7");
+    /* active 与 aria-pressed 同源：语义选中项为 y，另一项为 n */
+    expect(probes[0]!.attributes("data-active")).toBe("y");
+    expect(probes[1]!.attributes("data-active")).toBe("n");
+    /* 滑钮量在按钮元素上：插槽不改变按钮的角色与语义属性 */
+    const items = wrapper.findAll<HTMLButtonElement>(".segmented__item");
+    expect(items[0]!.attributes("aria-pressed")).toBe("true");
+  });
+
+  it("UiSegmented：不用插槽时仍是默认 label 文字（回归保护）", () => {
+    const wrapper = mount(UiSegmented, {
+      props: {
+        label: "商品状态",
+        modelValue: "all",
+        options: [{ value: "all", label: "全部" }],
+      },
+    });
+    expect(wrapper.find(".segmented__label").text()).toBe("全部");
+  });
+
   it("UiFilterChips：禁用项是 disabled 且点不动", async () => {
     const wrapper = mount(UiFilterChips, {
       props: {

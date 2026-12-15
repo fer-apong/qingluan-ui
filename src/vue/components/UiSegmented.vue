@@ -15,7 +15,9 @@
       :aria-pressed="opt.value === modelValue"
       :disabled="opt.disabled"
       @click="select(opt.value)"
-    ><span class="segmented__label">{{ opt.label }}</span></button>
+    ><slot name="option" :option="opt" :active="opt.value === modelValue">
+      <span class="segmented__label">{{ opt.label }}</span>
+    </slot></button>
   </div>
 </template>
 
@@ -36,6 +38,11 @@ const { t } = useUiLocale();
 
    ⚠️ 这里用 role="group" 而不是 tablist：分段控件的选项通常不
       对应独立面板。若确实对应面板，请用 UiTabs。
+
+   #option 作用域插槽（{ option, active }）自定义按钮内容——计数
+      角标这类附带信息（默认渲染 label 文字）。滑钮几何量在按钮
+      元素上，插槽内容不影响滑行；active 是语义选中（aria-pressed
+      同源），视觉交接归滑块管，内容别跟着闪。
    ============================================================ */
 
 export interface SegmentedOption {

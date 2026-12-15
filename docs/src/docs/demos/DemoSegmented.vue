@@ -4,11 +4,20 @@
   <UiSegmented v-else-if="variant === 'wide'" v-model="b" label="区域" :options="regions" />
 
   <UiSegmented v-else-if="variant === 'option-disabled'" v-model="c" label="数据范围" :options="scopes" />
+
+  <UiSegmented v-else-if="variant === 'badge'" v-model="d" label="站内信视角" :options="boxes">
+    <template #option="{ option }">
+      <span class="segmented__label">
+        {{ option.label }}
+        <UiBadge v-if="option.value === 'received' && unread > 0" tone="error" :text="String(unread)" />
+      </span>
+    </template>
+  </UiSegmented>
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { UiSegmented } from "@/vue";
+import { UiBadge, UiSegmented } from "@/vue";
 import type { SegmentedOption } from "@/vue";
 
 /* ============================================================
@@ -18,7 +27,7 @@ import type { SegmentedOption } from "@/vue";
    ============================================================ */
 
 withDefaults(
-  defineProps<{ variant?: "md" | "wide" | "option-disabled" }>(),
+  defineProps<{ variant?: "md" | "wide" | "option-disabled" | "badge" }>(),
   { variant: "md" },
 );
 
@@ -41,7 +50,14 @@ const scopes: SegmentedOption[] = [
   { value: "quarter", label: "本季度", disabled: true },
 ];
 
+const boxes: SegmentedOption[] = [
+  { value: "received", label: "收到的" },
+  { value: "sent", label: "我发送的" },
+];
+
 const a = ref("all");
 const b = ref("north");
 const c = ref("7d");
+const d = ref("received");
+const unread = ref(1);
 </script>
