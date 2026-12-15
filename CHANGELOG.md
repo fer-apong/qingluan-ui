@@ -3,6 +3,17 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.11.10] - 2026-12-15
+
+### 修正（v3.11.9 两个视觉缺陷，维护者真机指认）
+
+- **UiBadge outline 描边弱化**：currentColor 描边在深色下是亮色
+  圈（语义色文字越亮描边越亮），喧宾夺主。改引 --border-subtle——
+  与行分割线同源同弱度，语义由文字色承担，描边只给边界。
+- **--surface-hover 深色修正**：首版 color-mix 引用 neutral-100——
+  中性原阶不随深浅翻转（:root 固定值），深色下混出半透明白洗，
+  悬停反而变亮。改引 --surface-subtle 打半透明：深色跟随生成器
+  覆盖（#4b4e4e@50% = 可见的轻抬），浅色为浅灰半透明（软化本意）。
 ## [3.11.9] - 2026-12-15
 
 ### 新增（状态徽标 outline 形态 + 行悬停软化）
