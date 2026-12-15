@@ -71,15 +71,22 @@ const scopes = [
 
 `#option` 作用域插槽（`{ option, active }`）自定义按钮内容，未读数
 这类附带信息用 `UiBadge` 跟在文字后面；计数为 0 时不渲染徽标。
+soft 的暗红底压在品牌色选中底上会发脏——选中段换 `outline`
+（currentColor 白描边白字），未选中段保持 `soft` 红提示。
 
 <!-- demo: segmented-badge -->
 
 ```vue
 <UiSegmented v-model="box" label="站内信视角" :options="boxes">
-  <template #option="{ option }">
+  <template #option="{ option, active }">
     <span class="segmented__label">
       {{ option.label }}
-      <UiBadge v-if="option.value === 'received' && unread > 0" tone="error" :text="String(unread)" />
+      <UiBadge
+        v-if="option.value === 'received' && unread > 0"
+        tone="error"
+        :variant="active ? 'outline' : 'soft'"
+        :text="String(unread)"
+      />
     </span>
   </template>
 </UiSegmented>
