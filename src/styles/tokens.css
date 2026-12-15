@@ -97,11 +97,11 @@
   --surface-page:    var(--color-neutral-50);
   --surface-card:    var(--color-neutral-0);
   --surface-subtle:  var(--color-neutral-100);
-  /* 行悬停的软化档：整档实色的 hover（--surface-subtle）在数据密集
-     表里偏重，半透明中性底让悬停「轻一档」（shadcn muted/50 对齐，
-     2026-12-15 裁定）。color-mix 引用 neutral-100，深色跟随生成器
-     的覆盖自动成立。 */
-  --surface-hover:   color-mix(in srgb, var(--color-neutral-100) 50%, transparent);
+  /* 行悬停的软化档：旧悬停（--surface-subtle）打半透明 = 「轻一档」
+     的本意（2026-12-15 裁定）。引用 --surface-subtle（而非中性原阶）
+     让深色跟随生成器覆盖自动成立——中性原阶（neutral-100）不随
+     深浅翻转，深色下会混出半透明白洗，悬停反而变亮（首版教训）。 */
+  --surface-hover:   color-mix(in srgb, var(--surface-subtle) 50%, transparent);
   /* 两档高亮底，职责不同：
        tint    大面积提示块（.note、引用）—— 浅、低饱和，铺开不刺眼
        tint-2  小面积高亮行（tr.hl、基准档）—— 深一档，与表头分开 */

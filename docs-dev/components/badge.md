@@ -88,7 +88,7 @@ import { UiBadge } from "ui-standards";
 |---|---|---|---|
 | `tone` | `"neutral" \| "brand" \| "success" \| "warning" \| "error" \| "info"` | `"neutral"` | 语义语气 |
 | `text` | `string` | `""` | 文字；也可用默认插槽 |
-| `variant` | `"soft" \| "outline"` | `"soft"` | 形态。soft = 语义浅底（默认）；outline = 透明底 + 同色描边——列表里大量重复的状态用它，正常态安静、异常态靠语义色可辨 |
+| `variant` | `"soft" \| "outline"` | `"soft"` | 形态。soft = 语义浅底（默认）；outline = 透明底 + 弱化中性描边——列表里大量重复的状态用它，正常态安静、异常态靠语义色文字可辨 |
 
 ## ④ 事件与插槽
 
@@ -96,7 +96,7 @@ import { UiBadge } from "ui-standards";
 
 | 插槽 | 作用域 | 用途 |
 |---|---|---|
-| 默认插槽 | — | 覆盖 `text`；**图标 + 文字的组合放这里**（图标走 currentColor 自动跟随 tone），outline 形态下即 shadcn 的状态徽标样式 |
+| 默认插槽 | — | 覆盖 `text`；**图标 + 文字的组合放这里**（图标走 currentColor 跟随语义文字色），outline 形态下即 shadcn 的状态徽标样式 |
 
 ## ⑤ 边界
 
