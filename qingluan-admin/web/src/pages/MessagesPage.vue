@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import {
-  UiDataTable, UiDrawer, UiIcon, UiInput, UiModal, UiPageHead, UiTabs, UiTextarea, UiTree,
+  UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiTabs, UiTextarea, UiTree,
 } from "ui-standards";
 import type { TreeItem } from "ui-standards";
 import { api } from "@/api/client";
@@ -99,6 +99,19 @@ function collectUsers(dept: DirectoryDept): DirectoryUser[] {
 }
 
 const allUsers = computed(() => depts.value.flatMap(collectUsers));
+const userIdSet = computed(() => new Set(allUsers.value.map((u) => u.id)));
+/** 人员叶子 → 所属部门（点叶子时归位） */
+const leafOwner = computed(() => {
+  const map = new Map<string, string>();
+  const walk = (nodes: DirectoryDept[], deptId: string) => {
+    for (const dept of nodes) {
+      for (const u of dept.users ?? []) map.set(u.id, dept.id);
+      walk(dept.children ?? [], dept.id);
+    }
+  };
+  walk(depts.value, "");
+  return map;
+});
 
 function findDept(nodes: DirectoryDept[], id: string): DirectoryDept | null {
   for (const dept of nodes) {
@@ -118,15 +131,23 @@ const directoryTreeItems = computed<TreeItem[]>(() => {
   const build = (nodes: DirectoryDept[]): TreeItem[] =>
     nodes
       .map((dept) => {
-        const children = build(dept.children ?? []);
+        const childDepts = build(dept.children ?? []);
+        const userLeaves: TreeItem[] = (dept.users ?? []).map((u) => ({
+          id: u.id,
+          label: `${u.displayName}（${u.username}）`,
+        }));
         const item: TreeItem = { id: dept.id, label: dept.name };
+        const children = [...childDepts, ...userLeaves];
         if (children.length) item.children = children;
         return item;
       })
-      .filter((item) => item.children?.length || collectUsersById(String(item.id)).length > 0);
+      .filter((item) => item.children?.length);
   return [
-    { id: ALL_DEPT, label: "全部部门" },
-    ...build(depts.value),
+    {
+      id: ALL_DEPT,
+      label: "全部部门",
+      children: build(depts.value),
+    },
   ];
 });
 
@@ -134,6 +155,18 @@ const visibleUsers = computed<DirectoryUser[]>(() => {
   if (!selectedDept.value || selectedDept.value === ALL_DEPT) return allUsers.value;
   return collectUsersById(selectedDept.value);
 });
+
+/** 树勾选（UiTree 级联会带回部门键）→ 只留人员键进收件集合 */
+/** 树选中归一化：点人员叶子 = 选中其所属部门（面板显示该部门全部人） */
+function onTreeSelected(key: string | number | null): void {
+  if (key === null) return;
+  const keyStr = String(key);
+  selectedDept.value = leafOwner.value.get(keyStr) ?? keyStr;
+}
+
+function onTreeChecked(keys: (string | number)[]): void {
+  sendRecipients.value = keys.map(String).filter((key) => userIdSet.value.has(key));
+}
 
 function toggleUser(id: string): void {
   const next = new Set(sendRecipients.value);
@@ -206,7 +239,11 @@ async function loadDirectory() {
   }
 }
 
-/* 附件：上传底盘拿 id，随消息提交（服务端校验 ≤5） */
+/* 附件：上传底盘拿 id，随消息提交（服务端校验 ≤5）。
+   类型白名单在后端（jpg/jpeg/png/gif/pdf/txt/md/zip/xlsx/docx），
+   上传口用 accept 预过滤 + 失败透传后端原话（类型不符这类要说出原因）。 */
+const ATTACH_ACCEPT = ".jpg,.jpeg,.png,.gif,.pdf,.txt,.md,.zip,.xlsx,.docx";
+
 async function onFilesChosen(e: Event): Promise<void> {
   const input = e.target as HTMLInputElement;
   sendError.value = "";
@@ -223,8 +260,8 @@ async function onFilesChosen(e: Event): Promise<void> {
       const ref = await api.postForm<{ id: string; name: string; size: number }>("/files", form);
       sendAttachments.value = [...sendAttachments.value, ref];
     }
-  } catch {
-    sendError.value = "附件上传失败，请重试";
+  } catch (err) {
+    sendError.value = err instanceof Error ? err.message : "附件上传失败，请重试";
   } finally {
     attaching.value = false;
     input.value = "";
@@ -374,14 +411,15 @@ onMounted(() => {
               <UiIcon name="paperclip" :size="16" />
               <span class="messages__filelist-name">{{ a.name }}</span>
               <span class="messages__meta">{{ fmtSize(a.size) }}</span>
-              <button type="button" class="messages__file-remove" @click="removeAttachment(a.id)">移除</button>
+              <UiIconButton icon="trash" label="移除附件" size="sm" @click="removeAttachment(a.id)" />
             </li>
           </ul>
           <label class="messages__upload">
-            <input type="file" multiple hidden @change="onFilesChosen" />
+            <input type="file" multiple hidden :accept="ATTACH_ACCEPT" @change="onFilesChosen" />
             <UiIcon name="paperclip" :size="16" />
             {{ attaching ? "上传中…" : "添加附件" }}
           </label>
+          <p class="messages__hint">支持 jpg / png / gif / pdf / txt / md / zip / xlsx / docx，单个 ≤ 上传上限</p>
         </section>
 
         <section class="messages__block messages__block--recipients">
@@ -390,8 +428,12 @@ onMounted(() => {
             <div class="messages__picker-tree">
               <UiTree
                 :items="directoryTreeItems"
-                v-model:selected="selectedDept"
+                :selected="selectedDept"
+                checkable
+                :checked="[...sendRecipients]"
                 label="部门树"
+                @update:selected="onTreeSelected"
+                @update:checked="onTreeChecked"
               />
             </div>
             <div class="messages__picker-users">
