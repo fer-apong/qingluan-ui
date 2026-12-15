@@ -8457,3 +8457,28 @@ API 与令牌。）
 |---|---|
 | 本仓 `components.css` + `UiBadge.vue` + badge.md | outline 描边 currentColor → **--border-subtle**（深色下 currentColor 是亮色圈，语义文字越亮描边越亮，喧宾夺主；改与行线同源同弱度，语义由文字色承担）；--surface-hover 引用 neutral-100 → **--surface-subtle 半透明**（中性原阶不随深浅翻转，深色下混出半透明白洗、悬停反而变亮；改引 surface-subtle 让深色跟随生成器覆盖）。均维护者真机指认。描边弱化后实测与行线同色同弱度 |
 | `qingluan-admin/web` 钉 v3.11.10（admin/v0.2.6） | 演示宇宙修正（王志远 + admin 收件）随 v3.11.9 已生效，本轮仅重钉 |
+
+## 2026-12-15 · 站内信附件全链 + 目录选人（admin/v0.3.0）
+
+**依据存档**：[archive/2026-12-15-页头动作槽.md](archive/2026-12-15-页头动作槽.md) 同日续轮
+
+### 新增
+
+- 契约 0.4.0：GET /messages/directory（message:send，与 page:user
+  解耦——能发信就能选人），DirectoryDept 嵌套 schema
+- server：directory 端点（部门树 + 直属人员，sort_order/姓名排序）
+  + 集成测试⑤b（形状 + 无权限 403），34 绿；DemoAttachmentBootstrap
+  （demo 档启动实体化种子附件——V900 只能种元数据行，字节实体迁移
+  写不了文件系统，附件下载开盒即可用）
+- V900：巡检报告附件种子（file f-01 + m-07 附件消息 + 引用行 +
+  admin 未读收件）；王总监 → 王志远（职务不进名称字段，全链同步）
+- web：站内信页重写——lead 删、UiTabs pill 形态、写消息抽屉三块
+  铺满高度（内容/附件 ≤5 上传可移除/部门树选人跨部门累积）、详情
+  居中 Modal（附件下载）、内容 hover 品牌色；UsersPage 补 user:add
+  按钮级权限门
+- 发版节点：admin/v0.3.0 钉框架 v3.11.10
+
+### 修改
+
+- 发送抽屉选人数据源从 /users?size=200（page:user 门）切到
+  /messages/directory（message:send 门）——契约记账的选人缺口闭环
