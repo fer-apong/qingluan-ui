@@ -337,6 +337,26 @@ class DomainIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
+    /* ⑤b 收件人目录：message:send 可见（与 page:user 解耦），树形含人员；无权限 403 */
+    @Test
+    @Order(6)
+    void recipientDirectoryGatedBySendPermission() throws Exception {
+        String adminToken = admin();
+        MvcResult dir = mockMvc.perform(get("/api/messages/directory")
+                        .cookie(new jakarta.servlet.http.Cookie(COOKIE, adminToken)))
+                .andExpect(status().isOk())
+                .andReturn();
+        String body = dir.getResponse().getContentAsString();
+        assertTrue(body.contains("displayName"), "目录含人员");
+        assertTrue(body.contains("children"), "目录为树形");
+
+        // 无 message:send 的周雨 → 403
+        login("zhouyu", DEMO_PASSWORD);
+        mockMvc.perform(get("/api/messages/directory")
+                        .cookie(new jakarta.servlet.http.Cookie(COOKIE, cookie("zhouyu"))))
+                .andExpect(status().isForbidden());
+    }
+
     /* ⑥ 恢复初始数据（最后跑）：会话清空、种子重灌、锚点重置、口令重发 */
     @Test
     @Order(20)

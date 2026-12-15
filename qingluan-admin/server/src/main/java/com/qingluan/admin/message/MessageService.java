@@ -1,17 +1,20 @@
 package com.qingluan.admin.message;
 
 import com.qingluan.admin.common.ApiException;
+import com.qingluan.admin.entity.Dept;
 import com.qingluan.admin.entity.Message;
 import com.qingluan.admin.entity.User;
 import com.qingluan.admin.mapper.FileMapper;
 import com.qingluan.admin.mapper.MessageAttachmentMapper;
 import com.qingluan.admin.mapper.MessageMapper;
 import com.qingluan.admin.mapper.MessageRecipientMapper;
+import com.qingluan.admin.mapper.DeptMapper;
 import com.qingluan.admin.mapper.UserMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,17 +37,19 @@ public class MessageService {
     private final MessageAttachmentMapper attachmentMapper;
     private final FileMapper fileMapper;
     private final UserMapper userMapper;
+    private final DeptMapper deptMapper;
 
     public MessageService(MessageMapper messageMapper,
                           MessageRecipientMapper recipientMapper,
                           MessageAttachmentMapper attachmentMapper,
                           FileMapper fileMapper,
-                          UserMapper userMapper) {
+                          UserMapper userMapper, DeptMapper deptMapper) {
         this.messageMapper = messageMapper;
         this.recipientMapper = recipientMapper;
         this.attachmentMapper = attachmentMapper;
         this.fileMapper = fileMapper;
         this.userMapper = userMapper;
+        this.deptMapper = deptMapper;
     }
 
     public Map<String, Object> pageReceived(String userId, long page, long size) {
@@ -65,6 +70,58 @@ public class MessageService {
 
     public int unreadCount(String userId) {
         return recipientMapper.countUnread(userId);
+    }
+
+    /** 收件人目录：部门树 + 各部门直属人员。写消息抽屉的选人数据源——
+        与 page:user 解耦：能发信（message:send）就能选人，不需要用户
+        管理权限。部门按 sort_order、人员按姓名排序；空部门保留
+        （展示组织结构）。 */
+    public Map<String, Object> directory() {
+        List<Dept> depts = deptMapper.selectList(null);
+        List<User> users = userMapper.selectList(null);
+        List<Dept> sorted = depts.stream()
+                .sorted(Comparator.comparing(Dept::getSortOrder,
+                                Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(Dept::getName,
+                                Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
+
+        Map<String, Map<String, Object>> nodeById = new LinkedHashMap<>();
+        Map<String, List<Map<String, Object>>> usersByDept = new LinkedHashMap<>();
+        for (User user : users.stream()
+                .sorted(Comparator.comparing(User::getDisplayName,
+                        Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList()) {
+            if (user.getDeptId() == null) continue;
+            usersByDept.computeIfAbsent(user.getDeptId(), k -> new ArrayList<>())
+                    .add(Map.of("id", user.getId(),
+                            "displayName", user.getDisplayName(),
+                            "username", user.getUsername()));
+        }
+        for (Dept dept : sorted) {
+            Map<String, Object> node = new LinkedHashMap<>();
+            node.put("id", dept.getId());
+            node.put("name", dept.getName());
+            node.put("users", usersByDept.getOrDefault(dept.getId(), List.of()));
+            node.put("children", new ArrayList<Map<String, Object>>());
+            nodeById.put(dept.getId(), node);
+        }
+        // 两段式挂树：所有节点先就绪，再连父子（父子顺序与深度无关）
+        List<Map<String, Object>> roots = new ArrayList<>();
+        for (Dept dept : sorted) {
+            Map<String, Object> node = nodeById.get(dept.getId());
+            Map<String, Object> parent = dept.getParentId() == null
+                    ? null
+                    : nodeById.get(dept.getParentId());
+            if (parent != null) {
+                ((List<Map<String, Object>>) parent.get("children")).add(node);
+            } else {
+                roots.add(node);
+            }
+        }
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("depts", roots);
+        return result;
     }
 
     /** 读消息：收件人本人；打开即写强制已读回执。 */

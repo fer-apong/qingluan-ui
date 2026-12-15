@@ -320,3 +320,21 @@ components:
       name: keyword
       in: query
       schema: { type: string }
+    DirectoryDept:
+      type: object
+      required: [id, name, users, children]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        users:
+          type: array
+          items:
+            type: object
+            required: [id, displayName, username]
+            properties:
+              id: { type: string }
+              displayName: { type: string }
+              username: { type: string }
+        children:
+          type: array
+          items: { $ref: "#/components/schemas/DirectoryDept" }
