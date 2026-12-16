@@ -1336,13 +1336,13 @@ async function main() {
     /* ---------- 骨架屏：预设几何与「形状贴近真实内容」----------
        这一页的检查原本只管「演示能挂上」，可这一页最容易错的地方是
        **几何**：卡片预设曾经把媒体位写死成 112px 高、圆角 10px，
-       塞进 16:9 / 16px 圆角的 .card 里时上沿露出方角、整体比真卡片矮。
+       塞进 16:9 卡片里时上沿露出方角、整体比真卡片矮。
        页面上看起来只是「有点怪」，构建与既有检查全部沉默。
 
        断言：
          ① 五个演示岛都渲染出骨架块
          ② card 预设的媒体位比例是 16:9，且左/上贴住卡片内沿（不缩进）
-         ③ card 预设的媒体圆角取自卡片令牌（≥16px），不是 10px 的小圆角
+         ③ card 预设的媒体圆角与卡片令牌同值（对照卡片实测，不写死数字）
          ④ 媒体与第一行文字之间只有正文区的 padding，没有叠加外层 gap
          ⑤ 预设默认仍是 aria-hidden（纯装饰） */
     {
@@ -1370,6 +1370,7 @@ async function main() {
               insetLeft: m.left - setRect.left,
               insetTop: m.top - setRect.top,
               radiusTop: parseFloat(mcs.borderTopLeftRadius),
+              cardRadius: parseFloat(scs.borderTopLeftRadius),
               gapBetween: f.top - m.bottom,
               bodyPaddingTop: parseFloat(bcs.paddingTop),
               setGap: parseFloat(scs.gap) || 0,
@@ -1440,11 +1441,13 @@ async function main() {
             reason: `卡片媒体位距卡片内沿 ${sk.card.insetLeft.toFixed(1)}px / ${sk.card.insetTop.toFixed(1)}px —— 应贴边（≤2px 描边）`,
           });
         }
-        if (sk.card.radiusTop < 16) {
+        /* 媒体位圆角对照卡片自身实测值（v3.12 定标后卡片是 14，不写死数字，
+           下次令牌再动也不会误报） */
+        if (sk.card.radiusTop < sk.card.cardRadius - 1) {
           failures.push({
             page: "components/skeleton",
             width: "—",
-            reason: `卡片媒体位顶部圆角只有 ${sk.card.radiusTop}px —— 比卡片的 16px 小，四个角会露出方角`,
+            reason: `卡片媒体位顶部圆角只有 ${sk.card.radiusTop}px —— 比卡片的 ${sk.card.cardRadius}px 小，四个角会露出方角`,
           });
         }
         /* 媒体到第一行只应有正文区的 padding，不该再叠一层外层 gap */

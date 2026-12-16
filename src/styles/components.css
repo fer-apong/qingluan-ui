@@ -151,8 +151,9 @@
   line-height: var(--control-h);
   color: var(--text-body);
   background: var(--surface-card);
-  border: var(--border-width) solid var(--border-default);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-input);
+  box-shadow: var(--shadow-xs);
   transition: border-color var(--motion-color), box-shadow var(--motion-color);
   appearance: none;
 }
@@ -208,8 +209,9 @@
   line-height: 1.7;
   color: var(--text-body);
   background: var(--surface-card);
-  border: var(--border-width) solid var(--border-default);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-input);
+  box-shadow: var(--shadow-xs);
   resize: vertical;
   transition: border-color var(--motion-color), box-shadow var(--motion-color);
 }
@@ -270,7 +272,7 @@
   flex-wrap: wrap;
   gap: 6px;
   padding: 5px 34px 5px 8px;
-  border: var(--border-width) solid var(--border-default);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-input);
   background: var(--surface-card);
 }
@@ -349,8 +351,9 @@
   font-size: var(--fs-ui);
   color: var(--text-body);
   background-color: var(--surface-card);
-  border: var(--border-width) solid var(--border-default);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-input);
+  box-shadow: var(--shadow-xs);
   appearance: none;
   cursor: pointer;
   transition: border-color var(--motion-color), box-shadow var(--motion-color);
@@ -394,8 +397,9 @@
   color: var(--text-body);
   text-align: left;
   background: var(--surface-card);
-  border: var(--border-width) solid var(--border-default);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-input);
+  box-shadow: var(--shadow-xs);
   cursor: pointer;
   transition: border-color var(--motion-color), box-shadow var(--motion-color);
 }
@@ -440,7 +444,10 @@
 .ck {
   flex: none;
   width: 16px; height: 16px;
-  border: var(--border-width) solid var(--border-strong);
+  /* 与 .choice__mark 同配方（v3.12 定标）：勾选框只有一个长相，
+     树勾选 / 表格行勾选 / 表单勾选不能各深各的浅。 */
+  border: var(--border-width) solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
   border-radius: var(--radius-xs);
   display: inline-flex;
   align-items: center;
@@ -791,10 +798,11 @@
 
 .choice__mark {
   flex: none;
-  width: 18px; height: 18px;
-  margin-top: 2px;
+  width: 16px; height: 16px;
+  margin-top: 3px;
   background: var(--surface-card);
-  border: var(--border-width) solid var(--border-strong);
+  border: var(--border-width) solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
   border-radius: var(--radius-xs);
   display: flex;
   align-items: center;
@@ -814,7 +822,9 @@
   margin-top: -2px;
 }
 .choice__mark--radio::after {
-  width: 7px; height: 7px;
+  /* 8/16 与 shadcn 同比例，且四周间隙是整数 3px —— 7px 时间隙 4.5（半像素），
+     浏览器取整会把圆点渲染偏 0.5~1px，深色下白点压实心底尤其显眼。 */
+  width: 8px; height: 8px;
   border: 0;
   border-radius: 50%;
   background: var(--text-on-primary);
@@ -877,7 +887,7 @@
   gap: var(--space-3);
   padding: var(--space-4);
   background: var(--surface-card);
-  border: var(--border-width) solid var(--border-default);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-media);
   cursor: pointer;
   transition: border-color var(--motion-color), background-color var(--motion-color), box-shadow var(--motion-color);
@@ -903,7 +913,7 @@
 /* ============================================================
    7. 开关
    ─────────────────────────────────────────────────────────
-   尺寸：轨道 44×24，滑块 18，移动 20px
+   尺寸：轨道 32×18，滑块 16，移动 14px（v3.12 定标，shadcn 对齐）
    ============================================================ */
 
 .switch {
@@ -920,7 +930,7 @@
 .switch__track {
   position: relative;
   flex: none;
-  width: 44px; height: 24px;
+  width: 32px; height: 18px;   /* v3.12 定标：shadcn w-8 / h-[1.15rem] 对齐 */
   background: var(--control-track);
   border-radius: var(--radius-pill);
   transition: background-color var(--motion-move);
@@ -928,8 +938,8 @@
 .switch__track::after {
   content: "";
   position: absolute;
-  top: 3px; left: 3px;
-  width: 18px; height: 18px;
+  top: 1px; left: 1px;
+  width: 16px; height: 16px;
   background: #fff;
   border-radius: 50%;
   box-shadow: 0 1px 3px rgba(10, 10, 10, .18);
@@ -938,15 +948,17 @@
 .switch:hover .switch__track { background: var(--control-track-hover); }
 .switch__input:checked + .switch__track { background: var(--action-primary); }
 .switch:hover .switch__input:checked + .switch__track { background: var(--action-primary-hover); }
-.switch__input:checked + .switch__track::after { transform: translateX(20px); }
+.switch__input:checked + .switch__track::after { transform: translateX(14px); }
 .switch__input:focus-visible + .switch__track { box-shadow: var(--focus-ring); }
 .switch__input:disabled + .switch__track { background: var(--surface-subtle); }
 .switch__input:checked:disabled + .switch__track { background: var(--control-disabled); }
 
 /* 小号 */
-.switch--sm .switch__track { width: 36px; height: 20px; }
-.switch--sm .switch__track::after { width: 14px; height: 14px; }
-.switch--sm .switch__input:checked + .switch__track::after { transform: translateX(16px); }
+.switch--sm .switch__track { width: 28px; height: 16px; }
+/* ⚠️ 小号拨钮的定位不能沿用基础档的 1px：轨道更矮（16px）而拨钮更小（12px），
+   上下各留 2px 才居中——改尺寸必须连定位一起改，否则下方多出一条缝。 */
+.switch--sm .switch__track::after { top: 2px; left: 2px; width: 12px; height: 12px; }
+.switch--sm .switch__input:checked + .switch__track::after { transform: translateX(12px); }
 
 /* ============================================================
    8. 标签页
@@ -1062,7 +1074,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 3px 9px;
+  padding: 3px 8px;   /* v3.12 定标：9→8 落 4px 网格（shadcn px-2 同值） */
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
   line-height: 1.5;
@@ -1283,7 +1295,7 @@
   font-size: var(--fs-ui);
   color: var(--text-body);
   background: var(--surface-card);
-  border: var(--border-width) solid var(--border-default);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--control-radius-sm);
   cursor: pointer;
 }
@@ -1346,7 +1358,7 @@
   line-height: 1;
   color: var(--text-body);
   background: var(--surface-card);
-  border: var(--border-width) solid var(--border-default);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-pill);
   cursor: pointer;
   transition: border-color var(--motion-color), background-color var(--motion-color), color var(--motion-color);
@@ -1654,7 +1666,7 @@
   align-items: stretch;
   height: var(--control-h);
   background: var(--surface-card);
-  border: var(--border-width) solid var(--border-default);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-input);
   overflow: hidden;
   transition: border-color var(--motion-color), box-shadow var(--motion-color);
@@ -2034,7 +2046,7 @@ table,
 th,
 td {
   text-align: left;
-  padding: 10px 13px;
+  padding: 8px 12px;   /* v3.12 定标：10/13→8/12，shadcn 单元格密度对齐，13 修网格漂移 */
   border-bottom: var(--border-width) solid var(--border-subtle);
   vertical-align: top;
 }
@@ -2265,7 +2277,7 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   border-radius: var(--radius-xs);
 }
 
-/* 聚合外框（framed，UiDataTable 的 framed 属性）。
+/* 聚合外框（framed，UiDataTable 与 UiTable 的 framed 属性）。
    「表格像一张卡片」的观感只给一个开关：外边框 + 圆角 + 末行收线
    一次给齐 —— 拆成 border / radius 两三个自由属性，用着用着必然
    漂移出好几种组合（本文件开头的表格注释就是前科）。
@@ -2275,17 +2287,22 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
       最后一行的 border-bottom 归零。
    ⚠️ 内表 margin-top 归零：裸表靠它与上文拉开距离，进了框就是
       框内顶部的一条空缝。
-   圆角取控件档（--radius-lg，10px）不取卡片档（16px）——
+   圆角取控件档（--radius-lg，10px）不取卡片档（14px）——
    表格是数据控件，不是卡。默认关：文档站 247 张手写表不带这个类，
    零回归。 */
-.datatable--framed .tablewrap {
+/* .tablewrap--framed 是 UiTable（裸表）的同款入口：配方只有这一份，
+   两个组件共享，不会漂移出第二种「表格卡片观感」。 */
+.datatable--framed .tablewrap,
+.tablewrap--framed {
   border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-lg);
 }
-.datatable--framed .tablewrap table {
+.datatable--framed .tablewrap table,
+.tablewrap--framed table {
   margin-top: 0;
 }
-.datatable--framed .tablewrap tbody tr:last-child > :is(th, td) {
+.datatable--framed .tablewrap tbody tr:last-child > :is(th, td),
+.tablewrap--framed tbody tr:last-child > :is(th, td) {
   border-bottom: 0;
 }
 
@@ -2671,7 +2688,7 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   justify-content: center;
   width: var(--avatar-size);
   height: var(--avatar-size);
-  border: var(--border-width) solid var(--border-default);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--avatar-radius);
   /* ⚠️ 间隔必须靠 padding + background-clip: content-box 让出来。
       用 padding-box 时底色紧贴边框内缘 —— 根本没有间隔（本轮踩过：

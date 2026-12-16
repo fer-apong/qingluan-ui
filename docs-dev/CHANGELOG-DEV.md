@@ -8537,3 +8537,67 @@ API 与令牌。）
   连 H2 直接把文件口令的 bcrypt 写回 admin 行，免停服恢复。hint 与
   实际口令失配的排障入口：先种子账号登录分流，再查库核对标记与
   文件时间戳
+
+## 2026-12-16 · 视觉定标-shadcn对齐批次
+
+**依据存档**：[archive/2026-12-16-视觉定标-shadcn对齐批次.md](archive/2026-12-16-视觉定标-shadcn对齐批次.md)
+
+机制先行：admin v1 暂停后的开发模式重立——令牌真源 = shadcn/ui（钉
+`e6e247e`）、装配锚 = shadcn-admin（钉 `de00d9a`）、#3 Shadcnblocks 后置对标 +
+缺口检查表；六裁定槽（A 画布/B 灰阶/C 阴影/D 主按钮 保现值，E 开关勾选/F 侧栏
+采 shadcn 密度）+ 非裁定槽按胜负手规则采。对齐批次一次性落地：
+
+### 新增
+
+- `--fs-title: 18px`：浮层标题档（模态/抽屉标题统一一档，shadcn text-lg 同值）；
+  界面级字阶 4 档 → 5 档
+- 全局滚动条收细（base.css：`scrollbar-width: thin` + 边框色，shadcn 对齐）
+
+### 修改
+
+- `tokens.css` + `color-core.mjs`（同步改，生成器比对护栏要求两处一致）：
+  neutral-200 `#ededed`→`#e3e3e3`（≈shadcn --border 明度档）；radius-xl 12→14、
+  radius-card 16→14（模态与卡片收敛一档）；控件 px-lg 20→24、控件圆角三档统一 8
+- 控件描边单级化：input/textarea/select/trigger/chips/choice-card 从
+  border-default 统一到 border-subtle；default 降级为悬停加深/空态虚线的强调档；
+  输入件 + choice__mark 加 shadow-xs
+- switch 44×24→32×18（thumb 16，sm 28×16/12）、checkbox 18→16px（radius 维持 4）
+- 表格单元格 10/13→8/12（密度 + 修 13px 网格漂移）；浮层族圆角统一 8
+  （面板 12→8、菜单项 8→6、tooltip 6→8）；侧栏 item 高 36→32、圆角 6→8
+- 浮层标题：模态 fs-h4(20)→fs-title(18)、抽屉 fs-body(16)→fs-title(18)
+- 徽章内边距 3/9→3/8（落 4px 网格）
+- `check-overflow.mjs` 骨架屏断言改稳健写法：媒体位圆角对照卡片**实测值**，
+  不再写死 16（定标后卡片 14 时旧断言误报，本轮实录）；顺带抓到 form.html
+  lead 还停在 32/40/48 旧阶梯——12-15 轮漏改，一并修正
+- 文档站同步：colors（灰阶 hex + 边框表）/surfaces（边框档位职责、圆角刻度
+  注记、嵌套圆角算例、八组配方数值）/typography（5 档 + title 行 + 48px→40px）/
+  form（lead 三号阶梯 32/36/40）；switch.md、popover.md 两处 md 源；
+  59 组件页 + 类名索引再生
+
+### 删除
+
+- 无
+
+### 验证
+
+- check 全绿（含 zip 自洽 3.11.14）/ build+types 绿 / 815 测试全绿 /
+  overflow 重跑通过 / contrast 双模式待后台回执
+- 待办：admin file: 依赖真机走查四类型页 → v3.12.0 出号（走查记账后）
+
+### 回访修正（用户真机走查反馈，同日）
+
+- **开关小号档拨钮下偏隙**：sm 变体只覆盖尺寸没覆盖定位（轨道 16 装
+  12 拨钮仍停 1px 定位，下方 3px 缝）。修：sm 定位 2px + 移动 12px；
+  教训写进 CSS 注释——改变体尺寸必须连定位一起改
+- **单选圆点半像素偏移**：几何对称但间隙 4.5 落半像素，渲染偏移。
+  修：圆点 7→8px（间隙整数化 + 8/16 与 shadcn 同比例）
+- **framed 双缺口**：配方泛化 `.tablewrap--framed`（UiTable/UiDataTable
+  共享一份），UiTable 加 `framed` 属性，两个 md 各补外框演示 + UiTable
+  属性行补 `framed`
+- `.ck`（树勾选/行勾选）对齐 choice__mark 新配方（border-subtle +
+  shadow-xs）——勾选框只有一个长相
+- 三处旧值残留：开关注释（44×24）、卡片配方注释（圆角 16）、
+  switch.md 小号标题（32px）
+- 定标漏扫两处差异记偏差保留：alert 圆角（shadcn 10 / 我方 8）、
+  页码按钮（shadcn 36 / 我方 32），理由进存档
+- 演示注册：DemoTable/DemoDataTable 各加 framed 变体 + index.ts 两行 

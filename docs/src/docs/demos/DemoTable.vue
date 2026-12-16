@@ -15,6 +15,22 @@
     </tr>
   </UiTable>
 
+  <!-- 外框：framed 一开关给齐边框 + 圆角 + 末行收线 -->
+  <UiTable v-else-if="variant === 'framed'" caption="构建产物体积" framed>
+    <template #head>
+      <tr>
+        <th scope="col">文件</th>
+        <th scope="col" class="num">体积</th>
+        <th scope="col">说明</th>
+      </tr>
+    </template>
+    <tr v-for="f in assets" :key="f.name">
+      <th scope="row" data-label="文件" class="mono">{{ f.name }}</th>
+      <td data-label="体积" class="num">{{ f.size }}</td>
+      <td data-label="说明">{{ f.note }}</td>
+    </tr>
+  </UiTable>
+
   <!-- 可见 caption -->
   <UiTable v-else-if="variant === 'caption-visible'" caption="构建产物体积" caption-visible>
     <template #head>
@@ -108,7 +124,7 @@ import { UiTable, UiTableCheck } from "@/vue";
    ============================================================ */
 
 withDefaults(
-  defineProps<{ variant?: "basic" | "caption-visible" | "cards" | "foot" | "select" }>(),
+  defineProps<{ variant?: "basic" | "framed" | "caption-visible" | "cards" | "foot" | "select" }>(),
   { variant: "basic" },
 );
 

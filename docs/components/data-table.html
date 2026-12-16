@@ -57,6 +57,27 @@ const records = [
   &lt;/UiDataTable&gt;
 &lt;/template&gt;</pre></div></div>
 <p class="sub">三件事由组件生成：<code>&lt;th scope=&quot;col&quot;&gt;</code> 列头、卡片模式每格的 <code>data-label</code>（取自列名）、空数据时的空状态。需要自定义内容的格子走作用域插槽 <code>#cell-&lt;key&gt;</code>（上例的状态标签），默认渲染原始值。</p>
+<h3 id="h3-聚合外框">聚合外框</h3>
+<p class="sub"><code>framed</code> 一开关给齐三件事：外边框、圆角、末行收线（框画在滚动容器上，分页器在框外）。默认关——裸表零回归。配方与 UiTable 共享一份：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="data-table-framed"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiDataTable } from &quot;ui-standards&quot;;
+
+const columns = [
+  { key: &quot;name&quot;, label: &quot;申请人&quot; },
+  { key: &quot;task&quot;, label: &quot;事项&quot; },
+  { key: &quot;status&quot;, label: &quot;状态&quot; },
+];
+
+const records = [
+  { id: &quot;A-1024&quot;, name: &quot;陈晓&quot;, task: &quot;差旅报销&quot;, status: &quot;通过&quot; },
+  { id: &quot;A-1025&quot;, name: &quot;李冉&quot;, task: &quot;设备采购&quot;, status: &quot;待审&quot; },
+  { id: &quot;A-1026&quot;, name: &quot;王冕&quot;, task: &quot;合同用印&quot;, status: &quot;通过&quot; },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiDataTable caption=&quot;考核结果&quot; :columns=&quot;columns&quot; :data=&quot;records&quot; framed /&gt;
+&lt;/template&gt;</pre></div></div>
 <h3 id="h3-卡片模式">卡片模式</h3>
 <p class="sub">容器窄到放不下时，每一行转成一张卡片——<b>卡片里的「标签：」由列名自动生成</b>，不用像 UiTable 那样逐格手写 <code>data-label</code>：</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="data-table-cards"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;!-- 外面这层窄舞台只为演示 —— 真实页面不要加 --&gt;
