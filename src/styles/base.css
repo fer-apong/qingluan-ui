@@ -28,6 +28,13 @@
   padding: 0;
 }
 
+/* 全局滚动条收细（v3.12 定标，shadcn 对齐）：细滚动条 + 轨道透明，
+   滚动不再被一条粗灰条打断。颜色引用 --border-subtle，深浅模式跟着令牌翻转。 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-subtle) transparent;
+}
+
 html {
   -webkit-text-size-adjust: 100%;   /* 横屏时 iOS 不擅自放大字号 */
 }

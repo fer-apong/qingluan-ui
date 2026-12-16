@@ -23,7 +23,7 @@
 <UiSwitch v-model="publish" label="公开联系方式" />
 ```
 
-### 小号 · 32px
+### 小号 · 28px
 
 用于表格行内、列表项这类紧凑位置。
 
@@ -92,7 +92,7 @@ const notify = ref(true);
 | `label` | `string` | `""` | 开关右侧的文字 |
 | `hint` | `string` | `""` | 帮助文字，显示在开关下方 |
 | `error` | `string` | `""` | 错误文字。非空时标红并设 `aria-invalid` |
-| `size` | `"sm" \| "md"` | `"md"` | 小号 32px / 默认 36px |
+| `size` | `"sm" \| "md"` | `"md"` | 小号 28px / 默认 32px（轨道宽，v3.12 定标对齐 shadcn） |
 | `disabled` | `boolean` | `false` | 禁用 |
 | `name` | `string` | — | 表单字段名 |
 

@@ -163,6 +163,7 @@ import { UiPageHead } from "ui-standards";
 | `title` | `string` | `""` | 标题文字；也可用默认插槽 |
 | `lead` | `string` | `""` | 导语；也可用 `#lead` 插槽 |
 | `compact` | `boolean` | `false` | 内页模式：上方留白减半 |
+| `dense` | `boolean` | `false` | 密集档：标题降一档字号、上下留白压平——后台外壳里顶栏与页头重复占高时用它 |
 | `fluid` | `boolean` | `false` | 不渲染内层 `.container`，用于已经在容器里的场景 |
 
 ## ④ 事件与插槽

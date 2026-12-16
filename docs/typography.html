@@ -363,13 +363,20 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
         <div class="fs__code"><b>.page-head__lead</b> 导语</div>
       </div>
 
-      <div class="fs__group">界面级 <span>控件与正文 —— 只有 4 档，刻意少</span></div>
+      <div class="fs__group">界面级 <span>控件与正文 —— 只有 5 档，刻意少</span></div>
 
       <div class="fs__row">
         <div class="fs__meta"><code>--fs-body</code><span>16 / 1.75 / 400</span></div>
         <div class="fs__demo" style="font-size:var(--fs-body);line-height:var(--lh-body)">主要从事企业软件产品的筛选、集成与推广，服务超过 200 家企业客户。</div>
-        <div class="fs__use">正文默认<br>大号控件（48px 高：<code>.input--lg</code> <code>.btn--lg</code>）</div>
+        <div class="fs__use">正文默认<br>大号控件（40px 高：<code>.input--lg</code> <code>.btn--lg</code>）</div>
         <div class="fs__code">&lt;p&gt; 默认，<b>不必写</b></div>
+      </div>
+
+      <div class="fs__row">
+        <div class="fs__meta"><code>--fs-title</code><span>18 / 1.4 / 600</span></div>
+        <div class="fs__demo" style="font-size:var(--fs-title);line-height:1.4;font-weight:600">确认删除这条记录？</div>
+        <div class="fs__use">浮层标题：模态、抽屉（v3.12 定标新增——模态 20 / 抽屉 16 收敛成一档）</div>
+        <div class="fs__code"><b>.modal__title</b> <b>.drawer__title</b></div>
       </div>
 
       <div class="fs__row">
@@ -544,9 +551,11 @@ ctx.font = <span class="k">'100px "Geist"'</span>;
     </div>
 
     <div class="note warn">
-      <b>为什么界面级只有 4 档。</b>相邻 1px 的两档在中文里几乎看不出差别，
+      <b>为什么界面级只有 5 档。</b>相邻 1px 的两档在中文里几乎看不出差别，
       却会让「这里该用 13 还是 14」变成无谓的选择。刻度一多，组件层就会各自
       发明 13.5、14.5 这类值，最后没有任何一处落在阶梯上 —— 字号体系等于失效。
+      18 是 v3.12 定标给浮层标题补的整档（模态 20 / 抽屉 16 原本各自为政），
+      不是 1px 微调，不破这条原则。
     </div>
     <div class="note">
       <b>唯一允许的例外是第 02 节的 425。</b>它不参与层级划分，只用于中英混排的

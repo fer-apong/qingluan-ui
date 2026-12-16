@@ -11,6 +11,15 @@
     </template>
   </UiDataTable>
 
+  <!-- 聚合外框：framed 一开关给齐边框 + 圆角 + 末行收线 -->
+  <UiDataTable
+    v-else-if="variant === 'framed'"
+    caption="考核结果"
+    :columns="basicColumns"
+    :data="records"
+    framed
+  />
+
   <!-- 排序：点表头升序，再点降序；sort-change 让事件可见 -->
   <UiDataTable
     v-else-if="variant === 'sort'"
@@ -123,7 +132,7 @@ import type { BadgeTone } from "@/vue";
 
 withDefaults(
   defineProps<{
-    variant?: "basic" | "sort" | "cards" | "uncontrolled" | "select-cards" | "select" | "actions";
+    variant?: "basic" | "framed" | "sort" | "cards" | "uncontrolled" | "select-cards" | "select" | "actions";
   }>(),
   { variant: "basic" },
 );

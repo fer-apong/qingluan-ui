@@ -35,6 +35,32 @@
 下面三段演示占满整行（854px）所以是表格；把同样的表放进 400px 的侧栏，
 即便在宽屏显示器上它也会变成卡片 —— 400px 里排四列本来就放不下。
 
+### 外框模式
+
+`framed` 一开关给齐三件事：外边框、圆角、末行收线（框画在滚动容器上，
+分页器在框外）。默认关——裸表零回归。配方与 UiDataTable 共享一份，
+两个组件的「表格卡片观感」不会漂移出第二种：
+
+<!-- demo-layout: stack -->
+<!-- demo: table-framed -->
+
+```vue
+<UiTable caption="构建产物体积" framed>
+  <template #head>
+    <tr>
+      <th scope="col">文件</th>
+      <th scope="col" class="num">体积</th>
+      <th scope="col">说明</th>
+    </tr>
+  </template>
+  <tr v-for="f in assets" :key="f.name">
+    <th scope="row" data-label="文件" class="mono">{{ f.name }}</th>
+    <td data-label="体积" class="num">{{ f.size }}</td>
+    <td data-label="说明">{{ f.note }}</td>
+  </tr>
+</UiTable>
+```
+
 ### 标题默认只给读屏
 
 `caption` 是**必填**的，但默认只给读屏，不在页面上显示。它是读屏用户在
@@ -318,6 +344,7 @@ onMounted(async () => {
 | `caption-visible` | `boolean` | `false` | 标题是否可见。默认只给读屏 |
 | `responsive` | `"cards" \| "scroll"` | `"cards"` | 窄屏行为。`cards` 在容器窄时把每行变卡片（≥10 行自动不生效）；`scroll` 强制横滚，需要逐行纵向比数字时用它 |
 | `sticky-head` | `boolean` | `false` | 表头吸顶，长表才需要 |
+| `framed` | `boolean` | `false` | **聚合外框**：外边框 + 圆角 + 末行收线一次给齐（表格卡片观感）。框画在滚动容器上，默认关；配方与 UiDataTable 共享 |
 | `selected-keys` | `(string \| number)[]` | — | 受控的选中行键列表，配 `v-model:selected-keys`。不传即非受控 |
 | `default-selected-keys` | `(string \| number)[]` | `[]` | 非受控时的初始选中项 |
 

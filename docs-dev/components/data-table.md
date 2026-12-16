@@ -44,6 +44,36 @@ const records = [
 `data-label`（取自列名）、空数据时的空状态。需要自定义内容的格子
 走作用域插槽 `#cell-<key>`（上例的状态标签），默认渲染原始值。
 
+### 聚合外框
+
+`framed` 一开关给齐三件事：外边框、圆角、末行收线（框画在滚动容器上，
+分页器在框外）。默认关——裸表零回归。配方与 UiTable 共享一份：
+
+<!-- demo-layout: stack -->
+<!-- demo: data-table-framed -->
+
+```vue
+<script setup lang="ts">
+import { UiDataTable } from "ui-standards";
+
+const columns = [
+  { key: "name", label: "申请人" },
+  { key: "task", label: "事项" },
+  { key: "status", label: "状态" },
+];
+
+const records = [
+  { id: "A-1024", name: "陈晓", task: "差旅报销", status: "通过" },
+  { id: "A-1025", name: "李冉", task: "设备采购", status: "待审" },
+  { id: "A-1026", name: "王冕", task: "合同用印", status: "通过" },
+];
+</script>
+
+<template>
+  <UiDataTable caption="考核结果" :columns="columns" :data="records" framed />
+</template>
+```
+
 ### 卡片模式
 
 容器窄到放不下时，每一行转成一张卡片——**卡片里的「标签：」由列名

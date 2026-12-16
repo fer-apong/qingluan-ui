@@ -447,6 +447,7 @@ interface SideNavGroup {
 | 方法 | 用途 |
 |---|---|
 | `scrollActiveIntoView()` | 把 `aria-current="page"` 那一项滚进视野。挂载与数据到达时组件已自动调用；内容高度稍后才变（图片、异步渲染）时可自己再调一次 |
+| `toggleMode()` | 在 `full` ↔ `mini` 之间切换形态。给顶栏等外部开关用——形态开关只放一处，开了外部开关就把 `show-mode-toggle` 保持默认关 |
 
 | 插槽 | 内容 | 替换掉什么 |
 |---|---|---|

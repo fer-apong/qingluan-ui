@@ -146,7 +146,7 @@ const placements = [
 .trigger-box {
   display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
   min-height: var(--control-h); padding: 0 var(--control-px);
-  border: var(--border-width) solid var(--border-default);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-input); background: var(--surface-card);
   cursor: pointer;
 }

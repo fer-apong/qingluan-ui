@@ -17,7 +17,7 @@
 
   <div class="head">
     <h1>表单与交互</h1>
-    <p class="lead">全部重写原生控件外观。控件分三号：<b>小 32px</b>（表格内、筛选栏）／<b>默认 40px</b>（绝大多数场景）／<b>大 48px</b>（登录、注册等单字段页）。三个号的高度、内边距、圆角成组定义，输入框与按钮并排必然对齐；触摸设备上小号与默认号都提到 44px。<b>不用浏览器默认样式</b>——原生控件的圆角、阴影、焦点环在各平台差异极大，是「廉价感」的主要来源。</p>
+    <p class="lead">全部重写原生控件外观。控件分三号：<b>小 32px</b>（表格内、筛选栏）／<b>默认 36px</b>（绝大多数场景）／<b>大 40px</b>（登录、注册等单字段页）。三个号的高度、内边距、圆角成组定义，输入框与按钮并排必然对齐；触摸设备上小号与默认号都提到 44px。<b>不用浏览器默认样式</b>——原生控件的圆角、阴影、焦点环在各平台差异极大，是「廉价感」的主要来源。</p>
   </div>
 
   <section>
@@ -92,8 +92,8 @@
     </div>
     <pre><span class="c">&lt;!-- 三种尺寸 --&gt;</span>
 &lt;input class=<span class="k">"input input--sm"</span> placeholder=<span class="k">"小 32px"</span>&gt;
-&lt;input class=<span class="k">"input"</span> placeholder=<span class="k">"默认 40px"</span>&gt;
-&lt;input class=<span class="k">"input input--lg"</span> placeholder=<span class="k">"大 48px"</span>&gt;
+&lt;input class=<span class="k">"input"</span> placeholder=<span class="k">"默认 36px"</span>&gt;
+&lt;input class=<span class="k">"input input--lg"</span> placeholder=<span class="k">"大 40px"</span>&gt;
 
 <span class="c">&lt;!-- 带图标 --&gt;</span>
 &lt;div class=<span class="k">"input-wrap"</span>&gt;
@@ -320,7 +320,7 @@
     <div class="note">
       <b>开关 vs 复选框怎么选：</b>开关是「立即生效」的——拨动后设置马上改变；复选框是「提交后才生效」的。表单里填完再提交的，用复选框；设置页里即时保存的，用开关。混用会让用户不确定是否已生效。
       <br><br>
-      <b>尺寸：轨道 44×24、滑块 18、移动距离 20px。</b>更扁的 50×20 在中文界面里显得细长无力，44×24 的比例更接近按钮的圆角矩形。
+      <b>尺寸：轨道 32×18、滑块 16、移动距离 14px。</b>v3.12 定标对齐 shadcn 桌面密度档；触摸设备上点击域由行高与文字标签兜底，观感不变。
     </div>
     <pre>&lt;label class=<span class="k">"switch"</span>&gt;
   &lt;input type=<span class="k">"checkbox"</span> class=<span class="k">"switch__input"</span> checked&gt;
@@ -379,8 +379,8 @@
           <span class="demo__lab">三种尺寸</span>
           <div style="display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap">
             <button type="button" class="btn btn--primary btn--sm">小 32px</button>
-            <button type="button" class="btn btn--primary">默认 40px</button>
-            <button type="button" class="btn btn--primary btn--lg">大 48px</button>
+            <button type="button" class="btn btn--primary">默认 36px</button>
+            <button type="button" class="btn btn--primary btn--lg">大 40px</button>
           </div>
         </div>
         <div class="demo__item">
@@ -430,8 +430,8 @@
 
 <span class="c">&lt;!-- 尺寸与状态 --&gt;</span>
 &lt;button class=<span class="k">"btn btn--primary btn--sm"</span>&gt;小 32px&lt;/button&gt;
-&lt;button class=<span class="k">"btn btn--primary"</span>&gt;默认 40px&lt;/button&gt;
-&lt;button class=<span class="k">"btn btn--primary btn--lg"</span>&gt;大 48px&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--primary"</span>&gt;默认 36px&lt;/button&gt;
+&lt;button class=<span class="k">"btn btn--primary btn--lg"</span>&gt;大 40px&lt;/button&gt;
 &lt;button class=<span class="k">"btn btn--primary btn--loading"</span>&gt;提交中&lt;/button&gt;
 &lt;button class=<span class="k">"btn btn--primary"</span> disabled&gt;不可用&lt;/button&gt;
 
@@ -1158,8 +1158,8 @@ range2.style.setProperty(<span class="k">'--range-to'</span>, (1 - high / max) *
       <caption class="u-sr-only">移动端与无障碍</caption>
         <thead><tr><th scope="col">要点</th><th scope="col">做法</th><th scope="col">为什么</th></tr></thead>
         <tbody>
-          <tr><td data-label="要点">行内小按钮的折中</td><td data-label="做法">标签里的删除按钮视觉 14px，点击区撑到 <b>24×24</b>（WCAG 2.2 底线）</td><td data-label="为什么">做到 44px 会盖住相邻标签，反而更容易误触。这类行内删除按钮用 24px，表单主体控件仍按 40/44px</td></tr>
-          <tr><td data-label="要点">触摸目标 ≥44px</td><td data-label="做法"><code>@media (max-width:767px), (pointer:coarse)</code></td><td data-label="为什么">苹果人机界面指南的底线。用<b>双条件</b>而不仅是宽度——iPad 有 768/1024px 宽，但一样是用手指点，只按宽度判断会漏掉它。输入框、按钮、步进器、开关、图标按钮都会提到 44px，大号 48px 控件保持不变</td></tr>
+          <tr><td data-label="要点">行内小按钮的折中</td><td data-label="做法">标签里的删除按钮视觉 14px，点击区撑到 <b>24×24</b>（WCAG 2.2 底线）</td><td data-label="为什么">做到 44px 会盖住相邻标签，反而更容易误触。这类行内删除按钮用 24px，表单主体控件仍按 36/44px</td></tr>
+          <tr><td data-label="要点">触摸目标 ≥44px</td><td data-label="做法"><code>@media (max-width:767px), (pointer:coarse)</code></td><td data-label="为什么">苹果人机界面指南的底线。用<b>双条件</b>而不仅是宽度——iPad 有 768/1024px 宽，但一样是用手指点，只按宽度判断会漏掉它。输入框、按钮、步进器、开关、图标按钮都会提到 44px，大号 40px 控件保持不变</td></tr>
           <tr><td data-label="要点">软键盘类型</td><td data-label="做法">手机号用 <code>type="tel"</code>，邮箱 <code>type="email"</code>，数字 <code>inputmode="numeric"</code></td><td data-label="为什么">唤起对应键盘，减少输入错误</td></tr>
           <tr><td data-label="要点">字号不小于 16px</td><td data-label="做法">手机端输入框字号 ≥16px</td><td data-label="为什么">iOS Safari 在字号小于 16px 时会自动放大页面</td></tr>
           <tr><td data-label="要点">自动填充属性</td><td data-label="做法"><code>autocomplete="name" / "tel" / "email"</code></td><td data-label="为什么">让浏览器和密码管理器能填，用户少打字</td></tr>

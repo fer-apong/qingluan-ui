@@ -47,6 +47,22 @@
 &lt;/UiTable&gt;</pre></div></div>
 <p class="sub">三列：名称（行标题，用 <code>&lt;th scope=&quot;row&quot;&gt;</code>）、数字（<code>class=&quot;num&quot;</code> 右对齐 + 等宽字形）、说明文字。</p>
 <p class="sub"><b>表格还是卡片，看的是这张表自己能有多宽，不是你的屏幕有多宽。</b> 下面三段演示占满整行（854px）所以是表格；把同样的表放进 400px 的侧栏，即便在宽屏显示器上它也会变成卡片 —— 400px 里排四列本来就放不下。</p>
+<h3 id="h3-外框模式">外框模式</h3>
+<p class="sub"><code>framed</code> 一开关给齐三件事：外边框、圆角、末行收线（框画在滚动容器上，分页器在框外）。默认关——裸表零回归。配方与 UiDataTable 共享一份，两个组件的「表格卡片观感」不会漂移出第二种：</p>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-framed"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTable caption=&quot;构建产物体积&quot; framed&gt;
+  &lt;template #head&gt;
+    &lt;tr&gt;
+      &lt;th scope=&quot;col&quot;&gt;文件&lt;/th&gt;
+      &lt;th scope=&quot;col&quot; class=&quot;num&quot;&gt;体积&lt;/th&gt;
+      &lt;th scope=&quot;col&quot;&gt;说明&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/template&gt;
+  &lt;tr v-for=&quot;f in assets&quot; :key=&quot;f.name&quot;&gt;
+    &lt;th scope=&quot;row&quot; data-label=&quot;文件&quot; class=&quot;mono&quot;&gt;{{ f.name }}&lt;/th&gt;
+    &lt;td data-label=&quot;体积&quot; class=&quot;num&quot;&gt;{{ f.size }}&lt;/td&gt;
+    &lt;td data-label=&quot;说明&quot;&gt;{{ f.note }}&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/UiTable&gt;</pre></div></div>
 <h3 id="h3-标题默认只给读屏">标题默认只给读屏</h3>
 <p class="sub"><code>caption</code> 是<b>必填</b>的，但默认只给读屏，不在页面上显示。它是读屏用户在表格导航里区分「哪张表」的唯一依据；视觉上每张表上方多一行字会改变版面。需要显示时传 <code>caption-visible</code>：</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="table-caption-visible"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTable caption=&quot;构建产物体积&quot; caption-visible&gt;
@@ -237,7 +253,7 @@ onMounted(async () =&gt; {
 <h3 id="h3-这些不用写">这些不用写</h3>
 <p class="sub"><code>.table</code> 已经处理了：<code>width: 100%</code>、<code>border-collapse</code>、单元格内边距与下边框、列头的底色与字号、首列的次要文字色。<b>不要在表上再写这些</b>，重复一份日后会和基座漂移。</p>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>caption</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">—</td><td data-label="说明"><b>必需</b>。表格标题，同时是滚动区域的 <code>aria-label</code></td></tr><tr><td data-label="属性"><code>caption-visible</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">标题是否可见。默认只给读屏</td></tr><tr><td data-label="属性"><code>responsive</code></td><td data-label="类型"><code>&quot;cards&quot; | &quot;scroll&quot;</code></td><td data-label="默认"><code>&quot;cards&quot;</code></td><td data-label="说明">窄屏行为。<code>cards</code> 在容器窄时把每行变卡片（≥10 行自动不生效）；<code>scroll</code> 强制横滚，需要逐行纵向比数字时用它</td></tr><tr><td data-label="属性"><code>sticky-head</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">表头吸顶，长表才需要</td></tr><tr><td data-label="属性"><code>selected-keys</code></td><td data-label="类型"><code>(string | number)[]</code></td><td data-label="默认">—</td><td data-label="说明">受控的选中行键列表，配 <code>v-model:selected-keys</code>。不传即非受控</td></tr><tr><td data-label="属性"><code>default-selected-keys</code></td><td data-label="类型"><code>(string | number)[]</code></td><td data-label="默认"><code>[]</code></td><td data-label="说明">非受控时的初始选中项</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>caption</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">—</td><td data-label="说明"><b>必需</b>。表格标题，同时是滚动区域的 <code>aria-label</code></td></tr><tr><td data-label="属性"><code>caption-visible</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">标题是否可见。默认只给读屏</td></tr><tr><td data-label="属性"><code>responsive</code></td><td data-label="类型"><code>&quot;cards&quot; | &quot;scroll&quot;</code></td><td data-label="默认"><code>&quot;cards&quot;</code></td><td data-label="说明">窄屏行为。<code>cards</code> 在容器窄时把每行变卡片（≥10 行自动不生效）；<code>scroll</code> 强制横滚，需要逐行纵向比数字时用它</td></tr><tr><td data-label="属性"><code>sticky-head</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">表头吸顶，长表才需要</td></tr><tr><td data-label="属性"><code>framed</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明"><b>聚合外框</b>：外边框 + 圆角 + 末行收线一次给齐（表格卡片观感）。框画在滚动容器上，默认关；配方与 UiDataTable 共享</td></tr><tr><td data-label="属性"><code>selected-keys</code></td><td data-label="类型"><code>(string | number)[]</code></td><td data-label="默认">—</td><td data-label="说明">受控的选中行键列表，配 <code>v-model:selected-keys</code>。不传即非受控</td></tr><tr><td data-label="属性"><code>default-selected-keys</code></td><td data-label="类型"><code>(string | number)[]</code></td><td data-label="默认"><code>[]</code></td><td data-label="说明">非受控时的初始选中项</td></tr></tbody></table></div>
 <h3 id="h3-uitablecheck-部件">UiTableCheck（部件）</h3>
 <p class="sub">行选择勾选框，包在 <code>UiTable</code> 里用，与父组件共用这一页：</p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="UiTableCheck（部件）"><table class="table table--cards"><caption class="u-sr-only">UiTableCheck（部件）</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>all</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">表头的全选框：勾选 / 清空当前已渲染的行，部分勾选时呈半选态</td></tr><tr><td data-label="属性"><code>value</code></td><td data-label="类型"><code>string | number</code></td><td data-label="默认">—</td><td data-label="说明">这一行的键，与 <code>selected-keys</code> 同一套值</td></tr></tbody></table></div>

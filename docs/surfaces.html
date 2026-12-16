@@ -32,12 +32,12 @@
       <div class="vrow">
         <span class="lb">1px · subtle</span>
         <span class="dm"><span style="display:block;width:100%;height:52px;border:1px solid var(--border-subtle);border-radius:8px"></span></span>
-        <span class="sp">#EDEDED<br>默认分隔、卡片边</span>
+        <span class="sp">#E3E3E3<br>默认分隔、卡片边、输入框描边</span>
       </div>
       <div class="vrow">
         <span class="lb">1px · default</span>
         <span class="dm"><span style="display:block;width:100%;height:52px;border:1px solid var(--border-default);border-radius:8px"></span></span>
-        <span class="sp">#D9D9D9<br>输入框、可选中的边界</span>
+        <span class="sp">#D9D9D9<br>悬停加深、空态虚线等强调信号</span>
       </div>
       <div class="vrow">
         <span class="lb">1px · strong</span>
@@ -64,7 +64,7 @@
     <pre><span class="c">&lt;!-- ① 卡片边界：边框已内置在 .card 里，不要再叠一层 --&gt;</span>
 &lt;div class=<span class="k">"card card--pad"</span>&gt;…&lt;/div&gt;
 
-<span class="c">&lt;!-- ② 输入框：自带 1px --border-default，聚焦时自动换品牌色 + 焦点环 --&gt;</span>
+<span class="c">&lt;!-- ② 输入框：自带 1px --border-subtle，聚焦时自动换品牌色 + 焦点环 --&gt;</span>
 &lt;input class=<span class="k">"input"</span> placeholder=<span class="k">"请输入"</span>&gt;
 
 <span class="c">&lt;!-- ③ 可选中的卡片：用现成的 .choice-card，它自带
@@ -100,8 +100,8 @@
         <tbody>
           <tr><td class="k" data-label="Token">--border-width</td><td data-label="值">1px</td><td data-label="用在哪">所有边框的默认宽度</td></tr>
           <tr><td class="k" data-label="Token">--border-width-emphasis</td><td data-label="值">2px</td><td data-label="用在哪">强调态、选中态</td></tr>
-          <tr><td class="k" data-label="Token">--border-subtle</td><td data-label="值">#EDEDED</td><td data-label="用在哪">卡片边界、区块分隔线、表格行线</td></tr>
-          <tr><td class="k" data-label="Token">--border-default</td><td data-label="值">#D9D9D9</td><td data-label="用在哪">输入框、可操作边界（1.41:1，见下方取舍说明）</td></tr>
+          <tr><td class="k" data-label="Token">--border-subtle</td><td data-label="值">#E3E3E3</td><td data-label="用在哪">卡片边界、区块分隔线、表格行线、输入框描边（v3.12 定标自 #EDEDED 加深）</td></tr>
+          <tr><td class="k" data-label="Token">--border-default</td><td data-label="值">#D9D9D9</td><td data-label="用在哪">悬停加深、空态虚线等强调信号（1.41:1，不承载可读性）</td></tr>
           <tr><td class="k" data-label="Token">--border-strong</td><td data-label="值">#C2C2C2</td><td data-label="用在哪">需要明确边界又不想用品牌色时</td></tr>
           <tr><td class="k" data-label="Token">--border-brand</td><td data-label="值"><span data-fill="var:--border-brand">#41B5C2</span></td><td data-label="用在哪">选中、聚焦、强调；浅色主色下自动用更深一档</td></tr>
           <tr><td class="k" data-label="Token">--border-dark</td><td data-label="值">rgba(255,255,255,.16)</td><td data-label="用在哪">深色面上的描边</td></tr>
@@ -117,9 +117,9 @@
 
     <div class="note warn">
       <b>边框色是整套规范里最明显的取舍，需要明确知道。</b>四档边框色压白底的对比度是：
-      subtle 1.17:1、default 1.41:1、strong 1.78:1、brand
+      subtle 1.30:1、default 1.41:1、strong 1.78:1、brand
       <span data-fill="contrast:--border-brand|#ffffff">3.56:1</span>。
-      <b>前三档都远低于 WCAG 非文本对比要求的 3:1</b>——也就是说，低视力用户看不出卡片边界和输入框边框。
+      <b>前三档都远低于 WCAG 非文本对比要求的 3:1</b>——也就是说，低视力用户看不出卡片边界和控件描边。
       <br><br>
       这是刻意的选择，不是疏忽：把边框加深到 3:1（约 #8f8f8f）会让整个界面变成「线框图」，
       与「靠留白和阴影划分区域」的克制风格完全相反。
@@ -161,17 +161,17 @@
         <div class="radius-item">
           <span class="rbox" style="border-radius:10px"></span>
           <span class="rl">--radius-lg</span>
-          <span class="rv">10 · 输入框 / 按钮</span>
+          <span class="rv">10 · 表格外框 / 备用（控件已统一 8）</span>
         </div>
         <div class="radius-item">
-          <span class="rbox" style="border-radius:12px"></span>
+          <span class="rbox" style="border-radius:14px"></span>
           <span class="rl">--radius-xl</span>
-          <span class="rv">12 · 图片</span>
+          <span class="rv">14 · 图片 / 贴底抽屉 / 卡片</span>
         </div>
         <div class="radius-item">
           <span class="rbox" style="border-radius:16px"></span>
           <span class="rl">--radius-2xl</span>
-          <span class="rv">16 · 卡片</span>
+          <span class="rv">16 · 备用（卡片已并档 14）</span>
         </div>
         <div class="radius-item">
           <span class="rbox" style="border-radius:20px"></span>
@@ -216,7 +216,7 @@
 <span class="k">.card--xl</span> { border-radius: <span class="k">var(--radius-card-lg)</span>; }</pre>
 
     <div class="note">
-      <b>嵌套圆角要递减。</b>内层圆角 = 外层圆角 − 两者之间的间距。卡片 16px 圆角、内层距卡片边缘 8px 时，内层用 8px（<code>16 − 8 = 8</code>），否则视觉上会出现「圆角套圆角」的错位感。间距大于圆角时直接取 0，不要算出负数。
+      <b>嵌套圆角要递减。</b>内层圆角 = 外层圆角 − 两者之间的间距。卡片 14px 圆角、内层距卡片边缘 8px 时，内层用 6px（<code>14 − 8 = 6</code>），否则视觉上会出现「圆角套圆角」的错位感。间距大于圆角时直接取 0，不要算出负数。
     </div>
 
     <h3>相邻色块</h3>
@@ -400,7 +400,7 @@
             <p class="card__text">型号 A1 · 标准版 · 升级版</p>
           </div>
         </div>
-        <div class="rd">圆角 16 · 边框 1px #EDEDED · 内边距 24 · 默认无阴影</div>
+        <div class="rd">圆角 14 · 边框 1px #E3E3E3 · 内边距 24 · 默认无阴影</div>
       </div>
 
       <div class="recipe">
@@ -421,7 +421,7 @@
           <button class="btn btn--secondary">了解更多</button>
           <button class="btn btn--outline">查看产品</button>
         </div>
-        <div class="rd">圆角 10 · 高度 40 · 左右内边距 16 · 主按钮用品牌色阴影</div>
+        <div class="rd">圆角 8 · 高度 36 · 左右内边距 16 · 主按钮用品牌色阴影</div>
       </div>
 
       <div class="recipe">
@@ -436,7 +436,7 @@
       <div class="recipe">
         <div class="rl">输入框 INPUT</div>
         <input class="input" placeholder="请输入产品名称或编号">
-        <div class="rd">圆角 8 · 高度 40 · 左右内边距 12 · 聚焦换品牌色边框 + 3px 焦点环</div>
+        <div class="rd">圆角 8 · 高度 36 · 左右内边距 12 · 聚焦换品牌色边框 + 3px 焦点环</div>
       </div>
 
       <div class="recipe">
@@ -449,7 +449,7 @@
           <span class="tag tag--error">已驳回</span>
           <span class="tag tag--info">审核中</span>
         </div>
-        <div class="rd">圆角 6 · 内边距 3/9 · 浅色底 + 深色字（对比度 <span data-fill="contrast:--text-on-tint|--color-primary-100">4.93:1</span>）。
+        <div class="rd">圆角 6 · 内边距 3/8 · 浅色底 + 深色字（对比度 <span data-fill="contrast:--text-on-tint|--color-primary-100">4.93:1</span>）。
           状态标签用语义色后缀，不要自己配颜色。四档语义色（成功 / 警告 / 错误 / 信息）
           都有现成后缀。</div>
       </div>
@@ -477,7 +477,7 @@
 
     <pre><span class="c">&lt;!-- 八组配方的完整用法。照抄结构即可，样式全部来自类名 --&gt;</span>
 
-<span class="c">&lt;!-- ① 卡片：圆角 16 · 边框 1px · 内边距 24 · 无阴影 --&gt;</span>
+<span class="c">&lt;!-- ① 卡片：圆角 14 · 边框 1px · 内边距 24 · 无阴影 --&gt;</span>
 &lt;div class=<span class="k">"card card--pad"</span>&gt;
   &lt;h3 class=<span class="k">"card__title"</span>&gt;专注产品研发&lt;/h3&gt;
   &lt;p class=<span class="k">"card__text"</span>&gt;型号 A1 · 标准版 · 升级版&lt;/p&gt;
@@ -488,7 +488,7 @@
   &lt;h3 class=<span class="k">"card__title"</span>&gt;专注产品研发&lt;/h3&gt;
 &lt;/a&gt;
 
-<span class="c">&lt;!-- ③ 按钮：圆角 10 · 高 40 · 左右 16 · 主按钮带品牌色阴影 --&gt;</span>
+<span class="c">&lt;!-- ③ 按钮：圆角 8 · 高 36 · 左右 16 · 主按钮带品牌色阴影 --&gt;</span>
 &lt;button class=<span class="k">"btn btn--primary"</span>&gt;立即咨询&lt;/button&gt;
 &lt;button class=<span class="k">"btn btn--secondary"</span>&gt;了解更多&lt;/button&gt;
 &lt;button class=<span class="k">"btn btn--outline"</span>&gt;查看产品&lt;/button&gt;

@@ -489,7 +489,7 @@
    Card —— 内容卡片
    ─────────────────────────────────────────────────────────
    surfaces 规范 §05 的「卡片 CARD」配方：
-     圆角 16 · 边框 1px --border-subtle · 内边距 24 · 默认无阴影
+     圆角 14 · 边框 1px --border-subtle · 内边距 24 · 默认无阴影
    hover 态去掉边框改用 shadow-card —— 不要在边框上再叠阴影。
    ============================================================ */
 
@@ -874,10 +874,10 @@
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  min-height: 36px;
+  min-height: 32px;   /* v3.12 定标：36→32，shadcn h-8 密度对齐 */
   padding: 0 var(--side-nav-item-px);
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-sidebar);
   font: inherit;
@@ -1000,7 +1000,7 @@
   will-change: transform;
   position: absolute;
   z-index: 1;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--action-primary);
   pointer-events: none;
   opacity: 0;
@@ -1079,7 +1079,7 @@
   justify-content: center;
   width: 40px;
   height: 36px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   color: var(--text-secondary);
   cursor: pointer;
 }
@@ -1097,7 +1097,7 @@ button.side-nav__flyout {
   width: 100%;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: transparent;
   font: inherit;
   color: inherit;
@@ -1147,7 +1147,7 @@ button.side-nav__flyout.side-nav__item--active:hover {
   min-height: 32px;
   padding: var(--space-1) var(--space-3);
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
@@ -1219,7 +1219,7 @@ button.side-nav__flyout.side-nav__item--active:hover {
   width: 100%;
   height: 32px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-secondary);
   font: inherit;

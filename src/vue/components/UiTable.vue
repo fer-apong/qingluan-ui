@@ -1,6 +1,7 @@
 <template>
   <div
     class="tablewrap"
+    :class="{ 'tablewrap--framed': framed }"
     tabindex="0"
     role="region"
     :aria-label="caption"
@@ -71,6 +72,11 @@ const props = withDefaults(
     /** 表头吸顶（跟随页面滚动）。表特别长时才需要 */
     stickyHead?: boolean;
     /**
+     * 聚合外框：外边框 + 圆角 + 末行收线一次给齐（表格卡片观感）。
+     * 框画在滚动容器上，默认关——裸表零回归。配方与 UiDataTable 共享一份。
+     */
+    framed?: boolean;
+    /**
      * 受控的选中行键列表（配 v-model:selected-keys）。
      * 不传 undefined 才是非受控，此时用 default-selected-keys 给初值。
      * 键来自行内 UiTableCheck 的 value。
@@ -83,6 +89,7 @@ const props = withDefaults(
     captionVisible: false,
     responsive: "cards",
     stickyHead: false,
+    framed: false,
     selectedKeys: undefined,
     defaultSelectedKeys: () => [],
   },
