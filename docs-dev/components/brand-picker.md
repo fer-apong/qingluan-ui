@@ -92,6 +92,7 @@ const presets: ThemePreset[] = [
 |---|---|---|---|
 | `presets` | `ThemePreset[]` | 包内 13 套 | 可选预置。默认槽不在其中，它恒排第一 |
 | `storageKey` | `string` | `"ui-theme-brand"` | localStorage 键名，同域多站时用来隔离 |
+| `show-value` | `boolean` | `false` | 触发器带当前主色名文字。顶栏等纯图标场景保持默认关 |
 
 ## ④ 事件与插槽
 

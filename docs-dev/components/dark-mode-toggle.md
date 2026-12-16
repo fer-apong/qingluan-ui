@@ -74,6 +74,7 @@ cycle();           // 按 浅色 → 深色 → 跟随系统 循环
 |---|---|---|---|
 | `defaultMode` | `"light" \| "dark" \| "system"` | `"system"` | 用户没手动切过时的默认模式 |
 | `storageKey` | `string` | `"ui-theme-mode"` | localStorage 键名，同域多站时用来隔离 |
+| `show-value` | `boolean` | `false` | 触发器带当前值文字（如「跟随系统（深色）」）。顶栏等纯图标场景保持默认关 |
 
 ## ④ 事件与插槽
 
