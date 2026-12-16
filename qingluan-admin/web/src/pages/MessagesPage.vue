@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import {
-  UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiSegmented, UiTextarea, UiTree,
+  UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiSegmented, UiTextarea, UiTree, useToast,
 } from "ui-standards";
 import type { TreeItem } from "ui-standards";
 import { api } from "@/api/client";
@@ -15,6 +15,7 @@ import { useAuthStore } from "@/stores/auth";
  * 能发信（message:send）就能选人，不需要用户管理权限。
  */
 const auth = useAuthStore();
+const toast = useToast();
 const canSend = computed(() => auth.hasPermission("message:send"));
 
 interface MessageRow {
@@ -47,6 +48,11 @@ function asRow(row: Record<string, unknown>): MessageRow {
 }
 
 const box = ref<"received" | "sent">("received");
+/* 视角切换必须重新拉数据：v-model 只换模板分支，表格还挂着上一个视角的行 */
+watch(box, () => {
+  page.value = 1;
+  void loadBox();
+});
 const rows = ref<MessageRow[]>([]);
 const total = ref(0);
 const page = ref(1);
@@ -213,12 +219,17 @@ async function openRead(row: MessageRow) {
 }
 
 async function openReceipts(row: MessageRow) {
-  const result = await api.get<{ read: { displayName: string; readAt: string }[]; unread: { displayName: string }[] }>(
-    `/messages/${row.id}/receipts`);
-  receiptRead.value = result.read;
-  receiptUnread.value = result.unread;
-  receiptsTitle.value = `回执名单（已读 ${result.read.length} / 未读 ${result.unread.length}）`;
-  receiptsOpen.value = true;
+  try {
+    const result = await api.get<{ read: { displayName: string; readAt: string }[]; unread: { displayName: string }[] }>(
+      `/messages/${row.id}/receipts`);
+    receiptRead.value = result.read;
+    receiptUnread.value = result.unread;
+    receiptsTitle.value = `回执名单（已读 ${result.read.length} / 未读 ${result.unread.length}）`;
+    receiptsOpen.value = true;
+  } catch (e) {
+    /* 装配约定「反馈一律 toast」：静默吞错的表现为「点了没反应」 */
+    toast.error(e instanceof Error ? e.message : "回执加载失败");
+  }
 }
 
 let limitLoaded = false;
