@@ -1,6 +1,6 @@
 <template>
   <UiPopover
-    class="icon-btn"
+    :class="showValue ? 'btn btn--outline btn--sm' : 'icon-btn'"
     role="menu"
     placement="bottom-end"
     :offset="8"
@@ -8,7 +8,10 @@
     :title="triggerLabel"
   >
     <template #trigger>
-      <UiIcon name="palette" :size="20" />
+      <UiIcon name="palette" :size="showValue ? 16 : 20" />
+      <!-- 当前主色名：个人中心这类「要看得见当前偏好」的场景开它
+           （走查裁定 2026-12-16）；顶栏等纯图标场景保持默认关 -->
+      <span v-if="showValue">{{ valueText }}</span>
     </template>
 
     <div class="dropdown__label" role="presentation">{{ t("brandPicker.title") }}</div>
@@ -105,8 +108,10 @@ const props = withDefaults(
     presets?: ThemePreset[];
     /** localStorage 键名，多站点同域时用来隔离 */
     storageKey?: string;
+    /** 触发器带当前主色名文字。顶栏等纯图标场景保持默认关 */
+    showValue?: boolean;
   }>(),
-  { presets: undefined, storageKey: undefined },
+  { presets: undefined, storageKey: undefined, showValue: false },
 );
 
 const emit = defineEmits<{
@@ -127,6 +132,9 @@ const triggerLabel = computed(() =>
     ? t("brandPicker.current").replace("{name}", presetName.value)
     : t("brandPicker.current").replace("{name}", t("brandPicker.default")),
 );
+
+/* showValue 时的按钮文字：不带「主色：」前缀，只留值本身 */
+const valueText = computed(() => (presetName.value ? presetName.value : t("brandPicker.default")));
 
 function choose(id: string): void {
   setPreset(id);

@@ -3,6 +3,15 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.12.1] - 2026-12-16
+
+### 组件
+
+- `UiDarkModeToggle` / `UiBrandPicker` 新增 `show-value` 属性：触发器带
+  当前值文字（如「跟随系统（深色）」「默认」），描边小号钮形态。
+  顶栏等纯图标场景保持默认关，零回归。来源：admin 走查发现「界面偏好
+  当前值不可见」（2026-12-16 定标走查批末裁决）。
+
 ## [3.12.0] - 2026-12-16
 
 ### 视觉定标（基础层对照 shadcn/ui 成批对齐后冻结）

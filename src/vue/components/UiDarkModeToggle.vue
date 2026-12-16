@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    class="icon-btn"
+    :class="showValue ? 'btn btn--outline btn--sm' : 'icon-btn'"
     :aria-label="currentLabel"
     :title="currentLabel"
     @click="cycle"
@@ -10,9 +10,12 @@
          跟随系统时必须是显示器，否则用户看不出这是系统态。
          顺序反过来（先判 resolved）时，系统浅色会画成太阳、
          系统深色画成月亮，「跟随系统」这一态永远不会出现。 -->
-    <UiIcon v-if="mode === 'system'" name="device-desktop" :size="20" />
-    <UiIcon v-else-if="mode === 'dark'" name="moon" :size="20" />
-    <UiIcon v-else name="sun" :size="20" />
+    <UiIcon v-if="mode === 'system'" name="device-desktop" :size="showValue ? 16 : 20" />
+    <UiIcon v-else-if="mode === 'dark'" name="moon" :size="showValue ? 16 : 20" />
+    <UiIcon v-else name="sun" :size="showValue ? 16 : 20" />
+    <!-- 当前值文字：顶栏等纯图标场景保持默认关；个人中心这类
+         「要看得见当前偏好」的场景开它（走查裁定 2026-12-16） -->
+    <span v-if="showValue">{{ valueText }}</span>
   </button>
 </template>
 
@@ -53,8 +56,10 @@ const props = withDefaults(
     defaultMode?: ThemeMode;
     /** localStorage 键名，多站点同域时用来隔离 */
     storageKey?: string;
+    /** 触发器带当前值文字。顶栏等纯图标场景保持默认关 */
+    showValue?: boolean;
   }>(),
-  { defaultMode: "system", storageKey: undefined },
+  { defaultMode: "system", storageKey: undefined, showValue: false },
 );
 
 const { t } = useUiLocale();
@@ -71,5 +76,14 @@ const currentLabel = computed(() => {
     return `${t("darkMode.label")}：${t("darkMode.system")}（${actual}）`;
   }
   return `${t("darkMode.label")}：${mode.value === "dark" ? t("darkMode.dark") : t("darkMode.light")}`;
+});
+
+/* showValue 时的按钮文字：不带「明暗：」前缀，只留值本身 */
+const valueText = computed(() => {
+  if (mode.value === "system") {
+    const actual = resolved.value === "dark" ? t("darkMode.dark") : t("darkMode.light");
+    return `${t("darkMode.system")}（${actual}）`;
+  }
+  return mode.value === "dark" ? t("darkMode.dark") : t("darkMode.light");
 });
 </script>
