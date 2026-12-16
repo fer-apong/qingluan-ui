@@ -197,11 +197,11 @@ onMounted(async () => {
       <div class="profile__prefs">
         <div class="profile__pref-item">
           <span class="profile__pref-label">深浅色</span>
-          <UiDarkModeToggle />
+          <UiDarkModeToggle show-value />
         </div>
         <div class="profile__pref-item">
           <span class="profile__pref-label">主色</span>
-          <UiBrandPicker />
+          <UiBrandPicker show-value />
         </div>
       </div>
       <div class="profile__actions">
