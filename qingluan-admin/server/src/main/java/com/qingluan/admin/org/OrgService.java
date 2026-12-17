@@ -43,6 +43,21 @@ public class OrgService {
     /* ---------- 树 ---------- */
 
     public List<Map<String, Object>> tree() {
+        // 契约 DirectoryDept：每节点带直接隶属用户（选人组件与树节点人数的
+        // 数据源）。ghost 行（已删除系统账号）不算——墓碑不进活人名册
+        Map<String, List<Map<String, Object>>> usersByDept = new LinkedHashMap<>();
+        for (User user : userMapper.selectList(
+                new LambdaQueryWrapper<User>().isNull(User::getDeletedAt))) {
+            if (user.getDeptId() == null) {
+                continue;
+            }
+            Map<String, Object> view = new LinkedHashMap<>();
+            view.put("id", user.getId());
+            view.put("displayName", user.getDisplayName());
+            view.put("username", user.getUsername());
+            usersByDept.computeIfAbsent(user.getDeptId(), k -> new ArrayList<>()).add(view);
+        }
+
         Map<String, Map<String, Object>> nodes = new LinkedHashMap<>();
         for (Dept dept : deptMapper.selectList(null)) {
             Map<String, Object> node = new LinkedHashMap<>();
@@ -50,6 +65,7 @@ public class OrgService {
             node.put("parentId", dept.getParentId());
             node.put("name", dept.getName());
             node.put("sortOrder", dept.getSortOrder());
+            node.put("users", usersByDept.getOrDefault(dept.getId(), List.of()));
             node.put("children", new ArrayList<Map<String, Object>>());
             nodes.put(dept.getId(), node);
         }

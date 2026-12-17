@@ -214,8 +214,10 @@ onMounted(async () => {
       </template>
     </UiDataTable>
 
-    <!-- 客户端分页：角色全量在本地，翻页只做窗口切片；单页也常驻（每页条数选择） -->
+    <!-- 客户端分页：角色全量在本地，翻页只做窗口切片；单页也常驻（每页条数选择）。
+         翻页条两段式：总数居左、控件居右（四页统一口径） -->
     <div class="roles__pager">
+      <span class="roles__pager-total">共 {{ rows.length }} 个角色</span>
       <UiPagination
         v-model:page="page"
         v-model:page-size="size"
@@ -268,11 +270,17 @@ onMounted(async () => {
   display: inline-flex;
   gap: var(--space-2);
 }
-/* 客户端分页：表格下方居右 */
+/* 翻页条两段式：总数居左、控件居右（四页统一口径） */
 .roles__pager {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   margin-top: var(--space-3);
+}
+.roles__pager-total {
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
 }
 .roles__muted {
   font-size: var(--fs-ui);
