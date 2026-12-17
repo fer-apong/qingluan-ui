@@ -68,6 +68,8 @@ role:
     operationId: updateRole
     summary: 编辑角色（含权限点分配）
     description: 按钮权限 role:edit。权限变更即作废挂该角色的全部会话。
+      409 LAST_ADMIN：移除 page:user 后，「启用且拥有 page:user 的账号」将归零（自救账号防线——
+      不变式：任意时刻至少一个启用账号可进用户管理页重新配权）。
     security: [{ sessionCookie: [] }]
     x-permission: role:edit
     parameters:
@@ -90,6 +92,8 @@ role:
         content:
           application/json:
             schema: { $ref: "../components.yaml#/components/schemas/Role" }
+      "409":
+        $ref: "../components.yaml#/components/responses/Conflict"
   delete:
     tags: [role]
     operationId: deleteRole

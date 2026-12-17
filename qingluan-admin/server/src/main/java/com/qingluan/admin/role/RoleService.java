@@ -106,6 +106,13 @@ public class RoleService {
             jdbc.update("UPDATE role SET description = ? WHERE id = ?", description, id);
         }
         if (permissions != null) {
+            // 自救账号不变式：移除 page:user 前，排除经由本角色获得它的启用用户，
+            // 归零说明有人只靠这个角色进用户管理页（409 LAST_ADMIN）
+            if (!permissions.contains("page:user")
+                    && userRoleMapper.countPageUserSurvivorsExcludingRole(id) == 0) {
+                throw ApiException.conflict("LAST_ADMIN",
+                        "移除 page:user 会让挂此角色的账号失去管理入口——系统至少保留一个能进「用户管理」自救的账号");
+            }
             rolePermissionMapper.deleteByRole(id);
             for (String permission : permissions) {
                 rolePermissionMapper.insert(id, permission);

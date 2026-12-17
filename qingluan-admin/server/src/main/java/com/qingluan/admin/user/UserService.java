@@ -1,6 +1,7 @@
 package com.qingluan.admin.user;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.qingluan.admin.common.ApiException;
 import com.qingluan.admin.common.AuditService;
@@ -21,6 +22,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -104,6 +107,7 @@ public class UserService {
         view.put("deptPath", deptPath(user.getDeptId(), depts));
         view.put("position", user.getPosition());
         view.put("status", user.getStatus());
+        view.put("isSystem", Boolean.TRUE.equals(user.getIsSystem()));
         view.put("roles", roleMaps(user.getId()));
         view.put("createdAt", user.getCreatedAt() == null ? null
                 : user.getCreatedAt().toString());
@@ -121,7 +125,7 @@ public class UserService {
     /* ---------- 列表 / 详情 ---------- */
 
     public Map<String, Object> page(String keyword, String deptId, String status,
-                                    long page, long size) {
+                                    String roleIds, long page, long size) {
         Map<String, Dept> depts = allDepts();
 
         Set<String> deptIds = null;
@@ -150,11 +154,26 @@ public class UserService {
         }
 
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<User>();
+        // 已删除账号（ghost）不出列表——登录名已释放，行只是引用的墓碑
+        wrapper.isNull(User::getDeletedAt);
         if (deptIds != null) {
             wrapper.in(User::getDeptId, deptIds);
         }
         if (status != null && !status.isBlank()) {
             wrapper.eq(User::getStatus, status);
+        }
+        if (roleIds != null && !roleIds.isBlank()) {
+            // 按角色过滤，多选 OR：各角色成员 id 求并集
+            Set<String> hit = new HashSet<>();
+            for (String roleId : roleIds.split(",")) {
+                if (!roleId.isBlank()) {
+                    hit.addAll(userRoleMapper.selectUserIdsByRole(roleId.trim()));
+                }
+            }
+            if (hit.isEmpty()) {
+                hit.add("__none__");
+            }
+            wrapper.in(User::getId, hit);
         }
         if (keyword != null && !keyword.isBlank()) {
             wrapper.and(w -> w.like(User::getUsername, keyword)
@@ -176,11 +195,7 @@ public class UserService {
     }
 
     public Map<String, Object> detail(String id) {
-        User user = userMapper.selectById(id);
-        if (user == null) {
-            throw notFound("用户不存在或已被删除");
-        }
-        return toView(user, allDepts());
+        return toView(requireLive(id), allDepts());
     }
 
     /* ---------- 新增 / 编辑 ---------- */
@@ -234,10 +249,7 @@ public class UserService {
     @Transactional
     public Map<String, Object> update(String id, String displayName, String deptId,
                                       String position, String actorId, String actorName) {
-        User user = userMapper.selectById(id);
-        if (user == null) {
-            throw notFound("用户不存在或已被删除");
-        }
+        User user = requireLive(id);
         if (deptId != null && deptMapper.selectById(deptId) == null) {
             throw badRequest("VALIDATION_FAILED", "所属部门不存在");
         }
@@ -256,21 +268,45 @@ public class UserService {
         return toView(user, allDepts());
     }
 
+    /** 按 id 取「活账号」：不存在或已 ghost 化（删除系统账号）一律 404。
+        写路径统一从这里取目标——对已删账号的任何操作都不该有反应。 */
+    private User requireLive(String id) {
+        User user = userMapper.selectById(id);
+        if (user == null || user.getDeletedAt() != null) {
+            throw notFound("用户不存在或已被删除");
+        }
+        return user;
+    }
+
     /* ---------- 启停 / 重置 / 角色 ---------- */
+
+    /** 自救账号不变式：任意时刻「启用且拥有 page:user」的账号 ≥ 1。
+        被变更者从计数中排除——排除后归零说明本次变更会锁死系统（409 LAST_ADMIN）。
+        被变更者本来就不拥有 page:user 时数学上恒安全（非成员不影响计数）。 */
+    private void ensurePageUserSurvivor(Collection<String> excludedUserIds) {
+        if (userRoleMapper.countPageUserSurvivors(excludedUserIds) == 0) {
+            throw ApiException.conflict("LAST_ADMIN",
+                    "不能移除最后一个可管理用户的账号——系统至少保留一个能进「用户管理」自救的账号");
+        }
+    }
 
     @Transactional
     public Map<String, Object> setStatus(String id, String status,
                                          String actorId, String actorName) {
-        User user = userMapper.selectById(id);
-        if (user == null) {
-            throw notFound("用户不存在或已被删除");
-        }
+        User user = requireLive(id);
         if (!"enabled".equals(status) && !"disabled".equals(status)) {
             throw badRequest("VALIDATION_FAILED", "状态取值不合法");
         }
         if (id.equals(actorId)) {
             throw badRequest("USER_SELF_OPERATION",
                     status.equals("disabled") ? "不能停用自己的账号" : "不能通过启停操作变更自己的状态");
+        }
+        if (Boolean.TRUE.equals(user.getIsSystem())) {
+            throw ApiException.conflict("USER_SYSTEM_PROTECTED",
+                    "系统账号不可停用——它是首启引导账号，可新建另一个管理员后删除它来交棒");
+        }
+        if ("disabled".equals(status)) {
+            ensurePageUserSurvivor(Set.of(id));
         }
         user.setStatus(status);
         userMapper.updateById(user);
@@ -286,10 +322,7 @@ public class UserService {
 
     @Transactional
     public String resetPassword(String id, String actorId, String actorName) {
-        User user = userMapper.selectById(id);
-        if (user == null) {
-            throw notFound("用户不存在或已被删除");
-        }
+        User user = requireLive(id);
         String newPassword = RandomPasswords.generate();
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setMustChangePassword(true);
@@ -303,13 +336,11 @@ public class UserService {
     @Transactional
     public Map<String, Object> assignRoles(String id, List<String> roleIds,
                                            String actorId, String actorName) {
-        User user = userMapper.selectById(id);
-        if (user == null) {
-            throw notFound("用户不存在或已被删除");
-        }
+        User user = requireLive(id);
         if (id.equals(actorId)) {
             throw badRequest("USER_SELF_OPERATION", "不能修改自己的角色（防止权限自锁或越权）");
         }
+        ensurePageUserSurvivor(Set.of(id));
         List<String> distinct = distinctRoles(roleIds);
         List<String> assignedNames = new ArrayList<>();
         for (String roleId : distinct) {
@@ -341,5 +372,81 @@ public class UserService {
             }
         }
         return new ArrayList<>(unique);
+    }
+
+    /* ---------- 批量启停 / 删除系统账号 ---------- */
+
+    @Transactional
+    public Map<String, Object> batchStatus(List<String> ids, String status,
+                                           String actorId, String actorName) {
+        if (ids == null || ids.isEmpty()) {
+            throw badRequest("VALIDATION_FAILED", "请指定要变更的用户");
+        }
+        if (!"enabled".equals(status) && !"disabled".equals(status)) {
+            throw badRequest("VALIDATION_FAILED", "状态取值不合法");
+        }
+        Set<String> distinct = new LinkedHashSet<>(ids);
+        if (distinct.contains(actorId)) {
+            throw badRequest("USER_SELF_OPERATION", "批量操作不能包含自己");
+        }
+        List<User> targets = new ArrayList<>();
+        for (String id : distinct) {
+            User user = userMapper.selectById(id);
+            if (user == null) {
+                throw notFound("用户不存在或已被删除");
+            }
+            if (Boolean.TRUE.equals(user.getIsSystem())) {
+                throw ApiException.conflict("USER_SYSTEM_PROTECTED",
+                        "批量操作包含系统账号——它只可通过新建管理员后删除来交棒");
+            }
+            targets.add(user);
+        }
+        // 事务全成全败：把整批 ids 一起从幸存者计数中排除做一次判定
+        if ("disabled".equals(status)) {
+            ensurePageUserSurvivor(distinct);
+        }
+        int updated = 0;
+        for (User user : targets) {
+            user.setStatus(status);
+            userMapper.updateById(user);
+            if ("disabled".equals(status)) {
+                sessionStore.revokeAllForUser(user.getId());
+            }
+            auditService.auditChange(actorId, actorName,
+                    "disabled".equals(status) ? "停用账号" : "启用账号",
+                    user.getUsername() + "（" + user.getDisplayName() + "）", "批量操作");
+            updated++;
+        }
+        return Map.of("updated", updated);
+    }
+
+    /** 删除系统账号 = ghost 化交棒（管理员交棒：先建新管理员再删 admin）。
+        行不物理删——站内信 / 审计对它有外键引用且历史不可篡改：登录名立即
+        释放（username 改 ghost-<id>）、口令与资料清空、永久不可登录；
+        历史引用的显示名统一「已删除的系统账号」。业务用户无物理删除的
+        裁定不变——走到这里的目标一定是 isSystem。 */
+    @Transactional
+    public void delete(String id, String actorId, String actorName) {
+        User user = requireLive(id);
+        if (!Boolean.TRUE.equals(user.getIsSystem())) {
+            throw ApiException.conflict("USER_DELETE_FORBIDDEN", "业务用户不支持删除，请使用停用");
+        }
+        ensurePageUserSurvivor(Set.of(id));
+        // MP updateById 忽略 null 字段（12-12 陷阱）——清空必须显式 set
+        LambdaUpdateWrapper<User> clear = new LambdaUpdateWrapper<User>();
+        clear.eq(User::getId, id)
+                .set(User::getUsername, "ghost-" + id)
+                .set(User::getPasswordHash, null)
+                .set(User::getDisplayName, "已删除的系统账号")
+                .set(User::getPosition, null)
+                .set(User::getAvatarFileId, null)
+                .set(User::getDeptId, null)
+                .set(User::getStatus, "disabled")
+                .set(User::getDeletedAt, java.time.LocalDateTime.now());
+        userMapper.update(null, clear);
+        userRoleMapper.deleteByUser(id);
+        sessionStore.revokeAllForUser(id);
+        auditService.auditChange(actorId, actorName, "删除系统账号",
+                user.getUsername() + "（已删除的系统账号）", "管理员交棒：登录名已释放，历史引用保留");
     }
 }
