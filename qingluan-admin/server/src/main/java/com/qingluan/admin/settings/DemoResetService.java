@@ -18,9 +18,9 @@ import java.util.Comparator;
  *   <li>清空业务表（FK 顺序从子到父），重跑 V900 种子脚本
  *       （日期函数相对 NOW()，锚点自然重置为恢复当天）；</li>
  *   <li>清空演示期上传的文件（data/uploads）；</li>
- *   <li>重发初始管理员口令（种子把 admin 行灌回占位哈希，发放标记
- *       已随 app_meta 清空 → AdminBootstrap.issueIfNeeded 重新生成
- *       并写文件打印——「软重装」语义）。</li>
+ *   <li>admin 口令随 V904 回到演示固定值（登录页 hint 可见）；
+ *       issueIfNeeded 兜底保留——万一未来迁移未置发放标记，仍有
+ *       随机发放兜底不锁死。</li>
  * </ol>
  */
 @Service
@@ -51,15 +51,29 @@ public class DemoResetService {
         }
         executeSeedScript();
         cleanUploads();
-        // 种子把发放标记清掉了——这里重发 admin 口令（软重装语义）
+        // 种子（V904）已把 admin 固定为演示口令并置发放标记——
+        // issueIfNeeded 看到标记即跳过，这里仅作「未置标记时兜底发放」的保险
         bootstrap.issueIfNeeded();
     }
 
-    /** 重跑 V900 种子：语句级执行（脚本无语句内分号，naive split 安全）。classpath 加载——jar 内同样可用。 */
+    /** 重跑 db/demo 全部迁移（V900 起按文件名序）：V901+ 的治理增量
+        （page:org 清退 / user:delete 授予 / is_system 置位 / admin 固定
+        口令）必须随软重装一起回来——只跑 V900 会把治理打回原形。 */
     private void executeSeedScript() throws Exception {
+        var resolver = new org.springframework.core.io.support.PathMatchingResourcePatternResolver();
+        org.springframework.core.io.Resource[] scripts = resolver
+                .getResources("classpath:db/demo/V9*.sql");
+        java.util.Arrays.sort(scripts,
+                java.util.Comparator.comparing(r -> r.getFilename() == null ? "" : r.getFilename()));
+        for (org.springframework.core.io.Resource resource : scripts) {
+            executeSeedFile(resource);
+        }
+    }
+
+    /** 单个种子文件语句级执行（脚本无语句内分号，naive split 安全）。classpath 加载——jar 内同样可用。 */
+    private void executeSeedFile(org.springframework.core.io.Resource resource) throws Exception {
         String script;
-        try (var in = new org.springframework.core.io.ClassPathResource(
-                "db/demo/V900__demo_seed.sql").getInputStream()) {
+        try (var in = resource.getInputStream()) {
             script = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         }
         for (String statement : script.split(";")) {

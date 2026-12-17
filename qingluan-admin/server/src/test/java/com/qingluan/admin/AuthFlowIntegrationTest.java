@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.qingluan.admin.auth.AuthService;
 import com.qingluan.admin.security.TokenAuthFilter;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -71,7 +72,7 @@ class AuthFlowIntegrationTest {
                 .andExpect(jsonPath("$.code").value("CSRF_INVALID"));
     }
 
-    /* ② demo hint 暴露演示账号与固定口令；不含 admin */
+    /* ② demo hint 暴露演示账号与固定口令，admin 条目携带固定演示口令 */
     @Test
     @Order(2)
     void demoHintListsSeedAccounts() throws Exception {
@@ -80,9 +81,11 @@ class AuthFlowIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         assertTrue(body.contains("liran"));
         assertTrue(body.contains("demoPassword"));
-        /* 接线轮裁定：admin 随首启发放进 hint（角色分组、演示登录通道），
-           覆盖认证轮「hint 不含 admin」的旧口径 —— 见 12-12 存档 */
+        /* admin 进 hint（接线轮裁定，12-12 存档）；口令 = AuthService 常量
+           （V904 种子哈希与之同源，闭环在 ⑦ 钉住） */
         assertTrue(body.contains("admin"));
+        assertTrue(body.contains(AuthService.ADMIN_DEMO_PASSWORD),
+                "hint 应携带 admin 固定演示口令");
     }
 
     /* ③ 种子人物登录成功：Me 含角色与空权限点（普通员工） */
@@ -248,28 +251,33 @@ class AuthFlowIntegrationTest {
                 .andExpect(status().isOk());
     }
 
-    /* ⑫ 首启发放：标记落库、强制改密、口令文件存在 */
+    /* ⑫ demo 库 admin 口令固定化（V904）：标记恰一条、非首登改密、
+       不写口令文件（bootstrap 因标记在位跳过发放），hint 口令闭环登录 */
     @Test
     @Order(11)
     void adminPasswordIssuedOnFirstBoot() throws Exception {
+        // 前几轮测试运行可能残留过发放文件——本断言只认本轮 bootstrap 行为
+        Files.deleteIfExists(Path.of("target", "admin-password.txt"));
         Integer issued = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM app_meta WHERE meta_key = 'admin_password_issued'",
                 Integer.class);
-        assertTrue(issued != null && issued == 1, "发放标记应恰好一条");
+        assertTrue(issued != null && issued == 1, "发放标记应恰好一条（V904 置位）");
         Boolean mustChange = jdbc.queryForObject(
                 "SELECT must_change_password FROM users WHERE username = 'admin'", Boolean.class);
-        assertTrue(mustChange != null && mustChange, "admin 应标记首登强制改密");
-        assertTrue(Files.exists(Path.of("target", "admin-password.txt")), "口令文件应存在");
+        assertTrue(mustChange != null && !mustChange, "固定演示口令不应标记首登强制改密");
+        assertFalse(Files.exists(Path.of("target", "admin-password.txt")),
+                "bootstrap 因标记在位跳过发放，不应写出文件");
         String hint = mockMvc.perform(get("/api/auth/demo-hint"))
                 .andReturn().getResponse().getContentAsString();
-        /* 发放的口令应当出现在 hint 里（演示登录通道，接线轮裁定）：
-           从文件读出口令原文断言 hint 携带它 —— 首启到展示的链路闭合 */
-        String password = java.util.Arrays.stream(
-                        Files.readString(Path.of("target", "admin-password.txt")).split("\n"))
-                .filter(line -> line.contains("：") && line.strip().startsWith("口"))
-                .map(line -> line.substring(line.lastIndexOf('：') + 1).trim())
-                .findFirst().orElseThrow();
-        assertTrue(hint.contains(password), "hint 应携带发放的口令");
         assertTrue(hint.contains("liran"), "hint 含种子账号");
+        /* 闭环：hint 的口令（常量）真实登录成功——常量与 V904 种子哈希
+           失同步时这里红 */
+        String hintPassword = AuthService.ADMIN_DEMO_PASSWORD;
+        mockMvc.perform(post("/api/auth/login")
+                        .header(CSRF, "XMLHttpRequest")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"admin\",\"password\":\"" + hintPassword + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("admin"));
     }
 }
