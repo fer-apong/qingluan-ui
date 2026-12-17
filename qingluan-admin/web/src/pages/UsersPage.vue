@@ -400,9 +400,10 @@ onMounted(async () => {
         <UiInput v-model="form.position" label="岗位名片" />
         <label class="users__field-label">角色</label>
         <div v-if="allRoles.length" class="users__roles">
-          <label v-for="role in allRoles" :key="role.id" class="users__role">
-            <input v-model="form.roleIds" type="checkbox" :value="role.id" />
-            {{ role.name }}
+          <label v-for="role in allRoles" :key="role.id" class="choice users__role">
+            <input class="choice__input" v-model="form.roleIds" type="checkbox" :value="role.id" />
+            <span class="choice__mark" aria-hidden="true"></span>
+            <span class="choice__text">{{ role.name }}</span>
           </label>
         </div>
         <p v-else class="users__roles-empty">当前账号无角色清单权限，角色保持不变</p>
@@ -470,27 +471,27 @@ onMounted(async () => {
   color: var(--color-primary, var(--color-primary));
   cursor: pointer;
   padding: 2px 4px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .users__pager {
   display: flex;
   align-items: center;
   gap: 14px;
   margin-top: 14px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .users__message {
   border: 1px solid var(--border, var(--border-subtle));
   border-radius: 8px;
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .users__form {
   display: grid;
   gap: 14px;
 }
 .users__field-label {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--text-secondary, var(--text-secondary));
 }
 .users__roles {
@@ -499,7 +500,7 @@ onMounted(async () => {
   flex-wrap: wrap;
 }
 .users__role {
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .users__roles-empty {
   font-size: 12px;
@@ -507,7 +508,9 @@ onMounted(async () => {
   margin: 0;
 }
 .users__reset-password code {
-  font-size: 15px;
+  /* 重置口令是关键信息：界面级顶档 + 等宽字形强化可复制性 */
+  font-size: var(--fs-body);
+  font-family: var(--font-mono);
   background: var(--surface-subtle, var(--surface-subtle));
   padding: 2px 6px;
   border-radius: 6px;

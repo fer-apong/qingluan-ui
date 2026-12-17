@@ -517,13 +517,15 @@ onMounted(() => {
               />
             </div>
             <div class="messages__picker-users">
-              <label v-for="u in visibleUsers" :key="u.id" class="messages__recipient">
+              <label v-for="u in visibleUsers" :key="u.id" class="choice messages__recipient">
                 <input
+                  class="choice__input"
                   type="checkbox"
                   :checked="sendRecipients.includes(u.id)"
                   @change="toggleUser(u.id)"
                 />
-                {{ u.displayName }}<span class="messages__meta">（{{ u.username }}）</span>
+                <span class="choice__mark" aria-hidden="true"></span>
+                <span class="choice__text">{{ u.displayName }}<span class="messages__meta">（{{ u.username }}）</span></span>
               </label>
               <p v-if="!visibleUsers.length" class="messages__meta">该部门暂无人员</p>
             </div>

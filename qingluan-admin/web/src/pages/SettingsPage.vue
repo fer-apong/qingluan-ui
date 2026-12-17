@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import { UiInput, UiModal, UiPageHead, UiSwitch } from "ui-standards";
+import { UiInput, UiModal, UiPageHead, UiSwitch, useToast } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 
@@ -34,9 +34,9 @@ interface Row {
 const rows = ref<Row[]>([]);
 const changes = ref<Record<string, string>>({});
 const saving = ref(false);
-const message = ref("");
 const resetOpen = ref(false);
 const resetting = ref(false);
+const toast = useToast();
 
 const isDemo = import.meta.env.MODE !== "production";
 
@@ -67,13 +67,13 @@ function markBool(key: string, value: boolean) {
 
 async function save() {
   saving.value = true;
-  message.value = "";
   try {
     await api.put("/settings", changes.value);
     await load();
-    message.value = "已保存并即时生效";
+    /* 装配约定「反馈一律 toast」：操作成功走 toast，不再内联文本 */
+    toast.success("已保存并即时生效");
   } catch (e) {
-    message.value = e instanceof Error ? e.message : "保存失败";
+    toast.error(e instanceof Error ? e.message : "保存失败");
   } finally {
     saving.value = false;
   }
@@ -129,7 +129,6 @@ onMounted(load);
         :disabled="saving || dirtyCount === 0"
         @click="save"
       >{{ saving ? "保存中…" : "保存修改" }}</button>
-      <span v-if="message" class="settings__message">{{ message }}</span>
     </div>
 
     <template v-if="isDemo">
@@ -170,7 +169,7 @@ onMounted(load);
 }
 .settings__note {
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   margin: 0 0 20px;
 }
 .settings__form {
@@ -184,10 +183,6 @@ onMounted(load);
   justify-content: flex-end;
   align-items: center;
   gap: 14px;
-}
-.settings__message {
-  font-size: 13px;
-  color: var(--color-primary);
 }
 .settings__divider {
   border: none;
