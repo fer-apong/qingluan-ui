@@ -48,6 +48,21 @@ describe("UiCountBadge", () => {
     expect(w.get(".count-badge").classes()).toContain("count-badge--neutral");
   });
 
+  it("dot 形态：无数字的纯点，不带文本", () => {
+    const w = track(mount(UiCountBadge, { props: { dot: true } }));
+    const el = w.get(".count-badge");
+    expect(el.classes()).toContain("count-badge--dot");
+    expect(el.text()).toBe("");
+    expect(w.find(".count-badge .u-sr-only").exists()).toBe(false);
+  });
+
+  it("dot 形态保持 tone 类（红点/灰点）", () => {
+    const red = track(mount(UiCountBadge, { props: { dot: true } }));
+    const gray = track(mount(UiCountBadge, { props: { dot: true, tone: "neutral" } }));
+    expect(red.get(".count-badge").classes()).toContain("count-badge--danger");
+    expect(gray.get(".count-badge").classes()).toContain("count-badge--neutral");
+  });
+
   it("默认插槽进胶囊（读屏补字），随文本一起念出", () => {
     const w = track(mount(UiCountBadge, { props: { value: 5 }, slots: { default: '<span class="u-sr-only">项</span>' } }));
     expect(w.get(".count-badge .u-sr-only").text()).toBe("项");

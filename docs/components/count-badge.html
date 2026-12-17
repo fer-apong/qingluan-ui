@@ -40,6 +40,9 @@
 <h3 id="h3-上限截断">上限截断</h3>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="count-badge-max"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCountBadge :value=&quot;128&quot; :max=&quot;99&quot; /&gt;</pre></div></div>
 <p class="sub">超过 <code>max</code> 显示「99+」，不把胶囊撑成长条。</p>
+<h3 id="h3-纯点形态">纯点形态</h3>
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="count-badge-dot"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiCountBadge dot /&gt;</pre></div></div>
+<p class="sub">8px 圆点，无数字——「有新的东西」的<b>存在提示</b>，数量不重要时用它（页签新消息提示）。叠到文字右上角的定位壳由使用方给。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <p class="sub">角标本体是行内胶囊、<b>不带绝对定位</b>——叠在图标右上角的定位壳由使用方给（绝对定位配方见「后台外壳」区块的铃铛）：</p>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
@@ -56,12 +59,12 @@ const unread = ref(3);
 &lt;/template&gt;</pre>
 <p class="sub"><code>value &lt;= 0</code> 时用 <code>v-if</code> 收起，渲染权在你手里。</p>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>value</code></td><td data-label="类型"><code>number | string</code></td><td data-label="默认">—</td><td data-label="说明"><b>必需</b>。计数值；字符串原样显示</td></tr><tr><td data-label="属性"><code>max</code></td><td data-label="类型"><code>number</code></td><td data-label="默认">不截断</td><td data-label="说明">数值超过时显示「{max}+」。通知类显式传 <code>:max=&quot;99&quot;</code>；页签/侧栏的精确计数不传</td></tr><tr><td data-label="属性"><code>tone</code></td><td data-label="类型"><code>&quot;danger&quot; | &quot;neutral&quot;</code></td><td data-label="默认"><code>&quot;danger&quot;</code></td><td data-label="说明"><code>danger</code> 警示红底白字；<code>neutral</code> 中性灰底（成排的安静计数）</td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>value</code></td><td data-label="类型"><code>number | string</code></td><td data-label="默认">—</td><td data-label="说明">计数值；字符串原样显示。空串不渲染。<code>dot</code> 模式下不需要传</td></tr><tr><td data-label="属性"><code>max</code></td><td data-label="类型"><code>number</code></td><td data-label="默认">不截断</td><td data-label="说明">数值超过时显示「{max}+」。通知类显式传 <code>:max=&quot;99&quot;</code>；页签/侧栏的精确计数不传</td></tr><tr><td data-label="属性"><code>tone</code></td><td data-label="类型"><code>&quot;danger&quot; | &quot;neutral&quot;</code></td><td data-label="默认"><code>&quot;danger&quot;</code></td><td data-label="说明"><code>danger</code> 警示红底白字；<code>neutral</code> 中性灰底（成排的安静计数）</td></tr><tr><td data-label="属性"><code>dot</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">纯点形态（8px 圆、无数字）：存在提示，数量不重要时用</td></tr></tbody></table></div>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <p class="sub">无事件。</p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">插槽</th><th scope="col">内容</th></tr></thead><tbody><tr><td data-label="插槽">默认</td><td data-label="内容">胶囊内的附加内容；配 <code>.u-sr-only</code> 给读屏补单位（如「 项」），视觉隐藏</td></tr></tbody></table></div>
 <h2 id="h2-边界">⑤ 边界</h2>
-<ul class="md-list"><li><b>只做两种色调，不做语义四档。</b> 计数角标存在的理由就是「必须一眼看见」；需要安静的状态分类用 UiBadge。语义红在深色会被提亮成浅色（那是为「深色块上的可读文字」服务的），角标因此走<b>固定警示红</b>专用令牌<code>--badge-count-bg</code>，不随深浅翻转、不随主色变化——底色语义与错误色、节假日红各不相同，将来各自漂移互不牵连。</li><li>本体不带绝对定位。 叠图标右上角的壳由使用方提供。</li><li>空串不渲染。 <code>value</code> 传空串时组件整体消失；「0 要不要显示」由调用方用 <code>v-if</code> 决定。</li></ul>
+<ul class="md-list"><li><b>只做两种色调，不做语义四档。</b> 计数角标存在的理由就是「必须一眼看见」；需要安静的状态分类用 UiBadge（状态标签）。语义红在深色会被提亮成浅色（那是为「深色块上的可读文字」服务的），角标因此走<b>固定警示红</b>专用令牌<code>--badge-count-bg</code>，不随深浅翻转、不随主色变化——底色语义与错误色、节假日红各不相同，将来各自漂移互不牵连。</li><li>本体不带绝对定位。 叠图标右上角的壳由使用方提供（<code>dot</code> 形态同理）。</li><li>空串不渲染。 <code>value</code> 传空串且未开 <code>dot</code> 时组件整体消失；「0 要不要显示」由调用方用 <code>v-if</code> 决定。</li><li><b>计数与点是两种语义。</b> 计数（<code>value</code>）回答「有几条」，点（<code>dot</code>）回答「有没有」——数量对用户有意义就用计数，只在「有无」层面提示就用点。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
 <p class="sub">角标是纯展示、不可聚焦、不可交互（装饰性信息）。它依附的触发器（铃铛按钮、页签）自己负责键盘与读屏；默认插槽的 <code>.u-sr-only</code> 负责给读屏补单位——念「3 项」而不是干巴巴一个「3」。</p>
   </div>
