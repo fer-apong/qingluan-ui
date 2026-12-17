@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import {
-  UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiSegmented, UiTextarea, UiTree, useToast,
+  UiCountBadge, UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiSegmented, UiTextarea, UiTree, useToast,
 } from "ui-standards";
 import type { TreeItem } from "ui-standards";
 import { api } from "@/api/client";
@@ -388,7 +388,7 @@ onMounted(() => {
         <template #option="{ option }">
           <span class="segmented__label">
             {{ option.label }}
-            <i v-if="option.value === 'received' && unread > 0" class="messages__dot" />
+            <UiCountBadge v-if="option.value === 'received' && unread > 0" dot class="messages__dot-pos" />
           </span>
         </template>
       </UiSegmented>
@@ -564,14 +564,12 @@ onMounted(() => {
 .messages__tabs :deep(.segmented__label) {
   position: relative;
 }
-.messages__dot {
+.messages__dot-pos {
+  /* 定位归装配层；视觉（大小/底色/圆角）全交 UiCountBadge dot ——
+     v3.13.1 收编手搓红点（装配层不再自造点样式） */
   position: absolute;
   top: -3px;
   right: -9px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-error-main);
 }
 
 /* 读信文字：hover 品牌色提示可点（触发不明显 → 光标语义补足） */
