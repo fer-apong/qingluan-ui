@@ -8733,3 +8733,7 @@ API 与令牌。）
 - **又一次漏 import**：UiPagination 用了没导，Vue 静默渲染原生
   `<uipagination>` 无报错——「静默失效」家族第二例（与页签红点同型），
   渲染层断言（DOM 探针）是唯一能抓住它的手段
+- **顺带实锤版本盲区**：admin 子包 package.json 停在 0.3.6，v0.4.0 起
+  四个标签连续漏 bump（对账脚本尚无 admin 子包规则——待办盲区这轮
+  真咬了一口）。本版起手工对齐 0.4.4，check-version 补 admin 对账
+  仍在待办清单
