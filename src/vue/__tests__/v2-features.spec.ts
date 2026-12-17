@@ -934,15 +934,16 @@ describe("UiTabs 药丸式与图标计数", () => {
       },
     });
     expect(wrapper.find(".tabs__icon").exists()).toBe(true);
-    const count = wrapper.get(".tabs__count");
-    expect(count.text().replace(/\s+/g, " ").trim()).toBe("128 项");
-    expect(wrapper.get(".tabs__count .u-sr-only").text()).toBe("项");
+    const count = wrapper.get(".count-badge");
+    /* 中文读屏念「128项」，不需要拉丁式的空格 */
+    expect(count.text().replace(/\s+/g, "")).toBe("128项");
+    expect(wrapper.get(".count-badge .u-sr-only").text()).toBe("项");
   });
 
   it("没有 icon / count 时不渲染对应节点", () => {
     const wrapper = mount(UiTabs, { props: { tabs: [{ id: "a", label: "A" }] } });
     expect(wrapper.find(".tabs__icon").exists()).toBe(false);
-    expect(wrapper.find(".tabs__count").exists()).toBe(false);
+    expect(wrapper.find(".count-badge").exists()).toBe(false);
   });
 });
 
@@ -981,7 +982,7 @@ describe("UiSideNav", () => {
     expect(wrapper.findAll(".side-nav__group")).toHaveLength(2);
     expect(wrapper.findAll(".side-nav__group-title").map(t => t.text())).toEqual(["交易", "设置"]);
     expect(wrapper.findAll(".side-nav__icon, svg.icon").length).toBeGreaterThan(0);
-    expect(wrapper.get(".side-nav__badge").text()).toBe("3");
+    expect(wrapper.get(".side-nav__item .count-badge").text()).toBe("3");
   });
 
   it("当前项带 aria-current", () => {

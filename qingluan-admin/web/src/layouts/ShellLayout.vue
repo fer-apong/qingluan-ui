@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { UiBadge, UiModal, UiBrandPicker, UiDarkModeToggle, UiIcon, UiIconButton, UiSideNav } from "ui-standards";
+import { UiCountBadge, UiModal, UiBrandPicker, UiDarkModeToggle, UiIcon, UiIconButton, UiSideNav } from "ui-standards";
 import type { SideNavGroup, SideNavMode, SideNavItem } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
@@ -14,8 +14,9 @@ import type { PageDecl } from "@/nav.config";
  * 行 minmax(0,100%)）；侧栏全高交组件高度契约；顶栏 --topbar-h 与
  * 品牌区同高；内容区独立滚动；页脚压底。全部令牌取色，深浅模式自洽。
  *
- * v3.11.0 装配替换：铃铛未读换 UiBadge（语义四档 bg/text 配对，
- * 白字压 error-main 在小字号下不达 AA，框架的标签体系刻意不走那条）；
+ * v3.11.0 装配替换：铃铛未读换框架组件（当时拿 UiBadge 状态标签冒充
+ * 计数角标——soft 淡底深字，深色下不醒目）；v3.13.0 换专用的
+ * UiCountBadge（警示红底白字、胶囊 18px，双模式同值）；
  * 内容区抄容器查询排宽配方（--content-max + 直接子级居中，侧栏
  * 展开/收起自动改写可用宽）。
  */
@@ -162,7 +163,7 @@ onUnmounted(() => {
           <span class="shell__bell-wrap">
             <UiIconButton icon="bell" label="站内信" @click="router.push('/messages')" />
             <span v-if="unread > 0" class="shell__unread">
-              <UiBadge tone="error" :text="unread > 99 ? '99+' : String(unread)" />
+              <UiCountBadge :value="unread" :max="99" />
             </span>
           </span>
           <UiBrandPicker />
@@ -274,8 +275,8 @@ onUnmounted(() => {
   display: inline-flex;
 }
 .shell__unread {
-  /* 定位归装配层；视觉（底/字色/圆角/字号）全交 UiBadge —— 
-     装配层不再自造计数样式（v3.11.0 起用框架的标签体系） */
+  /* 定位归装配层；视觉（底/字色/圆角/字号）全交 UiCountBadge ——
+     装配层不再自造计数样式 */
   position: absolute;
   top: -8px;
   right: -10px;

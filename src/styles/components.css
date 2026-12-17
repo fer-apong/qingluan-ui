@@ -1140,6 +1140,40 @@
 }
 
 /* ============================================================
+   9b. 计数角标（UiCountBadge）
+   ------------------------------------------------------------
+   「角标」不是「标签」：标签（.tag）是状态分类，soft/outline 走
+   语义浅底深字；角标是未读/待办这类「必须一眼看见」的强提示，
+   danger 恒为警示红底 + 白字、双模式同值（--badge-count-bg 固定，
+   语义 main 深色提亮规则不适用于它）。几何：高 18 胶囊，
+   单字符时视觉为圆；字 fs-xs/600。neutral 档收编页签/侧栏的
+   安静计数（灰底灰字 + 等宽数字）。
+   ============================================================ */
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  white-space: nowrap;
+}
+.count-badge--danger {
+  background: var(--badge-count-bg);
+  color: #ffffff;
+}
+.count-badge--neutral {
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-medium);
+}
+
+/* ============================================================
    10. 反馈：空状态 / 加载 / 提示
    ============================================================ */
 
@@ -3481,27 +3515,15 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 
 .tabs__icon { flex: none; }
 
-.tabs__count {
-  flex: none;
-  min-width: 18px;
-  padding: 0 5px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-subtle);
-  color: var(--text-secondary);
-  font-size: var(--fs-xs);
-  font-variant-numeric: tabular-nums;
-  line-height: 18px;
-  text-align: center;
-}
-
-/* 选中的药丸上，计数块要跟着反色，否则灰底灰字在品牌色上糊成一片 */
-.tabs__list--pill .tabs__tab.is-active .tabs__count {
+/* 计数块 = UiCountBadge（tone=neutral）。选中态反色规则继续生效：
+   选中药丸上灰底灰字在品牌色上糊成一片，跟着反色 */
+.tabs__list--pill .tabs__tab.is-active .count-badge {
   background: rgba(255, 255, 255, .22);
   color: var(--text-on-primary);
 }
 
 /* 下划线式选中时计数同样提亮 */
-.tabs__tab[aria-selected="true"] .tabs__count {
+.tabs__tab[aria-selected="true"] .count-badge {
   background: var(--surface-tint-2);
   color: var(--text-on-tint);
 }

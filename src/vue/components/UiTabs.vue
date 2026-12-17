@@ -38,10 +38,11 @@
         <!-- 标签内容：具名插槽 #tab-<id> 优先，否则用 label -->
         <slot v-if="$slots[`tab-${tab.id}`]" :name="`tab-${tab.id}`" />
         <span v-else class="tabs__label">{{ tab.label }}</span>
-        <!-- 计数不能只靠视觉：读屏要念「3 项」而不是干巴巴一个数字 -->
-        <span v-if="tab.count !== undefined" class="tabs__count">
-          {{ tab.count }}<span class="u-sr-only"> 项</span>
-        </span>
+        <!-- 计数不能只靠视觉：读屏要念「3 项」而不是干巴巴一个数字
+             （默认插槽进胶囊配 .u-sr-only，视觉隐藏） -->
+        <UiCountBadge v-if="tab.count !== undefined" :value="tab.count" tone="neutral">
+          <span class="u-sr-only">项</span>
+        </UiCountBadge>
       </button>
     </div>
 
@@ -68,6 +69,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } fro
 import { attachGlide, type GlideHandle } from "../composables/useGlide";
 import { useUiLocale } from "../i18n";
 import UiIcon from "./UiIcon.vue";
+import UiCountBadge from "./UiCountBadge.vue";
 
 /* ============================================================
    UiTabs —— 标签页

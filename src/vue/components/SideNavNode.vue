@@ -33,9 +33,7 @@
     <template v-else>
       <UiIcon v-if="leafIcon" :name="leafIcon" :size="20" />
       <span class="side-nav__text">{{ item.label }}</span>
-      <span v-if="item.badge !== undefined" class="side-nav__badge">
-        {{ item.badge }}
-      </span>
+      <UiCountBadge v-if="item.badge !== undefined" :value="item.badge" tone="neutral" />
     </template>
   </component>
 
@@ -124,6 +122,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import UiIcon from "./UiIcon.vue";
+import UiCountBadge from "./UiCountBadge.vue";
 import UiPopover from "./UiPopover.vue";
 import UiTooltip from "./UiTooltip.vue";
 import SideNavFlyoutItems from "./SideNavFlyoutItems.vue";

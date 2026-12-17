@@ -505,7 +505,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 <!-- gen:inventory:start -->
 <!-- 由 npm run gen:inventory 生成，勿手改。新增组件后重跑。 -->
 
-62 个组件，62 个六段齐全，62 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
+63 个组件，63 个六段齐全，63 个有演示岛。真实清单以 `src/vue/index.ts` 的导出为准，本表由脚本对账。
 
 **表单字段**
 
@@ -580,6 +580,7 @@ node scripts/gen-dev-inventory.mjs --check   # 只校验是否最新（已接入
 | `UiNumberAnimation` | `number-animation.md` | ✓ | ✓ |
 | `UiProgress` | `progress.md` | ✓ | ✓ |
 | `UiBadge` | `badge.md` | ✓ | ✓ |
+| `UiCountBadge` | `count-badge.md` | ✓ | ✓ |
 
 **主题与语言**
 
