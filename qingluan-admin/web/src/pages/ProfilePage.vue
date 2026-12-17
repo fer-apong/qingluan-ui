@@ -250,6 +250,9 @@ onMounted(async () => {
 }
 .profile__block {
   padding-top: var(--space-5);
+  /* 区块底部补呼吸：末尾的右对齐按钮（保存资料/保存偏好）不补就是
+     底边贴着下一区块的分割线压线（走查反馈 2026-12-17） */
+  padding-bottom: var(--space-4);
   border-top: var(--border-width) solid var(--border-subtle);
 }
 .profile__block:first-of-type {
