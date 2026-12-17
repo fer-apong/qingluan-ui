@@ -66,6 +66,14 @@ const page = ref(1);
 const size = 20;
 const unread = ref(0);
 
+/* 选项数组必须是稳定引用（提到组件外）：内联字面量每次父组件重渲染
+   都是新数组，UiSegmented 的 options 深度侦听会触发 jump-cut（move(false)
+   跳切）——把刚起步的滑块飞行动画直接掐死（走查实测 2026-12-17） */
+const BOX_OPTIONS = [
+  { value: "received", label: "收到的" },
+  { value: "sent", label: "我发送的" },
+];
+
 /* 读信弹窗（打开即写强制回执；详情含附件下载） */
 const readOpen = ref(false);
 const reading = ref<MessageDetail | null>(null);
@@ -394,10 +402,7 @@ onMounted(() => {
     <div class="messages__tabs">
       <UiSegmented
         v-model="box"
-        :options="[
-          { value: 'received', label: '收到的' },
-          { value: 'sent', label: '我发送的' },
-        ]"
+        :options="BOX_OPTIONS"
         label="站内信视角"
       >
         <!-- 未读数 = 文字右上角红点角标（铃铛同形态），不再拼括号文字；
