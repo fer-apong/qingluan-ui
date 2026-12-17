@@ -58,14 +58,18 @@ public class UserController {
     public record RolesRequest(java.util.List<String> roleIds) {
     }
 
+    public record BatchStatusRequest(java.util.List<String> ids, String status) {
+    }
+
     @GetMapping
     @PreAuthorize("hasAuthority('page:user')")
     public Map<String, Object> list(@RequestParam(required = false) String keyword,
                                     @RequestParam(required = false) String deptId,
                                     @RequestParam(required = false) String status,
+                                    @RequestParam(required = false) String roleIds,
                                     @RequestParam(defaultValue = "1") long page,
                                     @RequestParam(defaultValue = "20") long size) {
-        return userService.page(keyword, deptId, status, page, size);
+        return userService.page(keyword, deptId, status, roleIds, page, size);
     }
 
     @GetMapping("/{id}")
@@ -113,6 +117,22 @@ public class UserController {
     public Map<String, Object> resetPassword(@PathVariable String id) {
         String initialPassword = userService.resetPassword(id, currentUserId(), actorName());
         return Map.of("initialPassword", initialPassword);
+    }
+
+    @PostMapping("/batch-status")
+    @PreAuthorize("hasAuthority('user:toggle')")
+    public Map<String, Object> batchStatus(@RequestBody BatchStatusRequest body) {
+        if (body == null || body.ids() == null) {
+            throw ApiException.badRequest("VALIDATION_FAILED", "请指定要变更的用户");
+        }
+        return userService.batchStatus(body.ids(), body.status(), currentUserId(), actorName());
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('user:delete')")
+    public ResponseEntity<Void> deleteUser(@PathVariable String id) {
+        userService.delete(id, currentUserId(), actorName());
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}/roles")

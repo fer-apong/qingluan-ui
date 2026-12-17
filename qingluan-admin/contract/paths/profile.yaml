@@ -15,7 +15,7 @@ profile:
                 - $ref: "../components.yaml#/components/schemas/Me"
                 - type: object
                   properties:
-                    avatarFileId: { type: string, nullable: true }
+                    avatarFileId: { type: [string, "null"] }
       "401":
         $ref: "../components.yaml#/components/responses/Unauthorized"
   put:

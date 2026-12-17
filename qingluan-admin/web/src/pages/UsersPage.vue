@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import {
-  UiBadge, UiDataTable, UiDrawer, UiIcon, UiInput, UiModal,
+  UiBadge, UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal,
   UiPageHead, UiPagination, UiPopover, UiTree,
 } from "ui-standards";
 import type { DataTableColumn, PopoverEntry, TreeItem, TreeKey } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
+import { useViewport } from "@/composables/useViewport";
 
 /**
  * 用户管理（列表型 · 左树右表）：组织树选部门（含下级），右表筛选
@@ -53,6 +54,7 @@ function asRow(row: Record<string, unknown>): UserRow {
 /* 按钮级权限门（此前缺失：page:user 进页后 user:add 未判断，
    后端虽兜底、前端按钮不该亮）。行内其余动作按钮的补门随后续轮次。 */
 const auth = useAuthStore();
+const { isWide } = useViewport();
 const canAdd = computed(() => auth.hasPermission("user:add"));
 
 const rawTree = ref<DeptNode[]>([]);
@@ -61,7 +63,7 @@ const keyword = ref("");
 const rows = ref<UserRow[]>([]);
 const total = ref(0);
 const page = ref(1);
-const size = 20;
+const size = ref(20);
 const loading = ref(false);
 const message = ref("");
 
@@ -82,15 +84,17 @@ const resetting = ref(false);
 const allRoles = ref<Role[]>([]);
 const depts = ref<Map<string, DeptNode>>(new Map());
 
-const columns: DataTableColumn[] = [
+/* 操作列宽度随形态走：大屏直出三枚钮（110px）/ 中屏 ⋮（72px）；
+   状态列固定宽度防 tag 被挤压换行 */
+const columns = computed<DataTableColumn[]>(() => [
   { key: "displayName", label: "姓名" },
   { key: "username", label: "登录名" },
   { key: "deptPath", label: "部门" },
-  { key: "position", label: "岗位" },
+  { key: "position", label: "岗位", width: "80px" },
   { key: "roleNames", label: "角色" },
-  { key: "statusText", label: "状态" },
-  { key: "actions", label: "操作", align: "right", width: "72px" },
-];
+  { key: "statusText", label: "状态", width: "88px" },
+  { key: "actions", label: "操作", align: "right", width: isWide.value ? "110px" : "72px" },
+]);
 
 /* 行操作菜单照「数据列表表格」页的操作列约定收纳进 ⋮（shadcn-admin
    的排版纪律：行内文字按钮排一排既占地又乱）。 */
@@ -158,7 +162,7 @@ async function loadUsers() {
   try {
     const params = new URLSearchParams({
       page: String(page.value),
-      size: String(size),
+      size: String(size.value),
     });
     if (selectedDept.value) {
       params.set("deptId", String(selectedDept.value));
@@ -343,7 +347,30 @@ onMounted(async () => {
             </UiBadge>
           </template>
           <template #cell-actions="{ row }">
+            <!-- 大屏直出动作按钮；中屏收敛 ⋮（断点口径见 useViewport）。
+                 直出钮与菜单共用同一份动作定义（rowActions 的 key），
+                 行为完全一致——只换形态不换逻辑 -->
+            <span v-if="isWide" class="users__row-actions">
+              <UiIconButton icon="edit" label="编辑" size="sm" @click="onRowAction(asRow(row), 'edit')" />
+              <UiIconButton icon="key" label="重置密码" size="sm" @click="onRowAction(asRow(row), 'reset')" />
+              <UiIconButton
+                v-if="asRow(row).status !== 'disabled'"
+                icon="ban"
+                label="停用"
+                tone="danger"
+                size="sm"
+                @click="onRowAction(asRow(row), 'disable')"
+              />
+              <UiIconButton
+                v-else
+                icon="user-check"
+                label="启用"
+                size="sm"
+                @click="onRowAction(asRow(row), 'enable')"
+              />
+            </span>
             <UiPopover
+              v-else
               :items="rowActions(asRow(row))"
               placement="bottom-end"
               class="icon-btn icon-btn--sm"
@@ -357,12 +384,20 @@ onMounted(async () => {
           </template>
         </UiDataTable>
 
-        <UiPagination
-          v-model:page="page"
-          :total-pages="Math.max(1, Math.ceil(total / size))"
-          @update:page="() => void loadUsers()"
-        />
-        <span class="users__pager-total">{{ total }} 人</span>
+        <div class="users__pager">
+          <UiPagination
+            v-model:page="page"
+            v-model:page-size="size"
+            :page-sizes="[10, 20, 50]"
+            :total-pages="Math.max(1, Math.ceil(total / size))"
+            show-jump
+            always
+            label="用户分页"
+            @update:page="() => void loadUsers()"
+            @update:page-size="() => { page = 1; void loadUsers(); }"
+          />
+          <span class="users__pager-total">{{ total }} 人</span>
+        </div>
       </section>
     </div>
 
@@ -373,9 +408,10 @@ onMounted(async () => {
         <UiInput v-model="form.position" label="岗位名片" />
         <label class="users__field-label">角色</label>
         <div v-if="allRoles.length" class="users__roles">
-          <label v-for="role in allRoles" :key="role.id" class="users__role">
-            <input v-model="form.roleIds" type="checkbox" :value="role.id" />
-            {{ role.name }}
+          <label v-for="role in allRoles" :key="role.id" class="choice users__role">
+            <input class="choice__input" v-model="form.roleIds" type="checkbox" :value="role.id" />
+            <span class="choice__mark" aria-hidden="true"></span>
+            <span class="choice__text">{{ role.name }}</span>
           </label>
         </div>
         <p v-else class="users__roles-empty">当前账号无角色清单权限，角色保持不变</p>
@@ -412,6 +448,11 @@ onMounted(async () => {
 .users {
   padding: 24px;
 }
+/* 大屏直出的行操作按钮组（中屏走 ⋮ 收纳） */
+.users__row-actions {
+  display: inline-flex;
+  gap: var(--space-2);
+}
 .users__layout {
   display: grid;
   grid-template-columns: 240px 1fr;
@@ -438,27 +479,28 @@ onMounted(async () => {
   color: var(--color-primary, var(--color-primary));
   cursor: pointer;
   padding: 2px 4px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .users__pager {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 14px;
-  font-size: 13px;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  font-size: var(--fs-sm);
 }
 .users__message {
   border: 1px solid var(--border, var(--border-subtle));
   border-radius: 8px;
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .users__form {
   display: grid;
   gap: 14px;
 }
 .users__field-label {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--text-secondary, var(--text-secondary));
 }
 .users__roles {
@@ -467,7 +509,7 @@ onMounted(async () => {
   flex-wrap: wrap;
 }
 .users__role {
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .users__roles-empty {
   font-size: 12px;
@@ -475,7 +517,9 @@ onMounted(async () => {
   margin: 0;
 }
 .users__reset-password code {
-  font-size: 15px;
+  /* 重置口令是关键信息：界面级顶档 + 等宽字形强化可复制性 */
+  font-size: var(--fs-body);
+  font-family: var(--font-mono);
   background: var(--surface-subtle, var(--surface-subtle));
   padding: 2px 6px;
   border-radius: 6px;

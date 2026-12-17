@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import {
-  UiBadge, UiDataTable, UiDrawer, UiIcon, UiInput, UiModal,
-  UiPageHead, UiPopover, useToast,
+  UiBadge, UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal,
+  UiPageHead, UiPagination, UiPopover, useToast,
 } from "ui-standards";
 import type { DataTableColumn } from "ui-standards";
 import { api } from "@/api/client";
+import { useViewport } from "@/composables/useViewport";
 import { useAuthStore } from "@/stores/auth";
 
 /**
@@ -18,6 +19,7 @@ import { useAuthStore } from "@/stores/auth";
 const router = useRouter();
 const auth = useAuthStore();
 const toast = useToast();
+const { isWide } = useViewport();
 const can = {
   add: computed(() => auth.hasPermission("role:add")),
   edit: computed(() => auth.hasPermission("role:edit")),
@@ -35,15 +37,28 @@ interface RoleRow {
 
 const rows = ref<RoleRow[]>([]);
 const loading = ref(true);
+/* 客户端分页：角色全量在本地（接口无分页），翻页只做窗口切片 */
+const page = ref(1);
+const size = ref(20);
+const pagedRows = computed(() => {
+  const start = (page.value - 1) * size.value;
+  return rows.value.slice(start, start + size.value);
+});
+const totalPages = computed(() => Math.max(1, Math.ceil(rows.value.length / size.value)));
+/* 行数收缩（末页唯一行被删）后窗口可能越界——钳回最后一页，不留空表 */
+watch(totalPages, (t) => {
+  if (page.value > t) page.value = t;
+});
 
-const columns: DataTableColumn[] = [
+/* 操作列宽度随形态走（同用户管理）：直出 110px / ⋮ 72px */
+const columns = computed<DataTableColumn[]>(() => [
   { key: "name", label: "角色" },
   { key: "description", label: "说明" },
   { key: "permSummary", label: "权限点" },
   { key: "userCount", label: "成员", align: "right", width: "72px" },
   { key: "builtinText", label: "类型", width: "88px" },
-  { key: "actions", label: "操作", align: "right", width: "72px" },
-];
+  { key: "actions", label: "操作", align: "right", width: isWide.value ? "110px" : "72px" },
+]);
 
 async function loadRoles() {
   loading.value = true;
@@ -157,7 +172,7 @@ onMounted(async () => {
     <UiDataTable
       caption="角色列表"
       :columns="columns"
-      :data="rows"
+      :data="pagedRows"
       row-key="id"
       :loading="loading"
       framed
@@ -170,7 +185,22 @@ onMounted(async () => {
         <span v-else class="roles__muted">自建</span>
       </template>
       <template #cell-actions="{ row }">
+        <!-- 大屏直出动作按钮；中屏收敛 ⋮（断点口径见 useViewport，与用户管理同款） -->
+        <span v-if="isWide" class="roles__row-actions">
+          <UiIconButton icon="shield" label="权限配置" size="sm" @click="onRowAction(asRow(row), 'permissions')" />
+          <UiIconButton icon="edit" label="编辑信息" size="sm" @click="onRowAction(asRow(row), 'edit')" />
+          <UiIconButton
+            icon="trash"
+            label="删除"
+            tone="danger"
+            size="sm"
+            :disabled="asRow(row).builtin"
+            :title="asRow(row).builtin ? '内置角色不可删' : '删除'"
+            @click="onRowAction(asRow(row), 'delete')"
+          />
+        </span>
         <UiPopover
+          v-else
           :items="rowMenu(asRow(row))"
           placement="bottom-end"
           class="icon-btn icon-btn--sm"
@@ -183,6 +213,19 @@ onMounted(async () => {
         </UiPopover>
       </template>
     </UiDataTable>
+
+    <!-- 客户端分页：角色全量在本地，翻页只做窗口切片；单页也常驻（每页条数选择） -->
+    <div class="roles__pager">
+      <UiPagination
+        v-model:page="page"
+        v-model:page-size="size"
+        :page-sizes="[10, 20, 50]"
+        :total-pages="totalPages"
+        always
+        label="角色分页"
+        @update:page-size="() => { page = 1; }"
+      />
+    </div>
 
     <!-- 信息抽屉：角色名 / 说明；权限点在整页「角色权限」配置 -->
     <UiDrawer
@@ -219,6 +262,17 @@ onMounted(async () => {
 <style scoped>
 .roles {
   padding: var(--space-4) 0 var(--space-6);
+}
+/* 大屏直出的行操作按钮组（中屏走 ⋮ 收纳，与用户管理同款） */
+.roles__row-actions {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+/* 客户端分页：表格下方居右 */
+.roles__pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
 }
 .roles__muted {
   font-size: var(--fs-ui);

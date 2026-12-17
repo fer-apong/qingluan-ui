@@ -230,7 +230,7 @@ function navigateAfterLogin() {
   border-radius: 8px;
   background: var(--surface-tint, var(--surface-subtle));
   color: var(--text-body);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.6;
 }
 .login__captcha {
@@ -241,7 +241,7 @@ function navigateAfterLogin() {
 .login__error {
   margin: 0;
   color: var(--color-error-main);
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .login__hint {
   margin-top: 24px;
@@ -250,7 +250,7 @@ function navigateAfterLogin() {
 }
 .login__hint-title {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 .login__hint-list {
@@ -272,7 +272,7 @@ function navigateAfterLogin() {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--text-body);
 }
 .login__hint-roles {

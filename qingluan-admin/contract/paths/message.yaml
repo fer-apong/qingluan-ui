@@ -99,13 +99,27 @@ receipts:
       - { name: id, in: path, required: true, schema: { type: string } }
     responses:
       "200":
-        description: 回执名单
+        description: 回执名单与消息原文（撑起详情弹窗：原文 / 附件 / 回执三段式）
         content:
           application/json:
             schema:
               type: object
               required: [read, unread]
               properties:
+                message:
+                  type: object
+                  description: 消息原文块——发件人核对「自己发了什么」
+                  properties:
+                    text: { type: string }
+                    sentAt: { type: string }
+                    attachments:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          id: { type: string }
+                          name: { type: string }
+                          size: { type: integer }
                 read:
                   type: array
                   items:
@@ -161,6 +175,6 @@ directory:
               properties:
                 depts:
                   type: array
-                  items: { $ref: "#/components/schemas/DirectoryDept" }
+                  items: { $ref: "../components.yaml#/components/schemas/DirectoryDept" }
       "401":
         $ref: "../components.yaml#/components/responses/Unauthorized"

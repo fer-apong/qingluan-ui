@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import {
-  UiAvatar, UiBrandPicker, UiDarkModeToggle, UiInput, UiPageHead,
+  UiAvatar, UiBrandPicker, UiDarkModeToggle, UiInput, UiPageHead, useToast,
 } from "ui-standards";
 import { THEME_PRESETS, BRAND_ATTRIBUTE } from "ui-standards";
 import { api, ApiError } from "@/api/client";
@@ -15,6 +15,7 @@ import { useAuthStore } from "@/stores/auth";
  * 401 统一出口带回登录页。
  */
 const auth = useAuthStore();
+const toast = useToast();
 const router = useRouter();
 
 /* ---------- 资料 ---------- */
@@ -48,11 +49,13 @@ async function loadProfile() {
 
 async function saveProfile() {
   savingProfile.value = true;
-  profileMessage.value = "";
   try {
     await api.put("/profile", { displayName: displayName.value, position: position.value });
-    profileMessage.value = "资料已更新";
     await auth.ensureMe();
+    /* 装配约定「反馈一律 toast」 */
+    toast.success("资料已更新");
+  } catch (e) {
+    toast.error(e instanceof ApiError ? e.message : "保存失败，请稍后重试");
   } finally {
     savingProfile.value = false;
   }
@@ -64,7 +67,6 @@ async function onAvatarPicked(event: Event) {
   const file = input.files?.[0];
   if (!file) return;
   uploadingAvatar.value = true;
-  profileMessage.value = "";
   try {
     const form = new FormData();
     form.append("file", file);
@@ -72,7 +74,10 @@ async function onAvatarPicked(event: Event) {
     await api.put("/profile/avatar", { fileId: ref0.id });
     avatarFileId.value = ref0.id;
     avatarVersion.value += 1;
-    profileMessage.value = "头像已更新";
+    /* 装配约定「反馈一律 toast」 */
+    toast.success("头像已更新");
+  } catch (e) {
+    toast.error(e instanceof ApiError ? e.message : "头像上传失败");
   } finally {
     uploadingAvatar.value = false;
     input.value = "";
@@ -95,17 +100,16 @@ function primaryNow() {
 }
 
 const savingPref = ref(false);
-const prefMessage = ref("");
 
 async function savePreference() {
   savingPref.value = true;
-  prefMessage.value = "";
   try {
     await api.put("/profile/preference", {
       colorMode: colorModeNow(),
       primary: primaryNow(),
     });
-    prefMessage.value = "偏好已保存，下次登录自动应用";
+    /* 装配约定「反馈一律 toast」：操作成功走 toast */
+    toast.success("偏好已保存，下次登录自动应用");
   } finally {
     savingPref.value = false;
   }
@@ -180,7 +184,6 @@ onMounted(async () => {
         <UiInput v-model="position" label="岗位名片" />
       </div>
       <div class="profile__actions">
-        <span v-if="profileMessage" class="profile__message">{{ profileMessage }}</span>
         <button
           class="btn btn--primary btn--sm"
           type="button"
@@ -205,7 +208,6 @@ onMounted(async () => {
         </div>
       </div>
       <div class="profile__actions">
-        <span v-if="prefMessage" class="profile__message">{{ prefMessage }}</span>
         <button
           class="btn btn--outline btn--sm"
           type="button"
@@ -250,6 +252,9 @@ onMounted(async () => {
 }
 .profile__block {
   padding-top: var(--space-5);
+  /* 区块底部补呼吸：末尾的右对齐按钮（保存资料/保存偏好）不补就是
+     底边贴着下一区块的分割线压线（走查反馈 2026-12-17） */
+  padding-bottom: var(--space-4);
   border-top: var(--border-width) solid var(--border-subtle);
 }
 .profile__block:first-of-type {

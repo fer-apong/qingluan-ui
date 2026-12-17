@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import {
-  UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiSegmented, UiTextarea, UiTree, useToast,
+  UiCountBadge, UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiPagination, UiSegmented, UiTextarea, UiTree, useToast,
 } from "ui-standards";
 import type { TreeItem } from "ui-standards";
 import { api } from "@/api/client";
@@ -49,15 +49,30 @@ function asRow(row: Record<string, unknown>): MessageRow {
 
 const box = ref<"received" | "sent">("received");
 /* 视角切换必须重新拉数据：v-model 只换模板分支，表格还挂着上一个视角的行 */
-watch(box, () => {
+const renderedBox = ref<"received" | "sent">("received");
+watch(box, (v) => {
   page.value = 1;
-  void loadBox();
+  /* ⚠️ 表格换模板是同步重活，与滑块飞行同帧执行会吃掉全部过渡帧
+     （实测主线程被堵 ~900ms，滑块瞬跳、滑动动效肉眼不可见）——
+     数据拉取与模板切换统一延迟到滑行结束后一并上屏 */
+  window.setTimeout(() => {
+    renderedBox.value = v;
+    void loadBox();
+  }, 900);
 });
 const rows = ref<MessageRow[]>([]);
 const total = ref(0);
 const page = ref(1);
-const size = 20;
+const size = ref(20);
 const unread = ref(0);
+
+/* 选项数组必须是稳定引用（提到组件外）：内联字面量每次父组件重渲染
+   都是新数组，UiSegmented 的 options 深度侦听会触发 jump-cut（move(false)
+   跳切）——把刚起步的滑块飞行动画直接掐死（走查实测 2026-12-17） */
+const BOX_OPTIONS = [
+  { value: "received", label: "收到的" },
+  { value: "sent", label: "我发送的" },
+];
 
 /* 读信弹窗（打开即写强制回执；详情含附件下载） */
 const readOpen = ref(false);
@@ -78,6 +93,12 @@ const receiptsOpen = ref(false);
 const receiptsTitle = ref("");
 const receiptRead = ref<{ displayName: string; readAt: string }[]>([]);
 const receiptUnread = ref<{ displayName: string }[]>([]);
+/* message 块：原文 / 时间 / 附件——发件人核对「自己发了什么」的三段式第一二段 */
+const receiptMessage = ref<{
+  text: string;
+  sentAt: string;
+  attachments: { id: string; name: string; size: number }[];
+} | null>(null);
 
 /* 发送对象：部门树 + 各部门直属人员（目录接口与 page:user 解耦） */
 interface DirectoryUser {
@@ -196,7 +217,7 @@ const sentColumns = [
 ];
 
 async function loadBox() {
-  const params = new URLSearchParams({ box: box.value, page: String(page.value), size: String(size) });
+  const params = new URLSearchParams({ box: box.value, page: String(page.value), size: String(size.value) });
   const body = await api.get<{ list: MessageRow[]; total: number }>(`/messages?${params}`);
   rows.value = body.list.map((row) => ({
     ...row,
@@ -220,11 +241,15 @@ async function openRead(row: MessageRow) {
 
 async function openReceipts(row: MessageRow) {
   try {
-    const result = await api.get<{ read: { displayName: string; readAt: string }[]; unread: { displayName: string }[] }>(
-      `/messages/${row.id}/receipts`);
+    const result = await api.get<{
+      message: { text: string; sentAt: string; attachments: { id: string; name: string; size: number }[] };
+      read: { displayName: string; readAt: string }[];
+      unread: { displayName: string }[];
+    }>(`/messages/${row.id}/receipts`);
+    receiptMessage.value = result.message;
     receiptRead.value = result.read;
     receiptUnread.value = result.unread;
-    receiptsTitle.value = `回执名单（已读 ${result.read.length} / 未读 ${result.unread.length}）`;
+    receiptsTitle.value = `消息详情（已读 ${result.read.length} / 未读 ${result.unread.length}）`;
     receiptsOpen.value = true;
   } catch (e) {
     /* 装配约定「反馈一律 toast」：静默吞错的表现为「点了没反应」 */
@@ -377,10 +402,7 @@ onMounted(() => {
     <div class="messages__tabs">
       <UiSegmented
         v-model="box"
-        :options="[
-          { value: 'received', label: '收到的' },
-          { value: 'sent', label: '我发送的' },
-        ]"
+        :options="BOX_OPTIONS"
         label="站内信视角"
       >
         <!-- 未读数 = 文字右上角红点角标（铃铛同形态），不再拼括号文字；
@@ -388,7 +410,7 @@ onMounted(() => {
         <template #option="{ option }">
           <span class="segmented__label">
             {{ option.label }}
-            <i v-if="option.value === 'received' && unread > 0" class="messages__dot" />
+            <UiCountBadge v-if="option.value === 'received' && unread > 0" dot class="messages__dot-pos" />
           </span>
         </template>
       </UiSegmented>
@@ -396,7 +418,7 @@ onMounted(() => {
 
     <UiDataTable
       framed
-      v-if="box === 'received'"
+      v-if="renderedBox === 'received'"
       caption="收到的消息"
       :columns="receivedColumns"
       :data="rows"
@@ -426,6 +448,22 @@ onMounted(() => {
         </button>
       </template>
     </UiDataTable>
+
+    <!-- 翻页（双视角共用一份数据状态）：复杂格式（页码 + 每页条数 + 跳页），
+         表格下方居右；always = 单页时保留「每页条数」选择器 -->
+    <div class="messages__pager">
+      <UiPagination
+        v-model:page="page"
+        v-model:page-size="size"
+        :page-sizes="[10, 20, 50]"
+        :total-pages="Math.max(1, Math.ceil(total / size))"
+        show-jump
+        always
+        label="站内信分页"
+        @update:page="() => void loadBox()"
+        @update:page-size="() => { page = 1; void loadBox(); }"
+      />
+    </div>
 
     <!-- 消息详情：居中 Modal（正对内容平视），打开即写强制回执 -->
     <UiModal v-model:open="readOpen" title="消息详情" size="md" ok-text="关闭" cancel-text="">
@@ -495,13 +533,15 @@ onMounted(() => {
               />
             </div>
             <div class="messages__picker-users">
-              <label v-for="u in visibleUsers" :key="u.id" class="messages__recipient">
+              <label v-for="u in visibleUsers" :key="u.id" class="choice messages__recipient">
                 <input
+                  class="choice__input"
                   type="checkbox"
                   :checked="sendRecipients.includes(u.id)"
                   @change="toggleUser(u.id)"
                 />
-                {{ u.displayName }}<span class="messages__meta">（{{ u.username }}）</span>
+                <span class="choice__mark" aria-hidden="true"></span>
+                <span class="choice__text">{{ u.displayName }}<span class="messages__meta">（{{ u.username }}）</span></span>
               </label>
               <p v-if="!visibleUsers.length" class="messages__meta">该部门暂无人员</p>
             </div>
@@ -523,18 +563,46 @@ onMounted(() => {
 
     <!-- 回执弹窗（挂在每条已发消息上） -->
     <UiModal v-model:open="receiptsOpen" :title="receiptsTitle" ok-text="关闭" cancel-text="">
-      <h4 class="messages__receipt-title">已读（{{ receiptRead.length }}）</h4>
-      <ul class="messages__receipt-list">
-        <li v-for="item in receiptRead" :key="item.displayName">
-          {{ item.displayName }}<span class="messages__meta">（{{ item.readAt }}）</span>
-        </li>
-        <li v-if="!receiptRead.length">暂无</li>
-      </ul>
-      <h4 class="messages__receipt-title">未读（{{ receiptUnread.length }}）</h4>
-      <ul class="messages__receipt-list">
-        <li v-for="item in receiptUnread" :key="item.displayName">{{ item.displayName }}</li>
-        <li v-if="!receiptUnread.length">暂无</li>
-      </ul>
+      <!-- 三段式：信息内容 / 附件列表 / 回执名单，段间分割线明确切分
+           ——发件人一次看全「发了什么 + 谁看了」（走查裁定 2026-12-16） -->
+      <template v-if="receiptMessage">
+        <p class="messages__detail-meta">发送于 {{ (receiptMessage.sentAt ?? "").replace("T", " ").slice(0, 16) }}</p>
+        <hr class="messages__divider" />
+        <p class="messages__text">{{ receiptMessage.text }}</p>
+        <template v-if="receiptMessage.attachments?.length">
+          <h4 class="messages__attach-title">附件（{{ receiptMessage.attachments.length }}）</h4>
+          <ul class="messages__attach-list">
+            <li v-for="a in receiptMessage.attachments" :key="a.id">
+              <button class="messages__file" type="button" @click="downloadAttachment(a)">
+                <UiIcon name="paperclip" :size="16" />
+                <span>{{ a.name }}</span>
+                <span class="messages__meta">{{ fmtSize(a.size) }}</span>
+              </button>
+            </li>
+          </ul>
+        </template>
+        <p v-else class="messages__meta">无附件</p>
+        <hr class="messages__divider" />
+        <h4 class="messages__receipt-title">已读（{{ receiptRead.length }}）</h4>
+        <div class="messages__receipt-chips">
+          <span
+            v-for="item in receiptRead"
+            :key="item.displayName"
+            class="messages__receipt-chip"
+            :title="'已读于 ' + (item.readAt ?? '').replace('T', ' ').slice(0, 16)"
+          >{{ item.displayName }}</span>
+          <span v-if="!receiptRead.length" class="messages__meta">暂无</span>
+        </div>
+        <h4 class="messages__receipt-title">未读（{{ receiptUnread.length }}）</h4>
+        <div class="messages__receipt-chips">
+          <span
+            v-for="item in receiptUnread"
+            :key="item.displayName"
+            class="messages__receipt-chip messages__receipt-chip--unread"
+          >{{ item.displayName }}</span>
+          <span v-if="!receiptUnread.length" class="messages__meta">暂无</span>
+        </div>
+      </template>
     </UiModal>
 
     <!-- 删除二次确认：误触代价 = 收件人不可再查看 -->
@@ -564,14 +632,12 @@ onMounted(() => {
 .messages__tabs :deep(.segmented__label) {
   position: relative;
 }
-.messages__dot {
+.messages__dot-pos {
+  /* 定位归装配层；视觉（大小/底色/圆角）全交 UiCountBadge dot ——
+     v3.13.1 收编手搓红点（装配层不再自造点样式） */
   position: absolute;
   top: -3px;
   right: -9px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-error-main);
 }
 
 /* 读信文字：hover 品牌色提示可点（触发不明显 → 光标语义补足） */
@@ -605,6 +671,8 @@ onMounted(() => {
 .messages__divider {
   border: 0;
   border-top: var(--border-width) solid var(--border-subtle);
+  /* 全站 reset 清掉了 hr 默认边距——不补回来就贴着内容，三段式全挤在一起 */
+  margin: var(--space-4) 0;
 }
 .messages__text {
   white-space: pre-wrap;
@@ -707,16 +775,51 @@ onMounted(() => {
   font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
+/* 回执 chip 流：成排小胶囊代替一人一行——人多时流式换行 + 限高滚动，
+   弹窗高度恒定（走查裁定 2026-12-16：chip 流方案 A） */
+.messages__receipt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-height: 180px;
+  overflow-y: auto;
+}
+.messages__receipt-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+.messages__receipt-chip--unread::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--badge-count-bg);
+  margin-right: var(--space-2);
+}
 .messages__receipt-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
+/* 翻页：表格下方居右（走查裁定 2026-12-17） */
+.messages__pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
+}
+
 /* 消息详情 Modal */
 .messages__detail-meta {
-  color: var(--text-secondary);
-  font-size: var(--fs-ui);
+  /* 元信息刻意弱化：muted 档 + 小一号——「想看能看清，不注意看不到」
+     （走查裁定 2026-12-17）；发送时间与收件视角的「来自」行同用此档 */
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
 }
 .messages__attach-title {
   margin: var(--space-4) 0 var(--space-2);

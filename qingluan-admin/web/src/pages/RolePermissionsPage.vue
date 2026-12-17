@@ -285,13 +285,16 @@ async function save(): Promise<void> {
               :key="page.path"
               class="roleperm__page-row"
             >
-              <input
-                type="checkbox"
-                :checked="checkStateOf(leavesOfNode.get(page.path) ?? []) === 'on'"
-                :indeterminate="checkStateOf(leavesOfNode.get(page.path) ?? []) === 'some'"
-                :aria-label="`整页授权：${page.title}`"
-                @change="toggleScope(leavesOfNode.get(page.path) ?? [])"
-              />
+              <label class="choice" :aria-label="`整页授权：${page.title}`">
+                <input
+                  class="choice__input"
+                  type="checkbox"
+                  :checked="checkStateOf(leavesOfNode.get(page.path) ?? []) === 'on'"
+                  :indeterminate="checkStateOf(leavesOfNode.get(page.path) ?? []) === 'some'"
+                  @change="toggleScope(leavesOfNode.get(page.path) ?? [])"
+                />
+                <span class="choice__mark" aria-hidden="true"></span>
+              </label>
               <button type="button" class="roleperm__page-link" @click="selectedId = page.path">
                 {{ page.title }}
               </button>
@@ -308,13 +311,15 @@ async function save(): Promise<void> {
 
             <template v-if="selectedPage.permission">
               <h3 class="roleperm__section-title">页面权限</h3>
-              <label class="roleperm__action-row">
+              <label class="choice roleperm__action-row">
                 <input
+                  class="choice__input"
                   type="checkbox"
                   :checked="leafSelected.has(selectedPage.permission)"
                   @change="toggleScope([selectedPage.permission])"
                 />
-                <span>页面访问</span>
+                <span class="choice__mark" aria-hidden="true"></span>
+                <span class="choice__text">页面访问</span>
                 <span class="roleperm__hint">{{ selectedPage.permission }}</span>
               </label>
             </template>
@@ -326,14 +331,16 @@ async function save(): Promise<void> {
                 <label
                   v-for="action in selectedPage.actions"
                   :key="action.permission"
-                  class="roleperm__action-row"
+                  class="choice roleperm__action-row"
                 >
                   <input
+                    class="choice__input"
                     type="checkbox"
                     :checked="leafSelected.has(action.permission)"
                     @change="toggleScope([action.permission])"
                   />
-                  <span>{{ action.label }}</span>
+                  <span class="choice__mark" aria-hidden="true"></span>
+                  <span class="choice__text">{{ action.label }}</span>
                   <span class="roleperm__hint">{{ action.permission }}</span>
                 </label>
               </div>

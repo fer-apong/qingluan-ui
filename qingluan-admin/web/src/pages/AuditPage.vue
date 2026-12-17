@@ -35,7 +35,7 @@ const tab = ref<"logins" | "changes">("logins");
 const keyword = ref("");
 const resultFilter = ref<(string | number)[]>([]);
 const page = ref(1);
-const size = 20;
+const size = ref(20);
 const total = ref(0);
 const rows = ref<LoginLog[] | ChangeLog[]>([]);
 const loading = ref(true);
@@ -67,7 +67,7 @@ async function load() {
     if (tab.value === "logins") {
       const params = new URLSearchParams({
         page: String(page.value),
-        size: String(size),
+        size: String(size.value),
       });
       if (keyword.value.trim()) {
         params.set("keyword", keyword.value.trim());
@@ -85,7 +85,7 @@ async function load() {
     } else {
       const params = new URLSearchParams({
         page: String(page.value),
-        size: String(size),
+        size: String(size.value),
       });
       if (keyword.value.trim()) {
         params.set("keyword", keyword.value.trim());
@@ -195,17 +195,31 @@ onMounted(async () => {
       </template>
     </UiDataTable>
 
-    <UiPagination
-      v-model:page="page"
-      :total-pages="Math.max(1, Math.ceil(total / size))"
-      @update:page="() => void load()"
-    />
+    <div class="audit__pager">
+      <UiPagination
+        v-model:page="page"
+        v-model:page-size="size"
+        :page-sizes="[10, 20, 50]"
+        :total-pages="Math.max(1, Math.ceil(total / size))"
+        show-jump
+        always
+        label="审计分页"
+        @update:page="() => void load()"
+        @update:page-size="() => { page = 1; void load(); }"
+      />
+    </div>
   </main>
 </template>
 
 <style scoped>
 .audit {
   padding: var(--space-4) 0 var(--space-6);
+}
+/* 翻页：表格下方居右（走查裁定 2026-12-17） */
+.audit__pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
 }
 .audit__toolbar {
   display: flex;

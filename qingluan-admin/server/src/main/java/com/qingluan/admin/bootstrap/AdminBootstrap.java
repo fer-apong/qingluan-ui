@@ -54,8 +54,8 @@ public class AdminBootstrap implements ApplicationRunner {
         }
 
         String password = com.qingluan.admin.common.RandomPasswords.generate();
-        jdbc.update("UPDATE users SET password_hash = ?, must_change_password = TRUE "
-                        + "WHERE username = 'admin'",
+        jdbc.update("UPDATE users SET password_hash = ?, must_change_password = TRUE, "
+                        + "is_system = TRUE WHERE username = 'admin'",
                 passwordEncoder.encode(password));
 
         Files.createDirectories(Path.of(passwordFile).getParent());

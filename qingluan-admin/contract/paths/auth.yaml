@@ -6,6 +6,7 @@ login:
     description: |
       公开接口。失败限流防暴力破解；验证码开关开启时必带验证码字段；
       同账号新登录挤掉旧会话（单会话策略）。成功返回会话 cookie（QL_SESSION）。
+    security: []
     requestBody:
       required: true
       content:
@@ -75,6 +76,7 @@ captcha:
     operationId: getCaptcha
     summary: 图形验证码（一次性）
     description: 公开接口。验证码开关关闭时前端不调用；端点始终存在。
+    security: []
     responses:
       "200":
         description: 验证码
@@ -90,6 +92,7 @@ demoHint:
       公开接口。**仅 demo 模式存在此端点，交付版 404**。返回可登录的
       演示账号与其固定演示口令；初始管理员不在此列（口令首启随机生成，
       见启动窗口输出或 data/admin-password.txt）。
+    security: []
     responses:
       "200":
         description: 演示账号与固定口令

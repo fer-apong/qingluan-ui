@@ -13,6 +13,10 @@ users:
       - { $ref: "../components.yaml#/components/parameters/Keyword" }
       - { name: deptId, in: query, schema: { type: string }, description: 按部门过滤（含下级） }
       - { name: status, in: query, schema: { type: string, enum: [enabled, disabled] } }
+      - name: roleIds
+        in: query
+        description: 按角色过滤（多选 OR，逗号分隔，如 roleIds=a,b）
+        schema: { type: string }
     responses:
       "200":
         description: 用户分页
@@ -86,12 +90,35 @@ user:
         content:
           application/json:
             schema: { $ref: "../components.yaml#/components/schemas/User" }
+  delete:
+    tags: [user]
+    operationId: deleteUser
+    summary: 删除系统账号（交棒完成，唯一可删）
+    description: 按钮权限 user:delete。仅 isSystem 账号可删——业务用户无物理删除，请用停用。
+      语义是管理员交棒：先建新的系统管理员，再删 admin。删除 = ghost 化——
+      登录名立即释放（UNIQUE 空出，可新建同名账号）、口令与资料清空、账号永久不可登录；
+      历史站内信与审计引用完整保留（发送人 / 操作人显示为「已删除的系统账号」）。
+      409 USER_DELETE_FORBIDDEN：目标不是系统账号；
+      409 LAST_ADMIN：删除后「启用且拥有 page:user 的账号」归零。
+      删除即作废该账号全部会话；操作计入审计。
+    security: [{ sessionCookie: [] }]
+    x-permission: user:delete
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    responses:
+      "204": { description: 已删除 }
+      "404":
+        $ref: "../components.yaml#/components/responses/NotFound"
+      "409":
+        $ref: "../components.yaml#/components/responses/Conflict"
 status:
   put:
     tags: [user]
     operationId: setUserStatus
     summary: 启用 / 停用（无物理删除）
     description: 按钮权限 user:toggle。停用即作废该用户全部会话。
+      409 LAST_ADMIN：停用后「启用且拥有 page:user 的账号」将归零（自救账号防线）；
+      400 USER_SELF_OPERATION：不能停用自己。系统账号（isSystem）不可停用。
     security: [{ sessionCookie: [] }]
     x-permission: user:toggle
     parameters:
@@ -111,6 +138,10 @@ status:
         content:
           application/json:
             schema: { $ref: "../components.yaml#/components/schemas/User" }
+      "409":
+        $ref: "../components.yaml#/components/responses/Conflict"
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"
 passwordReset:
   put:
     tags: [user]
@@ -137,6 +168,8 @@ roles:
     operationId: assignRoles
     summary: 给用户分配角色
     description: 按钮权限 user:assignRole。角色变更即作废该用户全部会话。
+      409 LAST_ADMIN：变更后该用户不再拥有 page:user，且其他「启用且拥有 page:user 的账号」归零（自救账号防线）；
+      400 USER_SELF_OPERATION：不能修改自己的角色。
     security: [{ sessionCookie: [] }]
     x-permission: user:assignRole
     parameters:
@@ -158,3 +191,44 @@ roles:
         content:
           application/json:
             schema: { $ref: "../components.yaml#/components/schemas/User" }
+      "409":
+        $ref: "../components.yaml#/components/responses/Conflict"
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"
+batchStatus:
+  post:
+    tags: [user]
+    operationId: batchSetUserStatus
+    summary: 批量启用 / 停用
+    description: 按钮权限 user:toggle（与单条同权限点）。单事务全成或全败；逐用户各记一条审计（actor 相同、target 各异）。
+      409 LAST_ADMIN：ids 中包含最后一个「启用且拥有 page:user」的账号且 status=disabled；
+      400 USER_SELF_OPERATION：ids 包含操作者自己（整批拒绝）。
+    security: [{ sessionCookie: [] }]
+    x-permission: user:toggle
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [ids, status]
+            properties:
+              ids:
+                type: array
+                minItems: 1
+                items: { type: string }
+              status: { type: string, enum: [enabled, disabled] }
+    responses:
+      "200":
+        description: 已批量变更
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [updated]
+              properties:
+                updated: { type: integer, description: 变更条数 }
+      "409":
+        $ref: "../components.yaml#/components/responses/Conflict"
+      "400":
+        $ref: "../components.yaml#/components/responses/BadRequest"

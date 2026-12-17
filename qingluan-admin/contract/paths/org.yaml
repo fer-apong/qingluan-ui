@@ -61,7 +61,7 @@ dept:
             type: object
             properties:
               name: { type: string }
-              parentId: { type: string, nullable: true }
+              parentId: { type: [string, "null"] }
               sortOrder: { type: integer }
     responses:
       "200":

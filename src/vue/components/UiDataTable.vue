@@ -71,7 +71,11 @@
       </table>
     </div>
 
-    <UiEmpty v-else :title="t('table.empty')" />
+    <!-- 空态：默认「暂无数据」；#empty 整体替换（自定义图标 / 文案 / 动作）——
+        「过滤后没人」和「搜索无结果」是两种空态，文案与引导动作不同 -->
+    <slot v-else name="empty">
+      <UiEmpty :title="t('table.empty')" />
+    </slot>
 
     <UiPagination
       v-if="paginated && rows.length"

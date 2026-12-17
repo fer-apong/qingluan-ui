@@ -80,7 +80,10 @@ components:
           type: array
           items: { $ref: "#/components/schemas/RoleRef" }
         createdAt: { type: string, format: date-time }
-        lastLoginAt: { type: string, format: date-time, nullable: true }
+        lastLoginAt: { type: [string, "null"], format: date-time }
+        isSystem:
+          type: boolean
+          description: 系统账号（首启发放的 admin）。列表可辨识、操作受限：只可删除（交棒完成语义），不可停用 / 编辑 / 重置口令。
 
     UserCreate:
       type: object
@@ -128,7 +131,7 @@ components:
       required: [id, name, path]
       properties:
         id: { type: string }
-        parentId: { type: string, nullable: true }
+        parentId: { type: [string, "null"] }
         name: { type: string }
         path:
           type: string
@@ -172,9 +175,8 @@ components:
           items: { $ref: "#/components/schemas/FileRef" }
         sentAt: { type: string, format: date-time }
         readAt:
-          type: string
+          type: [string, "null"]
           format: date-time
-          nullable: true
           description: 收件视角：本人已读时间
         readCount:
           type: integer
@@ -281,6 +283,25 @@ components:
           type: boolean
           description: 首登强制改密标记（存库；重启丢会话不丢标记）
 
+    DirectoryDept:
+      type: object
+      required: [id, name, users, children]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        users:
+          type: array
+          items:
+            type: object
+            required: [id, displayName, username]
+            properties:
+              id: { type: string }
+              displayName: { type: string }
+              username: { type: string }
+        children:
+          type: array
+          items: { $ref: "#/components/schemas/DirectoryDept" }
+
   responses:
     Unauthorized:
       description: 未登录或会话已作废
@@ -302,6 +323,11 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: 业务冲突（message 中文给原因与修法；错误码见各接口 description）
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
 
   parameters:
     Page:
@@ -320,21 +346,3 @@ components:
       name: keyword
       in: query
       schema: { type: string }
-    DirectoryDept:
-      type: object
-      required: [id, name, users, children]
-      properties:
-        id: { type: string }
-        name: { type: string }
-        users:
-          type: array
-          items:
-            type: object
-            required: [id, displayName, username]
-            properties:
-              id: { type: string }
-              displayName: { type: string }
-              username: { type: string }
-        children:
-          type: array
-          items: { $ref: "#/components/schemas/DirectoryDept" }

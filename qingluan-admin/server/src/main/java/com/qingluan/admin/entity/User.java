@@ -20,12 +20,16 @@ public class User {
     /** enabled / disabled */
     private String status;
     private String avatarFileId;
+    /** 系统账号（首启发放的 admin）：只可删除交棒，不可停用 / 编辑 / 重置 */
+    private Boolean isSystem;
     private String prefColorMode;
     private String prefPrimaryKind;
     private String prefPresetId;
     private String prefCustomColor;
     private LocalDateTime createdAt;
     private LocalDateTime lastLoginAt;
+    /** 非空 = 已 ghost 化（删除系统账号）：登录名已释放、永久不可登录，列表与详情不再可见 */
+    private LocalDateTime deletedAt;
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
@@ -43,6 +47,8 @@ public class User {
     public void setPosition(String position) { this.position = position; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public Boolean getIsSystem() { return isSystem; }
+    public void setIsSystem(Boolean isSystem) { this.isSystem = isSystem; }
     public String getAvatarFileId() { return avatarFileId; }
     public void setAvatarFileId(String avatarFileId) { this.avatarFileId = avatarFileId; }
     public String getPrefColorMode() { return prefColorMode; }
@@ -57,4 +63,6 @@ public class User {
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getLastLoginAt() { return lastLoginAt; }
     public void setLastLoginAt(LocalDateTime lastLoginAt) { this.lastLoginAt = lastLoginAt; }
+    public LocalDateTime getDeletedAt() { return deletedAt; }
+    public void setDeletedAt(LocalDateTime deletedAt) { this.deletedAt = deletedAt; }
 }
