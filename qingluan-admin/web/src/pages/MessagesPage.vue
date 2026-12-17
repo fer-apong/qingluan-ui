@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import {
-  UiCountBadge, UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiSegmented, UiTextarea, UiTree, useToast,
+  UiCountBadge, UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiPagination, UiSegmented, UiTextarea, UiTree, useToast,
 } from "ui-standards";
 import type { TreeItem } from "ui-standards";
 import { api } from "@/api/client";
@@ -63,7 +63,7 @@ watch(box, (v) => {
 const rows = ref<MessageRow[]>([]);
 const total = ref(0);
 const page = ref(1);
-const size = 20;
+const size = ref(20);
 const unread = ref(0);
 
 /* 选项数组必须是稳定引用（提到组件外）：内联字面量每次父组件重渲染
@@ -217,7 +217,7 @@ const sentColumns = [
 ];
 
 async function loadBox() {
-  const params = new URLSearchParams({ box: box.value, page: String(page.value), size: String(size) });
+  const params = new URLSearchParams({ box: box.value, page: String(page.value), size: String(size.value) });
   const body = await api.get<{ list: MessageRow[]; total: number }>(`/messages?${params}`);
   rows.value = body.list.map((row) => ({
     ...row,
@@ -448,6 +448,22 @@ onMounted(() => {
         </button>
       </template>
     </UiDataTable>
+
+    <!-- 翻页（双视角共用一份数据状态）：复杂格式（页码 + 每页条数 + 跳页），
+         表格下方居右；always = 单页时保留「每页条数」选择器 -->
+    <div class="messages__pager">
+      <UiPagination
+        v-model:page="page"
+        v-model:page-size="size"
+        :page-sizes="[10, 20, 50]"
+        :total-pages="Math.max(1, Math.ceil(total / size))"
+        show-jump
+        always
+        label="站内信分页"
+        @update:page="() => void loadBox()"
+        @update:page-size="() => { page = 1; void loadBox(); }"
+      />
+    </div>
 
     <!-- 消息详情：居中 Modal（正对内容平视），打开即写强制回执 -->
     <UiModal v-model:open="readOpen" title="消息详情" size="md" ok-text="关闭" cancel-text="">
@@ -789,6 +805,13 @@ onMounted(() => {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+/* 翻页：表格下方居右（走查裁定 2026-12-17） */
+.messages__pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
 }
 
 /* 消息详情 Modal */

@@ -63,7 +63,7 @@ const keyword = ref("");
 const rows = ref<UserRow[]>([]);
 const total = ref(0);
 const page = ref(1);
-const size = 20;
+const size = ref(20);
 const loading = ref(false);
 const message = ref("");
 
@@ -162,7 +162,7 @@ async function loadUsers() {
   try {
     const params = new URLSearchParams({
       page: String(page.value),
-      size: String(size),
+      size: String(size.value),
     });
     if (selectedDept.value) {
       params.set("deptId", String(selectedDept.value));
@@ -384,12 +384,20 @@ onMounted(async () => {
           </template>
         </UiDataTable>
 
-        <UiPagination
-          v-model:page="page"
-          :total-pages="Math.max(1, Math.ceil(total / size))"
-          @update:page="() => void loadUsers()"
-        />
-        <span class="users__pager-total">{{ total }} 人</span>
+        <div class="users__pager">
+          <UiPagination
+            v-model:page="page"
+            v-model:page-size="size"
+            :page-sizes="[10, 20, 50]"
+            :total-pages="Math.max(1, Math.ceil(total / size))"
+            show-jump
+            always
+            label="用户分页"
+            @update:page="() => void loadUsers()"
+            @update:page-size="() => { page = 1; void loadUsers(); }"
+          />
+          <span class="users__pager-total">{{ total }} 人</span>
+        </div>
       </section>
     </div>
 
@@ -476,8 +484,9 @@ onMounted(async () => {
 .users__pager {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 14px;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
   font-size: var(--fs-sm);
 }
 .users__message {
