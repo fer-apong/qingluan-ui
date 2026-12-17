@@ -89,6 +89,7 @@ export { default as UiNumberAnimation } from "./components/UiNumberAnimation.vue
    只会多一个名字要记。 */
 export { default as UiBadge } from "./components/UiBadge.vue";
 export type { BadgeTone } from "./components/UiBadge.vue";
+export { default as UiCountBadge } from "./components/UiCountBadge.vue";
 export { default as UiSeparator } from "./components/UiSeparator.vue";
 export { default as UiAlert } from "./components/UiAlert.vue";
 export type { AlertTone } from "./components/UiAlert.vue";

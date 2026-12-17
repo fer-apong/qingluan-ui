@@ -3,6 +3,7 @@ import DemoButton from "./DemoButton.vue";
 import DemoAvatar from "./DemoAvatar.vue";
 import DemoCalendar from "./DemoCalendar.vue";
 import DemoCollapse from "./DemoCollapse.vue";
+import DemoCountBadge from "./DemoCountBadge.vue";
 import DemoDataTable from "./DemoDataTable.vue";
 import DemoBlockList from "./DemoBlockList.vue";
 import DemoBlockDetail from "./DemoBlockDetail.vue";
@@ -798,6 +799,11 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "badge-warning": defineComponent({ setup: () => () => h(DemoBadge, { variant: "warning" }) }),
   "badge-error": defineComponent({ setup: () => () => h(DemoBadge, { variant: "error" }) }),
   "badge-info": defineComponent({ setup: () => () => h(DemoBadge, { variant: "info" }) }),
+
+  /* 计数角标：警报红 / 安静中性 / 上限截断 */
+  "count-badge-basic": defineComponent({ setup: () => () => h(DemoCountBadge, { variant: "basic" }) }),
+  "count-badge-neutral": defineComponent({ setup: () => () => h(DemoCountBadge, { variant: "neutral" }) }),
+  "count-badge-max": defineComponent({ setup: () => () => h(DemoCountBadge, { variant: "max" }) }),
 
   "separator-horizontal": defineComponent({
     setup: () => () => h(DemoSeparator, { variant: "horizontal" }),

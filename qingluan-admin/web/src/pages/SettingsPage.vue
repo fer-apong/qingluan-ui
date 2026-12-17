@@ -150,6 +150,7 @@ onMounted(load);
       v-model:open="resetOpen"
       title="恢复初始数据"
       ok-text="确认恢复"
+      ok-type="danger"
       :ok-loading="resetting"
       @ok="doReset"
     >

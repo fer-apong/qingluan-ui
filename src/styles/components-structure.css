@@ -1023,20 +1023,8 @@
   text-overflow: ellipsis;
 }
 
-.side-nav__badge {
-  flex: none;
-  min-width: 18px;
-  padding: 0 5px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-subtle);
-  color: var(--text-secondary);
-  font-size: var(--fs-xs);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  line-height: 18px;
-}
-
-.side-nav__item--active .side-nav__badge {
+/* 计数角标 = UiCountBadge（tone=neutral）；选中项上的反色叠加规则保留 */
+.side-nav__item--active .count-badge {
   /* 选中项本身是实心品牌块，badge 若继续用 --action-primary
      在浅色下就是同一个色，整个融掉。改为「同色系叠加」：底是半透明的
      黑（配白字时）或白（配深字时），字仍是选中项的文字色 ——

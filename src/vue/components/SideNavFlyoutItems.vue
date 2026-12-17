@@ -50,7 +50,7 @@
       >
         <UiIcon v-if="node.icon" :name="node.icon" :size="16" />
         <span class="side-nav__text">{{ node.label }}</span>
-        <span v-if="node.badge !== undefined" class="side-nav__badge">{{ node.badge }}</span>
+        <UiCountBadge v-if="node.badge !== undefined" :value="node.badge" tone="neutral" />
       </component>
     </li>
   </ul>
@@ -59,6 +59,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import UiIcon from "./UiIcon.vue";
+import UiCountBadge from "./UiCountBadge.vue";
 import SideNavFlyoutList from "./SideNavFlyoutList.vue";
 
 import type { SideNavItem } from "./UiSideNav.vue";

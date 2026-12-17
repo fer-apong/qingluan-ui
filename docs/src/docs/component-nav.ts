@@ -240,6 +240,10 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
       {
         "slug": "badge",
         "title": "状态标签"
+      },
+      {
+        "slug": "count-badge",
+        "title": "计数角标"
       }
     ]
   },
