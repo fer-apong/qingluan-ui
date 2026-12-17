@@ -800,10 +800,11 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "badge-error": defineComponent({ setup: () => () => h(DemoBadge, { variant: "error" }) }),
   "badge-info": defineComponent({ setup: () => () => h(DemoBadge, { variant: "info" }) }),
 
-  /* 计数角标：警报红 / 安静中性 / 上限截断 */
+  /* 计数角标：警报红 / 安静中性 / 上限截断 / 纯点 */
   "count-badge-basic": defineComponent({ setup: () => () => h(DemoCountBadge, { variant: "basic" }) }),
   "count-badge-neutral": defineComponent({ setup: () => () => h(DemoCountBadge, { variant: "neutral" }) }),
   "count-badge-max": defineComponent({ setup: () => () => h(DemoCountBadge, { variant: "max" }) }),
+  "count-badge-dot": defineComponent({ setup: () => () => h(DemoCountBadge, { variant: "dot" }) }),
 
   "separator-horizontal": defineComponent({
     setup: () => () => h(DemoSeparator, { variant: "horizontal" }),

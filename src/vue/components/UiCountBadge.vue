@@ -1,6 +1,10 @@
 <template>
-  <span v-if="text !== ''" class="count-badge" :class="`count-badge--${tone}`">
-    {{ text }}<slot />
+  <span
+    v-if="dot || text !== ''"
+    class="count-badge"
+    :class="[`count-badge--${tone}`, { 'count-badge--dot': dot }]"
+  >
+    <template v-if="!dot">{{ text }}<slot /></template>
   </span>
 </template>
 
@@ -32,15 +36,19 @@ import { computed } from "vue";
 
 const props = withDefaults(
   defineProps<{
-    /** 计数值；字符串原样显示。空串不渲染 */
-    value: number | string;
+    /** 计数值；字符串原样显示。空串不渲染。dot 模式下不需要传 */
+    value?: number | string;
     /** 截断上限：数值超过时显示「{max}+」。默认不截断——页签/侧栏
         的精确计数（128 项）不能糊成 99+；通知场景显式传 :max="99" */
     max?: number;
     /** danger = 警示红（默认）；neutral = 中性灰（成排的安静计数） */
     tone?: "danger" | "neutral";
+    /** 纯点形态：8px 圆点，无数字。「有新的东西」的存在提示——
+        数量不重要时用它（页签新消息提示），点本体仍不带定位，
+        叠到文字右上角的定位壳由使用方给 */
+    dot?: boolean;
   }>(),
-  { max: undefined, tone: "danger" },
+  { max: undefined, tone: "danger", dot: false },
 );
 
 const text = computed(() => {
