@@ -49,9 +49,16 @@ function asRow(row: Record<string, unknown>): MessageRow {
 
 const box = ref<"received" | "sent">("received");
 /* 视角切换必须重新拉数据：v-model 只换模板分支，表格还挂着上一个视角的行 */
-watch(box, () => {
+const renderedBox = ref<"received" | "sent">("received");
+watch(box, (v) => {
   page.value = 1;
-  void loadBox();
+  /* ⚠️ 表格换模板是同步重活，与滑块飞行同帧执行会吃掉全部过渡帧
+     （实测主线程被堵 ~900ms，滑块瞬跳、滑动动效肉眼不可见）——
+     数据拉取与模板切换统一延迟到滑行结束后一并上屏 */
+  window.setTimeout(() => {
+    renderedBox.value = v;
+    void loadBox();
+  }, 900);
 });
 const rows = ref<MessageRow[]>([]);
 const total = ref(0);
@@ -78,6 +85,12 @@ const receiptsOpen = ref(false);
 const receiptsTitle = ref("");
 const receiptRead = ref<{ displayName: string; readAt: string }[]>([]);
 const receiptUnread = ref<{ displayName: string }[]>([]);
+/* message 块：原文 / 时间 / 附件——发件人核对「自己发了什么」的三段式第一二段 */
+const receiptMessage = ref<{
+  text: string;
+  sentAt: string;
+  attachments: { id: string; name: string; size: number }[];
+} | null>(null);
 
 /* 发送对象：部门树 + 各部门直属人员（目录接口与 page:user 解耦） */
 interface DirectoryUser {
@@ -220,11 +233,15 @@ async function openRead(row: MessageRow) {
 
 async function openReceipts(row: MessageRow) {
   try {
-    const result = await api.get<{ read: { displayName: string; readAt: string }[]; unread: { displayName: string }[] }>(
-      `/messages/${row.id}/receipts`);
+    const result = await api.get<{
+      message: { text: string; sentAt: string; attachments: { id: string; name: string; size: number }[] };
+      read: { displayName: string; readAt: string }[];
+      unread: { displayName: string }[];
+    }>(`/messages/${row.id}/receipts`);
+    receiptMessage.value = result.message;
     receiptRead.value = result.read;
     receiptUnread.value = result.unread;
-    receiptsTitle.value = `回执名单（已读 ${result.read.length} / 未读 ${result.unread.length}）`;
+    receiptsTitle.value = `消息详情（已读 ${result.read.length} / 未读 ${result.unread.length}）`;
     receiptsOpen.value = true;
   } catch (e) {
     /* 装配约定「反馈一律 toast」：静默吞错的表现为「点了没反应」 */
@@ -396,7 +413,7 @@ onMounted(() => {
 
     <UiDataTable
       framed
-      v-if="box === 'received'"
+      v-if="renderedBox === 'received'"
       caption="收到的消息"
       :columns="receivedColumns"
       :data="rows"
@@ -523,18 +540,46 @@ onMounted(() => {
 
     <!-- 回执弹窗（挂在每条已发消息上） -->
     <UiModal v-model:open="receiptsOpen" :title="receiptsTitle" ok-text="关闭" cancel-text="">
-      <h4 class="messages__receipt-title">已读（{{ receiptRead.length }}）</h4>
-      <ul class="messages__receipt-list">
-        <li v-for="item in receiptRead" :key="item.displayName">
-          {{ item.displayName }}<span class="messages__meta">（{{ item.readAt }}）</span>
-        </li>
-        <li v-if="!receiptRead.length">暂无</li>
-      </ul>
-      <h4 class="messages__receipt-title">未读（{{ receiptUnread.length }}）</h4>
-      <ul class="messages__receipt-list">
-        <li v-for="item in receiptUnread" :key="item.displayName">{{ item.displayName }}</li>
-        <li v-if="!receiptUnread.length">暂无</li>
-      </ul>
+      <!-- 三段式：信息内容 / 附件列表 / 回执名单，段间分割线明确切分
+           ——发件人一次看全「发了什么 + 谁看了」（走查裁定 2026-12-16） -->
+      <template v-if="receiptMessage">
+        <p class="messages__detail-meta">发送于 {{ (receiptMessage.sentAt ?? "").replace("T", " ").slice(0, 16) }}</p>
+        <hr class="messages__divider" />
+        <p class="messages__text">{{ receiptMessage.text }}</p>
+        <template v-if="receiptMessage.attachments?.length">
+          <h4 class="messages__attach-title">附件（{{ receiptMessage.attachments.length }}）</h4>
+          <ul class="messages__attach-list">
+            <li v-for="a in receiptMessage.attachments" :key="a.id">
+              <button class="messages__file" type="button" @click="downloadAttachment(a)">
+                <UiIcon name="paperclip" :size="16" />
+                <span>{{ a.name }}</span>
+                <span class="messages__meta">{{ fmtSize(a.size) }}</span>
+              </button>
+            </li>
+          </ul>
+        </template>
+        <p v-else class="messages__meta">无附件</p>
+        <hr class="messages__divider" />
+        <h4 class="messages__receipt-title">已读（{{ receiptRead.length }}）</h4>
+        <div class="messages__receipt-chips">
+          <span
+            v-for="item in receiptRead"
+            :key="item.displayName"
+            class="messages__receipt-chip"
+            :title="'已读于 ' + (item.readAt ?? '').replace('T', ' ').slice(0, 16)"
+          >{{ item.displayName }}</span>
+          <span v-if="!receiptRead.length" class="messages__meta">暂无</span>
+        </div>
+        <h4 class="messages__receipt-title">未读（{{ receiptUnread.length }}）</h4>
+        <div class="messages__receipt-chips">
+          <span
+            v-for="item in receiptUnread"
+            :key="item.displayName"
+            class="messages__receipt-chip messages__receipt-chip--unread"
+          >{{ item.displayName }}</span>
+          <span v-if="!receiptUnread.length" class="messages__meta">暂无</span>
+        </div>
+      </template>
     </UiModal>
 
     <!-- 删除二次确认：误触代价 = 收件人不可再查看 -->
@@ -704,6 +749,32 @@ onMounted(() => {
   margin: var(--space-3) 0 var(--space-2);
   font-size: var(--fs-sm);
   color: var(--text-secondary);
+}
+/* 回执 chip 流：成排小胶囊代替一人一行——人多时流式换行 + 限高滚动，
+   弹窗高度恒定（走查裁定 2026-12-16：chip 流方案 A） */
+.messages__receipt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-height: 180px;
+  overflow-y: auto;
+}
+.messages__receipt-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+.messages__receipt-chip--unread::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--badge-count-bg);
+  margin-right: var(--space-2);
 }
 .messages__receipt-list {
   list-style: none;

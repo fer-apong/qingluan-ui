@@ -291,12 +291,15 @@ class DomainIntegrationTest {
                 .andReturn();
         assertTrue(read.getResponse().getContentAsString().contains("安全培训"));
 
-        // 回执名单（发送方）：1 已读（李冉）1 未读（陈晓）
+        // 回执名单（发送方）：1 已读（李冉）1 未读（陈晓）；message 块带原文与附件
         mockMvc.perform(get("/api/messages/" + messageId + "/receipts")
                         .cookie(new jakarta.servlet.http.Cookie(COOKIE, adminToken)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.read[0].displayName").value("李冉"))
-                .andExpect(jsonPath("$.unread[0].displayName").value("陈晓"));
+                .andExpect(jsonPath("$.unread[0].displayName").value("陈晓"))
+                .andExpect(jsonPath("$.message.text").value(
+                        org.hamcrest.Matchers.containsString("安全培训")))
+                .andExpect(jsonPath("$.message.attachments").isArray());
 
         // 周雨（无 message:send）看别人回执 → 403
         mockMvc.perform(get("/api/messages/" + messageId + "/receipts")

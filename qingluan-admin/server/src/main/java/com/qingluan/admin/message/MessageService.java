@@ -161,6 +161,13 @@ public class MessageService {
             }
         }
         Map<String, Object> result = new LinkedHashMap<>();
+        /* message 块：发件人核对「自己发了什么」——原文、时间、附件随回执一并返回，
+           一次请求撑起详情弹窗的三段式（内容 / 附件 / 回执） */
+        Map<String, Object> messageView = new LinkedHashMap<>();
+        messageView.put("text", message.getText());
+        messageView.put("sentAt", message.getCreatedAt() == null ? "" : message.getCreatedAt().toString());
+        messageView.put("attachments", attachmentMapper.selectByMessage(messageId));
+        result.put("message", messageView);
         result.put("read", read);
         result.put("unread", unread);
         return result;
