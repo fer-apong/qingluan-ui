@@ -185,7 +185,13 @@ const picked = ref<string[]>([]);
 操作列是约定不是新属性：`columns` 里放一个 `key` 不落在行数据上的列
 （惯用 `"actions"`），宽度提示 + 右对齐，格子内容走 `#cell-actions`
 插槽——状态列用 UiBadge，行内动作收纳进 `…` 菜单（UiPopover 的
-items 模式，方向键与危险项标红由它负责）：
+items 模式，方向键与危险项标红由它负责）。
+
+**宽屏直出、窄屏收纳**（admin 装配实践）：大屏（视口 ≥1280px）直接
+平铺动作图标钮（悬浮提示补语义），中屏收敛进 `…` 菜单——判断用
+`matchMedia` 的响应式状态（见 useViewport 一类的组合式），不要用
+CSS 隐藏双份 DOM。单动作的行（如「删除」一个钮）不需要菜单，直接
+平铺即可。
 
 <!-- demo-layout: stack -->
 <!-- demo: data-table-actions -->

@@ -2,11 +2,12 @@
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import {
-  UiBadge, UiDataTable, UiDrawer, UiIcon, UiInput, UiModal,
+  UiBadge, UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal,
   UiPageHead, UiPopover, useToast,
 } from "ui-standards";
 import type { DataTableColumn } from "ui-standards";
 import { api } from "@/api/client";
+import { useViewport } from "@/composables/useViewport";
 import { useAuthStore } from "@/stores/auth";
 
 /**
@@ -18,6 +19,7 @@ import { useAuthStore } from "@/stores/auth";
 const router = useRouter();
 const auth = useAuthStore();
 const toast = useToast();
+const { isWide } = useViewport();
 const can = {
   add: computed(() => auth.hasPermission("role:add")),
   edit: computed(() => auth.hasPermission("role:edit")),
@@ -36,14 +38,15 @@ interface RoleRow {
 const rows = ref<RoleRow[]>([]);
 const loading = ref(true);
 
-const columns: DataTableColumn[] = [
+/* 操作列宽度随形态走（同用户管理）：直出 110px / ⋮ 72px */
+const columns = computed<DataTableColumn[]>(() => [
   { key: "name", label: "角色" },
   { key: "description", label: "说明" },
   { key: "permSummary", label: "权限点" },
   { key: "userCount", label: "成员", align: "right", width: "72px" },
   { key: "builtinText", label: "类型", width: "88px" },
-  { key: "actions", label: "操作", align: "right", width: "72px" },
-];
+  { key: "actions", label: "操作", align: "right", width: isWide.value ? "110px" : "72px" },
+]);
 
 async function loadRoles() {
   loading.value = true;
@@ -170,7 +173,22 @@ onMounted(async () => {
         <span v-else class="roles__muted">自建</span>
       </template>
       <template #cell-actions="{ row }">
+        <!-- 大屏直出动作按钮；中屏收敛 ⋮（断点口径见 useViewport，与用户管理同款） -->
+        <span v-if="isWide" class="roles__row-actions">
+          <UiIconButton icon="shield" label="权限配置" size="sm" @click="onRowAction(asRow(row), 'permissions')" />
+          <UiIconButton icon="edit" label="编辑信息" size="sm" @click="onRowAction(asRow(row), 'edit')" />
+          <UiIconButton
+            icon="trash"
+            label="删除"
+            tone="danger"
+            size="sm"
+            :disabled="asRow(row).builtin"
+            :title="asRow(row).builtin ? '内置角色不可删' : '删除'"
+            @click="onRowAction(asRow(row), 'delete')"
+          />
+        </span>
         <UiPopover
+          v-else
           :items="rowMenu(asRow(row))"
           placement="bottom-end"
           class="icon-btn icon-btn--sm"
@@ -219,6 +237,11 @@ onMounted(async () => {
 <style scoped>
 .roles {
   padding: var(--space-4) 0 var(--space-6);
+}
+/* 大屏直出的行操作按钮组（中屏走 ⋮ 收纳，与用户管理同款） */
+.roles__row-actions {
+  display: inline-flex;
+  gap: var(--space-2);
 }
 .roles__muted {
   font-size: var(--fs-ui);

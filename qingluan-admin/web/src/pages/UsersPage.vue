@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import {
-  UiBadge, UiDataTable, UiDrawer, UiIcon, UiInput, UiModal,
+  UiBadge, UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal,
   UiPageHead, UiPagination, UiPopover, UiTree,
 } from "ui-standards";
 import type { DataTableColumn, PopoverEntry, TreeItem, TreeKey } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
+import { useViewport } from "@/composables/useViewport";
 
 /**
  * 用户管理（列表型 · 左树右表）：组织树选部门（含下级），右表筛选
@@ -53,6 +54,7 @@ function asRow(row: Record<string, unknown>): UserRow {
 /* 按钮级权限门（此前缺失：page:user 进页后 user:add 未判断，
    后端虽兜底、前端按钮不该亮）。行内其余动作按钮的补门随后续轮次。 */
 const auth = useAuthStore();
+const { isWide } = useViewport();
 const canAdd = computed(() => auth.hasPermission("user:add"));
 
 const rawTree = ref<DeptNode[]>([]);
@@ -82,15 +84,17 @@ const resetting = ref(false);
 const allRoles = ref<Role[]>([]);
 const depts = ref<Map<string, DeptNode>>(new Map());
 
-const columns: DataTableColumn[] = [
+/* 操作列宽度随形态走：大屏直出三枚钮（110px）/ 中屏 ⋮（72px）；
+   状态列固定宽度防 tag 被挤压换行 */
+const columns = computed<DataTableColumn[]>(() => [
   { key: "displayName", label: "姓名" },
   { key: "username", label: "登录名" },
   { key: "deptPath", label: "部门" },
-  { key: "position", label: "岗位" },
+  { key: "position", label: "岗位", width: "80px" },
   { key: "roleNames", label: "角色" },
-  { key: "statusText", label: "状态" },
-  { key: "actions", label: "操作", align: "right", width: "72px" },
-];
+  { key: "statusText", label: "状态", width: "88px" },
+  { key: "actions", label: "操作", align: "right", width: isWide.value ? "110px" : "72px" },
+]);
 
 /* 行操作菜单照「数据列表表格」页的操作列约定收纳进 ⋮（shadcn-admin
    的排版纪律：行内文字按钮排一排既占地又乱）。 */
@@ -343,7 +347,30 @@ onMounted(async () => {
             </UiBadge>
           </template>
           <template #cell-actions="{ row }">
+            <!-- 大屏直出动作按钮；中屏收敛 ⋮（断点口径见 useViewport）。
+                 直出钮与菜单共用同一份动作定义（rowActions 的 key），
+                 行为完全一致——只换形态不换逻辑 -->
+            <span v-if="isWide" class="users__row-actions">
+              <UiIconButton icon="edit" label="编辑" size="sm" @click="onRowAction(asRow(row), 'edit')" />
+              <UiIconButton icon="key" label="重置密码" size="sm" @click="onRowAction(asRow(row), 'reset')" />
+              <UiIconButton
+                v-if="asRow(row).status !== 'disabled'"
+                icon="ban"
+                label="停用"
+                tone="danger"
+                size="sm"
+                @click="onRowAction(asRow(row), 'disable')"
+              />
+              <UiIconButton
+                v-else
+                icon="user-check"
+                label="启用"
+                size="sm"
+                @click="onRowAction(asRow(row), 'enable')"
+              />
+            </span>
             <UiPopover
+              v-else
               :items="rowActions(asRow(row))"
               placement="bottom-end"
               class="icon-btn icon-btn--sm"
@@ -411,6 +438,11 @@ onMounted(async () => {
 <style scoped>
 .users {
   padding: 24px;
+}
+/* 大屏直出的行操作按钮组（中屏走 ⋮ 收纳） */
+.users__row-actions {
+  display: inline-flex;
+  gap: var(--space-2);
 }
 .users__layout {
   display: grid;
