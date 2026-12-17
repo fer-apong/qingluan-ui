@@ -648,6 +648,8 @@ onMounted(() => {
 .messages__divider {
   border: 0;
   border-top: var(--border-width) solid var(--border-subtle);
+  /* 全站 reset 清掉了 hr 默认边距——不补回来就贴着内容，三段式全挤在一起 */
+  margin: var(--space-4) 0;
 }
 .messages__text {
   white-space: pre-wrap;
@@ -784,8 +786,10 @@ onMounted(() => {
 
 /* 消息详情 Modal */
 .messages__detail-meta {
-  color: var(--text-secondary);
-  font-size: var(--fs-ui);
+  /* 元信息刻意弱化：muted 档 + 小一号——「想看能看清，不注意看不到」
+     （走查裁定 2026-12-17）；发送时间与收件视角的「来自」行同用此档 */
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
 }
 .messages__attach-title {
   margin: var(--space-4) 0 var(--space-2);
