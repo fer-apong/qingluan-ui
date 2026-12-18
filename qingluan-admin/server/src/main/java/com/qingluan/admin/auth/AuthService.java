@@ -33,9 +33,6 @@ import static com.qingluan.admin.common.ApiException.unauthorized;
 @Service
 public class AuthService {
 
-    /** 口令文件路径（与 AdminBootstrap 同一属性：测试指临时目录，与 demo 分流）。 */
-    @org.springframework.beans.factory.annotation.Value("${admin.password-file:data/admin-password.txt}")
-    private String adminPasswordFile;
 
     /** 种子账号的固定演示口令（demo 专属，随 V900 种子入库的哈希对应）。 */
     public static final String DEMO_PASSWORD = "Ql@Demo#2026";
@@ -235,27 +232,19 @@ public class AuthService {
         userMapper.updateById(user);
         auditService.auditChange(userId, user.getDisplayName(), "修改密码",
                 user.getUsername() + "（" + user.getDisplayName() + "）", null);
-        // demo 模式：admin 改密后同步更新口令文件（文件 = demo 里 admin
-        // 当前口令的事实来源，hint 从它读出；不更新则 hint 显示旧口令
-        // 导致登录失败）。交付模式不写文件——口令只存哈希。
-        if ("admin".equals(user.getUsername())) {
-            try {
-                Files.writeString(
-                        Path.of(adminPasswordFile),
-                        """
-                        青鸾Admin 管理员口令（已由用户修改）
-                        ========================================
-                        修改时间：%s
-                        用户名：admin
-                        口　令：%s
-                        """.formatted(java.time.Instant.now().toString(), newPassword));
-            } catch (Exception ignored) {
-                // 文件写失败不阻断改密（hint 读不到 → 不显示口令行）
-            }
-        }
         // 改密作废本人全部会话（含当前——契约与裁定：改完需重新登录）
         sessionStore.revokeAllForUser(userId);
     }
+
+    /* ---------- 演示库 admin 固定口令（demo 专属） ---------- */
+
+    /** 明文唯一真源：登录页 hint 显示它；V904 种子的哈希由 AuthFlow
+        闭环测试钉住（hint 口令真实登录成功），失同步即测试红。
+        交付版（prod）不受影响——首启随机发放、无默认口令裁定照旧。 */
+    public static final String ADMIN_DEMO_PASSWORD = "Ql@Walk#2026";
+    /** ADMIN_DEMO_PASSWORD 的真实 bcrypt 值（V904 与恢复初始共用）。 */
+    public static final String ADMIN_DEMO_HASH =
+            "$2a$10$9LO2wtcCQkBP.eHENkSwheKtsMdVsQQ5vRnTR7QpE/VdCdWiZIDYu";
 
     public Map<String, Object> demoHint() {
         List<User> users = userMapper.selectList(new LambdaQueryWrapper<User>()
@@ -273,10 +262,10 @@ public class AuthService {
             account.put("displayName", user.getDisplayName());
             account.put("roleNames",
                     roleNamesByUser.getOrDefault(user.getId(), List.of()));
-            // admin 口令从发放文件读出（demo 模式机器本机，安全边界在
-            // @Profile("demo") —— 交付版此路由物理不存在）
+            // admin 口令来自固定演示口令常量（口令文件通道已退役：
+            // 文件被测试污染过、改密即失效——两头都咬过人）
             if ("admin".equals(user.getUsername())) {
-                account.put("password", readAdminPasswordFromFile());
+                account.put("password", ADMIN_DEMO_PASSWORD);
             }
             accounts.add(account);
         }
@@ -286,19 +275,4 @@ public class AuthService {
         return result;
     }
 
-    /** 从发放文件读 admin 口令；文件缺失返回 null（前端不显示口令行）。 */
-    private String readAdminPasswordFromFile() {
-        try {
-            Path file = Path.of(adminPasswordFile);
-            String text = Files.readString(file);
-            for (String line : text.split("\n")) {
-                if (line.strip().startsWith("口") && line.contains("：")) {
-                    return line.substring(line.lastIndexOf('：') + 1).trim();
-                }
-            }
-            return null;
-        } catch (Exception e) {
-            return null;
-        }
-    }
 }

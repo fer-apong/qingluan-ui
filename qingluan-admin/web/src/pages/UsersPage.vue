@@ -1,24 +1,28 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import {
-  UiBadge, UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal,
-  UiPageHead, UiPagination, UiPopover, UiTree,
+  UiBadge, UiDataTable, UiDrawer, UiEmpty, UiIconButton, UiIcon, UiInput, UiModal,
+  UiMultiSelect, UiPageHead, UiPagination, UiPopover, UiSegmented, UiTree, useToast,
 } from "ui-standards";
-import type { DataTableColumn, PopoverEntry, TreeItem, TreeKey } from "ui-standards";
-import { api } from "@/api/client";
+import type { DataTableColumn, MultiSelectOption, PopoverEntry, TreeItem, TreeKey } from "ui-standards";
+import { api, ApiError } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 import { useViewport } from "@/composables/useViewport";
 
 /**
- * 用户管理（列表型 · 左树右表）：组织树选部门（含下级），右表筛选
- * / 新增 / 编辑 / 启停 / 重置密码 / 改角色。编辑一律右侧抽屉，确认
- * 危险动作一律弹窗，反馈一律 toast（装配约定）。
+ * 用户管理（列表型 · 左树右表，T 字分割排版）：组织树选范围（含下级），
+ * 右表状态 / 角色筛选 + 关键词，行选择批量启停。系统账号（admin）操作
+ * 受限：只可「删除」交棒（登录名释放、历史引用保留），不可编辑 / 重置 /
+ * 停用——自救账号不变式在后端兜底（LAST_ADMIN / USER_SYSTEM_PROTECTED）。
+ * 编辑一律抽屉，危险动作一律弹窗，反馈一律 toast（装配约定）。
  */
 interface DeptNode {
   id: string;
   parentId: string | null;
   name: string;
   children: DeptNode[];
+  /** 契约 DirectoryDept：本部门直接隶属用户（树节点人数的来源） */
+  users?: { id: string; displayName: string; username: string }[];
 }
 
 interface Role {
@@ -36,30 +40,44 @@ interface UserRow {
   deptPath: string | null;
   position: string | null;
   status: "enabled" | "disabled";
+  isSystem: boolean;
   roles: { id: string; name: string }[];
   createdAt: string;
   lastLoginAt: string | null;
   /** 派生展示列，loadUsers 映射时补齐 */
+  no: number;
   statusText: string;
   roleNames: string;
+  positionText: string;
+  deptPathText: string;
 }
 
 /* 表格插槽的 row 是框架的 Record<string, unknown>（行同构数据模型），
-   页面行类型收窄走这个出口 —— 表格插槽的 row 是框架的
-   Record<string, unknown>，模板里直接 as 行类型会编译失败 */
+   页面行类型收窄走这个出口 */
 function asRow(row: Record<string, unknown>): UserRow {
   return row as unknown as UserRow;
 }
 
-/* 按钮级权限门（此前缺失：page:user 进页后 user:add 未判断，
-   后端虽兜底、前端按钮不该亮）。行内其余动作按钮的补门随后续轮次。 */
 const auth = useAuthStore();
+const toast = useToast();
 const { isWide } = useViewport();
-const canAdd = computed(() => auth.hasPermission("user:add"));
+const can = {
+  add: computed(() => auth.hasPermission("user:add")),
+  toggle: computed(() => auth.hasPermission("user:toggle")),
+  reset: computed(() => auth.hasPermission("user:resetPwd")),
+  edit: computed(() => auth.hasPermission("user:edit")),
+  del: computed(() => auth.hasPermission("user:delete")),
+};
+
+/* 树的虚拟根：全部部门。选中它 = 不传 deptId（全量） */
+const ALL_SCOPE = "__all__";
 
 const rawTree = ref<DeptNode[]>([]);
-const selectedDept = ref<TreeKey | null>(null);
+const selectedDept = ref<TreeKey | null>(ALL_SCOPE);
+const expandedIds = ref<TreeKey[]>([]);
 const keyword = ref("");
+const statusFilter = ref<string>("all");
+const roleFilter = ref<(string | number)[]>([]);
 const rows = ref<UserRow[]>([]);
 const total = ref(0);
 const page = ref(1);
@@ -81,49 +99,113 @@ const resetPassword = ref("");
 const resetStage = ref<"confirm" | "result">("confirm");
 const resetting = ref(false);
 
+/* 删除（系统账号交棒）确认弹窗 */
+const deleteOpen = ref(false);
+const deleteTarget = ref<UserRow | null>(null);
+const deleting = ref(false);
+
+/* 批量启停确认弹窗 */
+const batchOpen = ref(false);
+const batchTarget = ref<"disabled" | "enabled">("disabled");
+const batchBusy = ref(false);
+/* 打开弹窗那一刻的人数快照——文案不能动态读勾选数（勾选变化时
+   弹窗跟着变「0 人」就是坏文案） */
+const batchPendingCount = ref(0);
+const selectedKeys = ref<(string | number)[]>([]);
+
 const allRoles = ref<Role[]>([]);
 const depts = ref<Map<string, DeptNode>>(new Map());
 
-/* 操作列宽度随形态走：大屏直出三枚钮（110px）/ 中屏 ⋮（72px）；
-   状态列固定宽度防 tag 被挤压换行 */
+/* 树节点人数：本部门直接用户（契约 DirectoryDept.users）按子树累计——
+   数字必须与点击它之后的表格行数一致，否则数字和表格对不上 */
+const headcount = computed<Map<string, number>>(() => {
+  const map = new Map<string, number>();
+  const walk = (node: DeptNode): number => {
+    const own = node.users?.length ?? 0;
+    const sub = (node.children ?? []).reduce((sum, child) => sum + walk(child), 0);
+    map.set(node.id, own + sub);
+    return own + sub;
+  };
+  for (const node of rawTree.value) walk(node);
+  return map;
+});
+/* 全量 = 顶层节点的子树累计之和（headcount 的 map 里父子层都存了值，
+   直接 reduce 会把子层重复计一遍） */
+const totalCount = computed(() =>
+  rawTree.value.reduce((sum, node) => sum + (headcount.value.get(node.id) ?? 0), 0),
+);
+
+const roleOptions = computed<MultiSelectOption[]>(() =>
+  allRoles.value.map((role) => ({ value: role.id, label: role.name })),
+);
+
+const statusOptions = [
+  { value: "all", label: "全部" },
+  { value: "enabled", label: "在册" },
+  { value: "disabled", label: "已停用" },
+];
+
+/* 有没有激活中的筛选（决定空态文案：被筛没 vs 真没人） */
+const hasActiveFilter = computed(() =>
+  keyword.value.trim() !== ""
+  || statusFilter.value !== "all"
+  || roleFilter.value.length > 0
+  || (selectedDept.value !== null && String(selectedDept.value) !== ALL_SCOPE),
+);
+
+/* 操作列宽度随形态走：大屏直出三枚钮（110px）/ 中屏 ⋮（72px） */
 const columns = computed<DataTableColumn[]>(() => [
+  { key: "no", label: "序号", width: "56px" },
   { key: "displayName", label: "姓名" },
   { key: "username", label: "登录名" },
-  { key: "deptPath", label: "部门" },
-  { key: "position", label: "岗位", width: "80px" },
+  { key: "deptPathText", label: "部门" },
+  { key: "positionText", label: "岗位", width: "96px" },
   { key: "roleNames", label: "角色" },
   { key: "statusText", label: "状态", width: "88px" },
   { key: "actions", label: "操作", align: "right", width: isWide.value ? "110px" : "72px" },
 ]);
 
-/* 行操作菜单照「数据列表表格」页的操作列约定收纳进 ⋮（shadcn-admin
-   的排版纪律：行内文字按钮排一排既占地又乱）。 */
+/* 行操作菜单：系统账号只可删除（交棒）；业务用户无物理删除 */
 function rowActions(row: UserRow): PopoverEntry[] {
+  if (row.isSystem) {
+    return can.del.value
+      ? [{ key: "delete", label: "删除（交棒）", icon: "trash", danger: true }]
+      : [];
+  }
   const disabled = row.status === "disabled";
-  return [
-    { key: "edit", label: "编辑", icon: "edit" },
-    { key: "reset", label: "重置密码", icon: "key" },
-    { type: "divider" },
-    disabled
+  const items: PopoverEntry[] = [];
+  if (can.edit.value) {
+    items.push({ key: "edit", label: "编辑", icon: "edit" });
+  }
+  if (can.reset.value) {
+    items.push({ key: "reset", label: "重置密码", icon: "key" });
+  }
+  if (can.toggle.value) {
+    if (items.length) {
+      items.push({ type: "divider" });
+    }
+    items.push(disabled
       ? { key: "enable", label: "启用", icon: "user-check" }
-      : { key: "disable", label: "停用", icon: "ban", danger: true },
-  ];
+      : { key: "disable", label: "停用", icon: "ban", danger: true });
+  }
+  return items;
 }
 
 function onRowAction(row: UserRow, key: string): void {
   if (key === "edit") openEdit(row);
   if (key === "reset") askReset(row);
   if (key === "enable" || key === "disable") void toggleStatus(row);
+  if (key === "delete") askDelete(row);
 }
 
-const treeData = computed<TreeItem[]>(() => buildTree(rawTree.value));
-
-/* 页头导语的范围词：树未选 = 全部部门；选中 = 该部门名 */
-const deptName = computed(() => {
-  if (!selectedDept.value) return "全部部门";
-  const node = rawTree.value.find((n) => String(n.id) === String(selectedDept.value));
-  return node?.name ?? "全部部门";
-});
+const treeData = computed<TreeItem[]>(() => [
+  {
+    id: ALL_SCOPE,
+    label: "全部部门",
+    icon: "building",
+    children: buildTree(rawTree.value),
+  },
+]);
 
 function buildTree(nodes: DeptNode[]): TreeItem[] {
   return nodes.map((node) => ({
@@ -145,11 +227,13 @@ async function loadTree() {
   };
   walk(tree);
   depts.value = map;
+  /* 默认展开根与一级部门（树是异步加载，挂载后受控展开） */
+  expandedIds.value = [ALL_SCOPE, ...tree.map((node) => node.id)];
 }
 
 async function loadRoles() {
   // 角色清单需要 page:role；无权限的操作者（如人事专员）拿不到——
-  // 编辑抽屉里的角色勾选此时降级为不展示（无 page:role 时拿不到角色目录，契约缺口待补）
+  // 筛选器与编辑抽屉的角色勾选此时降级为不展示（契约缺口待补）
   try {
     allRoles.value = await api.get<Role[]>("/roles");
   } catch {
@@ -164,26 +248,44 @@ async function loadUsers() {
       page: String(page.value),
       size: String(size.value),
     });
-    if (selectedDept.value) {
+    if (selectedDept.value !== null && String(selectedDept.value) !== ALL_SCOPE) {
       params.set("deptId", String(selectedDept.value));
+    }
+    if (statusFilter.value !== "all") {
+      params.set("status", statusFilter.value);
+    }
+    if (roleFilter.value.length > 0) {
+      params.set("roleIds", roleFilter.value.join(","));
     }
     if (keyword.value.trim()) {
       params.set("keyword", keyword.value.trim());
     }
     const body = await api.get<{ list: UserRow[]; total: number }>(`/users?${params}`);
-    rows.value = body.list.map((user) => ({
+    const base = (page.value - 1) * size.value;
+    rows.value = body.list.map((user, i) => ({
       ...user,
+      no: base + i + 1,
       statusText: user.status === "enabled" ? "在册" : "已停用",
       roleNames: user.roles.map((role) => role.name).join("、") || "—",
+      positionText: user.position || "—",
+      deptPathText: user.deptPath || "—",
     }));
     total.value = body.total;
+  } catch (e) {
+    toast.error(e instanceof ApiError ? e.message : "用户列表加载失败");
   } finally {
     loading.value = false;
   }
 }
 
-function selectDept(key: TreeKey | null) {
-  selectedDept.value = key;
+/* 树选中即筛选：范围变化、任何筛选变化都回第 1 页 */
+function onScopeChange(key: TreeKey | null) {
+  selectedDept.value = key ?? ALL_SCOPE;
+  page.value = 1;
+  void loadUsers();
+}
+
+function onFilterChange() {
   page.value = 1;
   void loadUsers();
 }
@@ -193,12 +295,63 @@ function search() {
   void loadUsers();
 }
 
+function clearFilters() {
+  selectedDept.value = ALL_SCOPE;
+  keyword.value = "";
+  statusFilter.value = "all";
+  roleFilter.value = [];
+  page.value = 1;
+  void loadUsers();
+}
+
+/* ---------- 行选择批量启停 ---------- */
+const selectedRows = computed(() =>
+  rows.value.filter((row) => selectedKeys.value.includes(row.id)),
+);
+const batchBlocked = computed(() => selectedRows.value.some((row) => row.isSystem));
+
+function askBatch(target: "disabled" | "enabled") {
+  if (selectedKeys.value.length === 0 || batchBlocked.value) {
+    return;
+  }
+  batchTarget.value = target;
+  /* 停用是危险动作走确认弹窗；启用低风险直接执行 */
+  if (target === "disabled") {
+    batchPendingCount.value = selectedKeys.value.length;
+    batchOpen.value = true;
+  } else {
+    void runBatch();
+  }
+}
+
+async function runBatch() {
+  const ids = selectedKeys.value.map(String);
+  batchBusy.value = true;
+  try {
+    const body = await api.post<{ updated: number }>("/users/batch-status", {
+      ids,
+      status: batchTarget.value,
+    });
+    toast.success(`已${batchTarget.value === "disabled" ? "停用" : "启用"} ${body.updated} 人`);
+    selectedKeys.value = [];
+    batchOpen.value = false;
+    await Promise.all([loadUsers(), loadTree()]);
+  } catch (e) {
+    toast.error(e instanceof ApiError ? e.message : "批量操作失败");
+  } finally {
+    batchBusy.value = false;
+  }
+}
+
+/* ---------- 编辑抽屉 ---------- */
 function openCreate() {
   editingId.value = null;
   form.value = {
     username: "",
     displayName: "",
-    deptId: selectedDept.value ? String(selectedDept.value) : "",
+    deptId: selectedDept.value && String(selectedDept.value) !== ALL_SCOPE
+      ? String(selectedDept.value)
+      : "",
     position: "",
     roleIds: [],
   };
@@ -226,6 +379,7 @@ async function save() {
         deptId: form.value.deptId || null,
         position: form.value.position,
       });
+      toast.success("已保存");
     } else {
       const result = await api.post<{ user: UserRow; initialPassword: string }>("/users", {
         username: form.value.username,
@@ -237,16 +391,24 @@ async function save() {
       message.value = `已创建。初始口令（仅显示一次）：${result.initialPassword}`;
     }
     drawerOpen.value = false;
-    await loadUsers();
+    await Promise.all([loadUsers(), loadTree()]);
+  } catch (e) {
+    toast.error(e instanceof ApiError ? e.message : "保存失败，请稍后重试");
   } finally {
     saving.value = false;
   }
 }
 
+/* ---------- 启停 / 重置 / 删除 ---------- */
 async function toggleStatus(user: UserRow) {
   const target = user.status === "enabled" ? "disabled" : "enabled";
-  await api.put(`/users/${user.id}/status`, { status: target });
-  await loadUsers();
+  try {
+    await api.put(`/users/${user.id}/status`, { status: target });
+    toast.success(target === "disabled" ? "已停用" : "已启用");
+    await Promise.all([loadUsers(), loadTree()]);
+  } catch (e) {
+    toast.error(e instanceof ApiError ? e.message : "操作失败");
+  }
 }
 
 function askReset(user: UserRow) {
@@ -256,26 +418,20 @@ function askReset(user: UserRow) {
   resetOpen.value = true;
 }
 
-async function doReset() {
-  if (!resetTarget.value) {
-    return;
-  }
-  const result = await api.put<{ initialPassword: string }>(
-    `/users/${resetTarget.value.id}/password-reset`, {});
-  resetPassword.value = result.initialPassword;
-  await loadUsers();
-}
-
-/* 确认段点「确定重置」：执行后原地切到结果段，弹窗不关；结果段点
-   「知道了」才收。 */
 async function confirmReset() {
   if (resetStage.value !== "confirm" || !resetTarget.value) {
     return;
   }
   resetting.value = true;
   try {
-    await doReset();
+    const result = await api.put<{ initialPassword: string }>(
+      `/users/${resetTarget.value.id}/password-reset`, {});
+    resetPassword.value = result.initialPassword;
     resetStage.value = "result";
+    await loadUsers();
+  } catch (e) {
+    toast.error(e instanceof ApiError ? e.message : "重置失败");
+    resetOpen.value = false;
   } finally {
     resetting.value = false;
   }
@@ -289,6 +445,28 @@ function onResetOk() {
   }
 }
 
+function askDelete(user: UserRow) {
+  deleteTarget.value = user;
+  deleteOpen.value = true;
+}
+
+async function doDelete() {
+  if (!deleteTarget.value) {
+    return;
+  }
+  deleting.value = true;
+  try {
+    await api.delete(`/users/${deleteTarget.value.id}`);
+    toast.success(`已删除，登录名「${deleteTarget.value.username}」已释放`);
+    deleteOpen.value = false;
+    await Promise.all([loadUsers(), loadTree()]);
+  } catch (e) {
+    toast.error(e instanceof ApiError ? e.message : "删除失败");
+  } finally {
+    deleting.value = false;
+  }
+}
+
 onMounted(async () => {
   await Promise.all([loadTree(), loadUsers(), loadRoles()]);
 });
@@ -296,10 +474,10 @@ onMounted(async () => {
 
 <template>
   <main class="users">
-    <UiPageHead fluid dense title="用户管理" :lead="`当前范围：${deptName} · 共 ${total} 人`">
+    <UiPageHead fluid dense title="用户管理">
       <template #actions>
         <button
-          v-if="canAdd"
+          v-if="can.add.value"
           class="btn btn--primary"
           type="button"
           @click="openCreate"
@@ -307,22 +485,65 @@ onMounted(async () => {
       </template>
     </UiPageHead>
 
-    <div class="users__layout">
+    <!-- T 字分割排版（同站内信选人区定版口径）：左树右表之间竖分割线
+         贯通到区块底部；树不再套卡片框，栏头小标题充当左栏头 -->
+    <div class="users__split">
       <aside class="users__tree">
         <UiTree
           :items="treeData"
           v-model:selected="selectedDept"
+          v-model:expanded="expandedIds"
           label="组织架构"
-          @update:selected="selectDept"
-        />
+          @update:selected="onScopeChange"
+        >
+          <template #node="{ item, depth, hasChildren }">
+            <UiIcon
+              :name="String(item.id) === ALL_SCOPE || hasChildren ? 'building' : 'users'"
+              :size="16"
+              class="tree__icon"
+            />
+            <span class="users__tree-label">{{ item.label }}</span>
+            <span class="users__tree-count">{{ headcount.get(String(item.id)) ?? totalCount }}</span>
+          </template>
+        </UiTree>
       </aside>
 
-      <section class="users__table">
+      <section class="users__main">
         <div class="users__toolbar">
-          <UiInput v-model="keyword" placeholder="搜索登录名 / 姓名" />
+          <UiInput v-model="keyword" placeholder="搜索登录名 / 姓名" @keydown.enter="search" />
+          <UiSegmented
+            v-model="statusFilter"
+            :options="statusOptions"
+            label="状态筛选"
+            @update:model-value="onFilterChange"
+          />
+          <UiMultiSelect
+            v-if="allRoles.length"
+            v-model="roleFilter"
+            :options="roleOptions"
+            placeholder="按角色筛选"
+            @update:model-value="onFilterChange"
+          />
           <button class="btn btn--outline" type="button" @click="search">
             <UiIcon name="search" :size="16" class="btn__icon" />搜索
           </button>
+        </div>
+
+        <!-- 批量条：选中 > 0 时出现；勾选含系统账号时禁用（后端整批拒绝） -->
+        <div v-if="can.toggle.value && selectedKeys.length > 0" class="users__batch">
+          <span class="users__batch-count">已选 {{ selectedKeys.length }} 人</span>
+          <template v-if="!batchBlocked">
+            <button
+              class="btn btn--outline btn--sm btn--danger"
+              type="button"
+              @click="askBatch('disabled')"
+            >批量停用</button>
+            <button class="btn btn--outline btn--sm" type="button" @click="askBatch('enabled')">
+              批量启用
+            </button>
+          </template>
+          <span v-else class="users__batch-blocked">选中项包含系统账号，只可单独删除</span>
+          <button class="users__batch-clear" type="button" @click="selectedKeys = []">取消选择</button>
         </div>
 
         <p v-if="message" class="users__message">{{ message }}</p>
@@ -334,7 +555,15 @@ onMounted(async () => {
           :data="rows"
           row-key="id"
           :loading="loading"
+          selectable
+          v-model:selected-keys="selectedKeys"
         >
+          <template #cell-displayName="{ row }">
+            <span class="users__name">
+              {{ asRow(row).displayName }}
+              <UiBadge v-if="asRow(row).isSystem" tone="neutral" variant="outline" text="系统" />
+            </span>
+          </template>
           <template #cell-statusText="{ row }">
             <UiBadge
               :tone="asRow(row).status === 'enabled' ? 'success' : 'error'"
@@ -348,26 +577,49 @@ onMounted(async () => {
           </template>
           <template #cell-actions="{ row }">
             <!-- 大屏直出动作按钮；中屏收敛 ⋮（断点口径见 useViewport）。
-                 直出钮与菜单共用同一份动作定义（rowActions 的 key），
-                 行为完全一致——只换形态不换逻辑 -->
+                 系统账号只出「删除」（交棒），业务用户照常。 -->
             <span v-if="isWide" class="users__row-actions">
-              <UiIconButton icon="edit" label="编辑" size="sm" @click="onRowAction(asRow(row), 'edit')" />
-              <UiIconButton icon="key" label="重置密码" size="sm" @click="onRowAction(asRow(row), 'reset')" />
-              <UiIconButton
-                v-if="asRow(row).status !== 'disabled'"
-                icon="ban"
-                label="停用"
-                tone="danger"
-                size="sm"
-                @click="onRowAction(asRow(row), 'disable')"
-              />
-              <UiIconButton
-                v-else
-                icon="user-check"
-                label="启用"
-                size="sm"
-                @click="onRowAction(asRow(row), 'enable')"
-              />
+              <template v-if="asRow(row).isSystem">
+                <UiIconButton
+                  v-if="can.del.value"
+                  icon="trash"
+                  label="删除（交棒）"
+                  tone="danger"
+                  size="sm"
+                  @click="onRowAction(asRow(row), 'delete')"
+                />
+              </template>
+              <template v-else>
+                <UiIconButton
+                  v-if="can.edit.value"
+                  icon="edit"
+                  label="编辑"
+                  size="sm"
+                  @click="onRowAction(asRow(row), 'edit')"
+                />
+                <UiIconButton
+                  v-if="can.reset.value"
+                  icon="key"
+                  label="重置密码"
+                  size="sm"
+                  @click="onRowAction(asRow(row), 'reset')"
+                />
+                <UiIconButton
+                  v-if="can.toggle.value && asRow(row).status !== 'disabled'"
+                  icon="ban"
+                  label="停用"
+                  tone="danger"
+                  size="sm"
+                  @click="onRowAction(asRow(row), 'disable')"
+                />
+                <UiIconButton
+                  v-else-if="can.toggle.value"
+                  icon="user-check"
+                  label="启用"
+                  size="sm"
+                  @click="onRowAction(asRow(row), 'enable')"
+                />
+              </template>
             </span>
             <UiPopover
               v-else
@@ -382,9 +634,35 @@ onMounted(async () => {
               </template>
             </UiPopover>
           </template>
+
+          <!-- 双空态：被筛没（给放宽筛选的动作）vs 真没人（给换范围的动作） -->
+          <template #empty>
+            <UiEmpty
+              :icon="hasActiveFilter ? 'list-search' : 'users'"
+              :title="hasActiveFilter ? '没有匹配条件的用户' : '该部门暂无用户'"
+              :desc="hasActiveFilter ? '试试放宽筛选或清除关键词' : '换个部门看看，或直接新增'"
+            >
+              <template #action>
+                <button
+                  v-if="hasActiveFilter"
+                  class="btn btn--outline btn--sm"
+                  type="button"
+                  @click="clearFilters"
+                ><UiIcon name="x" :size="16" class="btn__icon" />清除筛选</button>
+                <button
+                  v-else
+                  class="btn btn--outline btn--sm"
+                  type="button"
+                  @click="onScopeChange(ALL_SCOPE)"
+                ><UiIcon name="building" :size="16" class="btn__icon" />回到全部部门</button>
+              </template>
+            </UiEmpty>
+          </template>
         </UiDataTable>
 
+        <!-- 翻页条两段式：总数居左（次要色），翻页控件居右——四页统一口径 -->
         <div class="users__pager">
+          <span class="users__pager-total">共 {{ total }} 人</span>
           <UiPagination
             v-model:page="page"
             v-model:page-size="size"
@@ -396,7 +674,6 @@ onMounted(async () => {
             @update:page="() => void loadUsers()"
             @update:page-size="() => { page = 1; void loadUsers(); }"
           />
-          <span class="users__pager-total">{{ total }} 人</span>
         </div>
       </section>
     </div>
@@ -441,86 +718,176 @@ onMounted(async () => {
       </p>
       <p v-else>正在生成新口令…</p>
     </UiModal>
+
+    <!-- 删除 = 管理员交棒：登录名释放、历史引用保留（ghost 化，非物理删行） -->
+    <UiModal
+      v-model:open="deleteOpen"
+      title="删除系统账号"
+      size="sm"
+      ok-type="danger"
+      :ok-loading="deleting"
+      ok-text="确认删除"
+      @ok="doDelete"
+    >
+      <p>
+        删除「{{ deleteTarget?.username }}（{{ deleteTarget?.displayName }}）」？
+        这是首启引导账号：删除后登录名立即释放（可新建同名账号完成交棒），
+        它发出过的站内信与审计记录保留，显示为「已删除的系统账号」。
+        此操作计入审计。
+      </p>
+    </UiModal>
+
+    <!-- 批量停用确认（危险动作 = 居中弹窗）；批量启用无需确认 -->
+    <UiModal
+      v-model:open="batchOpen"
+      title="批量停用"
+      size="sm"
+      ok-type="danger"
+      :ok-loading="batchBusy"
+      ok-text="确认停用"
+      @ok="runBatch"
+    >
+      <p>
+        将停用选中的 {{ batchPendingCount }} 人：被停用账号全部会话立即作废、
+        无法登录。名单无误请确认执行。
+      </p>
+    </UiModal>
   </main>
 </template>
 
 <style scoped>
 .users {
-  padding: 24px;
+  padding: var(--space-4) 0 var(--space-6);
 }
 /* 大屏直出的行操作按钮组（中屏走 ⋮ 收纳） */
 .users__row-actions {
   display: inline-flex;
   gap: var(--space-2);
 }
-.users__layout {
+/* 姓名列：系统 tag 与名字同行不折行 */
+.users__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+/* T 字分割排版：左树右表，竖线代替 gap，随内容贯通到区块底部 */
+.users__split {
   display: grid;
-  grid-template-columns: 240px 1fr;
-  gap: 20px;
-  align-items: start;
+  grid-template-columns: 220px 1fr;
+  align-items: stretch;
 }
 .users__tree {
-  border: 1px solid var(--border, var(--border-subtle));
-  border-radius: 12px;
-  padding: 12px;
+  border-right: var(--border-width) solid var(--border-subtle);
+  padding-right: var(--space-4);
+  min-width: 0;
+}
+.users__tree :deep(.field__label) {
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+}
+.users__tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.users__tree-count {
+  margin-left: auto;
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.users__main {
+  padding-left: var(--space-4);
+  min-width: 0;
 }
 .users__toolbar {
   display: flex;
-  gap: 10px;
+  gap: var(--space-3);
   align-items: center;
-  margin-bottom: 14px;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
 }
-.users__spacer {
-  flex: 1;
+.users__toolbar :deep(.input) {
+  max-width: 220px;
 }
-.users__action {
+.users__toolbar :deep(.select-trigger) {
+  min-width: 160px;
+}
+/* 批量条：表格上方，次要底色横条 */
+.users__batch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--surface-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.users__batch-count {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semibold);
+}
+.users__batch-blocked {
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+}
+.users__batch-clear {
+  margin-left: auto;
   border: none;
   background: transparent;
-  color: var(--color-primary, var(--color-primary));
+  color: var(--text-secondary);
   cursor: pointer;
-  padding: 2px 4px;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-ui);
+  padding: var(--space-1) var(--space-2);
+}
+.users__batch-clear:hover {
+  color: var(--text-body);
 }
 .users__pager {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: var(--space-3);
   margin-top: var(--space-3);
-  font-size: var(--fs-sm);
+}
+.users__pager-total {
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
 }
 .users__message {
-  border: 1px solid var(--border, var(--border-subtle));
-  border-radius: 8px;
-  padding: 8px 12px;
-  font-size: var(--fs-sm);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--fs-ui);
+  margin: 0 0 var(--space-3);
 }
 .users__form {
   display: grid;
-  gap: 14px;
+  gap: var(--space-4);
 }
 .users__field-label {
   font-size: var(--fs-sm);
-  color: var(--text-secondary, var(--text-secondary));
+  color: var(--text-secondary);
 }
 .users__roles {
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 .users__role {
   font-size: var(--fs-sm);
 }
 .users__roles-empty {
-  font-size: 12px;
-  color: var(--text-muted, var(--text-muted));
+  font-size: var(--fs-ui);
+  color: var(--text-muted);
   margin: 0;
 }
 .users__reset-password code {
   /* 重置口令是关键信息：界面级顶档 + 等宽字形强化可复制性 */
   font-size: var(--fs-body);
   font-family: var(--font-mono);
-  background: var(--surface-subtle, var(--surface-subtle));
+  background: var(--surface-subtle);
   padding: 2px 6px;
   border-radius: 6px;
 }

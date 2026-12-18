@@ -90,8 +90,10 @@ demoHint:
     summary: 演示账号提示（仅演示模式）
     description: |
       公开接口。**仅 demo 模式存在此端点，交付版 404**。返回可登录的
-      演示账号与其固定演示口令；初始管理员不在此列（口令首启随机生成，
-      见启动窗口输出或 data/admin-password.txt）。
+      演示账号与其固定演示口令（demoPassword，全部演示人物共用）。
+      初始管理员 admin 也在列：演示库口令由种子 V904 固定（与
+      demoPassword 同为演示专用，恢复初始后不变）；交付版 admin 仍走
+      首启随机发放，无默认口令裁定不受影响。
     security: []
     responses:
       "200":

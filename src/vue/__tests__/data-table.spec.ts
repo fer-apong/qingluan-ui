@@ -228,3 +228,43 @@ describe("外框 framed", () => {
     expect(framed.find(".tablewrap").exists()).toBe(true);
   });
 });
+
+/* ---------- 工具栏 / 批量条插槽 ---------- */
+
+describe("工具栏与批量条插槽", () => {
+  it("给了 #toolbar / #bulk 就渲染，顺序在表格之前", () => {
+    const w = track(
+      mount(UiDataTable, {
+        props: { caption: "t", columns, data: rows },
+        slots: {
+          toolbar: () => h("input", { placeholder: "搜索" }),
+          bulk: () => h("span", null, "已选 2 人"),
+        },
+      }),
+    );
+    expect(w.get(".datatable__toolbar input").attributes("placeholder")).toBe("搜索");
+    expect(w.get(".datatable__bulk").text()).toBe("已选 2 人");
+    /* 容器顺序：toolbar → bulk → tablewrap（衔接间距归组件 CSS） */
+    const children = w.get(".datatable").element.children;
+    expect(children[0].className).toContain("datatable__toolbar");
+    expect(children[1].className).toContain("datatable__bulk");
+    expect(children[2].className).toContain("tablewrap");
+  });
+
+  it("没给插槽就不渲染容器（旧用法零回归，不出现空壳）", () => {
+    const w = mountTable();
+    expect(w.find(".datatable__toolbar").exists()).toBe(false);
+    expect(w.find(".datatable__bulk").exists()).toBe(false);
+  });
+
+  it("空态下工具栏仍在——筛出空结果时搜索框是出口", () => {
+    const w = track(
+      mount(UiDataTable, {
+        props: { caption: "t", columns, data: [] },
+        slots: { toolbar: () => h("input") },
+      }),
+    );
+    expect(w.find(".datatable__toolbar input").exists()).toBe(true);
+    expect(w.text()).toContain("暂无数据");
+  });
+});

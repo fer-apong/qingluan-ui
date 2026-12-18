@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { UiBadge, UiDataTable, UiFilterChips, UiIcon, UiInput, UiPageHead, UiPagination, UiTabs } from "ui-standards";
+import { UiBadge, UiDataTable, UiIcon, UiInput, UiPageHead, UiPagination, UiSegmented, UiTabs } from "ui-standards";
 import type { DataTableColumn } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
@@ -33,7 +33,8 @@ interface ChangeLog {
 
 const tab = ref<"logins" | "changes">("logins");
 const keyword = ref("");
-const resultFilter = ref<(string | number)[]>([]);
+/* 结果筛选三段：all / ok / fail（分段控件替代 chips——二值互斥语义） */
+const resultFilter = ref("all");
 const page = ref(1);
 const size = ref(20);
 const total = ref(0);
@@ -72,13 +73,14 @@ async function load() {
       if (keyword.value.trim()) {
         params.set("keyword", keyword.value.trim());
       }
-      if (resultFilter.value.length === 1) {
-        params.set("success", resultFilter.value[0] === "ok" ? "true" : "false");
+      if (resultFilter.value !== "all") {
+        params.set("success", resultFilter.value === "ok" ? "true" : "false");
       }
       const body = await api.get<{ list: LoginLog[]; total: number }>(`/audit/logins?${params}`);
       rows.value = body.list.map((log) => ({
         ...log,
         resultText: log.success ? "成功" : "失败",
+        reason: log.reason || "—",
         atText: log.at.replace("T", " ").slice(0, 19),
       }));
       total.value = body.total;
@@ -94,6 +96,7 @@ async function load() {
       rows.value = body.list.map((log) => ({
         ...log,
         actorName: log.actor?.displayName ?? "—",
+        detail: log.detail || "—",
         atText: log.at.replace("T", " ").slice(0, 19),
       }));
       total.value = body.total;
@@ -110,7 +113,7 @@ function search() {
 
 watch(tab, () => {
   page.value = 1;
-  resultFilter.value = [];
+  resultFilter.value = "all";
   keyword.value = "";
   void load();
 });
@@ -161,19 +164,18 @@ onMounted(async () => {
 
     <div class="audit__filters">
       <UiInput v-model="keyword" placeholder="搜索登录名 / 对象" @keydown.enter="search" />
-      <UiFilterChips
+      <UiSegmented
         v-if="tab === 'logins'"
         v-model="resultFilter"
         label="结果筛选"
         :options="[
+          { value: 'all', label: '全部' },
           { value: 'ok', label: '成功' },
           { value: 'fail', label: '失败' },
         ]"
         @update:model-value="search"
       />
       <button class="btn btn--outline" type="button" @click="search">搜索</button>
-      <span class="audit__spacer" />
-      <span class="audit__total">{{ total }} 条</span>
     </div>
 
     <p v-if="message" class="audit__message">{{ message }}</p>
@@ -195,7 +197,9 @@ onMounted(async () => {
       </template>
     </UiDataTable>
 
+    <!-- 翻页条两段式：总数居左、控件居右（四页统一口径） -->
     <div class="audit__pager">
+      <span class="audit__pager-total">共 {{ total }} 条</span>
       <UiPagination
         v-model:page="page"
         v-model:page-size="size"
@@ -215,20 +219,23 @@ onMounted(async () => {
 .audit {
   padding: var(--space-4) 0 var(--space-6);
 }
-/* 翻页：表格下方居右（走查裁定 2026-12-17） */
+/* 翻页条两段式：总数居左、控件居右（四页统一口径） */
 .audit__pager {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   margin-top: var(--space-3);
+}
+.audit__pager-total {
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
 }
 .audit__toolbar {
   display: flex;
   align-items: center;
   gap: var(--space-4);
   margin-bottom: var(--space-4);
-}
-.audit__spacer {
-  flex: 1;
 }
 .audit__filters {
   display: flex;
@@ -239,10 +246,6 @@ onMounted(async () => {
 }
 .audit__filters :deep(.input) {
   max-width: 260px;
-}
-.audit__total {
-  font-size: var(--fs-ui);
-  color: var(--text-secondary);
 }
 .audit__message {
   margin: 0 0 var(--space-3);

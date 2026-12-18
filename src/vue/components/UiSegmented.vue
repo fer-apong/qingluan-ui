@@ -2,7 +2,7 @@
   <div
     ref="rootEl"
     class="segmented"
-    :class="{ 'segmented--glide': glideOn }"
+    :class="{ 'segmented--glide': glideOn, 'segmented--sm': size === 'sm', 'segmented--lg': size === 'lg' }"
     role="group"
     :aria-label="label || t('segmented.label')"
   >
@@ -59,8 +59,10 @@ const props = withDefaults(
     options: SegmentedOption[];
     /** 组的可访问名称。不传时取语言包 */
     label?: string;
+    /** 尺寸档：外接盒 sm=32 / md=36（默认）/ lg=40，与按钮、输入件同源 */
+    size?: "sm" | "md" | "lg";
   }>(),
-  { modelValue: "", label: "" },
+  { modelValue: "", label: "", size: "md" },
 );
 
 const emit = defineEmits<{

@@ -394,6 +394,9 @@
   padding: 0 38px 0 var(--control-px);
   font: inherit;
   font-size: var(--fs-ui);
+  /* 行高钉 20px：继承 body 1.75 会把内件撑出 36.5 分数高（外接盒断言
+     首跑抓到），多选换行场景由 min-height + wrap 兜住 */
+  line-height: 20px;
   color: var(--text-body);
   text-align: left;
   background: var(--surface-card);
@@ -541,7 +544,8 @@
 /* 主按钮：品牌色底 + 品牌色阴影。
    ⚠️ 不加边框/白边（2026-12-15 裁定：边框不精致）。原深色模式的
       --solid-ring 半透明白边已摘——轮廓由 --shadow-button 与品牌色
-      自身亮度承担；token 保留（SideNav 滑块兜底仍在用）。 */
+      自身亮度承担；该令牌现已全库零消费（滑块随 2026-12-18 浅染
+      语言转 tint），随生成器保留备复用。 */
 .btn--primary {
   background: var(--action-primary);
   color: var(--text-on-primary);
@@ -670,58 +674,62 @@
 .btn-group .btn:hover { background: var(--surface-subtle); }
 .btn-group .btn:first-child { border-radius: calc(var(--radius-input) - 1px) 0 0 calc(var(--radius-input) - 1px); }
 .btn-group .btn:last-child { border-radius: 0 calc(var(--radius-input) - 1px) calc(var(--radius-input) - 1px) 0; }
+/* 选中 = 品牌浅染（全站统一语言，论证见分段控件段首注释） */
 .btn-group .btn[aria-pressed="true"] {
-  background: var(--action-primary);
-  color: var(--text-on-primary);
+  background: var(--surface-tint-2);
+  color: var(--text-on-tint);
   font-weight: var(--fw-medium);
 }
 
-/* 分段控件的选中态为什么是实心品牌块
+/* 分段控件的选中态为什么是「品牌浅染」，外接盒为什么钉在控制件档
    ─────────────────────────────────────────────────────────
-   选中态必须够显眼 —— 它是这个控件唯一要传达的信息。
+   2026-12-18 几何语法批次裁定：全站选中语言从「品牌实心」迁到
+   「--surface-tint-2 浅底 + --text-on-tint 文字」（与 .tree__row--selected
+   同一配对，对比度由生成器保证）。品牌实心全站只剩主按钮与控件态
+   （勾选 / 开关 / 滑杆 / 进度）。
 
-   早先是「选中项换成 --surface-card 白块浮起」，实测不成立：
-   亮色下白块压 --surface-subtle 是 1.10:1，而这组控件通常放在白卡片里，
-   白块与卡片同色（1.00:1），只能靠 6% 的投影辨认；暗色下方向还反了
-   （选中块比轨道更暗，读作凹陷）。于是同一控件在深浅色下有两套相反的
-   空间隐喻，都不明显。
+   前史：更早是「选中项换成 --surface-card 白块浮起」，实测不成立：
+   亮色下白块压轨道只有 1.10:1，放白卡片里与卡片同色；暗色下方向还反了。
+   随后改实心品牌块，代价是深色下几套深色预置的实心色与轨道几乎同亮度
+   （1.04–1.48:1），且导航 / 分段 / tabs pill / checkline 五处实心让品牌
+   出场面积过大（对标 shadcn：全页品牌实心只有主按钮）。
 
-   改成实心品牌块后与 .btn--primary、.checkline__item[checked]、
-   .tabs__list--pill[aria-selected] 共用同一套「选中 = 品牌实心」的语言。
-
-   ⚠️ 选中态只靠底色表达，不加描边。代价是深色下有几套深色预置
-      （胭脂红 / 晶石紫 / 皇家紫 / 星灰绿 / 洒蓝）的实心色与轨道几乎
-      同亮度，选中块在这些主题下不明显 —— 这是选定「只用底色」时
-      接受的边界，不要靠加白边去补。要改就从预置色值本身入手。
-
+   ⚠️ 轨道用 --control-track（控件轨道，与开关同源）而不用
+      --surface-subtle：浅色下后者与页底只差半档（1.02:1），轨道隐形
+      会连带把外接盒高度读矮（2026-12-18 走查实测）。
+   ⚠️ 外接盒原则：档位高度按根元素 border-box 计 —— md 档 36px =
+      轨道 3 + 内件 30（行高 20 + 上下 5）+ 轨道 3，全整数。
    ⚠️ 选中项不参与 hover 变色：它也是悬停目标，但点了不会变化，
       变色会暗示「可以点」。
+   ⚠️ 上面这段不能紧贴规则 —— build-class-index 会把最近的注释整段
+      搬进 classes.html 的说明列。短注释另起。 */
 
-   ⚠️ 上面这段不能写成紧贴规则的长注释 —— build-class-index 会把最近的
-      注释整段搬进 classes.html 的说明列，把表格撑成一整屏。所以另起一行
-      短注释做说明。 */
-
-/* 分段控件：整体是填充底，选中项是实心品牌块 */
+/* 分段控件：外接盒钉控制件档（md=36），选中项品牌浅染 */
 .segmented {
   display: inline-flex;
   padding: 3px;
   gap: 2px;
-  background: var(--surface-subtle);
-  border-radius: var(--radius-lg);
+  background: var(--control-track);
+  border-radius: var(--control-radius);
 }
 .segmented__item {
   border: 0;
   font: inherit;
   font-size: var(--fs-ui);
   font-weight: var(--fw-medium);
+  line-height: 20px;
   color: var(--text-secondary);
   background: transparent;
-  padding: 6px 16px;
-  border-radius: calc(var(--radius-lg) - 3px);
+  padding: 5px 16px;
+  border-radius: calc(var(--control-radius) - 3px);
   cursor: pointer;
   transition: background-color var(--motion-color), color var(--motion-color);
   white-space: nowrap;
 }
+/* 尺寸档（size 属性）：外接盒 sm=32 / md=36 / lg=40，内件 = 档位 - 6
+   （轨道 3×2）。行高全整数 —— 与按钮、输入件同排必然齐平（外接盒原则）。 */
+.segmented--sm .segmented__item { line-height: 16px; padding: 5px 12px; }
+.segmented--lg .segmented__item { font-size: var(--fs-body); line-height: 24px; padding: 5px 24px; }
 /* 选中项也是悬停目标，但点了不会变化 —— 所以它不参与 hover 变色，
    否则会暗示「可以点」。 */
 .segmented__item:hover:not(:disabled):not([aria-pressed="true"]):not([aria-selected="true"]) {
@@ -731,14 +739,14 @@
    aria-pressed  切换状态（全部/在售/已下架）
    aria-selected 切换视图 —— 用 role="tab" 时该写这个 */
 .segmented__item.is-visual-active {
-  background: var(--action-primary);
-  color: var(--text-on-primary);
+  background: var(--surface-tint-2);
+  color: var(--text-on-tint);
 }
 
 /* 滑块家族（Segmented）：同 Tabs 的滑行胶囊。
    选项文字包在 .segmented__label 里才能浮到滑块上层 —— 裸文本节点
    无法参与 z 分层。仅 JS 挂载后启用（--glide 类由组件加上）；
-   静止态选中样式一字不动，胶囊到位后与实心底重合。 */
+   静止态选中样式一字不动，胶囊到位后与浅染底重合。 */
 .segmented--glide { position: relative; }
 .segmented--glide .segmented__item { position: relative; }
 .segmented--glide .segmented__item > * { position: relative; z-index: 2; }
@@ -750,8 +758,8 @@
   will-change: transform;
   position: absolute;
   z-index: 1;
-  border-radius: calc(var(--radius-lg) - 3px);
-  background: var(--action-primary);
+  border-radius: calc(var(--control-radius) - 3px);
+  background: var(--surface-tint-2);
   pointer-events: none;
   opacity: 0;
 }
@@ -762,8 +770,8 @@
   box-shadow: var(--focus-ring);
 }
 /* 禁用项。用整块透明度而不是只换文字色 —— 分段控件的当前值可能恰好是一个
-   被禁用的选项，那条规则会同时压暗品牌块与文字；只改 color 的话，选中态的
-   实心块仍是全亮，看起来完全可用（点了没反应）。透明度对「有没有选中」都
+   被禁用的选项，那条规则会同时压暗选中块与文字；只改 color 的话，选中态的
+   浅染底仍是全亮，看起来完全可用（点了没反应）。透明度对「有没有选中」都
    成立，所以写在选中态之后、且不覆盖 background。 */
 .segmented__item:disabled {
   opacity: .45;
@@ -1029,21 +1037,25 @@
    12px 是「看得出是两个独立药丸」的最小值，再小就粘在一起。 */
 .tabs__list--pill { border-bottom: 0; gap: var(--space-3); }
 .tabs__list--pill .tabs__tab {
-  padding: 7px 15px;
+  /* 外接盒钉控制件档：行高 20 + 上下 8 = 36，与按钮/输入件同排齐平 */
+  line-height: 20px;
+  padding: 8px 15px;
   border-radius: var(--radius-pill);
-  background: var(--surface-subtle);
+  /* 轨道用 --control-track：浅色下 --surface-subtle 与页底只差半档，
+     轨道隐形（同分段控件 2026-12-18 走查结论） */
+  background: var(--control-track);
 }
 .tabs__list--pill .tabs__tab::after { display: none; }
 .tabs__list--pill .tabs__tab.is-active {
-  background: var(--action-primary);
-  color: var(--text-on-primary);
+  background: var(--surface-tint-2);
+  color: var(--text-on-tint);
 }
 
 /* 滑块家族（Tabs · pill 变体）：滑行胶囊。机制与规约见 useGlide 顶部注释；
    §13 与 useGlide 顶部注释；仅 JS 挂载后启用（--glide 类由组件加上）。
 
-   ⚠️ 静止态样式一字不动：选中标签仍是自己的实心底（可被对比度检查
-      计算），胶囊到位后与实心底 1:1 重合 —— 胶囊只在滑行途中可见，
+   ⚠️ 静止态样式一字不动：选中标签仍是自己的浅染底（可被对比度检查
+      计算），胶囊到位后与浅染底 1:1 重合 —— 胶囊只在滑行途中可见，
       它是「移动的选中态」，不是第二份选中样式。
    层序：胶囊 z1 掠过别的标签上方，但每个标签的内容（图标 / 文字 /
    计数）z2 浮在胶囊上 —— 滑行途中文字不被盖住。 */
@@ -1061,7 +1073,7 @@
   position: absolute;
   z-index: 1;
   border-radius: var(--radius-pill);
-  background: var(--action-primary);
+  background: var(--surface-tint-2);
   pointer-events: none;
   opacity: 0;
 }
@@ -1321,7 +1333,8 @@
   transition: background-color var(--motion-color), color var(--motion-color);
 }
 .pagination__item:hover:not(:disabled) { background: var(--surface-subtle); }
-.pagination__item[aria-current="page"] { background: var(--action-primary); color: var(--text-on-primary); }
+/* 当前页 = 选中语言浅染（2026-12-18 追加裁定，与导航/分段同语言） */
+.pagination__item[aria-current="page"] { background: var(--surface-tint-2); color: var(--text-on-tint); }
 .pagination__item:disabled { color: var(--text-muted); cursor: not-allowed; }
 .pagination__ellipsis { color: var(--text-secondary); padding: 0 var(--space-1); }
 
@@ -1412,10 +1425,17 @@
      [aria-pressed=true]   单选模式的 button */
 .checkline__item:has(input:checked),
 .checkline__item[aria-pressed="true"] {
-  background: var(--action-primary);
-  border-color: var(--action-primary);
-  color: var(--text-on-primary);
+  /* 选中 = 品牌浅染（全站统一语言）；边框与底同色保持盒子几何不变 */
+  background: var(--surface-tint-2);
+  border-color: var(--surface-tint-2);
+  color: var(--text-on-tint);
   font-weight: var(--fw-medium);
+}
+/* 显式压 hover：上一条通用 hover 会把选中项边框改回 strong，
+   浅染底上会浮出一圈灰边（与导航选中态同款教训，必须显式覆盖） */
+.checkline__item:has(input:checked):hover:not(:has(input:disabled)),
+.checkline__item[aria-pressed="true"]:hover:not(:has(input:disabled)) {
+  border-color: var(--surface-tint-2);
 }
 .checkline__item:has(input:focus-visible),
 .checkline__item:focus-visible { box-shadow: var(--focus-ring); }
@@ -2257,6 +2277,12 @@ td.num {
   margin-top: var(--space-3);
   justify-content: flex-end;
 }
+
+/* 工具栏 / 批量条插槽（#toolbar / #bulk）：组件内衔接归组件管 ——
+   与内置分页同一节奏（--space-3）。页面组装只管放内容与显隐，
+   不再自写 margin（组装胶水归组件，2026-12-18 双轨裁定的组件侧）。 */
+.datatable__toolbar { margin-bottom: var(--space-3); }
+.datatable__bulk { margin-bottom: var(--space-3); }
 
 /* 卡片模式的全选工具条在 .tablewrap 内部，显隐并入下方卡片化的
    同一条容器查询与闸门 —— 两件事共用同一个容器、同一套判定。
@@ -3523,12 +3549,10 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 
 .tabs__icon { flex: none; }
 
-/* 计数块 = UiCountBadge（tone=neutral）。选中态反色规则继续生效：
-   选中药丸上灰底灰字在品牌色上糊成一片，跟着反色 */
-.tabs__list--pill .tabs__tab.is-active .count-badge {
-  background: rgba(255, 255, 255, .22);
-  color: var(--text-on-primary);
-}
+/* 计数块 = UiCountBadge（tone=neutral）。选中药丸已转浅染（2026-12-18），
+   角标不再需要实心时代的「白色叠加层反色」特例 —— neutral 档在浅染底上
+   两模式都可读，特例反而配错（叠加层跟 --text-on-primary 走，与
+   --text-on-tint 配对错位，见侧导航同款教训）。 */
 
 /* 下划线式选中时计数同样提亮 */
 .tabs__tab[aria-selected="true"] .count-badge {

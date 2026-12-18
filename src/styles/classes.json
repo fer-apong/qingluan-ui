@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 845
+    "total": 849
   },
   "groups": [
     {
@@ -1818,7 +1818,7 @@
           "name": "btn--primary",
           "selector": ".btn--primary",
           "kind": "组件",
-          "note": "主按钮：品牌色底 + 品牌色阴影。⚠️ 不加边框/白边（2026-12-15 裁定：边框不精致）。原深色模式的solid-ring 半透明白边已摘——轮廓由 --shadow-button 与品牌色自身亮度承担；token 保留（SideNav 滑块兜底仍在用）。",
+          "note": "主按钮：品牌色底 + 品牌色阴影。⚠️ 不加边框/白边（2026-12-15 裁定：边框不精致）。原深色模式的solid-ring 半透明白边已摘——轮廓由 --shadow-button 与品牌色自身亮度承担；该令牌现已全库零消费（滑块随 2026-12-18 浅染语言转 tint），随生成器保留备复用。",
           "file": "components.css"
         },
         {
@@ -1923,14 +1923,28 @@
           "name": "segmented",
           "selector": ".segmented",
           "kind": "组件",
-          "note": "分段控件：整体是填充底，选中项是实心品牌块",
+          "note": "分段控件：外接盒钉控制件档（md=36），选中项品牌浅染",
           "file": "components.css"
         },
         {
           "name": "segmented__item",
           "selector": ".segmented__item",
           "kind": "组件",
-          "note": "分段控件：整体是填充底，选中项是实心品牌块",
+          "note": "分段控件：外接盒钉控制件档（md=36），选中项品牌浅染",
+          "file": "components.css"
+        },
+        {
+          "name": "segmented--sm",
+          "selector": ".segmented--sm .segmented__item",
+          "kind": "组件",
+          "note": "尺寸档（size 属性）：外接盒 sm=32 / md=36 / lg=40，内件 = 档位 - 6 （轨道 3×2）。行高全整数 —— 与按钮、输入件同排必然齐平（外接盒原则）。",
+          "file": "components.css"
+        },
+        {
+          "name": "segmented--lg",
+          "selector": ".segmented--lg .segmented__item",
+          "kind": "组件",
+          "note": "尺寸档（size 属性）：外接盒 sm=32 / md=36 / lg=40，内件 = 档位 - 6 （轨道 3×2）。行高全整数 —— 与按钮、输入件同排必然齐平（外接盒原则）。",
           "file": "components.css"
         },
         {
@@ -1944,14 +1958,14 @@
           "name": "segmented--glide",
           "selector": ".segmented--glide",
           "kind": "组件",
-          "note": "滑块家族（Segmented）：同 Tabs 的滑行胶囊。选项文字包在 .segmented__label 里才能浮到滑块上层 —— 裸文本节点无法参与 z 分层。仅 JS 挂载后启用（--glide 类由组件加上）；静止态选中样式一字不动，胶囊到位后与实心底重合。",
+          "note": "滑块家族（Segmented）：同 Tabs 的滑行胶囊。选项文字包在 .segmented__label 里才能浮到滑块上层 —— 裸文本节点无法参与 z 分层。仅 JS 挂载后启用（--glide 类由组件加上）；静止态选中样式一字不动，胶囊到位后与浅染底重合。",
           "file": "components.css"
         },
         {
           "name": "segmented__glide",
           "selector": ".segmented__glide",
           "kind": "组件",
-          "note": "滑块家族（Segmented）：同 Tabs 的滑行胶囊。选项文字包在 .segmented__label 里才能浮到滑块上层 —— 裸文本节点无法参与 z 分层。仅 JS 挂载后启用（--glide 类由组件加上）；静止态选中样式一字不动，胶囊到位后与实心底重合。",
+          "note": "滑块家族（Segmented）：同 Tabs 的滑行胶囊。选项文字包在 .segmented__label 里才能浮到滑块上层 —— 裸文本节点无法参与 z 分层。仅 JS 挂载后启用（--glide 类由组件加上）；静止态选中样式一字不动，胶囊到位后与浅染底重合。",
           "file": "components.css"
         }
       ]
@@ -2147,14 +2161,14 @@
           "name": "is-active",
           "selector": ".tabs__list--pill .tabs__tab.is-active",
           "kind": "组件",
-          "note": "药丸的圆角是半高（约 16px），间隔必须明显大于它才不会相切。12px 是「看得出是两个独立药丸」的最小值，再小就粘在一起。",
+          "note": "轨道用 --control-track：浅色下 --surface-subtle 与页底只差半档，轨道隐形（同分段控件 2026-12-18 走查结论）",
           "file": "components.css"
         },
         {
           "name": "tabs__list--glide",
           "selector": ".tabs__list--pill.tabs__list--glide",
           "kind": "组件",
-          "note": "滑块家族（Tabs · pill 变体）：滑行胶囊。机制与规约见 useGlide 顶部注释；§13 与 useGlide 顶部注释；仅 JS 挂载后启用（--glide 类由组件加上）。⚠️ 静止态样式一字不动：选中标签仍是自己的实心底（可被对比度检查计算），胶囊到位后与实心底 1:1 重合 —— 胶囊只在滑行途中可见，它是「移动的选中态」，不是第二份选中样式。层序：胶囊 z1 掠过别的标签上方，但每个标签的内容（图标 / 文字计数）z2 浮在胶囊上 —— 滑行途中文字不被盖住。",
+          "note": "滑块家族（Tabs · pill 变体）：滑行胶囊。机制与规约见 useGlide 顶部注释；§13 与 useGlide 顶部注释；仅 JS 挂载后启用（--glide 类由组件加上）。⚠️ 静止态样式一字不动：选中标签仍是自己的浅染底（可被对比度检查计算），胶囊到位后与浅染底 1:1 重合 —— 胶囊只在滑行途中可见，它是「移动的选中态」，不是第二份选中样式。层序：胶囊 z1 掠过别的标签上方，但每个标签的内容（图标 / 文字计数）z2 浮在胶囊上 —— 滑行途中文字不被盖住。",
           "file": "components.css"
         },
         {
@@ -2427,7 +2441,7 @@
           "name": "pagination__ellipsis",
           "selector": ".pagination__ellipsis",
           "kind": "组件",
-          "note": "间距与圆角对齐：项是 8px 圆角，间隔就不能小于 8px。之前用 4px，当前页的实心块与相邻 hover 项的圆角会在中间相切，看起来像两个块被咬掉一角。⚠️ 必须允许换行：9 项分页在 320px 容器里约 386px 宽，不换行会把整个页面撑出横向滚动（实测 404 > 320）。",
+          "note": "当前页 = 选中语言浅染（2026-12-18 追加裁定，与导航/分段同语言）",
           "file": "components.css"
         },
         {
@@ -2904,6 +2918,20 @@
           "selector": ".datatable th, .datatable td",
           "kind": "组件",
           "note": "数据表的密度与对齐（UiDataTable 作用域，文档站裸表不受影响）。行距用 UI 档——表格全是单行短文本，中文正文行距会把行撑松；单元格居中对齐：操作列按钮撑起的行高，均分留白比吊顶紧凑得多（实测同一像素高度下 middle 的视觉行高明显更矮）；垂直 padding 收一档，水平不动。首列不再弱化：后台列表首列是主键内容（姓名/角色名），文档站「首列=参数名」的弱化口径只留给裸表。",
+          "file": "components.css"
+        },
+        {
+          "name": "datatable__toolbar",
+          "selector": ".datatable__toolbar",
+          "kind": "组件",
+          "note": "工具栏 / 批量条插槽（#toolbar / #bulk）：组件内衔接归组件管 —— 与内置分页同一节奏（--space-3）。页面组装只管放内容与显隐，不再自写 margin（组装胶水归组件，2026-12-18 双轨裁定的组件侧）。",
+          "file": "components.css"
+        },
+        {
+          "name": "datatable__bulk",
+          "selector": ".datatable__bulk",
+          "kind": "组件",
+          "note": "工具栏 / 批量条插槽（#toolbar / #bulk）：组件内衔接归组件管 —— 与内置分页同一节奏（--space-3）。页面组装只管放内容与显隐，不再自写 margin（组装胶水归组件，2026-12-18 双轨裁定的组件侧）。",
           "file": "components.css"
         },
         {
@@ -4800,42 +4828,42 @@
           "name": "side-nav__item--parent",
           "selector": ".side-nav__item--active:not(.side-nav__item--parent) .side-nav__text, .side-nav_",
           "kind": "组件",
-          "note": "活跃项文字必须显式压色：.side-nav__text 有自己的 text-secondary 直接规则，继承打不过它——不写这条，实心块上的文字永远是浅灰而非正白（走查实测：维护者对照 DevTools 抓出）。",
+          "note": "活跃项文字必须显式压色：.side-nav__text 有自己的 text-secondary 直接规则，继承打不过它——不写这条，选中行文字永远是浅灰而非选中色（走查实测：维护者对照 DevTools 抓出）。",
           "file": "components-structure.css"
         },
         {
           "name": "side-nav__text",
           "selector": ".side-nav__item--active:not(.side-nav__item--parent) .side-nav__text, .side-nav_",
           "kind": "组件",
-          "note": "活跃项文字必须显式压色：.side-nav__text 有自己的 text-secondary 直接规则，继承打不过它——不写这条，实心块上的文字永远是浅灰而非正白（走查实测：维护者对照 DevTools 抓出）。",
+          "note": "活跃项文字必须显式压色：.side-nav__text 有自己的 text-secondary 直接规则，继承打不过它——不写这条，选中行文字永远是浅灰而非选中色（走查实测：维护者对照 DevTools 抓出）。",
           "file": "components-structure.css"
         },
         {
           "name": "side-nav__badge",
           "selector": ".side-nav__item--active:not(.side-nav__item--parent) .side-nav__text, .side-nav_",
           "kind": "组件",
-          "note": "活跃项文字必须显式压色：.side-nav__text 有自己的 text-secondary 直接规则，继承打不过它——不写这条，实心块上的文字永远是浅灰而非正白（走查实测：维护者对照 DevTools 抓出）。",
+          "note": "活跃项文字必须显式压色：.side-nav__text 有自己的 text-secondary 直接规则，继承打不过它——不写这条，选中行文字永远是浅灰而非选中色（走查实测：维护者对照 DevTools 抓出）。",
           "file": "components-structure.css"
         },
         {
           "name": "side-nav--glide",
           "selector": ".side-nav--glide .side-nav__scroll",
           "kind": "组件",
-          "note": "滑块家族（SideNav）：滑行胶囊挂在 .side-nav__scroll 里，随内容滚动。机制与三态规约见 useGlide 顶部注释；仅 JS 挂载后启用（--glide 类由组件加上）。⚠️ 静止态样式一字不动：--active 的实心块、左侧指示条、悬停重刷全部原样保留（对比度可算、a11y 零回归），胶囊只在滑行途中可见、到位后与实心块 1:1 重合 —— 它是「移动的选中态」，不是第二份选中样式。深色下四个预置实心色接近侧栏底的保险，重合态由solid-ring 兜（实心块自己没有圈，胶囊有）。层序：胶囊 z1 掠过别的项上方，各项内容（图标 / 文字 / 角标）z2 浮在胶囊上 —— 滑行途中文字不被盖住。",
+          "note": "滑块家族（SideNav）：滑行胶囊挂在 .side-nav__scroll 里，随内容滚动。机制与三态规约见 useGlide 顶部注释；仅 JS 挂载后启用（--glide 类由组件加上）。⚠️ 静止态样式一字不动：--active 的浅染底、悬停重刷全部原样保留（对比度可算、a11y 零回归），胶囊只在滑行途中可见、到位后与选中底 1:1 重合 —— 它是「移动的选中态」，不是第二份选中样式。胶囊底与选中底同为 --surface-tint-2。层序：胶囊 z1 掠过别的项上方，各项内容（图标 / 文字 / 角标）z2 浮在胶囊上 —— 滑行途中文字不被盖住。",
           "file": "components-structure.css"
         },
         {
           "name": "side-nav__glide",
           "selector": ".side-nav__glide",
           "kind": "组件",
-          "note": "胶囊文字加粗到 semibold：500 的细白字在青底抗锯齿下读作灰白，600 让正白「实」起来 —— 维护者走查裁定",
+          "note": "选中项字重加到 semibold：浅染底上 500 的选中行偏轻，600 让选中「实」起来 —— 维护者走查裁定（原实心块时期同一取向的延续）",
           "file": "components-structure.css"
         },
         {
           "name": "side-nav__item--disabled",
           "selector": ".side-nav__item--disabled",
           "kind": "组件",
-          "note": "胶囊文字加粗到 semibold：500 的细白字在青底抗锯齿下读作灰白，600 让正白「实」起来 —— 维护者走查裁定",
+          "note": "选中项字重加到 semibold：浅染底上 500 的选中行偏轻，600 让选中「实」起来 —— 维护者走查裁定（原实心块时期同一取向的延续）",
           "file": "components-structure.css"
         },
         {
@@ -4849,14 +4877,14 @@
           "name": "side-nav__chevron",
           "selector": ".side-nav__chevron",
           "kind": "组件",
-          "note": "选中项本身是实心品牌块，badge 若继续用 --action-primary 在浅色下就是同一个色，整个融掉。改为「同色系叠加」：底是半透明的黑（配白字时）或白（配深字时），字仍是选中项的文字色 —— 比值由叠加层决定，不与主块对称，主块临界时角标仍读得清。",
+          "note": "计数角标 = UiCountBadge（tone=neutral）。⚠️ 选中项不再给角标任何特例：实心品牌块时代的「叠加层反色」技巧随浅染语言退役 —— 叠加层的配色跟随 --text-on-primary（生成器翻深后是浅色叠加层），而选中项文字是 --text-on-tint（深色下近白），两者配对错位会把角标糊成白团（2026-12-18 走查实测）。浅染底上 neutral 档（subtle 底 + 次要字）两模式都可读，回归自身档位即可。",
           "file": "components-structure.css"
         },
         {
           "name": "side-nav__item--open",
           "selector": ".side-nav__item--open .side-nav__chevron",
           "kind": "组件",
-          "note": "选中项本身是实心品牌块，badge 若继续用 --action-primary 在浅色下就是同一个色，整个融掉。改为「同色系叠加」：底是半透明的黑（配白字时）或白（配深字时），字仍是选中项的文字色 —— 比值由叠加层决定，不与主块对称，主块临界时角标仍读得清。",
+          "note": "计数角标 = UiCountBadge（tone=neutral）。⚠️ 选中项不再给角标任何特例：实心品牌块时代的「叠加层反色」技巧随浅染语言退役 —— 叠加层的配色跟随 --text-on-primary（生成器翻深后是浅色叠加层），而选中项文字是 --text-on-tint（深色下近白），两者配对错位会把角标糊成白团（2026-12-18 走查实测）。浅染底上 neutral 档（subtle 底 + 次要字）两模式都可读，回归自身档位即可。",
           "file": "components-structure.css"
         },
         {

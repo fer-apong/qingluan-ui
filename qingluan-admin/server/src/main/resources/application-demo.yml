@@ -10,6 +10,9 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration, classpath:db/demo
+    # 开发中的文件库已执行过 demo 种子（V900+），后续补的通用增量（V3/V4…）
+    # 属于乱序迁移——内容幂等，允许补跑；交付版新库不受影响（顺序执行）
+    out-of-order: true
 
 qingluan:
   mode: demo

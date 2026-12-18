@@ -66,13 +66,10 @@ class RoleDomainIntegrationTest {
         return cookie.getValue();
     }
 
+    /** 管理员会话：口令 = 演示固定口令常量（V904 种子同源）。
+        发放文件通道已退役——bootstrap 在 demo 因标记在位跳过发放。 */
     private String admin() throws Exception {
-        String text = Files.readString(Path.of("target", "admin-password.txt"));
-        String password = java.util.Arrays.stream(text.split("\n"))
-                .filter(line -> line.contains("：") && line.strip().startsWith("口"))
-                .map(line -> line.substring(line.lastIndexOf('：') + 1).trim())
-                .findFirst().orElseThrow();
-        return login("admin", password);
+        return login("admin", com.qingluan.admin.auth.AuthService.ADMIN_DEMO_PASSWORD);
     }
 
     private String token() throws Exception {

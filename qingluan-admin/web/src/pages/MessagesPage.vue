@@ -452,6 +452,7 @@ onMounted(() => {
     <!-- 翻页（双视角共用一份数据状态）：复杂格式（页码 + 每页条数 + 跳页），
          表格下方居右；always = 单页时保留「每页条数」选择器 -->
     <div class="messages__pager">
+      <span class="messages__pager-total">共 {{ total }} 条</span>
       <UiPagination
         v-model:page="page"
         v-model:page-size="size"
@@ -807,11 +808,17 @@ onMounted(() => {
   padding: 0;
 }
 
-/* 翻页：表格下方居右（走查裁定 2026-12-17） */
+/* 翻页条两段式：总数居左、控件居右（四页统一口径） */
 .messages__pager {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   margin-top: var(--space-3);
+}
+.messages__pager-total {
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
 }
 
 /* 消息详情 Modal */

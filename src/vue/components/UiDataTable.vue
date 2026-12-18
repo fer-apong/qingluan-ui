@@ -1,5 +1,16 @@
 <template>
   <div class="datatable" :class="{ 'datatable--framed': framed }">
+    <!-- 工具栏 / 批量条插槽：在聚合外框之外（框住的是这张表）。
+        显隐完全由使用方控制（批量条跟 selectedKeys 走）；
+        与表格的衔接间距归组件（--space-3，与内置分页同节奏），
+        页面不再自写 margin —— 这是「组装胶水归组件」的锚点。 -->
+    <div v-if="$slots.toolbar" class="datatable__toolbar">
+      <slot name="toolbar" />
+    </div>
+    <div v-if="$slots.bulk" class="datatable__bulk">
+      <slot name="bulk" />
+    </div>
+
     <div
       v-if="rows.length"
       class="tablewrap"
@@ -119,6 +130,7 @@ import { useUiLocale } from "../i18n";
      · scope / caption / 滚动容器三件套 —— 与 UiTable 同一保证
      · 每格 data-label 由列名生成 —— 卡片模式的标签不再靠手写
      · 行键 = row-key 字段取值 —— 行选择的身份与 v-for 的 key
+     · #toolbar / #bulk 插槽的衔接间距 —— 页面不再自写 margin
 
    客户端数据流水线（数据全量在内存时）：
      排序（列头点击，asc ⇄ desc）→ 分页切片（内置 UiPagination，
