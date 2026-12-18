@@ -377,9 +377,59 @@ onMounted(async () => {
 
 | 插槽 | 参数 | 说明 |
 |---|---|---|
+| `toolbar` | — | 表格上方的筛选/搜索行。显隐由你控制（空态下**仍然渲染**——筛出空结果时搜索框是出口）；与表格的衔接间距归组件，不必再自写 margin。`framed` 时在**外框之外** |
+| `bulk` | — | 批量操作条（勾选后出现，通常配 `v-if="selectedKeys.length > 0"`）。位置在工具栏之下、表格之上；`framed` 时在**外框之外**——框只包住表格本体，窄屏横滚发生在框内，工具栏与批量条钉在原地 |
 | `cell-<key>` | `{ row, value }` | 某一列的自定义内容（状态标签、链接、操作按钮）。不传渲染原始值 |
 | `empty` | — | 空态整体替换（默认「暂无数据」）。自定义图标、文案与引导动作：**「过滤后没人」和「搜索无结果」是两种空态**，给不同的说明与动作（清空筛选 / 清空关键词） |
 | 默认 | — | 表格（与分页脚）下方的自由区：说明、脚注、批注 |
+
+`#toolbar` 与 `#bulk` 的实况。注意两件事：衔接间距全部来自组件——
+演示里的工具栏和批量条**没有一行自写 margin**；**工具栏在空态下不消失**
+（筛空之后搜索框还在原位，它是放宽条件的出口）：
+
+<!-- demo-layout: stack -->
+<!-- demo: data-table-toolbar -->
+
+```vue
+<UiDataTable caption="考核结果" :columns="columns" :data="filtered" :page-size="4">
+  <template #toolbar>
+    <input v-model="keyword" class="input" type="text" placeholder="搜索申请人或事项" />
+  </template>
+</UiDataTable>
+```
+
+完整列表页形态：工具栏（筛选行）+ 批量条（显隐跟勾选走）+ 分页。批量条
+的内容与底色样式归页面（用 `.row` 排内容），组件只保证衔接间距。
+演示占满整行排布（`demo-layout: stack`）——左右分栏会把表格挤进半栏，
+窄容器一触发卡片化，「列表页形态」就演示不出来了：
+
+<!-- demo-layout: stack -->
+<!-- demo: data-table-list-page -->
+
+```vue
+<UiDataTable
+  caption="待办审批"
+  :columns="columns"
+  :data="rows"
+  row-key="id"
+  selectable
+  v-model:selected-keys="picked"
+  :page-size="3"
+>
+  <template #toolbar>
+    <div class="row">
+      <input v-model="keyword" class="input" type="text" placeholder="搜索申请人" />
+      <button class="btn btn--outline btn--sm" type="button">搜索</button>
+    </div>
+  </template>
+  <template #bulk>
+    <div v-if="picked.length" class="row bulk-bar">
+      已选 {{ picked.length }} 项
+      <button class="btn btn--outline btn--sm" type="button" @click="picked = []">清空选择</button>
+    </div>
+  </template>
+</UiDataTable>
+```
 
 ## ⑤ 边界
 

@@ -93,6 +93,58 @@
     <p class="dt-demo__note">点了「{{ actionNote || "行操作菜单试试" }}」</p>
   </div>
 
+  <!-- 插槽 #toolbar：筛选行归页面，衔接间距归组件。搜索是真的在过滤——
+       筛到空时空态出现，工具栏不消失（搜索框是放宽条件的出口）。 -->
+  <div v-else-if="variant === 'toolbar'" class="dt-demo__stack">
+    <UiDataTable caption="考核结果" :columns="basicColumns" :data="filteredRecords" :page-size="4">
+      <template #toolbar>
+        <input
+          v-model="keyword"
+          class="input"
+          type="text"
+          placeholder="搜索申请人或事项"
+        />
+      </template>
+    </UiDataTable>
+    <p class="dt-demo__note">
+      {{ filteredRecords.length }} 条匹配<template v-if="keyword">（关键词「{{ keyword }}」）</template>——筛空试试，搜索框还在
+    </p>
+  </div>
+
+  <!-- 完整列表页形态：#toolbar（筛选行）+ #bulk（批量条，显隐跟勾选走）+ 分页。
+       内容与条样式归页面（.row 排内容），衔接间距归组件。 -->
+  <div v-else-if="variant === 'list-page'" class="dt-demo__stack">
+    <UiDataTable
+      caption="待办审批"
+      :columns="selectColumns"
+      :data="filteredApprovals"
+      row-key="id"
+      selectable
+      v-model:selected-keys="picked"
+      :page-size="3"
+    >
+      <template #toolbar>
+        <div class="row">
+          <input
+            v-model="listKeyword"
+            class="input"
+            type="text"
+            placeholder="搜索申请人"
+            style="max-width: 220px"
+          />
+          <button class="btn btn--outline btn--sm" type="button">搜索</button>
+        </div>
+      </template>
+      <template #bulk>
+        <div v-if="picked.length" class="row dt-demo__bar">
+          <strong>已选 {{ picked.length }} 项</strong>
+          <button class="btn btn--outline btn--sm" type="button" @click="picked = []">清空选择</button>
+          <span class="dt-demo__bar-note">批量操作按 selected-keys 提交接口</span>
+        </div>
+      </template>
+    </UiDataTable>
+  </div>
+
   <!-- 行选择 + 分页：勾选键随翻页累积 -->
   <UiDataTable
     v-else
@@ -108,14 +160,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { UiBadge, UiDataTable, UiIcon, UiPopover, type DataTableColumn } from "@/vue";
 import type { BadgeTone } from "@/vue";
 
 /* ============================================================
    UiDataTable 演示岛
    ------------------------------------------------------------
-   六个变体：
+   九个变体：
      basic         列定义 + 数据（状态列用单元格插槽放语义标签）
      sort          可排序表头（sort-change 事件回显）
      cards         卡片模式（外面套窄舞台；data-label 由列名自动生成）
@@ -123,6 +175,8 @@ import type { BadgeTone } from "@/vue";
      select-cards  选择 + 卡片模式
      select        受控选择 + 客户端分页
      actions       admin 形态：UiBadge 状态列 + 操作列约定 + 行内菜单
+     toolbar       #toolbar 插槽：筛选行真过滤，空态下工具栏不消失
+     list-page     完整列表页形态：#toolbar + #bulk + 分页
 
    ⚠️ cards 必须套窄舞台——演示格宽屏下超过容器阈值就不进卡片模式，
       那一格什么都演示不到（仓库既有教训）。
@@ -132,7 +186,7 @@ import type { BadgeTone } from "@/vue";
 
 withDefaults(
   defineProps<{
-    variant?: "basic" | "framed" | "sort" | "cards" | "uncontrolled" | "select-cards" | "select" | "actions";
+    variant?: "basic" | "framed" | "sort" | "cards" | "uncontrolled" | "select-cards" | "select" | "actions" | "toolbar" | "list-page";
   }>(),
   { variant: "basic" },
 );
@@ -202,12 +256,47 @@ const approvals = [
   { id: "A-1025", name: "李冉", task: "设备采购", status: "待审" },
   { id: "A-1026", name: "王冕", task: "合同用印", status: "通过" },
 ];
+
+/* 插槽演示：工具栏的关键词真的在过滤（computed 驱动）。筛空时组件进
+   空态、#toolbar 照常渲染 —— 「筛空时搜索框是出口」是空态设计的
+   组成部分，也是这个插槽与表格的显隐契约。 */
+const keyword = ref("");
+const filteredRecords = computed(() => {
+  const k = keyword.value.trim();
+  if (!k) return records;
+  return records.filter((r) => r.name.includes(k) || r.task.includes(k));
+});
+
+const listKeyword = ref("");
+const filteredApprovals = computed(() => {
+  const k = listKeyword.value.trim();
+  if (!k) return approvals;
+  return approvals.filter((r) => r.name.includes(k));
+});
 </script>
 
 <style scoped>
 .dt-demo__narrow { max-width: 560px; }
+.dt-demo__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
 .dt-demo__note {
   margin: var(--space-2) 0 0;
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+}
+/* 批量条的底与形状是「页面侧」的样式（组件只保证衔接间距）——
+   演示里也按页面写法给，示范职责边界 */
+.dt-demo__bar {
+  background: var(--surface-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-3);
+}
+.dt-demo__bar-note {
+  margin-left: auto;
   font-size: var(--fs-ui);
   color: var(--text-secondary);
 }

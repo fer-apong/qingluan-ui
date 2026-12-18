@@ -898,54 +898,22 @@
 }
 
 .side-nav__item--active {
-  /* 实心品牌块：底色与文字色成对取自自适应层（--action-primary /
-     --text-on-primary）。自动判定模式下亮主色留 500 档、文字翻深；
-     预置主题声明了固定白字，就是标准色 + 白字。
-
-     为什么不是「品牌色文字 + 浅底」：深色下 --surface-tint 已经退化成
-     中性灰（#4b4e4d），品牌色只剩文字那一处点缀，整块读起来像黑白灰。
-
-     ⚠️ 不加描边。导航里的层级与选中态各走一条通道：层级靠缩进，
-        选中靠底色 + 文字色。再加一圈边框会和下一级的实心块叠在
-        一起（父级也带 --active），看着像两个框打架。
-
-     ⚠️ 但深色模式下有四个预置的实心色几乎等于侧栏底
-        （洒蓝 1.04:1、星灰绿 1.12:1、皇家紫 1.39:1、晶石紫 1.48:1），
-        只靠底色看不出选中。补一条左侧指示条 —— 它是「标记」而不是
-        「边框」：只占左边 3px、60% 高度，不构成第二个框。
-
-     ⚠️ 指示条只给「自己是选中项」的项，排除父级 —— 父级是透明底，
-        在上面画白条等于凭空多出一根线。
-
-     ⚠️ 指示条带 45% 透明度。不透明的白条会和侧栏底同色（亮色下两者
-        都是白的），看着像色块被挖掉一块；半透明后它变成色块上的浅色
-        高亮。alpha 取 0.45 是量出来的：深色下它相对侧栏底仍有 5:1 以上
-        （保底作用不丢），亮色下相对块色 1.4–2:1（读作高亮，不读作缺口）。 */
-  position: relative;
-  background: var(--action-primary);
-  color: var(--text-on-primary);
+  /* 选中 = 品牌浅染（--surface-tint-2 / --text-on-tint，与树选中同一配对）。
+     2026-12-18 几何语法批次裁定：全站选中语言统一浅染，品牌实心全站
+     只剩主按钮。原「实心块 + 左侧 3px 指示条」方案退役 —— 指示条本是
+     为深色预置实心色近似侧栏底兜底，浅染底是品牌色相派生，不存在
+     同亮度问题；配套文字色对由生成器保证对比度。 */
+  background: var(--surface-tint-2);
+  color: var(--text-on-tint);
   font-weight: var(--fw-medium);
 }
 
 /* 活跃项文字必须显式压色：.side-nav__text 有自己的 text-secondary
-   直接规则，继承打不过它——不写这条，实心块上的文字永远是浅灰而非
-   正白（走查实测：维护者对照 DevTools 抓出）。 */
+   直接规则，继承打不过它——不写这条，选中行文字永远是浅灰而非
+   选中色（走查实测：维护者对照 DevTools 抓出）。 */
 .side-nav__item--active:not(.side-nav__item--parent) .side-nav__text,
 .side-nav__item--active:not(.side-nav__item--parent) .side-nav__badge {
-  color: var(--text-on-primary);
-}
-
-.side-nav__item--active:not(.side-nav__item--parent)::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  translate: 0 -50%;
-  width: 3px;
-  height: 60%;
-  border-radius: 0 2px 2px 0;
-  background: var(--text-on-primary);
-  opacity: 0.45;
+  color: var(--text-on-tint);
 }
 
 /* ⚠️ 必须显式写 hover。
@@ -953,13 +921,13 @@
    hover 会赢，选中项一悬停就变回普通项的样子（底色换成 surface-subtle、
    文字变 heading 色），选中态整个消失。实测确认过。 */
 .side-nav__item--active:hover {
-  background: var(--action-primary-hover);
-  color: var(--text-on-primary);
+  background: var(--surface-tint-2);
+  color: var(--text-on-tint);
 }
 
 /* 父级「当前项在它下面」与「自己就是选中项」不是一回事。
-   两者都带 --active：若都做实心，点开「组件」看某一篇文档时
-   父级和子级会同时是两个实心块，视觉上重复。
+   两者都带 --active：若都铺底，点开「组件」看某一篇文档时
+   父级和子级会同时是两个选中块，视觉上重复。
 
    父级只加粗 + 品牌文字，不加底。
    --text-brand 压侧栏底：浅色 6.72:1、深色 5.47:1，两种模式都达标。 */
@@ -977,11 +945,10 @@
    机制与三态规约见 useGlide 顶部注释；仅 JS
    挂载后启用（--glide 类由组件加上）。
 
-   ⚠️ 静止态样式一字不动：--active 的实心块、左侧指示条、悬停重刷
-      全部原样保留（对比度可算、a11y 零回归），胶囊只在滑行途中可见、
-      到位后与实心块 1:1 重合 —— 它是「移动的选中态」，不是第二份
-      选中样式。深色下四个预置实心色接近侧栏底的保险，重合态由
-      --solid-ring 兜（实心块自己没有圈，胶囊有）。
+   ⚠️ 静止态样式一字不动：--active 的浅染底、悬停重刷全部原样保留
+      （对比度可算、a11y 零回归），胶囊只在滑行途中可见、到位后与
+      选中底 1:1 重合 —— 它是「移动的选中态」，不是第二份选中样式。
+      胶囊底与选中底同为 --surface-tint-2。
    层序：胶囊 z1 掠过别的项上方，各项内容（图标 / 文字 / 角标）z2
    浮在胶囊上 —— 滑行途中文字不被盖住。 */
 .side-nav--glide .side-nav__scroll { position: relative; }
@@ -990,8 +957,8 @@
 /* 键盘焦点环不能被胶囊盖住：聚焦（含聚焦在当前项上）时整项浮到
    胶囊上层 —— 底色与胶囊同色，浮上来没有视觉跳变。 */
 .side-nav--glide .side-nav__item:focus-visible { z-index: 2; }
-/* 胶囊文字加粗到 semibold：500 的细白字在青底抗锯齿下读作灰白，
-   600 让正白「实」起来 —— 维护者走查裁定 */
+/* 选中项字重加到 semibold：浅染底上 500 的选中行偏轻，600 让选中
+   「实」起来 —— 维护者走查裁定（原实心块时期同一取向的延续） */
 .side-nav--glide .side-nav__item--active { font-weight: var(--fw-semibold); }
 
 .side-nav__glide {
@@ -1001,7 +968,7 @@
   position: absolute;
   z-index: 1;
   border-radius: var(--radius-md);
-  background: var(--action-primary);
+  background: var(--surface-tint-2);
   pointer-events: none;
   opacity: 0;
 }
@@ -1023,15 +990,13 @@
   text-overflow: ellipsis;
 }
 
-/* 计数角标 = UiCountBadge（tone=neutral）；选中项上的反色叠加规则保留 */
-.side-nav__item--active .count-badge {
-  /* 选中项本身是实心品牌块，badge 若继续用 --action-primary
-     在浅色下就是同一个色，整个融掉。改为「同色系叠加」：底是半透明的
-     黑（配白字时）或白（配深字时），字仍是选中项的文字色 ——
-     比值由叠加层决定，不与主块对称，主块临界时角标仍读得清。 */
-  background: var(--solid-badge-bg);
-  color: var(--text-on-primary);
-}
+/* 计数角标 = UiCountBadge（tone=neutral）。
+   ⚠️ 选中项不再给角标任何特例：实心品牌块时代的「叠加层反色」技巧
+      随浅染语言退役 —— 叠加层的配色跟随 --text-on-primary（生成器
+      翻深后是浅色叠加层），而选中项文字是 --text-on-tint（深色下
+      近白），两者配对错位会把角标糊成白团（2026-12-18 走查实测）。
+      浅染底上 neutral 档（subtle 底 + 次要字）两模式都可读，回归
+      自身档位即可。 */
 
 .side-nav__chevron {
   flex: none;
@@ -1100,13 +1065,13 @@ button.side-nav__flyout:hover { background: var(--surface-subtle); }
       是 (0,1,1)，后者会把底色改回 transparent，选中态整个消失。
    hover 同理：不显式写 hover，选中块一悬停就退回普通底色。 */
 button.side-nav__flyout.side-nav__item--active {
-  background: var(--action-primary);
-  color: var(--text-on-primary);
+  background: var(--surface-tint-2);
+  color: var(--text-on-tint);
 }
 
 button.side-nav__flyout.side-nav__item--active:hover {
-  background: var(--action-primary-hover);
-  color: var(--text-on-primary);
+  background: var(--surface-tint-2);
+  color: var(--text-on-tint);
 }
 
 .side-nav__flyout-title {
@@ -1149,24 +1114,9 @@ button.side-nav__flyout.side-nav__item--active:hover {
 
 .side-nav__item--flyout.side-nav__item--active {
   position: relative;
-  background: var(--action-primary);
-  color: var(--text-on-primary);
+  background: var(--surface-tint-2);
+  color: var(--text-on-tint);
   font-weight: var(--fw-medium);
-}
-
-/* 与主列表同一条指示条：深色下深预置的实心色会和弹层底重合，
-   没有这条就分不出选中。透明度同主列表（见上面的说明）。 */
-.side-nav__item--flyout.side-nav__item--active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  translate: 0 -50%;
-  width: 3px;
-  height: 60%;
-  border-radius: 0 2px 2px 0;
-  background: var(--text-on-primary);
-  opacity: 0.45;
 }
 
 .side-nav__item--flyout .side-nav__text { flex: 1; min-width: 0; }

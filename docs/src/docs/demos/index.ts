@@ -606,6 +606,9 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "data-table-select-cards": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "select-cards" }) }),
   /* admin 形态：UiBadge 状态列 + 操作列约定（列宽 + 右对齐 + 行内菜单） */
   "data-table-actions": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "actions" }) }),
+  /* 插槽：#toolbar 真过滤且空态常驻；#toolbar + #bulk 完整列表页形态 */
+  "data-table-toolbar": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "toolbar" }) }),
+  "data-table-list-page": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "list-page" }) }),
   /* 手写版：只用 .tablewrap + .table 两个类，不挂组件 */
   "table-css-plain": defineComponent({
     setup: () => () => h(DemoTableCss, { variant: "plain" }),

@@ -30,7 +30,7 @@
 <h1>UiPagination 分页</h1>
 <p class="sub">在长列表下方切换页码。页码按「首尾 + 当前前后各一 + 省略号」折叠，页数再多也不会把整行撑爆。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">一行页码。当前页是实心品牌块；「上一页 / 下一页」到边界时<b>禁用而不是隐藏</b> —— 位置稳定，翻到第一页也不会突然找不到按钮。</p>
+<p class="sub">一行页码。当前页是品牌浅染底（与导航、分段同一套选中语言）；「上一页 / 下一页」到边界时<b>禁用而不是隐藏</b> —— 位置稳定，翻到第一页也不会突然找不到按钮。</p>
 <p class="sub">页数 ≤ 7 时全部列出：</p>
 <div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="pagination-few"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiPagination v-model:page=&quot;page&quot; :total-pages=&quot;5&quot; /&gt;</pre></div></div>
 <p class="sub">超过 7 页时折叠：首页、末页、当前页前后各一页固定显示，其余变成省略号。当前页在中间时两侧都有省略号：</p>

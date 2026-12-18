@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- check:geometry 夹具：每个控制件按档位渲染一次，脚本量 border-box 渲染高。
+     规则见 scripts/check-geometry.mjs 顶部注释。改控件档位时同步改这里的 data-tier。 -->
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../src/styles/index.css">
+</head>
+<body>
+  <div data-tier="36">
+    <button class="btn" data-geo>按钮</button>
+    <button class="btn btn--icon" data-geo><svg width="16" height="16"></svg></button>
+    <input class="input" data-geo>
+    <select class="select" data-geo><option>选项</option></select>
+    <div class="select-trigger" data-geo>触发器</div>
+    <div class="segmented" data-geo>
+      <button class="segmented__item is-visual-active" type="button">全部</button>
+      <button class="segmented__item" type="button">在售</button>
+    </div>
+    <div class="tabs__list tabs__list--pill" data-geo>
+      <button class="tabs__tab is-active" type="button">全部</button>
+      <button class="tabs__tab" type="button">在售</button>
+    </div>
+  </div>
+  <div data-tier="32">
+    <button class="btn btn--sm" data-geo>按钮</button>
+    <input class="input input--sm" data-geo>
+    <div class="segmented segmented--sm" data-geo>
+      <button class="segmented__item is-visual-active" type="button">全部</button>
+      <button class="segmented__item" type="button">在售</button>
+    </div>
+    <button class="pagination__item" data-geo>1</button>
+    <button class="pagination__item" data-geo aria-current="page">2</button>
+  </div>
+  <div data-tier="40">
+    <button class="btn btn--lg" data-geo>按钮</button>
+    <input class="input input--lg" data-geo>
+    <div class="segmented segmented--lg" data-geo>
+      <button class="segmented__item is-visual-active" type="button">全部</button>
+      <button class="segmented__item" type="button">在售</button>
+    </div>
+  </div>
+</body>
+</html>
