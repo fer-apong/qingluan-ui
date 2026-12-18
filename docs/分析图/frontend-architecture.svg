@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1168" viewBox="0 0 1400 1168" font-family="'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/>
+    </marker>
+  </defs>
+
+  <!-- 背景 -->
+  <rect x="0" y="0" width="1400" height="1168" fill="#F8FAFC"/>
+
+  <!-- 标题 -->
+  <text x="40" y="54" font-size="22" font-weight="700" fill="#0F172A">shadcn-admin 前端整体架构图</text>
+  <text x="40" y="78" font-size="12.5" fill="#64748B">satnaing/shadcn-admin · v2.2.1 · React 19 · TanStack Router / Query / Table · Zustand · shadcn/ui (Radix) · Tailwind CSS 4</text>
+
+  <!-- ═══════════════ 组件层（UI） ═══════════════ -->
+  <rect x="40" y="104" width="940" height="264" rx="14" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <rect x="56" y="118" width="118" height="26" rx="13" fill="#2563EB"/>
+  <text x="115" y="135.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">① 组件层（UI）</text>
+  <text x="964" y="135.5" font-size="11" fill="#64748B" text-anchor="end">React 19 · Radix UI · Tailwind CSS 4</text>
+
+  <g>
+    <rect x="56" y="156" width="446" height="92" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="72" y="178" font-size="13.5" font-weight="700" fill="#0F172A">应用外壳 Layout</text>
+    <text x="72" y="196" font-size="10.5" fill="#94A3B8" font-family="Consolas,monospace">src/components/layout</text>
+    <text x="72" y="215" font-size="11.5" fill="#475569">侧边栏 / 顶栏 / 团队切换 / 导航组等</text>
+    <text x="72" y="232" font-size="11.5" fill="#475569">登录后应用骨架的整体组装</text>
+  </g>
+  <g>
+    <rect x="518" y="156" width="446" height="92" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="534" y="178" font-size="13.5" font-weight="700" fill="#0F172A">基础组件库 shadcn/ui</text>
+    <text x="534" y="196" font-size="10.5" fill="#94A3B8" font-family="Consolas,monospace">src/components/ui</text>
+    <text x="534" y="215" font-size="11.5" fill="#475569">Radix + CVA 封装的按钮、对话框、表格等</text>
+    <text x="534" y="232" font-size="11.5" fill="#475569">无业务通用原语</text>
+  </g>
+  <g>
+    <rect x="56" y="260" width="446" height="92" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="72" y="282" font-size="13.5" font-weight="700" fill="#0F172A">横切通用组件</text>
+    <text x="72" y="300" font-size="10.5" fill="#94A3B8" font-family="Consolas,monospace">src/components/*</text>
+    <text x="72" y="319" font-size="11.5" fill="#475569">数据表封装、确认弹窗、命令面板、</text>
+    <text x="72" y="336" font-size="11.5" fill="#475569">日期与下拉选择等跨特性复用件</text>
+  </g>
+  <g>
+    <rect x="518" y="260" width="446" height="92" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="534" y="282" font-size="13.5" font-weight="700" fill="#0F172A">业务特性模块 ×8</text>
+    <text x="534" y="300" font-size="10.5" fill="#94A3B8" font-family="Consolas,monospace">src/features/*</text>
+    <text x="534" y="319" font-size="11.5" fill="#475569">dashboard / users / tasks / apps / chats /</text>
+    <text x="534" y="336" font-size="11.5" fill="#475569">settings / auth / errors；各带子组件与数据</text>
+  </g>
+
+  <!-- 箭头 1：路由层 ↔ 组件层 -->
+  <line x1="520" y1="374" x2="520" y2="406" stroke="#94A3B8" stroke-width="1.5" marker-start="url(#arw)" marker-end="url(#arw)"/>
+  <text x="532" y="395" font-size="11" fill="#64748B">路由 ↔ 页面：组件渲染 / 导航跳转</text>
+
+  <!-- ═══════════════ 路由层（Router） ═══════════════ -->
+  <rect x="40" y="412" width="940" height="172" rx="14" fill="#F5F3FF" stroke="#DDD6FE"/>
+  <rect x="56" y="426" width="150" height="26" rx="13" fill="#7C3AED"/>
+  <text x="131" y="443.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">② 路由层（Router）</text>
+  <text x="964" y="443.5" font-size="11" fill="#64748B" text-anchor="end">@tanstack/react-router · 文件式路由 · 构建期生成路由树</text>
+
+  <g>
+    <rect x="56" y="464" width="291" height="104" rx="10" fill="#FFFFFF" stroke="#A78BFA"/>
+    <text x="72" y="488" font-size="13.5" font-weight="700" fill="#0F172A">文件式路由树</text>
+    <text x="72" y="507" font-size="10.5" fill="#94A3B8" font-family="Consolas,monospace">src/routes/</text>
+    <text x="72" y="530" font-size="11.5" fill="#475569">(auth) / (errors) / _authenticated 三组；</text>
+    <text x="72" y="548" font-size="11.5" fill="#475569">构建期生成 routeTree.gen.ts</text>
+  </g>
+  <g>
+    <rect x="364" y="464" width="291" height="104" rx="10" fill="#FFFFFF" stroke="#A78BFA"/>
+    <text x="380" y="488" font-size="13.5" font-weight="700" fill="#0F172A">根路由 __root.tsx</text>
+    <text x="380" y="507" font-size="10.5" fill="#94A3B8" font-family="Consolas,monospace">src/routes/__root.tsx</text>
+    <text x="380" y="530" font-size="11.5" fill="#475569">全局外壳：进度条、Toaster、DevTools；</text>
+    <text x="380" y="548" font-size="11.5" fill="#475569">404 与错误组件兜底</text>
+  </g>
+  <g>
+    <rect x="672" y="464" width="292" height="104" rx="10" fill="#FFFFFF" stroke="#A78BFA"/>
+    <text x="688" y="488" font-size="13.5" font-weight="700" fill="#0F172A">受保护布局组 _authenticated</text>
+    <text x="688" y="507" font-size="10.5" fill="#94A3B8" font-family="Consolas,monospace">routes/_authenticated/route.tsx</text>
+    <text x="688" y="530" font-size="11.5" fill="#475569">登录后统一挂 AuthenticatedLayout；</text>
+    <text x="688" y="548" font-size="11.5" fill="#475569">defaultPreload:'intent' 悬停预加载</text>
+  </g>
+
+  <!-- 箭头 2：路由层 ↔ 状态层 -->
+  <line x1="520" y1="590" x2="520" y2="622" stroke="#94A3B8" stroke-width="1.5" marker-start="url(#arw)" marker-end="url(#arw)"/>
+  <text x="532" y="611" font-size="11" fill="#64748B">路由上下文注入 queryClient · 401 会话联动</text>
+
+  <!-- ═══════════════ 状态管理层（Store / Context） ═══════════════ -->
+  <rect x="40" y="628" width="940" height="264" rx="14" fill="#F0FDF4" stroke="#BBF7D0"/>
+  <rect x="56" y="642" width="240" height="26" rx="13" fill="#059669"/>
+  <text x="176" y="659.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">③ 状态管理层（Store / Context）</text>
+  <text x="964" y="659.5" font-size="11" fill="#64748B" text-anchor="end">Zustand · React Context · URL 状态同步</text>
+
+  <g>
+    <rect x="56" y="680" width="446" height="92" rx="10" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="72" y="702" font-size="13.5" font-weight="700" fill="#0F172A">auth-store（Zustand）</text>
+    <text x="72" y="720" font-size="10.5" fill="#94A3B8" font-family="Consolas,monospace">src/stores/auth-store.ts</text>
+    <text x="72" y="739" font-size="11.5" fill="#475569">会话用户与 accessToken（cookie 持久化）</text>
+    <text x="72" y="756" font-size="11.5" fill="#475569">登录写令牌、登出重置，sign-in 表单调用</text>
+  </g>
+  <g>
+    <rect x="518" y="680" width="446" height="92" rx="10" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="534" y="702" font-size="13.5" font-weight="700" fill="#0F172A">外观偏好 Providers</text>
+    <text x="534" y="720" font-size="10.5" fill="#94A3B8" font-family="Consolas,monospace">src/context/theme · font · direction</text>
+    <text x="534" y="739" font-size="11.5" fill="#475569">主题 / 字体 / 书写方向三套 Context，</text>
+    <text x="534" y="756" font-size="11.5" fill="#475569">偏好切换即时作用于全站</text>
+  </g>
+  <g>
+    <rect x="56" y="784" width="446" height="92" rx="10" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="72" y="806" font-size="13.5" font-weight="700" fill="#0F172A">全局搜索 Provider</text>
+    <text x="72" y="824" font-size="10.5" fill="#94A3B8" font-family="Consolas,monospace">src/context/search · layout</text>
+    <text x="72" y="843" font-size="11.5" fill="#475569">命令面板搜索状态与结果导航；</text>
+    <text x="72" y="860" font-size="11.5" fill="#475569">layout-provider 提供应用布局上下文</text>
+  </g>
+  <g>
+    <rect x="518" y="784" width="446" height="92" rx="10" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="534" y="806" font-size="13.5" font-weight="700" fill="#0F172A">状态型 Hooks</text>
+    <text x="534" y="824" font-size="10.5" fill="#94A3B8" font-family="Consolas,monospace">src/hooks/*</text>
+    <text x="534" y="843" font-size="11.5" fill="#475569">use-dialog-state 全局弹窗状态、use-mobile 断点；</text>
+    <text x="534" y="860" font-size="11.5" fill="#475569">use-table-url-state 表格筛选分页同步进 URL</text>
+  </g>
+
+  <!-- 箭头 3：状态层 ↔ API 层 -->
+  <line x1="520" y1="898" x2="520" y2="930" stroke="#94A3B8" stroke-width="1.5" marker-start="url(#arw)" marker-end="url(#arw)"/>
+  <text x="532" y="919" font-size="11" fill="#64748B">Query 缓存读写 ↔ 错误通道 / 会话联动</text>
+
+  <!-- ═══════════════ API 请求层（Service） ═══════════════ -->
+  <rect x="40" y="936" width="940" height="172" rx="14" fill="#FFFBEB" stroke="#FDE68A"/>
+  <rect x="56" y="950" width="176" height="26" rx="13" fill="#D97706"/>
+  <text x="144" y="967.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">④ API 请求层（Service）</text>
+  <text x="964" y="967.5" font-size="11" fill="#64748B" text-anchor="end">TanStack Query 5 · axios · 错误分流</text>
+
+  <g>
+    <rect x="56" y="988" width="291" height="104" rx="10" fill="#FFFFFF" stroke="#FCD34D"/>
+    <text x="72" y="1012" font-size="13.5" font-weight="700" fill="#0F172A">QueryClient 全局装配</text>
+    <text x="72" y="1031" font-size="10.5" fill="#94A3B8" font-family="Consolas,monospace">src/main.tsx</text>
+    <text x="72" y="1054" font-size="11.5" fill="#475569">重试与过期策略；AxiosError 分流：</text>
+    <text x="72" y="1072" font-size="11.5" fill="#475569">401 清会话回登录、500 跳错误页</text>
+  </g>
+  <g>
+    <rect x="364" y="988" width="291" height="104" rx="10" fill="#FFFFFF" stroke="#FCD34D"/>
+    <text x="380" y="1012" font-size="13.5" font-weight="700" fill="#0F172A">服务端错误统一处理</text>
+    <text x="380" y="1031" font-size="10.5" fill="#94A3B8" font-family="Consolas,monospace">src/lib/handle-server-error.ts</text>
+    <text x="380" y="1054" font-size="11.5" fill="#475569">错误统一转 toast 提示；</text>
+    <text x="380" y="1072" font-size="11.5" fill="#475569">查询 / 变更 / 表单共用同一通道</text>
+  </g>
+  <g>
+    <rect x="672" y="988" width="292" height="104" rx="10" fill="#FFFFFF" stroke="#FCD34D"/>
+    <text x="688" y="1012" font-size="13.5" font-weight="700" fill="#0F172A">数据源（现状）</text>
+    <text x="688" y="1031" font-size="10.5" fill="#94A3B8" font-family="Consolas,monospace">src/features/*/data</text>
+    <text x="688" y="1054" font-size="11.5" fill="#475569">特性内静态 mock 数据 + zod schema；</text>
+    <text x="688" y="1072" font-size="11.5" fill="#475569">axios 通道已预置，尚未接真实后端</text>
+  </g>
+
+  <!-- 虚线连接：各层 ← Infrastructure -->
+  <line x1="986" y1="236"  x2="1034" y2="236"  stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,4" marker-start="url(#arw)" marker-end="url(#arw)"/>
+  <line x1="986" y1="498"  x2="1034" y2="498"  stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,4" marker-start="url(#arw)" marker-end="url(#arw)"/>
+  <line x1="986" y1="760"  x2="1034" y2="760"  stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,4" marker-start="url(#arw)" marker-end="url(#arw)"/>
+  <line x1="986" y1="1022" x2="1034" y2="1022" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,4" marker-start="url(#arw)" marker-end="url(#arw)"/>
+
+  <!-- ═══════════════ Infrastructure（右侧贯通竖列） ═══════════════ -->
+  <rect x="1040" y="104" width="320" height="1004" rx="14" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="1056" y="134" font-size="14" font-weight="700" fill="#0F172A">Infrastructure 基础设施</text>
+  <text x="1056" y="152" font-size="10.5" fill="#64748B">构建、部署、质量门禁与运行支撑集中放置。</text>
+
+  <g>
+    <rect x="1056" y="166" width="288" height="146" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="1072" y="190" font-size="12" font-weight="700" fill="#0F172A">构建 · Vite 8</text>
+    <text x="1072" y="212" font-size="10.5" fill="#475569">Router 插件构建期生成路由树；</text>
+    <text x="1072" y="229" font-size="10.5" fill="#475569">React 插件、dev server 与代理配置</text>
+  </g>
+  <g>
+    <rect x="1056" y="322" width="288" height="146" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="1072" y="346" font-size="12" font-weight="700" fill="#0F172A">语言与运行时</text>
+    <text x="1072" y="368" font-size="10.5" fill="#475569">TypeScript 6（tsc -b 随 build</text>
+    <text x="1072" y="385" font-size="10.5" fill="#475569">全量类型检查）；</text>
+    <text x="1072" y="402" font-size="10.5" fill="#475569">Node.js 24</text>
+  </g>
+  <g>
+    <rect x="1056" y="478" width="288" height="146" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="1072" y="502" font-size="12" font-weight="700" fill="#0F172A">包管理 · pnpm 12</text>
+    <text x="1072" y="524" font-size="10.5" fill="#475569">workspace 管理依赖；</text>
+    <text x="1072" y="541" font-size="10.5" fill="#475569">CI 以 --frozen-lockfile 安装，</text>
+    <text x="1072" y="558" font-size="10.5" fill="#475569">lockfile 完整性入链</text>
+  </g>
+  <g>
+    <rect x="1056" y="634" width="288" height="146" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="1072" y="658" font-size="12" font-weight="700" fill="#0F172A">样式引擎</text>
+    <text x="1072" y="680" font-size="10.5" fill="#475569">Tailwind CSS 4</text>
+    <text x="1072" y="697" font-size="10.5" fill="#475569">（@tailwindcss/vite 插件接入）；</text>
+    <text x="1072" y="714" font-size="10.5" fill="#475569">tw-animate-css 提供动效</text>
+  </g>
+  <g>
+    <rect x="1056" y="790" width="288" height="146" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="1072" y="814" font-size="12" font-weight="700" fill="#0F172A">质量与测试</text>
+    <text x="1072" y="836" font-size="10.5" fill="#475569">ESLint · Prettier · knip 死代码检测；</text>
+    <text x="1072" y="853" font-size="10.5" fill="#475569">Vitest 4 浏览器模式</text>
+    <text x="1072" y="870" font-size="10.5" fill="#475569">+ Playwright Chromium</text>
+  </g>
+  <g>
+    <rect x="1056" y="946" width="288" height="146" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="1072" y="970" font-size="12" font-weight="700" fill="#0F172A">CI 与部署</text>
+    <text x="1072" y="992" font-size="10.5" fill="#475569">GitHub Actions：install→lint→build；</text>
+    <text x="1072" y="1009" font-size="10.5" fill="#475569">Netlify SPA 托管；</text>
+    <text x="1072" y="1026" font-size="10.5" fill="#475569">commitizen 规范提交</text>
+  </g>
+
+  <!-- 图例 -->
+  <text x="40" y="1144" font-size="11" fill="#94A3B8">说明：卡片 = 模块（名称 · 源码路径 · 一句话职责）；实线箭头 = 运行时调用与数据流向；虚线 = Infrastructure 对各层的工程支撑。</text>
+</svg>

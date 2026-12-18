@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1320" viewBox="0 0 1500 1320" font-family="'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif">
+  <defs>
+    <marker id="fA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="fR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B91C1C"/></marker>
+    <marker id="fG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#059669"/></marker>
+    <marker id="fAm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D97706"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1500" height="1320" fill="#F8FAFC"/>
+  <text x="40" y="50" font-size="22" font-weight="700" fill="#0F172A">shadcn-admin 全站路由流转图</text>
+  <text x="40" y="74" font-size="12.5" fill="#64748B">TanStack Router 文件式路由（src/routes/，24 个注册路径）· 连线标注跳转方式：<tspan font-weight="700" fill="#0F172A">Link 声明式 / navigate 编程式 / redirect 参数</tspan></text>
+
+  <!-- ═══ 容器层（背景，先画） ═══ -->
+  <rect x="40" y="100" width="580" height="470" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="6,4"/>
+  <text x="60" y="126" font-size="12.5" font-weight="700" fill="#475569">(auth) 路径组 · 公开页 · 无守卫</text>
+  <rect x="640" y="570" width="820" height="620" rx="14" fill="#FAF5FF" stroke="#7C3AED" stroke-width="2.5" stroke-dasharray="10,6"/>
+  <text x="660" y="596" font-size="12.5" font-weight="700" fill="#6D28D9">_authenticated 路径组 · AuthenticatedLayout 布局壳 —— 非真守卫（beforeLoad = 0）</text>
+  <text x="1284" y="596" font-size="10.5" fill="#7C3AED" font-weight="700">任意页 401 ↗</text>
+
+  <!-- ═══ 连线层 ═══ -->
+  <g fill="none">
+    <!-- auth 组内部 -->
+    <path d="M 400,140 V 120 H 180 V 146" stroke="#475569" stroke-width="1.4" marker-end="url(#fA)"/>
+    <text x="290" y="114" font-size="10" fill="#475569" text-anchor="middle">Link</text>
+    <path d="M 330,220 H 289" stroke="#475569" stroke-width="1.4" marker-end="url(#fA)"/>
+    <text x="307" y="215" font-size="9.5" fill="#475569" text-anchor="middle">Link</text>
+    <path d="M 285,195 H 326" stroke="#475569" stroke-width="1.4" marker-end="url(#fA)"/>
+    <text x="305" y="188" font-size="9.5" fill="#475569" text-anchor="middle">Link</text>
+    <path d="M 180,300 V 244" stroke="#475569" stroke-width="1.4" marker-end="url(#fA)"/>
+    <text x="190" y="275" font-size="9.5" fill="#475569" text-anchor="start">Link</text>
+    <path d="M 285,345 H 326" stroke="#059669" stroke-width="1.4" marker-end="url(#fG)"/>
+    <text x="304" y="360" font-size="9" fill="#059669" text-anchor="middle">navigate</text>
+    <path d="M 450,300 V 274" stroke="#475569" stroke-width="1.4" marker-end="url(#fA)"/>
+    <text x="460" y="290" font-size="9.5" fill="#475569" text-anchor="start">Link</text>
+    <path d="M 75,470 H 50 V 195 H 71" stroke="#475569" stroke-width="1.4" marker-end="url(#fA)"/>
+    <text transform="rotate(-90 58 330)" x="58" y="330" font-size="9.5" fill="#475569" text-anchor="middle">Link</text>
+    <!-- otp 认证成功 → dashboard -->
+    <path d="M 570,345 H 660 V 775 H 676" stroke="#059669" stroke-width="1.5" marker-end="url(#fG)"/>
+    <text x="652" y="712" font-size="10" fill="#059669" text-anchor="end">认证成功 · navigate('/')</text>
+    <!-- 401 拦截出线 -->
+    <path d="M 700,185 H 574" stroke="#B91C1C" stroke-width="1.8" marker-end="url(#fR)"/>
+    <text x="637" y="172" font-size="10" font-weight="700" fill="#B91C1C" text-anchor="middle">401 · navigate</text>
+    <!-- 500 出线 -->
+    <path d="M 1040,180 H 1096" stroke="#B91C1C" stroke-width="1.8" marker-end="url(#fR)"/>
+    <text x="1068" y="172" font-size="10" font-weight="700" fill="#B91C1C" text-anchor="middle">500</text>
+    <!-- 静态错误组 → dashboard -->
+    <path d="M 1280,220 V 706 H 850 V 726" stroke="#475569" stroke-width="1.4" marker-end="url(#fA)"/>
+    <text x="1060" y="700" font-size="10" fill="#475569" text-anchor="middle">Back to Home · navigate('/')</text>
+    <!-- 登录成功 redirect 回跳 -->
+    <path d="M 432,270 V 480 H 790 V 726" stroke="#D97706" stroke-width="1.5" stroke-dasharray="7,5" marker-end="url(#fAm)"/>
+    <text x="640" y="472" font-size="10.5" font-weight="700" fill="#B45309" text-anchor="middle">登录成功 · navigate(redirectTo || '/') —— redirect 参数回跳</text>
+    <!-- 登出链 -->
+    <path d="M 1355,920 H 1465 V 510 H 470 V 274" stroke="#B91C1C" stroke-width="1.6" stroke-dasharray="7,5" marker-end="url(#fR)"/>
+    <text x="900" y="502" font-size="10.5" font-weight="700" fill="#B91C1C" text-anchor="middle">登出 · auth.reset() + navigate(+redirect 参数) · replace</text>
+    <!-- hub 扇出 -->
+    <g stroke="#475569" stroke-width="1.3">
+      <path d="M 790,686 V 726" marker-end="url(#fA)"/>
+      <path d="M 1005,686 V 726" marker-end="url(#fA)"/>
+      <path d="M 1175,686 V 726" marker-end="url(#fA)"/>
+      <path d="M 1225,686 L 1345,726" marker-end="url(#fA)"/>
+      <path d="M 1090,686 V 816" marker-end="url(#fA)"/>
+      <path d="M 1260,686 V 790 H 1175 V 816" marker-end="url(#fA)"/>
+      <path d="M 680,660 H 655 V 830 H 760 V 856" marker-end="url(#fA)"/>
+    </g>
+    <text x="1240" y="700" font-size="9" fill="#64748B" text-anchor="middle">Link/⌘K</text>
+    <!-- NavUser → settings -->
+    <path d="M 1270,955 H 905" stroke="#475569" stroke-width="1.4" marker-end="url(#fA)"/>
+    <text x="1090" y="947" font-size="10" fill="#475569" text-anchor="middle">Link · Account / Notifications / Settings</text>
+  </g>
+
+  <!-- ═══ 公开区节点 ═══ -->
+  <g>
+    <rect x="75" y="150" width="210" height="90" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
+    <text x="91" y="176" font-size="12.5" font-weight="700" fill="#0F172A">/sign-up</text>
+    <text x="91" y="196" font-size="10" fill="#64748B">注册页 · SignUp</text>
+    <text x="91" y="216" font-size="10" fill="#94A3B8">→ /sign-in（已有账号 · Link）</text>
+    <rect x="330" y="140" width="240" height="130" rx="10" fill="#EFF6FF" stroke="#DC2626" stroke-width="2.4"/>
+    <text x="346" y="166" font-size="12.5" font-weight="700" fill="#0F172A">/sign-in</text>
+    <text x="346" y="186" font-size="10" fill="#64748B">登录页 · SignIn · validateSearch(?redirect)</text>
+    <text x="346" y="204" font-size="10" fill="#B91C1C" font-weight="700">401 / 登出的汇聚目标（红）</text>
+    <text x="346" y="222" font-size="10" fill="#94A3B8">→ /sign-up · /forgot-password（Link）</text>
+    <text x="346" y="240" font-size="10" fill="#B45309">成功 → navigate(redirectTo || '/')</text>
+    <text x="346" y="258" font-size="10" fill="#94A3B8">另有 /sign-in-2 变体页（同一表单复用）</text>
+    <rect x="75" y="300" width="210" height="90" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
+    <text x="91" y="326" font-size="12.5" font-weight="700" fill="#0F172A">/forgot-password</text>
+    <text x="91" y="346" font-size="10" fill="#64748B">忘记密码 · ForgotPassword</text>
+    <text x="91" y="366" font-size="10" fill="#94A3B8">→ /sign-up（Link）· → /otp（navigate）</text>
+    <rect x="330" y="300" width="240" height="90" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
+    <text x="346" y="326" font-size="12.5" font-weight="700" fill="#0F172A">/otp</text>
+    <text x="346" y="346" font-size="10" fill="#64748B">验证码 · Otp</text>
+    <text x="346" y="366" font-size="10" fill="#94A3B8">→ /sign-in（Link）· → /（navigate · 成功）</text>
+    <rect x="75" y="430" width="210" height="80" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
+    <text x="91" y="456" font-size="12.5" font-weight="700" fill="#0F172A">/sign-in-2</text>
+    <text x="91" y="476" font-size="10" fill="#64748B">登录变体 · SignIn2</text>
+    <text x="91" y="494" font-size="10" fill="#94A3B8">→ /sign-up（Link）</text>
+  </g>
+
+  <!-- ═══ 全局拦截（守卫替代，红） ═══ -->
+  <g>
+    <rect x="700" y="120" width="340" height="120" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.5"/>
+    <text x="716" y="146" font-size="13" font-weight="700" fill="#B91C1C">全局拦截 · QueryCache（main.tsx）</text>
+    <text x="716" y="168" font-size="10.5" fill="#475569">触发：任意已认证页 Query/Mutation 响应 401</text>
+    <text x="716" y="186" font-size="10.5" fill="#475569">401 → toast「Session expired!」+ auth.reset()</text>
+    <text x="716" y="204" font-size="10.5" fill="#475569">→ navigate('/sign-in' + redirect)【编程式】</text>
+    <text x="716" y="222" font-size="10.5" fill="#475569">500 → navigate('/500')【编程式】</text>
+  </g>
+
+  <!-- (errors) 静态组 -->
+  <g>
+    <rect x="1100" y="120" width="360" height="100" rx="12" fill="#F1F5F9" stroke="#94A3B8"/>
+    <text x="1116" y="146" font-size="13" font-weight="700" fill="#0F172A">/errors/401 · 403 · 404 · 500 · 503</text>
+    <text x="1116" y="168" font-size="10.5" fill="#475569">静态错误页（(errors) 路径组 · 精确路由）</text>
+    <text x="1116" y="188" font-size="10" fill="#94A3B8">→ / （Back to Home · navigate）</text>
+    <text x="1116" y="206" font-size="10" fill="#94A3B8">注：侧栏演示项 /errors/not-found 等未按此注册</text>
+  </g>
+
+  <!-- __root 注记 -->
+  <g>
+    <rect x="700" y="260" width="340" height="90" rx="10" fill="#FFF7ED" stroke="#FDBA74"/>
+    <text x="716" y="284" font-size="11" font-weight="700" fill="#9A3412">__root.tsx 全局兜底（注记）</text>
+    <text x="716" y="304" font-size="10.5" fill="#9A3412">notFoundComponent / errorComponent 组件级</text>
+    <text x="716" y="322" font-size="10.5" fill="#9A3412">渲染，复用 (errors) 组同款组件 · 无路由跳转</text>
+  </g>
+
+  <!-- hub -->
+  <g>
+    <rect x="680" y="610" width="560" height="76" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.8"/>
+    <text x="696" y="634" font-size="12.5" font-weight="700" fill="#0F172A">全局导航入口（扇出 = 下行各认证页）</text>
+    <text x="696" y="654" font-size="10.5" fill="#475569">侧栏 / 顶栏 nav 数据 → &lt;Link&gt; 声明式（21 url 项）</text>
+    <text x="696" y="672" font-size="10.5" fill="#475569">⌘K 命令面板 → navigate 编程式（同目标集 · Logo→'/'）</text>
+  </g>
+
+  <!-- NavUser -->
+  <g>
+    <rect x="1270" y="610" width="170" height="120" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.8"/>
+    <text x="1284" y="634" font-size="12" font-weight="700" fill="#0F172A">NavUser / Profile</text>
+    <text x="1284" y="652" font-size="12" font-weight="700" fill="#0F172A">Dropdown（用户菜单）</text>
+    <text x="1284" y="674" font-size="10" fill="#475569">→ /settings ×3（Link）</text>
+    <text x="1284" y="692" font-size="10" fill="#475569">→ /settings/account ·</text>
+    <text x="1284" y="708" font-size="10" fill="#475569">  /settings/notifications（Link）</text>
+    <text x="1284" y="726" font-size="10" fill="#B91C1C">Sign out → 登出链（红）</text>
+  </g>
+
+  <!-- 认证页节点 -->
+  <g>
+    <rect x="680" y="730" width="220" height="90" rx="10" fill="#ECFDF5" stroke="#34D399"/>
+    <text x="696" y="756" font-size="12.5" font-weight="700" fill="#0F172A">/ · Dashboard</text>
+    <text x="696" y="776" font-size="10" fill="#64748B">仪表盘（默认首页）</text>
+    <text x="696" y="796" font-size="10" fill="#94A3B8">app-title Logo → '/'（Link）</text>
+    <rect x="930" y="730" width="150" height="70" rx="10" fill="#ECFDF5" stroke="#34D399"/>
+    <text x="946" y="756" font-size="12.5" font-weight="700" fill="#0F172A">/users</text>
+    <text x="946" y="776" font-size="10" fill="#64748B">用户管理</text>
+    <rect x="1100" y="730" width="150" height="70" rx="10" fill="#ECFDF5" stroke="#34D399"/>
+    <text x="1116" y="756" font-size="12.5" font-weight="700" fill="#0F172A">/tasks</text>
+    <text x="1116" y="776" font-size="10" fill="#64748B">任务管理</text>
+    <rect x="1270" y="730" width="150" height="70" rx="10" fill="#ECFDF5" stroke="#34D399"/>
+    <text x="1286" y="756" font-size="12.5" font-weight="700" fill="#0F172A">/apps</text>
+    <text x="1286" y="776" font-size="10" fill="#64748B">应用展示</text>
+    <rect x="930" y="820" width="150" height="70" rx="10" fill="#ECFDF5" stroke="#34D399"/>
+    <text x="946" y="846" font-size="12.5" font-weight="700" fill="#0F172A">/chats</text>
+    <text x="946" y="866" font-size="10" fill="#64748B">聊天</text>
+    <rect x="1100" y="820" width="150" height="70" rx="10" fill="#ECFDF5" stroke="#34D399"/>
+    <text x="1116" y="846" font-size="12.5" font-weight="700" fill="#0F172A">/help-center</text>
+    <text x="1116" y="866" font-size="10" fill="#64748B">帮助中心</text>
+    <rect x="1270" y="820" width="150" height="70" rx="10" fill="#ECFDF5" stroke="#34D399"/>
+    <text x="1286" y="846" font-size="12.5" font-weight="700" fill="#0F172A">/errors/$error</text>
+    <text x="1286" y="866" font-size="10" fill="#64748B">动态错误演示页</text>
+    <text x="1286" y="880" font-size="9" fill="#94A3B8">侧栏 /errors/* 项 · Back→'/'</text>
+  </g>
+
+  <!-- settings -->
+  <g>
+    <rect x="680" y="860" width="220" height="190" rx="10" fill="#ECFDF5" stroke="#34D399"/>
+    <text x="696" y="886" font-size="12.5" font-weight="700" fill="#0F172A">/settings = SettingsProfile</text>
+    <text x="696" y="908" font-size="10" fill="#64748B">主页主体即 profile-form（Link → '/'）</text>
+    <text x="696" y="932" font-size="10" font-weight="700" fill="#059669">子页（sidebar-nav · navigate 切换）</text>
+    <text x="696" y="952" font-size="10.5" fill="#334155" font-family="Consolas,monospace">├ /settings/account</text>
+    <text x="696" y="970" font-size="10.5" fill="#334155" font-family="Consolas,monospace">├ /settings/appearance</text>
+    <text x="696" y="988" font-size="10.5" fill="#334155" font-family="Consolas,monospace">├ /settings/display</text>
+    <text x="696" y="1006" font-size="10.5" fill="#334155" font-family="Consolas,monospace">└ /settings/notifications</text>
+    <text x="696" y="1030" font-size="10" fill="#94A3B8">入口：NavUser / ProfileDropdown（Link）</text>
+  </g>
+
+  <!-- 容器内发现注记 -->
+  <g>
+    <rect x="930" y="915" width="510" height="64" rx="8" fill="#FFF7ED" stroke="#FDBA74"/>
+    <text x="946" y="937" font-size="10.5" font-weight="700" fill="#9A3412">源码发现（注记）</text>
+    <text x="946" y="955" font-size="10.5" fill="#9A3412">· 侧栏 url /errors/not-found 等与注册 /errors/404… 命名不一致 → 实际落 /errors/$error</text>
+    <text x="946" y="971" font-size="10.5" fill="#9A3412">· /apps 与表格页 navigate({search}) 为同页参数更新，不计页面跳转</text>
+  </g>
+
+  <!-- 统计与图例 -->
+  <rect x="40" y="1210" width="1420" height="90" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="60" y="1236" font-size="12" font-weight="700" fill="#0F172A">统计概要</text>
+  <text x="60" y="1258" font-size="11" fill="#475569">注册路径 24 → 节点 19（静态错误页 5 合 1 · settings 主页含 4 子页）· 声明式 Link 16 处 + 侧栏 21 url 项 · 编程式 navigate 14 处 · redirect 参数链 2 条（401 / 登出）。</text>
+  <text x="60" y="1276" font-size="11" fill="#475569">守卫事实：TanStack Router beforeLoad / BeforeEach 全站为 0 —— 「保护」由紫色容器（_authenticated 布局壳）与红框全局拦截（QueryCache 401）共同替代，二者即本图高亮。</text>
+  <text x="60" y="1294" font-size="11" fill="#94A3B8">图例：绿实线 = 认证成功跳转 · 红实/虚线 = 全局拦截与登出 · 琥珀虚线 = redirect 参数回跳 · 灰实线 = 常规跳转（hub 扇出含 Link 与 ⌘K 双方法）· 橙注记框 = 源码实现事实</text>
+</svg>

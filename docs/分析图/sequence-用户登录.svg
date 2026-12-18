@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1180" viewBox="0 0 1500 1180" font-family="'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif">
+  <defs>
+    <marker id="seqA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="seqR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B91C1C"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1500" height="1180" fill="#F8FAFC"/>
+  <text x="40" y="50" font-size="22" font-weight="700" fill="#0F172A">shadcn-admin 用户登录 · 执行链路时序图</text>
+  <text x="40" y="74" font-size="12.5" fill="#64748B">基于源码还原：features/auth/sign-in · stores/auth-store · lib/cookies · TanStack Router —— 含 401 会话过期反向链路</text>
+
+  <!-- 阶段分隔带 -->
+  <rect x="40" y="160" width="1420" height="28" rx="8" fill="#DBEAFE"/>
+  <text x="56" y="179" font-size="12.5" font-weight="700" fill="#1E3A8A">阶段一 · 登录执行链路（UI 事件 → 校验 → Mock 认证 → Store → Cookie → 路由 → 视图渲染）</text>
+  <rect x="40" y="830" width="1420" height="28" rx="8" fill="#FEE2E2"/>
+  <text x="56" y="849" font-size="12.5" font-weight="700" fill="#991B1B">阶段二 · 会话过期反向链路（401 联动 —— 清会话 → 踢回登录 → redirect 闭环）</text>
+
+  <!-- 生命线 -->
+  <g stroke="#CBD5E1" stroke-dasharray="4,4">
+    <line x1="100" y1="142" x2="100" y2="1078"/>
+    <line x1="320" y1="142" x2="320" y2="1078"/>
+    <line x1="535" y1="142" x2="535" y2="1078"/>
+    <line x1="750" y1="142" x2="750" y2="1078"/>
+    <line x1="945" y1="142" x2="945" y2="1078"/>
+    <line x1="1165" y1="142" x2="1165" y2="1078"/>
+    <line x1="1405" y1="142" x2="1405" y2="1078"/>
+  </g>
+
+  <!-- 参与者 -->
+  <g text-anchor="middle">
+    <rect x="8"    y="96" width="184" height="46" rx="10" fill="#0F172A"/>
+    <text x="100"  y="115" font-size="12.5" font-weight="700" fill="#FFFFFF">用户</text>
+    <text x="100"  y="132" font-size="9.5" fill="#CBD5E1">触发者（浏览器）</text>
+    <rect x="228"  y="96" width="184" height="46" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
+    <text x="320"  y="115" font-size="12.5" font-weight="700" fill="#0F172A">UserAuthForm</text>
+    <text x="320"  y="132" font-size="9" fill="#94A3B8" font-family="Consolas,monospace">features/auth/sign-in/components</text>
+    <rect x="443"  y="96" width="184" height="46" rx="10" fill="#F5F3FF" stroke="#C4B5FD"/>
+    <text x="535"  y="115" font-size="12.5" font-weight="700" fill="#0F172A">校验层 react-hook-form + zod</text>
+    <text x="535"  y="132" font-size="9" fill="#94A3B8" font-family="Consolas,monospace">formSchema · zodResolver</text>
+    <rect x="658"  y="96" width="184" height="46" rx="10" fill="#F0FDF4" stroke="#6EE7B7"/>
+    <text x="750"  y="115" font-size="12.5" font-weight="700" fill="#0F172A">AuthStore</text>
+    <text x="750"  y="132" font-size="9" fill="#94A3B8" font-family="Consolas,monospace">stores/auth-store.ts (zustand)</text>
+    <rect x="853"  y="96" width="184" height="46" rx="10" fill="#F0FDF4" stroke="#6EE7B7"/>
+    <text x="945"  y="115" font-size="12.5" font-weight="700" fill="#0F172A">lib/cookies</text>
+    <text x="945"  y="132" font-size="9" fill="#94A3B8" font-family="Consolas,monospace">document.cookie 读写</text>
+    <rect x="1073" y="96" width="184" height="46" rx="10" fill="#FFFBEB" stroke="#FCD34D"/>
+    <text x="1165" y="115" font-size="12.5" font-weight="700" fill="#0F172A">TanStack Router</text>
+    <text x="1165" y="132" font-size="9" fill="#94A3B8" font-family="Consolas,monospace">routeTree.gen · useNavigate</text>
+    <rect x="1313" y="96" width="184" height="46" rx="10" fill="#FFFBEB" stroke="#FCD34D"/>
+    <text x="1405" y="115" font-size="12.5" font-weight="700" fill="#0F172A">视图层</text>
+    <text x="1405" y="132" font-size="9" fill="#94A3B8" font-family="Consolas,monospace">AuthenticatedLayout → Dashboard</text>
+  </g>
+
+  <!-- 装配注记 -->
+  <rect x="960" y="194" width="500" height="46" rx="8" fill="#FFF7ED" stroke="#FDBA74"/>
+  <text x="974" y="212" font-size="10.5" fill="#9A3412">路由装配：createFileRoute('/(auth)/sign-in') · validateSearch(searchSchema) 解析 ?redirect</text>
+  <text x="974" y="230" font-size="10.5" fill="#9A3412">→ &lt;SignIn&gt; 经 useSearch 取 redirect → &lt;UserAuthForm redirectTo={redirect}/&gt;</text>
+
+  <!-- ═══════════ 阶段一消息 ═══════════ -->
+  <g class="msgs" font-size="12" stroke="none">
+    <!-- ① -->
+    <line x1="100" y1="250" x2="320" y2="250" stroke="#475569" stroke-width="1.6" marker-end="url(#seqA)"/>
+    <text x="210" y="232" text-anchor="middle" font-weight="700" fill="#0F172A" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">① 提交登录表单 · handleSubmit(onSubmit)</text>
+    <text x="210" y="245" text-anchor="middle" font-size="10.5" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">data: { email, password }</text>
+    <!-- ② -->
+    <line x1="320" y1="294" x2="535" y2="294" stroke="#475569" stroke-width="1.6" marker-end="url(#seqA)"/>
+    <text x="427" y="276" text-anchor="middle" font-weight="700" fill="#0F172A" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">② zodResolver(formSchema) 校验</text>
+    <text x="427" y="289" text-anchor="middle" font-size="10.5" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">email 格式 · password ≥ 7 位</text>
+    <!-- ③ 返回：失败终止 -->
+    <line x1="535" y1="338" x2="320" y2="338" stroke="#64748B" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#seqA)"/>
+    <text x="427" y="320" text-anchor="middle" font-weight="700" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">③ 失败 → &lt;FormMessage&gt; 字段报错（流程终止）</text>
+    <!-- ④ self -->
+    <path d="M 320,380 L 350,380 L 350,406 L 322,406" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#seqA)"/>
+    <text x="364" y="382" font-weight="700" fill="#0F172A" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">④ setIsLoading(true)</text>
+    <text x="364" y="396" font-size="10.5" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">Button 禁用 · &lt;Loader2&gt; 旋转（视图即时响应）</text>
+    <!-- ⑤ self Mock -->
+    <path d="M 320,428 L 350,428 L 350,454 L 322,454" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#seqA)"/>
+    <text x="364" y="430" font-weight="700" fill="#0F172A" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">⑤ toast.promise(sleep(2000), …)</text>
+    <text x="364" y="444" font-size="10.5" fill="#B45309" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">loading 'Signing in…' —— Mock：无真实 API，2s 延迟模拟认证</text>
+    <!-- ⑥ self mockUser -->
+    <path d="M 320,478 L 350,478 L 350,504 L 322,504" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#seqA)"/>
+    <text x="364" y="480" font-weight="700" fill="#0F172A" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">⑥ success 回调：构造 mockUser</text>
+    <text x="364" y="494" font-size="10.5" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">{ accountNo:'ACC001', email, role:['user'], exp: Date.now()+24h }</text>
+    <!-- ⑦ -->
+    <line x1="320" y1="532" x2="750" y2="532" stroke="#475569" stroke-width="1.6" marker-end="url(#seqA)"/>
+    <text x="535" y="514" text-anchor="middle" font-weight="700" fill="#0F172A" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">⑦ auth.setUser(mockUser)</text>
+    <text x="535" y="527" text-anchor="middle" font-size="10.5" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">zustand set() → 订阅组件同步更新</text>
+    <!-- ⑧ -->
+    <line x1="320" y1="574" x2="750" y2="574" stroke="#475569" stroke-width="1.6" marker-end="url(#seqA)"/>
+    <text x="535" y="556" text-anchor="middle" font-weight="700" fill="#0F172A" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">⑧ auth.setAccessToken('mock-access-token')</text>
+    <text x="535" y="569" text-anchor="middle" font-size="10.5" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">accessToken 进全局状态</text>
+    <!-- ⑨ -->
+    <line x1="750" y1="616" x2="945" y2="616" stroke="#475569" stroke-width="1.6" marker-end="url(#seqA)"/>
+    <text x="847" y="598" text-anchor="middle" font-weight="700" fill="#0F172A" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">⑨ setCookie(TOKEN_KEY, JSON.stringify(token))</text>
+    <text x="847" y="611" text-anchor="middle" font-size="10.5" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">写入 document.cookie（24h 有效）</text>
+    <!-- ⑩ -->
+    <line x1="320" y1="664" x2="1165" y2="664" stroke="#475569" stroke-width="1.6" marker-end="url(#seqA)"/>
+    <text x="742" y="646" text-anchor="middle" font-weight="700" fill="#0F172A" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">⑩ navigate({ to: redirectTo || '/', replace: true })</text>
+    <text x="742" y="659" text-anchor="middle" font-size="10.5" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">带 redirect 时回跳来源页，否则回首页</text>
+    <!-- ⑪ self -->
+    <path d="M 1165,706 L 1195,706 L 1195,732 L 1167,732" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#seqA)"/>
+    <text x="1209" y="708" font-weight="700" fill="#0F172A" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">⑪ routeTree 匹配 '/' → _authenticated 组</text>
+    <text x="1209" y="722" font-size="10.5" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">挂 AuthenticatedLayout + &lt;Outlet/&gt;</text>
+    <!-- ⑫ -->
+    <line x1="1165" y1="750" x2="1405" y2="750" stroke="#475569" stroke-width="1.6" marker-end="url(#seqA)"/>
+    <text x="1285" y="732" text-anchor="middle" font-weight="700" fill="#0F172A" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">⑫ 渲染 &lt;Dashboard&gt;</text>
+    <text x="1285" y="745" text-anchor="middle" font-size="10.5" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">NavigationProgress：pending → continuousStart() / complete()</text>
+    <!-- ⑬ 返回 -->
+    <line x1="1405" y1="794" x2="100" y2="794" stroke="#64748B" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#seqA)"/>
+    <text x="752" y="776" text-anchor="middle" font-weight="700" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">⑬ 登录后视图呈现（渲染响应）</text>
+    <text x="752" y="789" text-anchor="middle" font-size="10.5" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">toast「Welcome back, ${email}!」——会话建立完成</text>
+
+    <!-- ═══════════ 阶段二消息（红） ═══════════ -->
+    <!-- ⑭ self -->
+    <path d="M 1405,890 L 1435,890 L 1435,916 L 1407,916" fill="none" stroke="#B91C1C" stroke-width="1.8" marker-end="url(#seqR)"/>
+    <text x="1180" y="886" text-anchor="end" font-weight="700" fill="#B91C1C" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">⑭ 任意 Query 收到 401（AxiosError）</text>
+    <text x="1180" y="900" text-anchor="end" font-size="10.5" fill="#B45309" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">QueryCache.onError（main.tsx 全局拦截）· 通道已预置</text>
+    <!-- ⑮ -->
+    <line x1="1405" y1="936" x2="750" y2="936" stroke="#B91C1C" stroke-width="1.8" marker-end="url(#seqR)"/>
+    <text x="1077" y="918" text-anchor="middle" font-weight="700" fill="#B91C1C" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">⑮ useAuthStore.getState().auth.reset()</text>
+    <text x="1077" y="931" text-anchor="middle" font-size="10.5" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">user = null · accessToken = '' · toast「Session expired!」</text>
+    <!-- ⑯ -->
+    <line x1="750" y1="978" x2="945" y2="978" stroke="#B91C1C" stroke-width="1.8" marker-end="url(#seqR)"/>
+    <text x="847" y="960" text-anchor="middle" font-weight="700" fill="#B91C1C" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">⑯ removeCookie(TOKEN_KEY)</text>
+    <text x="847" y="973" text-anchor="middle" font-size="10.5" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">会话 Cookie 清除</text>
+    <!-- ⑰ -->
+    <line x1="1405" y1="1020" x2="1165" y2="1020" stroke="#B91C1C" stroke-width="1.8" marker-end="url(#seqR)"/>
+    <text x="1285" y="1002" text-anchor="middle" font-weight="700" fill="#B91C1C" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">⑰ router.navigate('/sign-in' + redirect)</text>
+    <text x="1285" y="1015" text-anchor="middle" font-size="10.5" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">search: { redirect: 当前 href }</text>
+    <!-- ⑱ 返回闭环 -->
+    <line x1="1165" y1="1062" x2="320" y2="1062" stroke="#B91C1C" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#seqR)"/>
+    <text x="742" y="1044" text-anchor="middle" font-weight="700" fill="#B91C1C" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">⑱ validateSearch 解析 redirect → 回到登录页</text>
+    <text x="742" y="1057" text-anchor="middle" font-size="10.5" fill="#64748B" stroke="#F8FAFC" stroke-width="4" paint-order="stroke">闭环：重新登录成功后回跳原地址（⑩ 的 redirectTo）</text>
+  </g>
+
+  <!-- 水合说明 -->
+  <rect x="40" y="1086" width="640" height="36" rx="8" fill="#FFF7ED" stroke="#FDBA74"/>
+  <text x="56" y="1109" font-size="10.5" fill="#9A3412">初始化水合：store 创建时 getCookie(TOKEN_KEY) → JSON.parse 恢复 accessToken —— 刷新页面不掉会话（TOKEN_KEY = 'thisisjustarandomstring'）</text>
+
+  <!-- 图例 -->
+  <text x="720" y="1103" font-size="11" fill="#94A3B8">图例：实线 = 调用 · 虚线 = 返回/渲染响应 · 琥珀注记 = 关键数据与 Mock 说明 · 红色 = 会话失效反向链路</text>
+  <text x="40" y="1150" font-size="11" fill="#94A3B8">口径：除标注「Mock」的模拟认证外，其余步骤均为 shadcn-admin v2.2.1 源码真实实现；模板未接真实后端，axios + QueryClient 请求通道已预置。</text>
+</svg>
