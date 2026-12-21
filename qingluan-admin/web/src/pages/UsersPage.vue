@@ -217,10 +217,10 @@ const hasActiveFilter = computed(() =>
 
 /* 操作列宽度随形态走：大屏直出三枚钮（110px）/ 中屏 ⋮（72px） */
 const columns = computed<DataTableColumn[]>(() => [
-  { key: "no", label: "序号", width: "56px" },
+  { key: "no", label: "序号", width: "64px" },
   { key: "displayName", label: "姓名" },
   { key: "username", label: "登录名" },
-  { key: "deptPathText", label: "部门" },
+  { key: "deptPathText", label: "部门", width: "180px" },
   { key: "positionText", label: "岗位", width: "96px" },
   { key: "roleNames", label: "角色" },
   { key: "statusText", label: "状态", width: "88px" },

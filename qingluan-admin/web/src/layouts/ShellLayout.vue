@@ -5,6 +5,7 @@ import { UiCountBadge, UiModal, UiBrandPicker, UiDarkModeToggle, UiIcon, UiIconB
 import type { SideNavGroup, SideNavMode, SideNavItem } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
+import pkg from "../../package.json";
 import { NAV_GROUPS, NAV_PAGES } from "@/nav.config";
 import type { PageDecl } from "@/nav.config";
 
@@ -179,7 +180,7 @@ onUnmounted(() => {
 
       <footer class="shell__footer">
         <span>青鸾Admin · {{ auth.me?.deptPath || "演示环境" }}</span>
-        <span>v0.3.0</span>
+        <span>v{{ pkg.version }}</span>
       </footer>
     </div>
   </div>
@@ -208,11 +209,18 @@ onUnmounted(() => {
 .shell__nav {
   min-height: 0;
 }
-/* 导航图标 16px 对齐参考站（shadcn size-4）——框架源码随下个出号
-   生效后，本覆盖可撤 */
+/* 对齐参考站实测（satnaing sidebar.tsx 源码值）：menu gap-1 = 4px、
+   图标 size-4 = 16px；项高由 p-2 + 行高内容驱动（实测 36px）——
+   框架源码随下个出号生效后，本覆盖可撤 */
 .shell__nav :deep(.side-nav__item svg) {
   width: 16px;
   height: 16px;
+}
+.shell__nav :deep(.side-nav__list) {
+  gap: 4px;
+}
+.shell__nav :deep(.side-nav__item) {
+  min-height: 36px;
 }
 /* 青鸾 logo 双版本切主题——口径照文档站 DocsSidebar（含实测教训：
    深色两半都要覆盖，显式属性与跟随系统缺一不可） */
