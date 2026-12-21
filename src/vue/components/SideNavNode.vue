@@ -27,11 +27,11 @@
             tooltip 一次都不会出现。
             把图标放进去：span 有了图标的尺寸，既不影响居中，tooltip 也能触发。 -->
     <UiTooltip v-if="mode === 'mini'" :content="item.label" placement="right">
-      <UiIcon v-if="leafIcon" :name="leafIcon" :size="20" />
+      <UiIcon v-if="leafIcon" :name="leafIcon" :size="16" />
     </UiTooltip>
 
     <template v-else>
-      <UiIcon v-if="leafIcon" :name="leafIcon" :size="20" />
+      <UiIcon v-if="leafIcon" :name="leafIcon" :size="16" />
       <span class="side-nav__text">{{ item.label }}</span>
       <UiCountBadge v-if="item.badge !== undefined" :value="item.badge" tone="neutral" />
     </template>
@@ -57,7 +57,7 @@
       :tabindex="item.disabled ? -1 : undefined"
       @click="onParentClick"
     >
-      <UiIcon v-if="leafIcon" :name="leafIcon" :size="20" />
+      <UiIcon v-if="leafIcon" :name="leafIcon" :size="16" />
       <span class="side-nav__text">{{ item.label }}</span>
       <UiIcon name="chevron-down" :size="16" class="side-nav__chevron" />
     </button>
@@ -86,7 +86,7 @@
     >
       <template #trigger>
         <span class="side-nav__flyout-trigger">
-          <UiIcon v-if="leafIcon" :name="leafIcon" :size="20" />
+          <UiIcon v-if="leafIcon" :name="leafIcon" :size="16" />
         </span>
       </template>
 

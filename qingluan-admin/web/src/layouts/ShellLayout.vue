@@ -208,6 +208,12 @@ onUnmounted(() => {
 .shell__nav {
   min-height: 0;
 }
+/* 导航图标 16px 对齐参考站（shadcn size-4）——框架源码随下个出号
+   生效后，本覆盖可撤 */
+.shell__nav :deep(.side-nav__item svg) {
+  width: 16px;
+  height: 16px;
+}
 /* 青鸾 logo 双版本切主题——口径照文档站 DocsSidebar（含实测教训：
    深色两半都要覆盖，显式属性与跟随系统缺一不可） */
 .shell__logo {
