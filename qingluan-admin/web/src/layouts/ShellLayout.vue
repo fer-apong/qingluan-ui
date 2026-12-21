@@ -209,18 +209,10 @@ onUnmounted(() => {
 .shell__nav {
   min-height: 0;
 }
-/* 对齐参考站实测（satnaing sidebar.tsx 源码值）：menu gap-1 = 4px、
-   图标 size-4 = 16px；项高由 p-2 + 行高内容驱动（实测 36px）——
-   框架源码随下个出号生效后，本覆盖可撤 */
+/* 图标 16px 对齐参考站（shadcn size-4）——框架源码随下个出号生效 */
 .shell__nav :deep(.side-nav__item svg) {
   width: 16px;
   height: 16px;
-}
-.shell__nav :deep(.side-nav__list) {
-  gap: 4px;
-}
-.shell__nav :deep(.side-nav__item) {
-  min-height: 36px;
 }
 /* 青鸾 logo 双版本切主题——口径照文档站 DocsSidebar（含实测教训：
    深色两半都要覆盖，显式属性与跟随系统缺一不可） */
