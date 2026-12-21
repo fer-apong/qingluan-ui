@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1290" viewBox="0 0 1500 1290" font-family="'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif">
+  <defs>
+    <marker id="rA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1500" height="1290" fill="#F8FAFC"/>
+  <text x="40" y="50" font-size="22" font-weight="700" fill="#0F172A">shadcn-admin 设计规范 · 整体架构图</text>
+  <text x="40" y="74" font-size="12.5" fill="#64748B">组件层（UI）→ 布局规则 → 页面组装 · 全部数值逐项摘自源码 className（琥珀色即实测值）</text>
+
+  <!-- 连线：① → ② → ③ -->
+  <g fill="none" stroke="#475569" stroke-width="1.6">
+    <path d="M 285,300 V 326" marker-end="url(#rA)"/>
+    <path d="M 750,300 V 326" marker-end="url(#rA)"/>
+    <path d="M 1215,300 V 326" marker-end="url(#rA)"/>
+    <path d="M 285,720 V 736" marker-end="url(#rA)"/>
+    <path d="M 750,720 V 736" marker-end="url(#rA)"/>
+    <path d="M 1215,720 V 736" marker-end="url(#rA)"/>
+  </g>
+  <text x="300" y="318" font-size="10.5" fill="#64748B">组件承载规则</text>
+  <text x="765" y="318" font-size="10.5" fill="#64748B">类名即规范</text>
+  <text x="1230" y="318" font-size="10.5" fill="#64748B">数值在 className 里</text>
+  <text x="300" y="732" font-size="10.5" fill="#64748B">规则约束组装</text>
+  <text x="765" y="732" font-size="10.5" fill="#64748B">范式复用</text>
+  <text x="1230" y="732" font-size="10.5" fill="#64748B">数值随范式走</text>
+
+  <!-- ═══ ① 组件层（UI） ═══ -->
+  <rect x="40" y="100" width="1420" height="200" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.8"/>
+  <text x="60" y="130" font-size="14.5" font-weight="700" fill="#1D4ED8">① 组件层（UI）</text>
+  <text x="60" y="152" font-size="10.5" fill="#475569">Radix + CVA 语义化封装 · 页面视觉结构的具体承载者 · 数值写在 className 里</text>
+  <g>
+    <rect x="60" y="166" width="445" height="120" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="76" y="190" font-size="12.5" font-weight="700" fill="#0F172A">基础组件库 src/components/ui</text>
+    <text x="76" y="212" font-size="10.5" fill="#475569">职责：Radix ×18 + CVA 封装的 30 个无业务原语</text>
+    <text x="76" y="232" font-size="10.5" fill="#475569">（button / dialog / table / sidebar / form / tabs…）</text>
+    <text x="76" y="252" font-size="10.5" fill="#B45309">尺寸与状态由 CVA variants 语义化</text>
+    <text x="76" y="272" font-size="10" fill="#94A3B8" font-family="Consolas,monospace">例：Sidebar 自带三态尺寸常量（见 R1）</text>
+  </g>
+  <g>
+    <rect x="525" y="166" width="445" height="120" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="541" y="190" font-size="12.5" font-weight="700" fill="#0F172A">横切组件 src/components/*</text>
+    <text x="541" y="212" font-size="10.5" fill="#475569">职责：跨页面复用的功能组件——Header · Main ·</text>
+    <text x="541" y="232" font-size="10.5" fill="#475569">Search · ProfileDropdown · CommandMenu · ConfigDrawer</text>
+    <text x="541" y="252" font-size="10.5" fill="#B45309">Header h-16 · Main px-4 py-6 · max-w-7xl</text>
+    <text x="541" y="272" font-size="10" fill="#94A3B8" font-family="Consolas,monospace">（数值见 R2 / R3 / R5）</text>
+  </g>
+  <g>
+    <rect x="990" y="166" width="445" height="120" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="1006" y="190" font-size="12.5" font-weight="700" fill="#0F172A">布局组件 src/components/layout</text>
+    <text x="1006" y="212" font-size="10.5" fill="#475569">职责：应用骨架骨架件——AppSidebar · Header ·</text>
+    <text x="1006" y="232" font-size="10.5" fill="#475569">Main · TopNav · TeamSwitcher · AuthenticatedLayout</text>
+    <text x="1006" y="252" font-size="10.5" fill="#B45309">内容容器 @container/content 在此声明</text>
+    <text x="1006" y="272" font-size="10" fill="#94A3B8" font-family="Consolas,monospace">（容器查询栅格体系入口，见 R2）</text>
+  </g>
+
+  <!-- ═══ ② 布局规则 ═══ -->
+  <rect x="40" y="330" width="1420" height="390" rx="14" fill="#F5F3FF" stroke="#A78BFA" stroke-width="1.8"/>
+  <text x="60" y="358" font-size="14.5" font-weight="700" fill="#6D28D9">② 布局规则（数值体系）</text>
+  <text x="60" y="380" font-size="10.5" fill="#475569">五条规则约束全部页面的视觉结构 · 数值即源码实测</text>
+  <g>
+    <rect x="60" y="392" width="445" height="153" rx="10" fill="#FFFFFF" stroke="#C4B5FD"/>
+    <text x="76" y="416" font-size="12" font-weight="700" fill="#0F172A">R1 · 侧栏三态体系（sidebar.tsx 常量）</text>
+    <text x="76" y="438" font-size="10.5" fill="#334155" font-family="Consolas,monospace">展开 <tspan fill="#B45309" font-weight="700">16rem (256px)</tspan> · 移动抽屉 <tspan fill="#B45309" font-weight="700">18rem (288px)</tspan></text>
+    <text x="76" y="458" font-size="10.5" fill="#334155" font-family="Consolas,monospace">icon 态 <tspan fill="#B45309" font-weight="700">3rem + 1rem = 64px</tspan>（--spacing(4)）</text>
+    <text x="76" y="478" font-size="10.5" fill="#475569">折叠快捷键 ⌘B · 状态记忆 cookie 7 天</text>
+    <text x="76" y="498" font-size="10" fill="#94A3B8">移动端为 Sheet 抽屉 · 触发器 max-md:scale-125</text>
+    <text x="76" y="518" font-size="10" fill="#94A3B8">inset 变体时 body 背景自动联动 bg-sidebar</text>
+    <rect x="520" y="392" width="445" height="153" rx="10" fill="#FFFFFF" stroke="#C4B5FD"/>
+    <text x="536" y="416" font-size="12" font-weight="700" fill="#0F172A">R2 · 容器查询栅格（模板特色）</text>
+    <text x="536" y="438" font-size="10.5" fill="#334155" font-family="Consolas,monospace">SidebarInset 声明 <tspan fill="#B45309" font-weight="700">@container/content</tspan></text>
+    <text x="536" y="458" font-size="10.5" fill="#334155" font-family="Consolas,monospace">Main：<tspan fill="#B45309" font-weight="700">@7xl/content:max-w-7xl (1280px)</tspan> 居中</text>
+    <text x="536" y="478" font-size="10.5" fill="#475569">按内容区宽度响应而非视口——侧栏开合时</text>
+    <text x="536" y="498" font-size="10.5" fill="#475569">内容可用宽变化，取宽体系自动跟随</text>
+    <text x="536" y="518" font-size="10" fill="#94A3B8">fixed 变体：flex grow flex-col overflow-hidden</text>
+    <rect x="980" y="392" width="445" height="153" rx="10" fill="#FFFFFF" stroke="#C4B5FD"/>
+    <text x="996" y="416" font-size="12" font-weight="700" fill="#0F172A">R3 · 间距与密度</text>
+    <text x="996" y="438" font-size="10.5" fill="#334155" font-family="Consolas,monospace">内容内边距 <tspan fill="#B45309" font-weight="700">px-4 py-6 (16/24px)</tspan></text>
+    <text x="996" y="458" font-size="10.5" fill="#334155" font-family="Consolas,monospace">卡片栅格 <tspan fill="#B45309" font-weight="700">gap-4 (16px)</tspan> · 区块 space-y-4</text>
+    <text x="996" y="478" font-size="10.5" fill="#334155" font-family="Consolas,monospace">settings 双栏 <tspan fill="#B45309" font-weight="700">space-x-12 (48px)</tspan></text>
+    <text x="996" y="498" font-size="10.5" fill="#334155" font-family="Consolas,monospace">表单列 <tspan fill="#B45309" font-weight="700">lg:max-w-xl (576px)</tspan> · 页头 mb-2</text>
+    <text x="996" y="518" font-size="10" fill="#94A3B8">纵向节奏：tasks gap-4 → sm:gap-6 (16→24px)</text>
+    <rect x="60" y="555" width="445" height="153" rx="10" fill="#FFFFFF" stroke="#C4B5FD"/>
+    <text x="76" y="579" font-size="12" font-weight="700" fill="#0F172A">R4 · 响应式断点（Tailwind 默认 · 未自定义）</text>
+    <text x="76" y="601" font-size="10.5" fill="#334155" font-family="Consolas,monospace">sm <tspan fill="#B45309" font-weight="700">640</tspan> · md <tspan fill="#B45309" font-weight="700">768</tspan> · lg <tspan fill="#B45309" font-weight="700">1024</tspan> · xl <tspan fill="#B45309" font-weight="700">1280</tspan> (px)</text>
+    <text x="76" y="621" font-size="10.5" fill="#475569">典型用法：统计卡 sm:grid-cols-2 lg:grid-cols-4</text>
+    <text x="76" y="641" font-size="10.5" fill="#475569">settings 双栏 lg:flex-row · 标题 md:text-3xl</text>
+    <text x="76" y="661" font-size="10.5" fill="#475569">容器查询 @7xl 与视口 xl 同宽（1280）但语义不同</text>
+    <text x="76" y="685" font-size="10" fill="#94A3B8">index.css / theme.css 未覆盖 --breakpoint*</text>
+    <rect x="520" y="555" width="445" height="153" rx="10" fill="#FFFFFF" stroke="#C4B5FD"/>
+    <text x="536" y="579" font-size="12" font-weight="700" fill="#0F172A">R5 · 层级与质感</text>
+    <text x="536" y="601" font-size="10.5" fill="#334155" font-family="Consolas,monospace">header <tspan fill="#B45309" font-weight="700">z-50</tspan> · <tspan fill="#B45309" font-weight="700">sticky top-0 h-16 (64px)</tspan></text>
+    <text x="536" y="621" font-size="10.5" fill="#334155" font-family="Consolas,monospace">滚动 <tspan fill="#B45309" font-weight="700">&gt;10px</tspan> → shadow + bg-background/20</text>
+    <text x="536" y="641" font-size="10.5" fill="#334155" font-family="Consolas,monospace">      + <tspan fill="#B45309" font-weight="700">backdrop-blur-lg</tspan>（毛玻璃分隔）</text>
+    <text x="536" y="661" font-size="10.5" fill="#475569">内部 p-4 · gap-3 → sm:gap-4 · Separator h-6</text>
+    <text x="536" y="685" font-size="10" fill="#94A3B8">滚动监听 passive + 卸载移除（cleanup 示范）</text>
+    <rect x="980" y="555" width="445" height="153" rx="10" fill="#FFF7ED" stroke="#FDBA74"/>
+    <text x="996" y="579" font-size="12" font-weight="700" fill="#9A3412">令牌来源（注记）</text>
+    <text x="996" y="601" font-size="10.5" fill="#9A3412">样式入口 index.css → @import './theme.css'</text>
+    <text x="996" y="621" font-size="10.5" fill="#9A3412">令牌定义于 theme.css 的 @theme inline</text>
+    <text x="996" y="641" font-size="10.5" fill="#9A3412">dark 模式：@custom-variant dark (.dark class 策略)</text>
+    <text x="996" y="661" font-size="10.5" fill="#9A3412">全局细节：scrollbar thin · 滚动锁定期 overflow 释放</text>
+    <text x="996" y="685" font-size="10" fill="#94A3B8">font-* 动态字体类由 FontProvider 切换（见数据模型图）</text>
+  </g>
+
+  <!-- ═══ ③ 页面组装 ═══ -->
+  <rect x="40" y="740" width="1420" height="430" rx="14" fill="#ECFDF5" stroke="#34D399" stroke-width="1.8"/>
+  <text x="60" y="768" font-size="14.5" font-weight="700" fill="#065F46">③ 页面组装（四种页面范式 · 全站页面均由其一或其组合构成）</text>
+  <g>
+    <rect x="60" y="782" width="685" height="185" rx="10" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="76" y="806" font-size="12" font-weight="700" fill="#0F172A">P1 · 登录页范式（/sign-in · /sign-up · /forgot-password · /otp）</text>
+    <text x="76" y="828" font-size="10.5" fill="#334155" font-family="Consolas,monospace">AuthLayout：<tspan fill="#B45309" font-weight="700">h-svh</tspan> 全屏垂直居中 · container max-w-none</text>
+    <text x="76" y="848" font-size="10.5" fill="#334155" font-family="Consolas,monospace">└ Card <tspan fill="#B45309" font-weight="700">max-w-sm (384px)</tspan> · gap-4</text>
+    <text x="76" y="868" font-size="10.5" fill="#334155" font-family="Consolas,monospace">   └ UserAuthForm（RHF + zodResolver · 表单 gap-3）</text>
+    <text x="76" y="892" font-size="10.5" fill="#475569">职责：无骨架无侧栏的整屏居中表单页 · Logo + 标题 + 卡片</text>
+    <text x="76" y="912" font-size="10" fill="#94A3B8">组合规则：公开组零布局壳，页面自带 AuthLayout</text>
+    <text x="76" y="942" font-size="10" fill="#94A3B8">变体：/sign-in-2 复用同一表单 · /otp 输入后 navigate('/')</text>
+    <rect x="755" y="782" width="685" height="185" rx="10" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="771" y="806" font-size="12" font-weight="700" fill="#0F172A">P2 · 仪表盘范式（/ 与 /help-center）</text>
+    <text x="771" y="828" font-size="10.5" fill="#334155" font-family="Consolas,monospace">Header(h-16)：TopNav + Search + Theme + Drawer + Profile</text>
+    <text x="771" y="848" font-size="10.5" fill="#334155" font-family="Consolas,monospace">└ Main(auto)：px-4 py-6 · @7xl max-w-7xl 居中</text>
+    <text x="771" y="868" font-size="10.5" fill="#334155" font-family="Consolas,monospace">   ├ 页头 mb-2 · text-2xl bold tracking-tight · 动作钮右置</text>
+    <text x="771" y="888" font-size="10.5" fill="#334155" font-family="Consolas,monospace">   ├ 统计卡 <tspan fill="#B45309" font-weight="700">sm:grid-cols-2 lg:grid-cols-4 gap-4</tspan></text>
+    <text x="771" y="908" font-size="10.5" fill="#334155" font-family="Consolas,monospace">   └ 图表区 <tspan fill="#B45309" font-weight="700">lg:grid-cols-7</tspan>（主图跨 4 列 + 列表跨 3 列）</text>
+    <text x="771" y="932" font-size="10.5" fill="#475569">职责：卡片栅格 + 图表混排的数据总览页</text>
+    <text x="771" y="952" font-size="10" fill="#94A3B8">Tabs 纵向 space-y-4 切换内容区块</text>
+    <rect x="60" y="982" width="685" height="178" rx="10" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="76" y="1006" font-size="12" font-weight="700" fill="#0F172A">P3 · 设置页范式（/settings + account/appearance/display/notifications）</text>
+    <text x="76" y="1028" font-size="10.5" fill="#334155" font-family="Consolas,monospace">Main(fixed)：flex grow overflow-hidden（内容内部滚动）</text>
+    <text x="76" y="1048" font-size="10.5" fill="#334155" font-family="Consolas,monospace">├ 标题 text-2xl → md:text-3xl · Separator my-4 lg:my-6</text>
+    <text x="76" y="1068" font-size="10.5" fill="#334155" font-family="Consolas,monospace">└ 双栏 <tspan fill="#B45309" font-weight="700">lg:flex-row lg:space-x-12 (48px)</tspan></text>
+    <text x="76" y="1088" font-size="10.5" fill="#334155" font-family="Consolas,monospace">   ├ aside <tspan fill="#B45309" font-weight="700">lg:sticky lg:w-1/5 (20%)</tspan>（SidebarNav 锚点切换）</text>
+    <text x="76" y="1108" font-size="10.5" fill="#334155" font-family="Consolas,monospace">   └ Outlet → ContentSection <tspan fill="#B45309" font-weight="700">lg:max-w-xl (576px)</tspan> · pb-12 滚动</text>
+    <text x="76" y="1132" font-size="10.5" fill="#475569">职责：左导航右内容的桌面双栏设置壳 · 子页经 navigate 切换</text>
+    <text x="76" y="1152" font-size="10" fill="#94A3B8">主页即 Profile 表单（settings/ 未注册独立 profile 路径）</text>
+    <rect x="755" y="982" width="685" height="178" rx="10" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="771" y="1006" font-size="12" font-weight="700" fill="#0F172A">P4 · 表格页范式（/tasks · /users）</text>
+    <text x="771" y="1028" font-size="10.5" fill="#334155" font-family="Consolas,monospace">Main(flex-col)：<tspan fill="#B45309" font-weight="700">gap-4 sm:gap-6 (16→24px)</tspan> 纵向节奏</text>
+    <text x="771" y="1048" font-size="10.5" fill="#334155" font-family="Consolas,monospace">├ 工具行 flex-wrap items-end justify-between gap-2</text>
+    <text x="771" y="1068" font-size="10.5" fill="#334155" font-family="Consolas,monospace">└ 数据表（@tanstack/react-table + URL 状态）</text>
+    <text x="771" y="1092" font-size="10.5" fill="#475569">职责：筛选/排序/分页全部写入 URL 的可分享列表页</text>
+    <text x="771" y="1116" font-size="10" fill="#94A3B8">users：validateSearch 声明 page/pageSize/status/role（.catch 容错）</text>
+    <text x="771" y="1140" font-size="10" fill="#94A3B8">tasks：拖拽排序看板 · 行为状态机管理（拖拽上下文）</text>
+  </g>
+
+  <!-- 统计与口径 -->
+  <rect x="40" y="1190" width="1420" height="80" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="60" y="1216" font-size="12" font-weight="700" fill="#0F172A">统计概要</text>
+  <text x="60" y="1238" font-size="11" fill="#475569">数值出处：ui/sidebar.tsx · layout/header.tsx · layout/main.tsx · settings/index.tsx · content-section.tsx · analytics.tsx · auth-layout.tsx —— 源码 className 实测。</text>
+  <text x="60" y="1258" font-size="11" fill="#475569">规则体系：视口断点（sm 640 / md 768 / lg 1024 / xl 1280）+ 容器查询（@container/content → @7xl）双轨取宽；间距为 Tailwind 默认 4px 步进刻度。</text>
+  <text x="900" y="1216" font-size="11" fill="#94A3B8">图例</text>
+  <text x="900" y="1238" font-size="11" fill="#94A3B8">琥珀数值 = 源码 className 实测 · 橙注记框 = 令牌与口径</text>
+  <text x="900" y="1258" font-size="11" fill="#94A3B8">口径：类名即规范 · 逐项核对 v2.2.1 源码</text>
+</svg>

@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1080" viewBox="0 0 1500 1080" font-family="'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif">
+  <defs>
+    <marker id="sA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="sR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B91C1C"/></marker>
+    <marker id="sG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#059669"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1500" height="1080" fill="#F8FAFC"/>
+  <text x="40" y="50" font-size="22" font-weight="700" fill="#0F172A">shadcn-admin 登录页 · 状态流转图</text>
+  <text x="40" y="74" font-size="12.5" fill="#64748B">核心状态变量：isLoading（useState）· 表单校验态（RHF + zodResolver）· 联动全局 auth.user / accessToken —— 含异常与预留分支</text>
+
+  <!-- 初始伪节点 -->
+  <circle cx="110" cy="185" r="10" fill="#0F172A"/>
+  <line x1="110" y1="195" x2="110" y2="226" stroke="#475569" stroke-width="1.6" marker-end="url(#sA)"/>
+  <text x="126" y="202" font-size="10.5" fill="#64748B">进入登录页 · store 水合 cookie</text>
+
+  <!-- ═══ idle ═══ -->
+  <g>
+    <rect x="60" y="230" width="330" height="150" rx="14" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.8"/>
+    <text x="80" y="258" font-size="14.5" font-weight="700" fill="#0F172A">idle 可编辑</text>
+    <text x="80" y="278" font-size="10" fill="#94A3B8" font-family="Consolas,monospace">isLoading = false</text>
+    <text x="80" y="300" font-size="10" font-weight="700" fill="#2563EB">entry</text>
+    <text x="116" y="300" font-size="10.5" fill="#475569">store 初始化：getCookie 恢复 accessToken</text>
+    <text x="80" y="318" font-size="10" font-weight="700" fill="#2563EB">do</text>
+    <text x="104" y="318" font-size="10.5" fill="#475569">受控编辑 email · password（默认值 ''）</text>
+    <text x="80" y="336" font-size="10" font-weight="700" fill="#2563EB">do</text>
+    <text x="104" y="336" font-size="10.5" fill="#475569">toast 常驻区空闲 · Button 可点</text>
+    <text x="80" y="360" font-size="10" fill="#94A3B8" font-family="Consolas,monospace">search.redirect: string · undefined（URL 态）</text>
+  </g>
+
+  <!-- 无守卫/水合注记 -->
+  <g>
+    <rect x="60" y="400" width="270" height="96" rx="8" fill="#FFF7ED" stroke="#FDBA74"/>
+    <text x="76" y="422" font-size="10.5" font-weight="700" fill="#9A3412">实现事实（注记）</text>
+    <text x="76" y="440" font-size="10.5" fill="#9A3412">· 无 beforeLoad 守卫：已登录再访</text>
+    <text x="84" y="456" font-size="10.5" fill="#9A3412">/sign-in 仍显示表单</text>
+    <text x="76" y="478" font-size="10.5" fill="#9A3412">· getCookie 水合 —— 刷新不掉会话</text>
+  </g>
+
+  <!-- ═══ 校验判定 ◇ ═══ -->
+  <g>
+    <polygon points="540,250 635,305 540,360 445,305" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.6"/>
+    <text x="540" y="301" font-size="12" font-weight="700" fill="#854D0E" text-anchor="middle">zodResolver 校验</text>
+    <text x="540" y="319" font-size="10" fill="#A16207" text-anchor="middle" font-family="Consolas,monospace">formSchema</text>
+  </g>
+
+  <!-- ═══ invalid ═══ -->
+  <g>
+    <rect x="610" y="90" width="330" height="130" rx="14" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.8"/>
+    <text x="630" y="118" font-size="14.5" font-weight="700" fill="#991B1B">invalid 校验未过</text>
+    <text x="630" y="138" font-size="10" fill="#94A3B8" font-family="Consolas,monospace">form.errors · isLoading = false</text>
+    <text x="630" y="160" font-size="10" font-weight="700" fill="#DC2626">do</text>
+    <text x="654" y="160" font-size="10.5" fill="#475569">&lt;FormMessage&gt; 渲染 zod 字段错误</text>
+    <text x="630" y="178" font-size="10" font-weight="700" fill="#DC2626">do</text>
+    <text x="654" y="178" font-size="10.5" fill="#475569">输入即重校验（reValidateMode 'onChange'）</text>
+    <text x="630" y="200" font-size="10" fill="#94A3B8">email：非空 / 格式 · password：≥ 1 且 ≥ 7 位</text>
+  </g>
+
+  <!-- ═══ loading ═══ -->
+  <g>
+    <rect x="700" y="430" width="380" height="140" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.8"/>
+    <text x="720" y="458" font-size="14.5" font-weight="700" fill="#854D0E">loading 认证中</text>
+    <text x="720" y="478" font-size="10" fill="#94A3B8" font-family="Consolas,monospace">isLoading = true · 持续 ≈ 2s</text>
+    <text x="720" y="498" font-size="10" font-weight="700" fill="#B45309">entry</text>
+    <text x="760" y="498" font-size="10.5" fill="#475569">Button disabled · &lt;Loader2&gt; 旋转</text>
+    <text x="720" y="516" font-size="10" font-weight="700" fill="#B45309">do</text>
+    <text x="744" y="516" font-size="10.5" fill="#475569">toast.pending 'Signing in…'</text>
+    <text x="720" y="534" font-size="10" font-weight="700" fill="#B45309">do</text>
+    <text x="744" y="534" font-size="10.5" fill="#475569">await sleep(2000) ——【Mock：无真实 API】</text>
+    <text x="720" y="556" font-size="10" fill="#94A3B8">during：GitHub / Facebook 按钮 disabled（同 isLoading）</text>
+  </g>
+
+  <!-- ═══ success（终态） ═══ -->
+  <g>
+    <rect x="1180" y="430" width="270" height="150" rx="14" fill="#ECFDF5" stroke="#34D399" stroke-width="2.4"/>
+    <text x="1200" y="458" font-size="14.5" font-weight="700" fill="#065F46">success 会话建立（终态）</text>
+    <text x="1200" y="482" font-size="10.5" fill="#334155" font-family="Consolas,monospace">setUser(mockUser)</text>
+    <text x="1200" y="500" font-size="10.5" fill="#334155" font-family="Consolas,monospace">setAccessToken → setCookie</text>
+    <text x="1200" y="518" font-size="10.5" fill="#334155" font-family="Consolas,monospace">navigate(redirectTo || '/')</text>
+    <text x="1200" y="540" font-size="10" font-weight="700" fill="#059669">exit</text>
+    <text x="1236" y="540" font-size="10.5" fill="#475569">setIsLoading(false) · toast「Welcome back」</text>
+    <text x="1200" y="562" font-size="10" fill="#94A3B8">→ 路由切换 · 登录页卸载</text>
+  </g>
+  <rect x="1180" y="596" width="270" height="48" rx="8" fill="#FFF7ED" stroke="#FDBA74"/>
+  <text x="1196" y="616" font-size="10.5" fill="#9A3412">出口 URL：redirectTo || '/'</text>
+  <text x="1196" y="632" font-size="10.5" fill="#9A3412">redirect 来自 ?redirect=…（validateSearch）</text>
+
+  <!-- ═══ error（预留，不可达） ═══ -->
+  <g>
+    <rect x="1180" y="650" width="270" height="110" rx="14" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="8,5"/>
+    <text x="1200" y="678" font-size="14.5" font-weight="700" fill="#B91C1C">error（预留分支）</text>
+    <text x="1200" y="700" font-size="10.5" fill="#475569" font-family="Consolas,monospace">toast.error('Error')</text>
+    <text x="1200" y="720" font-size="10.5" fill="#991B1B">sleep 恒 resolve，无 reject 源</text>
+    <text x="1200" y="740" font-size="10.5" fill="#991B1B">→ 该分支当前不可达（虚线示位）</text>
+  </g>
+
+  <!-- ═══ 外部：已登录任意页（401 回归源） ═══ -->
+  <g>
+    <rect x="1180" y="90" width="270" height="120" rx="14" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.6"/>
+    <text x="1200" y="118" font-size="13" font-weight="700" fill="#0F172A">已登录任意页（外部态）</text>
+    <text x="1200" y="140" font-size="10.5" fill="#475569">任意 Query / Mutation 响应 401</text>
+    <text x="1200" y="158" font-size="10.5" fill="#475569">QueryCache.onError 全局拦截</text>
+    <text x="1200" y="176" font-size="10.5" fill="#475569">auth.reset() → 清 user + token</text>
+    <text x="1200" y="198" font-size="10" fill="#94A3B8">→ 强制回到本状态机 idle（⑥）</text>
+  </g>
+
+  <!-- ═══ 状态流转连线 ═══ -->
+  <!-- idle → ◇（上绕） -->
+  <path d="M 300,230 V 188 H 540 V 246" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#sA)"/>
+  <text x="530" y="180" font-size="11" font-weight="700" fill="#0F172A" text-anchor="end">① 点击「Sign in」· handleSubmit(onSubmit)</text>
+  <!-- ◇ → invalid -->
+  <path d="M 635,305 H 656 V 228" fill="none" stroke="#DC2626" stroke-width="1.6" marker-end="url(#sR)"/>
+  <text x="668" y="248" font-size="11" font-weight="700" fill="#DC2626" text-anchor="start">② fail</text>
+  <text x="668" y="263" font-size="10" fill="#B91C1C" text-anchor="start">email 空/格式 · password &lt;7</text>
+  <!-- ◇ → loading -->
+  <path d="M 635,305 H 668 V 495 H 696" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#sG)"/>
+  <text x="680" y="340" font-size="11" font-weight="700" fill="#065F46" text-anchor="start">③ pass</text>
+  <text x="680" y="356" font-size="10" fill="#065F46">onSubmit(data)</text>
+  <text x="680" y="371" font-size="10" fill="#065F46">setIsLoading(true)</text>
+  <!-- invalid → idle -->
+  <path d="M 610,205 H 370 V 226" fill="none" stroke="#475569" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#sA)"/>
+  <text x="450" y="222" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">④ 修改输入 · revalidate 清错</text>
+  <!-- loading → success -->
+  <line x1="1080" y1="480" x2="1176" y2="480" stroke="#059669" stroke-width="1.8" marker-end="url(#sG)"/>
+  <text x="1128" y="455" font-size="11" font-weight="700" fill="#065F46" text-anchor="middle">⑤ 2s 后 resolve</text>
+  <text x="1128" y="468" font-size="10" fill="#065F46" text-anchor="middle">success 回调</text>
+  <!-- loading → error（预留） -->
+  <path d="M 1080,540 H 1140 V 705 H 1176" fill="none" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="7,5" marker-end="url(#sR)"/>
+  <text x="1132" y="648" font-size="10" fill="#B91C1C" text-anchor="end">sleep reject（理论）</text>
+  <!-- loading 自环：disabled 阻断 -->
+  <path d="M 950,430 C 972,392 1030,392 1052,426" fill="none" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#sA)"/>
+  <text x="1000" y="384" font-size="10.5" fill="#64748B" text-anchor="middle">重复点击 · Button disabled 阻断</text>
+  <!-- external → idle（401 回归，红虚线） -->
+  <path d="M 1315,210 V 415 H 375 V 384" fill="none" stroke="#B91C1C" stroke-width="1.6" stroke-dasharray="7,5" marker-end="url(#sR)"/>
+  <text x="800" y="407" font-size="11" font-weight="700" fill="#B91C1C" text-anchor="middle">⑥ QueryCache 401 · auth.reset() → navigate('/sign-in' + redirect)</text>
+
+  <!-- ═══ 联动全局状态带 ═══ -->
+  <rect x="40" y="880" width="1420" height="130" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="60" y="908" font-size="12.5" font-weight="700" fill="#0F172A">联动全局状态（由本页动作驱动）</text>
+  <g font-size="11" fill="#475569">
+    <rect x="60" y="920" width="680" height="38" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="76" y="944" font-family="Consolas,monospace">auth.user: null → mockUser</text>
+    <text x="330" y="944" fill="#64748B">—— ⑤ success 回调 setUser</text>
+    <rect x="760" y="920" width="680" height="38" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="776" y="944" font-family="Consolas,monospace">auth.accessToken: '' → 'mock-access-token' → setCookie(JSON)</text>
+    <rect x="60" y="964" width="680" height="38" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="76" y="988" font-family="Consolas,monospace">cookie 'thisisjustarandomstring'</text>
+    <text x="380" y="988" fill="#64748B">—— 刷新时水合回 store（与 entry 闭环）</text>
+    <rect x="760" y="964" width="680" height="38" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="776" y="988" font-family="Consolas,monospace">URL: /sign-in?redirect=…</text>
+    <text x="980" y="988" fill="#64748B">—— validateSearch 校验 → 成功出口 redirectTo || '/'</text>
+  </g>
+
+  <!-- 图例 -->
+  <text x="40" y="1040" font-size="11" fill="#94A3B8">图例：实线 = 正常流转 · 红虚线 = 异常 / 预留分支 · ◇ = 校验判定 · 圆角框 = 状态（entry/do/exit 内部活动）· 注记框 = 源码实现事实</text>
+  <text x="40" y="1062" font-size="11" fill="#94A3B8">口径：状态与触发事件逐行核对自 user-auth-form.tsx · auth-store.ts · main.tsx（v2.2.1）；isLoading 为唯一页面级状态变量，其余为 RHF 表单态与全局 store 联动。</text>
+</svg>

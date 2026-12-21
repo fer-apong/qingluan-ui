@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1100" viewBox="0 0 1400 1100" font-family="'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif">
+  <defs>
+    <marker id="dG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#059669"/></marker>
+    <marker id="dV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7C3AED"/></marker>
+    <marker id="dAm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D97706"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="1100" fill="#F8FAFC"/>
+  <text x="40" y="50" font-size="22" font-weight="700" fill="#0F172A">shadcn-admin 对外依赖 · 架构关系图</text>
+  <text x="40" y="74" font-size="12.5" fill="#64748B">综合 package.json（dependencies 24 · devDependencies 26）· .env（不存在）· README / netlify.toml / index.html · 三类着色区分</text>
+
+  <!-- 连线层（面板与应用核心之间） -->
+  <g fill="none">
+    <path d="M 500,720 V 766" stroke="#059669" stroke-width="2" marker-end="url(#dG)"/>
+    <text x="512" y="748" font-size="10.5" font-weight="700" fill="#059669" text-anchor="start">运行时 import · 打包进产物</text>
+    <path d="M 1040,720 V 745 H 855 V 766" stroke="#7C3AED" stroke-width="1.8" stroke-dasharray="7,5" marker-end="url(#dV)"/>
+    <text x="950" y="737" font-size="10.5" font-weight="700" fill="#6D28D9" text-anchor="middle">构建 / 开发期 · 不进产物</text>
+    <path d="M 1360,215 H 1390 V 850 H 864" stroke="#D97706" stroke-width="1.8" marker-end="url(#dAm)"/>
+    <text x="1000" y="868" font-size="10.5" font-weight="700" fill="#B45309" text-anchor="start">运行时网络 · 浏览器直连 Google Fonts CDN</text>
+  </g>
+
+  <!-- ═══════════ ① 核心框架与重度依赖 ═══════════ -->
+  <g>
+    <rect x="40" y="100" width="650" height="620" rx="14" fill="#ECFDF5" stroke="#34D399" stroke-width="2"/>
+    <text x="60" y="132" font-size="14.5" font-weight="700" fill="#065F46">① 核心框架与重度依赖</text>
+    <text x="60" y="154" font-size="10.5" fill="#475569">dependencies · 24 个包 · 全部打包进产物 · 应用运行时直接消费</text>
+    <line x1="40" y1="166" x2="690" y2="166" stroke="#34D399" opacity="0.5"/>
+
+    <text x="60" y="192" font-size="10" font-weight="700" fill="#059669">UI 框架与渲染</text>
+    <rect x="60" y="200" width="610" height="30" rx="15" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="76" y="220" font-size="10.5" fill="#334155" font-family="Consolas,monospace">react 19 · react-dom 19</text>
+
+    <text x="60" y="254" font-size="10" font-weight="700" fill="#059669">TanStack 三件套</text>
+    <rect x="60" y="262" width="610" height="30" rx="15" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="76" y="282" font-size="10.5" fill="#334155" font-family="Consolas,monospace">@tanstack/react-router（路由）· react-query（服务端状态）· react-table（表格）</text>
+
+    <text x="60" y="316" font-size="10" font-weight="700" fill="#059669">全局状态</text>
+    <rect x="60" y="324" width="610" height="30" rx="15" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="76" y="344" font-size="10.5" fill="#334155" font-family="Consolas,monospace">zustand（auth-store）</text>
+
+    <text x="60" y="378" font-size="10" font-weight="700" fill="#059669">UI 组件体系（shadcn/ui 底座）</text>
+    <rect x="60" y="386" width="610" height="30" rx="15" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="76" y="406" font-size="10.5" fill="#334155" font-family="Consolas,monospace">@radix-ui/react-* ×18 · class-variance-authority · clsx · tailwind-merge</text>
+
+    <text x="60" y="440" font-size="10" font-weight="700" fill="#059669">样式引擎</text>
+    <rect x="60" y="448" width="610" height="30" rx="15" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="76" y="468" font-size="10.5" fill="#334155" font-family="Consolas,monospace">tailwindcss 4 · tw-animate-css</text>
+
+    <text x="60" y="502" font-size="10" font-weight="700" fill="#059669">表单与校验</text>
+    <rect x="60" y="510" width="610" height="30" rx="15" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="76" y="530" font-size="10.5" fill="#334155" font-family="Consolas,monospace">react-hook-form · @hookform/resolvers · zod</text>
+
+    <text x="60" y="564" font-size="10" font-weight="700" fill="#059669">功能组件</text>
+    <rect x="60" y="572" width="610" height="46" rx="15" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="76" y="592" font-size="10.5" fill="#334155" font-family="Consolas,monospace">recharts（图表）· cmdk（命令面板）· input-otp · react-day-picker</text>
+    <text x="76" y="610" font-size="10.5" fill="#334155" font-family="Consolas,monospace">sonner（toast）· react-top-loading-bar · lucide-react（图标）· date-fns</text>
+
+    <text x="60" y="642" font-size="10" font-weight="700" fill="#059669">HTTP 客户端</text>
+    <rect x="60" y="650" width="610" height="30" rx="15" fill="#FFFFFF" stroke="#6EE7B7"/>
+    <text x="76" y="670" font-size="10.5" fill="#334155" font-family="Consolas,monospace">axios</text>
+    <text x="146" y="670" font-size="10" fill="#B45309" font-weight="700">← 已预置未使用（零真实调用）</text>
+  </g>
+
+  <!-- ═══════════ ③ 外部 API 与三方服务 ═══════════ -->
+  <g>
+    <rect x="720" y="100" width="640" height="230" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+    <text x="740" y="132" font-size="14.5" font-weight="700" fill="#B45309">③ 外部 API 与三方服务</text>
+    <text x="740" y="154" font-size="10.5" fill="#475569">README / index.html / 全源码核查结论</text>
+    <line x1="720" y1="166" x2="1360" y2="166" stroke="#D97706" opacity="0.5"/>
+    <text x="740" y="212" font-size="26" font-weight="700" fill="#B45309">外部 API 数量 = 0</text>
+    <text x="740" y="240" font-size="11" fill="#475569">· 后端 API：零 —— axios 通道预置、数据为 features 内静态 mock（faker 辅助生成）</text>
+    <text x="740" y="262" font-size="11" fill="#475569">· 监控 / 埋点 / 客服系统 / 大模型 API / 支付：零接入</text>
+    <text x="740" y="284" font-size="11" fill="#475569">· .env* 系列文件：不存在（无任何密钥与环境变量配置）</text>
+    <rect x="740" y="294" width="600" height="26" rx="13" fill="#FFFFFF" stroke="#FCD34D"/>
+    <text x="756" y="312" font-size="10.5" fill="#334155" font-family="Consolas,monospace">Google Fonts CDN —— Inter + Manrope</text>
+    <text x="1030" y="312" font-size="10" fill="#B45309" font-weight="700">← 唯一运行时外部网络请求</text>
+  </g>
+
+  <!-- ═══════════ ② 中间件与基础设施 ═══════════ -->
+  <g>
+    <rect x="720" y="360" width="640" height="360" rx="14" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2"/>
+    <text x="740" y="392" font-size="14.5" font-weight="700" fill="#6D28D9">② 中间件与基础设施</text>
+    <text x="740" y="414" font-size="10.5" fill="#475569">devDependencies · 26 个包 + 工具链 + 托管 · 只服务构建 / 测试 / 质量，不进产物</text>
+    <line x1="720" y1="426" x2="1360" y2="426" stroke="#7C3AED" opacity="0.5"/>
+
+    <text x="740" y="452" font-size="10" font-weight="700" fill="#7C3AED">构建</text>
+    <rect x="740" y="460" width="600" height="30" rx="15" fill="#FFFFFF" stroke="#C4B5FD"/>
+    <text x="756" y="480" font-size="10.5" fill="#334155" font-family="Consolas,monospace">vite 8 · @vitejs/plugin-react · @tailwindcss/vite · @tanstack/router-plugin</text>
+    <text x="756" y="494" font-size="9" fill="#6D28D9">router-plugin：构建期生成路由树 + autoCodeSplitting 路由级分包</text>
+
+    <text x="740" y="522" font-size="10" font-weight="700" fill="#7C3AED">语言与类型</text>
+    <rect x="740" y="530" width="600" height="30" rx="15" fill="#FFFFFF" stroke="#C4B5FD"/>
+    <text x="756" y="550" font-size="10.5" fill="#334155" font-family="Consolas,monospace">typescript 6（tsc -b）· @types/react · @types/react-dom · @types/node</text>
+
+    <text x="740" y="578" font-size="10" font-weight="700" fill="#7C3AED">测试（浏览器模式）</text>
+    <rect x="740" y="586" width="600" height="30" rx="15" fill="#FFFFFF" stroke="#C4B5FD"/>
+    <text x="756" y="606" font-size="10.5" fill="#334155" font-family="Consolas,monospace">vitest 4 · vitest-browser-react · playwright(Chromium) · @vitest/ui · coverage-v8</text>
+
+    <text x="740" y="634" font-size="10" font-weight="700" fill="#7C3AED">代码质量</text>
+    <rect x="740" y="642" width="600" height="30" rx="15" fill="#FFFFFF" stroke="#C4B5FD"/>
+    <text x="756" y="662" font-size="10.5" fill="#334155" font-family="Consolas,monospace">eslint 10 · typescript-eslint · prettier(+2 插件) · knip · @tanstack/eslint-plugin-query</text>
+
+    <text x="740" y="690" font-size="10" font-weight="700" fill="#7C3AED">调试与 mock</text>
+    <rect x="740" y="698" width="600" height="30" rx="15" fill="#FFFFFF" stroke="#C4B5FD"/>
+    <text x="756" y="718" font-size="10.5" fill="#334155" font-family="Consolas,monospace">@tanstack/*-devtools ×2 · @faker-js/faker（mock 数据生成）</text>
+  </g>
+
+  <!-- ═══════════ 应用核心 ═══════════ -->
+  <g>
+    <rect x="300" y="770" width="560" height="170" rx="14" fill="#0F172A"/>
+    <text x="320" y="800" font-size="14.5" font-weight="700" fill="#FFFFFF">shadcn-admin · React 19 SPA（v2.2.1）</text>
+    <text x="320" y="828" font-size="11" fill="#CBD5E1">路由 TanStack Router · 服务端状态 Query · 全局态 Zustand · UI = Radix + Tailwind 体系</text>
+    <text x="320" y="852" font-size="11" fill="#CBD5E1">24 个运行时依赖打包进产物 · 数据为静态 mock · 零后端调用</text>
+    <text x="320" y="876" font-size="11" fill="#CBD5E1">运行时外部网络：仅 Google Fonts 字体样式表（浏览器直连 CDN）</text>
+    <text x="320" y="908" font-size="11" fill="#94A3B8">部署：Netlify SPA 托管（shadcn-admin.netlify.app · netlify.toml redirect）</text>
+    <text x="320" y="930" font-size="11" fill="#94A3B8">CI：GitHub Actions（pnpm install --frozen-lockfile → lint → build）</text>
+  </g>
+
+  <!-- 底座芯片（挂应用核心下方） -->
+  <g font-size="10.5" fill="#334155" text-anchor="middle">
+    <rect x="300" y="950" width="130" height="26" rx="13" fill="#FFFFFF" stroke="#94A3B8"/><text x="365" y="967">pnpm 12</text>
+    <rect x="440" y="950" width="110" height="26" rx="13" fill="#FFFFFF" stroke="#94A3B8"/><text x="495" y="967">Node.js 24</text>
+    <rect x="560" y="950" width="150" height="26" rx="13" fill="#FFFFFF" stroke="#94A3B8"/><text x="635" y="967">GitHub Actions CI</text>
+    <rect x="720" y="950" width="140" height="26" rx="13" fill="#FFFFFF" stroke="#94A3B8"/><text x="790" y="967">Netlify 托管</text>
+  </g>
+
+  <!-- 统计与图例 -->
+  <rect x="40" y="1000" width="1320" height="80" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="60" y="1026" font-size="12" font-weight="700" fill="#0F172A">统计概要</text>
+  <text x="60" y="1048" font-size="11" fill="#475569">dependencies 24 · devDependencies 26 · Radix 子包 18 · 外部 API 0 · .env 0 · 运行时外部域名 1（Google Fonts CDN）。结论：零后端 / 零监控 / 零三方服务。</text>
+  <text x="60" y="1068" font-size="11" fill="#475569">归类口径：dependencies = ① 核心框架；devDependencies + 构建链 + CI/托管 = ② 中间件；运行时外部域名 = ③ 外部服务。逐项核对 v2.2.1 源码。</text>
+  <text x="900" y="1026" font-size="11" fill="#94A3B8">图例：绿实线 = 运行时依赖 · 紫虚线 = 构建/开发期 · 琥珀线 = 运行时网络</text>
+</svg>

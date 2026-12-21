@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1236" viewBox="0 0 1500 1236" font-family="'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif">
+  <defs>
+    <marker id="dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+    <marker id="depAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D97706"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1500" height="1236" fill="#F8FAFC"/>
+  <text x="40" y="50" font-size="22" font-weight="700" fill="#0F172A">shadcn-admin 状态管理 · 核心数据模型关系图</text>
+  <text x="40" y="74" font-size="12.5" fill="#64748B">src/stores + src/context 逐文件解析 · 字段 / Actions / 类型均取自源码 · UML 风格三段式（类型 · 状态 · Actions）</text>
+
+  <!-- ═══ 依赖连线（先画线后画框） ═══ -->
+  <g fill="none" stroke="#94A3B8" stroke-width="1.4">
+    <!-- auth-store → cookies（走列间通道 A） -->
+    <path d="M 512,255 H 514 V 1050 H 524" marker-end="url(#dep)"/>
+    <!-- theme → cookies -->
+    <path d="M 512,600 H 519 V 1032 H 526" marker-end="url(#dep)"/>
+    <!-- layout → cookies（同列直落） -->
+    <path d="M 754,952 V 996" marker-end="url(#dep)"/>
+    <!-- font → cookies（走列间通道 B） -->
+    <path d="M 980,600 H 982 V 1040 H 978" marker-end="url(#dep)"/>
+    <!-- direction → cookies -->
+    <path d="M 996,600 H 993 V 1046 H 982" marker-end="url(#dep)"/>
+  </g>
+  <!-- config/fonts → FontProvider（类型派生，琥珀） -->
+  <path d="M 996,1046 H 988 V 436 H 754 V 456" fill="none" stroke="#D97706" stroke-width="1.6" marker-end="url(#depAmber)"/>
+  <text x="770" y="428" font-size="10.5" fill="#B45309" font-weight="700">类型派生：Font = typeof fonts[number] · 白名单 · 默认值</text>
+  <!-- SearchProvider ⇄ CommandMenu（组合挂载 + 反读，琥珀虚线双向） -->
+  <path d="M 286,930 V 996" fill="none" stroke="#D97706" stroke-width="1.6" stroke-dasharray="6,4" marker-start="url(#depAmber)" marker-end="url(#depAmber)"/>
+  <text x="300" y="965" font-size="10.5" fill="#B45309" font-weight="700">组合挂载 &lt;CommandMenu&gt; ⇄ 反读 useSearch（双向）</text>
+  <!-- 数据流注记卡 ⇢ auth-store -->
+  <path d="M 528,155 H 516" fill="none" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#dep)"/>
+
+  <!-- ═══════════ auth-store（zustand） ═══════════ -->
+  <g>
+    <rect x="60" y="110" width="452" height="300" rx="10" fill="#ECFDF5" stroke="#34D399"/>
+    <rect x="396" y="122" width="102" height="20" rx="10" fill="#FFFFFF" stroke="#34D399"/>
+    <text x="447" y="136" font-size="10" fill="#059669" text-anchor="middle" font-weight="700">zustand · create()</text>
+    <text x="76" y="136" font-size="13.5" font-weight="700" fill="#0F172A">auth-store · useAuthStore()</text>
+    <line x1="60" y1="150" x2="512" y2="150" stroke="#34D399" opacity="0.5"/>
+    <text x="76" y="170" font-size="10" font-weight="700" fill="#059669">模型 AuthUser（会话用户）</text>
+    <text x="76" y="188" font-size="10.5" fill="#334155" font-family="Consolas,monospace">accountNo: string</text>
+    <text x="76" y="204" font-size="10.5" fill="#334155" font-family="Consolas,monospace">email: string</text>
+    <text x="76" y="220" font-size="10.5" fill="#334155" font-family="Consolas,monospace">role: string[]</text>
+    <text x="76" y="236" font-size="10.5" fill="#334155" font-family="Consolas,monospace">exp: number</text>
+    <text x="220" y="236" font-size="10" fill="#64748B">—— 过期毫秒时间戳</text>
+    <text x="76" y="258" font-size="10" font-weight="700" fill="#059669">状态</text>
+    <text x="76" y="276" font-size="10.5" fill="#334155" font-family="Consolas,monospace">accessToken: string</text>
+    <text x="256" y="276" font-size="10" fill="#B45309">← cookie(TOKEN_KEY) 水合</text>
+    <text x="76" y="292" font-size="10.5" fill="#334155" font-family="Consolas,monospace">user: AuthUser | null</text>
+    <text x="76" y="314" font-size="10" font-weight="700" fill="#059669">Actions</text>
+    <text x="76" y="332" font-size="10.5" fill="#334155" font-family="Consolas,monospace">setUser(user: AuthUser | null)</text>
+    <text x="76" y="348" font-size="10.5" fill="#334155" font-family="Consolas,monospace">setAccessToken(token)</text>
+    <text x="266" y="348" font-size="10" fill="#64748B">→ 写 cookie 持久化</text>
+    <text x="76" y="364" font-size="10.5" fill="#334155" font-family="Consolas,monospace">resetAccessToken()</text>
+    <text x="230" y="364" font-size="10" fill="#64748B">→ removeCookie</text>
+    <text x="76" y="380" font-size="10.5" fill="#334155" font-family="Consolas,monospace">reset()</text>
+    <text x="136" y="380" font-size="10" fill="#64748B">→ user/token 双清（401 唯一出口）</text>
+    <text x="76" y="400" font-size="10" fill="#64748B">TOKEN_KEY = 'thisisjustarandomstring' · 全局唯一 Store，非 Provider，组件直取</text>
+  </g>
+
+  <!-- auth 数据流注记卡 -->
+  <g>
+    <rect x="528" y="110" width="920" height="90" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-dasharray="6,4"/>
+    <text x="548" y="134" font-size="12" font-weight="700" fill="#0F172A">auth 数据流（详见 sequence-用户登录.svg）</text>
+    <text x="548" y="158" font-size="11" fill="#475569">生产：sign-in 表单 onSubmit 成功回调 → <tspan font-family="Consolas,monospace">setUser(mockUser) + setAccessToken('mock-access-token')</tspan></text>
+    <text x="548" y="182" font-size="11" fill="#475569">消费：QueryCache 拦 401 → <tspan font-family="Consolas,monospace">useAuthStore.getState().auth.reset()</tspan> → 清 cookie + 踢回 /sign-in?redirect=…</text>
+  </g>
+
+  <!-- ═══════════ ThemeProvider ═══════════ -->
+  <g>
+    <rect x="60" y="460" width="452" height="260" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
+    <rect x="412" y="472" width="86" height="20" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="455" y="486" font-size="10" fill="#2563EB" text-anchor="middle" font-weight="700">Context</text>
+    <text x="76" y="486" font-size="13.5" font-weight="700" fill="#0F172A">ThemeProvider · useTheme()</text>
+    <line x1="60" y1="500" x2="512" y2="500" stroke="#93C5FD" opacity="0.5"/>
+    <text x="76" y="520" font-size="10" font-weight="700" fill="#2563EB">类型</text>
+    <text x="76" y="538" font-size="10.5" fill="#334155" font-family="Consolas,monospace">Theme = 'dark' | 'light' | 'system'</text>
+    <text x="76" y="554" font-size="10.5" fill="#334155" font-family="Consolas,monospace">ResolvedTheme = Exclude&lt;Theme,'system'&gt;</text>
+    <text x="76" y="576" font-size="10" font-weight="700" fill="#2563EB">状态</text>
+    <text x="76" y="594" font-size="10.5" fill="#334155" font-family="Consolas,monospace">theme: Theme</text>
+    <text x="196" y="594" font-size="10" fill="#B45309">← cookie('vite-ui-theme')</text>
+    <text x="76" y="610" font-size="10.5" fill="#334155" font-family="Consolas,monospace">defaultTheme = 'system'</text>
+    <text x="76" y="626" font-size="10.5" fill="#334155" font-family="Consolas,monospace">resolvedTheme: ResolvedTheme</text>
+    <text x="268" y="626" font-size="10" fill="#B45309" font-weight="700">【派生 useMemo】</text>
+    <text x="88" y="642" font-size="10" fill="#64748B" font-family="Consolas,monospace">└ system ? matchMedia('prefers-color-scheme') : theme</text>
+    <text x="76" y="662" font-size="10" font-weight="700" fill="#2563EB">Actions</text>
+    <text x="76" y="680" font-size="10.5" fill="#334155" font-family="Consolas,monospace">setTheme(t)</text>
+    <text x="178" y="680" font-size="10" fill="#64748B">→ setCookie(1年) + html.light/dark class</text>
+    <text x="76" y="696" font-size="10.5" fill="#334155" font-family="Consolas,monospace">resetTheme()</text>
+    <text x="176" y="696" font-size="10" fill="#64748B">→ removeCookie + 回默认</text>
+    <text x="76" y="712" font-size="10" fill="#64748B">副作用：监听系统主题 change，system 档实时联动</text>
+  </g>
+
+  <!-- ═══════════ FontProvider ═══════════ -->
+  <g>
+    <rect x="528" y="460" width="452" height="220" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
+    <rect x="880" y="472" width="86" height="20" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="923" y="486" font-size="10" fill="#2563EB" text-anchor="middle" font-weight="700">Context</text>
+    <text x="544" y="486" font-size="13.5" font-weight="700" fill="#0F172A">FontProvider · useFont()</text>
+    <line x1="528" y1="500" x2="980" y2="500" stroke="#93C5FD" opacity="0.5"/>
+    <text x="544" y="520" font-size="10" font-weight="700" fill="#2563EB">类型</text>
+    <text x="544" y="538" font-size="10.5" fill="#334155" font-family="Consolas,monospace">Font = (typeof fonts)[number]</text>
+    <text x="544" y="554" font-size="10.5" fill="#334155" font-family="Consolas,monospace">  ⇒ 'inter' | 'manrope' | 'system'</text>
+    <text x="544" y="576" font-size="10" font-weight="700" fill="#2563EB">状态</text>
+    <text x="544" y="594" font-size="10.5" fill="#334155" font-family="Consolas,monospace">font: Font</text>
+    <text x="638" y="594" font-size="10" fill="#B45309">← cookie('font') · ∈ fonts 白名单</text>
+    <text x="544" y="614" font-size="10" font-weight="700" fill="#2563EB">Actions</text>
+    <text x="544" y="632" font-size="10.5" fill="#334155" font-family="Consolas,monospace">setFont(f)</text>
+    <text x="632" y="632" font-size="10" fill="#64748B">→ setCookie(1年) + html.font-{f}</text>
+    <text x="544" y="648" font-size="10.5" fill="#334155" font-family="Consolas,monospace">resetFont()</text>
+    <text x="628" y="648" font-size="10" fill="#64748B">→ removeCookie + fonts[0]</text>
+    <text x="544" y="664" font-size="10" fill="#64748B">副作用：清 html 全部 font-* 类再添加</text>
+  </g>
+
+  <!-- ═══════════ DirectionProvider ═══════════ -->
+  <g>
+    <rect x="996" y="460" width="452" height="188" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
+    <rect x="1348" y="472" width="86" height="20" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="1391" y="486" font-size="10" fill="#2563EB" text-anchor="middle" font-weight="700">Context</text>
+    <text x="1012" y="486" font-size="13.5" font-weight="700" fill="#0F172A">DirectionProvider · useDirection()</text>
+    <line x1="996" y1="500" x2="1448" y2="500" stroke="#93C5FD" opacity="0.5"/>
+    <text x="1012" y="520" font-size="10" font-weight="700" fill="#2563EB">类型</text>
+    <text x="1012" y="538" font-size="10.5" fill="#334155" font-family="Consolas,monospace">Direction = 'ltr' | 'rtl'（导出）</text>
+    <text x="1012" y="560" font-size="10" font-weight="700" fill="#2563EB">状态</text>
+    <text x="1012" y="578" font-size="10.5" fill="#334155" font-family="Consolas,monospace">dir: Direction</text>
+    <text x="1120" y="578" font-size="10" fill="#B45309">← cookie('dir') · 默认 'ltr'</text>
+    <text x="1012" y="598" font-size="10" font-weight="700" fill="#2563EB">Actions</text>
+    <text x="1012" y="616" font-size="10.5" fill="#334155" font-family="Consolas,monospace">setDir(d)</text>
+    <text x="1096" y="616" font-size="10" fill="#64748B">→ setCookie(1年) + html.dir 属性</text>
+    <text x="1012" y="632" font-size="10.5" fill="#334155" font-family="Consolas,monospace">resetDir()</text>
+    <text x="1090" y="632" font-size="10" fill="#64748B">组合：包裹 Radix DirectionProvider 联动方向</text>
+  </g>
+
+  <!-- ═══════════ SearchProvider ═══════════ -->
+  <g>
+    <rect x="60" y="780" width="452" height="150" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
+    <rect x="412" y="792" width="86" height="20" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="455" y="806" font-size="10" fill="#2563EB" text-anchor="middle" font-weight="700">Context</text>
+    <text x="76" y="806" font-size="13.5" font-weight="700" fill="#0F172A">SearchProvider · useSearch()</text>
+    <line x1="60" y1="820" x2="512" y2="820" stroke="#93C5FD" opacity="0.5"/>
+    <text x="76" y="840" font-size="10" font-weight="700" fill="#2563EB">状态</text>
+    <text x="76" y="858" font-size="10.5" fill="#334155" font-family="Consolas,monospace">open: boolean</text>
+    <text x="176" y="858" font-size="10" fill="#64748B">会话态 · 无持久化</text>
+    <text x="76" y="878" font-size="10" font-weight="700" fill="#2563EB">Actions</text>
+    <text x="76" y="896" font-size="10.5" fill="#334155" font-family="Consolas,monospace">setOpen: Dispatch&lt;SetStateAction&lt;boolean&gt;&gt;</text>
+    <text x="76" y="912" font-size="10" fill="#64748B">副作用：全局 ⌘K / Ctrl+K keydown → toggle open</text>
+  </g>
+
+  <!-- ═══════════ LayoutProvider ═══════════ -->
+  <g>
+    <rect x="528" y="780" width="452" height="172" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
+    <rect x="880" y="792" width="86" height="20" rx="10" fill="#FFFFFF" stroke="#93C5FD"/>
+    <text x="923" y="806" font-size="10" fill="#2563EB" text-anchor="middle" font-weight="700">Context</text>
+    <text x="544" y="806" font-size="13.5" font-weight="700" fill="#0F172A">LayoutProvider · useLayout()</text>
+    <line x1="528" y1="820" x2="980" y2="820" stroke="#93C5FD" opacity="0.5"/>
+    <text x="544" y="840" font-size="10" font-weight="700" fill="#2563EB">类型</text>
+    <text x="544" y="858" font-size="10.5" fill="#334155" font-family="Consolas,monospace">Collapsible = 'offcanvas' | 'icon' | 'none'</text>
+    <text x="544" y="874" font-size="10.5" fill="#334155" font-family="Consolas,monospace">Variant = 'inset' | 'sidebar' | 'floating'</text>
+    <text x="544" y="896" font-size="10" font-weight="700" fill="#2563EB">状态</text>
+    <text x="544" y="914" font-size="10.5" fill="#334155" font-family="Consolas,monospace">collapsible</text>
+    <text x="648" y="914" font-size="10" fill="#B45309">← cookie('layout_collapsible') · 默认 'icon'</text>
+    <text x="544" y="930" font-size="10.5" fill="#334155" font-family="Consolas,monospace">variant</text>
+    <text x="612" y="930" font-size="10" fill="#B45309">← cookie('layout_variant') · 默认 'inset'</text>
+    <text x="544" y="946" font-size="10.5" fill="#334155" font-family="Consolas,monospace">setCollapsible / setVariant</text>
+    <text x="756" y="946" font-size="10" fill="#64748B">→ setCookie(<tspan fill="#B45309" font-weight="700">7 天</tspan>，其余偏好均 1 年)</text>
+  </g>
+
+  <!-- ═══════════ useDialogState ═══════════ -->
+  <g>
+    <rect x="996" y="780" width="452" height="136" rx="10" fill="#FAF5FF" stroke="#C4B5FD"/>
+    <rect x="1348" y="792" width="86" height="20" rx="10" fill="#FFFFFF" stroke="#C4B5FD"/>
+    <text x="1391" y="806" font-size="10" fill="#7C3AED" text-anchor="middle" font-weight="700">Hook</text>
+    <text x="1012" y="806" font-size="13.5" font-weight="700" fill="#0F172A">useDialogState&lt;T&gt;</text>
+    <line x1="996" y1="820" x2="1448" y2="820" stroke="#C4B5FD" opacity="0.5"/>
+    <text x="1012" y="840" font-size="10.5" fill="#334155" font-family="Consolas,monospace">&lt;T extends string | boolean&gt;</text>
+    <text x="1012" y="858" font-size="10" font-weight="700" fill="#7C3AED">状态</text>
+    <text x="1012" y="876" font-size="10.5" fill="#334155" font-family="Consolas,monospace">open: T | null</text>
+    <text x="1012" y="894" font-size="10" font-weight="700" fill="#7C3AED">Actions</text>
+    <text x="1012" y="906" font-size="10.5" fill="#334155" font-family="Consolas,monospace">setOpen(s: T | null)</text>
+    <text x="1156" y="906" font-size="10" fill="#64748B">同值置 null（手风琴式开关）</text>
+  </g>
+
+  <!-- ═══════════ CommandMenu（组合对象） ═══════════ -->
+  <g>
+    <rect x="60" y="1000" width="452" height="76" rx="10" fill="#F5F3FF" stroke="#C4B5FD"/>
+    <rect x="426" y="1012" width="72" height="20" rx="10" fill="#FFFFFF" stroke="#C4B5FD"/>
+    <text x="462" y="1026" font-size="10" fill="#7C3AED" text-anchor="middle" font-weight="700">组件</text>
+    <text x="76" y="1026" font-size="13.5" font-weight="700" fill="#0F172A">CommandMenu</text>
+    <text x="76" y="1052" font-size="10.5" fill="#475569">⌘K 命令面板（components/command-menu.tsx）· 消费 open/setOpen 驱动开合</text>
+  </g>
+
+  <!-- ═══════════ lib/cookies（持久化底座） ═══════════ -->
+  <g>
+    <rect x="528" y="1000" width="452" height="104" rx="10" fill="#F1F5F9" stroke="#94A3B8"/>
+    <rect x="826" y="1012" width="140" height="20" rx="10" fill="#FFFFFF" stroke="#94A3B8"/>
+    <text x="896" y="1026" font-size="10" fill="#475569" text-anchor="middle" font-weight="700">持久化底座 · module</text>
+    <text x="544" y="1026" font-size="13.5" font-weight="700" fill="#0F172A">lib/cookies</text>
+    <line x1="528" y1="1040" x2="980" y2="1040" stroke="#94A3B8" opacity="0.5"/>
+    <text x="544" y="1062" font-size="10.5" fill="#334155" font-family="Consolas,monospace">getCookie(name) · setCookie(name, value, maxAge) · removeCookie(name)</text>
+    <text x="544" y="1084" font-size="10" fill="#64748B">被依赖 ×5：auth-store · theme · font · direction · layout（共 6 个 cookie 键）</text>
+  </g>
+
+  <!-- ═══════════ config/fonts（静态数据源） ═══════════ -->
+  <g>
+    <rect x="996" y="1000" width="452" height="90" rx="10" fill="#FFFBEB" stroke="#FCD34D"/>
+    <rect x="1332" y="1012" width="102" height="20" rx="10" fill="#FFFFFF" stroke="#FCD34D"/>
+    <text x="1383" y="1026" font-size="10" fill="#B45309" text-anchor="middle" font-weight="700">静态数据源</text>
+    <text x="1012" y="1026" font-size="13.5" font-weight="700" fill="#0F172A">config/fonts</text>
+    <line x1="996" y1="1040" x2="1448" y2="1040" stroke="#FCD34D" opacity="0.6"/>
+    <text x="1012" y="1062" font-size="10.5" fill="#334155" font-family="Consolas,monospace">fonts: readonly ['inter','manrope','system'] (as const)</text>
+    <text x="1012" y="1082" font-size="10" fill="#64748B">→ Font 字面量类型来源 · setFont 白名单 · resetFont 默认值</text>
+  </g>
+
+  <!-- 统计与图例 -->
+  <rect x="40" y="1112" width="1420" height="96" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="60" y="1138" font-size="12.5" font-weight="700" fill="#0F172A">统计概要</text>
+  <text x="60" y="1160" font-size="11" fill="#475569">状态模块 7：zustand Store ×1 + React Context ×5 + 状态 Hook ×1；另含组合对象 CommandMenu、静态数据源 config/fonts、持久化底座 lib/cookies（6 个 cookie 键）。</text>
+  <text x="60" y="1180" font-size="11" fill="#475569">关系清单：引用→lib/cookies ×5（灰实线）· 类型派生 config/fonts→Font ×1（琥珀）· 组合⇄反读 SearchProvider⇄CommandMenu ×1（琥珀虚线）· 内部派生 resolvedTheme ×1。</text>
+  <text x="880" y="1138" font-size="11" fill="#94A3B8">图例</text>
+  <text x="880" y="1160" font-size="11" fill="#94A3B8">← cookie(…) = 初始化水合 · 【派生】= 运行时计算字段</text>
+  <text x="60" y="1200" font-size="11" fill="#94A3B8">口径：全部字段 / Action / 类型逐行核对自 shadcn-admin v2.2.1 源码；cookie 有效期——外观与语言偏好 1 年，布局偏好 7 天。</text>
+</svg>

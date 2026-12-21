@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1330" viewBox="0 0 1400 1330" font-family="'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif">
+  <defs>
+    <marker id="gA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="gR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/></marker>
+    <marker id="gO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F97316"/></marker>
+    <marker id="gG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="1330" fill="#F8FAFC"/>
+  <text x="40" y="50" font-size="22" font-weight="700" fill="#0F172A">shadcn-admin 权限校验 · 访问控制决策树</text>
+  <text x="40" y="74" font-size="12.5" fill="#64748B">页面访问全链路：路由匹配 → 分组判定 → 登录/角色/权限三层（灰虚线 = 模板缺位）→ 渲染 → 运行时 401/403/500 兜底分流</text>
+
+  <!-- ═══ 连线层 ═══ -->
+  <g fill="none">
+    <line x1="500" y1="130" x2="500" y2="156" stroke="#475569" stroke-width="1.6" marker-end="url(#gA)"/>
+    <path d="M 340,215 H 314" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#gG)"/>
+    <text x="327" y="207" font-size="10" fill="#64748B" text-anchor="middle">否</text>
+    <path d="M 500,270 V 296" stroke="#475569" stroke-width="1.6" marker-end="url(#gA)"/>
+    <text x="512" y="288" font-size="10.5" font-weight="700" fill="#0F172A" text-anchor="start">是 · 命中路由</text>
+    <path d="M 330,360 H 314" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#gG)"/>
+    <text x="322" y="352" font-size="10" fill="#64748B" text-anchor="middle">否</text>
+    <path d="M 500,420 V 446" stroke="#475569" stroke-width="1.6" marker-end="url(#gA)"/>
+    <text x="512" y="440" font-size="10.5" font-weight="700" fill="#0F172A" text-anchor="start">是 · 命中 _authenticated（静态分组）</text>
+    <path d="M 500,534 V 556" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#gG)"/>
+    <text x="512" y="550" font-size="10.5" fill="#64748B" text-anchor="start">实际：无条件放行（不读 token）</text>
+    <path d="M 500,644 V 666" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#gG)"/>
+    <text x="512" y="660" font-size="10.5" fill="#64748B" text-anchor="start">实际：无条件放行（role 全站零消费）</text>
+    <path d="M 500,754 V 776" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#gG)"/>
+    <text x="512" y="770" font-size="10.5" fill="#64748B" text-anchor="start">实际：无条件放行（无 permission 层）</text>
+    <path d="M 500,860 V 876" stroke="#475569" stroke-width="1.6" marker-end="url(#gA)"/>
+    <text x="512" y="872" font-size="10.5" font-weight="700" fill="#0F172A" text-anchor="start">页面存活 · 发起 Query / Mutation</text>
+    <path d="M 340,940 H 190 V 1056" stroke="#DC2626" stroke-width="1.8" marker-end="url(#gR)"/>
+    <text x="265" y="930" font-size="10.5" font-weight="700" fill="#DC2626" text-anchor="middle">401 · retry = false</text>
+    <path d="M 500,1000 V 1056" stroke="#F97316" stroke-width="1.6" stroke-dasharray="7,5" marker-end="url(#gO)"/>
+    <text x="512" y="1030" font-size="10.5" font-weight="700" fill="#C2410C" text-anchor="start">403 · retry = false</text>
+    <path d="M 660,940 H 1090 V 1056" stroke="#DC2626" stroke-width="1.8" marker-end="url(#gR)"/>
+    <text x="875" y="930" font-size="10.5" font-weight="700" fill="#DC2626" text-anchor="middle">500 · 仅 PROD</text>
+  </g>
+
+  <!-- 开始 -->
+  <circle cx="500" cy="120" r="11" fill="#0F172A"/>
+  <text x="520" y="125" font-size="11" fill="#475569">用户访问页面 URL</text>
+
+  <!-- ◇ A 路由匹配 -->
+  <g>
+    <polygon points="500,160 660,215 500,270 340,215" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.6"/>
+    <text x="500" y="210" font-size="12" font-weight="700" fill="#854D0E" text-anchor="middle">路由匹配？</text>
+    <text x="500" y="228" font-size="9.5" fill="#A16207" text-anchor="middle" font-family="Consolas,monospace">routeTree.gen.ts（构建期生成）</text>
+  </g>
+  <!-- 404 视图 -->
+  <g>
+    <rect x="60" y="170" width="250" height="90" rx="10" fill="#F1F5F9" stroke="#94A3B8"/>
+    <text x="76" y="196" font-size="12" font-weight="700" fill="#0F172A">404 视图（组件级渲染）</text>
+    <text x="76" y="218" font-size="10.5" fill="#475569">__root notFoundComponent →</text>
+    <text x="76" y="236" font-size="10.5" fill="#475569">NotFoundError · 无重定向 · 终</text>
+  </g>
+
+  <!-- ◇ B 分组判定 -->
+  <g>
+    <polygon points="500,300 670,360 500,420 330,360" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.6"/>
+    <text x="500" y="355" font-size="12" font-weight="700" fill="#854D0E" text-anchor="middle">命中 _authenticated 组？</text>
+    <text x="500" y="373" font-size="9.5" fill="#A16207" text-anchor="middle">目录级静态分组 · 无运行时判断</text>
+  </g>
+  <!-- 公开页 -->
+  <g>
+    <rect x="60" y="310" width="250" height="100" rx="10" fill="#F1F5F9" stroke="#94A3B8"/>
+    <text x="76" y="336" font-size="12" font-weight="700" fill="#0F172A">公开页渲染（终）</text>
+    <text x="76" y="358" font-size="10.5" fill="#475569">(auth) ×5 · (errors) ×5</text>
+    <text x="76" y="376" font-size="10.5" fill="#B91C1C">无登录检查：未登录 / 已登录均可访问</text>
+    <text x="76" y="394" font-size="10" fill="#94A3B8">（无反向守卫，见右侧注记）</text>
+  </g>
+
+  <!-- ◇ C 登录状态检查（未实现） -->
+  <g>
+    <rect x="320" y="450" width="360" height="84" rx="12" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="9,6"/>
+    <rect x="586" y="462" width="80" height="20" rx="10" fill="#F1F5F9" stroke="#9E9E9E"/>
+    <text x="626" y="476" font-size="10" fill="#64748B" text-anchor="middle" font-weight="700">未实现</text>
+    <text x="340" y="478" font-size="12.5" font-weight="700" fill="#475569">◇ 登录状态检查</text>
+    <text x="340" y="500" font-size="10.5" fill="#475569">应有：读取 auth.accessToken / 会话 cookie 拦截匿名访问</text>
+    <text x="340" y="520" font-size="10.5" fill="#B91C1C">实际：AuthenticatedLayout 仅读 sidebar_state（侧栏开合）→ 放行</text>
+  </g>
+
+  <!-- ◇ D 角色判断（未实现） -->
+  <g>
+    <rect x="320" y="560" width="360" height="84" rx="12" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="9,6"/>
+    <rect x="586" y="572" width="80" height="20" rx="10" fill="#F1F5F9" stroke="#9E9E9E"/>
+    <text x="626" y="586" font-size="10" fill="#64748B" text-anchor="middle" font-weight="700">未实现</text>
+    <text x="340" y="588" font-size="12.5" font-weight="700" fill="#475569">◇ 角色判断</text>
+    <text x="340" y="610" font-size="10.5" fill="#475569">应有：user.role（mock 写入 ['user']）参与路由/菜单判定</text>
+    <text x="340" y="630" font-size="10.5" fill="#B91C1C">实际：role 写入后全站零消费（users 页为演示表格自有数据）</text>
+  </g>
+
+  <!-- ◇ E 权限校验（未实现） -->
+  <g>
+    <rect x="320" y="670" width="360" height="84" rx="12" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1.8" stroke-dasharray="9,6"/>
+    <rect x="586" y="682" width="80" height="20" rx="10" fill="#F1F5F9" stroke="#9E9E9E"/>
+    <text x="626" y="696" font-size="10" fill="#64748B" text-anchor="middle" font-weight="700">未实现</text>
+    <text x="340" y="698" font-size="12.5" font-weight="700" fill="#475569">◇ 权限校验</text>
+    <text x="340" y="720" font-size="10.5" fill="#475569">应有：permission.ts / access.ts 权限表比对（可精确到按钮级）</text>
+    <text x="340" y="740" font-size="10.5" fill="#B91C1C">实际：文件不存在，无该层 → 放行</text>
+  </g>
+
+  <!-- ■ 渲染成功 -->
+  <g>
+    <rect x="320" y="780" width="360" height="80" rx="12" fill="#ECFDF5" stroke="#34D399" stroke-width="2"/>
+    <text x="340" y="808" font-size="13" font-weight="700" fill="#065F46">■ 页面渲染成功（唯一真实出口）</text>
+    <text x="340" y="832" font-size="10.5" fill="#475569">AuthenticatedLayout 布局 + &lt;Outlet/&gt; 内容呈现 · 无差别放行</text>
+  </g>
+
+  <!-- ◇ F 运行时兜底 -->
+  <g>
+    <polygon points="500,880 660,940 500,1000 340,940" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.6"/>
+    <text x="500" y="935" font-size="12" font-weight="700" fill="#854D0E" text-anchor="middle">数据响应状态？</text>
+    <text x="500" y="953" font-size="9.5" fill="#A16207" text-anchor="middle" font-weight="700">QueryCache.onError 全局拦截（唯一真实拦截点）</text>
+    <text x="500" y="970" font-size="9.5" fill="#A16207" text-anchor="middle" font-family="Consolas,monospace">main.tsx · retry 逻辑排除 401/403</text>
+  </g>
+
+  <!-- 401 拦截 -->
+  <g>
+    <rect x="40" y="1060" width="300" height="150" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.5"/>
+    <text x="56" y="1086" font-size="13" font-weight="700" fill="#B91C1C">401 拦截 ✓ 真实生效</text>
+    <text x="56" y="1110" font-size="10.5" fill="#475569">toast「Session expired!」</text>
+    <text x="56" y="1130" font-size="10.5" fill="#475569">auth.reset()：清 user + token + cookie</text>
+    <text x="56" y="1152" font-size="11.5" font-weight="700" fill="#B91C1C">重定向 → /sign-in?redirect=当前页</text>
+    <text x="56" y="1174" font-size="10" fill="#94A3B8">redirect 消费：登录成功后回跳原页</text>
+    <text x="56" y="1194" font-size="10" fill="#94A3B8">会话消除闭环：与 sign-out 共用 auth.reset()</text>
+  </g>
+
+  <!-- 403 半成品 -->
+  <g>
+    <rect x="550" y="1060" width="300" height="150" rx="12" fill="#FFF7ED" stroke="#F97316" stroke-width="2" stroke-dasharray="9,6"/>
+    <text x="566" y="1086" font-size="13" font-weight="700" fill="#C2410C">403 拦截 ⚠ 半成品</text>
+    <text x="566" y="1110" font-size="10.5" fill="#475569">handleServerError → 仅 toast 报错</text>
+    <text x="566" y="1130" font-size="10.5" fill="#475569">navigate('/forbidden') 已被注释</text>
+    <text x="566" y="1152" font-size="11.5" font-weight="700" fill="#C2410C">→ 无重定向（不放行也不跳转）</text>
+    <text x="566" y="1174" font-size="10" fill="#94A3B8">目标 /errors/403 演示页 · 链路未接线</text>
+    <text x="566" y="1194" font-size="10" fill="#94A3B8">接入只需取消 main.tsx 一行注释</text>
+  </g>
+
+  <!-- 500 拦截 -->
+  <g>
+    <rect x="1060" y="1060" width="300" height="150" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.5"/>
+    <text x="1076" y="1086" font-size="13" font-weight="700" fill="#B91C1C">500 拦截 ✓ 真实生效</text>
+    <text x="1076" y="1110" font-size="10.5" fill="#475569">navigate('/500')（仅生产环境）</text>
+    <text x="1076" y="1130" font-size="10.5" fill="#475569">→ /errors/500 静态错误页</text>
+    <text x="1076" y="1152" font-size="10" fill="#94A3B8">DEV 不跳转，避免打断 HMR</text>
+    <text x="1076" y="1174" font-size="10" fill="#94A3B8">304 → toast「Content not modified!」</text>
+    <text x="1076" y="1194" font-size="10" fill="#94A3B8">其余错误 → handleServerError toast</text>
+  </g>
+
+  <!-- 右侧会话来源注记卡 -->
+  <g>
+    <rect x="740" y="440" width="600" height="240" rx="12" fill="#FFF7ED" stroke="#FDBA74"/>
+    <text x="760" y="468" font-size="12.5" font-weight="700" fill="#9A3412">会话与角色的事实来源（注记）</text>
+    <text x="760" y="494" font-size="11" fill="#9A3412">· 建立：sign-in 表单 → mock 认证（sleep 2s 恒成功，无凭据校验）</text>
+    <text x="760" y="516" font-size="11" fill="#9A3412">   → setUser({ role:['user'] }) + setAccessToken → setCookie(JSON)</text>
+    <text x="760" y="538" font-size="11" fill="#9A3412">· 消除：401 拦截 auth.reset() ／ 登出 sign-out-dialog auth.reset()</text>
+    <text x="760" y="560" font-size="11" fill="#9A3412">· role 字段：写入后全站零消费（无 RBAC；users 页为演示表格自有数据）</text>
+    <text x="760" y="582" font-size="11" fill="#9A3412">· 无反向守卫：已登录再访 /sign-in 不重定向</text>
+    <text x="760" y="604" font-size="11" fill="#9A3412">· (errors)/401 · 403 为静态演示路由，与拦截链路未连接</text>
+    <text x="760" y="630" font-size="10" fill="#94A3B8">涉及文件：stores/auth-store.ts · components/sign-out-dialog.tsx · features/auth/sign-in</text>
+  </g>
+
+  <!-- 统计与结论 -->
+  <rect x="40" y="1230" width="1320" height="84" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="60" y="1256" font-size="12" font-weight="700" fill="#0F172A">统计概要与结论</text>
+  <text x="60" y="1278" font-size="11" fill="#475569">权限相关代码：stores/auth-store.ts（会话态）· main.tsx QueryCache（唯一真实拦截）· lib/handle-server-error.ts（toast 通道）· lib/cookies.ts（持久化）· sign-out-dialog（登出）。</text>
+  <text x="60" y="1296" font-size="11" fill="#475569">结论：登录检查 / 角色判断 / 权限校验三层均未实现（灰虚线节点为缺位标注，非真实代码路径）；唯一真实拦截 = 运行时 401 分流 → /sign-in?redirect；403 半成品（一行注释未开）；500 生效。</text>
+  <text x="60" y="1312" font-size="11" fill="#94A3B8">口径：逐行核对 shadcn-admin v2.2.1 源码（authenticated-layout / main.tsx / auth-store / handle-server-error）；灰虚线节点为接入真实后端时需要补齐的位置。</text>
+</svg>

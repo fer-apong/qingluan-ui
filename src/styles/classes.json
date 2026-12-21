@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 849
+    "total": 848
   },
   "groups": [
     {
@@ -4758,14 +4758,14 @@
           "name": "side-nav__brand-mark",
           "selector": ".side-nav__brand-mark",
           "kind": "组件",
-          "note": "与右侧工具条同高（--topbar-h），两条底边才对得齐。底部分割线保留：它是「应用标题」与「导航列表」之间唯一的分界，去掉后品牌名会和第一个分组标题挨在一起，两种标题层级难以区分。",
+          "note": "与右侧工具条同高（--topbar-h），品牌区与顶栏内容对齐。A0 裁定七（2026-12-21 存档）：品牌区底线清退 —— 应用标题与导航列表的分区靠「品牌块定高 + 滚动区上留白 + 组标题分量」承担；旧线「两种标题层级难以区分」的前提随组标题升 medium 不再成立。",
           "file": "components-structure.css"
         },
         {
           "name": "side-nav__brand-text",
           "selector": ".side-nav__brand-text",
           "kind": "组件",
-          "note": "与右侧工具条同高（--topbar-h），两条底边才对得齐。底部分割线保留：它是「应用标题」与「导航列表」之间唯一的分界，去掉后品牌名会和第一个分组标题挨在一起，两种标题层级难以区分。",
+          "note": "与右侧工具条同高（--topbar-h），品牌区与顶栏内容对齐。A0 裁定七（2026-12-21 存档）：品牌区底线清退 —— 应用标题与导航列表的分区靠「品牌块定高 + 滚动区上留白 + 组标题分量」承担；旧线「两种标题层级难以区分」的前提随组标题升 medium 不再成立。",
           "file": "components-structure.css"
         },
         {
@@ -4776,38 +4776,31 @@
           "file": "components-structure.css"
         },
         {
-          "name": "side-nav__group-sep",
-          "selector": ".side-nav__group-sep",
-          "kind": "组件",
-          "note": "滚动区",
-          "file": "components-structure.css"
-        },
-        {
           "name": "side-nav__group",
-          "selector": ".side-nav__group-sep + .side-nav__group",
+          "selector": ".side-nav__group + .side-nav__group",
           "kind": "组件",
-          "note": "分隔线跟随侧栏族描边（分割线组件默认 --border-subtle）",
+          "note": "A0 裁定七（2026-12-21 存档）：组间分割线清退 —— 分组边界由「组间距（--space-6 档）+ 组标题分量」承担，行 < 项 < 组三级节奏；对标 shadcn SidebarContent gap-2 + SidebarGroup p-2 的合成间距。",
           "file": "components-structure.css"
         },
         {
           "name": "side-nav__group-title",
           "selector": ".side-nav__group-title",
           "kind": "组件",
-          "note": "分隔线跟随侧栏族描边（分割线组件默认 --border-subtle）",
+          "note": "A0 裁定七（2026-12-21 存档）：组间分割线清退 —— 分组边界由「组间距（--space-6 档）+ 组标题分量」承担，行 < 项 < 组三级节奏；对标 shadcn SidebarContent gap-2 + SidebarGroup p-2 的合成间距。",
           "file": "components-structure.css"
         },
         {
           "name": "side-nav__list",
           "selector": ".side-nav__list, .side-nav__sublist",
           "kind": "组件",
-          "note": "分组标题是「分区标记」不是要读的正文，也不是可点项 —— 弱化走faint 槽（最后可读档 4.5:1 压线过 AA，颜色规则允许的最后一站），字重 regular + 组间分割线：标记弱化后，节奏与呼吸感靠线和留白。",
+          "note": "分组标题是「分区标记」不是要读的正文，也不是可点项。A0 裁定七（2026-12-21 存档）：组间分割线清退后，分组边界由「标签分量 + 组间距」承担 —— 字重升 medium（对标 shadcn text-xs font-medium），色留 faint 槽（最后可读档）；压 neutral-50 的对比度走查不足再升档。",
           "file": "components-structure.css"
         },
         {
           "name": "side-nav__sublist",
           "selector": ".side-nav__list, .side-nav__sublist",
           "kind": "组件",
-          "note": "分组标题是「分区标记」不是要读的正文，也不是可点项 —— 弱化走faint 槽（最后可读档 4.5:1 压线过 AA，颜色规则允许的最后一站），字重 regular + 组间分割线：标记弱化后，节奏与呼吸感靠线和留白。",
+          "note": "分组标题是「分区标记」不是要读的正文，也不是可点项。A0 裁定七（2026-12-21 存档）：组间分割线清退后，分组边界由「标签分量 + 组间距」承担 —— 字重升 medium（对标 shadcn text-xs font-medium），色留 faint 槽（最后可读档）；压 neutral-50 的对比度走查不足再升档。",
           "file": "components-structure.css"
         },
         {
