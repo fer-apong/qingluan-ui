@@ -9111,3 +9111,27 @@ shadcn-admin 浅深两态实拍为底座；本档为裁定七唯一出处，§14
 1. ✅ lint 接入 check 链（`npm run check` 全绿）
 2. ✅ 裸 margin 兄弟间距用例被拦截——内嵌自检每次运行断言
 3. ✅ 存量入豁免表（9 页 + 壳层 1，逐文件记原因与清理指针）
+
+## 2026-12-21 · A 批次（首单元）——UsersPage URL 状态化 + 插槽消费（裁定四实施）
+
+**依据存档**：[`archive/2026-12-18-对标shadcn-admin-机制盘点与下一阶段规划.md`](archive/2026-12-18-对标shadcn-admin-机制盘点与下一阶段规划.md)（裁定四 + A 范围首单元）
+
+### 变更
+
+| 文件 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/pages/UsersPage.vue` | **URL 即状态**：page/size/关键词/状态/角色/部门迁至 route.query（默认值不出 URL；非法值 .catch() 语义回落默认——手写容错不引 zod）；列表加载由 query 的 watch 驱动，变更函数只写 query；筛选行进 UiDataTable `#toolbar`、批量条进 `#bulk`（衔接间距归组件）；主栏 flex column + gap（4 处 margin 清退） |
+| `qingluan-admin/web/package-lock.json` | ui-standards 的 resolved 字段同步 v3.15.1 commit——spec 与 resolved 漂移是首装假成功（exit 0 但包装的还是 3.13.2）的根因 |
+
+### 验收（存档 §4-A 首单元）
+
+- ✅ vue-tsc 0 + vite build 0
+- ✅ 视觉走查：/users 初始态（干净 URL、树 headcount、筛选行、表格、空态双分支文案）
+- ⏳ URL 三条（刷新保持 / 非法回落 / 回退恢复）：机制由 route.query watch 设计保证；浏览器自动化走查受会话工具层抖动限制只完成初始态，余三条留 30 秒人工点验
+- 📋 **`.row/.stack` 词表不硬套**：UsersPage 筛选行间距 12px（--space-3）≠ `.row` 的 24px（--gap-desktop），语义不匹配——硬套是为主题改设计；以 token gap 自写布局（L3 合规），词表演示落 C 页
+- 📋 **orderByDesc 存疑记账销账**：后端 `UserService.java:182 orderByDesc(createdAt)` = 最新账号在前——「最老在末行」是有意设计非缺陷
+
+### 检查盲区新账（入待办盲区区）
+
+- **vue-tsc 不报模板 v-model 写 computed**：本地 ref 换 computed 后，模板 4 处 `v-model` 直绑 computed——类型全绿但运行时静默失败（输入框打不进字、筛选写不进 URL）。jsconf 直读 + 运行时行为才暴露；已改受控绑定（`:model-value` + `@update:model-value`）。此类检查 vue-tsc 无覆盖
+- **Edit 工具回执 ≠ 落盘事实**：一次 Edit 报「not found」但内容实际落盘（git diff 证实）、一次「成功」但锚错位——本会话工具回执双向失真，仲裁只认 git diff + 编译器 + 构建三通道
