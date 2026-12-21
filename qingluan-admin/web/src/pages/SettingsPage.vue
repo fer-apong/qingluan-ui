@@ -92,6 +92,12 @@ async function doReset() {
 }
 
 onMounted(load);
+
+/* 锚点导航走 scrollIntoView：裸 href="#..." 会被 vue-router 当路由
+   路径截胡，history 模式下跳到不存在的路由 */
+function scrollTo(id: string): void {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+}
 </script>
 
 <template>
@@ -103,47 +109,70 @@ onMounted(load);
       lead="业务参数修改后即时生效，无需重启；全部变更计入审计。"
     />
 
-    <div class="settings__form">
-      <template v-for="row in rows" :key="row.key">
-        <UiSwitch
-          v-if="row.isBool"
-          v-model="row.bool"
-          :label="row.item.label"
-          :hint="row.item.description ?? undefined"
-          @update:model-value="markBool(row.key, $event as boolean)"
-        />
-        <UiInput
-          v-else
-          :model-value="row.text"
-          :label="row.item.label"
-          :hint="row.item.description ?? undefined"
-          @update:model-value="markText(row.key, String($event))"
-        />
-      </template>
-    </div>
-
-    <div class="settings__actions">
-      <button
-        class="btn btn--primary"
-        type="button"
-        :disabled="saving || dirtyCount === 0"
-        @click="save"
-      >{{ saving ? "保存中…" : "保存修改" }}</button>
-    </div>
-
-    <template v-if="isDemo">
-      <hr class="settings__divider" />
-      <section class="settings__reset">
-        <h2>演示数据</h2>
-        <p class="settings__note">
-          一键回到刚安装完的状态：演示期产生的一切（登录记录、消息、参数改动）
-          清空，演示口令恢复有效，重新从强制改密开始。交付部署不存在此功能。
-        </p>
-        <button class="btn btn--outline" type="button" :disabled="resetting" @click="resetOpen = true">
-          恢复初始数据…
+    <!-- 内滚范式（裁定五，数值已拍板）：左栏 20% 静止（导航锚点），
+         右栏内滚（页面占满壳内容区，壳本身不再滚）。窄屏回落壳滚动。 -->
+    <div class="settings__split">
+      <nav class="settings__aside" aria-label="设置分区">
+        <button type="button" class="settings__nav-link" @click="scrollTo('settings-general')">
+          常规参数
         </button>
-      </section>
-    </template>
+        <button
+          v-if="isDemo"
+          type="button"
+          class="settings__nav-link"
+          @click="scrollTo('settings-reset')"
+        >演示数据</button>
+      </nav>
+
+      <div class="settings__content">
+        <section id="settings-general" class="settings__section">
+          <div class="settings__form">
+            <template v-for="row in rows" :key="row.key">
+              <UiSwitch
+                v-if="row.isBool"
+                v-model="row.bool"
+                :label="row.item.label"
+                :hint="row.item.description ?? undefined"
+                @update:model-value="markBool(row.key, $event as boolean)"
+              />
+              <UiInput
+                v-else
+                :model-value="row.text"
+                :label="row.item.label"
+                :hint="row.item.description ?? undefined"
+                @update:model-value="markText(row.key, String($event))"
+              />
+            </template>
+          </div>
+
+          <div class="settings__actions">
+            <button
+              class="btn btn--primary"
+              type="button"
+              :disabled="saving || dirtyCount === 0"
+              @click="save"
+            >{{ saving ? "保存中…" : "保存修改" }}</button>
+          </div>
+        </section>
+
+        <template v-if="isDemo">
+          <hr class="settings__divider" />
+          <section id="settings-reset" class="settings__section">
+            <h2>演示数据</h2>
+            <p class="settings__note">
+              一键回到刚安装完的状态：演示期产生的一切（登录记录、消息、参数改动）
+              清空，演示口令恢复有效，重新从强制改密开始。交付部署不存在此功能。
+            </p>
+            <button
+              class="btn btn--outline"
+              type="button"
+              :disabled="resetting"
+              @click="resetOpen = true"
+            >恢复初始数据…</button>
+          </section>
+        </template>
+      </div>
+    </div>
 
     <UiModal
       v-model:open="resetOpen"
@@ -163,19 +192,60 @@ onMounted(load);
 </template>
 
 <style scoped>
+/* 内滚范式（裁定五）：页面占满壳内容区（height 100%），左栏 20% 静止，
+   右栏内滚（overflow-y auto + pb 48px 底呼吸防末内容贴滚动底）。
+   页面自身不再带 padding——页容器间距由壳统一提供（L2）。窄屏回落
+   壳滚动（split 转纵向、内滚解除）。 */
 .settings {
-  padding: 24px;
-  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.settings__split {
+  display: flex;
+  gap: 48px; /* space-x-12 拍板值（裁定五） */
+  flex: 1;
+  min-height: 0;
+}
+.settings__aside {
+  width: 20%;
+  flex: none;
+  /* 主栏内滚时侧栏天然静止，无需 sticky */
+}
+.settings__nav-link {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: var(--space-1) 0;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--fs-ui);
+  cursor: pointer;
+}
+.settings__nav-link:hover {
+  color: var(--text-body);
+}
+.settings__content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-bottom: 48px; /* shadcn pb-12 拍板值：滚动底呼吸，非兄弟间距 */
+}
+.settings__section {
+  min-width: 0;
 }
 .settings__note {
   color: var(--text-secondary);
   font-size: var(--fs-sm);
-  margin: 0 0 20px;
+  margin: 0 0 var(--space-4);
 }
 .settings__form {
   display: grid;
   gap: 16px;
-  margin-bottom: 20px;
 }
 .settings__actions {
   /* 操作按钮靠右（装配取向的固定写法） */
@@ -187,10 +257,29 @@ onMounted(load);
 .settings__divider {
   border: none;
   border-top: 1px solid var(--border-subtle);
-  margin: 28px 0;
+  margin: 0;
 }
-.settings__reset h2 {
+.settings__reset h2,
+.settings__section h2 {
   font-size: 16px;
   margin: 0 0 8px;
+}
+@media (max-width: 1023.98px) {
+  .settings {
+    height: auto;
+  }
+  .settings__split {
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .settings__aside {
+    width: 100%;
+    display: flex;
+    gap: var(--space-4);
+  }
+  .settings__content {
+    overflow-y: visible;
+    padding-bottom: 0;
+  }
 }
 </style>

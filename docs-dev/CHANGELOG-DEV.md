@@ -9131,6 +9131,17 @@ shadcn-admin 浅深两态实拍为底座；本档为裁定七唯一出处，§14
 - 📋 **`.row/.stack` 词表不硬套**：UsersPage 筛选行间距 12px（--space-3）≠ `.row` 的 24px（--gap-desktop），语义不匹配——硬套是为主题改设计；以 token gap 自写布局（L3 合规），词表演示落 C 页
 - 📋 **orderByDesc 存疑记账销账**：后端 `UserService.java:182 orderByDesc(createdAt)` = 最新账号在前——「最老在末行」是有意设计非缺陷
 
+### A 批次（次单元）——settings 内滚范式 + 右栏平铺审查
+
+| 文件 | 内容 |
+|---|---|
+| `qingluan-admin/web/src/pages/SettingsPage.vue` | **内滚范式（裁定五，数值按拍板）**：单列表单页改双栏——左栏 aside 20%（锚点导航，主栏内滚时天然静止无需 sticky）+ 栏间距 48px（space-x-12）+ 右栏内滚（overflow-y auto + pb 48px 底呼吸）；页面占满壳内容区（height 100%），壳本身不再滚；**页面自带的 24px padding 清退**（页容器间距归壳，L2）；窄屏（<1024px）回落壳滚动（split 转纵向、内滚解除）；锚点导航走 scrollIntoView（裸 `href="#..."` 会被 vue-router 截胡成路由跳转） |
+
+### 审查结论（零改动）
+
+- ✅ **右栏平铺审查（裁定三）**：UserDetailPage 天生平铺——`user-detail__block` 分区 + 标题，无 UiCard 容器卡包裹，无需改动
+- ✅ 视觉走查：/settings 双栏成立、右栏独立滚动条、页头通栏、深色渲染正常
+
 ### 检查盲区新账（入待办盲区区）
 
 - **vue-tsc 不报模板 v-model 写 computed**：本地 ref 换 computed 后，模板 4 处 `v-model` 直绑 computed——类型全绿但运行时静默失败（输入框打不进字、筛选写不进 URL）。jsconf 直读 + 运行时行为才暴露；已改受控绑定（`:model-value` + `@update:model-value`）。此类检查 vue-tsc 无覆盖
