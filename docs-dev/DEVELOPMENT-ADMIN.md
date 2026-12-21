@@ -129,7 +129,12 @@ qingluan-admin/
 ## 7. 协同开发模型
 
 - **开发环境人手一份**（内置库，无共享开发库），协同点在 Git：
-  克隆 → 装 JDK（前端开发加 Node）→ 启动即得完整环境。
+  克隆 → 装 JDK（前端开发加 Node）→ 启动即得完整环境。server 的
+  Maven（启动 / 测试 / 打包，`mvnw`）一律 **JDK 21**：启动走
+  `start-demo.cmd`（进程内自动探测 Adoptium `jdk-21*` 并改指，
+  不依赖、也不修改全局 `JAVA_HOME`——全局 17 归其他项目使用，勿动）；
+  Git Bash 手动跑加前缀
+  `JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-21.0.13.10002-hotspot"`。
 - **生产环境只有一份**，部署在服务器，与任何开发机无关；发布流程
   合并 → 打包 → 部署，后续做成流水线。
 - 系统的多用户多角色能力（账号 / 角色 / 权限）服务最终使用者，与
