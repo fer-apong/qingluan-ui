@@ -9042,3 +9042,40 @@ shadcn-admin 浅深两态实拍为底座；本档为裁定七唯一出处，§14
   「Node + pnpm 安装」系笔误，以本条为准，随 D1 出档更正。
 - `npm run check` 全链为静态 node 脚本，零浏览器依赖（contrast /
   overflow 是独立脚本，不在 check 链内）——CI 门槛低于预想。
+
+## 2026-12-21 · A0 批次——表面令牌落地 + 侧栏分组语法（裁定七实施）
+
+**依据存档**：[`archive/2026-12-21-侧栏分隔线与壳界线裁定.md`](archive/2026-12-21-侧栏分隔线与壳界线裁定.md)、
+12-18 对标存档裁定一
+
+### 变更
+
+| 文件 | 内容 |
+|---|---|
+| `src/styles/tokens.css` | 浅色表面：page → neutral-0（白）、sidebar → neutral-50；表面 / 侧栏族注释按 A0 现状改写 |
+| `src/theme/color-core.mjs` | 深色表面阶梯新增 sidebar 档 L=0.222（默认主色 H 205.7 下命中拍板值 `#191c1c`，比页面亮一档 ≈4）；`buildDarkVars` 产出 `--surface-sidebar`；表面对应关系文档同步 |
+| `src/theme/build-theme.mjs` | 深色块注释模板同步（阶梯含 0.222） |
+| `src/styles/tokens.generated.css`、`theme-presets.generated.css` | 生成产物：深色两块 + 13 预置 ×2 的 `--surface-sidebar` 按各自色相推导 |
+| `src/vue/components/UiSideNav.vue` | 组间 `UiSeparator` 清退（模板 + import）——裁定七 |
+| `src/styles/components-structure.css` | `.side-nav__group-sep` 规则退场 → 组间距档（相邻组 `--space-6`）；品牌底线清退；组标题 `fw-regular → fw-medium`，注释按裁定七改写 |
+| `qingluan-admin/web/src/layouts/ShellLayout.vue` | 组间分割线的壳层死覆盖（:deep 两条）清退 |
+| `src/styles/classes.json`、`docs/classes.json`、`docs/classes.html` | `build:classes` 重建（group-sep 条目退场，848 类） |
+| `DEVELOPMENT.md` §14 | 表面三句转现状；裁定七条款 + 壳界「面差 + 缘线」成文 |
+
+### 验收（存档 §5 逐条）
+
+1. ✅ 组线清退 diff（组件两处 + 壳层零残留，源码级 grep 为证）+ 组标题
+   medium + 组间距 `--space-6` 成档
+2. ✅ 走查：浅色试金石全过（四组零线 / medium 锚点 / 24px 组距 / 品牌
+   无线 / 面差+缘线）；深色 `#191c1c` 亮一档清晰、重心回内容区；UiCard
+   白卡压白底 neutral-200 边框兜住（演示岛当场核）。mini 降级机器验证 ✓
+   （900px → mini）
+3. ✅ `check:contrast` 通过（exit 0；组标题 faint `#727272` 压 `#f9f9f9`
+   实测 4.57:1 压线，升档预案不触发）
+4. ✅ UiCard shadow 复核结论：浅色 border-only 兜底成立，无需加影
+
+### 观察项 / 欠账
+
+- responsive 升档语义：mini 后拓宽不自动回 full——既有行为（本轮未
+  触碰状态机；页面说明只承诺「缩窄降级」），真机复核后决定是否入待办
+- 抽屉态视觉走查欠一次（自动化点击超时，真机补）

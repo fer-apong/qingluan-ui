@@ -796,13 +796,13 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  /* 与右侧工具条同高（--topbar-h），两条底边才对得齐。
-     底部分割线保留：它是「应用标题」与「导航列表」之间唯一的分界，
-     去掉后品牌名会和第一个分组标题挨在一起，两种标题层级难以区分。 */
+  /* 与右侧工具条同高（--topbar-h），品牌区与顶栏内容对齐。
+     A0 裁定七（2026-12-21 存档）：品牌区底线清退 —— 应用标题与导航
+     列表的分区靠「品牌块定高 + 滚动区上留白 + 组标题分量」承担；
+     旧线「两种标题层级难以区分」的前提随组标题升 medium 不再成立。 */
   height: var(--topbar-h);
   flex: none;
   padding: 0 var(--side-nav-pad);
-  border-bottom: var(--border-width) solid var(--border-sidebar);
   overflow: hidden;
   white-space: nowrap;
 }
@@ -834,23 +834,19 @@
   scrollbar-width: thin;
 }
 
-.side-nav__group-sep {
-  /* ⚠️ 分割线要顶到侧栏左右边缘：负外边距抵消滚动容器的横向内边距
-     （--side-nav-pad 随 mini/抽屉档自适应），两端留缝就不是分割线了。 */
-  margin-inline: calc(-1 * var(--side-nav-pad));
-  margin-block: var(--space-4) var(--space-2);
-  /* 分隔线跟随侧栏族描边（分割线组件默认 --border-subtle） */
-  border-color: var(--border-sidebar);
-}
-.side-nav__group-sep + .side-nav__group { margin-top: var(--space-3); }
+/* A0 裁定七（2026-12-21 存档）：组间分割线清退 —— 分组边界由
+   「组间距（--space-6 档）+ 组标题分量」承担，行 < 项 < 组三级节奏；
+   对标 shadcn SidebarContent gap-2 + SidebarGroup p-2 的合成间距。 */
+.side-nav__group + .side-nav__group { margin-top: var(--space-6); }
 
 .side-nav__group-title {
   display: block;
   font-size: var(--fs-sm);
-  /* 分组标题是「分区标记」不是要读的正文，也不是可点项 —— 弱化走
-     faint 槽（最后可读档 4.5:1 压线过 AA，颜色规则允许的最后一站），
-     字重 regular + 组间分割线：标记弱化后，节奏与呼吸感靠线和留白。 */
-  font-weight: var(--fw-regular);
+  /* 分组标题是「分区标记」不是要读的正文，也不是可点项。A0 裁定七
+     （2026-12-21 存档）：组间分割线清退后，分组边界由「标签分量 +
+     组间距」承担 —— 字重升 medium（对标 shadcn text-xs font-medium），
+     色留 faint 槽（最后可读档）；压 neutral-50 的对比度走查不足再升档。 */
+  font-weight: var(--fw-medium);
   color: var(--text-sidebar-faint);
   letter-spacing: .04em;
   padding: 0 var(--side-nav-item-px);

@@ -564,13 +564,14 @@ export function buildThemeVars(primaryHex, options = {}) {
    逐档找，直到压卡片达标。归档里当年手调的深色主色 #f98941 ≈ 暖橙的
    primary-400 #f88a44，说明手调的结果与按档位上移是一致的。
 
-   表面对应关系：
-     浅色                        深色
-     surface-page  neutral-50 → 中性 L=0.18
-     surface-card  neutral-0  → 中性 L=0.30
-     surface-subtle neutral-100 → 中性 L=0.42
-     surface-dark  ink-800    → ink-800（值不变，关系反转：
-                                 从「远暗于页面」变成「略亮于页面」）
+   表面对应关系（A0 对标后，2026-12-21 存档）：
+     浅色                         深色
+     surface-page    neutral-0   → 中性 L=0.18
+     surface-sidebar neutral-50  → 中性 L=0.222（比页面亮一档 ≈4）
+     surface-card    neutral-0   → 中性 L=0.30
+     surface-subtle  neutral-100 → 中性 L=0.42
+     surface-dark    ink-800     → ink-800（值不变，关系反转：
+                                   从「远暗于页面」变成「略亮于页面」）
    ============================================================ */
 
 /* 深色语义色 —— 色相固定，与浅色模式同一套约定。
@@ -614,7 +615,11 @@ const DARK_SEMANTIC = {
       亮度一条通道，那样会凭空多出一条朝彩色方向走的第二通道，
       读作「更艳」而不是「更高」。
    ============================================================ */
-const DARK_SURFACE_L = { page: 0.18, card: 0.30, subtle: 0.42 };
+/* sidebar 比 page 亮一档（A0 对标裁定，2026-12-21 存档）：≈4 个 L* 点，
+   默认主色 H 205.7 下 L=0.222 实测命中拍板值 #191c1c —— 现状侧栏
+   继承卡色（差 ≈12 点）把视觉重心推向导航区。预置主题按各自色相
+   同式推导，走查时逐套过。 */
+const DARK_SURFACE_L = { page: 0.18, sidebar: 0.222, card: 0.30, subtle: 0.42 };
 const DARK_SURFACE_CHROMA = 0.004;
 
 function buildDarkSurfaces(hue) {
@@ -728,6 +733,7 @@ export function buildDarkVars(primaryHex, options = {}) {
        画布是中性阶梯，不继承主色色相；品牌色只出现在有界的
        surface-dark（Toast / Tooltip / .dark-panel）上。 */
     "--surface-page": surf.page,
+    "--surface-sidebar": surf.sidebar,
     "--surface-card": surf.card,
     "--surface-subtle": surf.subtle,
     "--surface-tint": surf.subtle,
