@@ -9002,3 +9002,43 @@ shadcn-admin 本尊浅色是**单色表面**（`--sidebar` 引 `--background`，
 全部按对标存档第 4 节顺序执行：D1 CI 护栏 → A0 表面令牌 → A 组装
 批次（UsersPage 改造 + UiPageShell + URL 状态化）→ B 间距 lint →
 C 间距节奏页。
+
+## 2026-12-21 · 侧栏分隔线与壳界线裁定（裁定七）+ 环境修复 + D1 本地落盘
+
+**依据存档**：[`archive/2026-12-21-侧栏分隔线与壳界线裁定.md`](archive/2026-12-21-侧栏分隔线与壳界线裁定.md)
+
+对标批次启动前两轮界面讨论的收敛成文：线的语义分层——**分组线
+（列表内部）清退，界线（壳层交界）保留**。以两侧源码逐行核对与
+shadcn-admin 浅深两态实拍为底座；本档为裁定七唯一出处，§14 成文
+条款随 A0 实施时再入（与裁定四 / 五同款节奏）。
+
+### 裁定
+
+- **裁定七 · 侧栏分组语法**：UiSideNav 组间 Separator 与品牌区底线
+  清退；组标签重订标（faint + regular → medium + 明确弱色档）；组间
+  距成档（组间 ≥24px，行 < 项 < 组三级节奏）。三条旧注释成文前提
+  作废（翻案记录见存档 §2）；翻案条件：单侧栏 ≥6 组且组内无标题。
+- **壳界线（A0 三句增补）**：侧栏右缘线保留，A0 后壳界 = 面差 + 缘线
+  双机制（= shadcn/ui 官方默认档）；线色默认 alias --border-subtle，
+  走查可给独立轻档（neutral-100~200），深色对应值同批走查定。
+- **挂走查**：顶栏底线（等 G2 滚影机制）、页脚顶线、组间距具体档位。
+  裁定三边界重申：清退只限侧栏导航分组线，右栏 Separator / 下拉菜单
+  分隔线 / 表格内线不动。
+
+### 变更
+
+| 文件 | 内容 |
+|---|---|
+| `docs-dev/archive/2026-12-21-侧栏分隔线与壳界线裁定.md` | 新建：事实底座（含当轮纠错记录）+ 裁定七 + 壳界线增补 + 验收标准（随 A0） |
+| `docs-dev/DEVELOPMENT-ADMIN.md` §7 | server 的 Maven（启动 / 测试 / 打包）一律 JDK 21；`start-demo.cmd` 进程内探测 Adoptium `jdk-21*`，不依赖、不修改全局 `JAVA_HOME`（17 归其他项目） |
+| `qingluan-admin/start-demo.cmd` | 重写：纯 ASCII + CRLF + 进程内 JDK 21 探测 + 失败 pause。原因：cmd.exe 按 GBK 解析 UTF-8 中文注释产生乱码命令，且 `chcp 65001` 后解析偏移错乱（试运行副本复现），唯一全代码页稳定的形态是纯 ASCII |
+| `.github/workflows/check.yml` | 新建（D1 本地部分）：npm ci（frozen lockfile）→ `npm run check` → `npm run build`；Node 钉 24（LTS，engines ≥20.19）；触发与部署面照 `deploy-docs.yml` 模式（导出仓推 main）。远端验收（流水线绿）待推 |
+
+### 环境事实（非裁定，随轮记录）
+
+- 本机 JDK 21 在 `C:\Program Files\Eclipse Adoptium\`（不在
+  `C:\Program Files\Java\`）；全局 `JAVA_HOME` 指向 17，归其他项目。
+- 锁文件为 **npm**（package-lock.json）——12-18 存档 §4 D1 行
+  「Node + pnpm 安装」系笔误，以本条为准，随 D1 出档更正。
+- `npm run check` 全链为静态 node 脚本，零浏览器依赖（contrast /
+  overflow 是独立脚本，不在 check 链内）——CI 门槛低于预想。
