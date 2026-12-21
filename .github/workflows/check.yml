@@ -26,7 +26,7 @@ jobs:
           cache: npm
       - name: Install (frozen lockfile)
         run: npm ci
-      - name: Check chain
-        run: npm run check
+      - name: Check chain (per-script annotations)
+        run: node scripts/run-check-ci.mjs
       - name: Build
         run: npm run build
