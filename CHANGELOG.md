@@ -3,6 +3,16 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.15.1] - 2026-12-21
+
+### 修复
+
+- **构建修复**：UiSideNav 组间分割线清退后 `v-for` 残留未使用的
+  `groupIndex` 变量，`vue-tsc`（noUnusedLocals）构建失败——3.15.0 的
+  `prepare` 含构建，安装该版本会失败。CI 首跑抓获，使用者未受影响。
+- 根 package-lock.json 版本字段与 package.json 同步（3.15.0 起始
+  漂移，`npm ci` 冻结安装会失败）。
+
 ## [3.15.0] - 2026-12-21
 
 ### 主题
