@@ -9079,3 +9079,35 @@ shadcn-admin 浅深两态实拍为底座；本档为裁定七唯一出处，§14
 - responsive 升档语义：mini 后拓宽不自动回 full——既有行为（本轮未
   触碰状态机；页面说明只承诺「缩窄降级」），真机复核后决定是否入待办
 - 抽屉态视觉走查欠一次（自动化点击超时，真机补）
+
+## 2026-12-21 · B 批次——间距 lint 入链（三级间距制执法臂）
+
+**依据存档**：[`archive/2026-12-18-对标shadcn-admin-机制盘点与下一阶段规划.md`](archive/2026-12-18-对标shadcn-admin-机制盘点与下一阶段规划.md)（裁定二）；规则口径 = §14 间距角色表
+
+### 变更
+
+| 文件 | 内容 |
+|---|---|
+| `scripts/check-spacing.mjs` | 新建：页面层间距 lint。规则 ① margin 做兄弟间距拦（L3 只允许 gap；纯 reset 与居中 auto 放行）② 刻度外裸值拦（px/rem/em 不经 `--space-N`）③ `--space-5` 角色表外语档拦（20px 正是三级制要消灭的中间档）；`@container` 块豁免、行内 `spacing-allow:` 标记豁免、文件级豁免表 = 欠账台账；**内嵌自检 10 用例**（拦截力被机器断言，含简写垂直分量 / 豁免标记 / 容器块等边角） |
+| `package.json` | check 链接入 `check-spacing`（check-package 之后、component-pages `--check` 之前） |
+| `DEVELOPMENT.md` §14 | 两处「待接入的间距 lint」转「`check:spacing` 已入链」+ 规则口径与台账机制成文 |
+
+### 扫描面与存量
+
+- 扫描面 v1：`qingluan-admin/web/src/pages + layouts`（12 文件）。
+  组件内部 margin（组件自管）与 docs 演示块不在面内；blocks 扩围
+  后续再议。padding 归 L2 页壳原语（A 批次），本 lint 不查。
+- 存量处置：**9 页入豁免台账**——首跑实测全为 margin 做兄弟间距，
+  Settings / Login / Messages 另有刻度外裸值（20 / 14 / 6 / 28px），
+  UserDetail 用了角色表外的 `--space-5`。清理挂 A 批次后的间距小批
+  （margin→gap 机械转换，父容器已 flex 者直接换），重写一个摘一条。
+  DashboardPage 纯 gap 用法被正确放行（规则分辨力实证）。
+- 批次顺序说明：A 批次挂起（等出号 v3.15.0 → admin 换钉，
+  DEVELOPMENT-ADMIN §协同口径无 file: 通道），B / C 框架侧不受阻，
+  顺延推进。
+
+### 验收（存档 §4-B 逐条）
+
+1. ✅ lint 接入 check 链（`npm run check` 全绿）
+2. ✅ 裸 margin 兄弟间距用例被拦截——内嵌自检每次运行断言
+3. ✅ 存量入豁免表（9 页 + 壳层 1，逐文件记原因与清理指针）
