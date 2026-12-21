@@ -10,8 +10,8 @@
 
    控件档位调整时：先改 tokens.css 的 --control-h*，再同步夹具的
    data-tier 与本文件的期望值（单一来源仍是令牌，这里只是断言）。
-   点式控件（勾选 / 开关 / 角标）走居中语法，不入本检查（豁免表见
-   DEVELOPMENT.md 几何节）。 */
+   豁免：点式控件（勾选 / 开关 / 角标）走居中语法，不入本检查；
+   内容增长控件（多选带 tag、textarea）基准高 = 档位、只准单向增长。 */
 
 import { pathToFileURL } from "node:url";
 import { fileURLToPath } from "node:url";
