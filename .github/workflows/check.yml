@@ -1,0 +1,32 @@
+name: Check
+
+# 静态检查链 + 构建（对标批次 D1）：npm ci（frozen lockfile）→ check → build。
+# 本文件随导出进入公开仓；公开仓推 main 或在 Actions 页手动触发即跑。
+# check 链全为静态 node 脚本，无浏览器依赖。Node 钉 24（LTS，engines >=20.19；
+# 维护者本机 25 仅本地用）。注意：本文件会过导出泄漏扫描，注释不得
+# 引用内部文档路径。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install (frozen lockfile)
+        run: npm ci
+      - name: Check chain
+        run: npm run check
+      - name: Build
+        run: npm run build
