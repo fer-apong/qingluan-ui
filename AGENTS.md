@@ -81,6 +81,24 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
+- **2026-12-21 对标批次执行日（D1 + A0 + B 落地；出号 v3.15.0）**：
+  侧栏分隔线两轮讨论收敛成**裁定七**（分组线清退 / 壳界 = 面差+缘线；
+  存档 `docs-dev/archive/2026-12-21-侧栏分隔线与壳界线裁定.md`）。
+  **D1**：`.github/workflows/check.yml`（npm ci frozen → check →
+  build，Node 24，随导出仓推 main 触发；远端绿挂公开仓首跑）。
+  **A0**：浅色 page→白 / sidebar→neutral-50；深色侧栏阶梯档
+  L=0.222（默认主色命中拍板值 #191c1c，13 预置按各自色相推导）；
+  UiSideNav 组线/品牌底线清退、组标题 medium、组距 --space-6；走查
+  浅深两态 + UiCard 复核（border-only 兜住）+ contrast 4.57:1 压线过。
+  **B**：`check:spacing` 入链——margin 兄弟间距 / 刻度外裸值 /
+  space-5 角色表外语档三规则，内嵌自检 10 用例断言拦截力，9 页存量
+  入豁免台账（清欠挂 A 后间距小批）。**环境修复**：start-demo.cmd
+  编码根治（纯 ASCII + CRLF + 进程内 JDK 21 探测；cmd GBK × UTF-8 ×
+  chcp 偏移三头堵，试运行复现），DEVELOPMENT-ADMIN §7 记「server 的
+  Maven 一律 JDK 21，不改全局 JAVA_HOME」。**走查观察项**：responsive
+  降 mini 后拓宽不自动升 full（状态机未触碰，真机点展开定性）；抽屉
+  态视觉走查欠（真机补）。本会话环境曾现工具结果漂移（日志重读内容
+  灌水），采信以任务退出码 + 首读为准——可信度边界记一笔。
 - **2026-12-18 shadcn-admin 对标分析（纯文档轮，无代码改动）**：克隆
   satnaing/shadcn-admin v2.2.1 作参考仓（根目录 `shadcn-admin/`，已入
   .gitignore），逐行核对源码产出十张机制图（归档 `docs/分析图/`）＋
@@ -133,14 +151,15 @@
   UiCountBadge 计数角标（v3.13.0/13.1）；页头动作槽与按钮重整
   （v3.11.7/11.8）；框架联动批次（v3.11.0）。全部已出号，其中仍活着的
   机制性结论已并入上文与本文件的待办 / 约束区。
-- 工作区：**基线已迁至 v3.14.0 / admin/v0.5.2**（2026-12-18 几何语法
-  批次发版；本轮改动已提交，tag v3.14.0 已打并推 origin；公开导出仓
-  v3.14.0 导出双推与 Pages 验证随本轮收尾执行）。公开发布走
-  **导出制**：`scripts/export-public.mjs` 负责同步、提交与打 tag，导到
-  仓库外兄弟目录（默认 qingluan-ui）；双公开远端已推送（GitHub
-  `fer-apong/qingluan-ui`、Gitee `D_apong/qingluan-ui`）；旧 Gitee 仓
-  `ui-design-standards` 已转私有留作历史备份，工作仓库 origin 指向它。
-  文档站已上线 GitHub Pages（`fer-apong.github.io/qingluan-ui/`）。
+- 工作区：**基线已迁至 v3.15.0 / admin/v0.5.2**（2026-12-21 对标批次
+  D1+A0+B 发版；发版快照已并入发版提交，tag v3.15.0 双推公开仓）。
+  admin 仍钉 v3.13.2——A 批次第一步换钉 v3.15.0 + npm install。公开
+  发布走 **导出制**：`scripts/export-public.mjs` 负责同步、提交与打
+  tag，导到仓库外兄弟目录（默认 qingluan-ui）；双公开远端已推送
+  （GitHub `fer-apong/qingluan-ui`、Gitee `D_apong/qingluan-ui`）；
+  旧 Gitee 仓 `ui-design-standards` 已转私有留作历史备份，工作仓库
+  origin 指向它。文档站已上线 GitHub Pages
+  （`fer-apong.github.io/qingluan-ui/`）。
 - **2026-12-09 裁定：动效体系立项并落地基础批次。** 动效是转化率
   资产；四判据（反馈 / 导向 / 连续 / 引导）+ 红线；滑块家族（侧栏 /
   Tabs pill / 分段控件共用指示器原语与弹簧缓动，三态规约：full 同级
@@ -172,7 +191,7 @@
   观感与外壳修补；v3.0.0–v3.8.0 区块六块收尾，动区块前先读
   `docs-dev/archive/` 对应存档；演示叙事圣经在
   `archive/2026-11-27-演示叙事统一审批后台宇宙.md`，官网类块另立语境。
-- 版本：框架 **v3.14.0**、admin **admin/v0.5.2**（当前基线；下一版
+- 版本：框架 **v3.15.0**、admin **admin/v0.5.2**（当前基线；下一版
   预留 **v0.6.0 = MFA**，TOTP + 默认策略「仅管理员强制」待维护者最终
   确认）。发版说明见根 `CHANGELOG.md`（该文件不进公开导出）。
 - **发布路线图（维护者裁定）**：3.x 区块收尾 → 开源公开（导出制）→
