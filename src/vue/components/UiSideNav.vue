@@ -46,7 +46,7 @@
 
     <!-- 分组 -->
     <div class="side-nav__scroll">
-      <template v-for="(group, groupIndex) in groups" :key="group.id">
+      <template v-for="group in groups" :key="group.id">
       <div class="side-nav__group">
         <!-- ⚠️ 判档用 effectiveMode 而不是 mode：responsive 态下 mode
              归组件管（props.mode 停在默认值），分组标题 / 节点形态若读
