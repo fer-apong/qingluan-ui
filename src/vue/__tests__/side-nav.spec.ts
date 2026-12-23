@@ -196,6 +196,82 @@ describe("UiSideNav responsive 状态机", () => {
     expect(wrapper.find(".side-nav").classes()).toContain("side-nav--full");
   });
 
+  /* happy-dom 这个版本的 localStorage 不可用（只挂了个占位对象），
+     组件里的 try/catch 会把它吞掉 —— 那样就测不到「偏好被记住」。
+     同 v2-features.spec 的做法：装一个最小实现。 */
+  function memoryStorage(): Storage {
+    const map = new Map<string, string>();
+    return {
+      get length() {
+        return map.size;
+      },
+      clear: () => map.clear(),
+      getItem: (key: string) => (map.has(key) ? map.get(key)! : null),
+      key: (index: number) => [...map.keys()][index] ?? null,
+      removeItem: (key: string) => {
+        map.delete(key);
+      },
+      setItem: (key: string, value: string) => {
+        map.set(key, String(value));
+      },
+    } as Storage;
+  }
+
+  it("折叠档记忆：宽档 toggle 写入，重挂载与跨档回宽档都恢复", async () => {
+    Object.defineProperty(window, "localStorage", {
+      value: memoryStorage(),
+      configurable: true,
+      writable: true,
+    });
+    const bp = stubBreakpoints();
+    const wrapper = mountNav({
+      responsive: true,
+      showModeToggle: true,
+      storageKey: "test-sidenav-mode",
+    });
+    await nextTick();
+    /* 没记过 → 落回 full（现状不变） */
+    expect(wrapper.find(".side-nav").classes()).toContain("side-nav--full");
+
+    wrapper.find(".side-nav__mode-btn").trigger("click");
+    await nextTick();
+    expect(localStorage.getItem("test-sidenav-mode")).toBe("mini");
+
+    /* 刷新 = 重挂载：宽档从记忆恢复 */
+    wrapper.unmount();
+    const again = mountNav({
+      responsive: true,
+      showModeToggle: true,
+      storageKey: "test-sidenav-mode",
+    });
+    await nextTick();
+    expect(again.find(".side-nav").classes()).toContain("side-nav--mini");
+
+    /* 跨档往返：窄档由断点接管（记忆不参与），回宽档恢复用户选择 */
+    bp.set("sm"); bp.fire(); await nextTick();
+    expect(again.find(".side-nav").classes()).toContain("side-nav--mini");
+    bp.set("lg"); bp.fire(); await nextTick();
+    expect(again.find(".side-nav").classes()).toContain("side-nav--mini");
+  });
+
+  it("不传 storageKey：不读写存储，断点跨越仍重置偏好", async () => {
+    const store = memoryStorage();
+    Object.defineProperty(window, "localStorage", {
+      value: store,
+      configurable: true,
+      writable: true,
+    });
+    const bp = stubBreakpoints();
+    const wrapper = mountNav({ responsive: true, showModeToggle: true });
+    await nextTick();
+    wrapper.find(".side-nav__mode-btn").trigger("click");
+    await nextTick();
+    expect(localStorage.length).toBe(0);
+
+    bp.set("lg"); bp.fire(); await nextTick();
+    expect(wrapper.find(".side-nav").classes()).toContain("side-nav--full");
+  });
+
   it("抽屉档没有形态切换按钮（点不动的按钮比没有按钮更糟）", async () => {
     const bp = stubBreakpoints();
     const wrapper = mountNav({ responsive: true, showModeToggle: true, drawerOpen: true });

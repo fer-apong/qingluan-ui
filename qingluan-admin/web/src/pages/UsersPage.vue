@@ -589,10 +589,13 @@ onMounted(async () => {
           <!-- 筛选行进 #toolbar：衔接间距归组件，页面不再自写 margin -->
           <template #toolbar>
             <div class="users__toolbar">
-              <UiInput v-model="keywordDraft" placeholder="搜索登录名 / 姓名" @keydown.enter="search" />
+              <!-- 工具行四件同档 sm（数据表工具行小档约定）：多选的 sm
+                   档随框架下个出号生效，换钉前该件暂居基准档 -->
+              <UiInput v-model="keywordDraft" size="sm" placeholder="搜索登录名 / 姓名" @keydown.enter="search" />
               <UiSegmented
                 :model-value="statusFilter"
                 :options="statusOptions"
+                size="sm"
                 label="状态筛选"
                 @update:model-value="onStatusChange"
               />
@@ -600,10 +603,11 @@ onMounted(async () => {
                 v-if="allRoles.length"
                 :model-value="roleFilter"
                 :options="roleOptions"
+                size="sm"
                 placeholder="按角色筛选"
                 @update:model-value="onRolesChange"
               />
-              <button class="btn btn--outline" type="button" @click="search">
+              <button class="btn btn--outline btn--sm" type="button" @click="search">
                 <UiIcon name="search" :size="16" class="btn__icon" />搜索
               </button>
             </div>

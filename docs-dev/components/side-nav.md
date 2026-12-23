@@ -312,6 +312,10 @@ onBeforeUnmount(() => unbind?.());
 档位，宽档内的展开与否是用户偏好）；断点跨越时回到断点档，偏好让位。
 抽屉档下该按钮不渲染。
 
+再配 `storage-key`（一个 localStorage 键名）后，宽档内用户切出的
+full / mini 会记进该键：刷新页面、以及窄档绕一圈回到宽档，都恢复
+用户的选择。窄档两态仍由断点接管，记忆不参与；不传则不读写存储。
+
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
@@ -364,6 +368,7 @@ const drawerOpen = ref(false);
 | `drawer` | `boolean` | `false` | 抽屉形态：组件脱离文档流挂成 fixed 覆盖层（off-canvas 隐藏），由你的视口断点驱动（窄屏置 `true`）。抽屉态恒以 `full` 形态渲染 |
 | `drawerOpen` | `boolean` | `false` | 抽屉是否滑入，配 `v-model:drawer-open`。仅 `drawer` 态有意义；遮罩点击 / `Esc` / 抽屉里点导航项时组件会把它置回 `false` |
 | `responsive` | `boolean` | `false` | 内建断点状态机：≥1024 `full`、640–1023 `mini`、<640 `drawer` 自动切换，`mode` 由组件管理（经 `update:mode` 通知）。置 `true` 后不要再传 `mode` |
+| `storageKey` | `string` | — | 折叠档记忆（opt-in）：传 localStorage 键后，宽档内用户切出的 `full` / `mini` 写入该键，挂载与断点回到宽档时恢复；窄档由断点接管，记忆不参与。仅 `responsive` 态有意义；不传则不读写存储 |
 
 角标、禁用、链接、三级缩进同时出现时的样子：
 

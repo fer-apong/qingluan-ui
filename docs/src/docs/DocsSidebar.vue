@@ -10,6 +10,7 @@
     :groups="groups"
     :active-id="activeId"
     responsive
+    storage-key="ui-docs-sidenav-mode"
     :drawer-open="drawerOpen"
     :brand="t('brand.name')"
     :label="t('nav.label')"

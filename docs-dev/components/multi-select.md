@@ -171,6 +171,7 @@ const picked = ref<(string | number)[]>(["laptop"]);
 | `optional` | `boolean` | `false` | 标签后显示「选填」 |
 | `placeholder` | `string` | 语言包默认 | 未选择时的占位文字 |
 | `collapseAfter` | `number` | `2` | 已选超过几个折叠成 `+N` |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 尺寸档，与 input / btn 同一组令牌（同档同高同圆角）。多选带 tag 属内容增长控件：档位是基准高，标签换行只准向上长 |
 | `disabled` | `boolean` | `false` | 禁用。触发器不可展开，标签上的 × 也不响应 |
 
 `options` 数组里每一项（`MultiSelectOption`）的字段：
