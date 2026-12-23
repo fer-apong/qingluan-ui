@@ -200,6 +200,13 @@ const props = withDefaults(
      *  640–1023 mini、<640 drawer）。置 true 后 mode 由组件管理并经
      *  update:mode 通知，不要再传 mode——两份真相会让形态按钮失灵。 */
     responsive?: boolean;
+    /** 折叠档记忆（2026-12-22 裁定八，opt-in）：传入 localStorage 键后，
+     *  宽档（≥1024）内用户切出的 full / mini 会写进该键，挂载与断点
+     *  回到宽档时恢复——刷新与跨档往返都不丢。窄档两态由断点接管，
+     *  记忆不参与也不写入。只在 responsive 态有意义（受控消费方自持
+     *  状态，可自接存储）。不传则不读写存储，行为与从前一致；键由
+     *  使用方给，同源多壳各用各键不串。 */
+    storageKey?: string;
   }>(),
   {
     activeId: "",
@@ -264,11 +271,17 @@ const modeButtonLabel = computed(() =>
    这里把宽档内的 full ↔ mini 直接写回状态机：断点决定「哪一档」，
    宽档内展开还是收窄是用户偏好，两者叠加；断点跨越时 apply() 会
    重写回断点档，偏好随之让位（这是刻意的设计：跟手不如跟窗）。
+   传了 storageKey 的消费者例外：宽档回跳时记忆恢复用户选择——
+   断点仍决定档位，偏好只在档位内生效（见 apply 的宽档读记忆）。
    抽屉态没有 full / mini 之分，整段不响应。 */
 function toggleMode(): void {
   if (isDrawerForm.value) return;
   const next = effectiveMode.value === "full" ? "mini" : "full";
   if (props.responsive) responsiveMode.value = next;
+  /* 折叠档记忆：写只发生在用户 toggle 这一条路径上——断点 apply()
+     是机器决策不是用户选择，不写（否则 resize 跨档会把机器档盖成
+     「用户偏好」）。 */
+  if (props.storageKey) writeModeMemory(next);
   emit("update:mode", next);
 }
 
@@ -357,12 +370,41 @@ const isDrawerForm = computed(
 
 let unbindResponsive: (() => void) | undefined;
 
+/* 折叠档记忆的读 / 写。与 useTheme 同口径：SSR 不碰 window、
+   隐私模式 localStorage 抛错吞掉、读到的值不在合法集内视为没记。
+   只承载宽档的 full / mini——窄档两态是断点的，不在合法集里。 */
+function readModeMemory(): "full" | "mini" | null {
+  if (!props.storageKey || typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(props.storageKey);
+    return raw === "full" || raw === "mini" ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeModeMemory(next: "full" | "mini"): void {
+  if (!props.storageKey || typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(props.storageKey, next);
+  } catch {
+    /* 隐私模式写入可能抛错，忽略 */
+  }
+}
+
 onMounted(() => {
   if (!props.responsive || typeof window === "undefined") return;
   const lg = window.matchMedia("(min-width: 1024px)");
   const sm = window.matchMedia("(min-width: 640px)");
   const apply = (): void => {
-    const next: SideNavMode = lg.matches ? "full" : sm.matches ? "mini" : "drawer";
+    /* 宽档先读记忆：用户上次切出的 full / mini 恢复回来（刷新与
+       跨档往返都不丢）；没传键或没记过才落回 full。窄档两态仍由
+       断点接管，记忆不参与。 */
+    const next: SideNavMode = lg.matches
+      ? (readModeMemory() ?? "full")
+      : sm.matches
+        ? "mini"
+        : "drawer";
     responsiveMode.value = next;
     /* 跨出抽屉档时顺手收抽屉（仅当前开着才发，不给初值误发 false） */
     if (next !== "drawer" && props.drawerOpen) emit("update:drawerOpen", false);

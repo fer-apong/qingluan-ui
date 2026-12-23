@@ -371,6 +371,20 @@ demo 权限点分配：人事专员 = 用户 + 组织全部动作、安全审计
 模板自身版本自 v0.1.0 起（独立于框架版本号），钉框架 git tag；框架发版
 后模板跟升。出号规矩参照根 `DEVELOPMENT.md` §7。
 
+**换钉强制重装（npm 对 git 依赖不重解析）**：换钉 tag 后只改
+`package.json` 再 `npm install` 装到的仍是旧内容——package-lock 钉着
+旧 tag 的 commit sha，spec 变更不触发重解析（2026-12-23 实踩：spec 已
+指 v3.16.0，锁里 resolved 仍是 4d147cd = v3.15.1）。正确程序：
+
+```bash
+npm install git+https://gitee.com/D_apong/qingluan-ui.git#vX.Y.Z   # 显式指 tag 强制重解析
+```
+
+装完两处核对再 build：`node_modules/ui-standards/package.json` 的
+`version` 已是新号；`package-lock.json` 里 `ui-standards` 的 `resolved`
+sha 与该 tag 的导出仓提交一致。tag 重打场景同理（v3.11.x 踩过一次，
+两次同根因：tag→sha 由锁文件说了算）。
+
 **仓库形态（2026-12-12 裁定）**：admin 在 `0.x.x` 初始开发阶段**随框架
 主仓单仓演进**（admin 的改动与框架批次同提交继承，不设独立发版节奏）；
 **admin 成型、自身版本出 `1.0.0` 时迁出为独立仓库**——以 admin 自己的
@@ -392,144 +406,30 @@ demo 权限点分配：人事专员 = 用户 + 组织全部动作、安全审计
 
 ## 11. 当前状态（快照，每次对话结束覆盖）
 
-- 2026-12-12：**钉版 v3.11.0 完成、页面装配续批四页走查过**（角色 /
-  审计 / 个人中心 / 用户详情——对账单 + 分区块融合落地）；**角色域
-  后端补齐**（实现轮漏掉，四条契约 + 4 集成测试，全量 32 绿）；
-  偏好启动同步器与框架 PopoverEntry 类型导出为已知缺口（见存档
-  仍未落地）。存档：`archive/2026-12-12-admin钉版与页面装配续批.md`。
-- 2026-12-11：**框架组件对标分析完成**。以 shadcn-admin + Payload CMS
-  为参照做组件层差距分析（源码级对比）：发现**令牌层四件缺口**
-  （sidebar 令牌族 / 小圆角档 / chart 色板 / 内容区 max-width 容器
-  查询）、**五个缺失组件**（Badge / Separator / DropdownMenu /
-  Alert / ScrollArea）、**四个已有组件需 admin 加深**（UiCard 拆
-  结构化 / UiDataTable 排序 + tag + 分页 / UiPagination 页码组 /
-  UiDrawer 响应式档）。已归入框架联动批次（待办第 8 条）。存档：
-  `docs-dev/archive/2026-12-11-框架组件对标分析.md`。
-- 2026-12-11：**两轮真机走查完成——六页装配真机截图确认可用**。
-  走查实抓修复七件（详见接线轮存档第六、七节）：CSRF 头、外壳照
-  「后台外壳」区块骨架重写（侧栏全高 / 顶栏同高 / 页脚 / 令牌
-  化）、青鸾真 logo 双版本主题切换（口径照文档站 DocsSidebar）、
-  菜单图标、UiIconButton、导航整页加载改内容区切换、demo hint
-  角色分组 bug。登录链路真机 E2E（admin 读发放文件口令 → 强制
-  改密引导 → 外壳挂载）。教训成文：**UI 交付必须真机走查，编译
-  绿 ≠ 完成**。存档：`docs-dev/archive/2026-12-11-admin前端接线轮.md`。
-- 2026-12-11：**前端接线轮完成——admin 全栈联通**。MSW 退役（mock
-  删除、直连真后端）；登录页真实现（demo hint 点击填入 + 验证码
-  自适应 + 强制改密跳转 + 防枚举文案透传）；外壳装配（UiSideNav
-  菜单由路由表+权限点过滤、navigate 接 router、顶栏面包屑 / 铃铛
-  30 秒轮询兼心跳 / 用户菜单）；工作台 / 用户管理（左树右表 +
-  抽屉编辑 + 重置密码弹窗）/ 站内信（双视角 + 读信抽屉 + 回执
-  弹窗 + 发送抽屉）/ 系统设置（动态参数表单 + 恢复初始按钮仅 demo
-  构建）装配完成；401 统一出口订阅（清登录态带原地址跳登录）。
-  端口裁定 **8090**（8080 被本机 IIS 占用，实测探针打到 IIS 404 的
-  迷惑现场）+ 启动入口端口预检中文报错；类型垫片升级为全量声明
-  （框架 types 死指针的现场兜底）。角色 / 审计 / 个人中心 / 用户
-  详情四页占位待续批。**E2E 烟雾实测通过**（真机 curl：hint → 登录
-  → me → 工作台裁剪 → 403 兜底 → 401 → 组织树）。`npm run build`
-  全绿。存档：`docs-dev/archive/2026-12-11-admin前端接线轮.md`。
-- **待办**：页面装配续批（角色 / 审计 / 个人中心 / 用户详情四页
-  占位中）+ 契约缺口两处（可分配角色枚举口径、无目录权限者选人
-  数据源）；浏览器可视化走查（验收前最后一道）；CI 接线；框架
-  联动批次六件；完整打包核对 frontend 插件钉版。
-- 2026-12-11：**实现轮完成——后端全域收官**。剩余六域全落：设置
-  （读/改/审计）、审计（两分页 + CSV 带BOM导出）、个人中心（资料/
-  头像/偏好持久化）、工作台（聚合按权限裁剪：审计块要 page:audit、
-  参数速览要 page:settings）、站内信（双视角/发送/强制回执/未读
-  心跳/批量已读/软删）、文件（白名单/大小读参数/随机存储名/鉴权
-  流式下载）；**恢复初始接口**落地（清 13 表 FK 逆序 + classpath
-  重跑 V900 锚点重置 + 清 uploads + 口令重发=软重装）；附件落表
-  走 **V2 增量迁移**（建表轮遗漏按「只增脚本」补上）。两个实测
-  教训成文：**H2 DATABASE_TO_LOWER 下 Map 查询别名必须 snake_case**
-  （camelCase 取值全 null）；状态码七次 200/201/204 漂移全由测试
-  逐条抓修。**契约 0.2.0 的 41 条接口全部实现**，`mvn test`
-  **28 测试全绿**。存档：`docs-dev/archive/2026-12-11-admin实现轮.md`。
-- **待办**：**前端接线轮**（唯一剩余实现线：登录页真实现 / 外壳 /
-  用户管理页 / 工作台 / 站内信页装配 + MSW 退役切真后端）；CI 接线；
-  框架联动批次六件；完整打包核对 frontend 插件钉版。
-- 2026-12-11：**用户管理轮完成**。MyBatis-Plus 引入（3.5.19，**含
-  mybatis-plus-jsqlparser 独立构件**——3.5.9 起分页插件拆包，实测
-  编译抓出）；用户域 7 条 + 组织域 4 条接口全落，@PreAuthorize 逐
-  条（实测普通员工 403 兜底）；会话作废三规则之二接线（停用 / 改
-  角色即作废，实测 me 401）；自守卫（不能停自己 / 不能改自己角色，
-  实测 400）；组织防线四条（超层 / 防环 / 有人 / 有子级）实测；
-  一次性明文口令 E2E（新增可登录 + 强制改密标记）；数据访问格局
-  = 业务域 MP + AuthService 迁 MP + join 聚合留 SQL 注解 / 树遍历
-  JdbcTemplate。`UserOrgIntegrationTest` 9 项（独立测试库）+
-  原 13 = **22 测试全绿**。存档：
-  `docs-dev/archive/2026-12-11-admin用户管理轮.md`。
-- **待办**：其余域实现轮（设置 / 审计 / 个人中心 / 工作台 / 站内信
-  / 文件）+ 恢复初始接口；前端接线轮（登录页真实现 / 外壳 / 用户
-  管理页装配）；CI 接线；框架联动批次六件；完整打包核对 frontend
-  插件钉版。
-- 2026-12-11：**认证轮完成**。服务端会话落地（SessionStore 内存
-  单机形态：QL_SESSION cookie HttpOnly SameSite=Lax、单会话挤旧、
-  滑动空闲过期读业务参数表即时生效、revokeAllForUser 三规则就绪、
-  会话带权限点快照）；安全骨架替换为 SecurityConfig + TokenAuthFilter
-  （公开面收敛四接口、CSRF 纵深两道、@EnableMethodSecurity 兜底
-  就绪）；登录（限流 15 分钟窗 5 次、验证码开关即时生效、防枚举
-  同文案、审计全接线）、改密（复杂度固定规则 ≥10 位四类字符、
-  全会话作废含当前）、me、首启发放 AdminBootstrap（随机口令写
-  data/admin-password.txt + 打印双通道）、demo-hint（@Profile 机器
-  边界，交付版 404）；统一错误出口 {code, message 中文}；契约升
-  0.2.0；数据访问本轮 JdbcTemplate（MP 随用户管理轮统一引入）。
-  **机器验证：AuthFlowIntegrationTest 11 项 + 探针 + 种子 = 13 测试
-  全绿**。存档：`docs-dev/archive/2026-12-11-admin认证轮.md`。
-- **待办**：用户管理实现轮（CRUD + 停用/角色变更会话作废接线 +
-  MP 引入 + @PreAuthorize 逐接口）；其余域实现轮 + 恢复初始接口；
-  前端接线轮（登录页真实现 / 401 跳转 / 外壳装配）；CI 接线；
-  框架联动批次六件；完整打包核对 frontend 插件钉版。
-- 2026-12-11：**建表轮完成**。V1 基线十表（dept / users / role +
-  role_permission + user_role / file / message + message_recipient /
-  audit_login + audit_change / settings / app_meta）+ V900 宇宙种子
-  （九人物 / 五角色 / 十二部门 / 四消息 / 九登录审计 / 一授权变更 /
-  五参数，日期相对首启倒推、锚点写 app_meta）；Flyway 双 location
-  （db/migration 共用 + db/demo 仅 demo，prod 显式排除种子）；
-  `SeedUniverseTest` 八项计数断言机器验证，`mvn test` 两测试全绿。
-  方言前提：种子只在 H2 执行，日期函数用 H2 原生（MySQL 方言的
-  DATE_FORMAT 实测不存在）。角色集合落库五件（新增「消息发布员」
-  单能力角色，郑海峰 = 普通员工 + 消息发布员）。存档：
-  `docs-dev/archive/2026-12-11-admin建表轮.md`。
-- **待办**：认证实现轮（首启发放 admin 随机口令、限流、验证码、
-  会话作废三规则、hint 接线）；恢复初始接口（重灌种子 + 锚点重置）；
-  CI 接线；框架联动批次六件；完整打包时核对 frontend 插件钉版。
-- 2026-12-10：**脚手架轮完成**。`qingluan-admin/{contract,server,web}`
-  实体建成：契约 40 条落盘（OpenAPI 3.1 十二文件，redocly 校验全绿，
-  权限点以 x-permission 进契约）；server 骨架（三 profile、Flyway
-  目录、启动自检中文报错框架、探针、集成测试骨架、mvnw）；web 骨架
-  （路由表含权限点、auth store、fetch 统一错误、MSW mock 骨架），
-  **npm install + typecheck + vite build 全绿**（框架钉 gitee tag
-  v3.10.0 实测可拉）。钉版：Boot 3.5.16 / H2 内置库 / frontend-
-  maven-plugin 打包接线（web/dist 进 jar，使用者免装 Node）。存档：
-  `docs-dev/archive/2026-12-10-admin脚手架轮.md`。
-- **待办**：建表轮（Flyway 脚本 + demo 种子）；认证实现轮；CI 接线；
-  框架联动批次（已增至六件，新增：ui-standards npm 包 types 死指针
-  ——exports 声明 dist/vue/index.d.ts 但产物缺失，admin 以垫片过关）。
-  **首编译已通过**：JDK 21.0.13 安装（winget，用户级 JAVA_HOME；
-  PATH 未动，mvnw 认 JAVA_HOME），`mvn test` 全绿——顺带修掉首编译
-  抓出的 pom 缺 spring-boot-starter-jdbc（无 DataSource bean，上下文
-  起不来）。
-- 2026-12-10：**adminV1 专项第一轮裁定落地**（§8 已回填）——
-  演示/正式双模式（开关留配置层）、v1 = 平台域 + 站内信（业务域
-  不进）、两级权限模型（页面 + 按钮，岗位不带权限）、宇宙规则
-  （人物池/组织三层/角色映射/审计种子/日期倒推锚点/hint/恢复初始）、
-  反清单、审批线定位（v1.x 薄形态，与审批单一起由真订单立项）；
-  同轮第二批：**技术地基**（服务端会话非 JWT、改密/停用/改角色即
-  作废会话、单会话挤旧、Flyway、统一 /api 与错误/分页形状、ISO8601、
-  下载鉴权流式、离线重置命令、菜单前端持有 + me 权限点过滤、上传
-  文件 id 制、MSW mock、轮询兼心跳、组织可维护、用户无物理删除、
-  审计 CSV 导出）与**用户界面偏好**（深浅色 + 主色存账号，品牌色
-  为默认槽个人可逆覆盖，框架零改动）；**接口清单已裁定**（§8.10，
-  40 条按域，逐条真源 = contract/ yaml 随脚手架轮落盘）；**页面
-  清单与装配约定已定**（§8.9，三类型标注、左树右表、站内信双
-  视角、抽屉 480/窄屏贴底等交互约定）。
-  存档：`docs-dev/archive/2026-12-10-adminV1数据宇宙与范围裁定.md`。
-- **Admin 倒逼框架联动批次五件**（UiBadge / UiDrawer 响应式档 /
-  UiToast 窄屏规则 / 选中行指示 / 减少动效清单补表格行）——框架
-  次版本，**先于 admin 前端页面层**；admin 钉新 tag。
-- **待专项**：无进行中议题。contract/ yaml 落盘随脚手架轮。
-- 代码未动工，`qingluan-admin/` 目录待脚手架轮创建（建实体 / 钉
-  后端版本 / CI 后端 job / 导出名单 / demo-prod 双 profile 落地
-  形态，动作清单沿 12-08 存档）。
+- **2026-12-23 换钉 v3.16.0 + 真机走查收口轮（admin 侧闭环）**：
+  换钉强制重装完成并出教训程序（§9「换钉强制重装」三步）；真机走查
+  三验收件全过——**落款块**（full 态 mark + 名 + 版本双行链接公开仓，
+  #f4f4f4；mini 态纯 mark + title tooltip，坑位居中）、**mini 三件**
+  （小章 ✓ / 滚动条 `scrollbar-width:none` ✓ / 6 项图标轴心 27.5
+  零偏差 ✓）、**侧栏对比度**（普通项 15.6 / 选中项 8.84 / 分组标题
+  5.95 / 落款 15.6，全过 4.5 线）。ShellLayout 过期注释清退：#foot
+  「插槽生效前不渲染」两句改事实（v3.16.0 已生效实测渲染）；图标
+  16px 覆盖核 v3.16.0 dist/CSS 后确认仍承重（框架侧栏无 16 档默认）
+  保留，gap 4px 覆盖因框架源已带而删除（删后复验 listGap=4px 无
+  回归）。
+- **走查观察项（非缺陷）**：① Playwright 角色定位器在本站可操作性
+  等待反复超时而 hit-test 干净（elementFromPoint 命中自身 svg），
+  CUA 坐标路径全部一次成功——走查仪器怪象，真机人工不受影响；
+  ② 真后端（8090 java）会话空闲超时按真实计时，走查轮间隔超窗即
+  401 踢回 `/login?redirect=…`——统一出口行为正确，重登带 redirect
+  回跳正常。
+- **待办顺延**：MultiSelect 档位小批 → UsersPage 工具行四件同档转
+  sm；折叠态记忆落码（拍板已过未落码）；⌘K + 进度条、tooltip 补课
+  等功能记账转独立待办。
+- **环境**：dev 5174（vite 代理 `/api` → 8090，真 Spring 后端，
+  java.exe PID 随机器变）；登录演示账号 hint 在登录页（admin 口令
+  真相进库 V904）。
 - 沿革存档：`2026-12-04-后台模板立项`、`2026-12-08-青鸾Admin全栈
   定型与分层命名`、`2026-12-08-等保二级友好基线`、`2026-12-10-
-  adminV1数据宇宙与范围裁定`。
+  adminV1数据宇宙与范围裁定`、`2026-12-11-框架组件对标分析`、
+  `2026-12-12-admin钉版与页面装配续批` 及 CHANGELOG-DEV 各条。

@@ -123,6 +123,7 @@ onUnmounted(() => {
         :groups="groups"
         :active-id="activeId"
         responsive
+        storage-key="ui-admin-sidenav-mode"
         :drawer-open="drawerOpen"
         :show-mode-toggle="false"
         label="主导航"
@@ -142,7 +143,7 @@ onUnmounted(() => {
                链接目标单一配置点（PLATFORM_URL）。mark = 方形反色版
                currentColor（mask 内联口径，深浅一份素材，颜色随块内
                文字色走）。mini 态纯 mark + title tooltip。
-               ⚠️ 框架 #foot 插槽随下个出号生效——在此之前本块不渲染。 -->
+               #foot 插槽自 v3.16.0 起生效（2026-12-23 真机走查实渲染）。 -->
           <a
             class="shell__brand-foot"
             :href="PLATFORM_URL"
@@ -231,14 +232,12 @@ onUnmounted(() => {
 .shell__nav {
   min-height: 0;
 }
-/* 对齐参考站 sidebar.tsx：SidebarMenu gap-1 = 4px（原 2px 过小）、
-   图标 size-4 = 16px。框架源码随下个出号生效后，本覆盖可撤 */
+/* 图标 16px 对齐参考站 size-4：框架 .icon 基准 20px 且侧栏项无
+   16px 默认（v3.16.0 核过 dist 与 CSS），本覆盖仍承重。
+   项间距 gap-1 = 4px 框架源已带，覆盖已撤（v3.16.0）。 */
 .shell__nav :deep(.side-nav__item svg) {
   width: 16px;
   height: 16px;
-}
-.shell__nav :deep(.side-nav__list) {
-  gap: 4px;
 }
 /* 青鸾 logo 双版本切主题——口径照文档站 DocsSidebar（含实测教训：
    深色两半都要覆盖，显式属性与跟随系统缺一不可） */
@@ -328,7 +327,7 @@ onUnmounted(() => {
    页面 CSS（<img> 引入恒为黑），mask 让形状吃 background-color，
    颜色随块内文字色走，深浅一份素材。mini 收敛归坑位（方案乙拍板）：
    wrapper 自收 32 盒，本侧零 mini 规则；完整串在 title tooltip。
-   ⚠️ 框架 #foot 插槽随下个出号生效——在此之前本块不渲染。 */
+   #foot 插槽自 v3.16.0 起生效。 */
 .shell__brand-foot {
   display: flex;
   align-items: center;

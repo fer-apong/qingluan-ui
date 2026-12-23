@@ -9292,3 +9292,43 @@ z2/relative）。闸门：类名索引 850 + check exit=0。
 收起导航行与轨道项同色调；mini 态截图——形态钮图标与轨道图标同色。
 数值旁证：verText 与 title 均为单 v。闸门：类名索引 850 +
 check 中途因裸值红一次、回退后 exit=0。
+
+### admin 换钉教训入参考文档（npm git 依赖不重解析，2026-12-23）
+
+`DEVELOPMENT-ADMIN.md` §9 增补「换钉强制重装」程序：npm 对 git 依赖的
+tag→sha 由 package-lock 说了算，spec 变更不触发重解析（本轮实踩 spec
+已指 v3.16.0、锁里仍是 4d147cd；与 v3.11.x tag 重打事故同根因，二次
+踩坑）。程序三步：显式 `npm install <git-url>#tag` 强制重解析 → 核对
+node_modules 实际 version 与锁内 resolved sha → build 验证。
+
+### admin 真机走查收口 + 换钉教训入档 + 过期注释清退（2026-12-23）
+
+| 项 | 内容 |
+|---|---|
+| **三验收件全过** | ① 落款块：full 态 mark+名+版本双行链接公开仓（#f4f4f4，高 64 落底）；mini 态纯 mark + title tooltip，56×56 坑位居中。② mini 三件：小章 ✓；`side-nav__scroll` 计算 `scrollbar-width:none` ✓；6 个导航项图标轴心=项轴心=27.5 零偏差 ✓（admin 壳层形态钮在顶栏，侧栏内无形态钮，图标中轴落在轨道项上验）。③ 侧栏对比度四档全过 4.5 线：普通项 15.6 / 选中项 8.84（与上轮探针一致）/ 分组标题 5.95 / 落款 15.6；侧栏底 #191c1c 与拍板值一致 |
+| `docs-dev/DEVELOPMENT-ADMIN.md` | §9 增补「换钉强制重装」程序（npm git 依赖 tag→sha 由 lockfile 说了算，spec 变更不触发重解析；显式 install 强制重解析 → 核对 node_modules version 与锁内 resolved sha → build 验证）；§11 快照整节重写（12-12 旧账归 git log） |
+| `qingluan-admin/web/src/layouts/ShellLayout.vue` | 过期注释清退三处：「#foot 插槽生效前本块不渲染」两句改事实（v3.16.0 已生效且实测渲染）；gap 4px 覆盖删除（核 v3.16.0 框架源已带 `.side-nav__list{gap:4px}`，删后复验 listGap=4px 无回归）；图标 16px 覆盖经核 dist/CSS 确认框架侧栏无 16 档默认、仍承重，注释改现状 |
+| **观察项（非缺陷）** | ① Playwright 角色定位器可操作性等待在本站反复超时，hit-test 干净（elementFromPoint 命中按钮自身 svg），CUA 坐标路径全一次成功——仪器怪象记录，真机人工不受影响；② 真后端 8090 会话空闲超时按真实计时，走查轮间隔超窗即 401 统一出口踢回 `/login?redirect=…`，重登回跳正常——行为正确 |
+| **教训** | 子串匹配坑再现：`name:"登录"`（Playwright 默认子串）曾误中「退出登录」——可交互定位一律 exact 或用演示账号块；走查被后端会话超时打断时，验收证据要在掉线前取齐（本轮即如此，掉线只损失了「还原 full 态」一步） |
+
+### 折叠态记忆落码（storageKey opt-in，2026-12-23）
+
+12-22 裁定八（localStorage，机制不照抄 cookie）落码。
+
+| 文件 | 内容 |
+|---|---|
+| `src/vue/components/UiSideNav.vue` | 新 prop `storageKey`（opt-in，不传零存储读写、行为不变）：宽档（≥1024）内用户经 `toggleMode` 切出的 full / mini 写入该键；`apply()` 在宽档先读记忆再落默认——挂载（=刷新）与断点回宽档都恢复。窄档两态由断点接管，记忆不参与不写入；写只发生在用户 toggle 路径（机器 apply 不写，防 resize 把机器档盖成「用户偏好」）；读白名单只有 full/mini，脏值视为没记；SSR 与隐私模式 try/catch 吞掉（useTheme 同口径）。仅 responsive 态有意义（受控消费方自持状态）。toggleMode 注释补例外句：断点仍决定档位、偏好只在档位内生效 |
+| `docs/src/docs/DocsSidebar.vue` | 接线 `storage-key="ui-docs-sidenav-mode"`（键随 `ui-docs-lang` 惯例） |
+| `qingluan-admin/web/src/layouts/ShellLayout.vue` | 接线 `storage-key="ui-admin-sidenav-mode"`。⚠️ admin 钉发布包，框架改动随下个出号 + 换钉生效——本环只验 docs 壳 |
+| `src/vue/__tests__/side-nav.spec.ts` | +2 用例：宽档 toggle 写入 + 重挂载恢复 + 跨档往返恢复；不传键不读写、断点跨越仍重置偏好（原语义钉死）。happy-dom localStorage 是占位对象，照 v2-features.spec 惯例装最小 memoryStorage。15/15 绿 |
+| `docs-dev/components/side-nav.md` | responsive 节补记忆语义段 + ③ 属性表增 `storageKey` 行；`build-component-pages` 重生成（check 首跑抓欠同步，按病历修） |
+
+**复验（docs 壳真机，双方向）**：full → 点形态钮 → mini（类 + 存储
+`mini` + html 属性 + 栅格 56px 四证齐）→ 刷新 → mini 保持 ✓；切回
+full → 刷新 → full 保持（栅格 220）✓。首读 `navW:220` 与 mini 类
+并存的矛盾是滑块过渡中途读数（1200ms 等待落在动画窗口内），落定后
+四证齐——**过渡期读数不可作判定，等落定再量**。
+
+**消费链备忘**：docs 站 `@/vue` 别名直连框架源即改即验；admin 吃
+发布包，待出号链（下一版随 MultiSelect 档位小批一并出或单独出）
++ 换钉后在 admin 壳复验刷新保持。
