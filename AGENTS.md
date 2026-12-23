@@ -214,8 +214,10 @@
   + MultiSelect 尺寸档出号；发版快照并入发版提交，tag 双推公开仓。
   上一站 v3.16.0：2026-12-23 壳层观感批次发版。再上一站 v3.15.1：
   2026-12-21 对标批次 D1+A0+B 发版）。
-  admin 换钉 v3.17.0 与真机复验（折叠记忆 / 多选档）在链上待办。
-  公开
+  admin 已换钉 v3.17.0（强制重装三步程序：install + 实装/锁 sha 双核
+  + build 绿）；折叠记忆真机四拍全绿（mini 写入→刷新保持→full 写入
+  →刷新保持）；多选档工具行四件同档双读一致，数值见 CHANGELOG-DEV
+  当日条目。公开
   发布走 **导出制**：`scripts/export-public.mjs` 负责同步、提交与打
   tag，导到仓库外兄弟目录（默认 qingluan-ui）；双公开远端已推送
   （GitHub `fer-apong/qingluan-ui`、Gitee `D_apong/qingluan-ui`）；

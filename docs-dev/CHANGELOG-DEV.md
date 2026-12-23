@@ -9343,3 +9343,19 @@ full → 刷新 → full 保持（栅格 220）✓。首读 `navW:220` 与 mini 
 | `src/vue/__tests__/multi-select.spec.ts` | 新建 +2 用例（档位类投影；高度像素不在此量，归几何断言）。62 → 64 用例全绿 |
 | `docs-dev/components/multi-select.md` | ③ 属性表增 `size` 行；生成页重跑 |
 | `qingluan-admin/web/src/pages/UsersPage.vue` | 工具行四件同档转 sm：UiInput / UiSegmented 加 `size="sm"`、搜索钮加 `btn--sm`、UiMultiSelect 加 `size="sm"`——**多选件随下个出号 + 换钉才在 admin 生效**（钉 v3.16.0 无此 prop，现为惰性穿透），注释已记生效边界；admin build 绿（2.29s） |
+
+### admin 换钉 v3.17.0 + 真机复验收口（2026-12-23）
+
+- 换钉三步程序首次实战走完（§9 程序）：强制 install → 实装 3.17.0 +
+  锁内 resolved sha 6465209 双核 → build 绿（1.63s）。
+- 折叠记忆真机四拍全绿：收→写 mini→刷新保持→展→写 full→刷新保持
+  （键 `ui-admin-sidenav-mode`）；多选档工具行四件 32px 双读一致
+  （field/segmented/field/btn 同档，v3.17.0 size 档 admin 侧首次生效）。
+- **换钉后 dev server 必须重启（「缓存钉旧」族第三例）**：vite
+  optimizeDeps 预构建缓存钉旧包，新 prop 被当透明属性穿透
+  （storageKey undefined 实锤，runtime 探针抓到）——重启 --force
+  自愈。与 tag 重打 / npm git 依赖不重解析同根因：spec 变更不触发
+  重解析，tag→sha 由锁与预构建说了算。
+- 仪器教训补记：本会话工具回执漂移 9 例（重读灌水 / 零宽字符入路径
+  / 渲染层伪造调用），采信纪律实战有效——退出码 + 首读 + 短串双读
+  协议（两次一致才采信）+ 截图像素作证，零误判落地。
