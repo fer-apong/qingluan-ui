@@ -9332,3 +9332,14 @@ full → 刷新 → full 保持（栅格 220）✓。首读 `navW:220` 与 mini 
 **消费链备忘**：docs 站 `@/vue` 别名直连框架源即改即验；admin 吃
 发布包，待出号链（下一版随 MultiSelect 档位小批一并出或单独出）
 + 换钉后在 admin 壳复验刷新保持。
+
+### MultiSelect 尺寸档小批 + UsersPage 工具行同档（2026-12-23）
+
+| 文件 | 内容 |
+|---|---|
+| `src/vue/components/UiMultiSelect.vue` | 新 prop `size`（sm/md/lg，默认 md）：类投影到触发器（`select-trigger--sm/--lg`，md 不挂类保持 DOM 干净）。族规照 UiInput——同令牌同档同高（外接盒） |
+| `src/styles/components.css` | `.select-trigger--sm/--lg` 两块，落位在 wrap 变体之后（同特异度靠源序压 min-height）；圆角不另写（基准 `--radius-input` 已统一 8）；多选带 tag 属内容增长控件，档位 = 基准高只准单向增长 |
+| `scripts/geometry-fixture.html` | 32/40 两档各加 select-trigger 断言——机器实测 32 / 40 整数过 |
+| `src/vue/__tests__/multi-select.spec.ts` | 新建 +2 用例（档位类投影；高度像素不在此量，归几何断言）。62 → 64 用例全绿 |
+| `docs-dev/components/multi-select.md` | ③ 属性表增 `size` 行；生成页重跑 |
+| `qingluan-admin/web/src/pages/UsersPage.vue` | 工具行四件同档转 sm：UiInput / UiSegmented 加 `size="sm"`、搜索钮加 `btn--sm`、UiMultiSelect 加 `size="sm"`——**多选件随下个出号 + 换钉才在 admin 生效**（钉 v3.16.0 无此 prop，现为惰性穿透），注释已记生效边界；admin build 绿（2.29s） |

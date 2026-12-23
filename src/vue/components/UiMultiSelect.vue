@@ -11,7 +11,10 @@
       <UiPopover
         :id="id"
         class="select-trigger"
-        :class="{ 'input--error': Boolean(error) }"
+        :class="[
+          size !== 'md' ? `select-trigger--${size}` : '',
+          { 'input--error': Boolean(error) },
+        ]"
         role="dialog"
         :offset="8"
         as="div"
@@ -115,6 +118,9 @@ const props = withDefaults(
     placeholder?: string;
     /** 超过几个折叠成 +N */
     collapseAfter?: number;
+    /** 尺寸档：与 input / btn 同一组令牌，同档同高同圆角（外接盒）。
+     *  多选带 tag 属内容增长控件——档位是基准高，标签换行只准向上长。 */
+    size?: "sm" | "md" | "lg";
     /** 禁用 */
     disabled?: boolean;
   }>(),
@@ -127,6 +133,7 @@ const props = withDefaults(
     optional: false,
     placeholder: "",
     collapseAfter: 2,
+    size: "md",
     disabled: false,
   },
 );

@@ -441,6 +441,20 @@
 /* 触发器内部要能放下多个标签（多选下拉），所以不能是单行 nowrap */
 .select-trigger { gap: var(--space-1); flex-wrap: wrap; min-height: var(--control-h); height: auto; padding-top: 5px; padding-bottom: 5px; }
 
+/* 尺寸档 —— 与 input--sm / input--lg 同一组令牌（外接盒：同档同高
+   同圆角；圆角不用另写，基准 --radius-input 已随 v3.12 定标统一 8）。
+   规则必须落在上面的 wrap 变体之后：同特异度靠源序压住 min-height。
+   多选带 tag 属内容增长控件——档位是基准高，标签换行只准单向增长。 */
+.select-trigger--sm {
+  min-height: var(--control-h-sm);
+  padding-left: var(--control-px-sm);
+}
+.select-trigger--lg {
+  min-height: var(--control-h-lg);
+  padding-left: var(--control-px-lg);
+  font-size: var(--fs-body);
+}
+
 /* 面板里的勾选块（多选下拉） */
 .select-trigger .tag { margin: 0; }
 

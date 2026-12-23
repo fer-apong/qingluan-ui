@@ -81,6 +81,11 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
+- **2026-12-23 MultiSelect 尺寸档小批**：UiMultiSelect 新 `size`
+  sm/md/lg（族规同 input：同令牌同档同高；几何断言 +2 进链，实测
+  32/40 整数）；UsersPage 工具行四件同档转 sm——多选件随下个出号 +
+  换钉在 admin 生效（现为惰性穿透，注释记了边界），admin build 绿。
+  测试 +2（64 全绿）、组件页与类名索引重生成、check 绿。
 - **2026-12-23 折叠态记忆落码（12-22 裁定八兑现）**：UiSideNav 新
   opt-in prop `storageKey`——宽档用户切出的 full / mini 记入
   localStorage，刷新与断点回宽档都恢复；窄档归断点、写只在用户
