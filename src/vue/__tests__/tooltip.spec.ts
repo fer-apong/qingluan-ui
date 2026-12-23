@@ -196,3 +196,71 @@ describe("UiTooltip 可访问性", () => {
     expect(trigger.attributes("aria-describedby")).toBe("own-hint");
   });
 });
+
+describe("UiTooltip 触摸（欠账 #6 补课）", () => {
+  /* 不赌 happy-dom 的 PointerEvent 构造器：手派 Event 补 pointerType，
+     DOM 实现无关 —— 组件里只读 e.pointerType 与 e.target。 */
+  function pointerdownOn(el: Element, pointerType: string): void {
+    const event = new Event("pointerdown", { bubbles: true });
+    Object.defineProperty(event, "pointerType", { value: pointerType });
+    el.dispatchEvent(event);
+  }
+
+  it("触摸点按开提示（iOS 不合成 hover/focus，这是唯一入口）", async () => {
+    const wrapper = mountTip();
+    pointerdownOn(wrapper.get(".trigger").element, "touch");
+    await settle();
+    expect(tipInBody()).not.toBeNull();
+  });
+
+  it("再点收", async () => {
+    const wrapper = mountTip();
+    const trigger = wrapper.get(".trigger").element;
+    pointerdownOn(trigger, "touch");
+    await settle();
+    pointerdownOn(trigger, "touch");
+    await settle();
+    expect(tipInBody()).toBeNull();
+  });
+
+  it("点外面收（面板 pointer-events:none，点它=点穿，目标在外）", async () => {
+    const wrapper = mountTip();
+    pointerdownOn(wrapper.get(".trigger").element, "touch");
+    await settle();
+    pointerdownOn(document.body, "touch");
+    await settle();
+    expect(tipInBody()).toBeNull();
+  });
+
+  it("鼠标 pointerdown 不参与开合（混合设备鼠标路径一字不动）", async () => {
+    const wrapper = mountTip();
+    pointerdownOn(wrapper.get(".trigger").element, "mouse");
+    await settle();
+    expect(tipInBody()).toBeNull();
+  });
+
+  it("触摸开的提示 Esc 也能收（closeAll 漏清 touched 就会卡死在这）", async () => {
+    const wrapper = mountTip();
+    pointerdownOn(wrapper.get(".trigger").element, "touch");
+    await settle();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await settle();
+    expect(tipInBody()).toBeNull();
+  });
+});
+
+describe("UiTooltip 箭头（对齐参考站带箭头形态）", () => {
+  it("默认带箭头：泡体内渲染菱形箭头元素", async () => {
+    const wrapper = mountTip();
+    await wrapper.get(".trigger").trigger("focusin");
+    await settle();
+    expect(tipInBody()?.querySelector(".tooltip__arrow")).not.toBeNull();
+  });
+
+  it("data-side 标最终侧（flip 后），箭头按侧贴缘", async () => {
+    const wrapper = mountTip({ placement: "bottom" });
+    await wrapper.get(".trigger").trigger("focusin");
+    await settle();
+    expect(tipInBody()?.getAttribute("data-side")).toBe("bottom");
+  });
+});

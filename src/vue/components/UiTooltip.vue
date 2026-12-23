@@ -6,6 +6,7 @@
     @mouseleave="hideHover"
     @focusin="showNow"
     @focusout="hideFocus"
+    @pointerdown="onTriggerPointerdown"
   >
     <slot />
   </span>
@@ -17,8 +18,10 @@
       ref="floatingEl"
       class="tooltip"
       role="tooltip"
+      :data-side="side"
       :style="floatingStyles"
     >
+      <span ref="arrowEl" class="tooltip__arrow" aria-hidden="true"></span>
       <slot name="content">{{ content }}</slot>
     </div>
   </Teleport>
@@ -26,7 +29,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onUpdated, ref, useId, watch } from "vue";
-import { autoUpdate, flip, offset, shift, useFloating } from "@floating-ui/vue";
+import { autoUpdate, arrow, flip, offset, shift, useFloating } from "@floating-ui/vue";
 
 /* ============================================================
    UiTooltip —— 文字提示
@@ -70,6 +73,7 @@ const props = withDefaults(
 
 const referenceEl = ref<HTMLElement | null>(null);
 const floatingEl = ref<HTMLElement | null>(null);
+const arrowEl = ref<HTMLElement | null>(null);
 const tooltipId = useId();
 
 /* 悬停与聚焦各记一份状态，显示条件是「任一成立」。
@@ -77,16 +81,24 @@ const tooltipId = useId();
    反过来聚焦时把鼠标移开又会把提示收走 —— 键盘用户刚 Tab 过来就没了。 */
 const hovered = ref(false);
 const focused = ref(false);
-const open = computed(() => hovered.value || focused.value);
+const touched = ref(false);
+const open = computed(() => hovered.value || focused.value || touched.value);
 
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 const placement = computed(() => (props.placement === "auto" ? "top" : props.placement));
 
-const { floatingStyles } = useFloating(referenceEl, floatingEl, {
+const { floatingStyles, placement: side } = useFloating(referenceEl, floatingEl, {
   placement,
   whileElementsMounted: autoUpdate,
-  middleware: [offset(props.offset), flip({ padding: 8 }), shift({ padding: 8 })],
+  /* getter 形态：arrowEl 在浮层 v-if 渲染后才有值 —— getter 让中间件
+     随 ref 重算；arrow 对 null 元素优雅跳过，挂载后自动生效。 */
+  middleware: () => [
+    offset(props.offset),
+    flip({ padding: 8 }),
+    shift({ padding: 8 }),
+    arrow({ element: arrowEl.value }),
+  ],
 });
 
 function clearTimer(): void {
@@ -114,6 +126,22 @@ function showNow(): void {
   focused.value = true;
 }
 
+/** 触摸用：点按开，再点收。触屏没有 hover —— iOS 上点按按钮
+    根本不合成 hover/focus 事件，现有两条路径一条都走不通（欠账 #6）。
+    只认 touch/pen 指针，鼠标路径一字不动。不用 preventDefault：
+    合成鼠标事件全是幂等 no-op（open 已真则 showNow/hideHover 都不改
+    状态），滚动与触发器自身的点击语义零风险。 */
+function onTriggerPointerdown(e: PointerEvent): void {
+  if (e.pointerType === "mouse") return;
+  if (open.value) {
+    closeAll();
+  } else {
+    clearTimer();
+    attachDescription();
+    touched.value = true;
+  }
+}
+
 function hideHover(): void {
   clearTimer();
   hovered.value = false;
@@ -128,6 +156,7 @@ function closeAll(): void {
   clearTimer();
   hovered.value = false;
   focused.value = false;
+  touched.value = false;
 }
 
 /* ---------- 把 aria-describedby 挂到真正的触发元素上 ----------
@@ -185,13 +214,25 @@ function onKeydown(event: KeyboardEvent): void {
   if (event.key === "Escape") closeAll();
 }
 
+/* 外部点收：面板 pointer-events:none，点它=点穿到底下的元素 ——
+   事件目标永远不会落在面板里，所以只查触发器；触发器上的点按
+   走 toggle（同一事件先到 span 的 handler，这里 contains 命中跳过）。 */
+function onDocPointerdown(e: PointerEvent): void {
+  if (e.pointerType === "mouse") return;
+  if (!open.value) return;
+  if (referenceEl.value?.contains(e.target as Node)) return;
+  touched.value = false;
+}
+
 watch(open, (value) => {
   /* 打开时描述已在 showSoon / showNow 里同步挂好，这里只管收尾 */
   if (value) {
     document.addEventListener("keydown", onKeydown);
+    document.addEventListener("pointerdown", onDocPointerdown);
   } else {
     detachDescription();
     document.removeEventListener("keydown", onKeydown);
+    document.removeEventListener("pointerdown", onDocPointerdown);
   }
 });
 
@@ -199,5 +240,6 @@ onBeforeUnmount(() => {
   clearTimer();
   detachDescription();
   document.removeEventListener("keydown", onKeydown);
+  document.removeEventListener("pointerdown", onDocPointerdown);
 });
 </script>

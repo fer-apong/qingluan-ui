@@ -9359,3 +9359,30 @@ full → 刷新 → full 保持（栅格 220）✓。首读 `navW:220` 与 mini 
 - 仪器教训补记：本会话工具回执漂移 9 例（重读灌水 / 零宽字符入路径
   / 渲染层伪造调用），采信纪律实战有效——退出码 + 首读 + 短串双读
   协议（两次一致才采信）+ 截图像素作证，零误判落地。
+
+### tooltip 补课三件（欠账 #6 闭环，2026-12-23）
+
+12-22 记账第一项落地：触摸触发 + 内容排版 + 箭头，一批三件。
+
+| 件 | 内容 |
+|---|---|
+| **触摸触发** | `pointerdown`（touch/pen）点按开 / 再点收 / 点外面收；iOS 不合成 hover/focus，这是唯一入口。**不用 preventDefault**——合成鼠标事件全是幂等 no-op，滚动与触发器自身点击语义零风险。外部点收挂 watch(open)（与 Esc 同模式增删）；面板 pointer-events:none → 点它=点穿，目标永不在面板里，只查触发器 contains。`touched` 第三状态进 open 计算式；closeAll 清三个（Esc 收触摸开的提示由 spec 钉死） |
+| **箭头** | 对齐参考站带箭头形态：10px 方块 rotate(45°) 成菱形、`background: inherit` 与泡体同深无缝、`data-side` 四边贴缘（±4px 探出约 6px 指着触发器）。floating-ui `arrow` 中间件 + **getter 形态 middleware**——arrowEl 在 v-if 渲染后才有值，getter 随 ref 重算（arrow 对 null 元素优雅跳过）；`placement: side` 解构绑 `:data-side`（flip 后最终侧） |
+| **内容排版** | 欠账 #6 后半：`#content` 插槽可放结构化内容，排版归组件——p/ul/ol 边距归零（UA 默认边距撑破紧凑泡体）、列表左对齐（泡体居中排版，列表居中没法读）、kbd/code 小样归组件（描边+等宽+键帽底 2px）。demo 的 .tdemo__kbd 退役（组件接管，demo 反而变简单） |
+
+**spec +7（16/16 绿）**：触摸五拍（点按开 / 再点收 / 点外收 / 鼠标 pointerdown
+不动 / **Esc 收触摸开的**——closeAll 漏清 touched 的回归防线）+ 箭头两拍
+（存在性 + data-side=flip 后最终侧）。事件构造不赌 happy-dom 的
+PointerEvent——手派 Event 补 pointerType，DOM 无关。
+
+**组件页**：① 外观箭头句 / ④ 排版归组件 + demo 简化 / ⑤ 触摸两则
+（**瞬态不变**——关键信息依旧不能只放提示里；链接触发器点按仍走链接）/
+⑥ 触摸行 + 箭头行 + 受控开关三源。
+
+**像素验证（docs 站双拍）**：top → 箭头泡下缘指下 ✓；right → 箭头泡左缘
+指左 ✓（`ARROW-LEFT -4px` 数据与截图互证）；同深无缝、居中对准触发器。
+
+**仪器**：漂移累计 11 例（新增形态：**伪造读码结果**——UiTooltip
+「现状吃透」整段汇报系漂移碎片拼接，已撤回；三通道双读重建后采信）。
+原子探针 + 短串双读 + git diff 仲裁（回执层漂移 12 例中 git diff 通道
+零漂移——此后一切以 git diff 为准，回执只看 exit code）。
