@@ -24,6 +24,25 @@
       <img class="sidebar-logo" :src="logoNormal" :alt="t('brand.logoAlt')" />
       <img class="sidebar-logo sidebar-logo--inverse" :src="logoInverse" alt="" aria-hidden="true" />
     </template>
+    <template #foot>
+      <!-- 平台落款块（裁定四 dogfood）：mark + 名 + 版本，整块链接公开仓。
+           链接单一配置点（REPO_URL）。mini 收敛归坑位（方案乙·修正机制）：
+           本侧零 mini 规则，完整串在 title tooltip。 -->
+      <a
+        class="docs-sidebar__foot"
+        :href="REPO_URL"
+        target="_blank"
+        rel="noopener noreferrer"
+        :title="`${t('brand.name')} ${VERSION}`"
+      >
+        <span class="side-nav__foot-mark docs-sidebar__foot-mark" aria-hidden="true"></span>
+        <span class="docs-sidebar__foot-col">
+          <span class="docs-sidebar__foot-text">{{ t("brand.name") }}</span>
+          <!-- VERSION 自带 v（检查器固化的格式），这里不得再加前缀 -->
+          <span class="docs-sidebar__foot-ver">{{ VERSION }}</span>
+        </span>
+      </a>
+    </template>
   </UiSideNav>
 </template>
 
@@ -32,8 +51,12 @@ import { computed, nextTick, ref, watch } from "vue";
 import { UiSideNav } from "@/vue";
 import { NAV_LINKS } from "./site";
 import { COMPONENT_NAV } from "./component-nav";
+import { VERSION } from "./site";
 import logoNormal from "../../demo/qingluan-logo.svg";
 import logoInverse from "../../demo/qingluan-logo-inverse.svg";
+
+/* 平台落款链接（裁定四 dogfood）：单一配置点——演示站上线后改这一处。 */
+const REPO_URL = "https://github.com/fer-apong/qingluan-ui";
 import {
   currentFile,
   drawerOpen,
@@ -205,5 +228,7 @@ const groups = computed(() =>
       display: block;
     }
   }
+  /* 落款块的皮肤在 docs/docs.css（站点约定：文档站类名落中央表，
+     SFC scoped 块检查器看不见——四类无 home 的走查就是这么抓的）。 */
 }
 </style>

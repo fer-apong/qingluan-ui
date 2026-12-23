@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 848
+    "total": 850
   },
   "groups": [
     {
@@ -4814,7 +4814,7 @@
           "name": "side-nav__item--active",
           "selector": ".side-nav__item--active",
           "kind": "组件",
-          "note": "v3.12 定标：36→32，shadcn h-8 密度对齐",
+          "note": "v3.12 定标：shadcn h-8 = 32px 密度对齐（satnaing 站实测确认）",
           "file": "components-structure.css"
         },
         {
@@ -4843,6 +4843,13 @@
           "selector": ".side-nav--glide .side-nav__scroll",
           "kind": "组件",
           "note": "滑块家族（SideNav）：滑行胶囊挂在 .side-nav__scroll 里，随内容滚动。机制与三态规约见 useGlide 顶部注释；仅 JS 挂载后启用（--glide 类由组件加上）。⚠️ 静止态样式一字不动：--active 的浅染底、悬停重刷全部原样保留（对比度可算、a11y 零回归），胶囊只在滑行途中可见、到位后与选中底 1:1 重合 —— 它是「移动的选中态」，不是第二份选中样式。胶囊底与选中底同为 --surface-tint-2。层序：胶囊 z1 掠过别的项上方，各项内容（图标 / 文字 / 角标）z2 浮在胶囊上 —— 滑行途中文字不被盖住。",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "side-nav__flyout",
+          "selector": ".side-nav--glide .side-nav__flyout.side-nav__item--active > *",
+          "kind": "组件",
+          "note": "mini 选中分支的浮层触发器：按钮只有 side-nav__flyout + side-nav__item--active 两个类名，没有 side-nav__item——上面的z2 抬升罩不住它，图标被 z1 不透明胶囊整体压住（计算色 / 命中矩形全部正常，唯独被盖住；胶囊 pointer-events:none 令命中测试永远探不到自己，2026-12-23 四轮探针全被这一个属性骗过——层叠问题只有层叠判定和像素能作证）。口径与「各项内容 z2 浮在胶囊上」同一条契约。",
           "file": "components-structure.css"
         },
         {
@@ -4902,17 +4909,10 @@
           "file": "components-structure.css"
         },
         {
-          "name": "side-nav__flyout",
-          "selector": "button.side-nav__flyout",
-          "kind": "组件",
-          "note": "⚠️ UiPopover 把 class 透传给它自己的 <button>，所以 .side-nav__flyout 落在**按钮**上而不是浮层面板。不显式清掉浏览器默认样式，这一格就是一个带 2px outset 边框的原生按钮 —— 视觉上像多出来的方块。（mini 模式下曾因此出现「多一个图标」：父项一个、这个按钮一个。）",
-          "file": "components-structure.css"
-        },
-        {
           "name": "side-nav__flyout-title",
           "selector": ".side-nav__flyout-title",
           "kind": "组件",
-          "note": "mini 下当前页在这个分组里：触发器自己带选中底。⚠️ 必须写在 button.side-nav__flyout 之后并带上 button 前缀 —— 通用 .side-nav__item--active 是 (0,1,0)，而 button.side-nav__flyout 是 (0,1,1)，后者会把底色改回 transparent，选中态整个消失。hover 同理：不显式写 hover，选中块一悬停就退回普通底色。",
+          "note": "选中底必须配齐到内层：.side-nav__flyout-trigger 自己有color: var(--text-secondary)（上 1039），把按钮层的 on-tint 继承拦腰截断——图标灰 on 浅染底撞色，胶囊盖上后图标「隐身」（2026-12-23 走查实测）。12-18 角标白团事件的同构教训：铺了选中底，行内所有自配色一律让位 on-tint。",
           "file": "components-structure.css"
         },
         {
@@ -4965,17 +4965,31 @@
           "file": "components-structure.css"
         },
         {
+          "name": "side-nav__foot-brand",
+          "selector": ".side-nav__foot-brand",
+          "kind": "组件",
+          "note": "底部落款插槽（裁定四；机制对标参考站 2026-12-22 存档）坑位 = flex column · gap-2 · p-2，无上边线（与「组内无线」同语言）。收敛 = 纯轨道裁切：块体自定形（w-full · h-12 · p-2 · overflow-hidden · mark-first，皮肤归使用方），mini 态轨道收窄后文字自然裁净—— 零 mini 规则、零状态切换。参考站实测：块体两态自身零变化（h-48/p-8/overflow-hidden 恒定），收起全靠 sidebar overflow hidden。⚠️ 层序教训（走查实证）：@layer demo 声明在框架层之后——层序 > 特异性，皮肤会压过坑位几何；故坑位不与皮肤竞赛，几何类声明（padding/width）在皮肤里限定 full 态或零声明。",
+          "file": "components-structure.css"
+        },
+        {
+          "name": "side-nav__foot-mark",
+          "selector": ".side-nav--mini .side-nav__foot-mark",
+          "kind": "组件",
+          "note": "mark-first 约定：首个子盒是标识，其余（名/版本列）mini 一律不显示",
+          "file": "components-structure.css"
+        },
+        {
           "name": "side-nav__mode-btn",
           "selector": ".side-nav__mode-btn",
           "kind": "组件",
-          "note": "底部形态切换",
+          "note": "mark-first 约定：首个子盒是标识，其余（名/版本列）mini 一律不显示",
           "file": "components-structure.css"
         },
         {
           "name": "side-nav__mode-text",
           "selector": ".side-nav__mode-text",
           "kind": "组件",
-          "note": "文字独占整行、真正居中。⚠️ 不要用 flex + gap + justify-content: center —— 那样居中的是「图标 + 间隙 + 文字」这个整体，文字本身会偏右 14px （实测按钮中心 110，文字中心 124）。图标改用绝对定位到左侧。",
+          "note": "mini：文字退场后图标从「钉左」改「钉中」——轨道图标全员中轴，形态钮独钉左会错位 5.5px（2026-12-23 走查实测：钮心 27.5 / 图标心 22）。",
           "file": "components-structure.css"
         },
         {

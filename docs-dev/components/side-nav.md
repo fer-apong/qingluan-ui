@@ -453,6 +453,7 @@ interface SideNavGroup {
 |---|---|---|
 | `#brand` | 品牌区整块（通常是一张 logo 图） | `brand` 文字与默认色块 |
 | `#brand-compact` | `mini` 形态的方形标识 | 只在 `mini` 生效；不传则继续用 `#brand` |
+| `#foot` | 底部固定落款区（品牌落款、版本号） | 无替换——滚动区外新增的坑位，不传则不渲染 |
 
 品牌区换成用户自己的 logo。两种常见形式，用 `#brand` 整块替换，
 而不是拿 `UiIcon` 加文字拼一个近似物。
@@ -694,6 +695,62 @@ const groups: SideNavGroup[] = [
   两个都给；只打算用一种时就用 `#brand`。
 - **不需要写 `v-if="mode === 'mini'"`。** 组件的形态切换已经覆盖了这个判断；
   自己再判一次会和 `mode` 形成两份真相，形态按钮切换时就对不上了。
+
+### 底部落款区（#foot）
+
+滚动区之外、固定不滚的底部块——放平台落款、版本号这类「恒定但次要」
+的内容。壳层给坑位（flex 列容器 · gap-2 · p-2 · 无线）与 mini 收敛，
+块体样式归使用方。演示里形态切换钮与落款块**共存**——mini 态两者
+同一条中轴线（轨道中轴 28）。
+
+<!-- demo-layout: stack -->
+<!-- demo: side-nav-foot-slot -->
+
+```vue
+<UiSideNav :groups="groups" :active-id="active">
+  <template #foot>
+    <a class="brand-foot" href="https://example.com" target="_blank" rel="noopener noreferrer" title="示例平台 v1.0.0">
+      <span class="side-nav__foot-mark brand-foot__mark" aria-hidden="true"></span>
+      <span class="brand-foot__col">
+        <span class="brand-foot__text">示例平台</span>
+        <span class="brand-foot__ver">v1.0.0</span>
+      </span>
+    </a>
+  </template>
+</UiSideNav>
+```
+
+```css
+/* 不是框架自带的类，是这一页示例自己的（.side-nav__foot-mark 除外——
+   那是框架约定类，管 mini 收敛，与自家类并存） */
+.brand-foot { display: flex; align-items: center; gap: 8px; width: 100%; height: 48px; padding: 8px; border-radius: 8px; overflow: hidden; color: var(--text-sidebar); text-decoration: none; }
+.brand-foot__col { display: grid; flex: 1; min-width: 0; }
+.brand-foot__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brand-foot__ver { color: var(--text-sidebar-faint); font-size: var(--fs-xs); }
+.brand-foot__mark { flex: none; background-color: currentColor;
+  -webkit-mask: url("/logo-mark-inverse.svg") center / contain no-repeat;
+  mask: url("/logo-mark-inverse.svg") center / contain no-repeat; }
+```
+
+- **块体自定形（48 高 · p-2 · overflow-hidden · mark-first）**：48 高与
+  参考站 lg 档同款；overflow-hidden 是 mini 收敛的前提——窄轨道把块体
+  裁到只剩 mark，文字自然消失，**零 mini 规则、零状态切换**（参考站
+  实测：块体两态自身零变化，收起全靠 sidebar overflow hidden）。
+- **两行右列**：上行名称（truncate）、下行版本（xs · faint）——版本号
+  的可见消费点落在落款块，别处不再重复。
+- **mark 挂约定类 `.side-nav__foot-mark`**（与自家类并存）：full 尺寸归
+  使用方（推荐 32），**mini 收 24×24 归框架单一实现**——使用方不写
+  任何 mini 规则。
+- **单色 mark 用 mask + `currentColor`**：外链 SVG 里的 `currentColor`
+  不继承页面 CSS——`<img>` 引入的反色版恒为黑；mask 让形状吃
+  `background-color: currentColor`，颜色随块内文字色走，深浅一份素材。
+- **完整串放 `title` tooltip**：mini 下名与版本被裁净，悬停可见全文。
+- **坑位不管皮肤**：定位与 mini 收敛归框架；底色、字色、悬停态归
+  使用方。
+- **⚠️ 层序教训（走查实证）**：`@layer demo` 声明在框架层之后——
+  **层序 > 特异性**，同特异的皮肤规则会按层序压过坑位几何。皮肤里
+  与几何相关的声明（padding/width/height）限定 full 态或零声明，
+  mini 态与坑位几何零竞争。
 
 ## ⑤ 边界
 

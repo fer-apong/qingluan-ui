@@ -9146,3 +9146,149 @@ shadcn-admin 浅深两态实拍为底座；本档为裁定七唯一出处，§14
 
 - **vue-tsc 不报模板 v-model 写 computed**：本地 ref 换 computed 后，模板 4 处 `v-model` 直绑 computed——类型全绿但运行时静默失败（输入框打不进字、筛选写不进 URL）。jsconf 直读 + 运行时行为才暴露；已改受控绑定（`:model-value` + `@update:model-value`）。此类检查 vue-tsc 无覆盖
 - **Edit 工具回执 ≠ 落盘事实**：一次 Edit 报「not found」但内容实际落盘（git diff 证实）、一次「成功」但锚错位——本会话工具回执双向失真，仲裁只认 git diff + 编译器 + 构建三通道
+
+---
+
+## 2026-12-22 · 对标融合与壳层形态裁定（纯裁定轮 + 青鸾方形 mark 修毕）
+
+**依据存档**：[`archive/2026-12-22-对标融合与壳层形态裁定.md`](archive/2026-12-22-对标融合与壳层形态裁定.md)
+
+### 新增
+
+| 文档 | 作用 |
+|---|---|
+| `docs-dev/archive/2026-12-22-对标融合与壳层形态裁定.md` | shadcn-admin 重做全对标（参考仓源码逐行 + 演示站实测双源互证）后的裁定唯一出处：对比度一行 / 工具行小档 / 子树不加线 / 品牌双区制 / admin 页脚清退 / 顶栏线清退 / tooltip 补课 / ⌘K 立项 / 折叠态记忆；含壳层观感批次序与验收标准 |
+
+### 修改
+
+| 文件 | 内容 |
+|---|---|
+| `AGENTS.md` §5 | 快照条目 + 壳层观感批次待办（按「数值与令牌名属 DEVELOPMENT.md」规矩只留指针——初版带值被 check-docs-truth 点名后已改，本轮检查器执法正确） |
+| `qingluan-admin/web/public/QingLuan-logo-square.svg` | 青鸾方形 mark 修毕：去 7 条与蓝层 d 重复的冗余白层（导出事故——白层后置把蓝层完全盖住，原「彩版」实际渲染为白鸟、白底不可见），viewBox 方形化 92×92；浏览器渲染实测 7 层渐变蓝各 ×1 |
+| `qingluan-admin/web/public/QingLuan-logo-square-inverse.svg` | 反色版重建：与彩版同几何 + 根 `currentColor` 单色（原文件与彩版渲染完全相同——反色版此前从未真正存在过）；深浅两态一份素材 |
+
+### 壳层观感批次 · 步骤②（对比度一行，裁定一落地）
+
+| 文件 | 内容 |
+|---|---|
+| `src/styles/tokens.css` | `--text-sidebar` 引用 secondary→body：侧栏项文字 = 可点正文（浅 5.1:1→14.4:1、深 9.8:1→12.3:1，对齐参考站全对比语言）；令牌族注释补对标出处。悬停/选中层级不变（strong 仍 heading、选中仍 tint-2/on-tint 配对） |
+
+### 壳层观感批次 · 走查二轮 + 演示补课（同日）
+
+| 文件 | 内容 |
+|---|---|
+| `src/styles/tokens.css` | **走查定档**：`--text-sidebar` 默认档 body→heading（维护者真机走查拍板「背景保留、文字趋黑趋白」；浅 ≈18.5:1 / 深 ≈15.5:1）；悬停文字信号退为仅底色 = 参考站同语言，strong 留稳定别名 |
+| `src/vue/components/UiSideNav.vue` + `src/styles/components-structure.css` | 落款块与形态钮间距 16→8px（钮自带 padding 兜底）；无钮消费方由 `--solo` 条件自给 top 间距（admin 场景） |
+| `docs/src/docs/demos/DemoSideNav.vue` + `demos/index.ts` + `docs/demo/components.css` | 补 `side-nav-foot-slot` 演示岛：show-mode-toggle 与 #foot **共存** = 冲突解法验收件（full/mini 两态；mask + currentColor 口径，资产 docs/demo/logo-mark.svg） |
+| `docs/src/docs/demos/DemoDataTable.vue` + `docs-dev/components/data-table.md` | 工具行小档化（裁定二）：md 约定升「三件事」（槽内控件 `--sm`/32，36 档留给页面级主动作）；两个演示变体的工具行 input 跟 `input--sm`（doc-demo 同款） |
+| `docs/docs.css` | TOC 两行（走查拍板）：链接 secondary→**body**（12px 小字 5.3→14:1，模糊感根因）；hover no-op 修复 secondary→**heading**（原规则同值零反馈） |
+| `src/styles/components-structure.css` + `docs/demo/components.css` + `qingluan-admin/.../ShellLayout.vue` | **方案乙落地（拍板）**：mini 收敛归坑位——wrapper 自收 32 盒（与品牌区 mini 容器同尺寸，存档 mini 规格原文）、一级子盒 padding 归零居中、mark-first 文字盒外裁净；admin/demo 两处消费方 mini 规则退役（契约复制归零），md 契约改口 |
+| `qingluan-admin/.../ShellLayout.vue` + `docs/src/docs/demos/DemoBlockShell.vue` | **⑤ 顶栏线清退（裁定六）**：admin 壳与外壳演示块的常驻底线拆除——内滚范式顶栏永不滚动、无需条件信号，分界靠高度带自身 |
+| `docs/src/docs/demos/DemoBlockShell.vue` + `docs/block-shell.html` | **裁定五文档侧补齐（移植纪律拍板 2026-12-22）**：外壳演示块页脚清退（版本串迁落款块的口径进演示）——先文档站落实、走查过、再整体移植 admin |
+| `docs/src/docs/main.ts` + `DocsFooter.vue`（删） + `docs/docs.css` | **裁定五文档站本体落地**：常驻底部状态栏拆除（挂载点/组件文件/footer-h 垫底全清，回顶按钮下缘不再垫高）；版本消费点迁 DocsSidebar #foot 落款块——文档站的版本可见消费点自此唯一。vite 注入的空挂载点暂留（display:contents 零渲染，随下批清） |
+| `docs/src/docs/DocsSidebar.vue` | **dogfood 落款块**：mark（mask，资产 docs/demo/qingluan-logo-square-inverse.svg，url 大小写对齐磁盘实况）+ 青鸾UI + v{site.ts VERSION 单一真源}；链接 GitHub（REPO_URL 单一配置点）；mini 收敛零本侧规则（方案乙：坑位 32 盒管收敛） |
+| `docs/src/docs/DocsToolbar.vue` + `docs/docs.css` | **裁定六文档站本体落地**：sticky 工具条常驻线拆除——文档站是页滚动+底穿范式（与 admin 内滚的"免信号"不同），常驻线换滚动条件信号（>10px 写 html[data-docs-scrolled]；浅=--shadow-xs 投影 / 深=内嵌白线） |
+| `src/styles/components-structure.css` + `src/vue/components/UiSideNav.vue` | **落款块契约 v2（机制转向，对标实测）**：参考站两态量测——块体自身零变化（h-48/p-8/overflow-hidden 恒定），收起全靠 sidebar overflow-hidden 裁切。坑位改 flex 列容器（gap-2/p-2/无线），删除 solo 条件、mini 32 盒定高、`> *` padding 三组旧机制；**mini 收敛 = 纯轨道裁切，零 mini 规则、零状态切换**。新增约定类 `.side-nav__foot-mark`（与使用方类并存）：full 尺寸归使用方（推荐 32）、mini 收 24×24 归框架单一实现 |
+| `docs/src/docs/demos/DemoSideNav.vue` + `docs/demo/components.css` + `docs/src/docs/DocsSidebar.vue` + `docs/docs.css` + `qingluan-admin/.../ShellLayout.vue` | **两行制 ×3 + 约定类挂接 ×3 + 尺寸让权 ×3**：块体右列改 grid 两行（上行名 truncate / 下行版本 xs·faint）——版本可见消费点唯一化；mark 挂约定类，自家规则不再写 width/height（层序教训：@layer demo 按层序压框架层，mini 态皮肤与坑位几何零竞争）；docs.css 假回执塞入的重复 __text 组清理；md 契约 v2（两行制/约定类/mini 语法/层序警告） |
+| `docs-dev/components/side-nav.md` | #foot 小节挂 demo marker；示例代码补 title tooltip 与 hover 底色（与演示岛同款） |
+
+### 壳层观感批次 · 走查三轮修复（mini 横滚条 + 滑块冻死，2026-12-22）
+
+**现象**（维护者真机视频 + 本机复现）：mini 化后滚动区出横向滚动条、
+选中胶囊裁成半截青块贴在左缘、图标列与底部开关/落款块中轴错开 5.5px。
+**取证**：收起过程采样——对照观察器 25 次点火、胶囊 0 次重测（冻在
+full 几何 201px；45px 滚动区横向溢出 160px = 滚动条 + 半截青块）。
+
+| 文件 | 内容 |
+|---|---|
+| `src/vue/composables/useGlide.ts` | **根因修复**：目标查找抽 `findTarget`（按优先级试选择器、跳过不可见命中），`move()` 与 ResizeObserver 共用——此前 RO 硬编码第一条选择器，mini 化把叶子重构进浮层后栏内查无 `[aria-current="page"]`，观察器每次空转（`move()` 本有兜底链，RO 没有）；副修：move() 目标存在但不可见时从「退场」改为「落给下一条选择器」（与 mini 浮层触发器设计一致） |
+| `src/styles/components-structure.css` | mini 态隐藏轨道滚动条（对标参考站 icon 态）：纵向滚动条吃掉 11px 内容宽，图标列按剩宽居中（中轴 22.5）与开关/落款按整条居中（28）错开——隐藏后内容宽回满 48，三心一线；横滚条在 mini 亦无从显示 |
+
+**复验**（强刷真机采样）：胶囊全程跟手（t=127ms 已收到 71.2 → 终态
+47.5 落位图标项）、hBar 全程 false、三心一线 27.5/27.5/28；演示岛
+滑行回归正常（点第二项 y 711.8→832.8 平滑滑行）。闸门：类名索引
+850 + check exit=0。⚠️ 使用方浏览器需强刷一次（#24：@import 子资源
+强缓存——此前走查见「落款块文字未藏」属旧缓存，非代码缺陷）。
+
+### 壳层观感批次 · 走查四轮修复（mini 形态钮图标不居中，2026-12-23）
+
+**现象**（维护者 DevTools 截图定位）：mini 态形态钮图标趴左缘，与
+轨道图标中轴错位 5.5px，且比轨道图标大一圈。根因：形态钮按展开态
+设计——block 容器 + 文字居中 + 图标绝对定位钉左（`left: 8px`，防
+「图标+间隙+文字」整体居中把文字带偏 14px 的成例）；mini 下文字
+退场，图标仍钉在原地。上轮 mini 规则只覆盖了 `foot-brand` 容器，
+形态钮在 `side-nav__foot` 容器漏网。
+
+| 文件 | 内容 |
+|---|---|
+| `src/styles/components-structure.css` | mini 态形态钮图标改中轴锚定（`left: 50%` + `translate(-50%,-50%)`）——与宽度无关的锚定，供坑位宽度各异的消费方复用 |
+| `src/vue/components/UiSideNav.vue` | 形态钮图标 20→16（对齐轨道图标 / shadcn size-4；上轮 20→16 清扫只扫了菜单项漏了本钮），模板处补注 |
+
+**胶囊「无图标」排查结论**：证伪。`getClientRects` 实测 painted、
+图标心与胶囊心重合、与胶囊底对比度 5.46:1（rgb(194,194,194) on
+rgb(0,76,83)）——先前探针用 `offsetHeight` 判 SVG 可见性是无效指标
+（SVG 无此属性恒 0），连续多轮「可见/不可见」读数全部作废，教训
+记入本条。走查所见图标缺席应为强刷前残影或收起动画瞬时态；若
+维护者刷新后仍见空胶囊，取胶囊中心图标的 computed color 再查。
+
+### 壳层观感批次 · 走查四轮修复（胶囊图标「无色」，2026-12-23）
+
+**更正上一条**：胶囊「无图标」**不是证伪，是真缺陷**——维护者两张
+DevTools 对照图（正常项 color #F4F4F4 / 触发器图标无色）定位成功。
+上一条的「证伪」结论错误，教训：**painted + 5.46:1 只证明「画了且
+够对比」，不证明「颜色配对正确」**——194 灰 on 深青在维护者主题的
+tint-2 底上实际撞色不可辨（探针主题与维护者主题不同值，对比度
+数值不可跨主题移植）。
+
+**病根（层叠拦断，12-18 角标白团事件同构）**：胶囊按设计落在浮层
+触发器上（mini 态当前分支的宏观标记），`button.side-nav__flyout
+.side-nav__item--active` 的 on-tint 是按钮层的——内层
+`.side-nav__flyout-trigger` 自己有 `color: var(--text-secondary)`
+直接规则，**继承打不过直接规则**，图标吃的是 secondary 灰；选中
+底换了、字色没跟着换。与 910 行 `.side-nav__text` 显式压色完全
+同一病（当年走查抓过一次，这次是它的浮层触发器版）。
+
+| 文件 | 内容 |
+|---|---|
+| `src/styles/components-structure.css` | 选中浮层触发器的内层 span 显式压 `--text-on-tint`（含 hover 链），与 1070 行按钮选中底成对；注释记病根与教训 |
+
+**复验**：图标 rgb(194,194,194) → rgb(244,244,244)（on-tint，
+与正常项同值）、内层 span 同步、对比度 5.46 → **8.84:1**、
+painted ✓。闸门：类名索引 850 + check exit=0。
+
+### 壳层观感批次 · 走查五轮修复（胶囊图标隐身真因：层叠遮挡，2026-12-23）
+
+**更正上一条的「病根」结论**：字色被拦断（secondary 灰）是真的，
+但只是**次要缺陷**——真正的病根是**胶囊把图标整个压在身下**：
+z2 抬升规则 `.side-nav__item > *` 要求元素带 `side-nav__item`
+类名，浮层触发器按钮只有 `side-nav__flyout` +
+`side-nav__item--active`，类名对不上、抬升落空，图标被 z1
+不透明胶囊盖住。此前四轮探针（颜色 / 命中 / 矩形 / 对比度）
+全部「正常」的根因：**胶囊 pointer-events:none，命中测试天生
+探不到它**——elementFromPoint 永远穿过胶囊摸到下面的图标，
+被误读成「图标在上层」。教训：**pointer-events:none 的覆盖层
+只有层叠判定（z-index / position 计算）和像素能作证，命中
+测试与盒测量全部失明**；维护者两张 DevTools 对照图 +
+「你先自己看看自己的截图」的要求是本轮唯一有效证据来源。
+
+| 文件 | 内容 |
+|---|---|
+| `src/styles/components-structure.css` | 补 `.side-nav--glide .side-nav__flyout.side-nav__item--active > *` 抬升（z2，与「各项内容浮在胶囊上」同一条契约），注释记病根与探针盲区教训 |
+
+**复验（双像素证据，首次自己看图后再交付）**：文档站左栏 mini +
+落款岛 mini 各截一帧——胶囊上图标清晰浮现（此前同视角为实心空
+胶囊）；真探针层叠判定 occluded true→false（span z-auto/static →
+z2/relative）。闸门：类名索引 850 + check exit=0。
+
+### 壳层观感批次 · 走查六轮收尾（形态钮颜色统一 + 双 v，2026-12-23）
+
+| 文件 | 内容 |
+|---|---|
+| `src/styles/components-structure.css` | 形态钮色档与轨道项统一：base `--text-secondary`→`--text-sidebar`（钮本按导航项的样子造，低一档在 mini 态与其它图标分家）；hover 同步轨道项令牌（`--surface-sidebar-accent` + `--text-sidebar-strong`）——查令牌确认 sidebar-accent 本就引用 surface-subtle，bg 改动是无值差的口径统一，hover 字色若留 heading（=sidebar 同值）会成 no-op |
+| `docs/src/docs/DocsSidebar.vue` | **双 v 修复（模板侧）**：title 与 ver 两个消费点去掉自加的 `v` 前缀——VERSION 常量自带 v，模板再补一个就渲染「vv3.15.1」（走查实锤） |
+| `docs/src/docs/site.ts` | VERSION **保持带 v（结论反转）**：check-version.mjs 用 `/v(\d+\.\d+\.\d+)/` 提取比对，「常量带 v」是检查器固化的合同——曾试裸值化被 check 抓红（exit=1：`site.ts 的 VERSION 是 3.15.1 · 2026-12-21，package.json 是 3.15.1`），回退并在常量注释与消费点处记明口径（admin 侧 `v{{ pkg.version }}` 是另一套合同：真源裸值、视图装饰，两仓不必一致） |
+
+**复验（先自己看图）**：full 态截图——落款「v3.15.1 · 2026-12-21」单 v、
+收起导航行与轨道项同色调；mini 态截图——形态钮图标与轨道图标同色。
+数值旁证：verText 与 title 均为单 v。闸门：类名索引 850 +
+check 中途因裸值红一次、回退后 exit=0。

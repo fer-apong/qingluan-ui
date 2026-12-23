@@ -82,6 +82,21 @@ export function attachGlide(options: GlideOptions): GlideHandle {
     }
   }
 
+  /* 目标查找：按优先级试选择器，跳过不可见的命中（offsetHeight 0）。
+     ⚠️ 形态切换（full→mini）会把叶子项重构进浮层：主选择器查得到
+     元素但不可见、甚至整条消失——此时必须落给下一条选择器（浮层
+     触发器），全部不可见才算退场。此前 ResizeObserver 只认第一条
+     选择器，mini 化后叶子消失，观察器每次空转，胶囊冻在旧几何上
+     ——轨道横滚条与「半截青块」的根因（2026-12-22 实测：
+     对照观察器 25 次点火、胶囊 0 次重测）。 */
+  function findTarget(c: HTMLElement): HTMLElement | null {
+    for (const selector of selectors) {
+      const el = c.querySelector<HTMLElement>(selector);
+      if (el && el.offsetHeight > 0) return el;
+    }
+    return null;
+  }
+
   function arrive(): void {
     clearArrive();
     options.onArrive?.();
@@ -91,14 +106,10 @@ export function attachGlide(options: GlideOptions): GlideHandle {
     const c = getContainer();
     if (!c || !pill) return;
 
-    let target: HTMLElement | null = null;
-    for (const selector of selectors) {
-      target = c.querySelector<HTMLElement>(selector);
-      if (target) break;
-    }
+    const target = findTarget(c);
     /* 目标不存在（浮层收起、hidden 态、列表为空）→ 指示器退场。
        故意不改 prev：目标回来时还能从旧位置接着滑。 */
-    if (!target || target.offsetHeight === 0) {
+    if (!target) {
       pill.style.opacity = "0";
       clearArrive();
       return;
@@ -204,10 +215,9 @@ export function attachGlide(options: GlideOptions): GlideHandle {
     if (typeof ResizeObserver === "function") {
       observer = new ResizeObserver(() => {
         const cc = getContainer();
-        const selector = selectors[0];
-        if (!cc || !selector || !lastPos) return;
-        const target = cc.querySelector(selector) as HTMLElement | null;
-        if (!target || target.offsetHeight === 0) return;
+        if (!cc || !lastPos) return;
+        const target = findTarget(cc);
+        if (!target) return;
         const cRect = cc.getBoundingClientRect();
         const tRect = target.getBoundingClientRect();
         const x = tRect.left - cRect.left + cc.scrollLeft;
