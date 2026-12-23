@@ -7,7 +7,7 @@
       :mode="mode"
       :brand="hasBrandSlot ? undefined : '后台管理'"
       :default-icon="variant === 'mini' ? 'hexagon' : undefined"
-      :show-mode-toggle="variant === 'full' || variant === 'mini' || variant === 'brand-compact'"
+      :show-mode-toggle="variant === 'full' || variant === 'mini' || variant === 'brand-compact' || variant === 'foot'"
       @update:mode="mode = $event"
       @navigate="active = $event.id"
     >
@@ -37,6 +37,27 @@
       <template v-if="variant === 'brand-compact'" #brand-compact>
         <!-- 方形图形在 mini 下是唯一的品牌信息，alt 必须写名称 -->
         <img class="brand-compact" src="../../../demo/logo-mark.svg" alt="智汇云" />
+      </template>
+
+      <!-- 落款块演示（#foot）：与形态切换钮**共存**——这正是冲突解法的
+           验收件：钮在上、落款垫底，间距由钮的自带 padding 兜底（8px），
+           两条内容之间不加线。.brand-foot 是示例自己的类（不是框架
+           自带的），CSS 在 docs/demo/components.css，组件页代码块里
+           有一份同款（mask 路径按使用方自己的素材写）。 -->
+      <template v-if="variant === 'foot'" #foot>
+        <a
+          class="brand-foot"
+          href="https://example.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="示例平台 v1.0.0"
+        >
+          <span class="side-nav__foot-mark brand-foot__mark" aria-hidden="true"></span>
+          <span class="brand-foot__col">
+            <span class="brand-foot__text">示例平台</span>
+            <span class="brand-foot__ver">v1.0.0</span>
+          </span>
+        </a>
       </template>
     </UiSideNav>
   </div>
@@ -95,6 +116,7 @@ const props = withDefaults(
       | "brand-slot"
       | "brand-text"
       | "brand-compact"
+      | "foot"
       | "states";
   }>(),
   { variant: "full" },

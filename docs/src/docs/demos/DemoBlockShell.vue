@@ -105,12 +105,6 @@
           </div>
         </template>
       </div>
-
-      <!-- 页脚：内容区滚动的收尾 -->
-      <footer class="shell-page__footer">
-        <span>审批后台 · 演示环境</span>
-        <span>v1.0</span>
-      </footer>
     </div>
   </div>
 </template>
@@ -261,7 +255,9 @@ const notifyPush = ref(false);
   min-height: 0;
 }
 
-/* 顶栏：与侧栏品牌区同高（--topbar-h），两条底边对得齐 */
+/* 顶栏：与侧栏品牌区同高（--topbar-h）。底线清退（裁定六，2026-12-22
+   存档）：壳是内滚范式——顶栏不在滚动容器里、永不滚动，无需滚动
+   条件信号；分界靠高度带自身。 */
 .shell-page__topbar {
   flex: none;
   display: flex;
@@ -269,7 +265,6 @@ const notifyPush = ref(false);
   gap: var(--space-3);
   height: var(--topbar-h);
   padding: 0 var(--space-4);
-  border-bottom: 1px solid var(--border-subtle);
 }
 .shell-page__menu {
   flex: none;
@@ -332,17 +327,8 @@ const notifyPush = ref(false);
   padding: var(--space-2) 0;
 }
 
-/* 页脚 */
-.shell-page__footer {
-  flex: none;
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-5);
-  border-top: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  font-size: var(--fs-ui);
-}
+/* 页脚清退（裁定五，2026-12-22 存档）：版本串迁侧栏落款块（#foot），
+   内容区不再带页脚——内滚范式里它是纯占位横带。 */
 
 /* 窄屏：抽屉本体（fixed + 遮罩 + 滑入）由组件 drawer 态接管，
    侧栏脱离文档流后第一列自动塌缩，装配层只剩内边距微调 */

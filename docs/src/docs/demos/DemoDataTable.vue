@@ -100,7 +100,7 @@
       <template #toolbar>
         <input
           v-model="keyword"
-          class="input"
+          class="input input--sm"
           type="text"
           placeholder="搜索申请人或事项"
         />
@@ -127,7 +127,7 @@
         <div class="row">
           <input
             v-model="listKeyword"
-            class="input"
+            class="input input--sm"
             type="text"
             placeholder="搜索申请人"
             style="max-width: 220px"

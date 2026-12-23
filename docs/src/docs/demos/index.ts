@@ -524,6 +524,9 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "side-nav-brand-compact": defineComponent({
     setup: () => () => h(DemoSideNav, { variant: "brand-compact" }),
   }),
+  "side-nav-foot-slot": defineComponent({
+    setup: () => () => h(DemoSideNav, { variant: "foot" }),
+  }),
   "side-nav-drawer": DemoSideNavDrawer,
   "side-nav-responsive": DemoSideNavResponsive,
   "side-nav-states": defineComponent({

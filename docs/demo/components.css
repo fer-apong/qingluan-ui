@@ -459,4 +459,28 @@
    这样读者复制时也不必依赖 .link-brand。 */
 .order-link{margin-inline-start:auto;font-size:var(--fs-ui);color:var(--text-brand);text-decoration:none}
 .order-link:hover{text-decoration:underline}
+
+/* side-nav #foot 落款块示例（组件页代码块同款；不是框架自带的类）。
+   mark 用 mask + currentColor：形状吃本目录 logo-mark.svg 的 alpha，
+   颜色随块内文字色走——不用 <img>（外链 SVG 的 currentColor 不继承
+   页面 CSS，恒为黑）。url 相对本文件，与 svg 资产同目录。 */
+/* 内边距（使用方皮肤）：⚠️ 层序 > 特异性——demo 层声明在框架层之后，
+   同特异的皮肤规则按层序压过坑位几何（走查的 mark 残块即此根因）。
+   现状取舍（拍板"隐藏文字就行"）：文字已由坑位定高裁净 ✓，mark 因
+   本条 padding 在 mini 呈偏移残块——层序竞赛的正确解法（demo 皮肤
+   mini 零规则的姿势）待真机 computed 断言定案后收口，暂不叠改。 */
+.brand-foot{display:flex;align-items:center;gap:var(--space-2);width:100%;min-width:0;height:var(--space-12);padding:var(--space-2);border-radius:var(--radius-md);overflow:hidden;color:var(--text-sidebar);text-decoration:none;font-size:var(--fs-ui)}
+/* 块体自定形（48 高 · p-2 · overflow-hidden · mark-first）——对标参考站
+   实测：块体两态自身零变化，mini 收敛全靠轨道裁切，本侧零 mini 规则
+   （层序教训：@layer demo 按层序压框架层，皮肤不与坑位几何竞争）。 */
+.brand-foot:hover{color:var(--text-sidebar-strong);background:var(--surface-sidebar-accent)}
+/* mark 尺寸让权约定类 .side-nav__foot-mark（full 32 归本侧、mini 24 归
+   框架单一实现）——本侧不再写 width/height（层序教训：写了会被 demo
+   层按层序抬回，mini 收敛失效）。 */
+.brand-foot__mark{width:32px;height:32px;flex:none;background-color:currentColor;
+  -webkit-mask:url("logo-mark.svg") center/contain no-repeat;
+  mask:url("logo-mark.svg") center/contain no-repeat}
+.brand-foot__col{display:grid;flex:1;min-width:0}
+.brand-foot__text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand-foot__ver{color:var(--text-sidebar-faint);font-size:var(--fs-xs)}
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import {
   UiBadge, UiDataTable, UiDrawer, UiEmpty, UiIconButton, UiIcon, UiInput, UiModal,
   UiMultiSelect, UiPageHead, UiPagination, UiPopover, UiSegmented, UiTree, useToast,
@@ -15,6 +16,13 @@ import { useViewport } from "@/composables/useViewport";
  * 受限：只可「删除」交棒（登录名释放、历史引用保留），不可编辑 / 重置 /
  * 停用——自救账号不变式在后端兜底（LAST_ADMIN / USER_SYSTEM_PROTECTED）。
  * 编辑一律抽屉，危险动作一律弹窗，反馈一律 toast（装配约定）。
+ *
+ * URL 即状态（裁定四）：page / size / 关键词 / 状态 / 角色 / 部门全部
+ * 落在 route.query——可分享、可回退；默认值不出现在 URL（干净地址）。
+ * 非法值一律回落默认（对齐 TanStack validateSearch 的 .catch() 语义，
+ * 手写容错不引 zod）。列表加载由 query 的 watch 驱动：变更函数只写
+ * query，不再各自调 loadUsers；批量 / 增删改后的刷新仍直呼 loadUsers
+ * （那是数据变化，不是筛选变化）。
  */
 interface DeptNode {
   id: string;
@@ -61,6 +69,8 @@ function asRow(row: Record<string, unknown>): UserRow {
 const auth = useAuthStore();
 const toast = useToast();
 const { isWide } = useViewport();
+const route = useRoute();
+const router = useRouter();
 const can = {
   add: computed(() => auth.hasPermission("user:add")),
   toggle: computed(() => auth.hasPermission("user:toggle")),
@@ -71,19 +81,71 @@ const can = {
 
 /* 树的虚拟根：全部部门。选中它 = 不传 deptId（全量） */
 const ALL_SCOPE = "__all__";
+const SIZES = [10, 20, 50] as const;
 
+/* ---------- URL 即状态：query 为唯一真源（裁定四） ---------- */
+
+const rawParam = (key: string): string | undefined => {
+  const v = route.query[key];
+  return typeof v === "string" && v !== "" ? v : undefined;
+};
+const numParam = (key: string, fallback: number, legal?: readonly number[]): number => {
+  const n = Number(rawParam(key));
+  /* .catch() 语义：非法（NaN / 越界 / 不在枚举）一律回落，不抛不崩 */
+  if (!Number.isInteger(n) || n < 1) return fallback;
+  if (legal && !legal.includes(n)) return fallback;
+  return n;
+};
+
+const page = computed(() => numParam("page", 1));
+const size = computed(() => numParam("size", 20, SIZES));
+const keyword = computed(() => rawParam("q") ?? "");
+const statusFilter = computed(() => {
+  const s = rawParam("status");
+  return s === "enabled" || s === "disabled" ? s : "all";
+});
+const roleFilter = computed(() => (rawParam("roles") ?? "").split(",").filter(Boolean));
+const selectedDept = computed(() => rawParam("dept") ?? ALL_SCOPE);
+
+/* ---------- 本地数据态（与 URL 筛选态并存） ----------
+   筛选条件走 URL（可分享可回退）；列表数据 / 树数据留本地 ref——
+   它们不是「状态」，是数据。 */
 const rawTree = ref<DeptNode[]>([]);
-const selectedDept = ref<TreeKey | null>(ALL_SCOPE);
 const expandedIds = ref<TreeKey[]>([]);
-const keyword = ref("");
-const statusFilter = ref<string>("all");
-const roleFilter = ref<(string | number)[]>([]);
 const rows = ref<UserRow[]>([]);
 const total = ref(0);
-const page = ref(1);
-const size = ref(20);
 const loading = ref(false);
 const message = ref("");
+
+/* 关键词的输入草稿：URL 只存「已提交」的词（回车 / 点搜索才落 URL），
+   回退时从 query 同步回草稿框 */
+const keywordDraft = ref("");
+
+/* 变更 = 写 query。默认值删除（page=1 / size=20 / status=all / 空集合 /
+   全部部门），URL 永远是「与默认的差集」——可分享的最短地址 */
+function setQuery(patch: Record<string, string | number | undefined>): void {
+  const next: Record<string, string> = {};
+  for (const [k, v] of Object.entries({ ...route.query, ...patch })) {
+    const s = v === undefined || v === null ? "" : String(v);
+    const isDefault =
+      s === "" || s === "all"
+      || (k === "page" && s === "1")
+      || (k === "size" && s === "20")
+      || (k === "dept" && s === ALL_SCOPE);
+    if (!isDefault) next[k] = s;
+  }
+  void router.push({ query: next });
+}
+
+/* 列表加载由 query 驱动：筛选 / 翻页 / 树选范围全部经由此处 */
+watch(
+  () => route.query,
+  () => {
+    keywordDraft.value = keyword.value;
+    void loadUsers();
+  },
+  { immediate: true },
+);
 
 /* 编辑抽屉状态 */
 const drawerOpen = ref(false);
@@ -155,10 +217,10 @@ const hasActiveFilter = computed(() =>
 
 /* 操作列宽度随形态走：大屏直出三枚钮（110px）/ 中屏 ⋮（72px） */
 const columns = computed<DataTableColumn[]>(() => [
-  { key: "no", label: "序号", width: "56px" },
+  { key: "no", label: "序号", width: "64px" },
   { key: "displayName", label: "姓名" },
   { key: "username", label: "登录名" },
-  { key: "deptPathText", label: "部门" },
+  { key: "deptPathText", label: "部门", width: "180px" },
   { key: "positionText", label: "岗位", width: "96px" },
   { key: "roleNames", label: "角色" },
   { key: "statusText", label: "状态", width: "88px" },
@@ -278,30 +340,35 @@ async function loadUsers() {
   }
 }
 
-/* 树选中即筛选：范围变化、任何筛选变化都回第 1 页 */
+/* 树选中即筛选：范围 / 筛选 / 搜索全部写 URL（回第 1 页），列表由
+   query 的 watch 驱动——变更函数不再各自调 loadUsers */
 function onScopeChange(key: TreeKey | null) {
-  selectedDept.value = key ?? ALL_SCOPE;
-  page.value = 1;
-  void loadUsers();
+  setQuery({
+    dept: key === null || key === ALL_SCOPE ? undefined : String(key),
+    page: undefined,
+  });
 }
 
-function onFilterChange() {
-  page.value = 1;
-  void loadUsers();
+function onStatusChange(v: string | number): void {
+  setQuery({ status: String(v) === "all" ? undefined : String(v), page: undefined });
+}
+
+function onRolesChange(rs: (string | number)[]): void {
+  setQuery({
+    roles: rs.length ? rs.map(String).join(",") : undefined,
+    page: undefined,
+  });
 }
 
 function search() {
-  page.value = 1;
-  void loadUsers();
+  setQuery({ q: keywordDraft.value.trim() || undefined, page: undefined });
 }
 
 function clearFilters() {
-  selectedDept.value = ALL_SCOPE;
-  keyword.value = "";
-  statusFilter.value = "all";
-  roleFilter.value = [];
-  page.value = 1;
-  void loadUsers();
+  setQuery({
+    dept: undefined, q: undefined, status: undefined,
+    roles: undefined, page: undefined,
+  });
 }
 
 /* ---------- 行选择批量启停 ---------- */
@@ -491,7 +558,7 @@ onMounted(async () => {
       <aside class="users__tree">
         <UiTree
           :items="treeData"
-          v-model:selected="selectedDept"
+          :selected="selectedDept"
           v-model:expanded="expandedIds"
           label="组织架构"
           @update:selected="onScopeChange"
@@ -509,25 +576,56 @@ onMounted(async () => {
       </aside>
 
       <section class="users__main">
-        <div class="users__toolbar">
-          <UiInput v-model="keyword" placeholder="搜索登录名 / 姓名" @keydown.enter="search" />
-          <UiSegmented
-            v-model="statusFilter"
-            :options="statusOptions"
-            label="状态筛选"
-            @update:model-value="onFilterChange"
-          />
-          <UiMultiSelect
-            v-if="allRoles.length"
-            v-model="roleFilter"
-            :options="roleOptions"
-            placeholder="按角色筛选"
-            @update:model-value="onFilterChange"
-          />
-          <button class="btn btn--outline" type="button" @click="search">
-            <UiIcon name="search" :size="16" class="btn__icon" />搜索
-          </button>
-        </div>
+        <UiDataTable
+          framed
+          caption="用户列表"
+          :columns="columns"
+          :data="rows"
+          row-key="id"
+          :loading="loading"
+          selectable
+          v-model:selected-keys="selectedKeys"
+        >
+          <!-- 筛选行进 #toolbar：衔接间距归组件，页面不再自写 margin -->
+          <template #toolbar>
+            <div class="users__toolbar">
+              <UiInput v-model="keywordDraft" placeholder="搜索登录名 / 姓名" @keydown.enter="search" />
+              <UiSegmented
+                :model-value="statusFilter"
+                :options="statusOptions"
+                label="状态筛选"
+                @update:model-value="onStatusChange"
+              />
+              <UiMultiSelect
+                v-if="allRoles.length"
+                :model-value="roleFilter"
+                :options="roleOptions"
+                placeholder="按角色筛选"
+                @update:model-value="onRolesChange"
+              />
+              <button class="btn btn--outline" type="button" @click="search">
+                <UiIcon name="search" :size="16" class="btn__icon" />搜索
+              </button>
+            </div>
+          </template>
+          <!-- 批量条进 #bulk：勾选 > 0 时出现；含系统账号禁整批（后端兜底） -->
+          <template #bulk>
+            <div v-if="can.toggle.value && selectedKeys.length > 0" class="users__batch">
+              <span class="users__batch-count">已选 {{ selectedKeys.length }} 人</span>
+              <template v-if="!batchBlocked">
+                <button
+                  class="btn btn--outline btn--sm btn--danger"
+                  type="button"
+                  @click="askBatch('disabled')"
+                >批量停用</button>
+                <button class="btn btn--outline btn--sm" type="button" @click="askBatch('enabled')">
+                  批量启用
+                </button>
+              </template>
+              <span v-else class="users__batch-blocked">选中项包含系统账号，只可单独删除</span>
+              <button class="users__batch-clear" type="button" @click="selectedKeys = []">取消选择</button>
+            </div>
+          </template>
 
         <!-- 批量条：选中 > 0 时出现；勾选含系统账号时禁用（后端整批拒绝） -->
         <div v-if="can.toggle.value && selectedKeys.length > 0" class="users__batch">
@@ -548,16 +646,7 @@ onMounted(async () => {
 
         <p v-if="message" class="users__message">{{ message }}</p>
 
-        <UiDataTable
-          framed
-          caption="用户列表"
-          :columns="columns"
-          :data="rows"
-          row-key="id"
-          :loading="loading"
-          selectable
-          v-model:selected-keys="selectedKeys"
-        >
+        
           <template #cell-displayName="{ row }">
             <span class="users__name">
               {{ asRow(row).displayName }}
@@ -660,19 +749,20 @@ onMounted(async () => {
           </template>
         </UiDataTable>
 
-        <!-- 翻页条两段式：总数居左（次要色），翻页控件居右——四页统一口径 -->
+        <!-- 翻页条两段式：总数居左（次要色），翻页控件居右——四页统一口径。
+             翻页 = 写 query（page/size），列表由 query 的 watch 驱动 -->
         <div class="users__pager">
           <span class="users__pager-total">共 {{ total }} 人</span>
           <UiPagination
-            v-model:page="page"
-            v-model:page-size="size"
+            :page="page"
+            :page-size="size"
             :page-sizes="[10, 20, 50]"
             :total-pages="Math.max(1, Math.ceil(total / size))"
             show-jump
             always
             label="用户分页"
-            @update:page="() => void loadUsers()"
-            @update:page-size="() => { page = 1; void loadUsers(); }"
+            @update:page="(p: number) => setQuery({ page: p > 1 ? p : undefined })"
+            @update:page-size="(s: number) => setQuery({ size: s, page: undefined })"
           />
         </div>
       </section>
@@ -798,6 +888,9 @@ onMounted(async () => {
   font-variant-numeric: tabular-nums;
 }
 .users__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   padding-left: var(--space-4);
   min-width: 0;
 }
@@ -806,7 +899,6 @@ onMounted(async () => {
   gap: var(--space-3);
   align-items: center;
   flex-wrap: wrap;
-  margin-bottom: var(--space-3);
 }
 .users__toolbar :deep(.input) {
   max-width: 220px;
@@ -822,7 +914,6 @@ onMounted(async () => {
   background: var(--surface-subtle);
   border-radius: var(--radius-md);
   padding: var(--space-2) var(--space-3);
-  margin-bottom: var(--space-3);
 }
 .users__batch-count {
   font-size: var(--fs-ui);
@@ -849,7 +940,6 @@ onMounted(async () => {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-top: var(--space-3);
 }
 .users__pager-total {
   font-size: var(--fs-ui);
@@ -860,7 +950,6 @@ onMounted(async () => {
   border-radius: var(--radius-md);
   padding: var(--space-2) var(--space-3);
   font-size: var(--fs-ui);
-  margin: 0 0 var(--space-3);
 }
 .users__form {
   display: grid;

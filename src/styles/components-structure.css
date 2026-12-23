@@ -834,6 +834,13 @@
   scrollbar-width: thin;
 }
 
+/* mini 态轨道不显示滚动条（对标参考站 icon 态）。纵向滚动条会吃掉
+   一截内容宽：图标列按剩宽居中、底部开关与落款块按整条居中，两条
+   中轴错开约 5px（实测 22.5 vs 28）——隐藏后内容宽回满 48，三心
+   一线；横滚条在 mini 也无从显示（收起途中胶囊短暂超宽不再出条）。 */
+.side-nav--mini .side-nav__scroll { scrollbar-width: none; }
+.side-nav--mini .side-nav__scroll::-webkit-scrollbar { display: none; }
+
 /* A0 裁定七（2026-12-21 存档）：组间分割线清退 —— 分组边界由
    「组间距（--space-6 档）+ 组标题分量」承担，行 < 项 < 组三级节奏；
    对标 shadcn SidebarContent gap-2 + SidebarGroup p-2 的合成间距。 */
@@ -861,7 +868,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 /* ---------- 单项 ---------- */
@@ -870,7 +877,7 @@
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  min-height: 32px;   /* v3.12 定标：36→32，shadcn h-8 密度对齐 */
+  min-height: 32px;   /* v3.12 定标：shadcn h-8 = 32px 密度对齐（satnaing 站实测确认） */
   padding: 0 var(--side-nav-item-px);
   border: 0;
   border-radius: var(--radius-md);
@@ -953,6 +960,17 @@
 /* 键盘焦点环不能被胶囊盖住：聚焦（含聚焦在当前项上）时整项浮到
    胶囊上层 —— 底色与胶囊同色，浮上来没有视觉跳变。 */
 .side-nav--glide .side-nav__item:focus-visible { z-index: 2; }
+/* mini 选中分支的浮层触发器：按钮只有 side-nav__flyout +
+   side-nav__item--active 两个类名，没有 side-nav__item——上面的
+   z2 抬升罩不住它，图标被 z1 不透明胶囊整体压住（计算色 / 命中 /
+   矩形全部正常，唯独被盖住；胶囊 pointer-events:none 令命中测试
+   永远探不到自己，2026-12-23 四轮探针全被这一个属性骗过——层叠
+   问题只有层叠判定和像素能作证）。口径与「各项内容 z2 浮在胶囊
+   上」同一条契约。 */
+.side-nav--glide .side-nav__flyout.side-nav__item--active > * {
+  position: relative;
+  z-index: 2;
+}
 /* 选中项字重加到 semibold：浅染底上 500 的选中行偏轻，600 让选中
    「实」起来 —— 维护者走查裁定（原实心块时期同一取向的延续） */
 .side-nav--glide .side-nav__item--active { font-weight: var(--fw-semibold); }
@@ -1065,6 +1083,16 @@ button.side-nav__flyout.side-nav__item--active {
   color: var(--text-on-tint);
 }
 
+/* 选中底必须配齐到内层：.side-nav__flyout-trigger 自己有
+   color: var(--text-secondary)（上 1039），把按钮层的 on-tint
+   继承拦腰截断——图标灰 on 浅染底撞色，胶囊盖上后图标「隐身」
+   （2026-12-23 走查实测）。12-18 角标白团事件的同构教训：
+   铺了选中底，行内所有自配色一律让位 on-tint。 */
+button.side-nav__flyout.side-nav__item--active .side-nav__flyout-trigger,
+button.side-nav__flyout.side-nav__item--active:hover .side-nav__flyout-trigger {
+  color: var(--text-on-tint);
+}
+
 button.side-nav__flyout.side-nav__item--active:hover {
   background: var(--surface-tint-2);
   color: var(--text-on-tint);
@@ -1143,6 +1171,47 @@ button.side-nav__flyout.side-nav__item--active:hover {
   border-top: var(--border-width) solid var(--border-subtle);
 }
 
+/* ---------- 底部落款插槽（裁定四；机制对标参考站 2026-12-22 存档）----------
+   坑位 = flex column · gap-2 · p-2，无上边线（与「组内无线」同语言）。
+   收敛 = 纯轨道裁切：块体自定形（w-full · h-12 · p-2 · overflow-hidden ·
+   mark-first，皮肤归使用方），mini 态轨道收窄后文字自然裁净——
+   零 mini 规则、零状态切换。参考站实测：块体两态自身零变化
+   （h-48/p-8/overflow-hidden 恒定），收起全靠 sidebar overflow hidden。
+   ⚠️ 层序教训（走查实证）：@layer demo 声明在框架层之后——层序 >
+   特异性，皮肤会压过坑位几何；故坑位不与皮肤竞赛，几何类声明
+   （padding/width）在皮肤里限定 full 态或零声明。 */
+.side-nav__foot-brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  flex: none;
+}
+
+/* mini 收敛（拍板 2026-12-22，参考站同法）：收起态块体显式换装成
+   40×40 圆角小章（背景与导航项同待遇），内里 mark 缩到 16×16——
+   与导航图标同大同轴；首盒之外的内容（名/版本列）一律隐藏。
+   ⚠️ 必须 !important：皮肤层（@layer demo 等）按层序压框架层——
+   层序 > 特异性，普通声明救不回；参考站源码同款成例
+   （group-data-[collapsible=icon]:size-8! p-2!）。
+   完整串由使用方放 title tooltip。 */
+.side-nav--mini .side-nav__foot-brand > * {
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  justify-content: center !important;
+}
+
+/* mark-first 约定：首个子盒是标识，其余（名/版本列）mini 一律不显示 */
+.side-nav--mini .side-nav__foot-brand > * > *:not(:first-child) {
+  display: none !important;
+}
+
+.side-nav--mini .side-nav__foot-mark {
+  width: 16px !important;
+  height: 16px !important;
+}
+
 .side-nav__mode-btn {
   /* 文字独占整行、真正居中。
      ⚠️ 不要用 flex + gap + justify-content: center —— 那样居中
@@ -1155,7 +1224,10 @@ button.side-nav__flyout.side-nav__item--active:hover {
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--text-secondary);
+  /* 图标/文字色与轨道项同源（--text-sidebar）：此钮本就按导航项的
+     样子造，色档低一级（secondary）会在 mini 态与其它图标分家
+     （2026-12-23 走查裁定：统一）。 */
+  color: var(--text-sidebar);
   font: inherit;
   font-size: var(--fs-sm);
   text-align: center;
@@ -1169,11 +1241,18 @@ button.side-nav__flyout.side-nav__item--active:hover {
   transform: translateY(-50%);
 }
 
+/* mini：文字退场后图标从「钉左」改「钉中」——轨道图标全员中轴，
+   形态钮独钉左会错位 5.5px（2026-12-23 走查实测：钮心 27.5 / 图标心 22）。 */
+.side-nav--mini .side-nav__mode-btn > .icon {
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
 .side-nav__mode-text {
   line-height: 32px;
 }
 
-.side-nav__mode-btn:hover { background: var(--surface-subtle); color: var(--text-heading); }
+.side-nav__mode-btn:hover { background: var(--surface-sidebar-accent); color: var(--text-sidebar-strong); }
 .side-nav__mode-btn:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
 
 /* 触摸设备：整项撑到 44px */

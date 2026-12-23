@@ -1,5 +1,4 @@
 import { createApp, type App, type Component } from "vue";
-import DocsFooter from "./DocsFooter.vue";
 import DocsSidebar from "./DocsSidebar.vue";
 import DocsToolbar from "./DocsToolbar.vue";
 import DocsToc from "./DocsToc.vue";
@@ -26,7 +25,7 @@ try {
    ------------------------------------------------------------
    两类挂载：
 
-   ① 文档外壳（每页都有）—— 导航、页脚、版本号、深浅色开关。
+   ① 文档外壳（每页都有）—— 导航、侧栏落款块、深浅色开关。
    ② 演示岛（按页按需）—— 页面里写 <div data-demo="input"></div>，
       这里按名字挂上真实组件。
 
@@ -332,9 +331,6 @@ function mountPageContent(): void {
 }
 
 function mountShell(): void {
-  const footer = document.getElementById("docs-footer");
-  if (footer) createApp(DocsFooter).mount(footer);
-
   mountLayout();
   mountPageContent();
   mountBackToTop();

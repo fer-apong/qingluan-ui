@@ -86,9 +86,20 @@
         :title="modeButtonLabel"
         @click="toggleMode"
       >
-        <UiIcon :name="effectiveMode === 'mini' ? 'layout-sidebar-left-expand' : 'layout-sidebar-left-collapse'" :size="20" />
+        <!-- 图标 16 对齐轨道图标（shadcn size-4）：20→16 补漏，
+             上轮 20→16 清扫只改了菜单项没扫到本钮（2026-12-23 走查） -->
+        <UiIcon :name="effectiveMode === 'mini' ? 'layout-sidebar-left-expand' : 'layout-sidebar-left-collapse'" :size="16" />
         <span v-if="effectiveMode === 'full'" class="side-nav__mode-text">{{ modeLabel }}</span>
       </button>
+    </div>
+
+    <!-- 底部落款插槽（裁定四）：滚动区外、固定不滚的坑位。壳层负责
+         定位与随形态联动的内边距（--side-nav-pad 在 mini 自动收窄）；
+         内容样式归使用方——mini 态的文本收敛由其按根上的
+         side-nav--mini 判档。抽屉态照常渲染：抽屉是临时形态，落款
+         跟着走。不设显示开关——不想要就不传插槽。 -->
+    <div v-if="$slots.foot" class="side-nav__foot-brand">
+      <slot name="foot" />
     </div>
 
     <!-- 隐藏态下的唤出把手由使用方提供：

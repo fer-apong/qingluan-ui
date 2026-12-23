@@ -25,10 +25,23 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted, onUnmounted } from "vue";
 import { UiBrandPicker, UiDarkModeToggle, UiIcon } from "@/vue";
 import DocsLangMenu from "./DocsLangMenu.vue";
 import { setDrawerOpen, sidenavMode } from "./shell-state";
 import { useSiteT } from "./site-i18n";
+
+/* 滚动条件信号（裁定六，文档站形态）：文档站是页滚动 + sticky 工具条
+   ——内容从工具条底下穿过，常驻线换信号：滚动 >10px 写
+   <html data-docs-scrolled>，docs.css 据此切浅影（浅）/深线（深）。 */
+const onDocsScroll = (): void => {
+  document.documentElement.toggleAttribute(
+    "data-docs-scrolled",
+    (window.scrollY ?? 0) > 10,
+  );
+};
+onMounted(() => window.addEventListener("scroll", onDocsScroll, { passive: true }));
+onUnmounted(() => window.removeEventListener("scroll", onDocsScroll));
 
 /* ============================================================
    右栏顶部工具条

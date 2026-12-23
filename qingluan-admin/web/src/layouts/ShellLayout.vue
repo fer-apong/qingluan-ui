@@ -5,14 +5,22 @@ import { UiCountBadge, UiModal, UiBrandPicker, UiDarkModeToggle, UiIcon, UiIconB
 import type { SideNavGroup, SideNavMode, SideNavItem } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
+import pkg from "../../package.json";
 import { NAV_GROUPS, NAV_PAGES } from "@/nav.config";
 import type { PageDecl } from "@/nav.config";
+
+/* 平台落款链接（裁定四）：单一配置点。当前指向 GitHub 公开仓，
+   演示站上线后改这一处即可（存档裁定四：换址只改一处）。 */
+const PLATFORM_URL = "https://github.com/fer-apong/qingluan-ui";
 
 /**
  * 后台外壳——照「后台外壳」区块（DemoBlockShell）的装配骨架：
  * 壳根 100dvh 拿高度（grid 高度链配方：列 auto/minmax(0,1fr)、
  * 行 minmax(0,100%)）；侧栏全高交组件高度契约；顶栏 --topbar-h 与
- * 品牌区同高；内容区独立滚动；页脚压底。全部令牌取色，深浅模式自洽。
+ * 品牌区同高；内容区独立滚动。全部令牌取色，深浅模式自洽。
+ *
+ * 裁定五（2026-12-22 存档）：内容区页脚清退——版本消费点迁侧栏
+ * 落款块（#foot，随框架出号生效；版本真源 package.json 不变）。
  *
  * v3.11.0 装配替换：铃铛未读换框架组件（当时拿 UiBadge 状态标签冒充
  * 计数角标——soft 淡底深字，深色下不醒目）；v3.13.0 换专用的
@@ -129,6 +137,26 @@ onUnmounted(() => {
           <img class="shell__logo" src="/qingluan-logo.svg" alt="青鸾Admin" />
           <img class="shell__logo shell__logo--inverse" src="/qingluan-logo-inverse.svg" alt="" aria-hidden="true" />
         </template>
+        <template #foot>
+          <!-- 平台落款块（裁定四）：mark + 名 + 版本，整块链接公开仓；
+               链接目标单一配置点（PLATFORM_URL）。mark = 方形反色版
+               currentColor（mask 内联口径，深浅一份素材，颜色随块内
+               文字色走）。mini 态纯 mark + title tooltip。
+               ⚠️ 框架 #foot 插槽随下个出号生效——在此之前本块不渲染。 -->
+          <a
+            class="shell__brand-foot"
+            :href="PLATFORM_URL"
+            target="_blank"
+            rel="noopener noreferrer"
+            :title="`青鸾Admin v${pkg.version}`"
+          >
+            <span class="side-nav__foot-mark shell__brand-foot-mark" aria-hidden="true"></span>
+            <span class="shell__brand-foot-col">
+              <span class="shell__brand-foot-text">青鸾Admin</span>
+              <span class="shell__brand-foot-ver">v{{ pkg.version }}</span>
+            </span>
+          </a>
+        </template>
       </UiSideNav>
     </div>
 
@@ -176,11 +204,6 @@ onUnmounted(() => {
       <div class="shell__content">
         <router-view />
       </div>
-
-      <footer class="shell__footer">
-        <span>青鸾Admin · {{ auth.me?.deptPath || "演示环境" }}</span>
-        <span>v0.3.0</span>
-      </footer>
     </div>
   </div>
 
@@ -207,6 +230,15 @@ onUnmounted(() => {
 }
 .shell__nav {
   min-height: 0;
+}
+/* 对齐参考站 sidebar.tsx：SidebarMenu gap-1 = 4px（原 2px 过小）、
+   图标 size-4 = 16px。框架源码随下个出号生效后，本覆盖可撤 */
+.shell__nav :deep(.side-nav__item svg) {
+  width: 16px;
+  height: 16px;
+}
+.shell__nav :deep(.side-nav__list) {
+  gap: 4px;
 }
 /* 青鸾 logo 双版本切主题——口径照文档站 DocsSidebar（含实测教训：
    深色两半都要覆盖，显式属性与跟随系统缺一不可） */
@@ -239,6 +271,8 @@ onUnmounted(() => {
   min-width: 0;
   min-height: 0;
 }
+/* 顶栏底线清退（裁定六，2026-12-22 存档）：壳是内滚范式——顶栏不在
+   滚动容器里、永不滚动，无需滚动条件信号；分界靠高度带自身。 */
 .shell__topbar {
   flex: none;
   display: flex;
@@ -246,7 +280,6 @@ onUnmounted(() => {
   gap: var(--space-3);
   height: var(--topbar-h);
   padding: 0 var(--space-4);
-  border-bottom: 1px solid var(--border-subtle);
 }
 .shell__crumb {
   color: var(--text-secondary);
@@ -290,15 +323,50 @@ onUnmounted(() => {
   max-width: var(--content-max);
   margin-inline: auto;
 }
-.shell__footer {
-  flex: none;
+/* 平台落款块（裁定四）：侧栏底部固定区。mark = 方形反色版
+   currentColor——用 mask 不用 <img>：外链 SVG 的 currentColor 不继承
+   页面 CSS（<img> 引入恒为黑），mask 让形状吃 background-color，
+   颜色随块内文字色走，深浅一份素材。mini 收敛归坑位（方案乙拍板）：
+   wrapper 自收 32 盒，本侧零 mini 规则；完整串在 title tooltip。
+   ⚠️ 框架 #foot 插槽随下个出号生效——在此之前本块不渲染。 */
+.shell__brand-foot {
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-5);
-  border-top: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  height: var(--space-12);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  color: var(--text-sidebar);
   font-size: var(--fs-ui);
+  text-decoration: none;
+}
+.shell__brand-foot:hover { color: var(--text-sidebar-strong); }
+/* mark 尺寸让权约定类 .side-nav__foot-mark（full 32 归本侧、mini 24 归
+   框架单一实现）——本侧不写 width/height（层序教训同 demo 侧）。 */
+.shell__brand-foot-mark {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask: url("/QingLuan-logo-square-inverse.svg") center / contain no-repeat;
+  mask: url("/QingLuan-logo-square-inverse.svg") center / contain no-repeat;
+}
+.shell__brand-foot-col {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.shell__brand-foot-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shell__brand-foot-ver {
+  color: var(--text-sidebar-faint);
+  font-size: var(--fs-sm);
 }
 @media (max-width: 639.98px) {
   .shell__content {

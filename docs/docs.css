@@ -462,6 +462,59 @@ span.mid {
   overflow: hidden;
 }
 
+/* ---------- 侧栏落款块（裁定四 dogfood，2026-12-22 存档）----------
+   mark + 名 + 版本，链接公开仓（REPO_URL 单一配置点在 DocsSidebar）。
+   mark 用 mask + currentColor——颜色随 --text-sidebar 走（heading 档，
+   走查定案），深浅一份素材；mini 收敛归坑位（方案乙），本侧零规则。 */
+.docs-sidebar__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  height: var(--space-12);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  color: var(--text-sidebar);
+  font-size: var(--fs-ui);
+  text-decoration: none;
+}
+/* 块体自定形（48 高 · p-2 · overflow-hidden · mark-first）：mini 收敛
+   全靠轨道裁切，本侧零 mini 规则（层序教训：皮肤不与坑位几何竞争）。
+   mark 尺寸让权约定类 .side-nav__foot-mark（full 32 归本侧、mini 24 归
+   框架单一实现）——本侧不写 width/height。 */
+.docs-sidebar__foot:hover {
+  color: var(--text-sidebar-strong);
+  background: var(--surface-sidebar-accent);
+}
+
+.docs-sidebar__foot-col {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.docs-sidebar__foot-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.docs-sidebar__foot-ver {
+  color: var(--text-sidebar-faint);
+  font-size: var(--fs-xs);
+}
+
+.docs-sidebar__foot-mark {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask: url("demo/qingluan-logo-square-inverse.svg") center / contain no-repeat;
+  mask: url("demo/qingluan-logo-square-inverse.svg") center / contain no-repeat;
+}
+
 /* ---------- 右栏 ---------- */
 .docs-root__body {
   display: flex;
@@ -481,11 +534,20 @@ span.mid {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  /* 与侧栏品牌区同高（--topbar-h），两条底边连成一条线 */
+  /* 与侧栏品牌区同高（--topbar-h）。底线清退（裁定六，2026-12-22
+     存档）：文档站是页滚动 + sticky 工具条——内容从底下穿过，
+     常驻线换滚动条件信号（>10px 写 <html data-docs-scrolled>，
+     浅影深线见下）。 */
   height: var(--topbar-h);
   padding: 0 var(--space-5);
   background: var(--surface-page);
-  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+html[data-docs-scrolled] .docs-root__toolbar {
+  box-shadow: var(--shadow-xs);
+}
+html[data-docs-scrolled][data-theme="dark"] .docs-root__toolbar {
+  box-shadow: inset 0 calc(var(--border-width) * -1) 0 var(--border-dark);
 }
 
 .docs-toolbar {
@@ -731,7 +793,7 @@ span.mid {
 .docs-toc__link {
   display: block;
   padding: 3px var(--space-2);
-  color: var(--text-secondary);
+  color: var(--text-body);
   text-decoration: none;
   line-height: 1.5;
   border-left: 2px solid transparent;
@@ -744,7 +806,7 @@ span.mid {
   font-size: var(--fs-xs);
 }
 
-.docs-toc__link:hover { color: var(--text-secondary); }
+.docs-toc__link:hover { color: var(--text-heading); }
 
 .docs-toc__link--active {
   color: var(--text-brand);
@@ -843,33 +905,12 @@ html[data-sidebar-mode="mini"] .docs-columns > .container :is(p, ul:not(.md-list
   max-width: var(--docs-prose-max);
 }
 
-/* ---------- 页脚（固定在视口底部，不随内容滚动） ----------
-   维护者裁定：页脚常驻底部，像一条状态栏，内容从它下面滚过。
-   ⚠️ #docs-footer 是 display:contents（见 nav.css），没有盒子 ——
-      fixed 必须落在内层 .site-footer 上。
-   ⚠️ left 按侧栏档位让出导航列：不让位会盖住侧栏底部的形态切换
-      按钮；抽屉档侧栏本身是浮层，通栏即可。
-   正文列用 --docs-footer-h 垫底（值由 DocsFooter 的 ResizeObserver
-   写入 <html>），最后一段内容不会被页脚盖住。回到顶部按钮的
-   下缘也跟着垫高，不压在页脚上。 */
-.docs-root__body > #docs-footer > .site-footer {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: var(--z-sticky);
-}
-html[data-sidebar-mode="full"] #docs-footer > .site-footer {
-  left: var(--side-nav-width);
-}
-html[data-sidebar-mode="mini"] #docs-footer > .site-footer {
-  left: var(--side-nav-width-mini);
-}
-.docs-root__body {
-  padding-bottom: var(--docs-footer-h, 56px);
-}
+/* ---------- 页脚清退（裁定五，2026-12-22 存档）----------
+   常驻底部状态栏拆除：版本消费点迁侧栏落款块（DocsSidebar #foot——
+   mark + 名 + 版本，mini 收敛归坑位/方案乙）。回顶按钮下缘不再垫
+   页脚高度；正文垫底随页脚一并清退。 */
 body .back-to-top {
-  inset-block-end: calc(var(--docs-footer-h, 56px) + var(--space-6) + env(safe-area-inset-bottom, 0px));
+  inset-block-end: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
 }
 
 .docs-root__body > #docs-footer > .site-footer > .container {
