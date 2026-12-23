@@ -6,6 +6,7 @@
     @mouseleave="hideHover"
     @focusin="showNow"
     @focusout="hideFocus"
+    @pointerdown="onTriggerPointerdown"
   >
     <slot />
   </span>
@@ -77,7 +78,8 @@ const tooltipId = useId();
    反过来聚焦时把鼠标移开又会把提示收走 —— 键盘用户刚 Tab 过来就没了。 */
 const hovered = ref(false);
 const focused = ref(false);
-const open = computed(() => hovered.value || focused.value);
+const touched = ref(false);
+const open = computed(() => hovered.value || focused.value || touched.value);
 
 let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -114,6 +116,22 @@ function showNow(): void {
   focused.value = true;
 }
 
+/** 触摸用：点按开，再点收。触屏没有 hover —— iOS 上点按按钮
+    根本不合成 hover/focus 事件，现有两条路径一条都走不通（欠账 #6）。
+    只认 touch/pen 指针，鼠标路径一字不动。不用 preventDefault：
+    合成鼠标事件全是幂等 no-op（open 已真则 showNow/hideHover 都不改
+    状态），滚动与触发器自身的点击语义零风险。 */
+function onTriggerPointerdown(e: PointerEvent): void {
+  if (e.pointerType === "mouse") return;
+  if (open.value) {
+    closeAll();
+  } else {
+    clearTimer();
+    attachDescription();
+    touched.value = true;
+  }
+}
+
 function hideHover(): void {
   clearTimer();
   hovered.value = false;
@@ -128,6 +146,7 @@ function closeAll(): void {
   clearTimer();
   hovered.value = false;
   focused.value = false;
+  touched.value = false;
 }
 
 /* ---------- 把 aria-describedby 挂到真正的触发元素上 ----------
@@ -185,13 +204,25 @@ function onKeydown(event: KeyboardEvent): void {
   if (event.key === "Escape") closeAll();
 }
 
+/* 外部点收：面板 pointer-events:none，点它=点穿到底下的元素 ——
+   事件目标永远不会落在面板里，所以只查触发器；触发器上的点按
+   走 toggle（同一事件先到 span 的 handler，这里 contains 命中跳过）。 */
+function onDocPointerdown(e: PointerEvent): void {
+  if (e.pointerType === "mouse") return;
+  if (!open.value) return;
+  if (referenceEl.value?.contains(e.target as Node)) return;
+  touched.value = false;
+}
+
 watch(open, (value) => {
   /* 打开时描述已在 showSoon / showNow 里同步挂好，这里只管收尾 */
   if (value) {
     document.addEventListener("keydown", onKeydown);
+    document.addEventListener("pointerdown", onDocPointerdown);
   } else {
     detachDescription();
     document.removeEventListener("keydown", onKeydown);
+    document.removeEventListener("pointerdown", onDocPointerdown);
   }
 });
 
@@ -199,5 +230,6 @@ onBeforeUnmount(() => {
   clearTimer();
   detachDescription();
   document.removeEventListener("keydown", onKeydown);
+  document.removeEventListener("pointerdown", onDocPointerdown);
 });
 </script>

@@ -645,9 +645,11 @@
   max-width: 240px;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-md);   /* v3.12 定标：与浮层族统一 8 */
-  background: var(--surface-dark);
-  /* 与 Toast 同理：底色恒为深色，文字就恒为浅色 */
-  color: var(--color-neutral-0);
+  background: var(--surface-float);
+  /* 与 Toast 同理：主题反转灰阶 —— 浅主题恒深灰泡浅字，暗主题恒浅
+     灰泡深字（2026-12-23 裁定，替换「恒深泡恒浅字」旧对；箭头随
+     几何挤出撤，见差异清单） */
+  color: var(--text-on-float);
   font-size: var(--fs-sm);
   line-height: 1.5;
   pointer-events: none;
@@ -665,6 +667,41 @@
     from { opacity: 0; transform: translateY(2px); }
     to { opacity: 1; transform: translateY(0); }
   }
+}
+
+/* 内容排版（欠账 #6 补课）：#content 插槽可放结构化内容，
+   块级边距归零（UA 默认边距会撑破紧凑泡体），列表左对齐
+   （泡体居中排版，列表居中没法读），kbd/code 小样归组件 ——
+   组件页示例原来自备 .tdemo__kbd，现在框架接管，demo 反而变简单。 */
+.tooltip p {
+  margin: 0;
+}
+
+.tooltip p + p {
+  margin-top: var(--space-1);
+}
+
+.tooltip ul,
+.tooltip ol {
+  margin: 0;
+  padding-left: var(--space-4);
+  text-align: left;
+}
+
+.tooltip kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 5px;
+  border: var(--border-width) solid var(--border-default);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-card);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.tooltip code {
+  font-family: var(--font-mono);
 }
 
 /* ============================================================
