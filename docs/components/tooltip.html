@@ -30,7 +30,7 @@
 <h1>UiTooltip 文字提示</h1>
 <p class="sub">悬停或聚焦时出现的一句补充说明，不打断操作。</p>
 <h2 id="h2-外观">① 外观</h2>
-<p class="sub">深色小提示块，靠触发元素的一侧显示，带箭头指着触发器（对齐参考站带箭头形态）；空间不够时自动翻到另一侧、越界时自动平移回来。</p>
+<p class="sub">深灰小提示块（恒灰阶、不随主题色相），靠触发元素的一侧显示；空间不够时自动翻到另一侧、越界时自动平移回来。无箭头（2026-12-23 裁定撤：几何挤 + 信息冗余 + 简化 35 行，与参考站的差异记录在案）。</p>
 <p class="sub">演示里悬停或聚焦那个复制图标就能看到。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="tooltip"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;UiTooltip content=&quot;复制到剪贴板&quot;&gt;
   &lt;button class=&quot;icon-btn&quot; type=&quot;button&quot; aria-label=&quot;复制&quot;&gt;
@@ -92,7 +92,7 @@ import { UiIcon, UiTooltip } from &quot;ui-standards&quot;;
 <h2 id="h2-边界">⑤ 边界</h2>
 <ul class="md-list"><li><b>不能放交互内容。</b> 只放文字。里面有按钮或链接的话，鼠标移过去提示就消失，根本点不到 —— 这类场景用 <code>UiPopover</code>。</li><li><b>触摸有点按了（欠账 #6 补课）</b>：触屏点按开、再点或点外面收 —— 但提示仍是<b>瞬态</b>的（没有 hover 停留），<b>关键信息依旧不能只放在提示里</b>，必须让用户看到的内容直接写在页面上。</li><li><b>触发元素是链接时，触摸点按仍会走链接。</b> 提示不拦截触发器自身的点击语义 —— 要&quot;只看提示不跳转&quot;就用按钮。</li><li><b>触发元素必须自己能接收焦点。</b> 放一个普通 <code>&lt;span&gt;</code> / <code>&lt;div&gt;</code> 时键盘用户永远看不到提示；组件不会替你加 <code>tabindex</code>（那会污染 Tab 顺序）。</li><li><b>提示块最长 240px，超长自动折行</b>，不提供自定义宽度，也不会截断。</li><li><b>提示块不接收指针事件</b>（<code>pointer-events: none</code>）：它不会被悬停命中，里面的文字也选不中、复制不了。</li><li><b>不能作为表单错误的唯一提示。</b> 错误必须同时有可见文字。</li><li><b>没有受控开关。</b> 显隐只由悬停 / 聚焦 / 触摸点按 / Esc 决定；需要常驻说明请直接写在页面上，或用 <code>UiPopover</code>。</li></ul>
 <h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
-<ul class="md-list"><li><b>悬停</b>：停留 <code>delay</code> 毫秒后出现，移开消失。</li><li><b>聚焦</b>：立即出现，不等 <code>delay</code> —— 键盘用户是按 Tab 到这里的，再等200ms 没有意义；失焦消失。</li><li><b>触摸</b>：点按立即出现（不等 <code>delay</code>），再点同一点或点外面收 —— 触屏没有 hover，等 <code>delay</code> 没有意义（欠账 #6 补课）。</li><li><b>三种来源任一成立就显示。</b> 鼠标移开时若焦点还在触发元素上，提示仍然保留；反过来，聚焦状态下移动鼠标也不会把它收走。</li><li><b>Esc</b>：关闭（触摸开的提示也能收）。焦点不变；鼠标不移开再移回，它不会自己弹回来。</li><li><b>箭头</b>：泡体带 10px 菱形箭头指着触发器（对齐参考站带箭头形态），<code>flip</code> 翻面时箭头跟着换边、<code>shift</code> 平移时箭头始终指着触发器。</li><li><b>读屏</b>：提示是<b>描述</b>不是名称。插槽里第一个可聚焦元素带<code>aria-describedby</code> 指向提示内容；提示块本身 <code>role=&quot;tooltip&quot;</code>。触发元素自己的名字仍要来自文字或 <code>aria-label</code>。</li><li><b>动效</b>：淡入 + 上移 2px；系统开了「减少动态效果」时直接出现。</li></ul>
+<ul class="md-list"><li><b>悬停</b>：停留 <code>delay</code> 毫秒后出现，移开消失。</li><li><b>聚焦</b>：立即出现，不等 <code>delay</code> —— 键盘用户是按 Tab 到这里的，再等200ms 没有意义；失焦消失。</li><li><b>触摸</b>：点按立即出现（不等 <code>delay</code>），再点同一点或点外面收 —— 触屏没有 hover，等 <code>delay</code> 没有意义（欠账 #6 补课）。</li><li><b>三种来源任一成立就显示。</b> 鼠标移开时若焦点还在触发元素上，提示仍然保留；反过来，聚焦状态下移动鼠标也不会把它收走。</li><li><b>Esc</b>：关闭（触摸开的提示也能收）。焦点不变；鼠标不移开再移回，它不会自己弹回来。</li><li><b>读屏</b>：提示是<b>描述</b>不是名称。插槽里第一个可聚焦元素带<code>aria-describedby</code> 指向提示内容；提示块本身 <code>role=&quot;tooltip&quot;</code>。触发元素自己的名字仍要来自文字或 <code>aria-label</code>。</li><li><b>动效</b>：淡入 + 上移 2px；系统开了「减少动态效果」时直接出现。</li></ul>
   </div>
 
 </div>

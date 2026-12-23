@@ -18,10 +18,8 @@
       ref="floatingEl"
       class="tooltip"
       role="tooltip"
-      :data-side="side"
       :style="floatingStyles"
     >
-      <span ref="arrowEl" class="tooltip__arrow" aria-hidden="true"></span>
       <slot name="content">{{ content }}</slot>
     </div>
   </Teleport>
@@ -29,7 +27,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onUpdated, ref, useId, watch } from "vue";
-import { autoUpdate, arrow, flip, offset, shift, useFloating } from "@floating-ui/vue";
+import { autoUpdate, flip, offset, shift, useFloating } from "@floating-ui/vue";
 
 /* ============================================================
    UiTooltip —— 文字提示
@@ -73,7 +71,6 @@ const props = withDefaults(
 
 const referenceEl = ref<HTMLElement | null>(null);
 const floatingEl = ref<HTMLElement | null>(null);
-const arrowEl = ref<HTMLElement | null>(null);
 const tooltipId = useId();
 
 /* 悬停与聚焦各记一份状态，显示条件是「任一成立」。
@@ -88,17 +85,10 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 
 const placement = computed(() => (props.placement === "auto" ? "top" : props.placement));
 
-const { floatingStyles, placement: side } = useFloating(referenceEl, floatingEl, {
+const { floatingStyles } = useFloating(referenceEl, floatingEl, {
   placement,
   whileElementsMounted: autoUpdate,
-  /* getter 形态：arrowEl 在浮层 v-if 渲染后才有值 —— getter 让中间件
-     随 ref 重算；arrow 对 null 元素优雅跳过，挂载后自动生效。 */
-  middleware: () => [
-    offset(props.offset),
-    flip({ padding: 8 }),
-    shift({ padding: 8 }),
-    arrow({ element: arrowEl.value }),
-  ],
+  middleware: [offset(props.offset), flip({ padding: 8 }), shift({ padding: 8 })],
 });
 
 function clearTimer(): void {

@@ -9386,3 +9386,29 @@ PointerEvent——手派 Event 补 pointerType，DOM 无关。
 「现状吃透」整段汇报系漂移碎片拼接，已撤回；三通道双读重建后采信）。
 原子探针 + 短串双读 + git diff 仲裁（回执层漂移 12 例中 git diff 通道
 零漂移——此后一切以 git diff 为准，回执只看 exit code）。
+
+### tooltip 配色灰度化 + 箭头撤（2026-12-23，欠账 #6 完全闭环）
+
+维护者视觉裁定（临时页 #d9d9d9 双拍拍板）：箭头难看且对不准、深色泡
+带品牌色青调。客观复盘后方向成立——且**灰度方案比品牌色提案更贴参考
+站机制**（参考站两主题 --primary 彩度 0.042/0.013 ≈ 灰阶反转面，其
+暗色 tooltip 本就是近白泡——我方恒深才是偏离参考站暗色的那一方）。
+
+| 文件 | 内容 |
+|---|---|
+| `tokens.css` | +2 令牌对：`--surface-float` / `--text-on-float`（浮层反馈面，主题反转灰阶——浅=neutral-900 泡×neutral-0 字，暗=neutral-100 泡×neutral-900 字；三段式与 color-scheme 同构：基值 + `[data-theme="dark"]` + `@media` 跟随）。恒灰阶预置无关不进生成器；`#1c3235` 青调感知实锚（grep tokens.generated.css:42） |
+| `components-content.css` | .tooltip 接线（对偶令牌）+ 箭头块撤（-22 行）+「与 Toast 同理」注释改写（恒深 → 主题反转灰阶） |
+| `components-overlay.css` | .toast 接线 + 631-634 警告段改写（「--text-inverse 深底深字」前提随恒深撤销消失）+ close hover 白洗硬编码 → `color-mix(in srgb, var(--text-on-float) 12%, transparent)`（--surface-hover 先例，暗主题浅泡上的 hover 反馈修正） |
+| `UiTooltip.vue` | 箭头撤净：span/data-side/import/ref/middleware getter→静态数组（触摸+排版保留） |
+| spec | -2 箭头用例（14/14 绿） |
+| 组件页 | ① 箭头句撤 + 恒灰阶句、⑥ 箭头行撤 |
+
+**裁定链**：#28 雷拆（灰度对主题无关，一次机检守终身 vs 品牌色×白字×
+13 预置逐套验）；Toast 同语言（「同理」注释保真）；箭头撤收益 -35 行。
+
+**差异清单 +2**：① 箭头撤——参考站带箭头（几何挤：offset 6px vs 探出
+7px 尖端插进触发器缘；信息冗余：邻近+高对比已建立关联；维护者视觉
+主权）② Toast 偏离通知类恒深惯例（有意识偏离，通知语境可另裁）。
+
+**消费面边界**：--surface-dark 保留（footer/侧栏仍青调 ink-800，各自
+裁定未动）；组件层 surface-dark 引用清零（grep 双文件 =0 实锚）。

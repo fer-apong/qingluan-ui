@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tooltip 灰度方案预览（临时页）</title>
+<style>
+  /* ── 令牌实值映射（临时页内联 hex；组件落码时换回令牌引用）─────────
+     暗页 #101212 = 暗主题 --surface-page        （tokens.generated.css:121）
+     泡深 #0a0a0a = --color-neutral-900          （提案：浅主题泡底，替换 #1c3235 青调）
+     泡浅 #d9d9d9 = --color-neutral-300          （提案：暗主题泡底——维护者逐档下压：#f4f4f4 刺白 → #e3e3e3 仍偏白 → #d9d9d9；已深过参考站暗色 oklch .929 ≈ #ececf0 两档）
+     字浅 #ffffff = --color-neutral-0 · 字深 #0a0a0a = --color-neutral-900
+     灰阶微调   #262626 = --color-neutral-800    （暗侧 kbd 小样底）          */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; display: flex; min-height: 100vh;
+    font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .half { flex: 1; padding: 28px 32px; }
+  .half--dark  { background: #101212; color: #c2c2c2; border-right: 1px solid #262626; }
+  .half--light { background: #ffffff; color: #525252; }
+  .half h2 { margin: 0 0 2px; font-size: 15px; }
+  .half .note { margin: 0 0 22px; font-size: 12px; opacity: .55; line-height: 1.6; }
+  .sample { margin-bottom: 26px; }
+  .sample .label { font-size: 11px; opacity: .55; margin-bottom: 6px; letter-spacing: .02em; }
+
+  /* 泡体：组件 .tooltip 同款几何（radius 8 / padding 6·10 / fs 13 / 居中 / 影） */
+  .tip {
+    display: inline-block; max-width: 240px;
+    padding: 6px 10px; border-radius: 8px;
+    font-size: 13px; line-height: 1.5; text-align: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .28);
+  }
+  .half--dark  .tip { background: #d9d9d9; color: #0a0a0a; }  /* 提案：暗主题恒浅泡（neutral-300，维护者判 #e3e3e3 仍偏白再降一档） */
+  .half--light .tip { background: #0a0a0a; color: #ffffff; }  /* 提案：浅主题纯灰深泡 */
+
+  /* 内容排版：欠账 #6 组件规则的预览（p/ul 归零、列表左对齐、kbd 小样） */
+  .tip p { margin: 0; }
+  .tip p + p { margin-top: 4px; }
+  .tip ul { margin: 0; padding-left: 16px; text-align: left; }
+  .tip li + li { margin-top: 2px; }
+  .tip kbd {
+    display: inline-block; min-width: 18px; padding: 1px 5px;
+    border: 1px solid rgba(128, 128, 128, .45); border-bottom-width: 2px;
+    border-radius: 4px;
+    font-family: ui-monospace, Consolas, "SF Mono", monospace; font-size: 12px;
+  }
+  .half--dark  .tip kbd { background: #ffffff; color: #0a0a0a; }
+  .half--light .tip kbd { background: #262626; color: #ffffff; }
+</style>
+</head>
+<body>
+
+<section class="half half--dark">
+  <h2>暗色主题</h2>
+  <p class="note">页底 #101212（暗主题 --surface-page）· 泡 #d9d9d9（--color-neutral-300）·
+     字 #0a0a0a —— 对比 ≈ 14.3:1。参考站暗色泡 oklch(.929) ≈ #ececf0（比本提案浅两档）。</p>
+
+  <div class="sample">
+    <div class="label">① 默认单行</div>
+    <div class="tip">复制到剪贴板</div>
+  </div>
+
+  <div class="sample">
+    <div class="label">② 快捷键（kbd 小样归组件）</div>
+    <div class="tip">保存并关闭 <kbd>Ctrl</kbd> + <kbd>S</kbd></div>
+  </div>
+
+  <div class="sample">
+    <div class="label">③ 列表（排版归组件，左对齐）</div>
+    <div class="tip">
+      <ul>
+        <li>不会覆盖剪贴板已有内容</li>
+        <li>Esc 或点外面可收起</li>
+        <li>触摸设备点按触发</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="half half--light">
+  <h2>浅色主题</h2>
+  <p class="note">页底 #ffffff（--surface-page）· 泡 #0a0a0a（--color-neutral-900，
+     <b>替换现 #1c3235 青调</b>）· 字 #ffffff —— 对比 ≈ 18.9:1。形态同现状（恒深泡），只去品牌调。</p>
+
+  <div class="sample">
+    <div class="label">① 默认单行</div>
+    <div class="tip">复制到剪贴板</div>
+  </div>
+
+  <div class="sample">
+    <div class="label">② 快捷键（kbd 小样归组件）</div>
+    <div class="tip">保存并关闭 <kbd>Ctrl</kbd> + <kbd>S</kbd></div>
+  </div>
+
+  <div class="sample">
+    <div class="label">③ 列表（排版归组件，左对齐）</div>
+    <div class="tip">
+      <ul>
+        <li>不会覆盖剪贴板已有内容</li>
+        <li>Esc 或点外面可收起</li>
+        <li>触摸设备点按触发</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

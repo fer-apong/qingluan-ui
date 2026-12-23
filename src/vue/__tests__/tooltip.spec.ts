@@ -248,19 +248,3 @@ describe("UiTooltip 触摸（欠账 #6 补课）", () => {
     expect(tipInBody()).toBeNull();
   });
 });
-
-describe("UiTooltip 箭头（对齐参考站带箭头形态）", () => {
-  it("默认带箭头：泡体内渲染菱形箭头元素", async () => {
-    const wrapper = mountTip();
-    await wrapper.get(".trigger").trigger("focusin");
-    await settle();
-    expect(tipInBody()?.querySelector(".tooltip__arrow")).not.toBeNull();
-  });
-
-  it("data-side 标最终侧（flip 后），箭头按侧贴缘", async () => {
-    const wrapper = mountTip({ placement: "bottom" });
-    await wrapper.get(".trigger").trigger("focusin");
-    await settle();
-    expect(tipInBody()?.getAttribute("data-side")).toBe("bottom");
-  });
-});

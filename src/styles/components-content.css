@@ -645,37 +645,17 @@
   max-width: 240px;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-md);   /* v3.12 定标：与浮层族统一 8 */
-  background: var(--surface-dark);
-  /* 与 Toast 同理：底色恒为深色，文字就恒为浅色 */
-  color: var(--color-neutral-0);
+  background: var(--surface-float);
+  /* 与 Toast 同理：主题反转灰阶 —— 浅主题恒深灰泡浅字，暗主题恒浅
+     灰泡深字（2026-12-23 裁定，替换「恒深泡恒浅字」旧对；箭头随
+     几何挤出撤，见差异清单） */
+  color: var(--text-on-float);
   font-size: var(--fs-sm);
   line-height: 1.5;
   pointer-events: none;
   text-align: center;
   box-shadow: var(--shadow-pop);
 }
-
-/* 箭头（裁定：对齐参考站带箭头形态）：10px 方块旋转 45° 成菱形，
-   底色随泡体（inherit —— 泡体恒深，箭头同深无缝），一半探出泡缘
-   指着触发器。floating-ui 的 arrow 中间件只写 left/top（沿交叉轴
-   居中对齐触发器），贴缘与旋转归这里 —— transform 留给我们转 45°。 */
-.tooltip__arrow {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  background: inherit;
-  border-radius: var(--radius-xs);   /* 参考站 2px；令牌最小档 4px，
-                                        泡:箭 = 8:4 比参考站 8:2 协调 */
-  transform: rotate(45deg);
-}
-
-/* 按 data-side 贴缘（data-side = flip 后的最终侧）：
-   泡在触发器上方（top）→ 箭头在泡体下缘探出指向下，其余三边同理。
-   主轴探出归 CSS，横向居中归中间件 —— 两轴互不打架。 */
-.tooltip[data-side="top"] > .tooltip__arrow { bottom: -4px; }
-.tooltip[data-side="bottom"] > .tooltip__arrow { top: -4px; }
-.tooltip[data-side="left"] > .tooltip__arrow { right: -4px; }
-.tooltip[data-side="right"] > .tooltip__arrow { left: -4px; }
 
 /* 减少动效时不做淡入 */
 @media (prefers-reduced-motion: no-preference) {
