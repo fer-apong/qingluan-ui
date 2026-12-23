@@ -185,7 +185,7 @@
   批次出号；发版快照并入发版提交，tag 双推公开仓。上一站 v3.15.1：
   2026-12-21 对标批次 D1+A0+B 发版，v3.15.0 远端首跑被自家 CI 抓了
   build 雷（unused 变量 + 根 lockfile 漂移），v3.15.1 补丁收口）。
-  admin 仍钉 v3.13.2——下一步换钉 v3.16.0 + npm install + 移植走查。公开
+  admin 已换钉 v3.16.0（npm install + build 绿）；移植真机走查（落款块 / mini 收敛 / 对比度）待真机轮。公开
   发布走 **导出制**：`scripts/export-public.mjs` 负责同步、提交与打
   tag，导到仓库外兄弟目录（默认 qingluan-ui）；双公开远端已推送
   （GitHub `fer-apong/qingluan-ui`、Gitee `D_apong/qingluan-ui`）；
