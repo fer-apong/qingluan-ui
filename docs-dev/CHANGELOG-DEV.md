@@ -9412,3 +9412,24 @@ PointerEvent——手派 Event 补 pointerType，DOM 无关。
 
 **消费面边界**：--surface-dark 保留（footer/侧栏仍青调 ink-800，各自
 裁定未动）；组件层 surface-dark 引用清零（grep 双文件 =0 实锚）。
+
+### 出号 v3.17.1（tooltip 灰度配色 + 触摸触发 + 排版归组件；箭头净撤，2026-12-23）
+
+使用方可见净变化（vs v3.17.0）：
+
+| 件 | 内容 |
+|---|---|
+| **触摸触发** | `pointerdown`（touch/pen）点按开 / 再点收 / 点外收——iOS 不合成 hover/focus，唯一入口；**不用 preventDefault**（合成鼠标事件全是幂等 no-op，滚动与触发器点击语义零风险）；`touched` 第三态进 open；Esc closeAll 含 touched（漏清卡死防线，spec 钉住） |
+| **配色灰度化** | 新令牌对 `--surface-float` / `--text-on-float`（三段式：基值 + `[data-theme="dark"]` + `@media` 跟随，与 color-scheme 同构）：浅主题恒深灰 neutral-900（替换品牌调 ink-800 #1c3235 青调），暗主题恒浅灰 neutral-100（治暗页暗泡不可见）。**零 #28 雷**：灰阶对主题无关，一次机检守终身（vs 品牌色×白字×13 预置逐套验） |
+| **排版归组件** | 面板级 p/ul/ol 边距归零 + 列表左对齐 + kbd/code 小样归组件（demo `.tdemo__kbd` 退役，消费方不再各自手写） |
+| **箭头净撤** | a43875c 的箭头在 v3.17.0 tag 之后、无 tag 含它——§7「自造缺陷推送前修正」，净撤零感知。-35 行（middleware arrow / arrowEl / data-side / 四边 CSS / spec 两拍）；差异清单 +1（参考站带箭头：几何挤 offset 6px vs 探出 7px + 信息冗余 + 简化） |
+| **Toast 跟** | 同入 `--surface-float`；close hover 白洗硬编码 → `color-mix(in srgb, var(--text-on-float) 12%, transparent)`（--surface-hover 先例，零新令牌）；偏离通知类恒深惯例（差异清单 +1，通知语境可另裁） |
+
+**验证**：spec 14 绿（-2 箭头用例）；像素双拍（`#d9d9d9` 目验定稿——维护者两档回调 #f4f4f4 刺白 → #e3e3e3 仍偏白 → 定稿）；组件层 surface-dark 引用清零（grep 双文件 =0，footer/侧栏保留各自裁定）。
+
+**发版闸注记**：check:overflow 存量红（1365 项，壳层/页脚/软导航域——与本批
+浮层配色零机制交集 + 运行时反证 footer@320px 挂载实见；v3.17.0 发版时链死
+第一段、overflow 从未执行，本次首曝光）——归因留专项（仪器漂移期 stash
+对照被污染不可靠），欠账清单 +1。check:contrast 浅深两模式全扫 ✓。
+
+**消费链**：admin 换钉 v3.17.1 随发版提交预告，链后三步程序实装。
