@@ -537,15 +537,15 @@
 [data-theme="dark"] {
   color-scheme: dark;
   /* 浮层反馈面暗值：恒浅灰泡 + 深字（对偶反转，见 --surface-float 注；
-     #d9d9d9 = 维护者临时页目验定稿——两档回调 #f4f4f4 刺白 → #e3e3e3
-     仍偏白 → #d9d9d9） */
-  --surface-float:   var(--color-neutral-300);
+     #e3e3e3 = 维护者两轮目验收敛定稿——#f4f4f4 刺白 → #d9d9d9 过重 →
+     夹逼取中 #e3e3e3） */
+  --surface-float:   var(--color-neutral-200);
   --text-on-float:   var(--color-neutral-900);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --surface-float: var(--color-neutral-300);
+    --surface-float: var(--color-neutral-200);
     --text-on-float: var(--color-neutral-900);
   }
 }
