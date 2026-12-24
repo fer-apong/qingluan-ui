@@ -131,7 +131,6 @@ function parsePage(html: string, url: URL): PagePayload {
     ? ([...columns.children].filter(
         (el): el is HTMLElement =>
           el.id !== "docs-toc" &&
-          el.id !== "docs-footer" &&
           !el.classList.contains("docs-loading-host") &&
           el.tagName !== "SCRIPT",
       ) as HTMLElement[])
@@ -397,7 +396,6 @@ async function navigate(
   const oldBlocks = [...columns.children].filter(
     (el) =>
       el.id !== "docs-toc" &&
-      el.id !== "docs-footer" &&
       !el.classList.contains("docs-loading-host"),
   ) as HTMLElement[];
 

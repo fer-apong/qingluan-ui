@@ -127,10 +127,12 @@
   --surface-glass:   rgba(255, 255, 255, 0.94);
   /* 浮层反馈面（tooltip / toast，2026-12-23 裁定）：主题反转灰阶 ——
      浅主题恒深灰泡（neutral-900，替换恒青调 ink-800 的品牌倾向，
-     消费方「带品牌色」感知实锚 #1c3235），暗主题恒浅灰泡
-     （neutral-100，治暗页暗泡不可见）。恒灰阶、预置无关（零品牌
-     推导，与 neutral 阶同族的结构常量），不进生成器；文字成对令牌
-     --text-on-float（仿 --text-on-tint 先例），组件零暗覆盖。 */
+     消费方「带品牌色」感知实锚 #1c3235），暗主题恒浅灰泡（neutral-100，
+     维护者三轮目验终稿——#f4f4f4 刺白 → #d9d9d9 过重 → #e3e3e3 →
+     大面积深底复验回 #f4f4f4，与参考站暗色 oklch(.929)≈#ececf0 同档
+     近白）。恒灰阶、预置无关（零品牌推导，与 neutral 阶同族的结构
+     常量），不进生成器；文字成对令牌 --text-on-float（仿
+     --text-on-tint 先例），组件零暗覆盖。 */
   --surface-float:   var(--color-neutral-900);
   --text-on-float:   var(--color-neutral-0);
 
@@ -535,7 +537,11 @@
 :root { color-scheme: light; }
 [data-theme="dark"] {
   color-scheme: dark;
-  /* 浮层反馈面暗值：恒浅灰泡 + 深字（对偶反转，见 --surface-float 注） */
+  /* 浮层反馈面暗值：恒浅灰泡 + 深字（对偶反转，见 --surface-float 注；
+     #f4f4f4 = 维护者三轮目验终稿——#f4f4f4 → #d9d9d9 过重 → #e3e3e3 →
+     大面积深底复验后回到 #f4f4f4（大幅暗底上近白对比更清晰，且与参考
+     站暗色 oklch(.929) ≈ #ececf0 同档近白——偏离闭合）。完整夹逼行程
+     记录在此，勿再重走。 */
   --surface-float:   var(--color-neutral-100);
   --text-on-float:   var(--color-neutral-900);
 }

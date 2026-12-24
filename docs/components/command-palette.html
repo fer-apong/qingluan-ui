@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiCommandPalette 命令面板 · 组件 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../../src/styles/index.css">
+<link rel="stylesheet" href="../docs.css">
+<link rel="stylesheet" href="../nav.css">
+<!-- data-docs-page-style：这几条只属于本页，软导航切页时随内容一起换
+     （见 docs-nav.ts）。前三条是全站共享的，不带这个标记。 -->
+<link rel="stylesheet" href="components-page.css" data-docs-page-style>
+<!-- 演示岛的两套舞台样式。演示组件用 .demo__grid / .cdemo__row 这类
+     类摆位，规则都在 docs/demo 下 —— 不引进来，演示会以浏览器默认
+     排版直接堆叠（块级、无间距、无内边距），看起来像「样式坏了」。 -->
+<link rel="stylesheet" href="../demo/form.css" data-docs-page-style>
+<link rel="stylesheet" href="../demo/components.css" data-docs-page-style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="head">
+    <!-- 标题由 Markdown 的 h1 提供，这里只留面包屑 ——
+         两边都渲染 h1 会让页面出现两行同样的标题。 -->
+    <p class="crumb"><a href="../components.html" class="link-brand">组件</a> / UiCommandPalette 命令面板</p>
+  </div>
+
+  <div class="component-doc" data-component="command-palette">
+<h1>UiCommandPalette 命令面板</h1>
+<p class="sub">一处入口汇聚页面导航与高频动作：键唤起、输入即过滤、Enter 执行。基于原生 <code>&lt;dialog&gt;</code>，与 UiModal 同骨架（top-layer、Esc、焦点陷阱、滚动锁都是同一套）。</p>
+<h2 id="h2-外观">① 外观</h2>
+<p class="sub">顶部对齐约 20vh（搜索是高频动作，落得高才够快）、宽 560px、无标题行—— 输入行即头部。列表内部独立滚动，滚到底不带动页面。</p>
+<p class="sub"><b>选中项是品牌浅染</b>（与侧栏选中同一语言）。置灰项是不可选的，两种语义共用一个样式：<code>current: true</code> 是「你就在这一页」，<code>disabled: true</code> 是「无权限 / 不可用」。键盘导航两者都跳过。</p>
+<p class="sub">演示从「点按钮」开始 —— 面板是浮层，不点开页面上什么都没有。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="command-palette-nav"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiCommandPalette, type CommandPaletteGroup } from &quot;ui-standards&quot;;
+
+const open = ref(false);
+const picked = ref(&quot;&quot;);
+
+/* 数据源由调用方给。真实消费方（admin）从路由表 meta 派生，
+   不手抄第二份页面清单 —— 这里是演示用的写死数组。 */
+const groups: CommandPaletteGroup[] = [
+  {
+    id: &quot;pages&quot;,
+    label: &quot;页面&quot;,
+    items: [
+      { id: &quot;home&quot;, label: &quot;开始使用&quot;, icon: &quot;home&quot; },
+      { id: &quot;colors&quot;, label: &quot;颜色&quot;, icon: &quot;palette&quot;, current: true },
+      { id: &quot;audit&quot;, label: &quot;审计&quot;, icon: &quot;shield&quot;, disabled: true },
+      { id: &quot;components&quot;, label: &quot;组件&quot;, icon: &quot;box&quot; },
+    ],
+  },
+];
+
+function onSelect(item: { id: string; label: string }) {
+  picked.value = item.label;
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button class=&quot;btn&quot; type=&quot;button&quot; @click=&quot;open = true&quot;&gt;打开命令面板&lt;/button&gt;
+  &lt;p v-if=&quot;picked&quot;&gt;已选：{{ picked }}&lt;/p&gt;
+  &lt;UiCommandPalette v-model:open=&quot;open&quot; :groups=&quot;groups&quot; @select=&quot;onSelect&quot; /&gt;
+&lt;/template&gt;</pre></div></div>
+<h2 id="h2-基础用法">② 基础用法</h2>
+<p class="sub">组就是数据 —— 「动作」和「页面」没有结构差别，只是组标题不同。选中的处理完全由调用方决定：组件只报告选择，不做任何导航或副作用。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="command-palette-actions"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { ref } from &quot;vue&quot;;
+import { UiCommandPalette, type CommandPaletteGroup } from &quot;ui-standards&quot;;
+
+const open = ref(false);
+const picked = ref(&quot;&quot;);
+
+const groups: CommandPaletteGroup[] = [
+  {
+    id: &quot;theme&quot;,
+    label: &quot;主题&quot;,
+    items: [
+      { id: &quot;theme-light&quot;, label: &quot;浅色主题&quot;, icon: &quot;sun&quot;, keywords: &quot;light&quot; },
+      { id: &quot;theme-dark&quot;, label: &quot;深色主题&quot;, icon: &quot;moon&quot;, keywords: &quot;dark&quot; },
+      { id: &quot;theme-system&quot;, label: &quot;跟随系统&quot;, icon: &quot;monitor&quot; },
+    ],
+  },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button class=&quot;btn&quot; type=&quot;button&quot; @click=&quot;open = true&quot;&gt;打开命令面板&lt;/button&gt;
+  &lt;p v-if=&quot;picked&quot;&gt;已选：{{ picked }}&lt;/p&gt;
+  &lt;UiCommandPalette v-model:open=&quot;open&quot; :groups=&quot;groups&quot; @select=&quot;(item) =&gt; (picked = item.label)&quot; /&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub">打开后面板自动把焦点放进输入框，直接打字就是过滤；<code>current</code> 与 <code>disabled</code> 的项看得见、选不中，Enter 与点击都落空。</p>
+<h2 id="h2-属性">③ 属性</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="属性"><code>open</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>false</code></td><td data-label="说明">是否打开，配 <code>v-model:open</code>；全局键开关由应用接线</td></tr><tr><td data-label="属性"><code>groups</code></td><td data-label="类型"><code>CommandPaletteGroup[]</code></td><td data-label="默认"><code>[]</code></td><td data-label="说明">分组数据源，见下表</td></tr><tr><td data-label="属性"><code>placeholder</code></td><td data-label="类型"><code>string</code></td><td data-label="默认">语言包</td><td data-label="说明">输入行占位提示；缺省用「输入页名或动作…」</td></tr><tr><td data-label="属性"><code>dismiss-on-esc</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>true</code></td><td data-label="说明">Esc 是否关闭</td></tr><tr><td data-label="属性"><code>dismiss-on-backdrop</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>true</code></td><td data-label="说明">点面板外是否关闭</td></tr><tr><td data-label="属性"><code>restore-focus</code></td><td data-label="类型"><code>boolean</code></td><td data-label="默认"><code>true</code></td><td data-label="说明">关闭后焦点是否还原到打开前的元素</td></tr></tbody></table></div>
+<p class="sub"><code>CommandPaletteGroup</code> / <code>CommandPaletteItem</code> 的字段：</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table table--cards"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">字段</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="字段"><code>group.id</code></td><td data-label="说明">组标识，用于 key 与无障碍关联</td></tr><tr><td data-label="字段"><code>group.label</code></td><td data-label="说明">组标题；不传则该组平铺（无标题行）</td></tr><tr><td data-label="字段"><code>item.id</code></td><td data-label="说明"><b>全表唯一</b>，过滤与键盘导航靠它定位；重复会在打开时告警</td></tr><tr><td data-label="字段"><code>item.label</code></td><td data-label="说明">展示文字，也是默认匹配源</td></tr><tr><td data-label="字段"><code>item.keywords</code></td><td data-label="说明">不可见的额外匹配词（英文别名、拼音首字母）—— 搜 &quot;light&quot; 能命中「浅色主题」，列表里看不到这个词</td></tr><tr><td data-label="字段"><code>item.icon</code></td><td data-label="说明">Tabler 图标名，可省略</td></tr><tr><td data-label="字段"><code>item.current</code></td><td data-label="说明">当前位置：置灰 + <code>aria-current=&quot;page&quot;</code>，不可选</td></tr><tr><td data-label="字段"><code>item.disabled</code></td><td data-label="说明">无权限等：置灰，不可选</td></tr></tbody></table></div>
+<p class="sub">组件内部做<b>不区分大小写的子串过滤</b>（label + keywords）；没有匹配项的组整组隐藏，全部不匹配显示空态。</p>
+<h2 id="h2-事件与插槽">④ 事件与插槽</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:open</code></td><td data-label="参数"><code>(open: boolean)</code></td><td data-label="触发时机">开关变化：Esc、点外、选中后自动关闭</td></tr><tr><td data-label="事件"><code>select</code></td><td data-label="参数"><code>(item: CommandPaletteItem)</code></td><td data-label="触发时机">选中一项（置灰项不会发出）。之后做什么由调用方决定</td></tr></tbody></table></div>
+<p class="sub">本组件没有插槽 —— 内容完全由 <code>groups</code> 数据驱动。要塞自定义内容说明数据形状不对，先回数据源想想分组。</p>
+<h2 id="h2-边界">⑤ 边界</h2>
+<ul class="md-list"><li><b>⌘K / Ctrl+K 全局键不归组件。</b> 键位是否被占用、焦点在输入框时要不要让位，都是应用层的事 —— 组件只接 <code>open</code>。</li><li><b>危险动作不进面板。</b> 重置密码、删除这类操作必须走页内路径 + 确认弹窗；命令面板天然绕过确认语境。</li><li><b>数据源与 permission 过滤在调用方。</b> 无权页不出现，比「选了进 403」干净得多。</li><li>过滤是 O(n) 子串扫描：几百项无感；上千项先分组收敛或改用服务端搜索，不要把全站塞进一个面板。</li><li>不做拼音匹配、模糊评分、最近使用记忆 —— 需求信号出现再立项。</li><li>与 UiModal 不做嵌套层数共享：两者同时打开是调用方的场景责任。</li></ul>
+<h2 id="h2-交互与键盘">⑥ 交互与键盘</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="⑥ 交互与键盘"><table class="table table--cards"><caption class="u-sr-only">⑥ 交互与键盘</caption><thead><tr><th scope="col">按键 / 动作</th><th scope="col">行为</th></tr></thead><tbody><tr><td data-label="按键 / 动作">↑ / ↓</td><td data-label="行为">活动项移动，跳过置灰项，首尾循环</td></tr><tr><td data-label="按键 / 动作">Enter</td><td data-label="行为">执行活动项（置灰项落空）</td></tr><tr><td data-label="按键 / 动作">Esc</td><td data-label="行为">关闭，焦点还原</td></tr><tr><td data-label="按键 / 动作">悬停</td><td data-label="行为">同步活动项；悬停置灰项不夺走活动项</td></tr><tr><td data-label="按键 / 动作">点击</td><td data-label="行为">执行该项并关闭</td></tr><tr><td data-label="按键 / 动作">点面板外</td><td data-label="行为">关闭</td></tr><tr><td data-label="按键 / 动作">打开</td><td data-label="行为">清空上次的查询，焦点进输入框</td></tr></tbody></table></div>
+  </div>
+
+</div>
+<!-- docs:content-end -->
+
+<script type="module" src="../src/docs/main.ts"></script>
+</body>
+</html>

@@ -128,6 +128,11 @@ export interface UiMessages {
   "carousel.slide": string;
   /** 指示点这一组的名称 */
   "carousel.dots": string;
+
+  /** 命令面板（UiCommandPalette） */
+  "commandPalette.label": string;
+  "commandPalette.placeholder": string;
+  "commandPalette.empty": string;
 }
 
 export type UiMessageKey = keyof UiMessages;

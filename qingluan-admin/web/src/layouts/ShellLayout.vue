@@ -1,9 +1,27 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { UiCountBadge, UiModal, UiBrandPicker, UiDarkModeToggle, UiIcon, UiIconButton, UiSideNav } from "ui-standards";
-import type { SideNavGroup, SideNavMode, SideNavItem } from "ui-standards";
+import {
+  THEME_ATTRIBUTE,
+  THEME_STORAGE_KEY,
+  UiBrandPicker,
+  UiCommandPalette,
+  UiCountBadge,
+  UiDarkModeToggle,
+  UiIcon,
+  UiIconButton,
+  UiModal,
+  UiSideNav,
+} from "ui-standards";
+import type {
+  CommandPaletteGroup,
+  CommandPaletteItem,
+  SideNavGroup,
+  SideNavMode,
+  SideNavItem,
+} from "ui-standards";
 import { api } from "@/api/client";
+import RouteProgress from "@/components/RouteProgress.vue";
 import { useAuthStore } from "@/stores/auth";
 import pkg from "../../package.json";
 import { NAV_GROUPS, NAV_PAGES } from "@/nav.config";
@@ -38,6 +56,93 @@ const auth = useAuthStore();
 const mode = ref<SideNavMode>("full");
 const drawerOpen = ref(false);
 const unread = ref(0);
+
+/* ---------- 命令面板（⌘K，2026-12-24 形态裁定）----------
+   数据源 = nav.config 单一真源：与侧栏同一把权限筛子、同一套分组，
+   不建第二份页面清单。current = 当前路由前缀命中（置灰 +
+   aria-current="page"）。主题动作与顶栏 UiDarkModeToggle 同口径：
+   写 <html> 属性 + 存储防闪（同一对常量键），服务端持久化仍走
+   个人中心唯一写路径 —— 面板不开第二个写口。 */
+const paletteOpen = ref(false);
+
+const paletteGroups = computed<CommandPaletteGroup[]>(() => {
+  const visible = NAV_PAGES.filter(
+    (page) => page.permission === null || auth.hasPermission(page.permission),
+  );
+  const toItems = (pages: PageDecl[]): CommandPaletteItem[] =>
+    pages.map((page) => ({
+      id: page.path,
+      label: page.title,
+      icon: page.icon,
+      current: route.path.startsWith(page.path),
+    }));
+  const bare = toItems(visible.filter((page) => page.group === null));
+  const grouped = [...NAV_GROUPS]
+    .sort((a, b) => a.order - b.order)
+    .map((group) => ({
+      id: `g-${group.id}`,
+      label: group.title,
+      items: toItems(visible.filter((page) => page.group === group.id)),
+    }));
+  const out = [
+    ...(bare.length > 0 ? [{ id: "g-bare", items: bare }] : []),
+    ...grouped,
+  ].filter((group) => group.items.length > 0);
+  /* 动作组追加在导航组之后（裁定：导航组 + 动作组） */
+  out.push({
+    id: "g-theme",
+    label: "主题",
+    items: [
+      { id: "theme-light", label: "浅色主题", icon: "sun" },
+      { id: "theme-dark", label: "深色主题", icon: "moon" },
+      { id: "theme-system", label: "跟随系统", icon: "monitor" },
+    ],
+  });
+  return out;
+});
+
+function onPaletteSelect(item: CommandPaletteItem): void {
+  if (item.id.startsWith("theme-")) {
+    const colorMode =
+      item.id === "theme-light"
+        ? "light"
+        : item.id === "theme-dark"
+          ? "dark"
+          : "system";
+    try {
+      if (colorMode === "light" || colorMode === "dark") {
+        document.documentElement.setAttribute(THEME_ATTRIBUTE, colorMode);
+        localStorage.setItem(THEME_STORAGE_KEY, colorMode);
+      } else {
+        document.documentElement.removeAttribute(THEME_ATTRIBUTE);
+        localStorage.setItem(THEME_STORAGE_KEY, "system");
+      }
+    } catch {
+      /* 隐私模式 localStorage 抛错 —— 与偏好同步器同口径吞掉 */
+    }
+    return;
+  }
+  void router.push(item.id);
+}
+
+/* ⌘K / Ctrl+K 全局键。焦点在输入类控件或可编辑区时让位 ——
+   不拦浏览器与输入法的组合键语义；面板开着再按 = 关（toggle）。 */
+function onGlobalKeydown(event: KeyboardEvent): void {
+  if (event.key !== "k" && event.key !== "K") return;
+  if (!(event.metaKey || event.ctrlKey)) return;
+  const target = event.target as HTMLElement | null;
+  if (
+    target &&
+    (target.isContentEditable ||
+      target.tagName === "INPUT" ||
+      target.tagName === "TEXTAREA" ||
+      target.tagName === "SELECT")
+  ) {
+    return;
+  }
+  event.preventDefault();
+  paletteOpen.value = !paletteOpen.value;
+}
 /* 顶栏形态开关经侧栏 ref 调 toggleMode（响应式回写在组件内） */
 const sideNavRef = ref<{ toggleMode: () => void } | null>(null);
 let pollTimer: ReturnType<typeof setInterval> | null = null;
@@ -106,17 +211,20 @@ onMounted(() => {
   pollTimer = setInterval(() => {
     void pollUnread();
   }, 30_000);
+  document.addEventListener("keydown", onGlobalKeydown);
 });
 
 onUnmounted(() => {
   if (pollTimer !== null) {
     clearInterval(pollTimer);
   }
+  document.removeEventListener("keydown", onGlobalKeydown);
 });
 </script>
 
 <template>
   <div class="shell">
+    <RouteProgress />
     <div class="shell__nav">
       <UiSideNav
         ref="sideNavRef"
@@ -189,6 +297,18 @@ onUnmounted(() => {
         </button>
         <span class="shell__crumb">{{ crumb }}</span>
         <div class="shell__tools">
+          <!-- 命令面板触发钮（2026-12-24 形态裁定：面包屑右侧、
+               铃铛左侧；钮上带 kbd 小样） -->
+          <button
+            type="button"
+            class="icon-btn icon-btn--sm shell__search"
+            aria-label="搜索（Ctrl+K）"
+            title="搜索（Ctrl+K）"
+            @click="paletteOpen = true"
+          >
+            <UiIcon name="search" :size="20" />
+            <kbd class="shell__search-kbd">⌘K</kbd>
+          </button>
           <span class="shell__bell-wrap">
             <UiIconButton icon="bell" label="站内信" @click="router.push('/messages')" />
             <span v-if="unread > 0" class="shell__unread">
@@ -219,6 +339,14 @@ onUnmounted(() => {
   >
     <p>退出后将清除当前会话，需重新登录才能进入系统。确定退出吗？</p>
   </UiModal>
+
+  <!-- 命令面板（⌘K）：数据源 = nav.config 单一真源（与侧栏同一把
+       权限筛子、同一套分组），见 2026-12-24 形态裁定 -->
+  <UiCommandPalette
+    v-model:open="paletteOpen"
+    :groups="paletteGroups"
+    @select="onPaletteSelect"
+  />
 </template>
 
 <style scoped>
@@ -371,5 +499,25 @@ onUnmounted(() => {
   .shell__content {
     padding: var(--space-3) var(--space-4) var(--space-5);
   }
+}
+
+/* ---------- 命令面板触发钮（⌘K）----------
+   icon-btn 上带 kbd 小样。泡体内的 kbd 小样随 UiTooltip 批次归了
+   组件；这是按钮内的独立小样，尺寸自适配 icon-btn--sm。 */
+.shell__search {
+  width: auto;
+  gap: var(--space-2);
+  padding-inline: var(--space-2);
+}
+
+.shell__search-kbd {
+  padding: 3px 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  line-height: 1;
 }
 </style>

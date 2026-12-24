@@ -55,15 +55,15 @@
     <h2>02 全量清单</h2>
 
     <!-- CLASSES:BEGIN -->
-    <p class="cs-summary" data-total="852" data-undemo="301">
-      共 <b>852</b> 个类，其中 <b>551</b> 个在左侧各页有真实演示，
+    <p class="cs-summary" data-total="863" data-undemo="301">
+      共 <b>863</b> 个类，其中 <b>562</b> 个在左侧各页有真实演示，
       <b class="cs-none">301</b> 个暂无演示（标为「未演示」）。
       本表由 <span class="mono">scripts/build-class-index.mjs</span> 从样式表生成，
       与源码逐行对应。
     </p>
 
 <details class="cs-index">
-      <summary>分组索引（62 组 · 8 个样式表）</summary>
+      <summary>分组索引（63 组 · 8 个样式表）</summary>
       <div class="cs-index__file">
         <div class="cs-index__file-name">layout.css <span class="cs-none">8 组</span><span class="cs-index__note">布局：容器、栅格、区块节奏</span></div>
         <ul class="cs-index__list">
@@ -126,13 +126,14 @@
         </ul>
       </div>
       <div class="cs-index__file">
-        <div class="cs-index__file-name">components-overlay.css <span class="cs-none">5 组</span><span class="cs-index__note">浮层：对话框、抽屉、浮层、轻提示</span></div>
+        <div class="cs-index__file-name">components-overlay.css <span class="cs-none">6 组</span><span class="cs-index__note">浮层：对话框、抽屉、浮层、轻提示</span></div>
         <ul class="cs-index__list">
           <li><a href="#g-modal">Modal —— 模态对话框</a> <span class="cs-none">12</span></li>
           <li><a href="#g-drawer">Drawer —— 侧边抽屉</a> <span class="cs-none">14</span></li>
           <li><a href="#g-popover">Popover / Dropdown —— 浮层本体</a> <span class="cs-none">17</span></li>
           <li><a href="#g-toast-region">Toast —— 轻提示</a> <span class="cs-none">16</span></li>
           <li><a href="#g-lightbox">Lightbox —— 图片灯箱</a> <span class="cs-none">16</span></li>
+          <li><a href="#g-command-palette">CommandPalette —— 命令面板</a> <span class="cs-none">11</span></li>
         </ul>
       </div>
       <div class="cs-index__file">
@@ -5268,6 +5269,84 @@
       </table>
     </div>
 
+    <h3 class="cs-group" id="g-command-palette">CommandPalette —— 命令面板 <span>11 个 · 组件</span></h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="CommandPalette —— 命令面板 类名">
+      <table class="cs-table table--cards">
+        <caption class="u-sr-only">CommandPalette —— 命令面板 类名</caption>
+        <thead>
+          <tr><th scope="col">类名</th><th scope="col">说明与写法</th><th scope="col">演示页</th><th scope="col">来源</th></tr>
+        </thead>
+        <tbody>
+        <tr data-name="command-palette" data-note="">
+          <td data-label="类名" class="mono cs-name">.command-palette</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">—</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:1006</td>
+        </tr>
+        <tr data-name="command-palette--closing" data-note="顶部对齐。⚠️ margin 必须显式写（base.css 的 * { margin: 0 } 在作者层，会压过 UA 的 dialog 居中 —— Modal 段有实测记录）。小屏时 20dvh 太高会挤列表，用 180px 封顶。">
+          <td data-label="类名" class="mono cs-name">.command-palette--closing</td>
+          <td data-label="说明与写法" class="cs-note">顶部对齐。⚠️ margin 必须显式写（base.css 的 * { margin: 0 } 在作者层，会压过 UA 的 dialog 居中 —— Modal 段有实测记录）。小屏时 20dvh 太高会挤列表，用 180px 封顶。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:1026</td>
+        </tr>
+        <tr data-name="command-palette__input" data-note="顶部对齐。⚠️ margin 必须显式写（base.css 的 * { margin: 0 } 在作者层，会压过 UA 的 dialog 居中 —— Modal 段有实测记录）。小屏时 20dvh 太高会挤列表，用 180px 封顶。">
+          <td data-label="类名" class="mono cs-name">.command-palette__input</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:1040</td>
+        </tr>
+        <tr data-name="command-palette__list" data-note="顶部对齐。⚠️ margin 必须显式写（base.css 的 * { margin: 0 } 在作者层，会压过 UA 的 dialog 居中 —— Modal 段有实测记录）。小屏时 20dvh 太高会挤列表，用 180px 封顶。">
+          <td data-label="类名" class="mono cs-name">.command-palette__list</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:1055</td>
+        </tr>
+        <tr data-name="command-palette__group-label" data-note="顶部对齐。⚠️ margin 必须显式写（base.css 的 * { margin: 0 } 在作者层，会压过 UA 的 dialog 居中 —— Modal 段有实测记录）。小屏时 20dvh 太高会挤列表，用 180px 封顶。">
+          <td data-label="类名" class="mono cs-name">.command-palette__group-label</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:1061</td>
+        </tr>
+        <tr data-name="command-palette__option" data-note="顶部对齐。⚠️ margin 必须显式写（base.css 的 * { margin: 0 } 在作者层，会压过 UA 的 dialog 居中 —— Modal 段有实测记录）。小屏时 20dvh 太高会挤列表，用 180px 封顶。">
+          <td data-label="类名" class="mono cs-name">.command-palette__option</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:1068</td>
+        </tr>
+        <tr data-name="command-palette__option--active" data-note="顶部对齐。⚠️ margin 必须显式写（base.css 的 * { margin: 0 } 在作者层，会压过 UA 的 dialog 居中 —— Modal 段有实测记录）。小屏时 20dvh 太高会挤列表，用 180px 封顶。">
+          <td data-label="类名" class="mono cs-name">.command-palette__option--active</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:1078</td>
+        </tr>
+        <tr data-name="command-palette__option--disabled" data-note="置灰 = 不可选：当前页（current）与无权限（disabled）同一语言。活动下标不会落在它们身上，这里也兜一层底色透明防误染。">
+          <td data-label="类名" class="mono cs-name">.command-palette__option--disabled</td>
+          <td data-label="说明与写法" class="cs-note">置灰 = 不可选：当前页（current）与无权限（disabled）同一语言。活动下标不会落在它们身上，这里也兜一层底色透明防误染。</td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:1085</td>
+        </tr>
+        <tr data-name="command-palette__option-icon" data-note="置灰 = 不可选：当前页（current）与无权限（disabled）同一语言。活动下标不会落在它们身上，这里也兜一层底色透明防误染。">
+          <td data-label="类名" class="mono cs-name">.command-palette__option-icon</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:1095</td>
+        </tr>
+        <tr data-name="command-palette__option-label" data-note="置灰 = 不可选：当前页（current）与无权限（disabled）同一语言。活动下标不会落在它们身上，这里也兜一层底色透明防误染。">
+          <td data-label="类名" class="mono cs-name">.command-palette__option-label</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:1104</td>
+        </tr>
+        <tr data-name="command-palette__empty" data-note="置灰 = 不可选：当前页（current）与无权限（disabled）同一语言。活动下标不会落在它们身上，这里也兜一层底色透明防误染。">
+          <td data-label="类名" class="mono cs-name">.command-palette__empty</td>
+          <td data-label="说明与写法" class="cs-note"><span class="cs-none">同上</span></td>
+          <td data-label="演示页" class="cs-demo"><a href="components.html">components</a></td>
+          <td data-label="来源" class="mono cs-src">components-overlay.css:1109</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
     <h3 class="cs-group" id="g-breadcrumb">Breadcrumb —— 面包屑 <span>5 个 · 组件</span></h3>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Breadcrumb —— 面包屑 类名">
       <table class="cs-table table--cards">
@@ -6068,8 +6147,7 @@
   </section>
 
 </div>
-<!-- 页脚与页头同源：链接和版本号在 docs/src/docs/site.ts -->
-<div id="docs-footer"></div>
+<!-- docs:content-end -->
 
 <script>
 /* 搜索与筛选：只做行的显隐，不改 DOM 结构 ——

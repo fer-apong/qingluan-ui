@@ -101,4 +101,8 @@ export const zhCN: UiMessages = {
   "carousel.next": "下一张",
   "carousel.slide": "第 {current} 张，共 {total} 张",
   "carousel.dots": "选择第几张",
+
+  "commandPalette.label": "命令面板",
+  "commandPalette.placeholder": "输入页名或动作…",
+  "commandPalette.empty": "没有匹配的结果",
 };

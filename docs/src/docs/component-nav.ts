@@ -112,6 +112,10 @@ export const COMPONENT_NAV: ComponentNavGroup[] = [
         "title": "浮层"
       },
       {
+        "slug": "command-palette",
+        "title": "命令面板"
+      },
+      {
         "slug": "tooltip",
         "title": "文字提示"
       },

@@ -4,7 +4,7 @@
    ─────────────────────────────────────────────────────────
    用 Playwright 打开生产构建产物，逐页逐档改视口，检查两件事：
      · document.documentElement.scrollWidth 不超过视口宽（横向溢出）
-     · 页头 / 页脚在每页都挂载成功（Vue 外壳没坏）
+     · 侧导航 / 工具条 / 落款块在每页都挂载成功（Vue 外壳没坏）
 
    为什么需要它：320px 下的溢出不会报错、也不影响桌面浏览，只有把视口
    拉到手机宽才看得见。手工量过的每一轮都只能证明「这一轮是好的」，
@@ -290,10 +290,16 @@ const MEASURE = () => {
     sidebarMode,
     sidebarTopAfterScroll,
     /* v2 起顶部横导航已删除，页头换成了左栏侧导航 + 工具条。
-       这里检查新的外壳结构：侧导航、工具条、页脚。 */
+       这里检查新的外壳结构：侧导航、工具条、落款块。
+       ⚠️ 旧口径探的是页脚内容——页脚挂载点与组件已随 12-22 裁定五清退
+       （版本消费点迁侧栏 #foot 落款块；空挂载点与页面锚点也随 2026-12-24
+       清尾批拆除）。断言当时没跟着改，在 check:overflow 首次得以执行的
+       2026-12-24 才曝光（1365 项存量红，全部源于这一条）。改探落款块：
+       既是外壳骨架的底部锚点，也守着「版本可见消费点唯一」这条裁定五
+       契约。 */
     header: !!document.querySelector(".side-nav"),
     toolbar: !!document.querySelector(".docs-root__toolbar"),
-    footer: !!document.querySelector("#docs-footer .site-footer"),
+    footMark: !!document.querySelector("#docs-sidebar .side-nav__foot-mark"),
     /* Foundation 是否真的加载到了。
        dev 下 @import 由浏览器原生解析，看不出构建期问题；生产构建里
        Vite 的 @import 内联器会静默丢弃整批带 layer() 的导入 —— 症状是
@@ -306,7 +312,7 @@ const MEASURE = () => {
     /* 主内容是否整块落在正常宽度里。
        检测「某个顶层区块的宽度只有目录那么窄」——这是栅格列数不够时的
        典型症状：页面里有多个顶层区块，第 2、3 个被排进了 180px 的目录列。
-       结构完整、不溢出、页头页脚也都在，只有宽度塌了。
+       结构完整、不溢出、外壳骨架也都在，只有宽度塌了。
        阈值取 300px：正常内容区最窄也在 600 以上，180 左右的只可能是串列。 */
     narrowBlocks: (() => {
       const cols = document.querySelector(".docs-columns");
@@ -628,11 +634,11 @@ async function main() {
         await page.waitForTimeout(320);
         const m = await page.evaluate(MEASURE);
 
-        if (!m.header || !m.toolbar || !m.footer) {
+        if (!m.header || !m.toolbar || !m.footMark) {
           failures.push({
             page: name,
             width,
-            reason: `外层未挂载（侧导航 ${m.header ? "✓" : "✗"} / 工具条 ${m.toolbar ? "✓" : "✗"} / 页脚 ${m.footer ? "✓" : "✗"}）`,
+            reason: `外层未挂载（侧导航 ${m.header ? "✓" : "✗"} / 工具条 ${m.toolbar ? "✓" : "✗"} / 落款块 ${m.footMark ? "✓" : "✗"}）`,
           });
         }
         /* Foundation 丢了不会导致溢出，但整站会「有结构没样式」。
@@ -800,7 +806,7 @@ async function main() {
 
         /* 顶层区块被挤进窄列 —— 只在宽档检查（窄屏本来所有区块就是满宽）。
            症状是页面下半截整体掉进 180px 的目录列：结构完整、不溢出、
-           页头页脚都在，只有宽度塌了，任何既有断言都看不见。 */
+           外壳骨架都在，只有宽度塌了，任何既有断言都看不见。 */
         if (m.narrowBlocks.length && width >= 1024) {
           const desc = m.narrowBlocks
             .map((b) => `${b.tag}${b.cls ? "." + b.cls : ""} ${b.w}px`)
@@ -2876,7 +2882,8 @@ async function main() {
     /* ---------- 软导航：只换右侧内容 ----------
        点导航必须满足三件事，任何一条坏掉都不会报错、也不会溢出：
 
-         ① 外壳不重建 —— 侧栏、工具条、页脚还是原来那几个实例。
+         ① 外壳不重建 —— 侧栏、工具条还是原来那几个实例（落款块随侧栏
+            实例走，单独探它等于重复）。
             重建的表现是「切页时左侧先闪一下占位灰块」。
          ② 页面内容确实换了 —— 只拦链接不换内容时地址栏变、正文不动。
          ③ 页级脚本重放 —— 颜色页的色阶表由脚本生成；没重放就是空表。
@@ -2906,7 +2913,6 @@ async function main() {
         await page.evaluate(() => {
           document.querySelector("#docs-sidebar .side-nav")?.setAttribute("data-probe", "1");
           document.querySelector("#docs-toolbar .docs-toolbar")?.setAttribute("data-probe", "1");
-          document.querySelector("#docs-footer .site-footer")?.setAttribute("data-probe", "1");
         });
 
         const href = spec.to === "components/card" ? "components/card.html" : `${spec.to}.html`;
@@ -2950,8 +2956,7 @@ async function main() {
             url: location.pathname.split("/docs/")[1],
             shellKept:
               document.querySelector("#docs-sidebar .side-nav")?.getAttribute("data-probe") === "1" &&
-              document.querySelector("#docs-toolbar .docs-toolbar")?.getAttribute("data-probe") === "1" &&
-              document.querySelector("#docs-footer .site-footer")?.getAttribute("data-probe") === "1",
+              document.querySelector("#docs-toolbar .docs-toolbar")?.getAttribute("data-probe") === "1",
             h1: document.querySelector(".docs-columns > .container h1")?.textContent?.trim() ?? "",
             active: document.querySelector('#docs-sidebar [aria-current="page"]')?.textContent?.trim() ?? "",
             containers: document.querySelectorAll(".docs-columns > .container").length,
@@ -2970,7 +2975,7 @@ async function main() {
           failures.push({
             page: `${spec.from} → ${spec.to}`,
             width: "—",
-            reason: "软导航时外壳被重建（侧栏/工具条/页脚至少一个换了实例）—— 切页会闪占位灰块",
+            reason: "软导航时外壳被重建（侧栏/工具条至少一个换了实例）—— 切页会闪占位灰块",
           });
         }
         if (spec.multi ? result.containers < 2 : result.containers !== 1) {
@@ -3057,7 +3062,7 @@ async function main() {
   }
 
   if (pagesErrors.length) process.exit(1);
-  console.log(`\n✓ ${pages.length} 页 × ${WIDTHS.length} 档 = ${total} 个组合，无横向溢出、页头页脚均正常`);
+  console.log(`\n✓ ${pages.length} 页 × ${WIDTHS.length} 档 = ${total} 个组合，无横向溢出、侧导航/工具条/落款块均正常`);
 }
 
 main().catch((e) => {
