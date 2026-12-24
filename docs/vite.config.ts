@@ -162,9 +162,6 @@ const SHELL_OPEN = [
 const SHELL_CLOSE = [
   '      <div class="docs-columns__toc" id="docs-toc"></div>',
   "    </div>",
-  /* 页脚放进右侧内容列，贴在主内容底部 —— 后台式结构。
-     左侧导航因此可以顶天立地，页脚也不再是整条通栏的深色大块。 */
-  '    <div class="docs-footer" id="docs-footer"></div>',
   "  </div>",
   "</div>",
 ].join("\n");
@@ -327,26 +324,28 @@ function injectShell(html: string, warn: (msg: string) => void, relPath = ""): s
     return out;
   }
 
-  const footerIndex = out.search(/<!--\s*页脚与页头同源/);
-  if (footerIndex === -1) {
-    warn('未注入外壳：找不到页脚注释');
+  /* 正文收尾锚点：页脚挂载点已随裁定五退役，各页在正文容器之后、
+     尾部脚本之前放一行中性标记，外壳注入靠它定位正文结束。 */
+  const contentEndIndex = out.search(/<!--\s*docs:content-end/);
+  if (contentEndIndex === -1) {
+    warn('未注入外壳：找不到 docs:content-end 锚点注释');
     return out;
   }
 
   /*
-   * 正文的结束位置：页脚注释之前、位于行首的那个 </div>。
+   * 正文的结束位置：content-end 锚点之前、位于行首的那个 </div>。
    *
    * 各页结构并不统一：
-   *   一部分页结尾是  …</section>\n</div>\n<!-- 页脚
-   *   另一部分在正文后还有内联 <script>，结尾是  </div>\n<script>…</script>\n<!-- 页脚
-   * 但两种情况下，正文容器自己的 </div> 都是「页脚之前、最后一段
-   * HTML 结构」的收尾。从页脚往前找第一个行首 </div> 即可 ——
+   *   一部分页结尾是  …</section>\n</div>\n<!-- docs:content-end -->
+   *   另一部分在正文后还有内联 <script>，结尾是  </div>\n<script>…</script>\n<!-- docs:content-end -->
+   * 但两种情况下，正文容器自己的 </div> 都是「锚点之前、最后一段
+   * HTML 结构」的收尾。从锚点往前找第一个行首 </div> 即可 ——
    * 内联脚本里虽然也有 "</div>" 字符串，但它们不在行首（都在 JS 表达式里）。
    *
-   * ⚠️ 仓库 HTML 是 CRLF，正则用 \r?\n 兼容两种换行。
+   * ⚠️ 换行 CRLF / LF 都出现过，正则用 \r?\n 兼容两种。
    */
-  const beforeFooter = out.slice(openIndex, footerIndex);
-  const matches = [...beforeFooter.matchAll(/\r?\n<\/div>(?=\r?\n)/g)];
+  const beforeAnchor = out.slice(openIndex, contentEndIndex);
+  const matches = [...beforeAnchor.matchAll(/\r?\n<\/div>(?=\r?\n)/g)];
   if (matches.length === 0) {
     warn('未注入外壳：正文容器没有预期的结束标记');
     return out;

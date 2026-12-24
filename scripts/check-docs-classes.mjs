@@ -40,7 +40,6 @@ const USAGE_FILES = [
   "docs/src/docs/DocsSidebar.vue",
   "docs/src/docs/DocsToolbar.vue",
   "docs/src/docs/DocsToc.vue",
-  "docs/src/docs/DocsFooter.vue",
   "docs/src/docs/DocsLoading.vue",
   "docs/src/docs/main.ts",
   "docs/src/docs/shell-state.ts",
@@ -55,8 +54,6 @@ const NOT_A_CLASS = {
   "docs-shell": "vite 插件名，不是类名",
   "docs-sidebar-mode": "localStorage 键与 data 属性名，不是类名",
   "docs-sidebar": "挂载点 id（#docs-sidebar），由 id 选择器承接",
-  "docs-header": "挂载点 id（#docs-header），由 id 选择器承接",
-  "docs-footer": "挂载点 id（#docs-footer），由 id 选择器承接",
   "docs-gutter": "CSS 变量名 --docs-gutter，不是类名",
   "docs-toc": "组件根元素的类，规则写在 .docs-columns__toc 上（同一元素两个类）",
 };
@@ -74,7 +71,7 @@ for (const file of STYLE_FILES) {
   for (const m of text.matchAll(/\.(docs-[a-zA-Z0-9_-]+)/g)) defined.add(m[1]);
 }
 
-/* id 选择器也算「有承接」—— #docs-header 这类挂载点在 HTML 里是 id */
+/* id 选择器也算「有承接」—— #docs-sidebar 这类挂载点在 HTML 里是 id */
 const ids = new Set();
 for (const file of STYLE_FILES) {
   const text = read(file).replace(/\/\*[\s\S]*?\*\//g, "");

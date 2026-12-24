@@ -291,12 +291,12 @@ const MEASURE = () => {
     sidebarTopAfterScroll,
     /* v2 起顶部横导航已删除，页头换成了左栏侧导航 + 工具条。
        这里检查新的外壳结构：侧导航、工具条、落款块。
-       ⚠️ 旧口径探的是 #docs-footer .site-footer —— 页脚已随 12-22 裁定五
-       清退（DocsFooter 组件与 main.ts 挂载拆除，版本消费点迁侧栏 #foot
-       落款块），vite 注入的空挂载点暂留待清。断言当时没跟着改，在
-       check:overflow 首次得以执行的 2026-12-24 才曝光（1365 项存量红，
-       全部源于这一条）。改探落款块：既是外壳骨架的底部锚点，也守着
-       「版本可见消费点唯一」这条裁定五契约。 */
+       ⚠️ 旧口径探的是页脚内容——页脚挂载点与组件已随 12-22 裁定五清退
+       （版本消费点迁侧栏 #foot 落款块；空挂载点与页面锚点也随 2026-12-24
+       清尾批拆除）。断言当时没跟着改，在 check:overflow 首次得以执行的
+       2026-12-24 才曝光（1365 项存量红，全部源于这一条）。改探落款块：
+       既是外壳骨架的底部锚点，也守着「版本可见消费点唯一」这条裁定五
+       契约。 */
     header: !!document.querySelector(".side-nav"),
     toolbar: !!document.querySelector(".docs-root__toolbar"),
     footMark: !!document.querySelector("#docs-sidebar .side-nav__foot-mark"),
