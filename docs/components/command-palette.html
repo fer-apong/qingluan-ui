@@ -66,7 +66,10 @@ function onSelect(item: { id: string; label: string }) {
   &lt;UiCommandPalette v-model:open=&quot;open&quot; :groups=&quot;groups&quot; @select=&quot;onSelect&quot; /&gt;
 &lt;/template&gt;</pre></div></div>
 <h2 id="h2-基础用法">② 基础用法</h2>
-<p class="sub">组就是数据 —— 「动作」和「页面」没有结构差别，只是组标题不同。选中的处理完全由调用方决定：组件只报告选择，不做任何导航或副作用。</p>
+<p class="sub"><b>先说「点了会怎么样」</b>——面板里的每一次交互只有两种结果：</p>
+<ul class="md-list"><li><b>可选项</b>（非置灰）：点击或 Enter 后，组件发出 <code>select</code> 事件并自动关闭面板。<b>之后去哪、执行什么，全部由应用接线</b>——admin 在这里接<code>router.push</code>，也可以接任何动作。组件本身不跳转、不执行、不发请求；本页演示的 select 处理就只是回显一行「已选」，所以选中后看不到跳转是正常的。</li><li><b>置灰项</b>（<code>current</code> 当前页 / <code>disabled</code> 无权限）：点击与 Enter <b>都落空</b>，面板不关、无事件 —— 这是设计，不是没做；键盘导航会跳过它们。</li></ul>
+<p class="sub">「选个命令没反应」在这两种情况下都不是缺陷：前者去应用层接线，后者本来就该没反应。</p>
+<p class="sub">组就是数据 —— 「动作」和「页面」没有结构差别，只是组标题不同。</p>
 <div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="command-palette-actions"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref } from &quot;vue&quot;;
 import { UiCommandPalette, type CommandPaletteGroup } from &quot;ui-standards&quot;;

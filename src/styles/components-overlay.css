@@ -1004,7 +1004,11 @@
    ============================================================ */
 
 .command-palette {
-  /* 重置浏览器对 dialog 的默认样式（与 .modal 同口径） */
+  /* 重置浏览器对 dialog 的默认样式（与 .modal 同口径）。
+     ⚠️ 不在这里写 display：UA 对未 open 的 dialog 有 display:none，
+     作者层一旦覆盖（作者层恒赢 UA，与特异性无关），关着的面板就会
+     以实体箱留在文档流里 —— a11y 树全程在场、页面尾部拦截点击
+     （2026-12-24 真机走查实锚）。flex 布局挪进 [open] 态。 */
   padding: 0;
   border: 0;
   border-radius: var(--radius-card);
@@ -1014,13 +1018,16 @@
   width: min(560px, calc(100vw - var(--space-8) * 2));
   max-height: min(70dvh, 560px);
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
   /* 顶部对齐。⚠️ margin 必须显式写（base.css 的 * { margin: 0 }
      在作者层，会压过 UA 的 dialog 居中 —— Modal 段有实测记录）。
      小屏时 20dvh 太高会挤列表，用 180px 封顶。 */
   margin: min(20dvh, 180px) auto auto;
   animation: command-palette-in var(--duration-base) var(--ease-standard) both;
+}
+
+.command-palette[open] {
+  display: flex;
+  flex-direction: column;
 }
 
 .command-palette--closing {

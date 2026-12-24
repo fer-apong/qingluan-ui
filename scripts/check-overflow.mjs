@@ -309,6 +309,14 @@ const MEASURE = () => {
       !!document.querySelector(".container") &&
       getComputedStyle(document.querySelector(".container")).boxSizing === "border-box" &&
       getComputedStyle(document.documentElement).getPropertyValue("--color-primary-500").trim() !== "",
+    /* 关态浮层必须真的不可见：作者层一旦在 dialog 类元素上写了
+       display，就会压过 UA 的 dialog:not([open]) { display:none }
+       （作者层恒赢 UA，与特异性无关）——关着的浮层以实体箱留在
+       文档流里：a11y 树全程在场、页面尾部拦截点击。UiCommandPalette
+       首发实测抓回（2026-12-24，真机走查），这条对全站 dialog 兜底。 */
+    closedDialogsVisible: [...document.querySelectorAll("dialog:not([open])")]
+      .filter((el) => getComputedStyle(el).display !== "none")
+      .map((el) => el.className.split(" ")[0] || el.tagName),
     /* 主内容是否整块落在正常宽度里。
        检测「某个顶层区块的宽度只有目录那么窄」——这是栅格列数不够时的
        典型症状：页面里有多个顶层区块，第 2、3 个被排进了 180px 的目录列。
@@ -648,6 +656,15 @@ async function main() {
             page: name,
             width,
             reason: "Foundation 样式未生效（CSS 变量或盒模型探测失败 —— 多半是构建期 @import 被丢弃）",
+          });
+        }
+        /* 关态浮层可见 = 作者层压过了 UA 隐藏（族缺陷，见 MEASURE 注）。
+           与视口无关，只在最大档查一次。 */
+        if (width === PRIMARY_WIDTH && m.closedDialogsVisible?.length) {
+          failures.push({
+            page: name,
+            width,
+            reason: `关态 dialog 仍可见（${m.closedDialogsVisible.join("、")}）—— 作者层不得覆盖 dialog:not([open]) 的 display:none`,
           });
         }
         if (m.scrollWidth > m.innerWidth + 1) {
