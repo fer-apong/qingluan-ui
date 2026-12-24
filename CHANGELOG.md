@@ -3,6 +3,18 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.19.0] - 2026-12-24
+
+### 组件
+
+- **UiDataTable 新增固定列**：列定义新增 `fixed: "left" | "right"`，
+  横向滚动时该列钉在可视边缘——姓名钉左做行锚，操作钉右一步可达。
+  原生 `<table>` + `position: sticky`（不走双表同步）。`fixed` 列
+  **必须配 `width`**（sticky 偏移量依赖显式宽度）；多列同侧偏移量
+  自动累加；`selectable` 时勾选列也自动固定在左缘。无横向溢出时
+  固定列与普通列视觉一致——sticky 自然退化。
+- 新增 `DataTableColumn.fixed` 类型字段（`table-context.ts`）。
+
 ## [3.18.1] - 2026-12-24
 
 ### 修复

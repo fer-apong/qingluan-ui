@@ -96,7 +96,10 @@
   收官**：C 项「间距与节奏」foundation 页（87 页，刻度标尺吃令牌
   防第二份真相）+ knip 接入 check 链尾（不出号，随下个出号进公开
   导出；.vue→.vue 链解析盲区豁免台账同条目）——12-18 对标批次
-  全线闭环。
+  全线闭环。**UiDataTable 固定列出号 v3.19.0**：columns 新增
+  `fixed: "left" | "right"`，sticky 实现（原生表 + separate border
+  模型），+9 spec（859 绿），组件页补文档与演示岛——admin
+  换钉后可在 UsersPage/审计页标 fixed 验证。
 - **2026-12-24 overflow 1365 归因收口 + ⌘K 形态裁定（检查口径小修 +
   纯裁定，未动产品代码）**：check:overflow 存量红四问全闭环——根因
   v3.16.0 裁定五拆页脚时断言未随迁（探已清退的 #docs-footer .site-footer

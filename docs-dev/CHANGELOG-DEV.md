@@ -9574,6 +9574,28 @@ optimizeDeps 钉 v3.17.1——「换钉后 dev server 必须重启」族第四�
 
 **出号判定**：无使用方可见变化 → 不出号；公开导出随下个出号带走本批。
 
+### UiDataTable 固定列 + 出号 v3.19.0（2026-12-24）
+
+**依据**：admin 真机走查暴露的行锚丢失 + 操作栏不可达（20+ 列业务表横滚时）；对标 Element/Ant/Arco 全员标配的准入能力。
+
+| 文件 | 内容 |
+|---|---|
+| `src/vue/components/table-context.ts` | DataTableColumn +`fixed?: "left" \| "right"` |
+| `src/vue/components/UiDataTable.vue` | sticky 定位（colStyle 注入 left/right 偏移量）；偏移量 = 同侧前置固定列宽度之和 + 勾选列 40px；fixed 列缺 width dev warn；勾选列联动固定；滚动侦测（wrapRef + ResizeObserver → overflowLeft/Right → 阴影类切换） |
+| `src/styles/components.css` | +.table--fixed（border-collapse 改 separate + spacing: 0——collapse 下 sticky 边框不跟）；固定格 sticky + surface-page 底色 + 悬停同步 + 分界线 + 滚动阴影 |
+| `src/vue/__tests__/datatable-fixed.spec.ts` | +9 用例（fixed 类归属 / 偏移量 / 累加 / 无 fixed 退化 / 缺 width warn / 勾选列联动）——全套 859 绿 |
+| `docs-dev/components/data-table.md` | ③ 属性补固定列文档 + ① 外观补 demo（data-table-fixed）+ 代码块 |
+| `docs/src/docs/demos/DemoDataTable.vue` + index.ts | +fixed 变体（七列宽表，姓名钉左 + 操作钉右） |
+
+**实现要点**：
+- border-collapse collapse → separate + spacing: 0（collapse 下 sticky 边框不跟；只有 border-bottom 的设计下视觉等价）
+- 底色用 surface-page + 悬停同步 surface-hover（否则悬停色撕成两截）
+- 阴影按滚动位置出现/消失（can-scroll-left/right → box-shadow 切换）
+
+**验证**：typecheck 0 / 859/859 / check rc=0（61 页 / 868 类）/ build 绿。
+
+**出号**：v3.19.0（新增组件能力 = 次版本，§7 表）。点位八处对账。
+
 ### admin 间距清欠：九页三级间距制转化 + 豁免台账清零（2026-12-24，不出号）
 
 **依据**：check-spacing 豁免台账（2026-12-21 首跑挂账 9 页）+ 间距与节奏页口径。纯样式转化，§7 不出号。
