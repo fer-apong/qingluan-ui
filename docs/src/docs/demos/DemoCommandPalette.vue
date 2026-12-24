@@ -8,7 +8,10 @@
     <span v-if="hintText" class="mdemo__hint">{{ hintText }}</span>
   </div>
 
-  <p v-if="picked" class="mdemo__hint">已选：{{ picked }}（面板已自动关闭）</p>
+  <p v-if="picked" class="mdemo__hint">
+    已选：{{ picked }} —— 组件只报告 select 并自动关面板；真实应用在这里接
+    router.push 或执行动作，演示只回显
+  </p>
 
   <!-- ① 导航组：页面跳转。colors 是「你就在这一页」（current 置灰），
        audit 无权限（disabled 置灰）—— 键盘导航两者都跳过 -->
@@ -86,12 +89,14 @@ const ACTION_GROUPS: CommandPaletteGroup[] = [
 ];
 
 function onSelect(item: CommandPaletteItem): void {
+  /* 演示只回显。真实应用在这里接线：router.push(item.id)、执行动作等
+     —— 组件只报告选择，去哪 / 做什么全归调用方（见组件页 ②）。 */
   picked.value = item.label;
 }
 
 const hintText = (() => {
   const map: Record<string, string> = {
-    nav: "「颜色」是当前页、「审计」无权限 —— 都置灰，键盘导航跳过",
+    nav: "「颜色」是当前页、「审计」无权限 —— 置灰项点击与 Enter 都落空（设计如此），键盘导航跳过",
     actions: "选中的处理由调用方决定 —— 这里只回显",
   };
   return map[props.variant] ?? "";
