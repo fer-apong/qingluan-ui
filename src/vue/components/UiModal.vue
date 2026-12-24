@@ -86,10 +86,6 @@ export function releaseModalSlot(): void {
   openCount = Math.max(0, openCount - 1);
 }
 
-/** 仅供测试与诊断：当前打开的层数 */
-export function getOpenModalCount(): number {
-  return openCount;
-}
 </script>
 
 <script setup lang="ts">

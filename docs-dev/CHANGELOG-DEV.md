@@ -9552,3 +9552,24 @@ dialog:not([open]) 计算样式必须 none——modal/drawer/未来 dialog 类�
 **环境实锚**：上会话残留 dev 进程（PID 19272）持 5174 锁但端口无响应，
 optimizeDeps 钉 v3.17.1——「换钉后 dev server 必须重启」族第四例，杀之
 重起即愈。
+
+### 对标批次收官：C 项「间距与节奏」页 + knip 接入（2026-12-24，不出号）
+
+**依据存档**：[archive/2026-12-18-对标shadcn-admin-机制盘点与下一阶段规划.md](archive/2026-12-18-对标shadcn-admin-机制盘点与下一阶段规划.md) §3-C（foundation 页）+ 裁定六（工程护栏 knip）——纯文档 + 纯检查 + 死代码清理，§7 不出号，随下个出号并入公开导出。
+
+**C 项**（`docs/spacing.html` + `demo/spacing.css` + 三处登记 PAGES / NAV_LINKS / DocsSidebar GROUPS，87 页 / 26 导航项）：
+
+- 五节：三级间距制（L1 交界 0 / L2 页容器 p-4 lg:p-6 / L3 gap 单腿）→ 刻度与角色（三档角色 + space-5 页面层禁用）→ 题头方向（离上文远、离下文近）→ **shadcn 实测对照表**（刻度 / margin / 一致性来源 / 中间档四维，数据出自对标存档实测）→ 检查与豁免（两条规则 + 三通道）。
+- **防第二份真相设计**：刻度标尺不做数值表格——条形宽度直接吃 `var(--space-N)`，令牌调整自动跟随，页面零数值文本（§9 硬规矩③的落地变体）。
+
+**knip**（devDependency + `knip.json` + `check:knip` 挂 check 链尾——CI 随链生效，裁定六验收③「knip 接入」兑现）：
+
+- 首跑 34 项 → triage 清零：
+- **真死代码删除**：DemoExtras 七个死演示导出（150 行——index 全从独立 .vue 引，DemoExtras 内副本零引用）+ UiModal.getOpenModalCount（诊断函数全库零引用）。
+- **幽灵依赖显式化**：sharp（bake-image.mjs 在用但树里根本没有——历史产出在、依赖丢失，**现状是坏的，装回救活**）+ @vue/compiler-sfc（check-vue-template-comments 在用，此前靠 hoist）。
+- **豁免三件（删前必核的第三次胜利）**：SideNavList / SideNavFlyoutItems / SideNavFlyoutList——knip 的 vue 解析对 .vue→.vue 链失明，四级活链（UiSideNav:114→Node:128→{List, FlyoutItems}→FlyoutList:63）被误报孤儿；grep 实锚后全走豁免不删，**直接删即断侧栏**。待 knip 升级复验。
+- 三个组件类型（BadgeVariant / PopoverTriggerAs / SkeletonPreset）文件内自用被 `ignoreExportsUsedInFile` 覆盖；收编公开 API = 加导出扩面，须随次版本出号——候选记账不抢跑。
+
+**orderByDesc 存疑销账**：服务端 UserService 显式 `orderByDesc(createdAt)`（最新在前）为有意行为，URL 化后排序参数化——非缺陷，记账销。
+
+**出号判定**：无使用方可见变化 → 不出号；公开导出随下个出号带走本批。
