@@ -101,4 +101,8 @@ export const en: UiMessages = {
   "carousel.next": "Next slide",
   "carousel.slide": "Slide {current} of {total}",
   "carousel.dots": "Choose slide",
+
+  "commandPalette.label": "Command menu",
+  "commandPalette.placeholder": "Type a page or action…",
+  "commandPalette.empty": "No results found",
 };

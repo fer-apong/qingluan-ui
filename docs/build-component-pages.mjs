@@ -57,7 +57,7 @@ const CATEGORIES = [
        alert 归这里的「反馈」半边：它不是浮层，但读者找「错误提示 /
        常驻通知」先翻的是反馈类 —— 与 toast 是一组（toast 管即时，
        alert 管常驻）。 */
-    slugs: ["modal", "drawer", "lightbox", "popover", "tooltip", "toast", "alert", "tabs", "pagination"],
+    slugs: ["modal", "drawer", "lightbox", "popover", "command-palette", "tooltip", "toast", "alert", "tabs", "pagination"],
   },
   {
     id: "structure",

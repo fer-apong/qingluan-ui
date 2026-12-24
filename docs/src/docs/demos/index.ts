@@ -2,6 +2,7 @@ import { defineAsyncComponent, defineComponent, h } from "vue";
 import DemoButton from "./DemoButton.vue";
 import DemoAvatar from "./DemoAvatar.vue";
 import DemoCalendar from "./DemoCalendar.vue";
+import DemoCommandPalette from "./DemoCommandPalette.vue";
 import DemoCollapse from "./DemoCollapse.vue";
 import DemoCountBadge from "./DemoCountBadge.vue";
 import DemoDataTable from "./DemoDataTable.vue";
@@ -457,6 +458,14 @@ export const FORM_DEMOS: Record<string, unknown> = {
     "title-slot": DemoModal,
     "footer-slot": DemoModal,
     keyboard: DemoModal,
+  }),
+  /* 命令面板：两个变体直接字面量注册（数量少，不值得进工厂；
+     工厂拼名是 `<camelCase前缀>-<键>`，kebab 注册名对不上） */
+  "command-palette-nav": defineComponent({
+    setup: () => () => h(DemoCommandPalette, { variant: "nav" }),
+  }),
+  "command-palette-actions": defineComponent({
+    setup: () => () => h(DemoCommandPalette, { variant: "actions" }),
   }),
   ...drawerVariants({
     form: DemoDrawer,
