@@ -285,27 +285,42 @@ const rowActions = [
 
 ```vue
 <script setup lang="ts">
-import { UiDataTable, type DataTableColumn } from "ui-standards";
+import { UiDataTable, UiPopover, UiIcon, type DataTableColumn } from "ui-standards";
 
 const columns: DataTableColumn[] = [
   { key: "name", label: "姓名", fixed: "left", width: "100px" },
-  { key: "dept", label: "部门" },
-  { key: "position", label: "岗位" },
-  { key: "phone", label: "联系电话" },
-  { key: "email", label: "邮箱" },
-  { key: "status", label: "状态" },
-  { key: "actions", label: "操作", fixed: "right", width: "80px", align: "right" },
+  { key: "empId", label: "工号", width: "80px" },
+  { key: "dept", label: "部门", width: "180px" },
+  { key: "position", label: "岗位", width: "120px" },
+  { key: "phone", label: "联系电话", width: "130px" },
+  { key: "email", label: "邮箱", width: "200px" },
+  { key: "hireDate", label: "入职日期", width: "110px" },
+  { key: "status", label: "状态", width: "80px" },
+  { key: "actions", label: "操作", fixed: "right", width: "72px", align: "center" },
 ];
 </script>
 
 <template>
   <UiDataTable
-    caption="固定列演示"
+    caption="员工花名册"
     :columns="columns"
     :data="rows"
     responsive="scroll"
     framed
-  />
+  >
+    <template #cell-actions>
+      <UiPopover
+        :items="rowActions"
+        placement="bottom-end"
+        class="icon-btn icon-btn--sm"
+        aria-label="行操作"
+      >
+        <template #trigger>
+          <UiIcon name="dots-vertical" :size="18" />
+        </template>
+      </UiPopover>
+    </template>
+  </UiDataTable>
 </template>
 ```
 
