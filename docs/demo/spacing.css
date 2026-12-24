@@ -1,0 +1,44 @@
+/* ============================================================
+   间距与节奏页（spacing.html）的演示样式
+   ------------------------------------------------------------
+   只服务这一页的刻度标尺。令牌真值不在此文件——条形宽度直接
+   吃 var(--space-N)，令牌调整时标尺自动跟随，页面零数值文本。
+   ============================================================ */
+
+@layer demo {
+
+.ruler {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.ruler__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ruler__row i {
+  display: block;
+  flex: none;
+  height: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-500);
+}
+
+.ruler__row code {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.ruler__row em {
+  font-style: normal;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+}

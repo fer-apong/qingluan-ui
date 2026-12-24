@@ -64,6 +64,7 @@ const PAGES = [
   "index",
   "colors",
   "layout",
+  "spacing",
   "typography",
   "typesetting",
   "surfaces",

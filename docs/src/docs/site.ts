@@ -37,6 +37,7 @@ export const NAV_LINKS: NavLink[] = [
   { ...HOME, icon: "home" },
   { file: "colors.html", label: "颜色", labelEn: "Colors", icon: "palette" },
   { file: "layout.html", label: "布局", labelEn: "Layout", icon: "layout-grid" },
+  { file: "spacing.html", label: "间距与节奏", labelEn: "Spacing & rhythm", icon: "ruler" },
   { file: "typography.html", label: "字体", labelEn: "Fonts", icon: "cursor-text" },
   { file: "typesetting.html", label: "排版", labelEn: "Typography", icon: "notes" },
   { file: "surfaces.html", label: "表面", labelEn: "Surfaces", icon: "square" },
