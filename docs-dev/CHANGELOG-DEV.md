@@ -9520,3 +9520,35 @@ check-docs-classes.mjs 挂载点清单条目——挂载点拆除时一并清，
 **验证链**：typecheck 0 错；vitest 850/850（+14 新）；npm run check rc=0（86 构建页 / 64 组件 / 61 组件页全同步）；check:overflow 86 页 × 16 档 = 1376 组合全绿（新组件页过全档扫描）；check:contrast rc=0。
 
 **出号**：v3.18.0（新增组件 = 次版本，§7 表）。版本点位六处：package.json、lock×2、site.ts VERSION、starter 安装行、index.html 徽章×4。
+
+### admin 真机走查 + 关态残留修复 v3.18.1（2026-12-24）
+
+**走查（admin dev 5174 + IAB 真浏览器，admin 账号实登）**——交互科目全绿：
+⌘K 触发钮落位（面包屑右、铃铛左，kbd 小样）✓ / 面板数据 nav.config 单源
+（管理 / 系统和安全 / 主题三组，权限筛与侧栏同把）✓ / current 置灰随路由
+（/dashboard 工作台灰、/users 用户管理灰）✓ / 「用」过滤精确收窄、空组隐藏
+✓ / ↓ 跳灰轨迹逐拍验证（a0 工作台 → a1 角色管理跳过灰的 /users 项 → a2 站内信）
+✓ / Enter 导航（/users、/audit 实落）✓ / **真 Esc**（CUA 真键——合成 Escape
+不触发原生 cancel 是浏览器语义，不算数）关面板 + 焦点还原触发钮 ✓ /
+主题动作翻浅色 + 存储防闪（与顶栏 toggle 同口径）✓ / **进度条当场逮住**
+（导航期 .route-progress 2px × 1270px 爬行中）✓。
+
+**缺陷（推送后首发，出 v3.18.1）**：`.command-palette` 基础规则误写
+`display: flex`——作者层压过 UA 的 `dialog:not([open]) { display:none }`
+（作者层恒赢，与特异性无关）。关着的面板以实体箱留在文档流：a11y 树全程
+在场（读屏幽灵面板）、admin 100dvh 壳内落折叠线下、文档站页尾实体箱拦截
+点击。**为什么三层检查都没抓**：spec 只断言 open 属性（happy-dom 不算
+computed display）；docs 爬查不查关态可见性；对比度只管颜色。修复 = flex
+挪进 `[open]` 态 + **check:overflow 新增全站兜底断言**（任何
+dialog:not([open]) 计算样式必须 none——modal/drawer/未来 dialog 类组件
+一次入网终身机检，§10「能变成检查的别写成注意事项」）。修复在 docs 站
+真浏览器双拍：关态可见数 0、开启态 display:flex + 顶部 144px=20dvh 精确。
+
+**仪器怪象补记**：IAB Playwright 对顶栏触发钮的 locator click 两度超时，
+但 elementFromPoint 证明命中测试干净（按钮本体接点）——改原生
+`btn.click()` 全通。与 12-23 观察项（Playwright 可操作性超时但 hit-test
+干净）同族，仪器层记账不改产品。
+
+**环境实锚**：上会话残留 dev 进程（PID 19272）持 5174 锁但端口无响应，
+optimizeDeps 钉 v3.17.1——「换钉后 dev server 必须重启」族第四例，杀之
+重起即愈。

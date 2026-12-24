@@ -3,6 +3,20 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.18.1] - 2026-12-24
+
+### 修复
+
+- **UiCommandPalette 关态残留**：`.command-palette` 基础规则误写
+  `display: flex`，作者层压过 UA 对未 open dialog 的 `display:none`
+  （作者层恒赢，与特异性无关）——关着的面板以实体箱留在文档流里：
+  无障碍树全程在场（读屏全程听到幽灵面板）、页面尾部拦截点击。
+  flex 布局挪进 `[open]` 态。admin 真机走查在全部交互科目通过的
+  同时暴露此缺陷。
+- `check:overflow` 新增全站兜底断言：页面上任何 `dialog:not([open])`
+  的计算样式必须为 `none`——这一族缺陷（modal / drawer / 未来 dialog
+  类组件）一次入网，终身机检。
+
 ## [3.18.0] - 2026-12-24
 
 ### 组件
