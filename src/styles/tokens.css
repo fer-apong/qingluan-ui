@@ -127,9 +127,10 @@
   --surface-glass:   rgba(255, 255, 255, 0.94);
   /* 浮层反馈面（tooltip / toast，2026-12-23 裁定）：主题反转灰阶 ——
      浅主题恒深灰泡（neutral-900，替换恒青调 ink-800 的品牌倾向，
-     消费方「带品牌色」感知实锚 #1c3235），暗主题恒浅灰泡
-     （neutral-100，治暗页暗泡不可见）。恒灰阶、预置无关（零品牌
-     推导，与 neutral 阶同族的结构常量），不进生成器；文字成对令牌
+     消费方「带品牌色」感知实锚 #1c3235），暗主题恒浅灰泡（neutral-300，
+     维护者临时页目验定稿——两档回调 #f4f4f4 刺白 → #e3e3e3 仍偏白 →
+     #d9d9d9，治暗页暗泡不可见）。恒灰阶、预置无关（零品牌推导，与
+     neutral 阶同族的结构常量），不进生成器；文字成对令牌
      --text-on-float（仿 --text-on-tint 先例），组件零暗覆盖。 */
   --surface-float:   var(--color-neutral-900);
   --text-on-float:   var(--color-neutral-0);
@@ -535,14 +536,16 @@
 :root { color-scheme: light; }
 [data-theme="dark"] {
   color-scheme: dark;
-  /* 浮层反馈面暗值：恒浅灰泡 + 深字（对偶反转，见 --surface-float 注） */
-  --surface-float:   var(--color-neutral-100);
+  /* 浮层反馈面暗值：恒浅灰泡 + 深字（对偶反转，见 --surface-float 注；
+     #d9d9d9 = 维护者临时页目验定稿——两档回调 #f4f4f4 刺白 → #e3e3e3
+     仍偏白 → #d9d9d9） */
+  --surface-float:   var(--color-neutral-300);
   --text-on-float:   var(--color-neutral-900);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --surface-float: var(--color-neutral-100);
+    --surface-float: var(--color-neutral-300);
     --text-on-float: var(--color-neutral-900);
   }
 }
