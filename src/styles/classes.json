@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 863
+    "total": 868
   },
   "groups": [
     {
@@ -2876,6 +2876,48 @@
           "selector": "table, .table",
           "kind": "组件",
           "note": "⚠️ 裸 table 与 .table 必须写在同一条规则里。分开写两份会漂移（这个文件的注释开头就记着：这段曾被复制 6 遍、漂移出 4 个版本）。",
+          "file": "components.css"
+        }
+      ]
+    },
+    {
+      "title": "固定列（UiDataTable fixed: \"left\" | \"right\"）",
+      "kind": "组件",
+      "file": "components.css",
+      "classes": [
+        {
+          "name": "table--fixed",
+          "selector": ".table--fixed",
+          "kind": "组件",
+          "note": "",
+          "file": "components.css"
+        },
+        {
+          "name": "table__cell--fixed-left",
+          "selector": ".table--fixed .table__cell--fixed-left, .table--fixed .table__cell--fixed-right",
+          "kind": "组件",
+          "note": "",
+          "file": "components.css"
+        },
+        {
+          "name": "table__cell--fixed-right",
+          "selector": ".table--fixed .table__cell--fixed-left, .table--fixed .table__cell--fixed-right",
+          "kind": "组件",
+          "note": "",
+          "file": "components.css"
+        },
+        {
+          "name": "datatable--overflow-right",
+          "selector": ".datatable--overflow-right .table__cell--fixed-left",
+          "kind": "组件",
+          "note": "滚动阴影：横滚时提示「这侧还有内容被挡住了」",
+          "file": "components.css"
+        },
+        {
+          "name": "datatable--overflow-left",
+          "selector": ".datatable--overflow-left .table__cell--fixed-right",
+          "kind": "组件",
+          "note": "滚动阴影：横滚时提示「这侧还有内容被挡住了」",
           "file": "components.css"
         },
         {

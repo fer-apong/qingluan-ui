@@ -2165,6 +2165,57 @@ tbody tr:hover {
   background: var(--surface-hover);
 }
 
+/* ============================================================
+   固定列（UiDataTable fixed: "left" | "right"）
+   ---------------------------------------------------------
+   border-collapse 改 separate（collapse 下 sticky 边框不跟）。
+   只有 border-bottom 一条线 → separate + spacing: 0 视觉等价。
+   固定格需要不透明底色遮住滚过去的列——
+   表头用 surface-page，正文行用继承 + 悬停同步。
+   ============================================================ */
+.table--fixed {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table--fixed .table__cell--fixed-left,
+.table--fixed .table__cell--fixed-right {
+  position: sticky;
+  background-color: var(--surface-page, inherit);
+  z-index: 1;
+}
+
+/* 表头固定格：不透明底色（表头默认透明，sticky 时会透出行内容） */
+.table--fixed thead .table__cell--fixed-left,
+.table--fixed thead .table__cell--fixed-right {
+  background-color: var(--surface-page);
+}
+
+/* 行悬停时固定格底色同步（否则悬停色只在非固定格生效，撕成两截） */
+.table--fixed tbody tr:hover .table__cell--fixed-left,
+.table--fixed tbody tr:hover .table__cell--fixed-right {
+  background-color: var(--surface-hover);
+}
+
+/* 左固定列右缘分界线（自身不是最后列时） */
+.table--fixed .table__cell--fixed-left:not(:last-child) {
+  box-shadow: inset -1px 0 0 var(--border-subtle);
+}
+
+/* 右固定列左缘分界线 */
+.table--fixed .table__cell--fixed-right {
+  box-shadow: inset 1px 0 0 var(--border-subtle);
+}
+
+/* 滚动阴影：横滚时提示「这侧还有内容被挡住了」 */
+.datatable--overflow-right .table__cell--fixed-left {
+  box-shadow: inset -1px 0 0 var(--border-subtle), 3px 0 6px rgba(0, 0, 0, 0.05);
+}
+
+.datatable--overflow-left .table__cell--fixed-right {
+  box-shadow: inset 1px 0 0 var(--border-subtle), -3px 0 6px rgba(0, 0, 0, 0.05);
+}
+
 /* 合计行。
    ⚠️ 上边框必须比普通行重一档：它是「这一列已经汇总完了」的分界线，
       和行与行之间的细线同粗时，读者会把合计当成又一条数据。

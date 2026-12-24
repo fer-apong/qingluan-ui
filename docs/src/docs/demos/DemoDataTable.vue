@@ -1,7 +1,26 @@
 <template>
+  <!-- 固定列：姓名钉左 + 操作钉右，横滚时行锚与操作栏始终可见 -->
+  <div v-if="variant === 'fixed'" class="dt-demo__narrow">
+    <UiDataTable
+      caption="固定列演示"
+      :columns="fixedColumns"
+      :data="fixedRows"
+      responsive="scroll"
+      framed
+    >
+      <template #cell-status="{ value }">
+        <span class="tag" :class="value === '在册' ? 'tag--success' : 'tag--info'">{{ value }}</span>
+      </template>
+      <template #cell-actions>
+        <button class="btn btn--outline btn--sm" type="button">编辑</button>
+      </template>
+    </UiDataTable>
+    <p class="dt-demo__hint">姓名列钉左（行锚），操作列钉右（一步可达）；横向滚动试试。</p>
+  </div>
+
   <!-- 基础：列定义 + 数据，结构与标签全部由组件生成 -->
   <UiDataTable
-    v-if="variant === 'basic'"
+    v-else-if="variant === 'basic'"
     caption="考核结果"
     :columns="basicColumns"
     :data="records"
@@ -186,7 +205,7 @@ import type { BadgeTone } from "@/vue";
 
 withDefaults(
   defineProps<{
-    variant?: "basic" | "framed" | "sort" | "cards" | "uncontrolled" | "select-cards" | "select" | "actions" | "toolbar" | "list-page";
+    variant?: "fixed" | "basic" | "framed" | "sort" | "cards" | "uncontrolled" | "select-cards" | "select" | "actions" | "toolbar" | "list-page";
   }>(),
   { variant: "basic" },
 );
@@ -197,6 +216,22 @@ function onSort(payload: { key: string; order: "asc" | "desc" }): void {
   const col = basicColumns.concat(sortColumns).find((c) => c.key === payload.key);
   sortInfo.value = `${col?.label ?? payload.key} ${payload.order === "asc" ? "升序" : "降序"}`;
 }
+
+const fixedColumns: DataTableColumn[] = [
+  { key: "name", label: "姓名", fixed: "left", width: "100px" },
+  { key: "dept", label: "部门" },
+  { key: "position", label: "岗位" },
+  { key: "phone", label: "联系电话" },
+  { key: "email", label: "邮箱" },
+  { key: "status", label: "状态" },
+  { key: "actions", label: "操作", fixed: "right", width: "80px", align: "right" },
+];
+
+const fixedRows = [
+  { name: "张明", dept: "技术中心 / 软件开发部", position: "前端工程师", phone: "138-0000-0001", email: "zhang@qingluan.dev", status: "在册" },
+  { name: "李岩", dept: "技术中心 / 运维保障部", position: "运维工程师", phone: "138-0000-0002", email: "li@qingluan.dev", status: "在册" },
+  { name: "王珂", dept: "一分厂 / 行政部", position: "行政专员", phone: "138-0000-0003", email: "wang@qingluan.dev", status: "停用" },
+];
 
 const basicColumns: DataTableColumn[] = [
   { key: "name", label: "申请人" },

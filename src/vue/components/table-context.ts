@@ -18,6 +18,11 @@ export interface DataTableColumn {
    * 首选宽 —— 内容更宽时仍会被撑开，要硬锁用短标签。
    */
   width?: string;
+  /**
+   * 固定列：横向滚动时钉在可视边缘。fixed 列**必须**配 width——
+   * sticky 偏移量依赖显式宽度，缺 width 时 dev 模式 warn。
+   */
+  fixed?: "left" | "right";
 }
 
 export interface TableSelectContext {

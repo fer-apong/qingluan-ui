@@ -609,6 +609,7 @@ export const FORM_DEMOS: Record<string, unknown> = {
   "table-foot": defineComponent({ setup: () => () => h(DemoTable, { variant: "foot" }) }),
   "table-select": defineComponent({ setup: () => () => h(DemoTable, { variant: "select" }) }),
   "table-framed": defineComponent({ setup: () => () => h(DemoTable, { variant: "framed" }) }),
+  "data-table-fixed": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "fixed" }) }),
   "data-table-basic": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "basic" }) }),
   "data-table-framed": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "framed" }) }),
   "data-table-sort": defineComponent({ setup: () => () => h(DemoDataTable, { variant: "sort" }) }),

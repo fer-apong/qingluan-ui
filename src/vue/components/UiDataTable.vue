@@ -1,5 +1,12 @@
 <template>
-  <div class="datatable" :class="{ 'datatable--framed': framed }">
+  <div
+    class="datatable"
+    :class="{
+      'datatable--framed': framed,
+      'datatable--overflow-left': hasFixed && overflowLeft,
+      'datatable--overflow-right': hasFixed && overflowRight,
+    }"
+  >
     <!-- 工具栏 / 批量条插槽：在聚合外框之外（框住的是这张表）。
         显隐完全由使用方控制（批量条跟 selectedKeys 走）；
         与表格的衔接间距归组件（--space-3，与内置分页同节奏），
@@ -13,10 +20,12 @@
 
     <div
       v-if="rows.length"
+      ref="wrapRef"
       class="tablewrap"
       tabindex="0"
       role="region"
       :aria-label="caption"
+      @scroll="onWrapScroll"
     >
       <!-- 卡片模式激活时的全选工具条：卡片化后表头视觉隐藏，全选得
           搬到表格外。放在 .tablewrap 里是为了与卡片化共用同一个容器
@@ -25,18 +34,30 @@
       <div v-if="selectOn && data.length < 10" class="datatable__selectall">
         <UiTableCheck all :label="t('table.selectAll')" />
       </div>
-      <table class="table" :class="{ 'table--cards': responsive === 'cards' }">
+      <table
+        class="table"
+        :class="{
+          'table--cards': responsive === 'cards',
+          'table--fixed': hasFixed,
+        }"
+      >
         <caption :class="{ 'u-sr-only': !captionVisible }">{{ caption }}</caption>
 
         <thead>
           <tr>
-            <th v-if="selectOn" scope="col">
+            <th
+              v-if="selectOn"
+              scope="col"
+              :class="{ 'table__cell--fixed-left': hasFixed }"
+              :style="hasFixed ? selectColStyle : undefined"
+            >
               <UiTableCheck all />
             </th>
             <th
               v-for="col in columns"
               :key="col.key"
               scope="col"
+              :class="fixedClass(col)"
               :style="colStyle(col)"
               :aria-sort="ariaSort(col.key)"
             >
@@ -62,13 +83,18 @@
 
         <tbody>
           <tr v-for="(row, i) in rows" :key="rowKeyOf(row, i)">
-            <td v-if="selectOn">
+            <td
+              v-if="selectOn"
+              :class="{ 'table__cell--fixed-left': hasFixed }"
+              :style="hasFixed ? selectColStyle : undefined"
+            >
               <UiTableCheck :value="rowKeyOf(row, i)" />
             </td>
             <td
               v-for="col in columns"
               :key="col.key"
               :data-label="col.label"
+              :class="fixedClass(col)"
               :style="colStyle(col)"
             >
               <slot
@@ -106,7 +132,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, provide, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, provide, ref, watch } from "vue";
 import UiEmpty from "./UiEmpty.vue";
 import UiIcon from "./UiIcon.vue";
 import UiPagination from "./UiPagination.vue";
@@ -312,6 +338,81 @@ watch(totalPages, (n) => {
   }
 });
 
+/* 固定列：初始检测 + resize 重检（横滚状态影响阴影显隐） */
+onMounted(() => {
+  onWrapScroll();
+  if (!hasFixed.value || !wrapRef.value) return;
+  const ro = new ResizeObserver(onWrapScroll);
+  ro.observe(wrapRef.value);
+  onUnmounted(() => ro.disconnect());
+});
+
+/* ---- 固定列（fixed: "left" | "right"）----
+   原生 <table> + position: sticky 实现。sticky 偏移量 = 同侧前置固定列
+   宽度之和（+ 勾选列宽度）。fixed 列必须配 width——偏移量依赖显式宽度。
+   border-collapse 改 separate（collapse 下 sticky 边框不跟，separate +
+   border-spacing: 0 在只有 border-bottom 的设计下视觉等价）。 */
+const hasFixed = computed(() => props.columns.some((col) => col.fixed));
+
+/* fixed 列缺 width 时 dev warn（sticky 偏移量依赖显式宽度） */
+watch(
+  () => props.columns,
+  (cols) => {
+    for (const col of cols) {
+      if (col.fixed && !col.width) {
+        console.warn(
+          `[ui-standards] UiDataTable：fixed 列 "${col.key}" 缺少 width —— sticky 偏移量依赖显式宽度，请补上。`,
+        );
+      }
+    }
+  },
+  { immediate: true },
+);
+
+const CHECKBOX_COL_W = 40;
+
+const fixedOffsets = computed(() => {
+  const map = new Map<string, { left?: number; right?: number }>();
+  if (!hasFixed.value) return map;
+  let lo = selectOn.value ? CHECKBOX_COL_W : 0;
+  for (const col of props.columns) {
+    if (col.fixed !== "left") continue;
+    map.set(col.key, { left: lo });
+    lo += parseFloat(col.width ?? "0") || 0;
+  }
+  const rightCols = props.columns.filter((c) => c.fixed === "right");
+  let ro = 0;
+  for (let i = rightCols.length - 1; i >= 0; i--) {
+    const rc = rightCols[i]!;
+    map.set(rc.key, { right: ro });
+    ro += parseFloat(rc.width ?? "0") || 0;
+  }
+  return map;
+});
+
+function fixedClass(col: DataTableColumn): string | undefined {
+  if (!hasFixed.value || !col.fixed) return undefined;
+  return col.fixed === "left" ? "table__cell--fixed-left" : "table__cell--fixed-right";
+}
+
+/** 勾选列的 sticky 内联样式（有 fixed 列时勾选列也固定在左缘） */
+const selectColStyle = computed(() => {
+  if (!hasFixed.value) return undefined;
+  return { left: "0", width: `${CHECKBOX_COL_W}px` };
+});
+
+/* ---- 滚动侦测：固定列阴影按滚动位置出现 / 消失 ---- */
+const wrapRef = ref<HTMLElement | null>(null);
+const overflowLeft = ref(false);
+const overflowRight = ref(false);
+
+function onWrapScroll(): void {
+  const el = wrapRef.value;
+  if (!el) return;
+  overflowLeft.value = el.scrollLeft > 0;
+  overflowRight.value = el.scrollLeft < el.scrollWidth - el.clientWidth - 1;
+}
+
 /* ---- 列辅助 ----
    width 是提示值：auto 布局的表格把它当首选宽，内容更宽时仍会撑开。
    操作列约定：columns 里放 { key: "actions", label: "操作",
@@ -320,6 +421,11 @@ function colStyle(col: DataTableColumn): Record<string, string> {
   const style: Record<string, string> = {};
   if (col.align) style["text-align"] = col.align;
   if (col.width) style.width = col.width;
+  if (col.fixed && col.width) {
+    const offset = fixedOffsets.value.get(col.key);
+    if (offset?.left !== undefined) style.left = `${offset.left}px`;
+    if (offset?.right !== undefined) style.right = `${offset.right}px`;
+  }
   return style;
 }
 </script>
