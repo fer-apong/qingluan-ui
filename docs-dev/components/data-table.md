@@ -276,6 +276,41 @@ const rowActions = [
 读屏不受影响：卡片在语义上仍然是一行表格，勾选框带「选择此行」
 标签。
 
+### 固定列
+
+列定义加 `fixed: "left"` 或 `"right"`，横向滚动时钉在可视边缘——
+姓名钉左做行锚，操作钉右一步可达。**必须配 `width`**。
+
+<!-- demo: data-table-fixed -->
+
+```vue
+<script setup lang="ts">
+import { UiDataTable, type DataTableColumn } from "ui-standards";
+
+const columns: DataTableColumn[] = [
+  { key: "name", label: "姓名", fixed: "left", width: "100px" },
+  { key: "dept", label: "部门" },
+  { key: "position", label: "岗位" },
+  { key: "phone", label: "联系电话" },
+  { key: "email", label: "邮箱" },
+  { key: "status", label: "状态" },
+  { key: "actions", label: "操作", fixed: "right", width: "80px", align: "right" },
+];
+</script>
+
+<template>
+  <UiDataTable
+    caption="固定列演示"
+    :columns="columns"
+    :data="rows"
+    responsive="scroll"
+    framed
+  />
+</template>
+```
+
+没有横向溢出时固定列与普通列视觉一致——sticky 自然退化。
+
 ## ② 基础用法
 
 ```vue
@@ -349,10 +384,49 @@ onMounted(async () => {
 
 ## ③ 属性
 
+### 固定列
+
+列定义新增 `fixed: "left" | "right"`：横向滚动时该列钉在可视边缘。
+**必须配 `width`**——sticky 偏移量依赖显式宽度，缺 width 时 dev 模式 warn。
+
+固定列用于两个场景：**行锚**（姓名/编号列钉在左侧，横滚时行身份不丢）和
+**操作栏可达**（操作列钉在右侧，不用滚到最右才能编辑）。
+
+| 固定列字段 | 类型 | 说明 |
+|---|---|---|
+| `col.fixed` | `"left" \| "right"` | 钉在哪一侧；不传即不固定 |
+| `col.width` | `string` | **fixed 列必填**（如 `"120px"`）；多列同侧时偏移量自动累加 |
+
+```vue
+<script setup lang="ts">
+import { UiDataTable, type DataTableColumn } from "ui-standards";
+
+const columns: DataTableColumn[] = [
+  { key: "name", label: "姓名", fixed: "left", width: "120px" },
+  { key: "dept", label: "部门" },
+  { key: "status", label: "状态" },
+  { key: "actions", label: "操作", fixed: "right", width: "96px", align: "right" },
+];
+</script>
+
+<template>
+  <UiDataTable
+    caption="固定列演示"
+    :columns="columns"
+    :data="rows"
+    responsive="scroll"
+    framed
+  />
+</template>
+```
+
+固定列在没有横向溢出时与普通列视觉一致——sticky 是自然退化，不额外渲染。
+`selectable` 时勾选列也自动固定在左缘。
+
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `caption` | `string` | — | **必需**。表格标题，同时是滚动区域的 `aria-label` |
-| `columns` | `DataTableColumn[]` | — | **必需**。列定义：`key`（字段名）、`label`（列头文字，也是卡片模式的标签）、`align`（`left/center/right`）、`sortable`、`width`（列宽提示） |
+| `columns` | `DataTableColumn[]` | — | **必需**。列定义：`key`（字段名）、`label`（列头文字，也是卡片模式的标签）、`align`（`left/center/right`）、`sortable`、`width`（列宽提示）、`fixed`（`"left"/"right"` 固定列，横滚时钉在可视边缘） |
 | `data` | `Record<string, unknown>[]` | `[]` | 行数组 |
 | `row-key` | `string` | — | 行键的字段名。`selectable` 时**必填**；也是行的 `v-for` 键 |
 | `selectable` | `boolean` | `false` | 行选择：渲染勾选列，选中键走 `v-model:selected-keys` |

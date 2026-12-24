@@ -993,29 +993,6 @@ const ICON_SIZE_NOTES: Array<[16 | 20 | 24 | 32 | 48, string, string]> = [
   [48, "48px", "大空状态、功能入口"],
 ];
 
-export const DemoIconSizes = defineComponent({
-  setup() {
-    return () =>
-      h("div", { class: "cdemo__row" }, [
-        h(
-          "div",
-          { class: "size-row" },
-          ICON_SIZE_NOTES.map(([size, label, note]) =>
-            h("div", { class: "it" }, [
-              h(
-                "div",
-                { class: "box", style: `width:${size + 40}px;height:${size + 40}px` },
-                [h(UiIcon, { name: "search", size })],
-              ),
-              h("span", { class: "lb" }, label),
-              h("span", { class: "lb lb--note" }, note),
-            ]),
-          ),
-        ),
-      ]);
-  },
-});
-
 /* ---------- 图标墙（图标页 06 / 07 节） ----------
    演示岛只能按名字挂载、不能传 props，所以两个库各包一层。 */
 export const DemoIconWall = defineComponent({
@@ -1300,138 +1277,11 @@ export const DemoVisuallyHidden = defineComponent({
    标题插槽 / 自定义底部）。 */
 
 /* ---------- 浮层 ---------- */
-export const DemoPopover = defineComponent({
-  setup() {
-    return () =>
-      h("div", { class: "cdemo__row" }, [
-        h(UiPopover, { role: "menu" }, {
-          trigger: () => "打开菜单",
-          default: () => [
-            h("button", { class: "dropdown__item", type: "button", role: "menuitem" }, "编辑"),
-            h("button", { class: "dropdown__item", type: "button", role: "menuitem" }, "复制链接"),
-          ],
-        }),
-      ]);
-  },
-});
-
 /* ---------- 上传 ---------- */
-export const DemoUpload = defineComponent({
-  setup() {
-    return () =>
-      h("div", { class: "demo__grid" }, [
-        h("div", { class: "demo__item" }, [
-          h("span", { class: "demo__lab" }, "默认拖拽区"),
-          h(UiUpload, {
-            label: "资质证明",
-            hint: "支持 PDF、JPG、PNG，单个不超过 10 MB",
-            accept: ".pdf,.jpg,.png",
-          }),
-        ]),
-        h("div", { class: "demo__item" }, [
-          h("span", { class: "demo__lab" }, "紧凑型 · 嵌在表单里"),
-          h(UiUpload, { label: "上传资质", hint: "PDF，不超过 5 MB", size: "sm", accept: ".pdf" }),
-        ]),
-        h("div", { class: "demo__item" }, [
-          h("span", { class: "demo__lab" }, "禁用"),
-          h(UiUpload, { label: "已锁定", hint: "当前不可上传", disabled: true }),
-        ]),
-      ]);
-  },
-});
-
 /* ---------- 滑块 ---------- */
-export const DemoSlider = defineComponent({
-  setup() {
-    const single = ref(500);
-    const span = ref<[number, number]>([200, 680]);
-    return () =>
-      h("div", { class: "demo__grid" }, [
-        h("div", { class: "demo__item", style: "grid-column: 1 / -1" }, [
-          h("span", { class: "demo__lab" }, "单值"),
-          h(UiSlider, {
-            modelValue: single.value,
-            "onUpdate:modelValue": (v: number) => (single.value = v),
-            label: "采购数量",
-            suffix: "件",
-            min: 0,
-            max: 1000,
-            ticks: [0, 250, 500, 750, 1000],
-          }),
-        ]),
-        h("div", { class: "demo__item", style: "grid-column: 1 / -1" }, [
-          h("span", { class: "demo__lab" }, "区间 · 两端不会交叉"),
-          h(UiSlider, {
-            range: span.value,
-            "onUpdate:range": (v: [number, number]) => (span.value = v),
-            label: "价格区间",
-            suffix: "元",
-            min: 0,
-            max: 1000,
-          }),
-        ]),
-        h("div", { class: "demo__item" }, [
-          h("span", { class: "demo__lab" }, "禁用"),
-          h(UiSlider, { modelValue: 40, label: "已锁定", disabled: true }),
-        ]),
-      ]);
-  },
-});
-
 /* ---------- 卡片式单选 ---------- */
-export const DemoCardSelect = defineComponent({
-  setup() {
-    const plan = ref("std");
-    const options = [
-      { value: "std", label: "标准装", desc: "适合团队日常使用，10 件/套" },
-      { value: "trial", label: "试用装", desc: "适合小团队试用，2 件/套" },
-      { value: "big", label: "大包装", desc: "50 件/套，价格更优" },
-    ];
-    return () =>
-      h(UiCardSelect, {
-        modelValue: plan.value,
-        "onUpdate:modelValue": (v: string | number) => (plan.value = v as string),
-        label: "选择方案",
-        options,
-      });
-  },
-});
-
 /* ---------- 多选下拉 ---------- */
-export const DemoMultiSelect = defineComponent({
-  setup() {
-    const picked = ref<(string | number)[]>(["laptop", "monitor"]);
-    const options = [
-      { value: "laptop", label: "笔记本电脑" },
-      { value: "monitor", label: "显示器" },
-      { value: "mouse", label: "键鼠外设" },
-      { value: "disk", label: "存储设备" },
-    ];
-    return () =>
-      h(UiMultiSelect, {
-        modelValue: picked.value,
-        "onUpdate:modelValue": (v: (string | number)[]) => (picked.value = v),
-        label: "品类",
-        options,
-      });
-  },
-});
-
 /* ---------- 日期选择 ---------- */
-export const DemoDatePicker = defineComponent({
-  setup() {
-    const date = ref("2026-10-01");
-    return () =>
-      h(UiDatePicker, {
-        modelValue: date.value,
-        "onUpdate:modelValue": (v: string) => (date.value = v),
-        label: "交付日期",
-        min: "2026-10-01",
-        max: "2026-12-31",
-      });
-  },
-});
-
 /* ---------- 页头 ----------
    四种变体：
      single    单行式

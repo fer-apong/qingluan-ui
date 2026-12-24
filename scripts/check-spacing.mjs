@@ -53,19 +53,11 @@ const SCAN_ROOTS = [
   "qingluan-admin/web/src/layouts",
 ];
 
-/* 文件级豁免＝欠账台账。逐文件记原因；清理随批次进行（A 批次装配
-   替换重写一个页面就摘一条），摘除后 lint 对该文件硬生效。
-   首跑存量（2026-12-21）：9 页全为 margin 做兄弟间距 / 刻度外裸值。 */
-const EXEMPT_FILES = new Map([
-  ["qingluan-admin/web/src/layouts/ShellLayout.vue",
-    "壳层本体（L1/L2 归属布局组件）；A 批次页壳原语落地时复核"],
-  ["qingluan-admin/web/src/pages/UsersPage.vue",
-    "A 批次装配替换时按三级制重写（12-18 存档 §4-A），届时摘除本条"],
-  ...["AuditPage", "LoginPage", "MessagesPage", "ProfilePage",
-    "RolePermissionsPage", "RolesPage", "SettingsPage", "UserDetailPage"]
-    .map((n) => [`qingluan-admin/web/src/pages/${n}.vue`,
-      "清欠挂 A 批次后的间距小批（margin→gap 机械转换，父容器已 flex 者直接换）"]),
-]);
+/* 文件级豁免＝欠账台账。逐文件记原因；清理随批次进行，摘除后 lint
+   对该文件硬生效。首跑存量（2026-12-21）：9 页全为 margin 做兄弟
+   间距 / 刻度外裸值。2026-12-24 全部清零（三级间距制转化批），台账
+   现为空——新增豁免须附理由，并挂清理批次。 */
+const EXEMPT_FILES = new Map([]);
 
 /* ---------- 解析与判定 ---------- */
 

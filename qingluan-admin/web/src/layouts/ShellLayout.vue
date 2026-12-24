@@ -440,15 +440,13 @@ onUnmounted(() => {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-4) var(--space-5) var(--space-6);
-  /* 排宽约束照「后台外壳」区块的配方：container-type 写在滚动容器上，
-     约束加给直接子级 —— 页头（fluid）与内容共享同一条居中后的左缘。
-     侧栏展开/收起改写的是内容区宽（容器），不是视口，所以用容器查询
-     而不是媒体查询；上限 --content-max 由框架令牌给出。 */
+  /* 排宽：container-type 写在滚动容器上，容器查询靠它。侧栏展开/收起
+     改写的是内容区宽（容器），不是视口，所以用容器查询而不是媒体查询。
+     ⚠️ 2026-12-24 维护者裁定：撤掉 max-width + margin-inline auto
+     —— admin 是操作面不是阅读面，表格列数随业务增长，限宽的反代价
+     随列数线性涨。对账单 / 表单等自约束内容已在页面级管自己的宽度，
+     不依赖壳层限宽。框架令牌 --content-max 保留（非 admin 消费方可用）。 */
   container-type: inline-size;
-}
-.shell__content > * {
-  max-width: var(--content-max);
-  margin-inline: auto;
 }
 /* 平台落款块（裁定四）：侧栏底部固定区。mark = 方形反色版
    currentColor——用 mask 不用 <img>：外链 SVG 的 currentColor 不继承

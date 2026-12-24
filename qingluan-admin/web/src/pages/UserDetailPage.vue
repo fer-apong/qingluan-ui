@@ -211,11 +211,16 @@ onMounted(async () => {
 <style scoped>
 /* 对账单：信纸宽居中，白底无重卡片；块间细线 + 留白 */
 .user-detail {
+  /* 三级间距制 L3：根节奏走容器 gap（space-6 = 页面节奏角色） */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
   padding: var(--space-4) 0 var(--space-6);
   max-width: 840px;
 }
 .user-detail__empty {
-  margin: var(--space-6) 0;
+  /* 独立状态页的呼吸空间：padding 不入兄弟间距扫描面 */
+  padding: var(--space-6) 0;
   font-size: var(--fs-ui);
   color: var(--text-secondary);
 }
@@ -249,18 +254,19 @@ onMounted(async () => {
   gap: var(--space-2);
 }
 .user-detail__block {
-  padding-top: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 .user-detail__block + .user-detail__block {
   border-top: var(--border-width) solid var(--border-subtle);
-  margin-top: var(--space-5);
+  padding-top: var(--space-4);
 }
 .user-detail__block-title {
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   color: var(--text-secondary);
   letter-spacing: 0.04em;
-  margin-bottom: var(--space-3);
 }
 .user-detail__roles {
   display: flex;
@@ -272,7 +278,7 @@ onMounted(async () => {
   color: var(--text-secondary);
 }
 .user-detail__hint {
-  margin: 0 0 var(--space-3);
+  margin: 0;
   font-size: var(--fs-sm);
   color: var(--text-secondary);
 }

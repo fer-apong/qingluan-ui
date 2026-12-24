@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>间距与节奏 · 通用 UI 规范</title>
+<link rel="stylesheet" href="../src/styles/index.css">
+<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="demo/spacing.css">
+</head>
+<body>
+
+
+
+
+<div class="container">
+
+  <div class="head">
+    <h1>间距与节奏</h1>
+    <p class="lead">间距是页面节奏感的主要来源。这一页给<b>页面组装层</b>的间距规则：三级间距制、
+      间距角色、题头方向，以及与参考实现的对照。组件内部的间距由各组件自管
+      （见各组件页），不在这一页的范围里。</p>
+  </div>
+
+  <section>
+    <h2>01 三级间距制</h2>
+    <p class="sub">间距按「谁和谁之间的关系」分三级，每级只有一个答案——没有第二种合法写法，就不存在「两种写法打架」。</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="三级间距制">
+      <table class="table">
+<caption class="u-sr-only">三级间距制</caption>
+        <thead><tr><th scope="col">层级</th><th scope="col">管什么</th><th scope="col">规则</th></tr></thead>
+        <tbody>
+          <tr><td data-label="层级">L1 壳层交界</td><td data-label="管什么">侧栏 ↔ 内容区、顶栏 ↔ 正文这类布局交界</td><td data-label="规则"><b>margin 恒 0</b> —— 交界归布局组件管，任何一侧都不许再加</td></tr>
+          <tr><td data-label="层级">L2 页容器</td><td data-label="管什么">正文区与页面边缘的距离</td><td data-label="规则">唯一数值 <code>p-4 lg:p-6</code>，由页壳原语自带；页面不自己写容器 padding</td></tr>
+          <tr class="hl"><td data-label="层级">L3 组件之间</td><td data-label="管什么">同层元素（区块、按钮组、字段行）的兄弟间距</td><td data-label="规则"><b>只允许 gap</b>（<code>.row</code> / <code>.stack</code> 或自写 flex gap）；<b>margin 做兄弟间距会被拦</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>为什么 margin 不许做兄弟间距。</b>gap 与 margin 都能拉开兄弟元素，但混用时
+      会出现「容器 gap 8 + 上一项 margin-bottom 8 = 实际 16」的叠加——两个写法各自
+      合理，合起来就是双倍间距。只留 gap 一条腿，这种自由度消失，一致性才立得住。
+      参考实现（shadcn-admin）正是这么做的：margin 归零，间距只有 padding 与 gap 两腿。
+    </div>
+  </section>
+
+  <section>
+    <h2>02 刻度与角色</h2>
+    <p class="sub">所有间距取自 <code>--space-*</code> 刻度，不许写裸值。页面组装层固定用三档，各管一件事：</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="页面层间距角色">
+      <table class="table">
+<caption class="u-sr-only">页面层间距角色</caption>
+        <thead><tr><th scope="col">角色</th><th scope="col">令牌</th><th scope="col">用在哪</th></tr></thead>
+        <tbody>
+          <tr><td data-label="角色">同排</td><td data-label="令牌"><code>--space-2</code></td><td data-label="用在哪">同一行内元素的间隙（图标与文字、按钮之间）</td></tr>
+          <tr><td data-label="角色">块堆叠</td><td data-label="令牌"><code>--space-4</code></td><td data-label="用在哪">块与块的纵向堆叠（说明段与演示、行与行）</td></tr>
+          <tr class="hl"><td data-label="角色">页面节奏</td><td data-label="令牌"><code>--space-6</code></td><td data-label="用在哪">大区块之间（章节换气）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="sub"><code>--space-5</code>（20px）在页面层<b>禁用</b>：它与 16、24 都只差 4px，肉眼难辨，
+      却会制造第四种节奏——三级制要消灭的就是这种「中间档」。页面源码里出现它会被间距检查拦下。</p>
+
+    <div class="ruler" role="img" aria-label="间距刻度：从 space-1 到 space-20 的可视化标尺">
+      <div class="ruler__row"><i style="width: var(--space-1)"></i><code>--space-1</code></div>
+      <div class="ruler__row"><i style="width: var(--space-2)"></i><code>--space-2</code></div>
+      <div class="ruler__row"><i style="width: var(--space-3)"></i><code>--space-3</code></div>
+      <div class="ruler__row"><i style="width: var(--space-4)"></i><code>--space-4</code></div>
+      <div class="ruler__row"><i style="width: var(--space-5)"></i><code>--space-5</code> <em>页面层禁用</em></div>
+      <div class="ruler__row"><i style="width: var(--space-6)"></i><code>--space-6</code></div>
+      <div class="ruler__row"><i style="width: var(--space-8)"></i><code>--space-8</code></div>
+      <div class="ruler__row"><i style="width: var(--space-10)"></i><code>--space-10</code></div>
+      <div class="ruler__row"><i style="width: var(--space-12)"></i><code>--space-12</code></div>
+      <div class="ruler__row"><i style="width: var(--space-14)"></i><code>--space-14</code></div>
+      <div class="ruler__row"><i style="width: var(--space-16)"></i><code>--space-16</code></div>
+      <div class="ruler__row"><i style="width: var(--space-20)"></i><code>--space-20</code></div>
+    </div>
+    <p class="sub">标尺的每一段宽度都直接取自对应令牌——令牌调整时这张图自动跟着变。</p>
+  </section>
+
+  <section>
+    <h2>03 题头的方向</h2>
+    <p class="sub">「间距方向」是最容易反、又最看不出来的节奏规则：<b>块前题头属于下一块</b>——
+      离上文远、离下文近。方向反了时题头读起来像上一段的补充，整页的分组感就散了。</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="题头间距方向">
+      <table class="table">
+<caption class="u-sr-only">题头间距方向</caption>
+        <thead><tr><th scope="col">关系</th><th scope="col">间距</th><th scope="col">为什么</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td data-label="关系">题头 ← 上文</td><td data-label="间距">远（<code>--space-6</code>）</td><td data-label="为什么">告诉读者：上一块到这里结束</td></tr>
+          <tr><td data-label="关系">题头 → 下一块</td><td data-label="间距">近（<code>--space-2</code>）</td><td data-label="为什么">告诉读者：这一段在说下面这块</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="sub">文档站自身由样式表统一处理（标题的上下边距写死在 <code>docs.css</code>）。
+      自己搭页面时遵守同一方向；方向是否正确可以用尺子量——上间距必须大于下间距，
+      「看着差不多」在 16 与 20 之间是量不出来的。</p>
+  </section>
+
+  <section>
+    <h2>04 与参考实现的对照</h2>
+    <p class="sub">shadcn-admin 是这一页多数规则的出处。它与我们走的是同一条路，但约束方式不同：</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="与 shadcn-admin 的间距对照">
+      <table class="table">
+<caption class="u-sr-only">与 shadcn-admin 的间距对照</caption>
+        <thead><tr><th scope="col">维度</th><th scope="col">shadcn-admin</th><th scope="col">本框架</th></tr></thead>
+        <tbody>
+          <tr><td data-label="维度">刻度</td><td data-label="shadcn-admin">Tailwind 全量 4px 步进（单一刻度）</td><td data-label="本框架"><code>--space-*</code> 命名跳档刻度 + 页面层三档角色</td></tr>
+          <tr><td data-label="维度">兄弟间距</td><td data-label="shadcn-admin">margin 归零，只有 padding 与 gap 两腿</td><td data-label="本框架">同为 margin 归零；L3 只留 gap 一腿，且有检查执法</td></tr>
+          <tr><td data-label="维度">一致性来源</td><td data-label="shadcn-admin">体系习惯——零 lint、零规范文档</td><td data-label="本框架">三级制显式成文 + 间距检查机器执法</td></tr>
+          <tr><td data-label="维度">中间档</td><td data-label="shadcn-admin">单刻度，不存在此问题</td><td data-label="本框架">space-5 页面层禁用（三级制主动消灭）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>两条路线的分工。</b>参考实现靠「体系 + 习惯」做到不乱；我们把同样的纪律
+      显式成文并交给机器执法——习惯会随人员流动稀释，机器不会。规则本身两边一致，
+      照 shadcn-admin 写出的页面在本框架里同样成立。
+    </div>
+  </section>
+
+  <section>
+    <h2>05 检查与豁免</h2>
+    <p class="sub">页面组装层的间距由机器执法，规则只有两条：</p>
+
+    <div class="tablewrap" tabindex="0" role="region" aria-label="间距检查规则">
+      <table class="table">
+<caption class="u-sr-only">间距检查规则</caption>
+        <thead><tr><th scope="col">规则</th><th scope="col">拦什么</th><th scope="col">放行什么</th></tr></thead>
+        <tbody>
+          <tr><td data-label="规则">① 兄弟间距只许 gap</td><td data-label="拦什么">margin 做兄弟间距（<code>margin-top/bottom</code> 拉开兄弟）</td><td data-label="放行什么">纯 reset（0）与居中（auto）</td></tr>
+          <tr><td data-label="规则">② 只许用刻度</td><td data-label="拦什么">margin / gap 里的裸 px / rem / em，以及页面层出现 <code>--space-5</code></td><td data-label="放行什么"><code>--space-*</code> 刻度内的取值</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="sub">豁免通道：响应式布局块（容器查询内）不查；确有理由的间距可在声明行或其上一行标注
+      <code>spacing-allow: 理由</code>；存量页面在豁免台账里逐文件挂账，重写一个摘一条。
+      被扫的是<b>页面组装层</b>——组件内部与文档演示块不在扫描面。</p>
+  </section>
+
+</div>
+<!-- docs:content-end -->
+
+<script type="module" src="./src/docs/main.ts"></script>
+</body>
+</html>

@@ -207,6 +207,32 @@ const rowActions = [
   /&gt;
 &lt;/div&gt;</pre></div></div>
 <p class="sub">读屏不受影响：卡片在语义上仍然是一行表格，勾选框带「选择此行」标签。</p>
+<h3 id="h3-固定列">固定列</h3>
+<p class="sub">列定义加 <code>fixed: &quot;left&quot;</code> 或 <code>&quot;right&quot;</code>，横向滚动时钉在可视边缘—— 姓名钉左做行锚，操作钉右一步可达。<b>必须配 <code>width</code></b>。</p>
+<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="data-table-fixed"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiDataTable, type DataTableColumn } from &quot;ui-standards&quot;;
+
+const columns: DataTableColumn[] = [
+  { key: &quot;name&quot;, label: &quot;姓名&quot;, fixed: &quot;left&quot;, width: &quot;100px&quot; },
+  { key: &quot;dept&quot;, label: &quot;部门&quot; },
+  { key: &quot;position&quot;, label: &quot;岗位&quot; },
+  { key: &quot;phone&quot;, label: &quot;联系电话&quot; },
+  { key: &quot;email&quot;, label: &quot;邮箱&quot; },
+  { key: &quot;status&quot;, label: &quot;状态&quot; },
+  { key: &quot;actions&quot;, label: &quot;操作&quot;, fixed: &quot;right&quot;, width: &quot;80px&quot;, align: &quot;right&quot; },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiDataTable
+    caption=&quot;固定列演示&quot;
+    :columns=&quot;columns&quot;
+    :data=&quot;rows&quot;
+    responsive=&quot;scroll&quot;
+    framed
+  /&gt;
+&lt;/template&gt;</pre></div></div>
+<p class="sub">没有横向溢出时固定列与普通列视觉一致——sticky 自然退化。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref, onMounted } from &quot;vue&quot;;
@@ -250,7 +276,32 @@ onMounted(async () =&gt; {
 });</pre>
 <p class="sub">要给其中某列配自定义内容，插槽名由 <code>key</code> 拼接：接口给的 <code>key</code> 是 <code>&quot;status&quot;</code>，插槽就是 <code>#cell-status</code>。</p>
 <h2 id="h2-属性">③ 属性</h2>
-<div class="tablewrap" tabindex="0" role="region" aria-label="③ 属性"><table class="table"><caption class="u-sr-only">③ 属性</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>caption</code></td><td><code>string</code></td><td>—</td><td><b>必需</b>。表格标题，同时是滚动区域的 <code>aria-label</code></td></tr><tr><td><code>columns</code></td><td><code>DataTableColumn[]</code></td><td>—</td><td><b>必需</b>。列定义：<code>key</code>（字段名）、<code>label</code>（列头文字，也是卡片模式的标签）、<code>align</code>（<code>left/center/right</code>）、<code>sortable</code>、<code>width</code>（列宽提示）</td></tr><tr><td><code>data</code></td><td><code>Record&lt;string, unknown&gt;[]</code></td><td><code>[]</code></td><td>行数组</td></tr><tr><td><code>row-key</code></td><td><code>string</code></td><td>—</td><td>行键的字段名。<code>selectable</code> 时<b>必填</b>；也是行的 <code>v-for</code> 键</td></tr><tr><td><code>selectable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>行选择：渲染勾选列，选中键走 <code>v-model:selected-keys</code></td></tr><tr><td><code>selected-keys</code></td><td><code>(string | number)[]</code></td><td>—</td><td>受控的选中键列表。不传即非受控（配 <code>default-selected-keys</code>）</td></tr><tr><td><code>page-size</code></td><td><code>number</code></td><td>—</td><td>每页条数。<b>传了它客户端分页才开</b>；不传即服务端模式，显示 data 全部内容</td></tr><tr><td><code>page-sizes</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>每页条数的可选项，传了才出现条数选择器</td></tr><tr><td><code>page</code></td><td><code>number</code></td><td>—</td><td>受控的当前页。不传时组件自己管，从第 1 页起</td></tr><tr><td><code>caption-visible</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标题是否可见。默认只给读屏</td></tr><tr><td><code>responsive</code></td><td><code>&quot;cards&quot; | &quot;scroll&quot;</code></td><td><code>&quot;cards&quot;</code></td><td>窄屏行为，与 UiTable 同一套卡片化（≥10 行自动退横滚）</td></tr><tr><td><code>framed</code></td><td><code>boolean</code></td><td><code>false</code></td><td><b>聚合外框</b>：外边框 + 圆角 + 末行收线一次给齐（表格卡片观感）。框画在滚动容器上，分页器在框外；默认关，裸表零回归</td></tr></tbody></table></div>
+<h3 id="h3-固定列">固定列</h3>
+<p class="sub">列定义新增 <code>fixed: &quot;left&quot; | &quot;right&quot;</code>：横向滚动时该列钉在可视边缘。<b>必须配 <code>width</code></b>——sticky 偏移量依赖显式宽度，缺 width 时 dev 模式 warn。</p>
+<p class="sub">固定列用于两个场景：<b>行锚</b>（姓名/编号列钉在左侧，横滚时行身份不丢）和<b>操作栏可达</b>（操作列钉在右侧，不用滚到最右才能编辑）。</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="固定列"><table class="table table--cards"><caption class="u-sr-only">固定列</caption><thead><tr><th scope="col">固定列字段</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead><tbody><tr><td data-label="固定列字段"><code>col.fixed</code></td><td data-label="类型"><code>&quot;left&quot; | &quot;right&quot;</code></td><td data-label="说明">钉在哪一侧；不传即不固定</td></tr><tr><td data-label="固定列字段"><code>col.width</code></td><td data-label="类型"><code>string</code></td><td data-label="说明"><b>fixed 列必填</b>（如 <code>&quot;120px&quot;</code>）；多列同侧时偏移量自动累加</td></tr></tbody></table></div>
+<pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+import { UiDataTable, type DataTableColumn } from &quot;ui-standards&quot;;
+
+const columns: DataTableColumn[] = [
+  { key: &quot;name&quot;, label: &quot;姓名&quot;, fixed: &quot;left&quot;, width: &quot;120px&quot; },
+  { key: &quot;dept&quot;, label: &quot;部门&quot; },
+  { key: &quot;status&quot;, label: &quot;状态&quot; },
+  { key: &quot;actions&quot;, label: &quot;操作&quot;, fixed: &quot;right&quot;, width: &quot;96px&quot;, align: &quot;right&quot; },
+];
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;UiDataTable
+    caption=&quot;固定列演示&quot;
+    :columns=&quot;columns&quot;
+    :data=&quot;rows&quot;
+    responsive=&quot;scroll&quot;
+    framed
+  /&gt;
+&lt;/template&gt;</pre>
+<p class="sub">固定列在没有横向溢出时与普通列视觉一致——sticky 是自然退化，不额外渲染。 <code>selectable</code> 时勾选列也自动固定在左缘。</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="固定列"><table class="table"><caption class="u-sr-only">固定列</caption><thead><tr><th scope="col">属性</th><th scope="col">类型</th><th scope="col">默认</th><th scope="col">说明</th></tr></thead><tbody><tr><td><code>caption</code></td><td><code>string</code></td><td>—</td><td><b>必需</b>。表格标题，同时是滚动区域的 <code>aria-label</code></td></tr><tr><td><code>columns</code></td><td><code>DataTableColumn[]</code></td><td>—</td><td><b>必需</b>。列定义：<code>key</code>（字段名）、<code>label</code>（列头文字，也是卡片模式的标签）、<code>align</code>（<code>left/center/right</code>）、<code>sortable</code>、<code>width</code>（列宽提示）、<code>fixed</code>（<code>&quot;left&quot;/&quot;right&quot;</code> 固定列，横滚时钉在可视边缘）</td></tr><tr><td><code>data</code></td><td><code>Record&lt;string, unknown&gt;[]</code></td><td><code>[]</code></td><td>行数组</td></tr><tr><td><code>row-key</code></td><td><code>string</code></td><td>—</td><td>行键的字段名。<code>selectable</code> 时<b>必填</b>；也是行的 <code>v-for</code> 键</td></tr><tr><td><code>selectable</code></td><td><code>boolean</code></td><td><code>false</code></td><td>行选择：渲染勾选列，选中键走 <code>v-model:selected-keys</code></td></tr><tr><td><code>selected-keys</code></td><td><code>(string | number)[]</code></td><td>—</td><td>受控的选中键列表。不传即非受控（配 <code>default-selected-keys</code>）</td></tr><tr><td><code>page-size</code></td><td><code>number</code></td><td>—</td><td>每页条数。<b>传了它客户端分页才开</b>；不传即服务端模式，显示 data 全部内容</td></tr><tr><td><code>page-sizes</code></td><td><code>number[]</code></td><td><code>[]</code></td><td>每页条数的可选项，传了才出现条数选择器</td></tr><tr><td><code>page</code></td><td><code>number</code></td><td>—</td><td>受控的当前页。不传时组件自己管，从第 1 页起</td></tr><tr><td><code>caption-visible</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标题是否可见。默认只给读屏</td></tr><tr><td><code>responsive</code></td><td><code>&quot;cards&quot; | &quot;scroll&quot;</code></td><td><code>&quot;cards&quot;</code></td><td>窄屏行为，与 UiTable 同一套卡片化（≥10 行自动退横滚）</td></tr><tr><td><code>framed</code></td><td><code>boolean</code></td><td><code>false</code></td><td><b>聚合外框</b>：外边框 + 圆角 + 末行收线一次给齐（表格卡片观感）。框画在滚动容器上，分页器在框外；默认关，裸表零回归</td></tr></tbody></table></div>
 <p class="sub">其余属性（<code>aria-*</code>、<code>data-*</code>、<code>class</code>）不透传 —— 组件渲染固定结构。</p>
 <h2 id="h2-事件与插槽">④ 事件与插槽</h2>
 <div class="tablewrap" tabindex="0" role="region" aria-label="④ 事件与插槽"><table class="table table--cards"><caption class="u-sr-only">④ 事件与插槽</caption><thead><tr><th scope="col">事件</th><th scope="col">参数</th><th scope="col">触发时机</th></tr></thead><tbody><tr><td data-label="事件"><code>update:selectedKeys</code></td><td data-label="参数"><code>(keys: (string | number)[])</code></td><td data-label="触发时机">勾选、取消某一行或点全选后。键来自 <code>row-key</code> 字段取值</td></tr><tr><td data-label="事件"><code>update:page</code></td><td data-label="参数"><code>(page: number)</code></td><td data-label="触发时机">翻页、换每页条数、数据变少页码钳制时</td></tr><tr><td data-label="事件"><code>update:pageSize</code></td><td data-label="参数"><code>(size: number)</code></td><td data-label="触发时机">换每页条数后（同时回第 1 页）</td></tr><tr><td data-label="事件"><code>sort-change</code></td><td data-label="参数"><code>({ key, order })</code></td><td data-label="触发时机">点可排序列后。<code>order</code> 为 <code>&quot;asc&quot; | &quot;desc&quot;</code>。排序状态由组件内部管理</td></tr></tbody></table></div>

@@ -1,6 +1,6 @@
 {
   "name": "ui-standards",
-  "version": "3.18.1",
+  "version": "3.19.0",
   "description": "青鸾UI框架（Qingluan UI）：带强观点的通用 UI 设计系统 —— 令牌、布局、组件样式与 Vue 3 组件。",
   "type": "module",
   "license": "MIT",
@@ -49,7 +49,7 @@
     "build:theme": "node src/theme/build-theme.mjs",
     "build:theme-presets": "node scripts/build-theme-presets.mjs",
     "build:types": "vue-tsc --declaration --emitDeclarationOnly",
-    "check": "node docs/check-structure.mjs && node scripts/check-vue-template-comments.mjs && node scripts/build-class-index.mjs --check && node scripts/build-theme-presets.mjs --check && node scripts/check-version.mjs && node scripts/check-components.mjs && node scripts/check-docs-truth.mjs && node scripts/check-docs-classes.mjs && node scripts/check-docs-nav.mjs && node scripts/check-docs-i18n.mjs && node scripts/gen-dev-inventory.mjs --check && node scripts/check-tables.mjs && node scripts/check-component-pages.mjs && node scripts/check-blocks.mjs && node scripts/check-docs-base.mjs && node scripts/check-demo-layer.mjs && node scripts/check-package.mjs && node scripts/check-spacing.mjs && node docs/build-component-pages.mjs --check && node scripts/check-geometry.mjs",
+    "check": "node docs/check-structure.mjs && node scripts/check-vue-template-comments.mjs && node scripts/build-class-index.mjs --check && node scripts/build-theme-presets.mjs --check && node scripts/check-version.mjs && node scripts/check-components.mjs && node scripts/check-docs-truth.mjs && node scripts/check-docs-classes.mjs && node scripts/check-docs-nav.mjs && node scripts/check-docs-i18n.mjs && node scripts/gen-dev-inventory.mjs --check && node scripts/check-tables.mjs && node scripts/check-component-pages.mjs && node scripts/check-blocks.mjs && node scripts/check-docs-base.mjs && node scripts/check-demo-layer.mjs && node scripts/check-package.mjs && node scripts/check-spacing.mjs && node docs/build-component-pages.mjs --check && node scripts/check-geometry.mjs && npm run check:knip",
     "check:classes": "node scripts/build-class-index.mjs --check",
     "check:docs": "node scripts/check-docs-truth.mjs && node scripts/check-docs-classes.mjs && node scripts/gen-dev-inventory.mjs --check && node scripts/check-component-pages.mjs",
     "check:icon-catalog": "node scripts/build-icon-catalog.mjs --check",
@@ -69,7 +69,8 @@
     "typecheck": "vue-tsc --noEmit",
     "fix:tables": "node scripts/fix-tables.mjs",
     "clean:docs": "node scripts/clean-docs.mjs",
-    "check:geometry": "node scripts/check-geometry.mjs"
+    "check:geometry": "node scripts/check-geometry.mjs",
+    "check:knip": "knip"
   },
   "engines": {
     "node": ">=20.19.0"
@@ -98,10 +99,13 @@
     "@iconify-json/simple-icons": "^1.2.100",
     "@iconify-json/tabler": "^1.2.42",
     "@vitejs/plugin-vue": "^6.0.10",
+    "@vue/compiler-sfc": "^3.5.44",
     "@vue/test-utils": "^2.4.6",
     "echarts": "^6.1.0",
     "happy-dom": "^20.0.0",
+    "knip": "^6.58.0",
     "playwright": "^1.64.1",
+    "sharp": "^0.35.6",
     "typescript": "^5.9.3",
     "vite": "^8.3.4",
     "vitest": "^3.2.4",

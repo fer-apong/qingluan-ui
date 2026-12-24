@@ -203,7 +203,7 @@ function scrollTo(id: string): void {
 }
 .settings__split {
   display: flex;
-  gap: 48px; /* space-x-12 拍板值（裁定五） */
+  gap: var(--space-12); /* space-x-12 拍板值（裁定五），48px = space-12 */
   flex: 1;
   min-height: 0;
 }
@@ -241,18 +241,18 @@ function scrollTo(id: string): void {
 .settings__note {
   color: var(--text-secondary);
   font-size: var(--fs-sm);
-  margin: 0 0 var(--space-4);
+  margin: 0;
 }
 .settings__form {
   display: grid;
-  gap: 16px;
+  gap: var(--space-4);
 }
 .settings__actions {
   /* 操作按钮靠右（装配取向的固定写法） */
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-3);
 }
 .settings__divider {
   border: none;
@@ -262,7 +262,8 @@ function scrollTo(id: string): void {
 .settings__reset h2,
 .settings__section h2 {
   font-size: 16px;
-  margin: 0 0 8px;
+  /* spacing-allow: 题头方向（title→content = space-2 近），段间节律归 .settings__content gap space-6 */
+  margin: 0 0 var(--space-2);
 }
 @media (max-width: 1023.98px) {
   .settings {

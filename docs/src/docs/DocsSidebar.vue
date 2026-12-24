@@ -100,7 +100,7 @@ const GROUPS: Array<{ id: string; title: string; files: string[] }> = [
     id: "basic",
     title: "基础",
     files: [
-      "colors.html", "layout.html", "typography.html", "typesetting.html",
+      "colors.html", "layout.html", "spacing.html", "typography.html", "typesetting.html",
       "surfaces.html", "icons.html",
       /* 图表紧挨着图标：它与图标同为「往页面里放外部资产」的规范页，
          而不是组件（本库不提供图表组件，那页讲选型与接入）。 */

@@ -214,15 +214,19 @@ function navigateAfterLogin() {
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
   padding: 32px;
+  /* 三级间距制 L3：卡片内块间走容器 gap（hint 的分隔感由 border-top 分担） */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 .login__brand {
-  margin: 0 0 20px;
+  margin: 0;
   font-size: 22px;
   text-align: center;
 }
 .login__form {
   display: grid;
-  gap: 14px;
+  gap: var(--space-4);
 }
 .login__force-note {
   margin: 0;
@@ -244,21 +248,23 @@ function navigateAfterLogin() {
   font-size: var(--fs-sm);
 }
 .login__hint {
-  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   border-top: 1px solid var(--border-subtle);
-  padding-top: 16px;
+  padding-top: var(--space-4);
 }
 .login__hint-title {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 .login__hint-list {
   list-style: none;
-  margin: 0 0 8px;
+  margin: 0;
   padding: 0;
   display: grid;
-  gap: 6px;
+  gap: var(--space-1);
 }
 .login__hint-account {
   width: 100%;
@@ -271,7 +277,7 @@ function navigateAfterLogin() {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-size: var(--fs-sm);
   color: var(--text-body);
 }

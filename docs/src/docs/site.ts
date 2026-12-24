@@ -23,7 +23,7 @@ export interface NavLink {
    check-version.mjs 用 /v(\d+\.\d+\.\d+)/ 提取比对，裸值会判不一致；
    消费点（DocsSidebar title/ver）直接引用、**不得再加 v**，否则
    渲染「vv3.15.1」（2026-12-23 走查实锤）。 */
-export const VERSION = "v3.18.1 · 2026-12-24";
+export const VERSION = "v3.19.0 · 2026-12-24";
 
 /** 总览即「开始使用」—— 定位、环境、接入、分发都在这一页。 */
 export const HOME: NavLink = {
@@ -37,6 +37,7 @@ export const NAV_LINKS: NavLink[] = [
   { ...HOME, icon: "home" },
   { file: "colors.html", label: "颜色", labelEn: "Colors", icon: "palette" },
   { file: "layout.html", label: "布局", labelEn: "Layout", icon: "layout-grid" },
+  { file: "spacing.html", label: "间距与节奏", labelEn: "Spacing & rhythm", icon: "ruler" },
   { file: "typography.html", label: "字体", labelEn: "Fonts", icon: "cursor-text" },
   { file: "typesetting.html", label: "排版", labelEn: "Typography", icon: "notes" },
   { file: "surfaces.html", label: "表面", labelEn: "Surfaces", icon: "square" },
