@@ -276,10 +276,12 @@ async function save(): Promise<void> {
         <section class="roleperm__panel">
           <!-- 选中组：组内页面整页勾选列表 -->
           <template v-if="selectedGroup">
-            <h2 class="roleperm__panel-title">{{ selectedGroup.title }}</h2>
-            <p class="roleperm__panel-hint">
-              勾选页面 = 授权该页及其全部操作；点页面名进单页细配。
-            </p>
+            <div class="roleperm__panel-head">
+              <h2 class="roleperm__panel-title">{{ selectedGroup.title }}</h2>
+              <p class="roleperm__panel-hint">
+                勾选页面 = 授权该页及其全部操作；点页面名进单页细配。
+              </p>
+            </div>
             <div
               v-for="page in selectedGroup.pages"
               :key="page.path"
@@ -306,10 +308,12 @@ async function save(): Promise<void> {
 
           <!-- 选中页：页面权限 + 操作权限逐项 -->
           <template v-else-if="selectedPage">
-            <h2 class="roleperm__panel-title">{{ selectedPage.title }}</h2>
-            <p class="roleperm__panel-hint">{{ selectedPage.path }}</p>
+            <div class="roleperm__panel-head">
+              <h2 class="roleperm__panel-title">{{ selectedPage.title }}</h2>
+              <p class="roleperm__panel-hint">{{ selectedPage.path }}</p>
+            </div>
 
-            <template v-if="selectedPage.permission">
+            <div v-if="selectedPage.permission" class="roleperm__section">
               <h3 class="roleperm__section-title">页面权限</h3>
               <label class="choice roleperm__action-row">
                 <input
@@ -322,10 +326,10 @@ async function save(): Promise<void> {
                 <span class="choice__text">页面访问</span>
                 <span class="roleperm__hint">{{ selectedPage.permission }}</span>
               </label>
-            </template>
+            </div>
             <p v-else class="roleperm__hint">页面登录即可见，无页面权限点。</p>
 
-            <template v-if="selectedPage.actions.length > 0">
+            <div v-if="selectedPage.actions.length > 0" class="roleperm__section">
               <h3 class="roleperm__section-title">操作权限（{{ selectedPage.actions.length }}）</h3>
               <div class="roleperm__actions">
                 <label
@@ -344,7 +348,7 @@ async function save(): Promise<void> {
                   <span class="roleperm__hint">{{ action.permission }}</span>
                 </label>
               </div>
-            </template>
+            </div>
           </template>
         </section>
       </div>
@@ -381,7 +385,6 @@ async function save(): Promise<void> {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  margin-bottom: var(--space-2);
   padding: 0;
   border: 0;
   background: none;
@@ -396,8 +399,6 @@ async function save(): Promise<void> {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-top: var(--space-2);
-  margin-bottom: var(--space-4);
 }
 .roleperm__tag {
   font-size: var(--fs-sm);
@@ -471,19 +472,33 @@ async function save(): Promise<void> {
   border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-md, 12px);
   padding: var(--space-4);
+  /* 三级间距制 L3：面板内节奏走容器 gap，题头紧配对由嵌套栈管 */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.roleperm__panel-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 .roleperm__panel-title {
-  margin: 0 0 var(--space-1);
+  margin: 0;
   font-size: var(--fs-lg, 18px);
   font-weight: var(--fw-semibold);
 }
 .roleperm__panel-hint {
-  margin: 0 0 var(--space-4);
+  margin: 0;
   font-size: var(--fs-ui);
   color: var(--text-secondary);
 }
+.roleperm__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
 .roleperm__section-title {
-  margin: var(--space-4) 0 var(--space-2);
+  margin: 0;
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   color: var(--text-secondary);
@@ -491,10 +506,9 @@ async function save(): Promise<void> {
   border-top: var(--border-width) solid var(--border-subtle);
   padding-top: var(--space-3);
 }
-.roleperm__section-title:first-of-type {
+.roleperm__section:first-of-type .roleperm__section-title {
   border-top: 0;
   padding-top: 0;
-  margin-top: var(--space-2);
 }
 .roleperm__page-row,
 .roleperm__action-row {

@@ -9573,3 +9573,25 @@ optimizeDeps 钉 v3.17.1——「换钉后 dev server 必须重启」族第四�
 **orderByDesc 存疑销账**：服务端 UserService 显式 `orderByDesc(createdAt)`（最新在前）为有意行为，URL 化后排序参数化——非缺陷，记账销。
 
 **出号判定**：无使用方可见变化 → 不出号；公开导出随下个出号带走本批。
+
+### admin 间距清欠：九页三级间距制转化 + 豁免台账清零（2026-12-24，不出号）
+
+**依据**：check-spacing 豁免台账（2026-12-21 首跑挂账 9 页）+ 间距与节奏页口径。纯样式转化，§7 不出号。
+
+39 处违规 → 0（8 页转化 + ShellLayout/UsersPage 首跑后已自愈零违规 + 1 处 spacing-allow 题头例外）：
+
+| 页 | 违规 | 转化 |
+|---|---|---|
+| AuditPage | 4 | 根 flex col gap space-4 统一节奏；pager/toolbar/filters/message margin 全撤 |
+| LoginPage | 6 | 卡片 flex col gap space-4；hint 嵌套 gap space-2；裸值 14/6/20/24/8 归刻度 |
+| MessagesPage | 6 | 根 gap space-4；两个 Modal 包页面自有栈（detail/receipts gap space-4 + attach/receipt-group gap space-2）；chip 圆点改父 gap；divider margin 撤（父栈管） |
+| ProfilePage | 5 | 三个 .profile__block flex col gap space-4；title/hint/identity/actions/error margin 全撤 |
+| RolePermissionsPage | 6 | 面板 flex col gap space-4；panel-head 嵌套 gap space-1（title+hint 紧配）；section 嵌套 gap space-2（title→rows） |
+| RolesPage | 1 | pager margin-top 撤（根 gap 管） |
+| SettingsPage | 5 | gap 48px→space-12（裁定五拍板值的令牌化）；其余归 space-3/4；h2 题头方向走 spacing-allow |
+| UserDetailPage | 4 | 根 gap space-6（页面节奏）；块间 border 分隔改 padding-top space-4（margin 撤）；块内 gap space-3；empty margin→padding |
+| ShellLayout / UsersPage | 0 | 首跑后已自愈（壳层本 L1/L2 + UsersPage 装配替换已治），台账白摘 |
+
+**验收**：check-spacing 12 文件 × 0 豁免 × 0 违规 ✓ + admin build 872ms ✓ + npm run check rc=0 ✓。
+
+**仪器教训**：RolePermissionsPage 的 Read 工具返回编造内容（完全不同的文件），sed 小窗行号互证才拿到真态；`<template v-if>` 换 `<div v-if>` 时闭合标签遗留 `</template>` 导致 build 炸——vue-tsc --noEmit 不查模板标签配对，build 才是模板结构跑不掉的闸。

@@ -217,6 +217,10 @@ onMounted(async () => {
 
 <style scoped>
 .audit {
+  /* 三级间距制 L3：块间节奏走容器 gap，不用 margin */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
   padding: var(--space-4) 0 var(--space-6);
 }
 /* 翻页条两段式：总数居左、控件居右（四页统一口径） */
@@ -225,7 +229,6 @@ onMounted(async () => {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-top: var(--space-3);
 }
 .audit__pager-total {
   font-size: var(--fs-ui);
@@ -235,20 +238,17 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  margin-bottom: var(--space-4);
 }
 .audit__filters {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
   flex-wrap: wrap;
 }
 .audit__filters :deep(.input) {
   max-width: 260px;
 }
 .audit__message {
-  margin: 0 0 var(--space-3);
   font-size: var(--fs-ui);
   color: var(--text-secondary);
 }

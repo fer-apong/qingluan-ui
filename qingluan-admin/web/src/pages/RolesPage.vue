@@ -276,7 +276,6 @@ onMounted(async () => {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-top: var(--space-3);
 }
 .roles__pager-total {
   font-size: var(--fs-ui);

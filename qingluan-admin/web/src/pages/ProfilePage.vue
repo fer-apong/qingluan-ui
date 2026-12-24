@@ -251,6 +251,10 @@ onMounted(async () => {
   max-width: 720px;
 }
 .profile__block {
+  /* 三级间距制 L3：块内节奏走容器 gap，不用 margin */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
   padding-top: var(--space-5);
   /* 区块底部补呼吸：末尾的右对齐按钮（保存资料/保存偏好）不补就是
      底边贴着下一区块的分割线压线（走查反馈 2026-12-17） */
@@ -266,10 +270,9 @@ onMounted(async () => {
   font-weight: var(--fw-semibold);
   color: var(--text-secondary);
   letter-spacing: 0.04em;
-  margin-bottom: var(--space-4);
 }
 .profile__hint {
-  margin: 0 0 var(--space-4);
+  margin: 0;
   font-size: var(--fs-ui);
   color: var(--text-secondary);
 }
@@ -277,7 +280,6 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  margin-bottom: var(--space-4);
 }
 .profile__identity-main {
   display: flex;
@@ -300,14 +302,13 @@ onMounted(async () => {
   justify-content: flex-end;
   align-items: center;
   gap: var(--space-3);
-  margin-top: var(--space-4);
 }
 .profile__message {
   font-size: var(--fs-ui);
   color: var(--text-secondary);
 }
 .profile__error {
-  margin: var(--space-2) 0 0;
+  margin: 0;
   font-size: var(--fs-ui);
   color: var(--color-error-text);
 }

@@ -469,23 +469,27 @@ onMounted(() => {
     <!-- 消息详情：居中 Modal（正对内容平视），打开即写强制回执 -->
     <UiModal v-model:open="readOpen" title="消息详情" size="md" ok-text="关闭" cancel-text="">
       <template v-if="reading">
-        <p class="messages__detail-meta">
-          来自：{{ reading.fromDisplayName }} · {{ (reading.sentAt ?? "").replace("T", " ").slice(0, 16) }}
-        </p>
-        <hr class="messages__divider" />
-        <p class="messages__text">{{ reading.text }}</p>
-        <template v-if="reading.attachments?.length">
-          <h4 class="messages__attach-title">附件（{{ reading.attachments.length }}）</h4>
-          <ul class="messages__attach-list">
-            <li v-for="a in reading.attachments" :key="a.id">
-              <button class="messages__file" type="button" @click="downloadAttachment(a)">
-                <UiIcon name="paperclip" :size="16" />
-                <span>{{ a.name }}</span>
-                <span class="messages__meta">{{ fmtSize(a.size) }}</span>
-              </button>
-            </li>
-          </ul>
-        </template>
+        <div class="messages__detail">
+          <p class="messages__detail-meta">
+            来自：{{ reading.fromDisplayName }} · {{ (reading.sentAt ?? "").replace("T", " ").slice(0, 16) }}
+          </p>
+          <hr class="messages__divider" />
+          <p class="messages__text">{{ reading.text }}</p>
+          <template v-if="reading.attachments?.length">
+            <div class="messages__attach">
+              <h4 class="messages__attach-title">附件（{{ reading.attachments.length }}）</h4>
+              <ul class="messages__attach-list">
+                <li v-for="a in reading.attachments" :key="a.id">
+                  <button class="messages__file" type="button" @click="downloadAttachment(a)">
+                    <UiIcon name="paperclip" :size="16" />
+                    <span>{{ a.name }}</span>
+                    <span class="messages__meta">{{ fmtSize(a.size) }}</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </template>
+        </div>
       </template>
     </UiModal>
 
@@ -567,41 +571,49 @@ onMounted(() => {
       <!-- 三段式：信息内容 / 附件列表 / 回执名单，段间分割线明确切分
            ——发件人一次看全「发了什么 + 谁看了」（走查裁定 2026-12-16） -->
       <template v-if="receiptMessage">
-        <p class="messages__detail-meta">发送于 {{ (receiptMessage.sentAt ?? "").replace("T", " ").slice(0, 16) }}</p>
-        <hr class="messages__divider" />
-        <p class="messages__text">{{ receiptMessage.text }}</p>
-        <template v-if="receiptMessage.attachments?.length">
-          <h4 class="messages__attach-title">附件（{{ receiptMessage.attachments.length }}）</h4>
-          <ul class="messages__attach-list">
-            <li v-for="a in receiptMessage.attachments" :key="a.id">
-              <button class="messages__file" type="button" @click="downloadAttachment(a)">
-                <UiIcon name="paperclip" :size="16" />
-                <span>{{ a.name }}</span>
-                <span class="messages__meta">{{ fmtSize(a.size) }}</span>
-              </button>
-            </li>
-          </ul>
-        </template>
-        <p v-else class="messages__meta">无附件</p>
-        <hr class="messages__divider" />
-        <h4 class="messages__receipt-title">已读（{{ receiptRead.length }}）</h4>
-        <div class="messages__receipt-chips">
-          <span
-            v-for="item in receiptRead"
-            :key="item.displayName"
-            class="messages__receipt-chip"
-            :title="'已读于 ' + (item.readAt ?? '').replace('T', ' ').slice(0, 16)"
-          >{{ item.displayName }}</span>
-          <span v-if="!receiptRead.length" class="messages__meta">暂无</span>
-        </div>
-        <h4 class="messages__receipt-title">未读（{{ receiptUnread.length }}）</h4>
-        <div class="messages__receipt-chips">
-          <span
-            v-for="item in receiptUnread"
-            :key="item.displayName"
-            class="messages__receipt-chip messages__receipt-chip--unread"
-          >{{ item.displayName }}</span>
-          <span v-if="!receiptUnread.length" class="messages__meta">暂无</span>
+        <div class="messages__receipts">
+          <p class="messages__detail-meta">发送于 {{ (receiptMessage.sentAt ?? "").replace("T", " ").slice(0, 16) }}</p>
+          <hr class="messages__divider" />
+          <p class="messages__text">{{ receiptMessage.text }}</p>
+          <template v-if="receiptMessage.attachments?.length">
+            <div class="messages__attach">
+              <h4 class="messages__attach-title">附件（{{ receiptMessage.attachments.length }}）</h4>
+              <ul class="messages__attach-list">
+                <li v-for="a in receiptMessage.attachments" :key="a.id">
+                  <button class="messages__file" type="button" @click="downloadAttachment(a)">
+                    <UiIcon name="paperclip" :size="16" />
+                    <span>{{ a.name }}</span>
+                    <span class="messages__meta">{{ fmtSize(a.size) }}</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </template>
+          <p v-else class="messages__meta">无附件</p>
+          <hr class="messages__divider" />
+          <div class="messages__receipt-group">
+            <h4 class="messages__receipt-title">已读（{{ receiptRead.length }}）</h4>
+            <div class="messages__receipt-chips">
+              <span
+                v-for="item in receiptRead"
+                :key="item.displayName"
+                class="messages__receipt-chip"
+                :title="'已读于 ' + (item.readAt ?? '').replace('T', ' ').slice(0, 16)"
+              >{{ item.displayName }}</span>
+              <span v-if="!receiptRead.length" class="messages__meta">暂无</span>
+            </div>
+          </div>
+          <div class="messages__receipt-group">
+            <h4 class="messages__receipt-title">未读（{{ receiptUnread.length }}）</h4>
+            <div class="messages__receipt-chips">
+              <span
+                v-for="item in receiptUnread"
+                :key="item.displayName"
+                class="messages__receipt-chip messages__receipt-chip--unread"
+              >{{ item.displayName }}</span>
+              <span v-if="!receiptUnread.length" class="messages__meta">暂无</span>
+            </div>
+          </div>
         </div>
       </template>
     </UiModal>
@@ -623,10 +635,11 @@ onMounted(() => {
 
 <style scoped>
 .messages {
-  padding: 24px;
-}
-.messages__tabs {
-  margin-bottom: 16px;
+  /* 三级间距制 L3：块间节奏走容器 gap，不用 margin */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
 }
 /* 未读红点角标：叠在分段文字右上角（铃铛同形态）。segmented__label
    是框架组件内部元素，页面作用域要 :deep 才命中 */
@@ -672,8 +685,9 @@ onMounted(() => {
 .messages__divider {
   border: 0;
   border-top: var(--border-width) solid var(--border-subtle);
-  /* 全站 reset 清掉了 hr 默认边距——不补回来就贴着内容，三段式全挤在一起 */
-  margin: var(--space-4) 0;
+  /* 上下间距由父栈 gap 负责——全站 reset 清掉了 hr 默认边距，
+     自己补 margin 会与容器 gap 叠加成双倍 */
+  margin: 0;
 }
 .messages__text {
   white-space: pre-wrap;
@@ -772,7 +786,7 @@ onMounted(() => {
   font-size: var(--fs-ui);
 }
 .messages__receipt-title {
-  margin: var(--space-3) 0 var(--space-2);
+  margin: 0;
   font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
@@ -788,6 +802,7 @@ onMounted(() => {
 .messages__receipt-chip {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   padding: 2px 10px;
   border-radius: var(--radius-pill);
   background: var(--surface-subtle);
@@ -800,7 +815,6 @@ onMounted(() => {
   height: 6px;
   border-radius: 50%;
   background: var(--badge-count-bg);
-  margin-right: var(--space-2);
 }
 .messages__receipt-list {
   list-style: none;
@@ -814,7 +828,6 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-top: var(--space-3);
 }
 .messages__pager-total {
   font-size: var(--fs-ui);
@@ -822,6 +835,19 @@ onMounted(() => {
 }
 
 /* 消息详情 Modal */
+/* 弹窗内页面自有栈：UiModal 的 body 是框架所有，间距归页面包一层管 */
+.messages__detail,
+.messages__receipts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.messages__attach,
+.messages__receipt-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
 .messages__detail-meta {
   /* 元信息刻意弱化：muted 档 + 小一号——「想看能看清，不注意看不到」
      （走查裁定 2026-12-17）；发送时间与收件视角的「来自」行同用此档 */
@@ -829,7 +855,7 @@ onMounted(() => {
   font-size: var(--fs-sm);
 }
 .messages__attach-title {
-  margin: var(--space-4) 0 var(--space-2);
+  margin: 0;
   font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
