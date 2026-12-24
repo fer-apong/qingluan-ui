@@ -9500,3 +9500,23 @@ check-docs-classes.mjs 挂载点清单条目——挂载点拆除时一并清，
 ### 删除
 
 - 无。
+
+### UiCommandPalette 落码 + admin 接线 + 出号 v3.18.0（2026-12-24）
+
+**依据存档**：[archive/2026-12-24-命令面板与导航进度条形态裁定.md](archive/2026-12-24-命令面板与导航进度条形态裁定.md)（五节裁定 + 七项否决；维护者三拍板全按建议）。
+
+| 文件 | 内容 |
+|---|---|
+| `src/vue/components/UiCommandPalette.vue` | 新组件：与 UiModal 同骨架（原生 dialog + showModal、useFocusTrap autoFocus:false、useScrollLock、退场动画 target 比对 + 400ms 兜底、关闭显式还原焦点）；过滤 = label + keywords 子串不分大小写；↑↓ 循环跳置灰、Enter 执行；aria-activedescendant 模式（焦点恒在输入框）；current → 置灰 + aria-current="page"、disabled 同置灰；空态 role="status"；重复 item.id 打开告警；打开清查询 |
+| `src/styles/components-overlay.css` | +.command-palette 段：顶对齐 min(20dvh,180px)、宽 min(560px,…)、surface-card/radius-card/shadow-modal 令牌；选中 --surface-tint-2/--text-on-tint（侧栏同语言）；字号 --fs-ui、muted --text-muted 全走既有令牌 |
+| `src/vue/i18n/{messages,zh-CN,en}.ts` | +commandPalette.label / placeholder / empty（zh-CN + en） |
+| `src/vue/index.ts` | +UiCommandPalette 与 CommandPaletteItem / Group 类型导出 |
+| `src/vue/__tests__/command-palette.spec.ts` | +14 用例——全套 850 绿 |
+| `docs/src/docs/demos/DemoCommandPalette.vue` + index.ts | 两演示岛**字面量注册**。工厂教训：先按 modal 模式写了 commandPaletteVariants 工厂 → 检查器静态扫描拼名是 `<camelCase前缀>-<键>`，与 kebab 注册名对不上（commandPalette-nav ≠ command-palette-nav），双向对账 4 红抓回 → 弃工厂改字面量（两变体不值工厂），检查器零改动 |
+| `docs-dev/components/command-palette.md` | 六段组件页。标题合同教训：首版自拟段题（②动作组/③数据源/④无障碍）被 check-components 抓红——六段段题是固定合同（①外观②基础用法③属性④事件与插槽⑤边界⑥交互与键盘），照合同重排 |
+| `docs/build-component-pages.mjs` | 浮层分类 slugs +command-palette（首版落「其他」有 ⚠，归位浮层家族） |
+| `qingluan-admin/web`（接线，随换钉 v3.18.0 生效） | ShellLayout：⌘K/Ctrl+K 全局键（输入类控件让位）+ 触发钮（面包屑右、铃铛左，kbd 小样）+ 面板装配（数据源 = nav.config 单一真源：与侧栏同一把权限筛子同一套分组、current = 路由前缀命中；主题三态 = 与顶栏 toggle 同口径——本地会话 + 存储防闪，服务端持久化仍走个人中心唯一写路径）；+`components/RouteProgress.vue` 胶水件（fixed 2px 顶条、beforeEach → 爬行、afterEach/onError → 冲线淡出、reduced-motion 1ms、pointer-events:none） |
+
+**验证链**：typecheck 0 错；vitest 850/850（+14 新）；npm run check rc=0（86 构建页 / 64 组件 / 61 组件页全同步）；check:overflow 86 页 × 16 档 = 1376 组合全绿（新组件页过全档扫描）；check:contrast rc=0。
+
+**出号**：v3.18.0（新增组件 = 次版本，§7 表）。版本点位六处：package.json、lock×2、site.ts VERSION、starter 安装行、index.html 徽章×4。

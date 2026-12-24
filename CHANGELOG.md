@@ -3,6 +3,26 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.18.0] - 2026-12-24
+
+### 组件
+
+- **新增 UiCommandPalette 命令面板**：一处入口汇聚页面导航与高频动作
+  —— 输入即过滤（label + keywords 子串，不区分大小写）、↑↓ 循环跳过
+  置灰项、Enter 执行、Esc 关闭并还原焦点。基于原生 `<dialog>`，与
+  UiModal 同骨架（top-layer / 焦点陷阱 / 滚动锁）；顶部对齐约 20vh、
+  宽 560px、无标题行。选中项为品牌浅染（与侧栏选中同一语言）；
+  `current` 项置灰 + `aria-current="page"`，`disabled` 同置灰；空态经
+  `role="status"` 播报；重复 `item.id` 打开时告警。键盘导航走
+  `aria-activedescendant`，焦点恒在输入框。
+- 新语言包键：`commandPalette.label` / `commandPalette.placeholder` /
+  `commandPalette.empty`（zh-CN + en）。
+
+### 边界
+
+- 组件只管呈现与交互：⌘K 全局键、数据源与 permission 过滤、选中后
+  的动作都由调用方接线；危险动作不进面板（组件页 ⑤ 边界）。
+
 ## [3.17.1] - 2026-12-23
 
 ### 组件
