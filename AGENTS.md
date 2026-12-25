@@ -81,7 +81,12 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- **2026-12-24 下半场：⌘K 落码 + admin 接线 + 出号 v3.18.0（+清尾批）**：
+- **2026-12-25 上半场：v3.19.0 固定列 + 对标批次收官 + 间距清零**：
+  基线 v3.19.0 / admin/v0.5.2（origin 推齐，工作区净）。UiDataTable
+  固定列出号（详见 CHANGELOG-DEV 当日条目）+ admin 撤 max-width +
+  间距九页清欠 + 演示修正 + C 项/knip 收官。admin dev 5174 留着。
+  外部确认：公开仓 CI / Pages 部署版本。下一环：admin 页面细节
+  继续调（Payload 分区块逐页对账 + ⌘K 真机走查）。
   壳层清尾批入库（footer 空挂载点退役 → 中性锚点 docs:content-end，
   1360 组合爬查 ✓）；**UiCommandPalette 出号**（组件+样式+i18n+14 spec
   +两演示岛+组件页；1376 组合爬查 + contrast ✓；两个生成器合同教训
