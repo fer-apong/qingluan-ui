@@ -9708,3 +9708,28 @@ optimizeDeps 钉 v3.17.1——「换钉后 dev server 必须重启」族第四�
 
 - **用户走查二连**：v3.19.3 的分界线余量化后，横滚中的 1px inset 实线仍在（滚到哪侧哪侧出线，贯穿全表的硬线看着难受）——余量提示只留 3px 柔和投影，inset 实线分量删除。钉列与滚动列的分隔交由阴影表达（参考站 drop-shadow 同思路）。
 - 出号链：发版 1fe6670 + tag v3.19.4 → 导出 c12a367 推 gitee ✓ / github 首推网络超时、后台重试任务挂起自动补推 → admin 换钉 v3.19.4（7cfeb90，resolved c12a367 双核一致，build 绿 1.8s）→ 真机确认：1280 横滚中无实线 ✓ / 1920 无滚无线 ✓。
+
+## 2026-12-25 · admin 被删事故：恢复 + 防线三层收紧（后端 50275b1）
+
+依据存档：无新决策
+
+### 事故链（全实锤）
+
+- 用户以 admin 登录在用户管理页删除了 admin 自身（交棒删除）——**判定通过**：`ensurePageUserSurvivor` 数「持 page:user 的活账号」，王志远（人事专员，enabled，持 page:user + user:assignRole 等 10 点）计数 = 1 → 删除合法。
+- **后果**：admin ghost 化（username→ghost、口令清、角色撤），王志远虽能进用户管理页但**无 role:*/settings:* 权限**——无力重建管理员；AdminBootstrap 的自救发放被 `admin_password_issued` 一次性标记永久关闭 → 登录死锁。
+- **恢复**：停后端 → H2 嵌入式直改库（username 恢复 admin / V904 固定哈希 / r-admin 角色重挂 / status enabled）→ 重启后端 → Ql@Walk#2026 登录验证 ✓。AUTO_SERVER 外连走局域网 IP 被防火墙拦（嵌入式直开的前置是停后端）；恢复 SQL 存档于会话记录。
+
+### 防线三层（50275b1）
+
+1. **交棒判定换锚**：删除 is_system 账号的幸存者判定从 page:user 改为「持有系统管理员角色（r-admin）」——page:user 只代表能看列表（人事专员也有），不代表能接管系统。
+2. **assignRoles 拒绝变更 is_system 账号的角色**——防摘除 r-admin 制造「is_system 账号但无系统管理员角色」的无锚态（判定绕开的变体路径）。
+3. **r-admin 角色锁**（RoleService.update）：名称不可改、权限点集合只允许追加——权限点删减的效果等同删除角色。删除入口的 ROLE_BUILTIN 拒绝已有。
+
+### 白名单漂移双补（连带 bug）
+
+PERMISSION_WHITELIST 与种子不同源两处：page:org（V900 即有、白名单长期缺失）/ user:delete（V902 追加时漏改）——凡提交含缺失点的角色编辑全部 400。全量提交（21 点）撞出。防线判定的 SQL（countPageUserSurvivors 家族）不受此影响。
+
+### 测试
+
+- 测试⑧按新裁定改写：r-admin 权限移除 → ROLE_SYSTEM_PERM 400；全量幂等提交 → 200。LAST_ADMIN 角色路径判定保留（自建角色摘 page:user 场景仍由它兜底）。
+- 42/42 绿。运维必备案：**H2 嵌入式恢复法**（停后端 → RunScript 直改 → 重启；AUTO_SERVER 外连在本机防火墙下不可用）与 **admin_password_issued 标记的一次性语义**（ghost 后无自救通道）。
