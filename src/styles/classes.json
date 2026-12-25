@@ -2896,14 +2896,14 @@
           "name": "table__cell--fixed-left",
           "selector": ".table--fixed .table__cell--fixed-left, .table--fixed .table__cell--fixed-right",
           "kind": "组件",
-          "note": "不锁 100% 宽：列的 min-width 撑出表宽，超容器时 .tablewrap 出横滚。min-width: 100% 保底——列少时不缩小于容器。",
+          "note": "永远摊满放得下的宽度：width:100% 保宽屏摊满（余量按内容比例摊给各列），min-width 下限撑出窄容器的横滚——分界线就是容器与 Σ列宽的交点，无视口档位、不由人判断。下限由组件 inline 供table-min-w（Σ列宽 + 勾选列），这里 max() 合成——两者不打架（曾用 inline 直写 min-width 盖掉 100% 保底，宽屏挤在一边）。列少且容器超宽时列会被摊得很宽：摊满优于留白，分列设计归排版。",
           "file": "components.css"
         },
         {
           "name": "table__cell--fixed-right",
           "selector": ".table--fixed .table__cell--fixed-left, .table--fixed .table__cell--fixed-right",
           "kind": "组件",
-          "note": "不锁 100% 宽：列的 min-width 撑出表宽，超容器时 .tablewrap 出横滚。min-width: 100% 保底——列少时不缩小于容器。",
+          "note": "永远摊满放得下的宽度：width:100% 保宽屏摊满（余量按内容比例摊给各列），min-width 下限撑出窄容器的横滚——分界线就是容器与 Σ列宽的交点，无视口档位、不由人判断。下限由组件 inline 供table-min-w（Σ列宽 + 勾选列），这里 max() 合成——两者不打架（曾用 inline 直写 min-width 盖掉 100% 保底，宽屏挤在一边）。列少且容器超宽时列会被摊得很宽：摊满优于留白，分列设计归排版。",
           "file": "components.css"
         },
         {
