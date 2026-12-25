@@ -1,4 +1,4 @@
-import { computed, onMounted, onUnmounted, ref, type Ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch, type Ref } from "vue";
 
 /* ============================================================
    主题模式 —— 浅色 / 深色 / 跟随系统
@@ -47,6 +47,32 @@ export interface UseThemeReturn {
   cycle: () => void;
 }
 
+interface ThemeStore {
+  mode: Ref<ThemeMode>;
+  systemDark: Ref<boolean>;
+}
+
+/* 同一存储键一个共享仓。一页常有多个明暗控制点（顶栏钮、个人中心、
+   命令面板动作……），各自 useTheme() 若各持一份 mode，一处切换别处
+   的图标与文字就停在旧值 —— 状态必须同源，切一处处处跟上。
+   服务端不进缓存：SSR 每个请求要独立，模块仓会跨请求泄漏。 */
+const themeStores = new Map<string, ThemeStore>();
+
+function getThemeStore(storageKey: string, defaultMode: ThemeMode): ThemeStore {
+  if (typeof window === "undefined") {
+    return { mode: ref(defaultMode), systemDark: ref(systemPrefersDark()) };
+  }
+  let store = themeStores.get(storageKey);
+  if (!store) {
+    store = {
+      mode: ref(readStored(storageKey, defaultMode)),
+      systemDark: ref(systemPrefersDark()),
+    };
+    themeStores.set(storageKey, store);
+  }
+  return store;
+}
+
 function systemPrefersDark(): boolean {
   if (typeof window === "undefined" || !window.matchMedia) return false;
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -66,8 +92,9 @@ function readStored(storageKey: string, fallback: ThemeMode): ThemeMode {
 export function useTheme(options: UseThemeOptions = {}): UseThemeReturn {
   const { defaultMode = "system", storageKey = THEME_STORAGE_KEY, themeColor } = options;
 
-  const mode = ref<ThemeMode>(readStored(storageKey, defaultMode));
-  const systemDark = ref(systemPrefersDark());
+  const store = getThemeStore(storageKey, defaultMode);
+  const mode = store.mode;
+  const systemDark = store.systemDark;
 
   const resolved = computed<ResolvedTheme>(() => {
     if (mode.value === "system") return systemDark.value ? "dark" : "light";
@@ -114,7 +141,6 @@ export function useTheme(options: UseThemeOptions = {}): UseThemeReturn {
   function setMode(next: ThemeMode): void {
     mode.value = next;
     persist(next);
-    apply();
   }
 
   function cycle(): void {
@@ -127,6 +153,11 @@ export function useTheme(options: UseThemeOptions = {}): UseThemeReturn {
     systemDark.value = event.matches;
     if (mode.value === "system") apply();
   }
+
+  /* 发起方之外的同键实例也要重放属性与 meta：属性写入幂等，
+     theme-color 各实例按自己的配置带。不放在 setMode 里是因为
+     改 mode 的可能是任何一个实例。 */
+  watch(mode, apply);
 
   onMounted(() => {
     apply();
