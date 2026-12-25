@@ -48,4 +48,16 @@ public interface UserRoleMapper {
         + "JOIN users u ON u.id = ur.user_id "
         + "WHERE rp.permission = 'page:user' AND u.status = 'enabled' AND ur.role_id <> #{roleId}")
     int countPageUserSurvivorsExcludingRole(@Param("roleId") String roleId);
+
+    /** 系统管理员交棒判定：「启用且持有系统管理员角色（r-admin）」的
+        账号数（排除被变更者）。归零 = 删除/摘除该账号后，系统不再有
+        任何能接管系统管理的账号（2026-12-25 admin 被删事故的防线收紧：
+        page:user 只代表「能看用户列表」，不代表「能接管系统」）。 */
+    @Select("<script>SELECT COUNT(DISTINCT ur.user_id) FROM user_role ur "
+        + "JOIN users u ON u.id = ur.user_id "
+        + "WHERE ur.role_id = 'r-admin' AND u.status = 'enabled'"
+        + "<if test='excludedUserIds != null'> AND ur.user_id NOT IN "
+        + "<foreach item='i' collection='excludedUserIds' open='(' separator=',' close=')'>#{i}</foreach>"
+        + "</if></script>")
+    int countSystemAdminSurvivors(@Param("excludedUserIds") Collection<String> excludedUserIds);
 }

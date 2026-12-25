@@ -249,26 +249,33 @@ class UserAdminInvariantTest {
         assertEquals(201, recreate.getResponse().getStatus(), "删除后 admin 登录名应释放");
     }
 
-    /* ⑧ LAST_ADMIN · 角色路径：摘掉 r-admin 的 page:user（唯一挂靠来源）→ 409。
-        种子里 r-hr 也带 page:user——先摘掉它，构造「page:user 只挂 r-admin」，
-        此时交棒后的郑海峰（r-admin 在身）改 r-admin 去掉 page:user = 全系统锁死。 */
+    /* ⑧ 系统管理员角色锁（2026-12-25 裁定演进）：r-admin 的权限点集合
+        只允许追加、不可移除——权限点被删减的效果等同删除角色（把系统
+        变成无人能管）。旧裁定「只护 page:user 的 LAST_ADMIN」不够：
+        郑海峰（人事专员）能改 r-admin 时，移除任何管理类权限点都是
+        削弱系统管理能力。 */
+
     @Test
     @Order(8)
-    void roleEditCannotRemoveLastPageUser() throws Exception {
-        jdbc.update("DELETE FROM role_permission WHERE role_id = 'r-hr' AND permission = 'page:user'");
-
+    void roleEditCannotRemovePermissions() throws Exception {
         String zhfToken = login("zhenghaifeng", DEMO_PASSWORD);
         assertNotNull(zhfToken);
 
-        // 拒绝路径：新权限集合不含 page:user
+        // 拒绝路径：从 21 点全量里移除任一权限点（此处去掉 message:send）
         MvcResult rejected = putJson("/api/roles/r-admin", zhfToken,
-                "{\"permissions\":[\"page:role\",\"page:audit\",\"user:add\",\"role:edit\",\"settings:edit\",\"audit:export\",\"message:send\"]}");
-        assertEquals(409, rejected.getResponse().getStatus());
-        assertTrue(rejected.getResponse().getContentAsString().contains("LAST_ADMIN"));
+                "{\"permissions\":[\"page:user\",\"page:org\",\"page:role\",\"page:settings\",\"page:audit\","
+              + "\"user:add\",\"user:edit\",\"user:toggle\",\"user:resetPwd\",\"user:assignRole\",\"user:delete\","
+              + "\"org:add\",\"org:edit\",\"org:delete\",\"role:add\",\"role:edit\",\"role:delete\","
+              + "\"settings:edit\",\"settings:resetDemo\",\"audit:export\"]}");
+        assertEquals(400, rejected.getResponse().getStatus());
+        assertTrue(rejected.getResponse().getContentAsString().contains("ROLE_SYSTEM_PERM"));
 
-        // 放行路径：权限集合保留 page:user 时照常可改
+        // 放行路径：全量原样提交（幂等）→ 200
         MvcResult allowed = putJson("/api/roles/r-admin", zhfToken,
-                "{\"permissions\":[\"page:user\",\"page:role\",\"page:audit\",\"user:add\",\"role:edit\",\"settings:edit\",\"audit:export\",\"message:send\"]}");
+                "{\"permissions\":[\"page:user\",\"page:org\",\"page:role\",\"page:settings\",\"page:audit\","
+              + "\"user:add\",\"user:edit\",\"user:toggle\",\"user:resetPwd\",\"user:assignRole\",\"user:delete\","
+              + "\"org:add\",\"org:edit\",\"org:delete\",\"role:add\",\"role:edit\",\"role:delete\","
+              + "\"settings:edit\",\"settings:resetDemo\",\"audit:export\",\"message:send\"]}");
         assertEquals(200, allowed.getResponse().getStatus());
     }
 }

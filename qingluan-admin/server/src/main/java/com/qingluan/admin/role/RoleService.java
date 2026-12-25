@@ -24,10 +24,14 @@ import java.util.UUID;
 @Service
 public class RoleService {
 
-    /** 权限点白名单（与 V900 种子同一份全集；新增权限点先改这里与种子）。 */
+    /** 权限点白名单（与 V900+V902 种子同一份全集；新增权限点先改这里与种子）。
+        漂移实锤两连（2026-12-25 全量提交撞出）：page:org 曾长期缺失
+        （V900 就有、白名单 20 点漏它）、user:delete 缺失（V902 追加时
+        漏改这里）——凡提交含缺失点的角色编辑全部 400。 */
     public static final Set<String> PERMISSION_WHITELIST = Set.of(
-            "page:user", "page:role", "page:settings", "page:audit",
+            "page:user", "page:org", "page:role", "page:settings", "page:audit",
             "user:add", "user:edit", "user:toggle", "user:resetPwd", "user:assignRole",
+            "user:delete",
             "org:add", "org:edit", "org:delete",
             "role:add", "role:edit", "role:delete",
             "settings:edit", "settings:resetDemo",
@@ -93,6 +97,20 @@ public class RoleService {
         var role = roleMapper.selectById(id);
         if (role == null) {
             throw ApiException.notFound("角色不存在或已被删除");
+        }
+        /* 系统管理员角色锁（2026-12-25 admin 被删事故防线）：r-admin 的
+           名称与权限点集合不可修改——权限点被删减/清空的效果等同删除
+           角色（把系统变成无人能管）。描述可改（展示语义允许演进）。
+           删除入口已有 ROLE_BUILTIN 拒绝，这里是第二个入口。 */
+        if ("r-admin".equals(id)) {
+            if (name != null && !name.equals(role.getName())) {
+                throw ApiException.badRequest("ROLE_SYSTEM_NAME", "系统管理员角色的名称不可修改");
+            }
+            if (permissions != null && !List.copyOf(permissions).containsAll(
+                    rolePermissionMapper.selectByRole(id))) {
+                throw ApiException.badRequest("ROLE_SYSTEM_PERM",
+                        "系统管理员角色的权限点不可移除（只允许追加）——权限点被删减等同删除角色");
+            }
         }
         requirePermissions(permissions);
         if (name != null && !name.equals(role.getName())) {

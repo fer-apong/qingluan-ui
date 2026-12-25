@@ -290,6 +290,21 @@ public class UserService {
         }
     }
 
+    /** 系统管理员角色 id（V1 种子内置，builtin=TRUE）。锚定 id 而非
+        builtin 泛化：本系统「能接管系统管理」的角色就是这一个。 */
+    static final String SYSTEM_ROLE_ID = "r-admin";
+
+    /** 交棒不变式（2026-12-25 admin 被删事故防线收紧）：任意时刻
+        「启用且持有系统管理员角色」的账号 ≥ 1——page:user 只代表
+        「能看用户列表」（人事专员也有），不代表「能接管系统管理」。
+        删除/摘除系统管理员的判定必须锚角色，不能锚权限点。 */
+    private void ensureSystemAdminSurvivor(Collection<String> excludedUserIds) {
+        if (userRoleMapper.countSystemAdminSurvivors(excludedUserIds) == 0) {
+            throw ApiException.conflict("LAST_ADMIN",
+                    "不能移除最后一个系统管理员——系统至少保留一个持有「系统管理员」角色的启用账号");
+        }
+    }
+
     @Transactional
     public Map<String, Object> setStatus(String id, String status,
                                          String actorId, String actorName) {
@@ -339,6 +354,10 @@ public class UserService {
         User user = requireLive(id);
         if (id.equals(actorId)) {
             throw badRequest("USER_SELF_OPERATION", "不能修改自己的角色（防止权限自锁或越权）");
+        }
+        if (Boolean.TRUE.equals(user.getIsSystem())) {
+            throw badRequest("USER_SYSTEM_ROLE_LOCKED",
+                    "系统账号的角色不可变更——它是系统管理能力的持有锚点，变更会破坏交棒判定");
         }
         ensurePageUserSurvivor(Set.of(id));
         List<String> distinct = distinctRoles(roleIds);
@@ -431,7 +450,7 @@ public class UserService {
         if (!Boolean.TRUE.equals(user.getIsSystem())) {
             throw ApiException.conflict("USER_DELETE_FORBIDDEN", "业务用户不支持删除，请使用停用");
         }
-        ensurePageUserSurvivor(Set.of(id));
+        ensureSystemAdminSurvivor(Set.of(id));
         // MP updateById 忽略 null 字段（12-12 陷阱）——清空必须显式 set
         LambdaUpdateWrapper<User> clear = new LambdaUpdateWrapper<User>();
         clear.eq(User::getId, id)
