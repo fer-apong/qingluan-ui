@@ -2189,8 +2189,22 @@ tbody tr:hover {
 .table--fixed .table__cell--fixed-left,
 .table--fixed .table__cell--fixed-right {
   position: sticky;
+  /* 宽与偏移由组件 inline 供 CSS 变量（--cell-w/--cell-min-w/
+     --cell-left/--cell-right），样式表消费——钉列的生死、宽窄、
+     位置全部由下面的容器查询状态机裁决，inline 直写会盖不住
+     （v3.19.2 的 --table-min-w 同构教训）。 */
+  width: var(--cell-w, auto);
+  min-width: var(--cell-min-w, 0px);
   background-color: var(--surface-page, inherit);
   z-index: 1;
+}
+
+.table--fixed .table__cell--fixed-left {
+  left: var(--cell-left, auto);
+}
+
+.table--fixed .table__cell--fixed-right {
+  right: var(--cell-right, auto);
 }
 
 /* 表头固定格：不透明底色（表头默认透明，sticky 时会透出行内容） */
@@ -2205,16 +2219,6 @@ tbody tr:hover {
   background-color: var(--surface-hover);
 }
 
-/* 左固定列右缘分界线（自身不是最后列时） */
-.table--fixed .table__cell--fixed-left:not(:last-child) {
-  box-shadow: inset -1px 0 0 var(--border-subtle);
-}
-
-/* 右固定列左缘分界线 */
-.table--fixed .table__cell--fixed-right {
-  box-shadow: inset 1px 0 0 var(--border-subtle);
-}
-
 /* 滚动阴影：横滚时提示「这侧还有内容被挡住了」 */
 .datatable--overflow-right .table__cell--fixed-left {
   box-shadow: inset -1px 0 0 var(--border-subtle), 3px 0 6px rgba(0, 0, 0, 0.05);
@@ -2223,6 +2227,30 @@ tbody tr:hover {
 .datatable--overflow-left .table__cell--fixed-right {
   box-shadow: inset 1px 0 0 var(--border-subtle), -3px 0 6px rgba(0, 0, 0, 0.05);
 }
+
+/* ---- 窄容器（< 700px）：未 pin 的固定列整体退场 ----
+   参考站 shadcn-admin 的 pad 形态：只钉身份列（勾选/姓名），操作列
+   与其余列跟随滚动——双端钉会把中间滚动窗挤得只剩一条缝。退场 =
+   回普通流 + 底色/分界线一并消失；left/right 变量随 position:static
+   自然失效。pin: "always" 的列（勾选列内置、业务身份列）不退。
+   阈值按容器宽（.tablewrap 的 inline-size），不是视口——同视口下
+   侧栏/树吃掉 300-440px，表格压力比参考站大得多。 */
+@container (max-width: 699.9px) {
+  .table--fixed .table__cell--fixed-left:not([data-pin="always"]),
+  .table--fixed .table__cell--fixed-right:not([data-pin="always"]) {
+    position: static;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  /* 悬停同步规则 Specificity 更高，退场态也要压住（否则悬停色
+     只染未退场的格子，撕成两截） */
+  .table--fixed tbody tr:hover .table__cell--fixed-left:not([data-pin="always"]),
+  .table--fixed tbody tr:hover .table__cell--fixed-right:not([data-pin="always"]) {
+    background-color: transparent;
+  }
+}
+
 
 /* 合计行。
    ⚠️ 上边框必须比普通行重一档：它是「这一列已经汇总完了」的分界线，
