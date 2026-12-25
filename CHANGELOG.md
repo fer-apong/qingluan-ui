@@ -3,6 +3,21 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.19.1] - 2026-12-25
+
+### 修复
+
+- **useTheme 跨实例同源**：同一存储键的多个明暗控制点（顶栏钮、
+  个人中心、命令面板动作……）此前各持一份 mode，一处切换别处的
+  图标与文字停在旧值。状态改为按 `storageKey` 分桶的共享仓——
+  一处切换，处处原地跟上；`<html data-theme>` 与 theme-color 各实例
+  按自己的配置照常写。服务端不进缓存（SSR 每请求独立，模块仓会
+  跨请求泄漏）。
+- **UiDataTable 固定列防挤压**：`fixed` 列的单元格补 `min-width`
+  硬底线——auto 布局下 `width` 只是建议值，浏览器照样把列挤窄，
+  固定列随之失效；`min-width` 后列宽不被压缩，Σ列宽超出容器时
+  表格自然溢出出横滚。表级 `min-width` 按 Σ列宽兜底。
+
 ## [3.19.0] - 2026-12-24
 
 ### 组件

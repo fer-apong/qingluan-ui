@@ -81,30 +81,32 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- **2026-12-25 上半场：v3.19.0 固定列 + 对标批次收官 + 间距清零**：
-  基线 v3.19.0 / admin/v0.5.2（origin 推齐，工作区净）。UiDataTable
-  固定列出号（详见 CHANGELOG-DEV 当日条目）+ admin 撤 max-width +
-  间距九页清欠 + 演示修正 + C 项/knip 收官。admin dev 5174 留着。
-  外部确认：公开仓 CI / Pages 部署版本。下一环：admin 页面细节
-  继续调（Payload 分区块逐页对账 + ⌘K 真机走查）。
-  壳层清尾批入库（footer 空挂载点退役 → 中性锚点 docs:content-end，
-  1360 组合爬查 ✓）；**UiCommandPalette 出号**（组件+样式+i18n+14 spec
-  +两演示岛+组件页；1376 组合爬查 + contrast ✓；两个生成器合同教训
-  ——检查器工厂拼名对不上 kebab 注册名、六段段题是固定合同——详
-  CHANGELOG-DEV 当日条目）；admin 接线同日闭环（⌘K 全局键 + 触发钮
-  kbd 小样 + nav.config 单源装配 + 主题三态同口径 + RouteProgress
-  胶水件，换钉 v3.18.0 后 build 绿）。**真机走查当日闭环**：交互科目
-  全绿 + 抓出关态残留缺陷 → **v3.18.1**（flex 挪 [open] 态 +
-  check:overflow 新增全站 dialog 关态断言；详见 CHANGELOG-DEV 当日
-  条目）。走查后 admin 换钉 v3.18.1 重启复验三连绿（关态 none /
-  无幽灵 / Ctrl+K 真开），公开仓 CI 复验仍待面板。**对标批次同日
-  收官**：C 项「间距与节奏」foundation 页（87 页，刻度标尺吃令牌
-  防第二份真相）+ knip 接入 check 链尾（不出号，随下个出号进公开
-  导出；.vue→.vue 链解析盲区豁免台账同条目）——12-18 对标批次
-  全线闭环。**UiDataTable 固定列出号 v3.19.0**：columns 新增
-  `fixed: "left" | "right"`，sticky 实现（原生表 + separate border
-  模型），+9 spec（859 绿），组件页补文档与演示岛——admin
-  换钉后可在 UsersPage/审计页标 fixed 验证。
+- **2026-12-25 下半场：v3.19.1 出号（useTheme 同键共享仓 + 固定列防挤压随包）+ admin 细节轮**：
+  基线 v3.19.1 / admin/v0.5.2。**useTheme #19 根治**（532c942）：
+  同键多实例共享仓按 storageKey 分桶（SSR 不缓存防跨请求泄漏），
+  顶栏钮/个人中心/⌘K 动作一处切换处处原地跟上；spec +2（82 绿）；
+  docs 真机双向验证 ✓（岛↔壳互跟、双读一致、态已复原）。
+  **admin ⌘K 真机走查全绿**：触发钮 ✓ / 全局键处理逻辑 ✓（CDP press
+  通道打不到 handler 是仪器限制，同形合成事件钉住）/ 过滤 ✓ /
+  导航+自关 ✓ / 三主题动作 ✓ / Esc 关态无残留 ✓；#19 在钉版实锤
+  复现（⌘K 主题动作后顶栏 label 停旧值）——换钉 v3.19.1 即解。
+  **Payload 分区块逐页对账**：SettingsPage 五参数语义归堆三块
+  （8db4ad5，未知参数「其他」兜底块不静默丢，左栏锚点随块走）+
+  Profile/UserDetail 免动（已是分区块/对账单形态）。**固定列 admin
+  试用归因收口**：UsersPage 全员显式宽 + fixed left（勾选/序号/姓名）
+  right（操作）已改待验；钉 3.19.0 时固定类与 sticky 偏移生效但列仍
+  被挤压——根因 d7fa5da 的 colStyle min-width 防挤压落在 v3.19.0
+  tag 之后未出号（tag 内 0 处 min-width 实锤）；「fix(demo)」提交混入
+  组件行为改动是流程漏洞，教训记 CHANGELOG-DEV。v3.19.1 换钉后
+  复验横滚（实测数值见 UsersPage 列注释与 CHANGELOG-DEV 当日条目）。
+  下一环：admin 换钉 + 复验主题同步与固定列；公开仓 CI/Pages
+  外部确认。
+- **2026-12-25 上半场（压缩）：v3.19.0 固定列出号 + 对标批次收官 +
+  间距清零**：UiDataTable 固定列（fixed left|right + width 必填，
+  sticky 实现，+9 spec 859 绿）+ admin 撤 max-width + 间距九页清欠
+  （39 违规→0，check-spacing 硬生效）+ knip 入链尾 + C 项间距与
+  节奏页——12-18 对标批次全线闭环。壳层清尾批（footer 空挂载点
+  退役 → docs:content-end，1360 组合爬查 ✓）随行。
 - **2026-12-24 overflow 1365 归因收口 + ⌘K 形态裁定（检查口径小修 +
   纯裁定，未动产品代码）**：check:overflow 存量红四问全闭环——根因
   v3.16.0 裁定五拆页脚时断言未随迁（探已清退的 #docs-footer .site-footer
