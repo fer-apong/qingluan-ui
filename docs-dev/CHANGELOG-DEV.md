@@ -9645,7 +9645,7 @@ optimizeDeps 钉 v3.17.1——「换钉后 dev server 必须重启」族第四�
 - **真因**：执行器对链条目一律 `node` 前缀拼 args，链尾 `npm run check:knip` 被拼成 `node npm run check:knip` → MODULE_NOT_FOUND。knip 入链（12-24）起 CI 就没绿过，knip 背锅两版。
 - **二轮收口（注解增强后的复跑仍红，尾巴吐的还是 MODULE_NOT_FOUND）**：npm 派发首版把 npm-cli.js 路径写死 Windows 布局（`<prefix>/node_modules/`），CI 的 Linux 布局在 `<prefix>/lib/node_modules/` → 派发自身 MODULE_NOT_FOUND。修成双布局探测（win/linux 前缀各试一个）+ PATH 兜底（Linux shebang 直启 / Windows shell）。
 - **环境事实入账**：export-public 同步时清空目标树（.git 除外）——每轮导出后本地 CI 复现树要重新 `npm ci`；本轮 test4 的 ERR_MODULE_NOT_FOUND（@vue/compiler-sfc）即撞在重导出后的空树上，属环境非回归。
-- **复验**：修后导出树经执行器全链跑绿（npm 前缀尾条目含）；CI 复跑见面板。
+- **复验**：修后导出树经执行器全链跑绿（npm 前缀尾条目含）；CI 复跑双绿（Check 入链以来首绿 + Deploy）。
 - **方法论沉淀**：①「注解只带脚本名」的公开可观测设计在链里混入非 node 条目那天起就注定失明——失败输出必须进注解；②本地复现树（导出目录直接 npm ci + 跑链）是 CI 红的第一诊断现场，Node/OS 差异用「同文件同锁文件换执行器绿」逐项排除。
 
 ### 仪器漂移记账（本轮环境）

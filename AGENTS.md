@@ -81,26 +81,29 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
-- **2026-12-25 下半场：v3.19.1 出号（useTheme 同键共享仓 + 固定列防挤压随包）+ admin 细节轮**：
-  基线 v3.19.1 / admin/v0.5.2。**useTheme #19 根治**（532c942）：
-  同键多实例共享仓按 storageKey 分桶（SSR 不缓存防跨请求泄漏），
-  顶栏钮/个人中心/⌘K 动作一处切换处处原地跟上；spec +2（82 绿）；
-  docs 真机双向验证 ✓（岛↔壳互跟、双读一致、态已复原）。
-  **admin ⌘K 真机走查全绿**：触发钮 ✓ / 全局键处理逻辑 ✓（CDP press
-  通道打不到 handler 是仪器限制，同形合成事件钉住）/ 过滤 ✓ /
-  导航+自关 ✓ / 三主题动作 ✓ / Esc 关态无残留 ✓；#19 在钉版实锤
-  复现（⌘K 主题动作后顶栏 label 停旧值）——换钉 v3.19.1 即解。
-  **Payload 分区块逐页对账**：SettingsPage 五参数语义归堆三块
-  （8db4ad5，未知参数「其他」兜底块不静默丢，左栏锚点随块走）+
-  Profile/UserDetail 免动（已是分区块/对账单形态）。**固定列 admin
-  试用归因收口**：UsersPage 全员显式宽 + fixed left（勾选/序号/姓名）
-  right（操作）已改待验；钉 3.19.0 时固定类与 sticky 偏移生效但列仍
-  被挤压——根因 d7fa5da 的 colStyle min-width 防挤压落在 v3.19.0
-  tag 之后未出号（tag 内 0 处 min-width 实锤）；「fix(demo)」提交混入
-  组件行为改动是流程漏洞，教训记 CHANGELOG-DEV。v3.19.1 换钉后
-  复验横滚（实测数值见 UsersPage 列注释与 CHANGELOG-DEV 当日条目）。
-  下一环：admin 换钉 + 复验主题同步与固定列；公开仓 CI/Pages
-  外部确认。
+- **2026-12-25 下半场：v3.19.1 出号 + admin 换钉复验闭环 + 公开仓 CI 红因双收口**：
+  基线 **v3.19.1 / admin/v0.5.2（钉 v3.19.1）**。**useTheme #19 根治**
+  （532c942）：同键多实例共享仓按 storageKey 分桶（SSR 不缓存），
+  docs 真机双向验证 ✓ + admin 真机闭环 ✓（⌘K 主题动作 → 顶栏图标
+  原地跟）。**UiDataTable 固定列防挤压随包**（d7fa5da 组件部分）：
+  「fix(demo) 混入组件行为改动未出号」流程漏洞记 CHANGELOG-DEV；
+  **admin 用户表接固定列**（94e2fd4，fixed left 勾选/序号/姓名 +
+  right 操作，全员显式宽）：换钉后真机复验横滚生效、两端钉住、
+  行高单行、徽章不折——用户走查抓出「变形态」的根因即钉版缺
+  防挤压。**Payload 分区块对账**：SettingsPage 三块化（8db4ad5）+
+  Profile/UserDetail 免动，表单型欠账清零。⌘K 走查全项过。
+  **发版**：e5d3388 + tag v3.19.1（八点位 + CHANGELOG + 快照并入，
+  overflow 1392 / contrast / 结构链 / 测试 860 门禁后动 tag）；
+  导出 fcf7f50 推双远端；admin 换钉 605b47b（fcf7f50 双核一致）。
+  **公开仓 CI 红因双收口**：v3.19.0/3.19.1 Check 两版红——真因
+  **run-check-ci 对 npm 前缀链条目一律 node 前缀 → `node npm …`
+  MODULE_NOT_FOUND**（knip 背锅两版）；执行器双修（npm 派发走
+  npm-cli.js + 失败注解携带输出尾）5923380 修 / 843020f 导出推，
+  **CI 复跑双绿**（Check 入链以来首绿 + Deploy，Pages 已带
+  v3.19.1）。仪器漂移记账：多通道编造内容，采信收缩为
+  git 实锚 + 退出码 + 真实截图（详 CHANGELOG-DEV 当日条目）。
+  下一环：admin 页面细节续批
+  （Payload 对账余下页 + 组织架构页定向）。
 - **2026-12-25 上半场（压缩）：v3.19.0 固定列出号 + 对标批次收官 +
   间距清零**：UiDataTable 固定列（fixed left|right + width 必填，
   sticky 实现，+9 spec 859 绿）+ admin 撤 max-width + 间距九页清欠
