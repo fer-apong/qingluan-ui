@@ -51,6 +51,7 @@
               scope="col"
               :class="{ 'table__cell--fixed-left': hasFixed }"
               :style="hasFixed ? selectColStyle : undefined"
+              data-pin="always"
             >
               <UiTableCheck all />
             </th>
@@ -61,6 +62,7 @@
               :class="fixedClass(col)"
               :style="colStyle(col)"
               :aria-sort="ariaSort(col.key)"
+              :data-pin="col.pin === 'always' ? 'always' : undefined"
             >
               <button
                 v-if="col.sortable"
@@ -88,6 +90,7 @@
               v-if="selectOn"
               :class="{ 'table__cell--fixed-left': hasFixed }"
               :style="hasFixed ? selectColStyle : undefined"
+              data-pin="always"
             >
               <UiTableCheck :value="rowKeyOf(row, i)" />
             </td>
@@ -97,6 +100,7 @@
               :data-label="col.label"
               :class="fixedClass(col)"
               :style="colStyle(col)"
+              :data-pin="col.pin === 'always' ? 'always' : undefined"
             >
               <slot
                 :name="`cell-${col.key}`"
@@ -396,10 +400,12 @@ function fixedClass(col: DataTableColumn): string | undefined {
   return col.fixed === "left" ? "table__cell--fixed-left" : "table__cell--fixed-right";
 }
 
-/** 勾选列的 sticky 内联样式（有 fixed 列时勾选列也固定在左缘） */
+/** 勾选列的 sticky 内联样式（有 fixed 列时勾选列也固定在左缘）。
+    值走变量、样式表消费——钉列的位置与宽窄由 CSS 状态机裁决
+    （窄容器 <700px 未 pin 的固定列整体退场），inline 只供值。 */
 const selectColStyle = computed(() => {
   if (!hasFixed.value) return undefined;
-  return { left: "0", width: `${CHECKBOX_COL_W}px` };
+  return { "--cell-w": `${CHECKBOX_COL_W}px`, "--cell-left": "0" };
 });
 
 /* ---- 滚动侦测：固定列阴影按滚动位置出现 / 消失 ---- */
@@ -429,20 +435,26 @@ const tableMinWidth = computed(() => {
 /* ---- 列辅助 ----
    width 是提示值：auto 布局的表格把它当首选宽，内容更宽时仍会撑开。
    操作列约定：columns 里放 { key: "actions", label: "操作",
-   align: "right", width: "96px" }，格子内容走 #cell-actions 插槽。 */
+   align: "right", width: "96px" }，格子内容走 #cell-actions 插槽。
+
+   固定列的宽与偏移走 CSS 变量、样式表消费（width/min-width/left/
+   right 不落 inline）——钉列的生死由样式表状态机裁决：窄容器
+   （<700px）未 pin 的固定列整体退场，inline 直写会盖不住。
+   非 fixed 列没有状态机需求，inline width/min-width 维持。 */
 function colStyle(col: DataTableColumn): Record<string, string> {
   const style: Record<string, string> = {};
   if (col.align) style["text-align"] = col.align;
-  if (col.width) {
+  if (col.fixed && col.width) {
+    style["--cell-w"] = col.width;
+    style["--cell-min-w"] = col.width;
+    const offset = fixedOffsets.value.get(col.key);
+    if (offset?.left !== undefined) style["--cell-left"] = `${offset.left}px`;
+    if (offset?.right !== undefined) style["--cell-right"] = `${offset.right}px`;
+  } else if (col.width) {
     style.width = col.width;
     /* min-width 防挤压：auto 布局下 width 只是建议值，浏览器照样挤；
        min-width 是硬底线——列不会窄于它，表自然溢出容器出横滚 */
     style["min-width"] = col.width;
-  }
-  if (col.fixed && col.width) {
-    const offset = fixedOffsets.value.get(col.key);
-    if (offset?.left !== undefined) style.left = `${offset.left}px`;
-    if (offset?.right !== undefined) style.right = `${offset.right}px`;
   }
   return style;
 }

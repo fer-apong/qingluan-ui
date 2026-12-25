@@ -217,14 +217,12 @@ const hasActiveFilter = computed(() =>
 
 /* 操作列宽度随形态走：大屏直出三枚钮（110px）/ 中屏 ⋮（72px） */
 const columns = computed<DataTableColumn[]>(() => [
-  /* 固定列试用（v3.19.0 合同：fixed 必配 width；fixed-left 须为前缀，
-     勾选列自动随固定左缘）：窄容器显式列宽撑出横滚，身份列（序号/姓名）
-     与操作列钉住，行高从竖排折行回到单行；宽容器表宽回落 100%，列自然摊开。
-     1280 实测：容器 762px < Σ列宽 918px（含勾选列）→ 横滚 ~156px。
-     注意：min-width 防挤压在 v3.19.1 才进 dist（d7fa5da 落在 3.19.0
-     tag 后未出号），钉 3.19.0 时固定类生效但列仍被挤压。 */
+  /* 固定列 pin 语义（v3.19.3 合同）：勾选列恒钉（内置）；姓名恒钉
+     （pad 身份锚）；序号/操作窄容器跟滚（参考站形态——双端钉会把
+     中间滚动窗挤成一条缝）。宽容器全部摊满无滚，pin 不显形。
+     responsive 显式 scroll：业务列表不随 <10 行阈值漂成卡片态。 */
   { key: "no", label: "序号", width: "64px", fixed: "left" },
-  { key: "displayName", label: "姓名", width: "96px", fixed: "left" },
+  { key: "displayName", label: "姓名", width: "96px", fixed: "left", pin: "always" },
   { key: "username", label: "登录名", width: "120px" },
   { key: "deptPathText", label: "部门", width: "200px" },
   { key: "positionText", label: "岗位", width: "96px" },
@@ -590,6 +588,7 @@ onMounted(async () => {
           row-key="id"
           :loading="loading"
           selectable
+          responsive="scroll"
           v-model:selected-keys="selectedKeys"
         >
           <!-- 筛选行进 #toolbar：衔接间距归组件，页面不再自写 margin -->

@@ -23,6 +23,13 @@ export interface DataTableColumn {
    * sticky 偏移量依赖显式宽度，缺 width 时 dev 模式 warn。
    */
   fixed?: "left" | "right";
+  /**
+   * 窄容器（< 700px）下固定列是否保持钉住。默认 "wide"——窄容器
+   * 跟随滚动（参考站 shadcn-admin 的 pad 形态：只钉身份列，其余
+   * 让位给内容）；"always" 则任何容器宽度下都钉（勾选列、身份列
+   * 这类行锚用）。仅对 fixed 列有意义。
+   */
+  pin?: "always" | "wide";
 }
 
 export interface TableSelectContext {

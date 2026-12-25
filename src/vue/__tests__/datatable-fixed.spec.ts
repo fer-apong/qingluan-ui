@@ -167,4 +167,64 @@ describe("UiDataTable 固定列", () => {
     expect(block).toContain("width: 100%");
     expect(block).toContain("min-width: max(100%, var(--table-min-w");
   });
+
+  /* ---- 窄容器钉列降级（pin）----
+     pad 形态（参考站 shadcn-admin users 页实锚）：只钉勾选+姓名，
+     序号/操作跟随滚动——双端钉会把中间滚动窗挤得只剩一条缝。
+     机制：格子的宽与偏移走 CSS 变量（--cell-w/--cell-min-w/
+     --cell-left/--cell-right），样式表按容器查询（<700px）裁决
+     未 pin 固定列的退场——inline 直写会盖不住（v3.19.2 的
+     --table-min-w 同构教训）。jsdom 无容器查询，这里守传递合同
+     （data-pin 属性 + 变量名），退场视觉由浏览器实测。 */
+  it("pin 默认 wide：格子不带 data-pin", () => {
+    const wrapper = mountTable();
+    const nameCell = wrapper.find("thead th:nth-child(2)");
+    expect(nameCell.attributes("data-pin")).toBeUndefined();
+  });
+
+  it("pin always：格子带 data-pin=always（窄容器不退场）", () => {
+    const cols: DataTableColumn[] = [
+      { key: "name", label: "姓名", fixed: "left", width: "120px", pin: "always" },
+      { key: "status", label: "状态" },
+    ];
+    const wrapper = mountTable({ columns: cols });
+    /* 无勾选列：姓名列即第 1 格 */
+    expect(wrapper.find("thead th:nth-child(1)").attributes("data-pin")).toBe("always");
+    expect(wrapper.find("tbody td:nth-child(1)").attributes("data-pin")).toBe("always");
+  });
+
+  it("勾选列恒钉：data-pin=always 内置（pad 形态的身份锚）", () => {
+    const wrapper = mountTable({ selectable: true, rowKey: "name" });
+    expect(wrapper.find("thead th:nth-child(1)").attributes("data-pin")).toBe("always");
+    expect(wrapper.find("tbody td:nth-child(1)").attributes("data-pin")).toBe("always");
+  });
+
+  it("固定列宽与偏移走 CSS 变量：inline 不落 width/min-width/left/right", () => {
+    const wrapper = mountTable();
+    /* 无勾选列：姓名列（fixed left 120px）即第 1 格 */
+    const nameTh = wrapper.find("thead th:nth-child(1)");
+    const style = nameTh.element.style;
+    expect(style.getPropertyValue("--cell-w")).toBe("120px");
+    expect(style.getPropertyValue("--cell-min-w")).toBe("120px");
+    expect(style.getPropertyValue("--cell-left")).toBe("0px");
+    /* 四个直写属性一个都不许在——inline 掌权会盖不住样式表状态机 */
+    expect(style.width).toBe("");
+    expect(style.minWidth).toBe("");
+    expect(style.left).toBe("");
+  });
+
+  it("样式表合同：窄容器退场 + 分界线并入余量条件", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const css = readFileSync(resolve("src/styles/components.css"), "utf8");
+    /* 退场块：容器查询 + 未 pin 才退 */
+    expect(css).toContain("@container (max-width: 699.9px)");
+    expect(css).toContain('.table__cell--fixed-left:not([data-pin="always"])');
+    /* 分界线不再恒显：1px 竖线只随余量类出现（否则宽屏无滚动
+       也挂一条竖线，破坏视觉体系——用户走查实锤） */
+    expect(css).not.toContain(
+      ".table--fixed .table__cell--fixed-left:not(:last-child) {\n  box-shadow: inset -1px 0 0",
+    );
+    expect(css).toContain(".datatable--overflow-right .table__cell--fixed-left");
+  });
 });
