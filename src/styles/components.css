@@ -2219,13 +2219,16 @@ tbody tr:hover {
   background-color: var(--surface-hover);
 }
 
-/* 滚动阴影：横滚时提示「这侧还有内容被挡住了」 */
+/* 滚动阴影：横滚时提示「这侧还有内容被挡住了」。
+   只有柔和投影，不带 inset 实线——1px 分界线在横滚中会变成一条
+   贯穿全表的硬线（用户走查：滚到哪侧哪侧出线，看着难受），
+   钉列与滚动列的分隔交给阴影即可。 */
 .datatable--overflow-right .table__cell--fixed-left {
-  box-shadow: inset -1px 0 0 var(--border-subtle), 3px 0 6px rgba(0, 0, 0, 0.05);
+  box-shadow: 3px 0 6px rgba(0, 0, 0, 0.05);
 }
 
 .datatable--overflow-left .table__cell--fixed-right {
-  box-shadow: inset 1px 0 0 var(--border-subtle), -3px 0 6px rgba(0, 0, 0, 0.05);
+  box-shadow: -3px 0 6px rgba(0, 0, 0, 0.05);
 }
 
 /* ---- 窄容器（< 700px）：未 pin 的固定列整体退场 ----

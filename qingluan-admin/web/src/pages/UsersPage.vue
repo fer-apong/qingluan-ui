@@ -221,7 +221,7 @@ const columns = computed<DataTableColumn[]>(() => [
      （pad 身份锚）；序号/操作窄容器跟滚（参考站形态——双端钉会把
      中间滚动窗挤成一条缝）。宽容器全部摊满无滚，pin 不显形。
      responsive 显式 scroll：业务列表不随 <10 行阈值漂成卡片态。 */
-  { key: "no", label: "序号", width: "64px", fixed: "left" },
+  { key: "no", label: "序号", width: "64px", fixed: "left", pin: "always" },
   { key: "displayName", label: "姓名", width: "96px", fixed: "left", pin: "always" },
   { key: "username", label: "登录名", width: "120px" },
   { key: "deptPathText", label: "部门", width: "200px" },
