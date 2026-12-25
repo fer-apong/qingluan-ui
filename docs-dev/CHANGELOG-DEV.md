@@ -9701,3 +9701,10 @@ optimizeDeps 钉 v3.17.1——「换钉后 dev server 必须重启」族第四�
 
 - **shell cwd 漂移**：`cd qingluan-admin/web` 持久化后相对路径双层解析（`docs/build-component-pages.mjs` MODULE_NOT_FOUND）——回执异常先核 `pwd`。
 - **通道捏造与真实写入并存**：多轮 Edit 回执路径捏造（同字异形文件名）但 Read 复核落盘真实且正确——采信口径维持「Read 工具实锚 + git 实锚」，回执文字仅作线索。
+
+## 2026-12-25 · v3.19.4 出号（固定列滚动提示去实线）+ admin 换钉真机确认
+
+依据存档：无新决策
+
+- **用户走查二连**：v3.19.3 的分界线余量化后，横滚中的 1px inset 实线仍在（滚到哪侧哪侧出线，贯穿全表的硬线看着难受）——余量提示只留 3px 柔和投影，inset 实线分量删除。钉列与滚动列的分隔交由阴影表达（参考站 drop-shadow 同思路）。
+- 出号链：发版 1fe6670 + tag v3.19.4 → 导出 c12a367 推 gitee ✓ / github 首推网络超时、后台重试任务挂起自动补推 → admin 换钉 v3.19.4（7cfeb90，resolved c12a367 双核一致，build 绿 1.8s）→ 真机确认：1280 横滚中无实线 ✓ / 1920 无滚无线 ✓。
