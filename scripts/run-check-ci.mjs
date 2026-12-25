@@ -19,15 +19,28 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
-/* npm 派发不走 npm.cmd（Windows 无 shell 生成 .cmd 会 EINVAL），
-   直接用当前 Node 执行 npm-cli.js —— 与 CI 的 node:24 布局一致。 */
-const npmCli = path.join(
-  path.dirname(process.execPath),
-  "node_modules",
-  "npm",
-  "bin",
-  "npm-cli.js",
-);
+/* npm 派发优先走与当前 Node 同源的 npm-cli.js（Windows 直启 .cmd
+   无 shell 会 EINVAL；Linux 布局在 <prefix>/lib/node_modules，
+   Windows 在 <prefix>/node_modules），都找不到退回 PATH 上的
+   npm（Linux shebang 可直启；Windows 走 shell）。猜错布局 =
+   MODULE_NOT_FOUND——v3.19.1 后的 CI 复跑红即此因。 */
+function npmSpawn(cmd) {
+  const prefixes = [
+    path.dirname(process.execPath),
+    path.dirname(path.dirname(process.execPath)),
+  ];
+  for (const prefix of prefixes) {
+    const cli = path.join(prefix, "node_modules", "npm", "bin", "npm-cli.js");
+    if (fs.existsSync(cli)) {
+      return { bin: process.execPath, args: [cli, ...cmd], shell: false };
+    }
+  }
+  return {
+    bin: process.platform === "win32" ? "npm.cmd" : "npm",
+    args: cmd,
+    shell: process.platform === "win32",
+  };
+}
 
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 const chain = process.argv[2] ?? pkg.scripts.check;
@@ -43,18 +56,18 @@ for (const raw of chain.split(" && ")) {
   const args = isNpm
     ? cmd.slice(4).split(/\s+/).filter(Boolean)
     : cmd.replace(/^node\s+/, "").split(/\s+/).filter(Boolean);
-  const bin = isNpm ? process.execPath : "node";
-  if (isNpm) args.unshift(npmCli);
+  const spawn = isNpm ? npmSpawn(args) : { bin: "node", args, shell: false };
   const label = cmd;
   process.stdout.write(`\n▶ ${cmd}\n`);
   try {
     /* 捕获而非 inherit：失败时要把脚本自己的输出尾带进注解——
        Actions 日志对匿名不可见，注解是唯一公开通道（红因定位
        全靠输出尾，2026-12-25 立此存照） */
-    const out = execFileSync(bin, args, {
+    const out = execFileSync(spawn.bin, spawn.args, {
       stdio: ["ignore", "pipe", "pipe"],
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,
+      shell: spawn.shell,
     });
     process.stdout.write(out);
   } catch (err) {
