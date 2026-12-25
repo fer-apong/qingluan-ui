@@ -242,6 +242,7 @@ const columns: DataTableColumn[] = [
   &lt;/UiDataTable&gt;
 &lt;/template&gt;</pre></div></div>
 <p class="sub">没有横向溢出时固定列与普通列视觉一致——sticky 自然退化。</p>
+<p class="sub"><b>表宽行为</b>（无视口档位，由内容决定）：表格 <code>width: 100%</code> 摊满容器，余量按各列内容比例分摊；容器窄于 Σ列宽（各列 <code>width</code> 之和）时，表格保持 Σ宽并出横向滚动，固定列钉在可视边缘。<code>width</code> 的语义因此是<b>该列的最小宽度</b>：任何挤压下列宽不小于它，超出部分表溢出而不是列变形——序号、状态、操作这类不可折行列给它足够 width 即可。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>
 <pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { ref, onMounted } from &quot;vue&quot;;

@@ -414,15 +414,16 @@ function onWrapScroll(): void {
   overflowRight.value = el.scrollLeft < el.scrollWidth - el.clientWidth - 1;
 }
 
-/* 固定列表格的最小宽度 = Σ列宽 + 勾选列——列的 min-width 靠表级
-   min-width 兜底，否则 auto 布局照样挤（列级 min-width 撑不动表的
-   width:auto，实测踩过）。 */
+/* 固定列表格的最小宽度 = Σ列宽 + 勾选列。下限走 CSS 变量交给样式表
+   合成（.table--fixed 的 min-width: max(100%, var(--table-min-w))），
+   不在 inline 直写 min-width——inline 同属性会盖掉样式表的 100% 保底，
+   宽容器下表回落到内容宽、挤在一边（2026-12-25 真机实锤后改变量传递）。 */
 const tableMinWidth = computed(() => {
   if (!hasFixed.value) return undefined;
   const total =
     props.columns.reduce((sum, col) => sum + (parseFloat(col.width ?? "0") || 0), 0) +
     (selectOn.value ? CHECKBOX_COL_W : 0);
-  return { "min-width": `${total}px` };
+  return { "--table-min-w": `${total}px` };
 });
 
 /* ---- 列辅助 ----

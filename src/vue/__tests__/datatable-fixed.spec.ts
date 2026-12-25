@@ -131,4 +131,40 @@ describe("UiDataTable 固定列", () => {
     const headers = wrapper.findAll("thead th");
     expect(headers[0].classes()).not.toContain("table__cell--fixed-left");
   });
+
+  /* ---- 表宽三态合同：摊满 / 溢出 / 下限 ----
+     width:100% 保宽屏摊满（余量按内容比例摊），min-width 下限撑出
+     窄容器的横滚——分界线 = 容器 vs Σ列宽，无视口档位。下限经
+     CSS 变量 --table-min-w 交给样式表 max() 合成；inline 一旦直写
+     min-width 就会盖掉样式表的 100% 保底，宽屏挤在一边（真机实锤）。
+     jsdom 没有布局，「摊满/溢出」的视觉由浏览器实测；这里守得住
+     的是传递合同本身。 */
+  it("下限走 CSS 变量：inline 供 --table-min-w = Σ列宽", () => {
+    const wrapper = mountTable();
+    const table = wrapper.find("table");
+    /* COLS：name 120 + actions 96 = 216（无勾选列） */
+    expect(table.attributes("style")).toContain("--table-min-w: 216px");
+  });
+
+  it("selectable 时下限含勾选列宽", () => {
+    const wrapper = mountTable({ selectable: true, rowKey: "name" });
+    /* 216 + 勾选列 40 = 256 */
+    expect(wrapper.find("table").attributes("style")).toContain("--table-min-w: 256px");
+  });
+
+  it("inline 不直写 min-width——否则盖掉样式表 100% 保底", () => {
+    const wrapper = mountTable({ selectable: true, rowKey: "name" });
+    expect(wrapper.find("table").element.style.minWidth).toBe("");
+  });
+
+  it("样式表合同：.table--fixed = 摊满 + 变量下限合成", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    /* vitest 恒从仓库根起跑，cwd 相对定位比 import.meta.url 稳
+       （变换后的模块 URL 非 file 协议，fileURLToPath 会拒） */
+    const css = readFileSync(resolve("src/styles/components.css"), "utf8");
+    const block = css.slice(css.indexOf(".table--fixed {"));
+    expect(block).toContain("width: 100%");
+    expect(block).toContain("min-width: max(100%, var(--table-min-w");
+  });
 });
