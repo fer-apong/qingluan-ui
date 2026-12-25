@@ -9718,6 +9718,7 @@ optimizeDeps 钉 v3.17.1——「换钉后 dev server 必须重启」族第四�
 - 用户以 admin 登录在用户管理页删除了 admin 自身（交棒删除）——**判定通过**：`ensurePageUserSurvivor` 数「持 page:user 的活账号」，王志远（人事专员，enabled，持 page:user + user:assignRole 等 10 点）计数 = 1 → 删除合法。
 - **后果**：admin ghost 化（username→ghost、口令清、角色撤），王志远虽能进用户管理页但**无 role:*/settings:* 权限**——无力重建管理员；AdminBootstrap 的自救发放被 `admin_password_issued` 一次性标记永久关闭 → 登录死锁。
 - **恢复**：停后端 → H2 嵌入式直改库（username 恢复 admin / V904 固定哈希 / r-admin 角色重挂 / status enabled）→ 重启后端 → Ql@Walk#2026 登录验证 ✓。AUTO_SERVER 外连走局域网 IP 被防火墙拦（嵌入式直开的前置是停后端）；恢复 SQL 存档于会话记录。
+- **二次删除澄清**：恢复后 admin 又变 ghost——初判「测试又删」为误（集成测试的内联 properties 隔离 mem 库 admintest 早已生效，mvn test 从未触碰文件库）；真因 = 用户浏览器在第一删后用**仍有效的 admin 会话**再次执行删除，打到当时**未含新防线的后端进程**（防线代码部署晚于该进程启动）→ 放行。处置：二次恢复 + 后端换新防线进程——**再删会被 409 LAST_ADMIN 拦**（王志远不持 r-admin 角色，新判定锚角色）。会话不落库（内存 store），后端重启即全部失效——「重启后端 = 踢全部会话」是恢复操作的隐含步骤。
 
 ### 防线三层（50275b1）
 
