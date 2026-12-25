@@ -217,14 +217,20 @@ const hasActiveFilter = computed(() =>
 
 /* 操作列宽度随形态走：大屏直出三枚钮（110px）/ 中屏 ⋮（72px） */
 const columns = computed<DataTableColumn[]>(() => [
-  { key: "no", label: "序号", width: "64px" },
-  { key: "displayName", label: "姓名" },
-  { key: "username", label: "登录名" },
-  { key: "deptPathText", label: "部门", width: "180px" },
+  /* 固定列试用（v3.19.0 合同：fixed 必配 width；fixed-left 须为前缀，
+     勾选列自动随固定左缘）：窄容器显式列宽撑出横滚，身份列（序号/姓名）
+     与操作列钉住，行高从竖排折行回到单行；宽容器表宽回落 100%，列自然摊开。
+     1280 实测：容器 762px < Σ列宽 918px（含勾选列）→ 横滚 ~156px。
+     注意：min-width 防挤压在 v3.19.1 才进 dist（d7fa5da 落在 3.19.0
+     tag 后未出号），钉 3.19.0 时固定类生效但列仍被挤压。 */
+  { key: "no", label: "序号", width: "64px", fixed: "left" },
+  { key: "displayName", label: "姓名", width: "96px", fixed: "left" },
+  { key: "username", label: "登录名", width: "120px" },
+  { key: "deptPathText", label: "部门", width: "200px" },
   { key: "positionText", label: "岗位", width: "96px" },
-  { key: "roleNames", label: "角色" },
+  { key: "roleNames", label: "角色", width: "104px" },
   { key: "statusText", label: "状态", width: "88px" },
-  { key: "actions", label: "操作", align: "right", width: isWide.value ? "110px" : "72px" },
+  { key: "actions", label: "操作", align: "right", width: isWide.value ? "110px" : "72px", fixed: "right" },
 ]);
 
 /* 行操作菜单：系统账号只可删除（交棒）；业务用户无物理删除 */

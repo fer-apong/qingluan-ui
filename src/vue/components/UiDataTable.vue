@@ -40,6 +40,7 @@
           'table--cards': responsive === 'cards',
           'table--fixed': hasFixed,
         }"
+        :style="tableMinWidth"
       >
         <caption :class="{ 'u-sr-only': !captionVisible }">{{ caption }}</caption>
 
@@ -413,6 +414,17 @@ function onWrapScroll(): void {
   overflowRight.value = el.scrollLeft < el.scrollWidth - el.clientWidth - 1;
 }
 
+/* 固定列表格的最小宽度 = Σ列宽 + 勾选列——列的 min-width 靠表级
+   min-width 兜底，否则 auto 布局照样挤（列级 min-width 撑不动表的
+   width:auto，实测踩过）。 */
+const tableMinWidth = computed(() => {
+  if (!hasFixed.value) return undefined;
+  const total =
+    props.columns.reduce((sum, col) => sum + (parseFloat(col.width ?? "0") || 0), 0) +
+    (selectOn.value ? CHECKBOX_COL_W : 0);
+  return { "min-width": `${total}px` };
+});
+
 /* ---- 列辅助 ----
    width 是提示值：auto 布局的表格把它当首选宽，内容更宽时仍会撑开。
    操作列约定：columns 里放 { key: "actions", label: "操作",
@@ -420,7 +432,12 @@ function onWrapScroll(): void {
 function colStyle(col: DataTableColumn): Record<string, string> {
   const style: Record<string, string> = {};
   if (col.align) style["text-align"] = col.align;
-  if (col.width) style.width = col.width;
+  if (col.width) {
+    style.width = col.width;
+    /* min-width 防挤压：auto 布局下 width 只是建议值，浏览器照样挤；
+       min-width 是硬底线——列不会窄于它，表自然溢出容器出横滚 */
+    style["min-width"] = col.width;
+  }
   if (col.fixed && col.width) {
     const offset = fixedOffsets.value.get(col.key);
     if (offset?.left !== undefined) style.left = `${offset.left}px`;

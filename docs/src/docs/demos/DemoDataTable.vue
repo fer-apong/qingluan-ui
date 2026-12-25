@@ -1,8 +1,9 @@
 <template>
-  <!-- 固定列：姓名钉左 + 操作钉右，横滚时行锚与操作栏始终可见 -->
-  <div v-if="variant === 'fixed'" class="dt-demo__narrow">
+  <!-- 固定列：姓名钉左 + 操作钉右，宽表横滚时行锚与操作栏始终可见。
+       全列显式宽度 —— 中间列不被挤成竖排汉字，表宽超出容器才溢出。 -->
+  <div v-if="variant === 'fixed'" class="dt-demo__stack">
     <UiDataTable
-      caption="固定列演示"
+      caption="员工花名册"
       :columns="fixedColumns"
       :data="fixedRows"
       responsive="scroll"
@@ -12,7 +13,10 @@
         <span class="tag" :class="value === '在册' ? 'tag--success' : 'tag--info'">{{ value }}</span>
       </template>
       <template #cell-actions>
-        <button class="btn btn--outline btn--sm" type="button">编辑</button>
+        <div style="display: flex; gap: var(--space-1); justify-content: center;">
+          <button class="btn btn--outline btn--sm" type="button">编辑</button>
+          <button class="btn btn--text btn--sm" type="button">停用</button>
+        </div>
       </template>
     </UiDataTable>
     <p class="dt-demo__hint">姓名列钉左（行锚），操作列钉右（一步可达）；横向滚动试试。</p>
@@ -219,18 +223,20 @@ function onSort(payload: { key: string; order: "asc" | "desc" }): void {
 
 const fixedColumns: DataTableColumn[] = [
   { key: "name", label: "姓名", fixed: "left", width: "100px" },
-  { key: "dept", label: "部门" },
-  { key: "position", label: "岗位" },
-  { key: "phone", label: "联系电话" },
-  { key: "email", label: "邮箱" },
-  { key: "status", label: "状态" },
-  { key: "actions", label: "操作", fixed: "right", width: "80px", align: "right" },
+  { key: "empId", label: "工号", width: "100px" },
+  { key: "dept", label: "部门", width: "180px" },
+  { key: "position", label: "岗位", width: "120px" },
+  { key: "phone", label: "联系电话", width: "130px" },
+  { key: "email", label: "邮箱", width: "200px" },
+  { key: "hireDate", label: "入职日期", width: "110px" },
+  { key: "status", label: "状态", width: "80px" },
+  { key: "actions", label: "操作", fixed: "right", width: "140px", align: "center" },
 ];
 
 const fixedRows = [
-  { name: "张明", dept: "技术中心 / 软件开发部", position: "前端工程师", phone: "138-0000-0001", email: "zhang@qingluan.dev", status: "在册" },
-  { name: "李岩", dept: "技术中心 / 运维保障部", position: "运维工程师", phone: "138-0000-0002", email: "li@qingluan.dev", status: "在册" },
-  { name: "王珂", dept: "一分厂 / 行政部", position: "行政专员", phone: "138-0000-0003", email: "wang@qingluan.dev", status: "停用" },
+  { name: "张明", empId: "QL-0231", dept: "技术中心 · 软件开发部", position: "前端工程师", phone: "138-0000-0001", email: "zhang@qingluan.dev", hireDate: "2023-06-12", status: "在册" },
+  { name: "李岩", empId: "QL-0185", dept: "技术中心 · 运维保障部", position: "运维工程师", phone: "138-0000-0002", email: "li@qingluan.dev", hireDate: "2022-11-03", status: "在册" },
+  { name: "王珂", empId: "QL-0402", dept: "一分厂 · 行政部", position: "行政专员", phone: "138-0000-0003", email: "wang@qingluan.dev", hireDate: "2024-03-18", status: "停用" },
 ];
 
 const basicColumns: DataTableColumn[] = [

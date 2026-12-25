@@ -101,7 +101,10 @@ describe("明暗模式（data-theme）", () => {
 
   it("默认跟随系统：移除 data-theme 属性", async () => {
     document.documentElement.removeAttribute("data-theme");
-    const wrapper = mount(UiDarkModeToggle, { attachTo: document.body });
+    const wrapper = mount(UiDarkModeToggle, {
+      props: { storageKey: "probe-default-system" },
+      attachTo: document.body,
+    });
     await nextTick();
     await nextTick();
     expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
@@ -111,7 +114,7 @@ describe("明暗模式（data-theme）", () => {
   it("循环顺序：浅色 → 深色 → 跟随系统", async () => {
     document.documentElement.removeAttribute("data-theme");
     const wrapper = mount(UiDarkModeToggle, {
-      props: { defaultMode: "light" },
+      props: { defaultMode: "light", storageKey: "probe-cycle-order" },
       attachTo: document.body,
     });
     await nextTick();
@@ -149,7 +152,8 @@ describe("明暗模式（data-theme）", () => {
      系统浅色下「跟随系统」会画成太阳，用户看不出自己在系统态。
      三个模式的图标各有一个特征：太阳有 8 条短线、月亮是弧、显示器是圆角矩形。
 
-     ⚠️ 每个用例用独立的 storageKey：读取顺序是「存储值 > defaultMode」，
+     ⚠️ 每个用例用独立的 storageKey：同键的 mode 是共享仓（同页多实例
+        同源），读取顺序是「存储值 > 共享仓现值 > defaultMode」，
         共用键时前一个用例写进去的模式会盖掉后一个的 defaultMode。 */
   it("三种模式各画各的图标 —— 跟随系统必须是显示器", async () => {
     const iconOf = (w: ReturnType<typeof mount>): string => {
@@ -175,6 +179,61 @@ describe("明暗模式（data-theme）", () => {
       expect(iconOf(wrapper), `defaultMode=${mode} 的图标`).toBe(expected);
       wrapper.unmount();
     }
+  });
+
+  /* 同页多个控制点（顶栏钮 + 个人中心 + 命令面板动作）各自 useTheme()，
+     状态必须同源：一处切换，其余实例的图标与文字原地跟上。
+     曾经各持一份 ref，A 切了 B 不动 —— 换肤写入的是同一个 <html>，
+     读档的却是各自的旧值。 */
+  it("同键多实例同源：一处切换，其余实例的文字原地跟上", async () => {
+    /* happy-dom 的 localStorage 是占位对象（同 UiBrandPicker 用例的口径），
+       桩一个真 Map 进去才能断言持久化；测完原样装回 */
+    const storageBefore = Object.getOwnPropertyDescriptor(window, "localStorage");
+    const backing = new Map<string, string>();
+    const fakeStorage = {
+      getItem: (k: string) => backing.get(k) ?? null,
+      setItem: (k: string, v: string) => void backing.set(k, v),
+      removeItem: (k: string) => void backing.delete(k),
+    };
+    Object.defineProperty(window, "localStorage", { value: fakeStorage, configurable: true });
+
+    document.documentElement.removeAttribute("data-theme");
+    const sharedKey = "probe-multi-instance";
+    const topbar = mount(UiDarkModeToggle, {
+      props: { showValue: true, storageKey: sharedKey },
+      attachTo: document.body,
+    });
+    const panel = mount(UiDarkModeToggle, {
+      props: { showValue: true, storageKey: sharedKey },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+
+    /* 初始一致（都没选过 → 跟随系统） */
+    expect(topbar.get("button").text()).toBe(panel.get("button").text());
+
+    /* 顶栏先切（循环 system→light）：个人中心那颗的文字与 <html>
+       属性都要跟上 */
+    await topbar.get("button").trigger("click");
+    await nextTick();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(panel.get("button").text()).toContain("浅色");
+    expect(topbar.get("button").text()).toContain("浅色");
+
+    /* 反向：面板切到深色（light→dark），顶栏也跟 */
+    await panel.get("button").trigger("click");
+    await nextTick();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(topbar.get("button").text()).toContain("深色");
+
+    /* 存储只写一份值，别被两个实例写成两笔 */
+    expect(window.localStorage.getItem(sharedKey)).toBe("dark");
+
+    topbar.unmount();
+    panel.unmount();
+    window.localStorage.removeItem(sharedKey);
+    if (storageBefore) Object.defineProperty(window, "localStorage", storageBefore);
   });
 });
 

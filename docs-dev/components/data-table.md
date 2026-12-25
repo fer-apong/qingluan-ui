@@ -281,6 +281,7 @@ const rowActions = [
 列定义加 `fixed: "left"` 或 `"right"`，横向滚动时钉在可视边缘——
 姓名钉左做行锚，操作钉右一步可达。**必须配 `width`**。
 
+<!-- demo-layout: stack -->
 <!-- demo: data-table-fixed -->
 
 ```vue
@@ -289,23 +290,32 @@ import { UiDataTable, type DataTableColumn } from "ui-standards";
 
 const columns: DataTableColumn[] = [
   { key: "name", label: "姓名", fixed: "left", width: "100px" },
-  { key: "dept", label: "部门" },
-  { key: "position", label: "岗位" },
-  { key: "phone", label: "联系电话" },
-  { key: "email", label: "邮箱" },
-  { key: "status", label: "状态" },
-  { key: "actions", label: "操作", fixed: "right", width: "80px", align: "right" },
+  { key: "empId", label: "工号", width: "80px" },
+  { key: "dept", label: "部门", width: "180px" },
+  { key: "position", label: "岗位", width: "120px" },
+  { key: "phone", label: "联系电话", width: "130px" },
+  { key: "email", label: "邮箱", width: "200px" },
+  { key: "hireDate", label: "入职日期", width: "110px" },
+  { key: "status", label: "状态", width: "80px" },
+  { key: "actions", label: "操作", fixed: "right", width: "140px", align: "center" },
 ];
 </script>
 
 <template>
   <UiDataTable
-    caption="固定列演示"
+    caption="员工花名册"
     :columns="columns"
     :data="rows"
     responsive="scroll"
     framed
-  />
+  >
+    <template #cell-actions>
+      <div style="display: flex; gap: var(--space-1); justify-content: center;">
+        <button class="btn btn--outline btn--sm" type="button">编辑</button>
+        <button class="btn btn--text btn--sm" type="button">停用</button>
+      </div>
+    </template>
+  </UiDataTable>
 </template>
 ```
 

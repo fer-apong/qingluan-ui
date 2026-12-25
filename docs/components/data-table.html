@@ -209,28 +209,37 @@ const rowActions = [
 <p class="sub">读屏不受影响：卡片在语义上仍然是一行表格，勾选框带「选择此行」标签。</p>
 <h3 id="h3-固定列">固定列</h3>
 <p class="sub">列定义加 <code>fixed: &quot;left&quot;</code> 或 <code>&quot;right&quot;</code>，横向滚动时钉在可视边缘—— 姓名钉左做行锚，操作钉右一步可达。<b>必须配 <code>width</code></b>。</p>
-<div class="demo-pair"><div class="demo-pair__demo"><div class="demo"><div data-demo="data-table-fixed"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
+<div class="demo-pair demo-pair--stack"><div class="demo-pair__demo"><div class="demo"><div data-demo="data-table-fixed"></div></div></div><div class="demo-pair__code"><pre class="lang-vue">&lt;script setup lang=&quot;ts&quot;&gt;
 import { UiDataTable, type DataTableColumn } from &quot;ui-standards&quot;;
 
 const columns: DataTableColumn[] = [
   { key: &quot;name&quot;, label: &quot;姓名&quot;, fixed: &quot;left&quot;, width: &quot;100px&quot; },
-  { key: &quot;dept&quot;, label: &quot;部门&quot; },
-  { key: &quot;position&quot;, label: &quot;岗位&quot; },
-  { key: &quot;phone&quot;, label: &quot;联系电话&quot; },
-  { key: &quot;email&quot;, label: &quot;邮箱&quot; },
-  { key: &quot;status&quot;, label: &quot;状态&quot; },
-  { key: &quot;actions&quot;, label: &quot;操作&quot;, fixed: &quot;right&quot;, width: &quot;80px&quot;, align: &quot;right&quot; },
+  { key: &quot;empId&quot;, label: &quot;工号&quot;, width: &quot;80px&quot; },
+  { key: &quot;dept&quot;, label: &quot;部门&quot;, width: &quot;180px&quot; },
+  { key: &quot;position&quot;, label: &quot;岗位&quot;, width: &quot;120px&quot; },
+  { key: &quot;phone&quot;, label: &quot;联系电话&quot;, width: &quot;130px&quot; },
+  { key: &quot;email&quot;, label: &quot;邮箱&quot;, width: &quot;200px&quot; },
+  { key: &quot;hireDate&quot;, label: &quot;入职日期&quot;, width: &quot;110px&quot; },
+  { key: &quot;status&quot;, label: &quot;状态&quot;, width: &quot;80px&quot; },
+  { key: &quot;actions&quot;, label: &quot;操作&quot;, fixed: &quot;right&quot;, width: &quot;140px&quot;, align: &quot;center&quot; },
 ];
 &lt;/script&gt;
 
 &lt;template&gt;
   &lt;UiDataTable
-    caption=&quot;固定列演示&quot;
+    caption=&quot;员工花名册&quot;
     :columns=&quot;columns&quot;
     :data=&quot;rows&quot;
     responsive=&quot;scroll&quot;
     framed
-  /&gt;
+  &gt;
+    &lt;template #cell-actions&gt;
+      &lt;div style=&quot;display: flex; gap: var(--space-1); justify-content: center;&quot;&gt;
+        &lt;button class=&quot;btn btn--outline btn--sm&quot; type=&quot;button&quot;&gt;编辑&lt;/button&gt;
+        &lt;button class=&quot;btn btn--text btn--sm&quot; type=&quot;button&quot;&gt;停用&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/template&gt;
+  &lt;/UiDataTable&gt;
 &lt;/template&gt;</pre></div></div>
 <p class="sub">没有横向溢出时固定列与普通列视觉一致——sticky 自然退化。</p>
 <h2 id="h2-基础用法">② 基础用法</h2>

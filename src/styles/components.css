@@ -2174,8 +2174,12 @@ tbody tr:hover {
    表头用 surface-page，正文行用继承 + 悬停同步。
    ============================================================ */
 .table--fixed {
+  /* 不锁 100% 宽：列的 min-width 撑出表宽，超容器时 .tablewrap 出横滚。
+     min-width: 100% 保底——列少时不缩小于容器。 */
   border-collapse: separate;
   border-spacing: 0;
+  width: auto;
+  min-width: 100%;
 }
 
 .table--fixed .table__cell--fixed-left,

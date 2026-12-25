@@ -11,6 +11,10 @@ import { useAuthStore } from "@/stores/auth";
  * label/hint）；整体仍是「待提交」表单——保存按钮统一提交，开关
  * 仅本地绑定（框架开关语义是「立即生效」，统一保存的场景下这是
  * 已知偏差，与开关指南一致的处理是本地绑定 + 统一提交）。恢复初始按钮仅 demo 模式。
+ *
+ * 展示层按 Payload 分区块裁定语义归堆（2026-12-25 对账）：参数本身
+ * 是后端平铺返回的键值对，分组的「块」是前端展示概念——按 key 归堆
+ * 成三块，各带小标题；后端将来新增参数落不进已知块的进「其他」兜底。
  */
 const router = useRouter();
 const auth = useAuthStore();
@@ -41,6 +45,33 @@ const toast = useToast();
 const isDemo = import.meta.env.MODE !== "production";
 
 const dirtyCount = computed(() => Object.keys(changes.value).length);
+
+/* 语义归堆（Payload 分区块）：块 = 前端展示概念，参数仍平铺存取。
+   块内顺序按这里的声明走，不跟 API 返回序。 */
+const GROUP_DEFS: { id: string; title: string; keys: string[] }[] = [
+  { id: "settings-login", title: "登录与会话", keys: ["captcha_enabled", "session_idle_minutes"] },
+  { id: "settings-account", title: "账号与口令", keys: ["registration_enabled", "password_max_days"] },
+  { id: "settings-upload", title: "上传", keys: ["upload_max_mb"] },
+];
+
+interface Group {
+  id: string;
+  title: string;
+  rows: Row[];
+}
+
+const groups = computed<Group[]>(() => {
+  const known = new Set(GROUP_DEFS.flatMap((g) => g.keys));
+  const out: Group[] = GROUP_DEFS.map((def) => ({
+    id: def.id,
+    title: def.title,
+    rows: rows.value.filter((r) => def.keys.includes(r.key)),
+  }));
+  const rest = rows.value.filter((r) => !known.has(r.key));
+  /* 未知 key 不静默丢：进「其他」兜底块 */
+  if (rest.length > 0) out.push({ id: "settings-other", title: "其他", rows: rest });
+  return out;
+});
 
 async function load() {
   const items = await api.get<Record<string, SettingItem>>("/settings");
@@ -113,8 +144,14 @@ function scrollTo(id: string): void {
          右栏内滚（页面占满壳内容区，壳本身不再滚）。窄屏回落壳滚动。 -->
     <div class="settings__split">
       <nav class="settings__aside" aria-label="设置分区">
-        <button type="button" class="settings__nav-link" @click="scrollTo('settings-general')">
-          常规参数
+        <button
+          v-for="group in groups"
+          :key="group.id"
+          type="button"
+          class="settings__nav-link"
+          @click="scrollTo(group.id)"
+        >
+          {{ group.title }}
         </button>
         <button
           v-if="isDemo"
@@ -125,35 +162,39 @@ function scrollTo(id: string): void {
       </nav>
 
       <div class="settings__content">
-        <section id="settings-general" class="settings__section">
-          <div class="settings__form">
-            <template v-for="row in rows" :key="row.key">
-              <UiSwitch
-                v-if="row.isBool"
-                v-model="row.bool"
-                :label="row.item.label"
-                :hint="row.item.description ?? undefined"
-                @update:model-value="markBool(row.key, $event as boolean)"
-              />
-              <UiInput
-                v-else
-                :model-value="row.text"
-                :label="row.item.label"
-                :hint="row.item.description ?? undefined"
-                @update:model-value="markText(row.key, String($event))"
-              />
-            </template>
-          </div>
+        <template v-for="(group, gi) in groups" :key="group.id">
+          <hr v-if="gi > 0" class="settings__divider" />
+          <section :id="group.id" class="settings__section">
+            <h2>{{ group.title }}</h2>
+            <div class="settings__form">
+              <template v-for="row in group.rows" :key="row.key">
+                <UiSwitch
+                  v-if="row.isBool"
+                  v-model="row.bool"
+                  :label="row.item.label"
+                  :hint="row.item.description ?? undefined"
+                  @update:model-value="markBool(row.key, $event as boolean)"
+                />
+                <UiInput
+                  v-else
+                  :model-value="row.text"
+                  :label="row.item.label"
+                  :hint="row.item.description ?? undefined"
+                  @update:model-value="markText(row.key, String($event))"
+                />
+              </template>
+            </div>
+          </section>
+        </template>
 
-          <div class="settings__actions">
-            <button
-              class="btn btn--primary"
-              type="button"
-              :disabled="saving || dirtyCount === 0"
-              @click="save"
-            >{{ saving ? "保存中…" : "保存修改" }}</button>
-          </div>
-        </section>
+        <div class="settings__actions">
+          <button
+            class="btn btn--primary"
+            type="button"
+            :disabled="saving || dirtyCount === 0"
+            @click="save"
+          >{{ saving ? "保存中…" : "保存修改" }}</button>
+        </div>
 
         <template v-if="isDemo">
           <hr class="settings__divider" />
