@@ -13,17 +13,10 @@
         <span class="tag" :class="value === '在册' ? 'tag--success' : 'tag--info'">{{ value }}</span>
       </template>
       <template #cell-actions>
-        <UiPopover
-          :items="rowActions"
-          placement="bottom-end"
-          class="icon-btn icon-btn--sm"
-          aria-label="行操作"
-          @select="onRowAction"
-        >
-          <template #trigger>
-            <UiIcon name="dots-vertical" :size="18" />
-          </template>
-        </UiPopover>
+        <div style="display: flex; gap: var(--space-1); justify-content: center;">
+          <button class="btn btn--outline btn--sm" type="button">编辑</button>
+          <button class="btn btn--text btn--sm" type="button">停用</button>
+        </div>
       </template>
     </UiDataTable>
     <p class="dt-demo__hint">姓名列钉左（行锚），操作列钉右（一步可达）；横向滚动试试。</p>
@@ -230,14 +223,14 @@ function onSort(payload: { key: string; order: "asc" | "desc" }): void {
 
 const fixedColumns: DataTableColumn[] = [
   { key: "name", label: "姓名", fixed: "left", width: "100px" },
-  { key: "empId", label: "工号", width: "80px" },
+  { key: "empId", label: "工号", width: "100px" },
   { key: "dept", label: "部门", width: "180px" },
   { key: "position", label: "岗位", width: "120px" },
   { key: "phone", label: "联系电话", width: "130px" },
   { key: "email", label: "邮箱", width: "200px" },
   { key: "hireDate", label: "入职日期", width: "110px" },
   { key: "status", label: "状态", width: "80px" },
-  { key: "actions", label: "操作", fixed: "right", width: "72px", align: "center" },
+  { key: "actions", label: "操作", fixed: "right", width: "140px", align: "center" },
 ];
 
 const fixedRows = [

@@ -281,11 +281,12 @@ const rowActions = [
 列定义加 `fixed: "left"` 或 `"right"`，横向滚动时钉在可视边缘——
 姓名钉左做行锚，操作钉右一步可达。**必须配 `width`**。
 
+<!-- demo-layout: stack -->
 <!-- demo: data-table-fixed -->
 
 ```vue
 <script setup lang="ts">
-import { UiDataTable, UiPopover, UiIcon, type DataTableColumn } from "ui-standards";
+import { UiDataTable, type DataTableColumn } from "ui-standards";
 
 const columns: DataTableColumn[] = [
   { key: "name", label: "姓名", fixed: "left", width: "100px" },
@@ -296,7 +297,7 @@ const columns: DataTableColumn[] = [
   { key: "email", label: "邮箱", width: "200px" },
   { key: "hireDate", label: "入职日期", width: "110px" },
   { key: "status", label: "状态", width: "80px" },
-  { key: "actions", label: "操作", fixed: "right", width: "72px", align: "center" },
+  { key: "actions", label: "操作", fixed: "right", width: "140px", align: "center" },
 ];
 </script>
 
@@ -309,16 +310,10 @@ const columns: DataTableColumn[] = [
     framed
   >
     <template #cell-actions>
-      <UiPopover
-        :items="rowActions"
-        placement="bottom-end"
-        class="icon-btn icon-btn--sm"
-        aria-label="行操作"
-      >
-        <template #trigger>
-          <UiIcon name="dots-vertical" :size="18" />
-        </template>
-      </UiPopover>
+      <div style="display: flex; gap: var(--space-1); justify-content: center;">
+        <button class="btn btn--outline btn--sm" type="button">编辑</button>
+        <button class="btn btn--text btn--sm" type="button">停用</button>
+      </div>
     </template>
   </UiDataTable>
 </template>
