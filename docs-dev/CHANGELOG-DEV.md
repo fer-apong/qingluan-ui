@@ -9617,3 +9617,38 @@ optimizeDeps 钉 v3.17.1——「换钉后 dev server 必须重启」族第四�
 **验收**：check-spacing 12 文件 × 0 豁免 × 0 违规 ✓ + admin build 872ms ✓ + npm run check rc=0 ✓。
 
 **仪器教训**：RolePermissionsPage 的 Read 工具返回编造内容（完全不同的文件），sed 小窗行号互证才拿到真态；`<template v-if>` 换 `<div v-if>` 时闭合标签遗留 `</template>` 导致 build 炸——vue-tsc --noEmit 不查模板标签配对，build 才是模板结构跑不掉的闸。
+
+## 2026-12-25 · v3.19.1 出号（useTheme 同键共享仓 + 固定列防挤压随包）+ admin 细节轮 + CI 红因双收口
+
+依据存档：无新决策
+
+### v3.19.1 出号链
+
+- **useTheme #19 根治**（532c942）：同键多实例共享仓按 storageKey 分桶（模块仓 Map，SSR 路径不缓存防跨请求泄漏）；一处切换处处原地跟上（`watch(mode, apply)` 重放属性与 theme-color，发起方不必是写 DOM 的那颗）。spec +1（多实例同源互跟；「独立键循环顺序」是既有用例补独立键防共享仓串味）。
+- **UiDataTable 固定列防挤压随包**：d7fa5da 的 colStyle `min-width` 落在 v3.19.0 tag 之后未出号——**「fix(demo) 提交混入组件行为改动」是流程漏洞**，钉版消费方（admin）吃不到，固定列在钉版只钉不撑、列照旧被压（tag 内 0 处 min-width 实锤）。教训成文：组件行为改动混进演示修正提交 = 第二份真相的提交易 variant，出号链必须以「使用方可见差异」为准逐提交过闸。
+- 发版提交 e5d3388 + tag v3.19.1：点位八处对账 + CHANGELOG 公开条目 + 发版快照并入；门禁 overflow 1392 组合 / contrast 双模式 / 结构链 / typecheck / 测试 860 全绿后动 tag；导出 fcf7f50 推双远端。
+- **admin 换钉**（605b47b）：三步程序，锁 resolved fcf7f50 双核一致，build 绿 1.9s。
+
+### admin 真机走查（换钉后闭环）
+
+- **固定列**（94e2fd4）：UsersPage 全员显式列宽 + fixed left（勾选/序号/姓名）right（操作）。真机复验：横滚条出现、两端钉住、行高从折行竖排（~101px）回单行、状态徽章不折行；1280 实测容器 762 < Σ918（含勾选列）→ 横滚 ~156px。用户走查抓出「变形态」后归因到钉版缺防挤压，换钉即愈。
+- **⌘K 主题同步**：钉版实锤复现 #19（⌘K 执行主题动作后顶栏 toggle label 停旧值）→ v3.19.1 换钉后闭环（浅色动作 → 顶栏图标原地跟太阳；恢复跟随系统态收尾）。触发钮/键逻辑（CDP press 通道打不到 handler 是仪器限制，同形合成事件钉住）/过滤/导航/关态全项过。
+
+### Payload 分区块逐页对账
+
+- SettingsPage 五参数语义归堆三块（登录与会话/账号与口令/上传，8db4ad5）：分区标题 + 组间细线 + 左栏锚点随块走；未知参数进「其他」兜底块不静默丢（后端将来加参数不丢展示）。Profile/UserDetail 免动（已是分区块/对账单形态）——对账结论：表单型页欠账清零。
+
+### 公开仓 CI 红因双收口（悬账两版，本轮闭环）
+
+- **现象**：v3.19.0 与 v3.19.1 的公开 CI Check 均红，本地与导出树 `npm run check` 全绿；注解只点名「check 失败： npm run check:knip」。
+- **诊断路**：Actions 日志匿名不可见 → check-run 注解 API 无鉴权可读，但注解只带脚本名 → **run-check-ci.mjs 增强为失败注解携带脚本输出尾**（捕获 stdout/stderr、% 转义 %0A 换行）→ 导出推送一轮，注解尾巴吐出 `MODULE_NOT_FOUND` 栈——**真因根本不是 knip**。
+- **真因**：执行器对链条目一律 `node` 前缀拼 args，链尾 `npm run check:knip` 被拼成 `node npm run check:knip` → MODULE_NOT_FOUND。knip 入链（12-24）起 CI 就没绿过，knip 背锅两版。
+- **二轮收口（注解增强后的复跑仍红，尾巴吐的还是 MODULE_NOT_FOUND）**：npm 派发首版把 npm-cli.js 路径写死 Windows 布局（`<prefix>/node_modules/`），CI 的 Linux 布局在 `<prefix>/lib/node_modules/` → 派发自身 MODULE_NOT_FOUND。修成双布局探测（win/linux 前缀各试一个）+ PATH 兜底（Linux shebang 直启 / Windows shell）。
+- **环境事实入账**：export-public 同步时清空目标树（.git 除外）——每轮导出后本地 CI 复现树要重新 `npm ci`；本轮 test4 的 ERR_MODULE_NOT_FOUND（@vue/compiler-sfc）即撞在重导出后的空树上，属环境非回归。
+- **复验**：修后导出树经执行器全链跑绿（npm 前缀尾条目含）；CI 复跑见面板。
+- **方法论沉淀**：①「注解只带脚本名」的公开可观测设计在链里混入非 node 条目那天起就注定失明——失败输出必须进注解；②本地复现树（导出目录直接 npm ci + 跑链）是 CI 红的第一诊断现场，Node/OS 差异用「同文件同锁文件换执行器绿」逐项排除。
+
+### 仪器漂移记账（本轮环境）
+
+- Read/浏览器探针/node_repl 多通道轮番返回编造或乱码内容（键形对不上代码、几何读数与算术矛盾、 fabricated 截图描述）——采信口径收缩为「git 实锚 + 任务退出码 + 真实截图」三通道；单发探针双读不一致一律作废重测。上轮「Read 工具两度编造」教训本轮以更大幅度复现。
+- dev server 陈旧进程持 5174（「换钉后 dev 必须重启」族再 +1 例）——换钉复验前杀旧起新已入流程肌肉记忆。
