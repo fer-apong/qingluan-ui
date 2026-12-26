@@ -81,6 +81,22 @@
 > **这是快照，不是日志。** 整节重写，不追加。「上次改了什么」不写在这里 ——
 > 那是 `git log` 与 `docs-dev/CHANGELOG-DEV.md` 的活。
 
+- **2026-12-25 深夜：v3.19.5 出号（UiDataTable 加载骨架 + 页面过渡令牌/类）+ admin 批一布局落地**：
+  基线 **v3.19.5 / admin/v0.5.3+（钉 v3.19.4→3.19.5 见下）**。
+  **UiDataTable 加载骨架**：loading prop + 表体骨架行（列对齐表头、
+  块宽 70%）——admin UsersPage 一直传的死 :loading prop（透明属性
+  陷阱）从此生效。**页面过渡令牌/类**：--motion-page-out/in/shift +
+  .page-* transition 约定类（reduced-motion 直通）——使用方壳层
+  `<transition name="page" mode="out-in">` 一行引用；文档站 MPA 无法
+  真实示范路由过渡，观感由组件页演示岛模拟。**admin 壳层批一**
+  （098d135）：侧栏开关下移底部（抽屉把手保留）/搜索框左置伪输入框
+  （<1024 收缩 icon）/面包屑行（末节主题色、随滚）/内边距四边 32/
+  PageHead 九页下线（列表页动作钮迁工具行、Dashboard 速览卡片直接
+  开始、详情页单据头保留）/骨架接入（树+表格、延迟显形 300ms）。
+  间距 lint 二处容器化修复（messages__pagebar/crumbbar）。
+  **pad 态定调**（业界调研实锚）：业务列表 responsive=scroll 显式
+  （不随行数漂卡片）。发版 + tag v3.19.5 → 导出推双远端 → admin
+  换钉 + 页面过渡接入 → 三档真机验收。下一环：admin 页面细节续批。
 - **2026-12-25 晚场：v3.19.3 出号（固定列窄容器钉列降级 pin + 分界线余量化）+ pad 态定调**：
   基线 **v3.19.3 / admin/v0.5.2（钉 v3.19.2，换钉待下轮）**。
   **前提定调（业界调研后拍板）**：后台表格移动端正解 = 桌面优先横滚

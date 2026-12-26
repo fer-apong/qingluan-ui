@@ -3,6 +3,23 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.19.5] - 2026-12-25
+
+### 组件
+
+- **UiDataTable 加载骨架**：新增 `loading` prop——传 true 时表体渲染
+  5 行骨架（列与表头对齐、块宽 70%），数据到达自动换出。防闪烁
+  （延迟 300ms 再显）由使用方控制。
+- 新增 `.table-skel` 骨架块样式。
+
+### 新增
+
+- **页面过渡令牌与约定类**：`--motion-page-out/in/shift` 令牌 +
+  `.page-*` transition 类（退场下滑+淡出、入场从下上滑+淡入；
+  reduced-motion 直通）——使用方壳层 `<transition name="page">`
+  一行引用。文档站是 MPA 无真实路由过渡，动效观感由组件页演示岛
+  模拟展示。
+
 ## [3.19.4] - 2026-12-25
 
 ### 修复
