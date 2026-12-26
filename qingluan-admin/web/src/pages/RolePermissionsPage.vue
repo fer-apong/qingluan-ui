@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { UiIcon, UiInput, UiPageHead, UiTree } from "ui-standards";
+import { UiIcon, UiInput, UiTree } from "ui-standards";
 import type { TreeItem } from "ui-standards";
 import { api } from "@/api/client";
 import { NAV_GROUPS, NAV_PAGES } from "@/nav.config";
@@ -212,13 +212,6 @@ async function save(): Promise<void> {
           <UiIcon name="chevron-left" :size="16" />
           返回角色列表
         </button>
-
-        <UiPageHead
-          fluid
-          dense
-          :title="role?.name ?? '角色权限'"
-          :lead="role?.description ?? ''"
-        />
 
         <div class="roleperm__meta">
           <span v-if="role?.builtin" class="roleperm__tag">内置</span>

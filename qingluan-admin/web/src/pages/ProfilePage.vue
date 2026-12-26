@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import {
-  UiAvatar, UiBrandPicker, UiDarkModeToggle, UiInput, UiPageHead, useToast,
+  UiAvatar, UiBrandPicker, UiDarkModeToggle, UiInput, useToast,
 } from "ui-standards";
 import { THEME_PRESETS, BRAND_ATTRIBUTE } from "ui-standards";
 import { api, ApiError } from "@/api/client";
@@ -153,13 +153,6 @@ onMounted(async () => {
 
 <template>
   <main class="profile">
-    <UiPageHead
-      fluid
-      dense
-      title="个人中心"
-      lead="资料与偏好跟着账号走；改密后全部会话作废，需重新登录。"
-    />
-
     <!-- 块一：资料与头像 -->
     <section class="profile__block">
       <div class="profile__block-title">资料</div>

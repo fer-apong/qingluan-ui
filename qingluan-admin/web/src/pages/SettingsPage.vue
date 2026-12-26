@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import { UiInput, UiModal, UiPageHead, UiSwitch, useToast } from "ui-standards";
+import { UiInput, UiModal, UiSwitch, useToast } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 
@@ -133,13 +133,6 @@ function scrollTo(id: string): void {
 
 <template>
   <main class="settings">
-    <UiPageHead
-      fluid
-      dense
-      title="系统设置"
-      lead="业务参数修改后即时生效，无需重启；全部变更计入审计。"
-    />
-
     <!-- 内滚范式（裁定五，数值已拍板）：左栏 20% 静止（导航锚点），
          右栏内滚（页面占满壳内容区，壳本身不再滚）。窄屏回落壳滚动。 -->
     <div class="settings__split">

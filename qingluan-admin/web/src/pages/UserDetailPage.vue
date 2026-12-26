@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   UiBadge, UiDataTable, UiDescList, UiDrawer, UiIcon, UiInput,
-  UiPageHead, UiTimeline,
+  UiTimeline,
 } from "ui-standards";
 import type { DataTableColumn, DescItem } from "ui-standards";
 import { api } from "@/api/client";
@@ -128,8 +128,6 @@ onMounted(async () => {
 
 <template>
   <main class="user-detail">
-    <UiPageHead fluid dense title="用户详情" />
-
     <p v-if="notFound" class="user-detail__empty">该用户不存在或已被删除。</p>
 
     <template v-else-if="user">
