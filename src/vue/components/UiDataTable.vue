@@ -143,8 +143,12 @@
       @update:page-size="onPageSize"
     />
 
-    <!-- 表格下方的自由区：说明、脚注、批注都从这里走 -->
-    <slot />
+    <!-- 表格下方的自由区：说明、脚注、批注都从这里走。
+         节奏归组件（--space-3，与 toolbar/bulk 同拍）——
+         页面不自写 margin，同「组装胶水归组件」锚点。 -->
+    <div v-if="$slots.default" class="datatable__foot">
+      <slot />
+    </div>
   </div>
 </template>
 

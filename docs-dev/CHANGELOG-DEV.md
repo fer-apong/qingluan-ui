@@ -9809,3 +9809,26 @@ sticky 版三破绽（用户走查红框）：左右缩进 32px 不满宽（两�
 - admin build 绿 2.27s；根 check EXIT=0（开场与收尾各一次）；浏览器走查：登录→audit→切 users 全绿（单滚动条/48/对齐/阴影显影与摘除/无过渡类残留），截图目检。
 - 环境插曲：dev server 与后端中途掉线（非本轮所致），start-demo.cmd + npm run dev 后台拉起后继续。
 - 发版：单提交并快照（§7 顺序），注解 tag `admin/v0.5.4`，push origin main --follow-tags。公开导出链（export-public.mjs 双远端）随下次框架出号一并走。
+
+## 2026-12-26 · 框架批 v3.20.0（树选中两层制 + label-visible + 79a1f4c 红测补账）
+
+依据存档：无新决策（admin users 页走查拍板，讨论轮客观核验后执行）
+
+### 树选中两层制（选中语言修订）
+
+- `.tree__row--selected` 去 tint 底，改品牌文字（`--text-brand`）+ medium 字重——树是「页内选择」（筛部门、选节点），与主导航同屏同色混淆域（走查实锚：users 页左树选中与左侧导航选中同为浅底色块）。hover 照旧灰底不塌缩；v3.14.0 选浅底的动机（勾选框白勾可读）随底色移除自然消失。
+- DEVELOPMENT §14「选中与重量语法」修订为**两层制**：导航级浅染（侧栏/分段/tabs pill/btn-group/checkline/分页），页内选择级（树）品牌文字。
+- 使用面核查：UiTree 消费者 = admin users/站内信选人/角色权限三树 + 文档站演示岛——全部随新语言，一致性走查随 admin 批验收。
+
+### UiTree `label-visible` + UiField `label-sr-only`
+
+- UiField 增 `labelSrOnly`（标签挂 `u-sr-only`，元素与 labelId 都保留——`aria-labelledby` 连线不断）；UiTree 增 `labelVisible`（默认 true）透传。动机：树作侧栏过滤器唯一控件时可见标题冗余（users 页拍板「组织架构几个字不要」）；`display:none` 会把 aria 名称断掉，sr-only 是唯一正确路径。
+- 命名沿用 UiTable `captionVisible` 惯例；组件页 props 表 + 单选节选中观感说明同步。
+
+### 79a1f4c 红测补账
+
+- v3.19.7（滚动提示视觉全面移除）删了 `.datatable--overflow-right` 柔影规则但漏同步 `datatable-fixed.spec.ts` 的样式表合同——红测自那笔推送起挂着（871 里 1 红）。断言改「彻底不存在」防视觉表达回流，测试名同步。教训同「fix(demo) 混入组件行为改动未出号」一类：**组件视觉改动必须连 spec 合同一起过**，check 链当时没跑 test（check ≠ check:all）是漏网条件。
+
+### 版本点位与发版
+
+- **3.20.0**（次版本：新增 prop = 使用方可见新能力）。点位九处：package.json/lock、site.ts（带日期）、README、ARCHITECTURE、docs/index.html ×3、starter/package.json（check-version 抓漏一处）、dist-package（build:package 重跑）。类名索引与组件页重生成（CSS 改动后 build-class-index 是必须步骤，首跑抓红）。check:all 全绿后发版。

@@ -3,6 +3,26 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.20.0] - 2026-12-26
+
+### 组件
+
+- **UiTree 选中观感降档：品牌文字、无背景**（选中语言两层制）。树的选择
+  是「页内选择」（筛部门、选节点），与主导航（浅染底）同屏时两种选中
+  同色会混淆域；改为品牌文字 + medium 字重、无背景，hover 照旧灰底，
+  选中与悬停不塌缩。使用方无需改代码。
+- **UiTree 新增 `label-visible` prop**（默认 `true`）：`false` 时标签转
+  仅读屏可见（`u-sr-only`，`aria-labelledby` 连线不断）。树作侧栏过滤器
+  唯一控件时可见标题冗余，关掉它树顶少一行。
+- UiField 新增 `label-sr-only` prop（供容器型控件把标签转仅读屏）。
+- UiDataTable 默认插槽（表格下方自由区）节奏化：包一层 `.datatable__foot`，
+  上间距与 toolbar/bulk 同拍（`--space-3`）——页面不自写 margin。
+
+### 文档
+
+- DEVELOPMENT §14「选中与重量语法」修订为**选中两层制**：导航级浅染、
+  页内选择级品牌文字；树组件页补 `label-visible` 与选中观感说明。
+
 ## [3.19.6] - 2026-12-25
 
 ### 修复

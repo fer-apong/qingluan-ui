@@ -73,6 +73,10 @@ const props = withDefaults(
     as?: "field" | "group";
     /** 覆盖自动生成的 id */
     id?: string;
+    /** 标签仅读屏可见：挂 u-sr-only，元素与 id 都保留 ——
+        aria-labelledby / label for 连线不断，读屏名称不丢。
+        面向「可见标题冗余」的容器型控件（如侧栏里唯一的树）。 */
+    labelSrOnly?: boolean;
   }>(),
   {
     label: "",
@@ -83,6 +87,7 @@ const props = withDefaults(
     disabled: false,
     as: "field",
     id: undefined,
+    labelSrOnly: false,
   },
 );
 
@@ -118,6 +123,7 @@ const labelClass = computed(() => [
   {
     "field__label--required": props.required,
     "field__label--optional": props.optional,
+    "u-sr-only": props.labelSrOnly,
   },
 ]);
 

@@ -256,6 +256,10 @@ const defaultTree: TreeItem[] = [
 />
 ```
 
+注意选中观感：**树是品牌文字、无背景**（选中两层制）——树的选择是
+「页内选择」（筛某个部门/节点），与导航同屏时若同为浅底色块，两个
+选中域分不清；导航级选中（侧栏、分段等）才是浅底。
+
 ### 禁用 · 整树只读
 
 <!-- demo: tree-disabled -->
@@ -351,6 +355,7 @@ const leaves = checked.value.filter((id) => !byId.get(id)?.children?.length);
 |---|---|---|---|
 | `items` | `TreeItem[]` | 必填 | 树数据，字段见下方第二张表 |
 | `label` | `string` | `""` | 树的可访问名称。同页有多棵树时**必须传**，否则读屏分不出 |
+| `label-visible` | `boolean` | `true` | 可见标题。`false` 时标签转**仅读屏可见**（挂 `u-sr-only`，`aria-labelledby` 连线不断，读屏名称不丢）。树作侧栏过滤器的唯一控件时可见标题冗余——关掉它，树顶少一行 |
 | `hint` | `string` | `""` | 帮助文字，显示在树下方 |
 | `error` | `string` | `""` | 错误文字。非空时显示在树下方，并给树设 `aria-invalid` |
 | `required` | `boolean` | `false` | 标签后显示 `*` |

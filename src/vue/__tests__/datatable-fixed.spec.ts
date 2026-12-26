@@ -228,7 +228,7 @@ describe("UiDataTable 固定列", () => {
     expect(wrapper.find("tbody .skeleton").exists()).toBe(false);
   });
 
-  it("样式表合同：窄容器退场 + 分界线并入余量条件", async () => {
+  it("样式表合同：窄容器退场 + 滚动提示视觉彻底退场", async () => {
     const { readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");
     const css = readFileSync(resolve("src/styles/components.css"), "utf8");
@@ -236,10 +236,14 @@ describe("UiDataTable 固定列", () => {
     expect(css).toContain("@container (max-width: 699.9px)");
     expect(css).toContain('.table__cell--fixed-left:not([data-pin="always"])');
     /* 分界线不再恒显：1px 竖线只随余量类出现（否则宽屏无滚动
-       也挂一条竖线，破坏视觉体系——用户走查实锤） */
+       也挂一条竖线，破坏视觉体系——用户走查实锚） */
     expect(css).not.toContain(
       ".table--fixed .table__cell--fixed-left:not(:last-child) {\n  box-shadow: inset -1px 0 0",
     );
-    expect(css).toContain(".datatable--overflow-right .table__cell--fixed-left");
+    /* v3.19.7（79a1f4c）连余量柔影一并移除——用户裁定「不要任何
+       视觉表达，列对齐本身已足够传达」。余量类在样式表里整体退场；
+       此断言防视觉表达悄悄回流。（该笔提交漏同步本合同，红测
+       3.20.0 补齐。） */
+    expect(css).not.toContain(".datatable--overflow-right");
   });
 });
