@@ -179,8 +179,9 @@ const activeId = computed(() => {
    详情页（/users/:id 等）不在清单里——父级取其列表页（前缀匹配），
    末段取 route.meta.title。末段用主题色（无 PageHead 后它是页面
    上唯一可见的当前页名）。 */
-/* 内容区滚动侦测：滚动中给 content 挂 data-scrolled（面包屑下缘
-   显影切割）；回顶部即摘。content 是滚动容器本体，scroll 挂它。 */
+/* 内容区滚动侦测：滚动中给 header 挂 --scrolled（header 下缘显影
+   切割；2026-12-26 面包屑并入 header 后信号随迁）；回顶部即摘。
+   content 是滚动容器本体，scroll 挂它。 */
 const contentRef = ref<HTMLElement | null>(null);
 const contentScrolled = ref(false);
 
@@ -291,67 +292,66 @@ onUnmounted(() => {
     </div>
 
     <div class="shell__main">
-      <header class="shell__topbar">
-        <!-- 抽屉态把手：关着的抽屉没有「底部」，把手只能在外（宽/mini
-             档的开关已下移侧栏底部，show-mode-toggle 重开） -->
-        <button
-          v-if="mode === 'drawer'"
-          type="button"
-          class="icon-btn icon-btn--sm"
-          aria-label="打开导航"
-          @click="drawerOpen = true"
-        >
-          <UiIcon name="menu-2" :size="20" />
-        </button>
-        <!-- 全局搜索（命令面板触发器）：左段伪输入框形态（参考站
-             shadcn-admin 顶栏），点击展开命令面板；<1024 收缩为 icon -->
-        <button
-          type="button"
-          class="shell__searchbox"
-          aria-label="搜索（Ctrl+K）"
-          @click="paletteOpen = true"
-        >
-          <UiIcon name="search" :size="16" />
-          <span class="shell__searchbox-text">搜索…</span>
-          <kbd class="shell__search-kbd">⌘K</kbd>
-        </button>
-        <div class="shell__tools">
-          <span class="shell__bell-wrap">
-            <UiIconButton icon="bell" label="站内信" @click="router.push('/messages')" />
-            <span v-if="unread > 0" class="shell__unread">
-              <UiCountBadge :value="unread" :max="99" />
-            </span>
-          </span>
-          <UiBrandPicker />
-          <UiDarkModeToggle />
-          <UiIconButton icon="user" label="个人中心" @click="router.push('/profile')" />
-          <UiIconButton icon="logout" label="退出登录" @click="logoutConfirmOpen = true" />
-        </div>
-      </header>
-
-      <nav
-        class="shell__crumbbar"
-        :class="{ 'shell__crumbbar--scrolled': contentScrolled }"
-        aria-label="位置导航"
+      <header
+        class="shell__topbar"
+        :class="{ 'shell__topbar--scrolled': contentScrolled }"
       >
-        <template v-for="(seg, i) in crumbSegments" :key="`${seg.label}-${i}`">
-          <span v-if="i > 0" class="shell__crumbbar-sep" aria-hidden="true">/</span>
-          <span
-            :class="i === crumbSegments.length - 1 ? 'shell__crumbbar-current' : 'shell__crumbbar-item'"
-          >{{ seg.label }}</span>
-        </template>
-      </nav>
+        <div class="shell__topbar-row">
+          <!-- 抽屉态把手：关着的抽屉没有「底部」，把手只能在外（宽/mini
+               档的开关已下移侧栏底部，show-mode-toggle 重开） -->
+          <button
+            v-if="mode === 'drawer'"
+            type="button"
+            class="icon-btn icon-btn--sm"
+            aria-label="打开导航"
+            @click="drawerOpen = true"
+          >
+            <UiIcon name="menu-2" :size="20" />
+          </button>
+          <!-- 全局搜索（命令面板触发器）：左段伪输入框形态（参考站
+               shadcn-admin 顶栏），点击展开命令面板；<1024 收缩为 icon -->
+          <button
+            type="button"
+            class="shell__searchbox"
+            aria-label="搜索（Ctrl+K）"
+            @click="paletteOpen = true"
+          >
+            <UiIcon name="search" :size="16" />
+            <span class="shell__searchbox-text">搜索…</span>
+            <kbd class="shell__search-kbd">⌘K</kbd>
+          </button>
+          <div class="shell__tools">
+            <span class="shell__bell-wrap">
+              <UiIconButton icon="bell" label="站内信" @click="router.push('/messages')" />
+              <span v-if="unread > 0" class="shell__unread">
+                <UiCountBadge :value="unread" :max="99" />
+              </span>
+            </span>
+            <UiBrandPicker />
+            <UiDarkModeToggle />
+            <UiIconButton icon="user" label="个人中心" @click="router.push('/profile')" />
+            <UiIconButton icon="logout" label="退出登录" @click="logoutConfirmOpen = true" />
+          </div>
+        </div>
+        <!-- 位置导航：header 第二行（2026-12-26 拍板并入，不再独立成
+             行）。末节 = 当前页名，主题色——无 PageHead 后它是页面
+             上唯一可见的当前页名。 -->
+        <nav class="shell__topbar-crumbs" aria-label="位置导航">
+          <template v-for="(seg, i) in crumbSegments" :key="`${seg.label}-${i}`">
+            <span v-if="i > 0" class="shell__crumb-sep" aria-hidden="true">/</span>
+            <span
+              :class="i === crumbSegments.length - 1 ? 'shell__crumb-current' : 'shell__crumb-item'"
+            >{{ seg.label }}</span>
+          </template>
+        </nav>
+      </header>
 
       <div
         ref="contentRef"
         class="shell__content"
         @scroll="onContentScroll"
       >
-        <router-view v-slot="{ Component }">
-          <transition name="page" mode="out-in">
-            <component :is="Component" />
-          </transition>
-        </router-view>
+        <router-view />
       </div>
     </div>
   </div>
@@ -426,15 +426,28 @@ onUnmounted(() => {
   min-width: 0;
   min-height: 0;
 }
-/* 顶栏底线清退（裁定六，2026-12-22 存档）：壳是内滚范式——顶栏不在
-   滚动容器里、永不滚动，无需滚动条件信号；分界靠高度带自身。 */
+/* 顶栏 = head 容器两行制（2026-12-26 拍板：面包屑并入，不再独立成
+   行）。壳是内滚范式——header 不在滚动容器里、永不滚动；裁定六
+   顶栏底线清退不变（无 border），滚动信号改走 header 下缘投影。 */
 .shell__topbar {
   flex: none;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface-page, inherit);
+}
+.shell__topbar-row {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   height: var(--topbar-h);
-  padding: 0 var(--space-8);
+  /* 左右与内容区同值（--space-12）：壳层 padding 收归 content 后
+     整条左缘齐线 */
+  padding: 0 var(--space-12);
+}
+/* 内容滚动中：header 下缘投影显影（切割视觉），滚回顶部即摘。
+   信号原挂面包屑行，并入 header 后随迁。 */
+.shell__topbar--scrolled {
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
 }
 /* 全局搜索（伪输入框）：点击展开命令面板。<1024 收缩为 icon 钮。 */
 .shell__searchbox {
@@ -468,34 +481,22 @@ onUnmounted(() => {
   margin-left: auto;
 }
 
-/* 面包屑行：内容流第一行，随内容滚动（无 sticky——骨架/过渡动效
-   不与永驻条叠层）；末节 = 当前页名，主题色。与内容的分界靠
-   margin-bottom 大留白，无边框无底色（纯留白分区）。 */
-/* 面包屑行 = 内容区的 head 容器（共用容器，非独立 sticky 条）：
-   独立固定行（在滚动容器外，天然不随滚）、左右到边、下缘余量投影
-   挂整行（切割视觉满宽，不露缝）。切换钮浮层问题随之消失——
-   面包屑行在顶栏之下的独立行，无层叠交集。 */
-.shell__crumbbar {
-  flex: none;
+/* 位置导航行（header 第二行）：在滚动容器外天然不随滚，纯留白
+   分区（无框线无底色），与内容的分界 = content 的 48 上 padding。 */
+.shell__topbar-crumbs {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0 var(--space-8) var(--space-4);
-  background-color: var(--surface-page, inherit);
+  padding: 0 var(--space-12) var(--space-4);
   font-size: var(--fs-ui);
   color: var(--text-secondary);
 }
 
-/* 内容滚动中：下缘投影显影（切割视觉），滚回顶部即摘 */
-.shell__crumbbar--scrolled {
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
-}
-
-.shell__crumbbar-sep {
+.shell__crumb-sep {
   color: var(--text-tertiary, var(--text-secondary));
 }
 
-.shell__crumbbar-current {
+.shell__crumb-current {
   color: var(--text-brand);
 }
 .shell__tools {
@@ -521,7 +522,15 @@ onUnmounted(() => {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 var(--space-8) var(--space-8);
+  /* 内边距收归壳层（2026-12-26 拍板：四边 48 = --space-12），页面
+     根不再自带容器 padding；左右与 topbar 行同值齐左缘。 */
+  padding: var(--space-12);
+  /* 定位锚（双滚动条根治，2026-12-26 真机实锚）：框架 u-sr-only 是
+     position:absolute（UiPagination「每页条数」等），本容器若为
+     static，其包含块落到文档级、逃逸本容器裁剪，静态位置把文档
+     撑出根级滚动条 = 与内容区滚动条并存的双滚动条。relative 让
+     本容器成为 absolute 后代的包含块，裁剪闭合。 */
+  position: relative;
   /* 排宽：container-type 写在滚动容器上，容器查询靠它。侧栏展开/收起
      改写的是内容区宽（容器），不是视口，所以用容器查询而不是媒体查询。
      ⚠️ 2026-12-24 维护者裁定：撤掉 max-width + margin-inline auto
@@ -578,6 +587,13 @@ onUnmounted(() => {
 @media (max-width: 639.98px) {
   .shell__content {
     padding: var(--space-3) var(--space-4) var(--space-5);
+  }
+  /* 窄屏三段同缩：topbar 行与面包屑行左右跟 content 对齐（原 32
+     与 12/16 的错位是存量不一致，一并收敛） */
+  .shell__topbar-row,
+  .shell__topbar-crumbs {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
   }
 }
 

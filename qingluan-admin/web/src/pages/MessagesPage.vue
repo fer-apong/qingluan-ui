@@ -633,11 +633,11 @@ onMounted(() => {
 
 <style scoped>
 .messages {
-  /* 三级间距制 L3：块间节奏走容器 gap，不用 margin */
+  /* 三级间距制 L3：块间节奏走容器 gap，不用 margin。容器 padding
+     归壳层（shell__content 四边 48），页面根不再自带。 */
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-6);
 }
 /* 未读红点角标：叠在分段文字右上角（铃铛同形态）。segmented__label
    是框架组件内部元素，页面作用域要 :deep 才命中 */

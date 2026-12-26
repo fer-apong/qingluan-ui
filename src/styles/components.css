@@ -2388,6 +2388,7 @@ td.num {
    不再自写 margin（组装胶水归组件，2026-12-18 双轨裁定的组件侧）。 */
 .datatable__toolbar { margin-bottom: var(--space-3); }
 .datatable__bulk { margin-bottom: var(--space-3); }
+.datatable__foot { margin-top: var(--space-3); }
 
 /* 卡片模式的全选工具条在 .tablewrap 内部，显隐并入下方卡片化的
    同一条容器查询与闸门 —— 两件事共用同一个容器、同一套判定。
@@ -4289,23 +4290,16 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
   background: var(--surface-subtle);
 }
 
-/* 选中行：浅品牌底 + 品牌文字。
-   ⚠️ 不用实心品牌底。树里同时可能有选中行与勾选框，实心底会让
-      勾选框的白勾压在品牌色上（白勾在白字旁边），状态分不出来；
-      浅底这一对由生成器保证对比度（--surface-tint-2 / --text-on-tint）。
-   ⚠️ 必须显式写 hover：`.tree__row:hover` 是 (0,2,0)，
-      `.tree__row--selected` 是 (0,1,0)，hover 会赢、选中态一悬停就消失。 */
-.tree__row--selected {
-  background: var(--surface-tint-2);
-}
-
-.tree__row--selected:hover {
-  background: var(--surface-tint-2);
-  filter: brightness(0.97);
-}
-
+/* 选中行：选中语言两层制（2026-12-26 拍板，修订「全站一种画法」）——
+   树是「页内选择」（筛某部门、选某节点），与主导航同屏时若同为
+   tint 浅底，两种选中域分不清。降一档：**品牌文字 + medium 字重、
+   无背景**；hover 照旧灰底，选中与悬停不塌缩。
+   （历史备注：v3.14.0 选浅底是为了勾选框白勾可读——底色移除后
+      该动机不复存在，勾选行不再有此顾虑。）
+   ⚠️ 选中态不加背景后，`.tree__row:hover` (0,2,0) 正常生效——
+      选中行悬停与普通行同观感，无需特判。 */
 .tree__row--selected .tree__label {
-  color: var(--text-on-tint);
+  color: var(--text-brand);
   font-weight: var(--fw-medium);
 }
 

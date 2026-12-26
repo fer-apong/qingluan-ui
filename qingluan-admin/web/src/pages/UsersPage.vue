@@ -190,25 +190,6 @@ const selectedKeys = ref<(string | number)[]>([]);
 const allRoles = ref<Role[]>([]);
 const depts = ref<Map<string, DeptNode>>(new Map());
 
-/* 树节点人数：本部门直接用户（契约 DirectoryDept.users）按子树累计——
-   数字必须与点击它之后的表格行数一致，否则数字和表格对不上 */
-const headcount = computed<Map<string, number>>(() => {
-  const map = new Map<string, number>();
-  const walk = (node: DeptNode): number => {
-    const own = node.users?.length ?? 0;
-    const sub = (node.children ?? []).reduce((sum, child) => sum + walk(child), 0);
-    map.set(node.id, own + sub);
-    return own + sub;
-  };
-  for (const node of rawTree.value) walk(node);
-  return map;
-});
-/* 全量 = 顶层节点的子树累计之和（headcount 的 map 里父子层都存了值，
-   直接 reduce 会把子层重复计一遍） */
-const totalCount = computed(() =>
-  rawTree.value.reduce((sum, node) => sum + (headcount.value.get(node.id) ?? 0), 0),
-);
-
 const roleOptions = computed<MultiSelectOption[]>(() =>
   allRoles.value.map((role) => ({ value: role.id, label: role.name })),
 );
@@ -557,28 +538,54 @@ onMounted(async () => {
 
 <template>
   <main class="users">
-    <!-- T 字分割排版（同站内信选人区定版口径）：左树右表之间竖分割线
-         贯通到区块底部；树不再套卡片框，栏头小标题充当左栏头 -->
+    <!-- 筛选行通栏（2026-12-26 拍板）：树与表之上的页面级控件行，
+         新增用户居右（操作按钮靠右）；与下方分割区的间距归页面列 gap -->
+    <div class="users__toolbar">
+      <!-- 工具行四件同档 sm（数据表工具行小档约定）：多选的 sm
+           档随框架下个出号生效，换钉前该件暂居基准档 -->
+      <UiInput v-model="keywordDraft" size="sm" placeholder="搜索登录名 / 姓名" @keydown.enter="search" />
+      <UiSegmented
+        :model-value="statusFilter"
+        :options="statusOptions"
+        size="sm"
+        label="状态筛选"
+        @update:model-value="onStatusChange"
+      />
+      <UiMultiSelect
+        v-if="allRoles.length"
+        :model-value="roleFilter"
+        :options="roleOptions"
+        size="sm"
+        placeholder="按角色筛选"
+        @update:model-value="onRolesChange"
+      />
+      <button class="btn btn--outline btn--sm" type="button" @click="search">
+        <UiIcon name="search" :size="16" class="btn__icon" />搜索
+      </button>
+      <button
+        v-if="can.add.value"
+        class="btn btn--primary btn--sm users__toolbar-main"
+        type="button"
+        @click="openCreate"
+      ><UiIcon name="plus" :size="16" class="btn__icon" />新增用户</button>
+    </div>
+
+    <!-- 左树右表分割排版（同站内信选人区定版口径）：树不套卡片框，
+         与表格的分界靠留白（分割线与表框是双线缝，2026-12-26 拍板撤） -->
     <div class="users__split">
       <aside class="users__tree">
         <UiSkeleton v-if="skeletonShown" preset="list" :rows="5" aria-label="组织架构加载中" />
+        <!-- 树作侧栏过滤器的唯一控件（2026-12-26 拍板）：可见标题冗余
+             （label-visible=false → 标签转仅读屏，aria 名称不断）、
+             不配图标（同种图标零信息量，层级由缩进表达）、不配人数 -->
         <UiTree v-else
           :items="treeData"
           :selected="selectedDept"
           v-model:expanded="expandedIds"
           label="组织架构"
+          :label-visible="false"
           @update:selected="onScopeChange"
-        >
-          <template #node="{ item, depth, hasChildren }">
-            <UiIcon
-              :name="String(item.id) === ALL_SCOPE || hasChildren ? 'building' : 'users'"
-              :size="16"
-              class="tree__icon"
-            />
-            <span class="users__tree-label">{{ item.label }}</span>
-            <span class="users__tree-count">{{ headcount.get(String(item.id)) ?? totalCount }}</span>
-          </template>
-        </UiTree>
+        />
       </aside>
 
       <section class="users__main">
@@ -600,39 +607,8 @@ onMounted(async () => {
           responsive="scroll"
           v-model:selected-keys="selectedKeys"
         >
-          <!-- 筛选行进 #toolbar：衔接间距归组件，页面不再自写 margin -->
-          <template #toolbar>
-            <div class="users__toolbar">
-              <!-- 工具行四件同档 sm（数据表工具行小档约定）：多选的 sm
-                   档随框架下个出号生效，换钉前该件暂居基准档 -->
-              <UiInput v-model="keywordDraft" size="sm" placeholder="搜索登录名 / 姓名" @keydown.enter="search" />
-              <UiSegmented
-                :model-value="statusFilter"
-                :options="statusOptions"
-                size="sm"
-                label="状态筛选"
-                @update:model-value="onStatusChange"
-              />
-              <UiMultiSelect
-                v-if="allRoles.length"
-                :model-value="roleFilter"
-                :options="roleOptions"
-                size="sm"
-                placeholder="按角色筛选"
-                @update:model-value="onRolesChange"
-              />
-              <button class="btn btn--outline btn--sm" type="button" @click="search">
-                <UiIcon name="search" :size="16" class="btn__icon" />搜索
-              </button>
-              <button
-                v-if="can.add.value"
-                class="btn btn--primary btn--sm users__toolbar-main"
-                type="button"
-                @click="openCreate"
-              ><UiIcon name="plus" :size="16" class="btn__icon" />新增用户</button>
-            </div>
-          </template>
-          <!-- 批量条进 #bulk：勾选 > 0 时出现；含系统账号禁整批（后端兜底） -->
+          <!-- 批量条·上份进 #bulk（双批量条是有意设计，2026-12-26 转正）：
+               勾选 > 0 时出现；含系统账号禁整批（后端兜底） -->
           <template #bulk>
             <div v-if="can.toggle.value && selectedKeys.length > 0" class="users__batch">
               <span class="users__batch-count">已选 {{ selectedKeys.length }} 人</span>
@@ -651,7 +627,9 @@ onMounted(async () => {
             </div>
           </template>
 
-        <!-- 批量条：选中 > 0 时出现；勾选含系统账号时禁用（后端整批拒绝） -->
+        <!-- 批量条·下份（双批量条是有意设计，2026-12-26 转正）：渲染在
+             自由区（分页条下方），长列表从上往下勾选后在此操作免回滚；
+             上间距归组件 datatable__foot。勾选含系统账号时禁整批 -->
         <div v-if="can.toggle.value && selectedKeys.length > 0" class="users__batch">
           <span class="users__batch-count">已选 {{ selectedKeys.length }} 人</span>
           <template v-if="!batchBlocked">
@@ -870,9 +848,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.users {
-  padding: var(--space-4) 0 var(--space-6);
-}
 /* 大屏直出的行操作按钮组（中屏走 ⋮ 收纳） */
 .users__row-actions {
   display: inline-flex;
@@ -886,30 +861,22 @@ onMounted(async () => {
   white-space: nowrap;
 }
 /* T 字分割排版：左树右表，竖线代替 gap，随内容贯通到区块底部 */
+.users {
+  /* 通栏筛选行 + 分割区：页面级纵向节奏归列 gap（与 audit 同拍） */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
 .users__split {
   display: grid;
   grid-template-columns: 220px 1fr;
   align-items: stretch;
 }
+/* 分割线已撤（与表框构成双线缝，2026-12-26 拍板）：
+   树与表之间靠两侧 padding 留白分界 */
 .users__tree {
-  border-right: var(--border-width) solid var(--border-subtle);
   padding-right: var(--space-4);
   min-width: 0;
-}
-.users__tree :deep(.field__label) {
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0.04em;
-}
-.users__tree-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.users__tree-count {
-  margin-left: auto;
-  font-size: var(--fs-ui);
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
 }
 .users__main {
   display: flex;

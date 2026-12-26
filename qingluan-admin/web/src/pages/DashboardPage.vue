@@ -81,9 +81,7 @@ function withSuccessText(rows: LoginRow[]) {
 </template>
 
 <style scoped>
-.dashboard {
-  padding: var(--space-4) 0 var(--space-6);
-}
+/* 容器 padding 归壳层（shell__content 四边 48），页面根不再自带 */
 .stack {
   display: grid;
   gap: var(--space-4);

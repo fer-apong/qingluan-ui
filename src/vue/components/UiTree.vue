@@ -2,6 +2,7 @@
   <UiField
     as="group"
     :label="label"
+    :label-sr-only="!labelVisible"
     :hint="hint"
     :error="error"
     :required="required"
@@ -73,6 +74,10 @@ const props = withDefaults(
     items: TreeItem[];
     /** 树的可访问名称。多棵树同页时必须传 */
     label?: string;
+    /** 可见标题（默认 true）。false 时标签转仅读屏可见（u-sr-only）：
+        树常作侧栏过滤器的唯一控件，可见标题冗余；读屏名称不受影响，
+        aria-labelledby 连线不断 */
+    labelVisible?: boolean;
     /** 帮助文字 */
     hint?: string;
     /** 错误文字 */
@@ -109,6 +114,7 @@ const props = withDefaults(
   }>(),
   {
     label: "",
+    labelVisible: true,
     hint: "",
     error: "",
     required: false,
