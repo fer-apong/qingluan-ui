@@ -179,6 +179,15 @@ const activeId = computed(() => {
    详情页（/users/:id 等）不在清单里——父级取其列表页（前缀匹配），
    末段取 route.meta.title。末段用主题色（无 PageHead 后它是页面
    上唯一可见的当前页名）。 */
+/* 内容区滚动侦测：滚动中给 content 挂 data-scrolled（面包屑下缘
+   显影切割）；回顶部即摘。content 是滚动容器本体，scroll 挂它。 */
+const contentRef = ref<HTMLElement | null>(null);
+const contentScrolled = ref(false);
+
+function onContentScroll(): void {
+  contentScrolled.value = (contentRef.value?.scrollTop ?? 0) > 0;
+}
+
 const crumbSegments = computed(() => {
   const matched = NAV_PAGES.find((page) => route.path.startsWith(page.path));
   const segments: { label: string; current: boolean }[] = [];
@@ -320,16 +329,29 @@ onUnmounted(() => {
         </div>
       </header>
 
-      <div class="shell__content">
-        <nav class="shell__crumbbar" aria-label="位置导航">
-          <template v-for="(seg, i) in crumbSegments" :key="`${seg.label}-${i}`">
-            <span v-if="i > 0" class="shell__crumbbar-sep" aria-hidden="true">/</span>
-            <span
-              :class="i === crumbSegments.length - 1 ? 'shell__crumbbar-current' : 'shell__crumbbar-item'"
-            >{{ seg.label }}</span>
-          </template>
-        </nav>
-        <router-view />
+      <nav
+        class="shell__crumbbar"
+        :class="{ 'shell__crumbbar--scrolled': contentScrolled }"
+        aria-label="位置导航"
+      >
+        <template v-for="(seg, i) in crumbSegments" :key="`${seg.label}-${i}`">
+          <span v-if="i > 0" class="shell__crumbbar-sep" aria-hidden="true">/</span>
+          <span
+            :class="i === crumbSegments.length - 1 ? 'shell__crumbbar-current' : 'shell__crumbbar-item'"
+          >{{ seg.label }}</span>
+        </template>
+      </nav>
+
+      <div
+        ref="contentRef"
+        class="shell__content"
+        @scroll="onContentScroll"
+      >
+        <router-view v-slot="{ Component }">
+          <transition name="page" mode="out-in">
+            <component :is="Component" />
+          </transition>
+        </router-view>
       </div>
     </div>
   </div>
@@ -412,7 +434,7 @@ onUnmounted(() => {
   align-items: center;
   gap: var(--space-3);
   height: var(--topbar-h);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-8);
 }
 /* 全局搜索（伪输入框）：点击展开命令面板。<1024 收缩为 icon 钮。 */
 .shell__searchbox {
@@ -449,12 +471,24 @@ onUnmounted(() => {
 /* 面包屑行：内容流第一行，随内容滚动（无 sticky——骨架/过渡动效
    不与永驻条叠层）；末节 = 当前页名，主题色。与内容的分界靠
    margin-bottom 大留白，无边框无底色（纯留白分区）。 */
+/* 面包屑行 = 内容区的 head 容器（共用容器，非独立 sticky 条）：
+   独立固定行（在滚动容器外，天然不随滚）、左右到边、下缘余量投影
+   挂整行（切割视觉满宽，不露缝）。切换钮浮层问题随之消失——
+   面包屑行在顶栏之下的独立行，无层叠交集。 */
 .shell__crumbbar {
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  padding: 0 var(--space-8) var(--space-4);
+  background-color: var(--surface-page, inherit);
   font-size: var(--fs-ui);
   color: var(--text-secondary);
+}
+
+/* 内容滚动中：下缘投影显影（切割视觉），滚回顶部即摘 */
+.shell__crumbbar--scrolled {
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
 }
 
 .shell__crumbbar-sep {
@@ -485,12 +519,9 @@ onUnmounted(() => {
 .shell__content {
   flex: 1;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-6);
+  padding: 0 var(--space-8) var(--space-8);
   /* 排宽：container-type 写在滚动容器上，容器查询靠它。侧栏展开/收起
      改写的是内容区宽（容器），不是视口，所以用容器查询而不是媒体查询。
      ⚠️ 2026-12-24 维护者裁定：撤掉 max-width + margin-inline auto

@@ -2828,8 +2828,8 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 }
 
 /* ---- 页面过渡（Vue transition name="page"，使用方壳层引用）----
-   退场下滑+淡出、入场从下上滑+淡入——同向流动像翻页，不引入方向
-   二义。mode="out-in" 由使用方指定；时长/缓动/位移全走令牌。
+   离场纯淡出（快速让位，不撑瞬态滚动条）、入场从下上滑+淡入。
+   mode="out-in" 由使用方指定；时长/缓动全走令牌。
    reduced-motion 直通（瞬时切换）。 */
 .page-enter-active {
   transition: opacity var(--motion-page-in), transform var(--motion-page-in);
@@ -2845,8 +2845,9 @@ td.no, td .no, span.no { color: var(--color-error-text); font-weight: var(--fw-s
 }
 
 .page-leave-to {
+  /* 离场纯淡出：位移会让旧页面在离场瞬间撑出 html 瞬态滚动条
+     （与内容区滚动条并存 = 双滚动条，用户走查实锤）；离场只淡出。 */
   opacity: 0;
-  transform: translateY(var(--motion-page-shift));
 }
 
 @media (prefers-reduced-motion: reduce) {
