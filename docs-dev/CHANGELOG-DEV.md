@@ -9777,3 +9777,35 @@ sticky 版三破绽（用户走查红框）：左右缩进 32px 不满宽（两�
 ### pad 态定调（业界调研实锚）
 
 后台表格移动端正解 = 桌面优先横滚兜底（shadcn-admin 本地源码 `max-md:sticky` 只钉勾选+姓名 + 若依/Element/AntD 全线横滚无卡片变换；Vuetify/Quasar 卡片化是显式可选能力；Atlassian/Material 主张移动重设计页面）。admin 业务列表显式 `responsive="scroll"`，不随 <10 行阈值漂卡片。
+
+## 2026-12-26 · admin 壳层批二（双滚动条根治/页面动效摘除/四边 48/面包屑并入顶栏）→ admin/v0.5.4
+
+依据存档：无新决策（维护者五项走查拍板 + 四项确认）
+
+### 双滚动条根治（持续态第二病灶，与动画无关）
+
+- 真凶 = 框架 `.u-sr-only`（position:absolute，utilities.css 标准写法）在 UiPagination「每页条数」（UiPagination.vue:38）等处的实例：`shell__content` 为 static 时其包含块落到文档级，**逃逸内容区裁剪**，静态位置把文档撑到 1221px（视口 720）→ 根级滚动条与内容区滚动条并存（走查图1实锚，修前根可滚 501px 实测）。v3.19.6 修的「离场位移瞬态滚动条」是另一回事——彼条与动画相关，本条持续态与动画无关，勿混记账。
+- **修复 = `shell__content` 加 `position: relative` 一行**：内容区成为 absolute 后代的包含块，裁剪闭合；每个带分页的列表页（audit/users/roles/messages）及 Steps/Countdown 等其他 sr-only 使用者一并受益。
+- 修后实锚：文档 720 = 视口、根滚动 0、全页唯一滚动容器 shell__content。
+- **候选留裁定（未动）**：框架给 `.u-sr-only` 加 `top:0; left:0` 钉到包含块左上，根治此类逃逸、全体使用方受益——走出号链。
+
+### 页面动效摘除（维护者拍板）
+
+- `<transition name="page" mode="out-in">` 摘除 → 裸 `<router-view />`（ShellLayout）。框架 `.page-*` 约定类与令牌保留（文档站演示岛不受影响），admin 侧无需框架出号；「时长加到 300ms」诉求随之注销（原全程 120+180 已是 300ms）。
+
+### 内容区 padding 收归壳层（四边 48）
+
+- `shell__content` padding = `var(--space-12)`（48 四边）；topbar 行与面包屑行左右同步 48——三线齐缘实测（侧栏右缘 220，搜索框/面包屑/内容首块全落 268）。
+- 九页清根容器 padding：audit/dashboard/roles/profile/user-detail/roleperm/placeholder/messages/users（原各页 16/24、四边16、32 混用不一，收敛后根零 padding、壳层单一出处）；LoginPage 独立布局不动。
+- <640 档维持 12/16/20；顺手把窄屏 topbar 行/面包屑行（原恒 32）与 content（12/16）的错位一并收敛到 16。
+
+### 面包屑并入顶栏（header 两行制）
+
+- 第一行搜索+工具钮（--topbar-h 高度带不变），第二行位置导航（末节主题色保留）；滚动投影信号从面包屑行迁 header 下缘（滚动显影/回顶摘除实测）。
+- 与 12-25 批一「面包屑独立行」裁定的关系：**非翻案**——sticky 三破绽的解法本就是移出滚动容器，并入 header 后仍在滚动容器外，天然不随滚；纯 DOM 归组变化。
+
+### 复验
+
+- admin build 绿 2.27s；根 check EXIT=0（开场与收尾各一次）；浏览器走查：登录→audit→切 users 全绿（单滚动条/48/对齐/阴影显影与摘除/无过渡类残留），截图目检。
+- 环境插曲：dev server 与后端中途掉线（非本轮所致），start-demo.cmd + npm run dev 后台拉起后继续。
+- 发版：单提交并快照（§7 顺序），注解 tag `admin/v0.5.4`，push origin main --follow-tags。公开导出链（export-public.mjs 双远端）随下次框架出号一并走。

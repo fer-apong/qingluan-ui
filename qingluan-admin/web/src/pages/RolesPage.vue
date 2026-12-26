@@ -261,9 +261,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.roles {
-  padding: var(--space-4) 0 var(--space-6);
-}
 /* 大屏直出的行操作按钮组（中屏走 ⋮ 收纳，与用户管理同款） */
 .roles__row-actions {
   display: inline-flex;

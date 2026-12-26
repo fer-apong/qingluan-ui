@@ -240,7 +240,6 @@ onMounted(async () => {
 <style scoped>
 /* Payload 分区块：块内紧凑、块间留白 + 细线；小标题次要色 */
 .profile {
-  padding: var(--space-4) 0 var(--space-6);
   max-width: 720px;
 }
 .profile__block {

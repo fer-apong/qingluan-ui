@@ -207,11 +207,11 @@ onMounted(async () => {
 
 <style scoped>
 .audit {
-  /* 三级间距制 L3：块间节奏走容器 gap，不用 margin */
+  /* 三级间距制 L3：块间节奏走容器 gap，不用 margin。容器 padding
+     归壳层（shell__content 四边 48），页面根不再自带。 */
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-4) 0 var(--space-6);
 }
 /* 翻页条两段式：总数居左、控件居右（四页统一口径） */
 .audit__pager {

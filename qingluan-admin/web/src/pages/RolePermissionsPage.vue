@@ -356,7 +356,6 @@ async function save(): Promise<void> {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: var(--space-4) var(--space-4) 0;
 }
 .roleperm__head {
   flex: none;

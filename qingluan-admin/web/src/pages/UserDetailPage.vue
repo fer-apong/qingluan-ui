@@ -213,7 +213,6 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  padding: var(--space-4) 0 var(--space-6);
   max-width: 840px;
 }
 .user-detail__empty {
