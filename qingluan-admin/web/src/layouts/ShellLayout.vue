@@ -434,7 +434,7 @@ onUnmounted(() => {
   align-items: center;
   gap: var(--space-3);
   height: var(--topbar-h);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-8);
 }
 /* 全局搜索（伪输入框）：点击展开命令面板。<1024 收缩为 icon 钮。 */
 .shell__searchbox {
@@ -480,7 +480,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0 var(--space-6) var(--space-4);
+  padding: 0 var(--space-8) var(--space-4);
   background-color: var(--surface-page, inherit);
   font-size: var(--fs-ui);
   color: var(--text-secondary);
@@ -521,7 +521,7 @@ onUnmounted(() => {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 var(--space-6) var(--space-6);
+  padding: 0 var(--space-8) var(--space-8);
   /* 排宽：container-type 写在滚动容器上，容器查询靠它。侧栏展开/收起
      改写的是内容区宽（容器），不是视口，所以用容器查询而不是媒体查询。
      ⚠️ 2026-12-24 维护者裁定：撤掉 max-width + margin-inline auto
