@@ -1,6 +1,6 @@
 {
   "stats": {
-    "total": 868
+    "total": 873
   },
   "groups": [
     {
@@ -2907,6 +2907,13 @@
           "file": "components.css"
         },
         {
+          "name": "table-skel",
+          "selector": ".table-skel",
+          "kind": "组件",
+          "note": "加载骨架行（UiDataTable loading）：块占满格高，宽 70% 留呼吸。骨架行 aria-hidden（读屏听 role=status 的「加载中」由使用方标注）。",
+          "file": "components.css"
+        },
+        {
           "name": "datatable--overflow-right",
           "selector": ".datatable--overflow-right .table__cell--fixed-left",
           "kind": "组件",
@@ -3135,6 +3142,34 @@
           "selector": ".collapse__content",
           "kind": "组件",
           "note": "⚠️ 这三层缺一不可，每一层只做一件事：.collapse__panel 外层网格，0fr ↔ 1fr .collapse__body 被压扁的那层：overflow: hidden + min-height: 0 .collapse__content 内容本体：padding 在这里⚠️ padding 绝不能和 overflow: hidden 写在同一层。0fr 的最小尺寸是「内容的最小内容尺寸」，而 padding 不可压缩 —— 实测把 padding-bottom 放在有 overflow 的那层，收起后 grid 轨道仍是 16px（正好等于 padding），内容并没有被藏起来。拆成三层后 padding 属于最内层，被外层整体裁掉。",
+          "file": "components.css"
+        },
+        {
+          "name": "page-enter-active",
+          "selector": ".page-enter-active",
+          "kind": "组件",
+          "note": "页面过渡（Vue transition name=\"page\"，使用方壳层引用）退场下滑+淡出、入场从下上滑+淡入——同向流动像翻页，不引入方向二义。mode=\"out-in\" 由使用方指定；时长/缓动/位移全走令牌。reduced-motion 直通（瞬时切换）。",
+          "file": "components.css"
+        },
+        {
+          "name": "page-leave-active",
+          "selector": ".page-leave-active",
+          "kind": "组件",
+          "note": "页面过渡（Vue transition name=\"page\"，使用方壳层引用）退场下滑+淡出、入场从下上滑+淡入——同向流动像翻页，不引入方向二义。mode=\"out-in\" 由使用方指定；时长/缓动/位移全走令牌。reduced-motion 直通（瞬时切换）。",
+          "file": "components.css"
+        },
+        {
+          "name": "page-enter-from",
+          "selector": ".page-enter-from",
+          "kind": "组件",
+          "note": "页面过渡（Vue transition name=\"page\"，使用方壳层引用）退场下滑+淡出、入场从下上滑+淡入——同向流动像翻页，不引入方向二义。mode=\"out-in\" 由使用方指定；时长/缓动/位移全走令牌。reduced-motion 直通（瞬时切换）。",
+          "file": "components.css"
+        },
+        {
+          "name": "page-leave-to",
+          "selector": ".page-leave-to",
+          "kind": "组件",
+          "note": "页面过渡（Vue transition name=\"page\"，使用方壳层引用）退场下滑+淡出、入场从下上滑+淡入——同向流动像翻页，不引入方向二义。mode=\"out-in\" 由使用方指定；时长/缓动/位移全走令牌。reduced-motion 直通（瞬时切换）。",
           "file": "components.css"
         },
         {

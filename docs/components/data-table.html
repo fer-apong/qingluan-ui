@@ -242,6 +242,7 @@ const columns: DataTableColumn[] = [
   &lt;/UiDataTable&gt;
 &lt;/template&gt;</pre></div></div>
 <p class="sub">没有横向溢出时固定列与普通列视觉一致——sticky 自然退化。</p>
+<p class="sub"><b>加载骨架（<code>loading</code>）</b>：传 <code>:loading=&quot;true&quot;</code> 时表体渲染 5 行骨架（列与表头对齐，块宽 70%），数据到达自动换出。防闪烁由使用方控制：延迟 300ms 再置 true——快网直出内容，骨架一闪而过反而难看。</p>
 <p class="sub"><b>窄容器钉列降级（<code>pin</code>）</b>：双端钉会把中间滚动窗挤成一条缝。列定义加 <code>pin: &quot;always&quot;</code> 的固定列在任何容器宽度下都钉（勾选列恒钉内置）；未标 <code>pin</code> 的固定列默认窄容器（&lt; 700px）<b>跟随滚动</b>——只留身份列钉住，其余让位给内容。退场时底色、分界线一并消失，不做半个钉。阈值按表格容器宽计算，与视口无关（侧栏/树吃掉的宽度已计入）。</p>
 <p class="sub"><b>分界线与滚动阴影</b>：固定列边缘的 1px 分界线与 3px 阴影都只在<b>该侧真有内容被挡住</b>时显示（横滚到最左/最右时消失）——宽屏摊满无滚动时干干净净，不再有恒显竖线。</p>
 <p class="sub"><b>表宽行为</b>（无视口档位，由内容决定）：表格 <code>width: 100%</code> 摊满容器，余量按各列内容比例分摊；容器窄于 Σ列宽（各列 <code>width</code> 之和）时，表格保持 Σ宽并出横向滚动，固定列钉在可视边缘。<code>width</code> 的语义因此是<b>该列的最小宽度</b>：任何挤压下列宽不小于它，超出部分表溢出而不是列变形——序号、状态、操作这类不可折行列给它足够 width 即可。</p>

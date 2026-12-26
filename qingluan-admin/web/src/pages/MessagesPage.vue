@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import {
-  UiCountBadge, UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPageHead, UiPagination, UiSegmented, UiTextarea, UiTree, useToast,
+  UiCountBadge, UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPagination, UiSegmented, UiTextarea, UiTree, useToast,
 } from "ui-standards";
 import type { TreeItem } from "ui-standards";
 import { api } from "@/api/client";
@@ -388,16 +388,14 @@ onMounted(() => {
 
 <template>
   <main class="messages">
-    <UiPageHead fluid dense title="站内信">
-      <template #actions>
-        <button
-          v-if="canSend"
-          class="btn btn--primary"
-          type="button"
-          @click="openSend"
-        ><UiIcon name="send" :size="16" class="btn__icon" />写消息</button>
-      </template>
-    </UiPageHead>
+    <div class="messages__pagebar row row--end">
+      <button
+        v-if="canSend"
+        class="btn btn--primary"
+        type="button"
+        @click="openSend"
+      ><UiIcon name="send" :size="16" class="btn__icon" />写消息</button>
+    </div>
 
     <div class="messages__tabs">
       <UiSegmented
@@ -892,4 +890,10 @@ onMounted(() => {
 .drawer__body:has(.messages__picker) {
   padding-bottom: 0;
 }
+/* 页首行（PageHead 下线后的操作行）：主操作钮推右 */
+.messages__pagebar {
+  display: flex;
+  justify-content: flex-end;
+}
+
 </style>

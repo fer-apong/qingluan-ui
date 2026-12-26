@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   UiBadge, UiDataTable, UiDrawer, UiEmpty, UiIconButton, UiIcon, UiInput, UiModal,
-  UiMultiSelect, UiPageHead, UiPagination, UiPopover, UiSegmented, UiTree, useToast,
+  UiMultiSelect, UiPagination, UiPopover, UiSegmented, UiSkeleton, UiTree, useToast,
 } from "ui-standards";
 import type { DataTableColumn, MultiSelectOption, PopoverEntry, TreeItem, TreeKey } from "ui-standards";
 import { api, ApiError } from "@/api/client";
@@ -115,6 +115,18 @@ const expandedIds = ref<TreeKey[]>([]);
 const rows = ref<UserRow[]>([]);
 const total = ref(0);
 const loading = ref(false);
+/* 骨架延迟显形：快于 300ms 的加载直接出内容（骨架一闪而过很难看）；
+   慢网 300ms 后骨架顶上。 */
+const skeletonShown = ref(false);
+let skeletonTimer: number | undefined;
+watch(loading, (v) => {
+  window.clearTimeout(skeletonTimer);
+  if (v) {
+    skeletonTimer = window.setTimeout(() => (skeletonShown.value = true), 300);
+  } else {
+    skeletonShown.value = false;
+  }
+}, { immediate: true });
 const message = ref("");
 
 /* 关键词的输入草稿：URL 只存「已提交」的词（回车 / 点搜索才落 URL），
@@ -545,22 +557,12 @@ onMounted(async () => {
 
 <template>
   <main class="users">
-    <UiPageHead fluid dense title="用户管理">
-      <template #actions>
-        <button
-          v-if="can.add.value"
-          class="btn btn--primary"
-          type="button"
-          @click="openCreate"
-        ><UiIcon name="plus" :size="16" class="btn__icon" />新增用户</button>
-      </template>
-    </UiPageHead>
-
     <!-- T 字分割排版（同站内信选人区定版口径）：左树右表之间竖分割线
          贯通到区块底部；树不再套卡片框，栏头小标题充当左栏头 -->
     <div class="users__split">
       <aside class="users__tree">
-        <UiTree
+        <UiSkeleton v-if="skeletonShown" preset="list" :rows="5" aria-label="组织架构加载中" />
+        <UiTree v-else
           :items="treeData"
           :selected="selectedDept"
           v-model:expanded="expandedIds"
@@ -580,7 +582,14 @@ onMounted(async () => {
       </aside>
 
       <section class="users__main">
+        <UiSkeleton
+          v-if="skeletonShown"
+          preset="list"
+          :rows="6"
+          aria-label="用户列表加载中"
+        />
         <UiDataTable
+          v-else
           framed
           caption="用户列表"
           :columns="columns"
@@ -615,6 +624,12 @@ onMounted(async () => {
               <button class="btn btn--outline btn--sm" type="button" @click="search">
                 <UiIcon name="search" :size="16" class="btn__icon" />搜索
               </button>
+              <button
+                v-if="can.add.value"
+                class="btn btn--primary btn--sm users__toolbar-main"
+                type="button"
+                @click="openCreate"
+              ><UiIcon name="plus" :size="16" class="btn__icon" />新增用户</button>
             </div>
           </template>
           <!-- 批量条进 #bulk：勾选 > 0 时出现；含系统账号禁整批（后端兜底） -->
@@ -908,6 +923,11 @@ onMounted(async () => {
   gap: var(--space-3);
   align-items: center;
   flex-wrap: wrap;
+}
+
+/* 主操作钮推行尾（操作按钮靠右取向） */
+.users__toolbar-main {
+  margin-left: auto;
 }
 .users__toolbar :deep(.input) {
   max-width: 220px;

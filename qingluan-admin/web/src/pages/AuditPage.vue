@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { UiBadge, UiDataTable, UiIcon, UiInput, UiPageHead, UiPagination, UiSegmented, UiTabs } from "ui-standards";
+import { UiBadge, UiDataTable, UiIcon, UiInput, UiPagination, UiSegmented, UiTabs } from "ui-standards";
 import type { DataTableColumn } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
@@ -134,23 +134,6 @@ onMounted(async () => {
 
 <template>
   <main class="audit">
-    <UiPageHead
-      fluid
-      dense
-      title="审计"
-      lead="登录与授权变更双记录；只增不改不删，支持 CSV 导出备份。"
-    >
-      <template #actions>
-        <button
-          v-if="canExport"
-          class="btn btn--outline"
-          type="button"
-          :disabled="exporting"
-          @click="exportCsv"
-        ><UiIcon name="download" :size="16" class="btn__icon" />{{ exporting ? "导出中…" : "导出 CSV" }}</button>
-      </template>
-    </UiPageHead>
-
     <div class="audit__toolbar">
       <UiTabs
         v-model="tab"
@@ -176,6 +159,13 @@ onMounted(async () => {
         @update:model-value="search"
       />
       <button class="btn btn--outline" type="button" @click="search">搜索</button>
+      <button
+        v-if="canExport"
+        class="btn btn--outline audit__export"
+        type="button"
+        :disabled="exporting"
+        @click="exportCsv"
+      ><UiIcon name="download" :size="16" class="btn__icon" />{{ exporting ? "导出中…" : "导出 CSV" }}</button>
     </div>
 
     <p v-if="message" class="audit__message">{{ message }}</p>
@@ -244,6 +234,11 @@ onMounted(async () => {
   align-items: flex-start;
   gap: var(--space-3);
   flex-wrap: wrap;
+}
+
+/* 导出钮推行尾（操作按钮靠右取向） */
+.audit__export {
+  margin-left: auto;
 }
 .audit__filters :deep(.input) {
   max-width: 260px;

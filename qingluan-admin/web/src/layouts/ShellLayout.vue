@@ -144,7 +144,6 @@ function onGlobalKeydown(event: KeyboardEvent): void {
   paletteOpen.value = !paletteOpen.value;
 }
 /* 顶栏形态开关经侧栏 ref 调 toggleMode（响应式回写在组件内） */
-const sideNavRef = ref<{ toggleMode: () => void } | null>(null);
 let pollTimer: ReturnType<typeof setInterval> | null = null;
 
 const groups = computed<SideNavGroup[]>(() => {
@@ -176,9 +175,23 @@ const activeId = computed(() => {
   return matched?.path ?? "";
 });
 
-const crumb = computed(() => {
+/* 面包屑段：分组 → 页面（→ 详情）。nav.config 单源推导；
+   详情页（/users/:id 等）不在清单里——父级取其列表页（前缀匹配），
+   末段取 route.meta.title。末段用主题色（无 PageHead 后它是页面
+   上唯一可见的当前页名）。 */
+const crumbSegments = computed(() => {
   const matched = NAV_PAGES.find((page) => route.path.startsWith(page.path));
-  return matched?.title ?? (route.meta.title as string | undefined) ?? "";
+  const segments: { label: string; current: boolean }[] = [];
+  const groupTitle = matched?.group
+    ? NAV_GROUPS.find((g) => g.id === matched.group)?.title
+    : null;
+  if (groupTitle) segments.push({ label: groupTitle, current: false });
+  if (matched) segments.push({ label: matched.title, current: route.path === matched.path });
+  if (route.path !== matched?.path) {
+    const detailTitle = route.meta.title as string | undefined;
+    if (detailTitle) segments.push({ label: detailTitle, current: true });
+  }
+  return segments;
 });
 
 function onNavigate(item: SideNavItem) {
@@ -227,13 +240,12 @@ onUnmounted(() => {
     <RouteProgress />
     <div class="shell__nav">
       <UiSideNav
-        ref="sideNavRef"
         :groups="groups"
         :active-id="activeId"
         responsive
         storage-key="ui-admin-sidenav-mode"
         :drawer-open="drawerOpen"
-        :show-mode-toggle="false"
+        show-mode-toggle
         label="主导航"
         @navigate="onNavigate"
         @update:mode="mode = $event"
@@ -271,9 +283,8 @@ onUnmounted(() => {
 
     <div class="shell__main">
       <header class="shell__topbar">
-        <!-- 形态开关常驻左段（Payload 布局）：宽档经侧栏 ref 调
-             toggleMode（响应式回写在组件内），抽屉档换抽屉把手；
-             侧栏内按钮关闭（show-mode-toggle=false），开关只此一处 -->
+        <!-- 抽屉态把手：关着的抽屉没有「底部」，把手只能在外（宽/mini
+             档的开关已下移侧栏底部，show-mode-toggle 重开） -->
         <button
           v-if="mode === 'drawer'"
           type="button"
@@ -283,32 +294,19 @@ onUnmounted(() => {
         >
           <UiIcon name="menu-2" :size="20" />
         </button>
+        <!-- 全局搜索（命令面板触发器）：左段伪输入框形态（参考站
+             shadcn-admin 顶栏），点击展开命令面板；<1024 收缩为 icon -->
         <button
-          v-else
           type="button"
-          class="icon-btn icon-btn--sm"
-          :aria-label="mode === 'mini' ? '展开导航' : '收起导航'"
-          @click="sideNavRef?.toggleMode()"
+          class="shell__searchbox"
+          aria-label="搜索（Ctrl+K）"
+          @click="paletteOpen = true"
         >
-          <UiIcon
-            :name="mode === 'mini' ? 'layout-sidebar-left-expand' : 'layout-sidebar-left-collapse'"
-            :size="20"
-          />
+          <UiIcon name="search" :size="16" />
+          <span class="shell__searchbox-text">搜索…</span>
+          <kbd class="shell__search-kbd">⌘K</kbd>
         </button>
-        <span class="shell__crumb">{{ crumb }}</span>
         <div class="shell__tools">
-          <!-- 命令面板触发钮（2026-12-24 形态裁定：面包屑右侧、
-               铃铛左侧；钮上带 kbd 小样） -->
-          <button
-            type="button"
-            class="icon-btn icon-btn--sm shell__search"
-            aria-label="搜索（Ctrl+K）"
-            title="搜索（Ctrl+K）"
-            @click="paletteOpen = true"
-          >
-            <UiIcon name="search" :size="20" />
-            <kbd class="shell__search-kbd">⌘K</kbd>
-          </button>
           <span class="shell__bell-wrap">
             <UiIconButton icon="bell" label="站内信" @click="router.push('/messages')" />
             <span v-if="unread > 0" class="shell__unread">
@@ -323,6 +321,14 @@ onUnmounted(() => {
       </header>
 
       <div class="shell__content">
+        <nav class="shell__crumbbar" aria-label="位置导航">
+          <template v-for="(seg, i) in crumbSegments" :key="`${seg.label}-${i}`">
+            <span v-if="i > 0" class="shell__crumbbar-sep" aria-hidden="true">/</span>
+            <span
+              :class="i === crumbSegments.length - 1 ? 'shell__crumbbar-current' : 'shell__crumbbar-item'"
+            >{{ seg.label }}</span>
+          </template>
+        </nav>
         <router-view />
       </div>
     </div>
@@ -408,13 +414,55 @@ onUnmounted(() => {
   height: var(--topbar-h);
   padding: 0 var(--space-4);
 }
-.shell__crumb {
+/* 全局搜索（伪输入框）：点击展开命令面板。<1024 收缩为 icon 钮。 */
+.shell__searchbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 240px;
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.shell__searchbox:hover {
+  border-color: var(--border-strong, var(--border-subtle));
+}
+
+.shell__searchbox:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.shell__searchbox-text {
   font-size: var(--fs-ui);
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+}
+
+.shell__searchbox .shell__search-kbd {
+  margin-left: auto;
+}
+
+/* 面包屑行：内容流第一行，随内容滚动（无 sticky——骨架/过渡动效
+   不与永驻条叠层）；末节 = 当前页名，主题色。与内容的分界靠
+   margin-bottom 大留白，无边框无底色（纯留白分区）。 */
+.shell__crumbbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+}
+
+.shell__crumbbar-sep {
+  color: var(--text-tertiary, var(--text-secondary));
+}
+
+.shell__crumbbar-current {
+  color: var(--text-brand);
 }
 .shell__tools {
   margin-left: auto;
@@ -437,9 +485,12 @@ onUnmounted(() => {
 .shell__content {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-4) var(--space-5) var(--space-6);
+  padding: var(--space-6);
   /* 排宽：container-type 写在滚动容器上，容器查询靠它。侧栏展开/收起
      改写的是内容区宽（容器），不是视口，所以用容器查询而不是媒体查询。
      ⚠️ 2026-12-24 维护者裁定：撤掉 max-width + margin-inline auto
@@ -500,14 +551,7 @@ onUnmounted(() => {
 }
 
 /* ---------- 命令面板触发钮（⌘K）----------
-   icon-btn 上带 kbd 小样。泡体内的 kbd 小样随 UiTooltip 批次归了
-   组件；这是按钮内的独立小样，尺寸自适配 icon-btn--sm。 */
-.shell__search {
-  width: auto;
-  gap: var(--space-2);
-  padding-inline: var(--space-2);
-}
-
+   伪输入框形态（shell__searchbox）：kbd 小样右置。 */
 .shell__search-kbd {
   padding: 3px 4px;
   border: 1px solid var(--border-subtle);
@@ -517,5 +561,19 @@ onUnmounted(() => {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 10px;
   line-height: 1;
+}
+
+/* <1024：占位文字与 kbd 藏起，收缩为 icon 钮 */
+@media (max-width: 1023.98px) {
+  .shell__searchbox {
+    width: 32px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .shell__searchbox-text,
+  .shell__searchbox .shell__search-kbd {
+    display: none;
+  }
 }
 </style>

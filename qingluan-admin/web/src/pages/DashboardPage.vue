@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { UiCard, UiDataTable, UiDescList, UiPageHead } from "ui-standards";
+import { UiCard, UiDataTable, UiDescList } from "ui-standards";
 import type { DescItem } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 
 /** 工作台（面板型）：平台事实速览。审计块 / 参数速览由后端按权限裁剪。
-    页头走 UiPageHead fluid（v3.11.0 换回——导出链核实无断，
-    旧「原生元素渲染」现象与 types 死指针同源，钉新号后消失）。 */
+    PageHead 已随 2026-12-25 布局裁定下线（面包屑行承担页面位置，
+    速览卡片直接开始）。 */
 const auth = useAuthStore();
 
 interface LoginRow {
@@ -60,13 +60,6 @@ function withSuccessText(rows: LoginRow[]) {
 
 <template>
   <main class="dashboard">
-    <UiPageHead
-      fluid
-      dense
-      title="工作台"
-      :lead="`账号 ${summary?.counts.users ?? 0} 个，角色 ${summary?.counts.roles ?? 0} 个，部门 ${summary?.counts.depts ?? 0} 个。`"
-    />
-
     <div class="dashboard stack">
       <UiCard v-if="summary && summary.recentLogins.length" title="最近登录">
         <UiDataTable

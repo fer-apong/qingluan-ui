@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import {
   UiBadge, UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal,
-  UiPageHead, UiPagination, UiPopover, useToast,
+  UiPagination, UiPopover, useToast,
 } from "ui-standards";
 import type { DataTableColumn } from "ui-standards";
 import { api } from "@/api/client";
@@ -158,17 +158,6 @@ onMounted(async () => {
 
 <template>
   <main class="roles">
-    <UiPageHead fluid dense title="角色管理">
-      <template #actions>
-        <button
-          v-if="can.add.value"
-          class="btn btn--primary"
-          type="button"
-          @click="openCreate"
-        ><UiIcon name="plus" :size="16" class="btn__icon" />新增角色</button>
-      </template>
-    </UiPageHead>
-
     <UiDataTable
       caption="角色列表"
       :columns="columns"
@@ -177,6 +166,16 @@ onMounted(async () => {
       :loading="loading"
       framed
     >
+      <template #toolbar>
+        <div class="roles__toolbar">
+          <button
+            v-if="can.add.value"
+            class="btn btn--primary btn--sm roles__toolbar-main"
+            type="button"
+            @click="openCreate"
+          ><UiIcon name="plus" :size="16" class="btn__icon" />新增角色</button>
+        </div>
+      </template>
       <template #cell-permSummary="{ row }">
         {{ asRow(row).permissions.length }} 个权限点
       </template>
@@ -289,5 +288,14 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+.roles__toolbar {
+  display: flex;
+  align-items: center;
+}
+
+/* 主操作钮推行尾（操作按钮靠右取向） */
+.roles__toolbar-main {
+  margin-left: auto;
 }
 </style>

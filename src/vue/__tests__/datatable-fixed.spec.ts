@@ -213,6 +213,21 @@ describe("UiDataTable 固定列", () => {
     expect(style.left).toBe("");
   });
 
+  it("loading：表体换骨架行（列数随 columns、宽随 colStyle 变量）", () => {
+    const wrapper = mountTable({ loading: true });
+    const skelRows = wrapper.findAll("tbody tr");
+    expect(skelRows.length).toBe(5);
+    /* 每行格数 = 列数（4 列），格内是 .skeleton 块 */
+    expect(skelRows[0]!.findAll(".skeleton").length).toBe(4);
+    expect(wrapper.find("tbody .skeleton").classes()).toContain("table-skel");
+  });
+
+  it("loading=false（默认）：真数据行渲染、无骨架", () => {
+    const wrapper = mountTable();
+    expect(wrapper.findAll("tbody tr").length).toBe(2);
+    expect(wrapper.find("tbody .skeleton").exists()).toBe(false);
+  });
+
   it("样式表合同：窄容器退场 + 分界线并入余量条件", async () => {
     const { readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");
