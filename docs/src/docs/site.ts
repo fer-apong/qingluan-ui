@@ -23,7 +23,7 @@ export interface NavLink {
    check-version.mjs 用 /v(\d+\.\d+\.\d+)/ 提取比对，裸值会判不一致；
    消费点（DocsSidebar title/ver）直接引用、**不得再加 v**，否则
    渲染「vv3.15.1」（2026-12-23 走查实锤）。 */
-export const VERSION = "v3.19.5 · 2026-12-25";
+export const VERSION = "v3.19.6 · 2026-12-25";
 
 /** 总览即「开始使用」—— 定位、环境、接入、分发都在这一页。 */
 export const HOME: NavLink = {
