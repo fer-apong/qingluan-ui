@@ -9832,3 +9832,25 @@ sticky 版三破绽（用户走查红框）：左右缩进 32px 不满宽（两�
 ### 版本点位与发版
 
 - **3.20.0**（次版本：新增 prop = 使用方可见新能力）。点位九处：package.json/lock、site.ts（带日期）、README、ARCHITECTURE、docs/index.html ×3、starter/package.json（check-version 抓漏一处）、dist-package（build:package 重跑）。类名索引与组件页重生成（CSS 改动后 build-class-index 是必须步骤，首跑抓红）。check:all 全绿后发版。
+
+## 2026-12-26 · admin 批三（users 页四项调整 + roleperm 对齐两层制）→ admin/v0.5.5
+
+依据存档：无新决策（走查七项拍板 + 讨论轮客观核验，1a/7A/A 底/双批量条转正均维护者裁定）
+
+### users 页四项（3/5/6 + 批量条转正）
+
+- **树减法**：去图标（#node 插槽整删——同种建筑图标零信息量，层级由缩进表达）、去人数（headcount/totalCount 死代码随删）、去可见标题（`label-visible="false"`，框架新 prop）。
+- **分割线撤**：`.users__tree` 去 border-right——竖线与表格框是双线缝；树与表之间靠两侧 padding 留白分界（16+16）。
+- **筛选行通栏**：`.users__toolbar` 从 DataTable `#toolbar` 插槽移到页面级（树与表之上），新增用户居右；页面根改 flex 列 gap=space-4（与 audit 筛选行同拍）。
+- **双批量条转正**：上份 #bulk / 下份自由区，是有意设计（长列表从上往下勾选后免回滚操作）——两处补注释防未来误删；下份间距归框架 `datatable__foot`（本轮框架批）。
+
+### roleperm 对齐两层制
+
+- 角色权限树的行内容是自定义插槽标签（`.roleperm__node-label`，页面自上灰色），不吃框架 `.tree__label` 选中规则——底色移除后选中态几乎不可见。页面补 `:deep(.tree__row--selected .roleperm__node-label)` 品牌色 + medium（admin 本地，自定义插槽标签的选中色由页面对齐是两层制的边界约定）。
+
+### 验收与发版
+
+- 换钉三步程序全过且**三层首次对齐**（spec v3.20.0 = 导出 tag v3.20.0 = node_modules 实装 3.20.0；v3.19.7 的 tag/实装错位不再重演）。
+- 浏览器走查：users 通栏/树/两层选中/无分割线/双批量条 12-12 间距全绿 + 截图；roleperm 选中品牌色生效；站内信抽屉选人树勾选行白勾在无底选中色下可读。
+- 环境坑一笔：换钉后 Vite 预构建缓存（.vite）不清会导致 dev server 继续供旧包——且旧 server 进程未被 TaskStop 杀净、占着 5174 让新 server 漂到 5175（「Port in use」日志是唯一线索）。**换钉后必须：杀净旧进程 + 清 .vite + 重启 + 核对端口号**。
+- 发版：admin/v0.5.5 注解 tag，push origin。公开导出链随下次框架出号一并走。

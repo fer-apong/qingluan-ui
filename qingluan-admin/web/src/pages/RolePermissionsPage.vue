@@ -442,6 +442,12 @@ async function save(): Promise<void> {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 选中两层制（v3.20.0）：树选中无底 + 品牌文字——本页行内容是自定义
+   插槽标签（不吃框架的 .tree__label 规则），选中色在页面对齐两层制 */
+.roleperm__tree-scroll :deep(.tree__row--selected .roleperm__node-label) {
+  color: var(--text-brand);
+  font-weight: var(--fw-medium);
+}
 .roleperm__count {
   flex: none;
   font-size: var(--fs-sm);
