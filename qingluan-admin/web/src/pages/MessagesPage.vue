@@ -388,7 +388,7 @@ onMounted(() => {
 
 <template>
   <main class="messages">
-    <div class="messages__pagebar">
+    <div class="messages__pagebar row row--end">
       <button
         v-if="canSend"
         class="btn btn--primary"
@@ -894,7 +894,6 @@ onMounted(() => {
 .messages__pagebar {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: var(--space-4);
 }
 
 </style>

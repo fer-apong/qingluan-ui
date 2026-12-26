@@ -84,7 +84,19 @@
           </tr>
         </thead>
 
-        <tbody>
+        <tbody v-if="loading">
+          <tr v-for="n in 5" :key="`skeleton-${n}`" aria-hidden="true">
+            <td
+              v-for="(col, ci) in columns"
+              :key="col.key ?? ci"
+              :class="fixedClass(col)"
+              :style="colStyle(col)"
+            >
+              <div class="skeleton table-skel"></div>
+            </td>
+          </tr>
+        </tbody>
+        <tbody v-else>
           <tr v-for="(row, i) in rows" :key="rowKeyOf(row, i)">
             <td
               v-if="selectOn"
@@ -181,6 +193,9 @@ const props = withDefaults(
     captionVisible?: boolean;
     /** 窄屏行为，与 UiTable 同一套卡片化（≥10 行自动退横滚） */
     responsive?: "cards" | "scroll";
+    /** 加载态：表体渲染骨架行（列与表头对齐），数据到达后自动换出。
+     *  防闪烁由使用方控制（延迟 300ms 再置 true）——组件只认这个值。 */
+    loading?: boolean;
     /** 列定义。书写顺序即渲染顺序 */
     columns: DataTableColumn[];
     /** 行数组。每行是一个对象，键与 columns 的 key 对应 */
@@ -207,6 +222,7 @@ const props = withDefaults(
     framed?: boolean;
   }>(),
   {
+    loading: false,
     captionVisible: false,
     responsive: "cards",
     selectable: false,

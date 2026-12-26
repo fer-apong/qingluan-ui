@@ -453,7 +453,6 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-6);
   font-size: var(--fs-ui);
   color: var(--text-secondary);
 }
@@ -486,6 +485,9 @@ onUnmounted(() => {
 .shell__content {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-6);
