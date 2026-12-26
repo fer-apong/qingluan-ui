@@ -9734,3 +9734,25 @@ PERMISSION_WHITELIST 与种子不同源两处：page:org（V900 即有、白名�
 
 - 测试⑧按新裁定改写：r-admin 权限移除 → ROLE_SYSTEM_PERM 400；全量幂等提交 → 200。LAST_ADMIN 角色路径判定保留（自建角色摘 page:user 场景仍由它兜底）。
 - 42/42 绿。运维必备案：**H2 嵌入式恢复法**（停后端 → RunScript 直改 → 重启；AUTO_SERVER 外连在本机防火墙下不可用）与 **admin_password_issued 标记的一次性语义**（ghost 后无自救通道）。
+
+## 2026-12-25 · v3.19.5 出号（UiDataTable 加载骨架 + 页面过渡令牌/类）+ admin 壳层批一落地 + 换钉
+
+依据存档：无新决策
+
+### 框架（v3.19.5）
+
+- **UiDataTable 加载骨架**：`loading` prop（此前 admin 一直传死 prop 的透明属性陷阱转正）——表体渲染 5 行骨架（列对齐表头、块宽 70%、aria-hidden），`.table-skel` 样式。spec +2（20/20）。
+- **页面过渡令牌/约定类**：`--motion-page-out/in/shift` + `.page-*` transition 类（退场下滑+淡出 140ms / 入场从下上滑+淡入 180ms；reduced-motion 直通）。文档站 MPA 无真实路由过渡，观感由后续演示岛模拟（本版未含演示岛，组件页合同段已文档化）。
+
+### admin 壳层批一（098d135）+ 换钉（5a1dd5f）
+
+- 侧栏开关下移底部（show-mode-toggle 重开；抽屉把手保留顶栏）/搜索框左置伪输入框（<1024 收缩 icon）/面包屑行（末节 --text-brand 主题色、随滚无 sticky）/内边距四边 space-6。
+- PageHead 九页下线：列表页动作钮迁工具行右端（UsersPage 新增用户/RolesPage 新增角色/AuditPage 导出 CSV 入 filters 右端/MessagesPage 写消息独立 pagebar 行）；Settings/Profile 直接分组开始；Dashboard 速览卡片直接开始（统计句删除——速览卡片自带计数）；详情页单据头保留。
+- UsersPage 骨架接入：树+表格 UiSkeleton（延迟显形 300ms——快网直出内容，骨架一闪而过反而难看）。
+- **省略号手法的诚实结论**：auto 布下列随内容自撑宽，参考站的 truncate 在我们固定布局才需要——1440 截图 wangzhiyuan 完整显示即证，不做。
+
+### 三档真机验收（900/1280/1920，截图三张）
+
+- 900 退场档：无卡片化（responsive 显式 scroll）✓、横滚生效 ✓、左钉组连贯 ✓、无竖线 ✓、面包屑/搜索框/开关下移全部生效 ✓。
+- 1280 双端钉档：回归无变化 ✓。1920 满宽档：摊满无滚 ✓。
+- **admin 二删误判修正**：集成测试的内联 properties 隔离（mem 库 admintest）早已生效，mvn test 从未触碰文件库——「测试二删」实为**恢复后旧会话仍有效 + 当时后端进程无防线**（防线部署晚于该进程启动）的组合窗口；后端重启即踢全部会话（内存 store）。详见当日 admin 事故条目。
