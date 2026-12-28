@@ -261,7 +261,6 @@ const treeData = computed<TreeItem[]>(() => [
   {
     id: ALL_SCOPE,
     label: "全部部门",
-    icon: "building",
     children: buildTree(rawTree.value),
   },
 ]);
