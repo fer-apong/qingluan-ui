@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { UiBadge, UiDataTable, UiIcon, UiInput, UiPagination, UiSegmented, UiTabs } from "ui-standards";
+import { UiBadge, UiDataTable, UiEmpty, UiIcon, UiInput, UiPagination, UiSegmented, UiTabs } from "ui-standards";
 import type { DataTableColumn } from "ui-standards";
 import { api } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
@@ -41,7 +41,19 @@ const total = ref(0);
 const rows = ref<LoginLog[] | ChangeLog[]>([]);
 const loading = ref(true);
 const exporting = ref(false);
+/* 导出失败/结果的反馈位（原为从未赋值的死状态，v0.5.11 复活） */
 const message = ref("");
+
+/* 有没有激活中的筛选（决定空态文案：被筛没 vs 真没有）——users 页同款 */
+const hasActiveFilter = computed(
+  () => keyword.value.trim() !== "" || resultFilter.value !== "all",
+);
+
+function clearFilters(): void {
+  keyword.value = "";
+  resultFilter.value = "all";
+  search();
+}
 
 const loginColumns: DataTableColumn[] = [
   { key: "displayName", label: "姓名" },
@@ -122,6 +134,9 @@ async function exportCsv() {
   exporting.value = true;
   try {
     await api.download(`/audit/export?type=${tab.value}`, tab.value === "logins" ? "登录日志.csv" : "变更日志.csv");
+    message.value = "导出完成，请查看浏览器下载";
+  } catch (error) {
+    message.value = error instanceof Error ? `导出失败：${error.message}` : "导出失败，请稍后重试";
   } finally {
     exporting.value = false;
   }
@@ -184,6 +199,20 @@ onMounted(async () => {
         <UiBadge :tone="row.success ? 'success' : 'error'" variant="outline">
           <UiIcon :name="row.success ? 'circle-check' : 'circle-x'" :size="16" />{{ row.success ? "成功" : "失败" }}
         </UiBadge>
+      </template>
+      <!-- 双空态（users 页同款）：被筛没（给清除筛选的动作）vs 真没有（自然文案） -->
+      <template #empty>
+        <UiEmpty
+          :icon="hasActiveFilter ? 'list-search' : 'list-search'"
+          :title="hasActiveFilter ? '没有匹配条件的审计记录' : '暂无审计记录'"
+          :desc="hasActiveFilter ? '试试放宽筛选或清除关键词' : '系统产生登录/变更记录后会出现在这里'"
+        >
+          <template v-if="hasActiveFilter" #action>
+            <button class="btn btn--outline btn--sm" type="button" @click="clearFilters">
+              <UiIcon name="x" :size="16" class="btn__icon" />清除筛选
+            </button>
+          </template>
+        </UiEmpty>
       </template>
     </UiDataTable>
 
