@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import {
-  UiCountBadge, UiDataTable, UiDrawer, UiIconButton, UiIcon, UiInput, UiModal, UiPagination, UiSegmented, UiTextarea, UiTree, useToast,
+  UiCountBadge, UiDataTable, UiDrawer, UiEmpty, UiIconButton, UiIcon, UiInput, UiModal, UiPagination, UiSegmented, UiSkeleton, UiTextarea, UiTree, useToast,
 } from "ui-standards";
 import type { TreeItem } from "ui-standards";
 import { api } from "@/api/client";
@@ -54,17 +54,29 @@ watch(box, (v) => {
   page.value = 1;
   /* ⚠️ 表格换模板是同步重活，与滑块飞行同帧执行会吃掉全部过渡帧
      （实测主线程被堵 ~900ms，滑块瞬跳、滑动动效肉眼不可见）——
-     数据拉取与模板切换统一延迟到滑行结束后一并上屏 */
-  window.setTimeout(() => {
-    renderedBox.value = v;
-    void loadBox();
-  }, 900);
+     原方案是硬等 900ms；改为数据先行：滑块照飞（动效纯视觉），
+     数据到达即上屏（快数据毫秒级返回不再陪等） */
+  renderedBox.value = v;
+  void loadBox();
 });
 const rows = ref<MessageRow[]>([]);
 const total = ref(0);
 const page = ref(1);
 const size = ref(20);
 const unread = ref(0);
+/* 骨架延迟显形：300ms 内出内容直接换（骨架一闪而过很难看），
+   慢网 300ms 后骨架顶上——users 页同款 */
+const loading = ref(false);
+const skeletonShown = ref(false);
+let skeletonTimer: number | undefined;
+watch(loading, (v) => {
+  window.clearTimeout(skeletonTimer);
+  if (v) {
+    skeletonTimer = window.setTimeout(() => (skeletonShown.value = true), 300);
+  } else {
+    skeletonShown.value = false;
+  }
+}, { immediate: true });
 
 /* 选项数组必须是稳定引用（提到组件外）：内联字面量每次父组件重渲染
    都是新数组，UiSegmented 的 options 深度侦听会触发 jump-cut（move(false)
@@ -217,15 +229,20 @@ const sentColumns = [
 ];
 
 async function loadBox() {
-  const params = new URLSearchParams({ box: box.value, page: String(page.value), size: String(size.value) });
-  const body = await api.get<{ list: MessageRow[]; total: number }>(`/messages?${params}`);
-  rows.value = body.list.map((row) => ({
-    ...row,
-    sentAtText: row.sentAt?.replace("T", " ").slice(0, 16) ?? "",
-    statusText: row.readAt ? "已读" : "未读",
-    receiptText: `${row.readCount ?? 0} / ${row.recipientCount ?? 0}`,
-  }));
-  total.value = body.total;
+  loading.value = true;
+  try {
+    const params = new URLSearchParams({ box: box.value, page: String(page.value), size: String(size.value) });
+    const body = await api.get<{ list: MessageRow[]; total: number }>(`/messages?${params}`);
+    rows.value = body.list.map((row) => ({
+      ...row,
+      sentAtText: row.sentAt?.replace("T", " ").slice(0, 16) ?? "",
+      statusText: row.readAt ? "已读" : "未读",
+      receiptText: `${row.readCount ?? 0} / ${row.recipientCount ?? 0}`,
+    }));
+    total.value = body.total;
+  } finally {
+    loading.value = false;
+  }
 }
 
 async function loadUnread() {
@@ -384,20 +401,16 @@ onMounted(() => {
   void loadBox();
   void loadUnread();
 });
+
+/* 空态判定：双视角共用（0 条即空；demo 数据稀疏时常态出现） */
+const isEmpty = computed(() => !loading.value && rows.value.length === 0);
 </script>
 
 <template>
   <main class="messages">
-    <div class="messages__pagebar row row--end">
-      <button
-        v-if="canSend"
-        class="btn btn--primary"
-        type="button"
-        @click="openSend"
-      ><UiIcon name="send" :size="16" class="btn__icon" />写消息</button>
-    </div>
-
-    <div class="messages__tabs">
+    <!-- 工具行通栏（users 页同款）：左=视角分段，右=主操作写消息。
+         原写消息独占一行清退（页头到表格的空心带由此而来） -->
+    <div class="messages__toolbar">
       <UiSegmented
         v-model="box"
         :options="BOX_OPTIONS"
@@ -412,6 +425,13 @@ onMounted(() => {
           </span>
         </template>
       </UiSegmented>
+      <span class="messages__spacer" aria-hidden="true"></span>
+      <button
+        v-if="canSend"
+        class="btn btn--primary"
+        type="button"
+        @click="openSend"
+      ><UiIcon name="send" :size="16" class="btn__icon" />写消息</button>
     </div>
 
     <UiDataTable
@@ -428,7 +448,20 @@ onMounted(() => {
         </button>
       </template>
       <template #cell-actions="{ row }">
-        <button class="messages__action" type="button" @click="askRemove(asRow(row))">删除</button>
+        <UiIconButton
+          icon="trash"
+          label="删除"
+          size="sm"
+          tone="danger"
+          @click="askRemove(asRow(row))"
+        />
+      </template>
+      <template #empty>
+        <UiEmpty
+          icon="send"
+          title="还没有收到消息"
+          desc="有人给你发站内信时，会出现在这里"
+        />
       </template>
     </UiDataTable>
 
@@ -444,6 +477,19 @@ onMounted(() => {
         <button class="messages__read" type="button" @click="openReceipts(asRow(row))">
           {{ asRow(row).text.slice(0, 40) }}{{ asRow(row).text.length > 40 ? "…" : "" }}
         </button>
+      </template>
+      <template #empty>
+        <UiEmpty
+          icon="send"
+          title="还没有发送过消息"
+          desc="点右上角「写消息」，选好对象就能发"
+        >
+          <template v-if="canSend" #action>
+            <button class="btn btn--primary btn--sm" type="button" @click="openSend">
+              <UiIcon name="send" :size="16" class="btn__icon" />写一条消息
+            </button>
+          </template>
+        </UiEmpty>
       </template>
     </UiDataTable>
 
@@ -638,6 +684,15 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+.messages__spacer {
+  flex: 1;
+}
+/* 工具行通栏（users 页同款）：左=视角分段，右=主操作写消息 */
+.messages__toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }
 /* 未读红点角标：叠在分段文字右上角（铃铛同形态）。segmented__label
    是框架组件内部元素，页面作用域要 :deep 才命中 */
@@ -889,11 +944,6 @@ onMounted(() => {
    收在各栏内部，线与线相接。 */
 .drawer__body:has(.messages__picker) {
   padding-bottom: 0;
-}
-/* 页首行（PageHead 下线后的操作行）：主操作钮推右 */
-.messages__pagebar {
-  display: flex;
-  justify-content: flex-end;
 }
 
 </style>
