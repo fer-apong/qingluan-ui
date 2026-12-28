@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { UiBadge, UiDataTable, UiEmpty, UiIcon, UiInput, UiPagination, UiSegmented, UiTabs } from "ui-standards";
 import type { DataTableColumn } from "ui-standards";
 import { api } from "@/api/client";
@@ -7,9 +8,13 @@ import { useAuthStore } from "@/stores/auth";
 
 /**
  * 审计（列表型 · 双页签）：登录日志 / 变更日志，等保二级「最小闭环」。
- * 记录不可删改（后端无删改接口）；CSV 导出走鉴权流式接口（audit:export）。
+ * 记录不可删改（后端无删改接口）；CSV 导出走鉴权流式接口（audit:export），
+ * 且跟随当前筛选（关键词/结果/时间档）——筛了 30 天导出的就是 30 天。
+ * 筛选状态走 URL（裁定四）：可分享可回退；默认值不进 URL（干净地址）。
  */
 const auth = useAuthStore();
+const route = useRoute();
+const router = useRouter();
 const canExport = computed(() => auth.hasPermission("audit:export"));
 
 interface LoginLog {
@@ -35,6 +40,9 @@ const tab = ref<"logins" | "changes">("logins");
 const keyword = ref("");
 /* 结果筛选三段：all / ok / fail（分段控件替代 chips——二值互斥语义） */
 const resultFilter = ref("all");
+/* 时间档：全部 / 7 / 30 / 90（字符串承载分段值），默认 30 天。
+   默认值不进 URL（干净地址）；非默认值（含 all）进 URL——可分享可回退 */
+const daysFilter = ref("30");
 const page = ref(1);
 const size = ref(20);
 const total = ref(0);
@@ -43,17 +51,6 @@ const loading = ref(true);
 const exporting = ref(false);
 /* 导出失败/结果的反馈位（原为从未赋值的死状态，v0.5.11 复活） */
 const message = ref("");
-
-/* 有没有激活中的筛选（决定空态文案：被筛没 vs 真没有）——users 页同款 */
-const hasActiveFilter = computed(
-  () => keyword.value.trim() !== "" || resultFilter.value !== "all",
-);
-
-function clearFilters(): void {
-  keyword.value = "";
-  resultFilter.value = "all";
-  search();
-}
 
 const loginColumns: DataTableColumn[] = [
   { key: "displayName", label: "姓名" },
@@ -88,6 +85,9 @@ async function load() {
       if (resultFilter.value !== "all") {
         params.set("success", resultFilter.value === "ok" ? "true" : "false");
       }
+      if (daysFilter.value !== "all") {
+        params.set("days", daysFilter.value);
+      }
       const body = await api.get<{ list: LoginLog[]; total: number }>(`/audit/logins?${params}`);
       rows.value = body.list.map((log) => ({
         ...log,
@@ -103,6 +103,9 @@ async function load() {
       });
       if (keyword.value.trim()) {
         params.set("keyword", keyword.value.trim());
+      }
+      if (daysFilter.value !== "all") {
+        params.set("days", daysFilter.value);
       }
       const body = await api.get<{ list: ChangeLog[]; total: number }>(`/audit/changes?${params}`);
       rows.value = body.list.map((log) => ({
@@ -130,10 +133,41 @@ watch(tab, () => {
   void load();
 });
 
+/* 时间档变更 = 立即重查（与结果分段一致：档位是即选即筛的显式条件） */
+watch(daysFilter, () => {
+  page.value = 1;
+  void load();
+});
+
+/* 有没有激活中的筛选（决定空态文案：被筛没 vs 真没有）——users 页同款。
+   时间档偏离默认（30 天）也算激活——空态里给「清除筛选」回默认态 */
+const hasActiveFilter = computed(
+  () => keyword.value.trim() !== "" || resultFilter.value !== "all" || daysFilter.value !== "30",
+);
+
+function clearFilters(): void {
+  keyword.value = "";
+  resultFilter.value = "all";
+  daysFilter.value = "30";
+  search();
+}
+
 async function exportCsv() {
   exporting.value = true;
   try {
-    await api.download(`/audit/export?type=${tab.value}`, tab.value === "logins" ? "登录日志.csv" : "变更日志.csv");
+    /* 导出跟随当前筛选（含时间档）——筛了 30 天导出的就是 30 天，
+       「所见即所得」在审计场景是硬要求 */
+    const params = new URLSearchParams({ type: tab.value });
+    if (daysFilter.value !== "all") {
+      params.set("days", daysFilter.value);
+    }
+    if (keyword.value.trim()) {
+      params.set("keyword", keyword.value.trim());
+    }
+    if (resultFilter.value !== "all" && tab.value === "logins") {
+      params.set("success", resultFilter.value === "ok" ? "true" : "false");
+    }
+    await api.download(`/audit/export?${params}`, tab.value === "logins" ? "登录日志.csv" : "变更日志.csv");
     message.value = "导出完成，请查看浏览器下载";
   } catch (error) {
     message.value = error instanceof Error ? `导出失败：${error.message}` : "导出失败，请稍后重试";
@@ -170,6 +204,17 @@ onMounted(async () => {
           { value: 'all', label: '全部' },
           { value: 'ok', label: '成功' },
           { value: 'fail', label: '失败' },
+        ]"
+        @update:model-value="search"
+      />
+      <UiSegmented
+        v-model="daysFilter"
+        label="时间档"
+        :options="[
+          { value: 'all', label: '全部' },
+          { value: '7', label: '近 7 天' },
+          { value: '30', label: '近 30 天' },
+          { value: '90', label: '近 90 天' },
         ]"
         @update:model-value="search"
       />

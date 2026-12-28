@@ -11,6 +11,7 @@ logins:
       - { $ref: "../components.yaml#/components/parameters/Size" }
       - { name: success, in: query, schema: { type: boolean } }
       - { $ref: "../components.yaml#/components/parameters/Keyword" }
+      - { name: days, in: query, schema: { type: integer, minimum: 1 }, description: 只返回最近 N 天的记录；缺省 = 不限时间。前端时间档（7/30/90）由此承载 }
     responses:
       "200":
         description: 登录日志分页
@@ -37,6 +38,7 @@ changes:
       - { $ref: "../components.yaml#/components/parameters/Page" }
       - { $ref: "../components.yaml#/components/parameters/Size" }
       - { $ref: "../components.yaml#/components/parameters/Keyword" }
+      - { name: days, in: query, schema: { type: integer, minimum: 1 }, description: 只返回最近 N 天的记录；缺省 = 不限时间。前端时间档由此承载 }
     responses:
       "200":
         description: 变更日志分页
@@ -60,6 +62,7 @@ export:
     x-permission: audit:export
     parameters:
       - { name: type, in: query, required: true, schema: { type: string, enum: [logins, changes] } }
+      - { name: days, in: query, schema: { type: integer, minimum: 1 }, description: 只导出最近 N 天的记录；缺省 = 不限时间。跟随前端当前时间档 }
     responses:
       "200":
         description: CSV 文件流
