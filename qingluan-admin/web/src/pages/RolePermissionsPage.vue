@@ -318,25 +318,10 @@ async function doSave(): Promise<void> {
     </template>
 
     <template v-else>
-      <!-- 页头：返回与保存并列右上，颜色区分（返回灰 outline / 保存青 primary）；
+      <!-- 页头单据行（2026-12-28 微调拍板）：角色名+标记+说明+成员数 归一行，
+           返回/保存并排居右同一行（返回保持 outline，保存青色实心）；
            保存链路的矛盾组合拦截与内置二次确认都在 onSaveClick 里 -->
       <div class="roleperm__head">
-        <button class="btn btn--outline btn--sm" type="button" @click="router.push('/roles')">
-          <UiIcon name="chevron-left" :size="16" class="btn__icon" />返回列表
-        </button>
-        <span v-if="message" class="roleperm__message">{{ message }}</span>
-        <span class="roleperm__spacer" />
-        <button
-          class="btn btn--primary btn--sm"
-          type="button"
-          :disabled="saving || loading"
-          @click="onSaveClick"
-        >{{ saving ? "保存中…" : "保存" }}</button>
-      </div>
-
-      <!-- 单据头：改谁的角色，页面上要有固定的一处回答（走查拍板）；
-           成员数 = 弹层触发（只读名单 + 底部出口去用户页维护成员） -->
-      <div class="roleperm__doc">
         <h1 class="roleperm__name">{{ role?.name }}</h1>
         <span v-if="role?.builtin" class="roleperm__tag">内置</span>
         <span v-else-if="role" class="roleperm__muted">自建</span>
@@ -375,8 +360,20 @@ async function doSave(): Promise<void> {
             >去用户管理维护成员</button>
           </div>
         </UiPopover>
-        <p v-if="role?.description" class="roleperm__desc">{{ role.description }}</p>
+        <span v-if="role?.description" class="roleperm__desc" :title="role.description">{{ role.description }}</span>
+        <span class="roleperm__spacer" />
+        <button class="btn btn--outline btn--sm" type="button" @click="router.push('/roles')">
+          <UiIcon name="chevron-left" :size="16" class="btn__icon" />返回列表
+        </button>
+        <button
+          class="btn btn--primary btn--sm"
+          type="button"
+          :disabled="saving || loading"
+          @click="onSaveClick"
+        >{{ saving ? "保存中…" : "保存" }}</button>
       </div>
+      <!-- 保存结果/拦截提示：独占一行（出现在页头与分割区之间） -->
+      <p v-if="message" class="roleperm__message">{{ message }}</p>
 
       <div class="roleperm__body">
         <!-- 左树：导航 + 粗颗粒（勾选级联归 UiTree），格内滚动 -->
@@ -421,6 +418,7 @@ async function doSave(): Promise<void> {
             <h2 class="roleperm__panel-title">{{ selectedGroup.title }}</h2>
             <p class="roleperm__panel-hint">勾选页面框 = 整页授权；点页面行展开，可细配到单个操作</p>
           </div>
+
           <div
             v-for="page in selectedGroup.pages"
             :key="page.path"
@@ -519,34 +517,41 @@ async function doSave(): Promise<void> {
   flex: none;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-3);
 }
 .roleperm__message {
-  font-size: var(--fs-ui);
+  margin: 0;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
-}
-.roleperm__doc {
-  flex: none;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  padding-bottom: var(--space-2);
 }
 .roleperm__name {
   margin: 0;
   font-size: var(--fs-lg, 18px);
   font-weight: var(--fw-semibold);
 }
+/* 说明并入单据行：小一号 + 次要色再弱一档；超长省略（悬停 title 看全文） */
 .roleperm__desc {
-  margin: 0;
-  width: 100%;
-  font-size: var(--fs-ui);
-  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  color: var(--text-muted, var(--text-secondary));
+  min-width: 0;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-/* 成员数弹层：触发器样式落在 UiPopover 的触发钮上（$attrs 透传） */
-.roleperm__members {
+/* 成员数弹层：触发器样式落在 UiPopover 的触发钮上（$attrs 透传）。
+   去按钮底色（2026-12-28 拍板）：成员数是注解不是按钮，触发器虽是
+   button 元素，视觉回归纯文字。
+   ⚠️ UiPopover 是多根组件（触发器 + Teleport），页面 scoped 属性
+   落不到触发元素上——必须 :deep() 穿透，否则规则整条不生效 */
+.roleperm__head :deep(.roleperm__members) {
   display: inline-flex;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: var(--fs-ui);
 }
 .roleperm__members-label {
   display: inline-flex;
@@ -695,8 +700,9 @@ async function doSave(): Promise<void> {
 }
 .roleperm__panel-head {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-3);
 }
 .roleperm__panel-title {
   margin: 0;
@@ -705,8 +711,8 @@ async function doSave(): Promise<void> {
 }
 .roleperm__panel-hint {
   margin: 0;
-  font-size: var(--fs-ui);
-  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  color: var(--text-muted, var(--text-secondary));
 }
 .roleperm__section {
   display: flex;
@@ -775,11 +781,12 @@ async function doSave(): Promise<void> {
 .roleperm__page-detail {
   padding: var(--space-1) var(--space-2) var(--space-3);
 }
-/* 动作行两列网格：行矮内容窄，单列会把右面板摊成一根长条 */
+/* 动作行栅格：面板宽自动多列、窄自动降列（不写死列数） */
 .roleperm__actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   column-gap: var(--space-4);
+  row-gap: var(--space-1);
 }
 .roleperm__hint {
   color: var(--text-secondary);
