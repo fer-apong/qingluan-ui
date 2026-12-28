@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { UiIcon, UiInput, UiTree } from "ui-standards";
+import { UiBadge, UiIcon, UiInput, UiModal, UiPopover, UiSkeleton, UiTree } from "ui-standards";
 import type { TreeItem } from "ui-standards";
-import { api } from "@/api/client";
+import { ApiError, api } from "@/api/client";
 import { NAV_GROUPS, NAV_PAGES } from "@/nav.config";
 
 /**
  * 角色权限（整页编辑器 · 左树右面板）：与用户管理同构的主从布局——
  * 左树管导航与粗颗粒（框架 UiTree 自带勾选级联/三态推导/过滤），
- * 右面板管细颗粒；双栏各 1fr 高、各自内部滚动，页面级滚动条消失。
+ * 右面板 = 组内页面的手风琴：收起态是摘要行（整页勾 + 已选计数），
+ * 展开细配页面访问与操作；多块可同开、默认全收起。双栏各自内部
+ * 滚动，页面级滚动条消失。
  * 树与面板都是 nav.config.ts 清单的渲染结果：用户加页面/分组，这里
  * 自动跟上，无手工同步（check:nav 兜四方漂移）。
  */
@@ -130,6 +132,42 @@ const keyword = ref("");
 const leafSelected = ref<Set<string>>(new Set());
 const selectedId = ref<string | null>(GROUPS[0]?.id ?? null);
 
+/** 手风琴展开态：多块可同开（对比两页权限是真实需求）；
+    切换组时整组重置（默认全收起） */
+const openPages = ref<Set<string>>(new Set());
+function togglePage(path: string): void {
+  const next = new Set(openPages.value);
+  if (next.has(path)) next.delete(path);
+  else next.add(path);
+  openPages.value = next;
+}
+
+/** 角色成员名单（弹层懒加载：第一次点开才请求） */
+interface MemberRow {
+  id: string;
+  displayName: string;
+  username: string;
+  status: "enabled" | "disabled";
+}
+const members = ref<MemberRow[] | null>(null);
+const membersLoading = ref(false);
+function onMembersOpen(open: boolean): void {
+  if (!open) return;
+  if (members.value !== null || membersLoading.value || !role.value) return;
+  membersLoading.value = true;
+  void api
+    .get<{ list: MemberRow[] }>(`/users?roleIds=${encodeURIComponent(role.value.id)}&size=50`)
+    .then((body) => {
+      members.value = body.list;
+    })
+    .catch(() => {
+      members.value = [];
+    })
+    .finally(() => {
+      membersLoading.value = false;
+    });
+}
+
 onMounted(async () => {
   try {
     role.value = await api.get<RoleDetail>(`/roles/${route.params.id as string}`);
@@ -168,16 +206,35 @@ function countOf(keys: string[]): string {
   return `${hits}/${keys.length}`;
 }
 
-/* ---- 选中：点叶子归位到所属页面；组/页照常 ---- */
+/* ---- 选中：点叶子归位到所属页面；组/页照常。
+   树点页面 → 对应手风琴块展开并滚到可见（树的导航职责落地点） ---- */
 function onSelect(item: TreeItem): void {
   const id = String(item.id);
-  selectedId.value = leafOwner.get(id) ?? id;
+  const target = leafOwner.get(id) ?? id;
+  selectedId.value = target;
+  if (!selectedGroup.value?.pages.some((page) => page.path === target)) return;
+  openPages.value = new Set([...openPages.value, target]);
+  void nextTick(() => {
+    document
+      .querySelector(`[data-page="${CSS.escape(target)}"]`)
+      ?.scrollIntoView({ block: "center", behavior: "smooth" });
+  });
 }
 
-const selectedGroup = computed(() =>
-  selectedId.value ? GROUPS.find((group) => group.id === selectedId.value) ?? null : null);
-const selectedPage = computed(() =>
-  selectedId.value ? GROUPS.flatMap((group) => group.pages).find((page) => page.path === selectedId.value) ?? null : null);
+const selectedGroup = computed(() => {
+  if (!selectedId.value) return GROUPS[0] ?? null;
+  return (
+    GROUPS.find((group) => group.id === selectedId.value) ??
+    GROUPS.find((group) => group.pages.some((page) => page.path === selectedId.value)) ??
+    GROUPS[0] ??
+    null
+  );
+});
+
+/* 切换组 → 手风琴整组重置（默认全收起） */
+watch(selectedGroup, () => {
+  openPages.value = new Set();
+});
 
 /* ---- 搜索：过滤交给 UiTree（自带强制展开），键值也进索引 ---- */
 function treeFilter(item: TreeItem): boolean {
@@ -185,14 +242,54 @@ function treeFilter(item: TreeItem): boolean {
   return text.toLowerCase().includes(keyword.value.trim().toLowerCase());
 }
 
-/* ---- 保存：只交叶子键 ---- */
-async function save(): Promise<void> {
+/* ---- 保存：只交叶子键。两级安全网（走查拍板）：
+   ① 矛盾组合拦截——勾了操作权限但页面访问没勾，存了也进不去页面；
+   ② 内置角色保存前二次确认——改的是超管在用的角色，影响面大。
+   成功提示自动消退；拦截提示持续显示到下一次操作。 ---- */
+const saveConfirmOpen = ref(false);
+let messageTimer: number | undefined;
+function holdMessage(text: string): void {
+  window.clearTimeout(messageTimer);
+  message.value = text;
+}
+function flashMessage(text: string): void {
+  window.clearTimeout(messageTimer);
+  message.value = text;
+  messageTimer = window.setTimeout(() => (message.value = ""), 3000);
+}
+
+function onSaveClick(): void {
+  if (!role.value) return;
+  const conflicts: string[] = [];
+  for (const group of GROUPS) {
+    for (const page of group.pages) {
+      if (!page.permission) continue;
+      const hasPage = leafSelected.value.has(page.permission);
+      const opHits = page.actions.filter((action) => leafSelected.value.has(action.permission)).length;
+      if (!hasPage && opHits > 0) conflicts.push(`${page.title}（${opHits} 项操作）`);
+    }
+  }
+  if (conflicts.length > 0) {
+    holdMessage(`保存未生效：${conflicts.join("、")}勾了操作权限但没有页面访问，请先补勾「页面访问」`);
+    return;
+  }
+  if (role.value.builtin) {
+    holdMessage("");
+    saveConfirmOpen.value = true;
+    return;
+  }
+  void doSave();
+}
+
+async function doSave(): Promise<void> {
   if (!role.value) return;
   saving.value = true;
-  message.value = "";
+  holdMessage("");
   try {
     await api.put(`/roles/${role.value.id}`, { permissions: [...leafSelected.value] });
-    message.value = "已保存，参与下一次权限校验";
+    flashMessage("已保存，参与下一次权限校验");
+  } catch (error) {
+    holdMessage(error instanceof ApiError ? error.message : "保存失败，请重试");
   } finally {
     saving.value = false;
   }
@@ -206,32 +303,82 @@ async function save(): Promise<void> {
       <button class="btn btn--outline" type="button" @click="router.push('/roles')">返回角色列表</button>
     </template>
 
-    <template v-else>
+    <template v-else-if="loading">
       <div class="roleperm__head">
-        <button class="roleperm__back" type="button" @click="router.push('/roles')">
-          <UiIcon name="chevron-left" :size="16" />
-          返回角色列表
-        </button>
+        <UiSkeleton preset="list" :rows="1" aria-label="页面加载中" />
+      </div>
+      <div class="roleperm__body">
+        <aside class="roleperm__tree-pane">
+          <UiSkeleton preset="list" :rows="8" aria-label="权限树加载中" />
+        </aside>
+        <section class="roleperm__panel">
+          <UiSkeleton preset="list" :rows="6" aria-label="权限详情加载中" />
+        </section>
+      </div>
+    </template>
 
-        <div class="roleperm__meta">
-          <span v-if="role?.builtin" class="roleperm__tag">内置</span>
-          <span v-else class="roleperm__muted">自建</span>
-          <span class="roleperm__muted">{{ role?.userCount ?? 0 }} 个成员</span>
-          <span class="roleperm__muted">已选 {{ leafSelected.size }}/{{ leafAll.size }} 个权限点</span>
-          <span v-if="message" class="roleperm__saved">{{ message }}</span>
-          <span class="roleperm__spacer" />
-          <button
-            class="btn btn--primary"
-            type="button"
-            :disabled="saving || loading"
-            @click="save"
-          >{{ saving ? "保存中…" : "保存" }}</button>
-        </div>
+    <template v-else>
+      <!-- 页头：返回与保存并列右上，颜色区分（返回灰 outline / 保存青 primary）；
+           保存链路的矛盾组合拦截与内置二次确认都在 onSaveClick 里 -->
+      <div class="roleperm__head">
+        <button class="btn btn--outline btn--sm" type="button" @click="router.push('/roles')">
+          <UiIcon name="chevron-left" :size="16" class="btn__icon" />返回列表
+        </button>
+        <span v-if="message" class="roleperm__message">{{ message }}</span>
+        <span class="roleperm__spacer" />
+        <button
+          class="btn btn--primary btn--sm"
+          type="button"
+          :disabled="saving || loading"
+          @click="onSaveClick"
+        >{{ saving ? "保存中…" : "保存" }}</button>
       </div>
 
-      <p v-if="loading" class="roleperm__empty">加载中…</p>
+      <!-- 单据头：改谁的角色，页面上要有固定的一处回答（走查拍板）；
+           成员数 = 弹层触发（只读名单 + 底部出口去用户页维护成员） -->
+      <div class="roleperm__doc">
+        <h1 class="roleperm__name">{{ role?.name }}</h1>
+        <span v-if="role?.builtin" class="roleperm__tag">内置</span>
+        <span v-else-if="role" class="roleperm__muted">自建</span>
+        <UiPopover
+          placement="bottom-start"
+          :max-height="320"
+          class="roleperm__members"
+          @update:model-value="onMembersOpen"
+        >
+          <template #trigger>
+            <span class="roleperm__members-label">
+              {{ role?.userCount ?? 0 }} 个成员
+              <UiIcon name="chevron-down" :size="16" />
+            </span>
+          </template>
+          <div class="roleperm__members-pop">
+            <p v-if="membersLoading" class="roleperm__hint">加载中…</p>
+            <p v-else-if="members && members.length === 0" class="roleperm__hint">暂无成员</p>
+            <ul v-else class="roleperm__member-list">
+              <li v-for="member in members" :key="member.id">
+                <router-link
+                  class="roleperm__member-name"
+                  :to="`/users/${member.id}`"
+                  target="_blank"
+                >{{ member.displayName }}</router-link>
+                <span class="roleperm__member-login">{{ member.username }}</span>
+                <UiBadge :tone="member.status === 'enabled' ? 'success' : 'error'" variant="outline">
+                  {{ member.status === "enabled" ? "在册" : "已停用" }}
+                </UiBadge>
+              </li>
+            </ul>
+            <button
+              class="roleperm__members-link"
+              type="button"
+              @click="router.push(`/users?roles=${role?.id}`)"
+            >去用户管理维护成员</button>
+          </div>
+        </UiPopover>
+        <p v-if="role?.description" class="roleperm__desc">{{ role.description }}</p>
+      </div>
 
-      <div v-else class="roleperm__body">
+      <div class="roleperm__body">
         <!-- 左树：导航 + 粗颗粒（勾选级联归 UiTree），格内滚动 -->
         <aside class="roleperm__tree-pane">
           <div class="roleperm__search">
@@ -241,6 +388,7 @@ async function save(): Promise<void> {
             <UiTree
               :items="treeItems"
               label="权限树"
+              :label-visible="false"
               checkable
               :checked="[...leafSelected]"
               :selected="selectedId"
@@ -265,22 +413,30 @@ async function save(): Promise<void> {
           </div>
         </aside>
 
-        <!-- 右面板：细颗粒，随左树选中切换 -->
-        <section class="roleperm__panel">
-          <!-- 选中组：组内页面整页勾选列表 -->
-          <template v-if="selectedGroup">
-            <div class="roleperm__panel-head">
-              <h2 class="roleperm__panel-title">{{ selectedGroup.title }}</h2>
-              <p class="roleperm__panel-hint">
-                勾选页面 = 授权该页及其全部操作；点页面名进单页细配。
-              </p>
-            </div>
+        <!-- 右面板：组内页面手风琴——收起态=摘要行（整页勾+计数），
+             展开=页面访问+操作细配；多块可同开，默认全收起。
+             树点页面 → 对应块展开滚到可见（onSelect）。 -->
+        <section v-if="selectedGroup" class="roleperm__panel">
+          <div class="roleperm__panel-head">
+            <h2 class="roleperm__panel-title">{{ selectedGroup.title }}</h2>
+            <p class="roleperm__panel-hint">勾选页面框 = 整页授权；点页面行展开，可细配到单个操作</p>
+          </div>
+          <div
+            v-for="page in selectedGroup.pages"
+            :key="page.path"
+            :data-page="page.path"
+            class="roleperm__page"
+          >
             <div
-              v-for="page in selectedGroup.pages"
-              :key="page.path"
-              class="roleperm__page-row"
+              class="roleperm__page-head"
+              role="button"
+              :tabindex="0"
+              :aria-expanded="openPages.has(page.path)"
+              @click="togglePage(page.path)"
+              @keydown.enter.prevent="togglePage(page.path)"
+              @keydown.space.prevent="togglePage(page.path)"
             >
-              <label class="choice" :aria-label="`整页授权：${page.title}`">
+              <label class="choice" :aria-label="`整页授权：${page.title}`" @click.stop>
                 <input
                   class="choice__input"
                   type="checkbox"
@@ -290,43 +446,33 @@ async function save(): Promise<void> {
                 />
                 <span class="choice__mark" aria-hidden="true"></span>
               </label>
-              <button type="button" class="roleperm__page-link" @click="selectedId = page.path">
-                {{ page.title }}
-              </button>
+              <span class="roleperm__page-name">{{ page.title }}</span>
               <span class="roleperm__hint">{{ page.actions.length }} 项操作</span>
               <span class="roleperm__spacer" />
               <span class="roleperm__count">{{ countOf(leavesOfNode.get(page.path) ?? []) }}</span>
+              <UiIcon
+                name="chevron-down"
+                :size="16"
+                class="roleperm__page-caret"
+                :class="{ 'roleperm__page-caret--open': openPages.has(page.path) }"
+              />
             </div>
-          </template>
-
-          <!-- 选中页：页面权限 + 操作权限逐项 -->
-          <template v-else-if="selectedPage">
-            <div class="roleperm__panel-head">
-              <h2 class="roleperm__panel-title">{{ selectedPage.title }}</h2>
-              <p class="roleperm__panel-hint">{{ selectedPage.path }}</p>
-            </div>
-
-            <div v-if="selectedPage.permission" class="roleperm__section">
-              <h3 class="roleperm__section-title">页面权限</h3>
-              <label class="choice roleperm__action-row">
+            <div v-if="openPages.has(page.path)" class="roleperm__page-detail">
+              <label v-if="page.permission" class="choice roleperm__action-row">
                 <input
                   class="choice__input"
                   type="checkbox"
-                  :checked="leafSelected.has(selectedPage.permission)"
-                  @change="toggleScope([selectedPage.permission])"
+                  :checked="leafSelected.has(page.permission)"
+                  @change="toggleScope([page.permission])"
                 />
                 <span class="choice__mark" aria-hidden="true"></span>
                 <span class="choice__text">页面访问</span>
-                <span class="roleperm__hint">{{ selectedPage.permission }}</span>
+                <span class="roleperm__hint">{{ page.permission }}</span>
               </label>
-            </div>
-            <p v-else class="roleperm__hint">页面登录即可见，无页面权限点。</p>
-
-            <div v-if="selectedPage.actions.length > 0" class="roleperm__section">
-              <h3 class="roleperm__section-title">操作权限（{{ selectedPage.actions.length }}）</h3>
+              <p v-else class="roleperm__hint">登录即可见，无页面权限点</p>
               <div class="roleperm__actions">
                 <label
-                  v-for="action in selectedPage.actions"
+                  v-for="action in page.actions"
                   :key="action.permission"
                   class="choice roleperm__action-row"
                 >
@@ -342,9 +488,21 @@ async function save(): Promise<void> {
                 </label>
               </div>
             </div>
-          </template>
+          </div>
         </section>
       </div>
+
+      <!-- 内置角色保存二次确认（走查拍板）：权限变更直接影响全部成员账号 -->
+      <UiModal
+        v-model:open="saveConfirmOpen"
+        title="保存内置角色权限"
+        size="sm"
+        ok-text="确定保存"
+        cancel-text="取消"
+        @ok="doSave"
+      >
+        <p>内置角色「{{ role?.name }}」的权限变更将直接影响 {{ role?.userCount ?? 0 }} 个成员账号，保存后立即生效。确定保存吗？</p>
+      </UiModal>
     </template>
   </main>
 </template>
@@ -359,6 +517,89 @@ async function save(): Promise<void> {
 }
 .roleperm__head {
   flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.roleperm__message {
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+}
+.roleperm__doc {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+}
+.roleperm__name {
+  margin: 0;
+  font-size: var(--fs-lg, 18px);
+  font-weight: var(--fw-semibold);
+}
+.roleperm__desc {
+  margin: 0;
+  width: 100%;
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+}
+/* 成员数弹层：触发器样式落在 UiPopover 的触发钮上（$attrs 透传） */
+.roleperm__members {
+  display: inline-flex;
+}
+.roleperm__members-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--fs-ui);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.roleperm__members:hover .roleperm__members-label {
+  color: var(--text-body);
+}
+.roleperm__members-pop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 240px;
+}
+.roleperm__member-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.roleperm__member-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-ui);
+}
+.roleperm__member-name {
+  font-weight: var(--fw-medium);
+  color: var(--text-body);
+  text-decoration: none;
+}
+.roleperm__member-name:hover {
+  color: var(--text-brand);
+}
+.roleperm__member-login {
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  margin-right: auto;
+}
+.roleperm__members-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text-brand);
+  font-size: var(--fs-ui);
+  cursor: pointer;
+  text-align: left;
 }
 .roleperm__body {
   flex: 1;
@@ -373,25 +614,6 @@ async function save(): Promise<void> {
   font-size: var(--fs-ui);
 }
 
-.roleperm__back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-secondary);
-  font-size: var(--fs-sm);
-  cursor: pointer;
-}
-.roleperm__back:hover {
-  color: var(--text-body);
-}
-.roleperm__meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
 .roleperm__tag {
   font-size: var(--fs-sm);
   color: var(--text-secondary);
@@ -400,10 +622,6 @@ async function save(): Promise<void> {
   padding: 1px var(--space-2);
 }
 .roleperm__muted {
-  font-size: var(--fs-ui);
-  color: var(--text-secondary);
-}
-.roleperm__saved {
   font-size: var(--fs-ui);
   color: var(--text-secondary);
 }
@@ -425,9 +643,9 @@ async function save(): Promise<void> {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  border: var(--border-width) solid var(--border-subtle);
-  border-radius: var(--radius-md, 12px);
-  padding: var(--space-2);
+  /* 左栏去框（2026-12-28 拍板）：树与右面板之间靠留白分界，
+     右侧详情卡是唯一的框 */
+  padding: var(--space-1);
 }
 
 /* 自定义节点：标题 + n/m 计数徽标（计数域 = 该节点子树的权限键） */
@@ -508,7 +726,6 @@ async function save(): Promise<void> {
   border-top: 0;
   padding-top: 0;
 }
-.roleperm__page-row,
 .roleperm__action-row {
   display: flex;
   align-items: center;
@@ -517,17 +734,46 @@ async function save(): Promise<void> {
   font-size: var(--fs-ui);
   color: var(--text-body);
 }
-.roleperm__page-link {
-  padding: 0;
-  border: 0;
-  background: none;
+/* 手风琴：收起态=摘要行（整页勾+页名+计数+箭头），点行展开细配。
+   勾选框已 @click.stop 隔离——点勾不触发展开/收起 */
+.roleperm__page {
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+.roleperm__page:last-child {
+  border-bottom: 0;
+}
+.roleperm__page-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
   font-size: var(--fs-ui);
   color: var(--text-body);
   cursor: pointer;
+  border-radius: var(--radius-sm);
 }
-.roleperm__page-link:hover {
-  color: var(--color-primary, var(--text-body));
-  text-decoration: underline;
+.roleperm__page-head:hover {
+  background: var(--surface-subtle);
+}
+.roleperm__page-head:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+.roleperm__page-name {
+  font-weight: var(--fw-medium);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.roleperm__page-caret {
+  transition: transform var(--motion-color);
+}
+.roleperm__page-caret--open {
+  transform: rotate(180deg);
+}
+.roleperm__page-detail {
+  padding: var(--space-1) var(--space-2) var(--space-3);
 }
 /* 动作行两列网格：行矮内容窄，单列会把右面板摊成一根长条 */
 .roleperm__actions {
