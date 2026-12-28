@@ -326,6 +326,7 @@ async function doSave(): Promise<void> {
         <span v-if="role?.builtin" class="roleperm__tag">内置</span>
         <span v-else-if="role" class="roleperm__muted">自建</span>
         <UiPopover
+          as="span"
           placement="bottom-start"
           :max-height="320"
           class="roleperm__members"
@@ -512,6 +513,9 @@ async function doSave(): Promise<void> {
   height: 100%;
   display: flex;
   flex-direction: column;
+  /* 页头（返回/保存所在单据行）与下方分割区的间隔——走查实锚：
+     单行页头的按钮底边直接压着右面板顶边框，中间没有间隔 */
+  gap: var(--space-4);
 }
 .roleperm__head {
   flex: none;
@@ -540,19 +544,9 @@ async function doSave(): Promise<void> {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* 成员数弹层：触发器样式落在 UiPopover 的触发钮上（$attrs 透传）。
-   去按钮底色（2026-12-28 拍板）：成员数是注解不是按钮，触发器虽是
-   button 元素，视觉回归纯文字。
-   ⚠️ UiPopover 是多根组件（触发器 + Teleport），页面 scoped 属性
-   落不到触发元素上——必须 :deep() 穿透，否则规则整条不生效 */
-.roleperm__head :deep(.roleperm__members) {
-  display: inline-flex;
-  background: none;
-  border: 0;
-  padding: 0;
-  font-family: inherit;
-  font-size: var(--fs-ui);
-}
+/* 成员数弹层触发器：UiPopover 用 as="span" 渲染——span 天生无按钮
+   底色/边框，无需手写覆盖（v0.5.7 的 :deep 穿透方案随之退役；
+   组件自动补 role="button" + Tab 聚焦，键盘可达性不减） */
 .roleperm__members-label {
   display: inline-flex;
   align-items: center;
