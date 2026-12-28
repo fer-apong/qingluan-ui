@@ -482,12 +482,14 @@ onUnmounted(() => {
 }
 
 /* 位置导航行（header 第二行）：在滚动容器外天然不随滚，纯留白
-   分区（无框线无底色），与内容的分界 = content 的 48 上 padding。 */
+   分区（无框线无底色）。无下内边距（2026-12-28 拍板清退）——
+   面包屑与内容的间距由 content 的 48 上 padding 独自承担，
+   叠加出 64 的宽间隙是独立行时期的遗留配套。 */
 .shell__topbar-crumbs {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0 var(--space-12) var(--space-4);
+  padding: 0 var(--space-12);
   font-size: var(--fs-ui);
   color: var(--text-secondary);
 }
