@@ -2012,14 +2012,35 @@
      只按宽度判断会漏掉 iPad —— 它比手机宽，但一样是用手指点。 */
 
   /* 输入框 / 下拉 / 自定义下拉触发器 / 按钮：小号与默认号都提到触摸底线。
-     大号控件（48px）已经超过 44，不压回来，用 :not() 排除。
+     大号档（40）与按钮大号同政策不压回，用 :not() 排除。
+     （:not 的注释原写作「大号 48 已超 44」——v3.12 档位改 32/36/40 后
+     lg 只有 40，守卫的语义从「不压回」变成「不抬高」，本块 select-trigger
+     当年漏了守卫，2026-12-29 触摸档断言入链时抓出。）
      三档共用 --control-h-touch，避免各自写死一个 44。 */
   .input:not(.input--lg),
   .select,
-  .select-trigger { height: var(--control-h-touch); line-height: var(--control-h-touch); }
+  .select-trigger:not(.select-trigger--lg) { height: var(--control-h-touch); line-height: var(--control-h-touch); }
   .select-trigger { padding-right: 38px; }   /* 高度取 44 后仍要给箭头留位 */
   .btn:not(.btn--lg) { height: var(--control-h-touch); }
   .btn--icon:not(.btn--lg) { width: var(--control-h-touch); }
+
+  /* 分段控件 / 药丸 tabs / 分页件：外接盒宪法同档同高，触摸档必须
+     与已提到 44 的按钮/输入件齐平（2026-12-29 admin 真机实锚——窄档
+     筛选行里分段 36 对输入 44，矮 8px）。
+     分段外接盒 = 内件 + 轨道 3×2：内件定高 38 + flex 居中，不靠
+     padding 拼（行高 20 不变，几何全整数）。lg 档（外接盒 40）与
+     按钮大号同政策不动。 */
+  .segmented:not(.segmented--lg) .segmented__item {
+    height: 38px;
+    padding-block: 0;
+    display: inline-flex;
+    align-items: center;
+  }
+  .tabs__list--pill .tabs__tab { padding-block: 12px; }   /* 20 + 12×2 = 44 */
+  .pagination__item {
+    height: var(--control-h-touch);
+    min-width: var(--control-h-touch);
+  }
 
   /* 步进器：触摸底线 + 上下各 1px 边框。
      直接设 44px 的话内容区只有 42px，仍不达标。 */
