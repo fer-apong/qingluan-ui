@@ -133,27 +133,11 @@ function scrollTo(id: string): void {
 
 <template>
   <main class="settings">
-    <!-- 内滚范式（裁定五，数值已拍板）：左栏 20% 静止（导航锚点），
-         右栏内滚（页面占满壳内容区，壳本身不再滚）。窄屏回落壳滚动。 -->
+    <!-- 页面流 + 右栏目录（2026-12-29 裁定，内滚范式退役）：滚动所有者
+         只有壳一个，内容自然高度随页滚；页内导航放右侧（类文档站本页
+         目录），sticky 钉视口顶。DOM 顺序 = 内容在前、导航在后——表单
+         是主任务，键盘先行。窄屏隐藏右栏（文档站同款）。 -->
     <div class="settings__split">
-      <nav class="settings__aside" aria-label="设置分区">
-        <button
-          v-for="group in groups"
-          :key="group.id"
-          type="button"
-          class="settings__nav-link"
-          @click="scrollTo(group.id)"
-        >
-          {{ group.title }}
-        </button>
-        <button
-          v-if="isDemo"
-          type="button"
-          class="settings__nav-link"
-          @click="scrollTo('settings-reset')"
-        >演示数据</button>
-      </nav>
-
       <div class="settings__content">
         <template v-for="(group, gi) in groups" :key="group.id">
           <hr v-if="gi > 0" class="settings__divider" />
@@ -206,6 +190,24 @@ function scrollTo(id: string): void {
           </section>
         </template>
       </div>
+
+      <nav class="settings__aside" aria-label="设置分区">
+        <button
+          v-for="group in groups"
+          :key="group.id"
+          type="button"
+          class="settings__nav-link"
+          @click="scrollTo(group.id)"
+        >
+          {{ group.title }}
+        </button>
+        <button
+          v-if="isDemo"
+          type="button"
+          class="settings__nav-link"
+          @click="scrollTo('settings-reset')"
+        >演示数据</button>
+      </nav>
     </div>
 
     <UiModal
@@ -226,25 +228,25 @@ function scrollTo(id: string): void {
 </template>
 
 <style scoped>
-/* 内滚范式（裁定五）：页面占满壳内容区（height 100%），左栏 20% 静止，
-   右栏内滚（overflow-y auto + pb 48px 底呼吸防末内容贴滚动底）。
-   页面自身不再带 padding——页容器间距由壳统一提供（L2）。窄屏回落
-   壳滚动（split 转纵向、内滚解除）。 */
+/* 页面流 + 右栏目录（2026-12-29 裁定，本页「内滚范式」退役）：滚动
+   所有者只有壳一个（双滚动条宪法），内容自然高度随页滚；页内导航放
+   右侧（类文档站本页目录），sticky 钉视口顶。页容器不带 padding——
+   页容器间距由壳统一提供（L2）。窄屏隐藏右栏（文档站同款）。
+   表单列 max-width 留待页面功能综合考虑时定（维护者拍板暂缓）。 */
 .settings {
   display: flex;
   flex-direction: column;
-  height: 100%;
 }
 .settings__split {
   display: flex;
-  gap: var(--space-12); /* space-x-12 拍板值（裁定五），48px = space-12 */
-  flex: 1;
-  min-height: 0;
+  gap: var(--space-12); /* space-x-12 拍板值（裁定五沿袭），48px = space-12 */
 }
 .settings__aside {
   width: 20%;
   flex: none;
-  /* 主栏内滚时侧栏天然静止，无需 sticky */
+  align-self: flex-start; /* sticky 前提：不随列拉伸 */
+  position: sticky;
+  top: 0;
 }
 .settings__nav-link {
   display: block;
@@ -263,11 +265,9 @@ function scrollTo(id: string): void {
 .settings__content {
   flex: 1;
   min-width: 0;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  padding-bottom: 48px; /* shadcn pb-12 拍板值：滚动底呼吸，非兄弟间距 */
 }
 .settings__section {
   min-width: 0;
@@ -300,21 +300,9 @@ function scrollTo(id: string): void {
   margin: 0 0 var(--space-2);
 }
 @media (max-width: 1023.98px) {
-  .settings {
-    height: auto;
-  }
-  .settings__split {
-    flex-direction: column;
-    gap: var(--space-4);
-  }
+  /* 窄屏隐藏右栏目录（文档站同款）：页短段少，锚点是便利品不是必需品 */
   .settings__aside {
-    width: 100%;
-    display: flex;
-    gap: var(--space-4);
-  }
-  .settings__content {
-    overflow-y: visible;
-    padding-bottom: 0;
+    display: none;
   }
 }
 </style>
