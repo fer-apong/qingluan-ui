@@ -57,7 +57,7 @@ const routes: RouteRecordRaw[] = [
       ...NAV_PAGES.map((page) => navRoute(page.path)),
       { path: "users/:id", name: "user-detail", component: UserDetailPage, meta: { title: "用户详情", permission: "page:user" } },
       { path: "roles/:id", name: "role-permissions", component: RolePermissionsPage, meta: { title: "角色权限", permission: "page:role" } },
-      { path: "profile", name: "profile", component: ProfilePage, meta: { title: "个人中心", permission: null } },
+      { path: "profile", name: "profile", component: ProfilePage, meta: { title: "账号与安全", permission: null } },
       { path: "403", name: "forbidden", component: PagePlaceholder, meta: { title: "无权访问", permission: null } },
     ],
   },

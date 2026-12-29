@@ -11,6 +11,7 @@ export interface Me {
   position?: string;
   roles: { id: string; name: string }[];
   permissions: string[];
+  avatarFileId?: string | null;
   preference: {
     colorMode: "light" | "dark" | "system";
     primary: { kind: "default" | "preset" | "custom"; presetId?: string; custom?: string };

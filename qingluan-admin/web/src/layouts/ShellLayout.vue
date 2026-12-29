@@ -1,17 +1,21 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
-  THEME_ATTRIBUTE,
+  BRAND_ATTRIBUTE,
+  BRAND_STORAGE_KEY,
   THEME_STORAGE_KEY,
-  UiBrandPicker,
+  UiAvatar,
   UiCommandPalette,
   UiCountBadge,
-  UiDarkModeToggle,
+  UiDrawer,
   UiIcon,
   UiIconButton,
   UiModal,
+  UiPopover,
   UiSideNav,
+  THEME_PRESETS,
+  useTheme,
 } from "ui-standards";
 import type {
   CommandPaletteGroup,
@@ -19,8 +23,10 @@ import type {
   SideNavGroup,
   SideNavMode,
   SideNavItem,
+  ThemeMode,
 } from "ui-standards";
 import { api } from "@/api/client";
+import { persistPreference } from "@/composables/preference";
 import RouteProgress from "@/components/RouteProgress.vue";
 import { useAuthStore } from "@/stores/auth";
 import pkg from "../../package.json";
@@ -57,12 +63,68 @@ const mode = ref<SideNavMode>("full");
 const drawerOpen = ref(false);
 const unread = ref(0);
 
+/* ---------- 个性化抽屉 + 账号下拉（2026-12-29 顶栏三焦点重构）----------
+   顶栏收敛为：站内信（mail）· 个性化（齿轮→右抽屉）· 账号（头像+姓名→下拉）。
+   抽屉管「软件对我的样子」（深浅/主色，语言待双语立项），下拉管「账号」（
+   个人中心/退出）。写口政策（裁定：唯一契约端点、多入口写入）：切换即时
+   生效（写 html 属性 + 本地防闪）并异步 PUT /profile/preference；失败
+   toast、成功不提示（页面变化即反馈）。命令面板主题动作同口径。 */
+
+const appearanceOpen = ref(false);
+const accountOpen = ref(false);
+
+const { mode: themeMode, setMode: setThemeMode } = useTheme();
+
+const themeOptions: { value: ThemeMode; label: string; icon: string }[] = [
+  { value: "system", label: "跟随系统", icon: "monitor" },
+  { value: "light", label: "浅色", icon: "sun" },
+  { value: "dark", label: "深色", icon: "moon" },
+];
+
+async function pickTheme(next: ThemeMode): Promise<void> {
+  setThemeMode(next);
+  /* useTheme 的属性应用挂在 watch 上（微任务异步）——立即读 html 会
+     拿到旧值，PUT 就带上一次的状态（真机实测抓过）。等一拍再存。 */
+  await nextTick();
+  void persistPreference();
+}
+
+function pickBrand(presetId: string | null): void {
+  const root = document.documentElement;
+  if (presetId) {
+    root.setAttribute(BRAND_ATTRIBUTE, presetId);
+    try { localStorage.setItem(BRAND_STORAGE_KEY, presetId); } catch { /* 隐私模式同口径吞掉 */ }
+  } else {
+    root.removeAttribute(BRAND_ATTRIBUTE);
+    try { localStorage.removeItem(BRAND_STORAGE_KEY); } catch { /* 同上 */ }
+  }
+  brandCurrent.value = presetId; /* 选中环即时归位（响应式镜像，不同步会停在旧格上） */
+  void persistPreference();
+}
+
+/* 当前主色（响应式镜像）：抽屉打开时从 html 属性读一次（抽屉自己是
+   唯一写入口，属性观察不需要——服务端真源由 ensureMe 启动时应用） */
+const brandCurrent = ref<string | null>(
+  typeof document !== "undefined" ? document.documentElement.getAttribute(BRAND_ATTRIBUTE) : null,
+);
+
+function syncBrandOnOpen(): void {
+  brandCurrent.value = document.documentElement.getAttribute(BRAND_ATTRIBUTE);
+}
+
+const themeModeCurrent = computed<ThemeMode>(() => themeMode.value);
+
+const avatarSrc = computed(() =>
+  auth.me?.avatarFileId ? `/api/files/${auth.me.avatarFileId}` : "",
+);
+
+
 /* ---------- 命令面板（⌘K，2026-12-24 形态裁定）----------
    数据源 = nav.config 单一真源：与侧栏同一把权限筛子、同一套分组，
    不建第二份页面清单。current = 当前路由前缀命中（置灰 +
-   aria-current="page"）。主题动作与顶栏 UiDarkModeToggle 同口径：
-   写 <html> 属性 + 存储防闪（同一对常量键），服务端持久化仍走
-   个人中心唯一写路径 —— 面板不开第二个写口。 */
+   aria-current="page"）。主题动作与个性化抽屉同口径：写 <html> 属性
+   + 本地防闪，并经 persistPreference 写服务端真源（唯一契约端点、
+   多入口写入，2026-12-29 裁定）。 */
 const paletteOpen = ref(false);
 
 const paletteGroups = computed<CommandPaletteGroup[]>(() => {
@@ -109,17 +171,8 @@ function onPaletteSelect(item: CommandPaletteItem): void {
         : item.id === "theme-dark"
           ? "dark"
           : "system";
-    try {
-      if (colorMode === "light" || colorMode === "dark") {
-        document.documentElement.setAttribute(THEME_ATTRIBUTE, colorMode);
-        localStorage.setItem(THEME_STORAGE_KEY, colorMode);
-      } else {
-        document.documentElement.removeAttribute(THEME_ATTRIBUTE);
-        localStorage.setItem(THEME_STORAGE_KEY, "system");
-      }
-    } catch {
-      /* 隐私模式 localStorage 抛错 —— 与偏好同步器同口径吞掉 */
-    }
+    setThemeMode(colorMode);
+    void persistPreference();
     return;
   }
   void router.push(item.id);
@@ -321,16 +374,39 @@ onUnmounted(() => {
             <kbd class="shell__search-kbd">⌘K</kbd>
           </button>
           <div class="shell__tools">
-            <span class="shell__bell-wrap">
-              <UiIconButton icon="bell" label="站内信" @click="router.push('/messages')" />
+            <span class="shell__msg-wrap">
+              <UiIconButton icon="mail" label="站内信" @click="router.push('/messages')" />
               <span v-if="unread > 0" class="shell__unread">
                 <UiCountBadge :value="unread" :max="99" />
               </span>
             </span>
-            <UiBrandPicker />
-            <UiDarkModeToggle />
-            <UiIconButton icon="user" label="个人中心" @click="router.push('/profile')" />
-            <UiIconButton icon="logout" label="退出登录" @click="logoutConfirmOpen = true" />
+            <UiIconButton icon="settings" label="个性化" @click="appearanceOpen = true" />
+            <UiPopover v-model="accountOpen" as="div" placement="bottom-end">
+              <template #trigger>
+                <button type="button" class="shell__account" aria-label="账号菜单">
+                  <UiAvatar :name="auth.me?.displayName ?? ''" :src="avatarSrc" size="sm" />
+                  <span class="shell__account-name">{{ auth.me?.displayName }}</span>
+                </button>
+              </template>
+              <div class="shell__account-menu">
+                <button
+                  type="button"
+                  class="shell__account-item"
+                  @click="accountOpen = false; router.push('/profile')"
+                >
+                  <UiIcon name="user" :size="16" />
+                  <span>个人中心</span>
+                </button>
+                <button
+                  type="button"
+                  class="shell__account-item shell__account-item--danger"
+                  @click="accountOpen = false; logoutConfirmOpen = true"
+                >
+                  <UiIcon name="logout" :size="16" />
+                  <span>退出登录</span>
+                </button>
+              </div>
+            </UiPopover>
           </div>
         </div>
         <!-- 位置导航：header 第二行（2026-12-26 拍板并入，不再独立成
@@ -355,6 +431,55 @@ onUnmounted(() => {
       </div>
     </div>
   </div>
+
+  <!-- 个性化抽屉：外观三件套（深浅/主色，语言待双语立项）。切换即存：
+       html 属性即时生效 + persistPreference 写服务端真源（失败 toast）。 -->
+  <UiDrawer v-model:open="appearanceOpen" title="个性化" side="right" size="sm" @update:open="appearanceOpen && syncBrandOnOpen()">
+    <div class="apref">
+      <p class="apref__label">深浅模式</p>
+      <div class="apref__modes" role="radiogroup" aria-label="深浅模式">
+        <button
+          v-for="opt in themeOptions"
+          :key="opt.value"
+          type="button"
+          class="apref__mode"
+          :aria-pressed="themeModeCurrent === opt.value"
+          @click="pickTheme(opt.value)"
+        >
+          <UiIcon :name="opt.icon" :size="16" />
+          <span>{{ opt.label }}</span>
+        </button>
+      </div>
+
+      <p class="apref__label">主色</p>
+      <div class="apref__swatches">
+        <button
+          type="button"
+          class="apref__swatch"
+          :aria-pressed="brandCurrent === null"
+          @click="pickBrand(null)"
+        >
+          <span class="apref__chip apref__chip--default" aria-hidden="true"></span>
+          <span class="apref__name">默认</span>
+        </button>
+        <button
+          v-for="preset in THEME_PRESETS"
+          :key="preset.id"
+          type="button"
+          class="apref__swatch"
+          :aria-pressed="brandCurrent === preset.id"
+          @click="pickBrand(preset.id)"
+        >
+          <span
+            class="apref__chip"
+            :style="{ backgroundColor: preset.primary }"
+            aria-hidden="true"
+          ></span>
+          <span class="apref__name">{{ preset.name }}</span>
+        </button>
+      </div>
+    </div>
+  </UiDrawer>
 
   <!-- 退出登录确认：误触代价 = 全会话作废 + 重输口令 -->
   <UiModal
@@ -507,7 +632,7 @@ onUnmounted(() => {
   align-items: center;
   gap: var(--space-2);
 }
-.shell__bell-wrap {
+.shell__msg-wrap {
   position: relative;
   display: inline-flex;
 }
@@ -518,6 +643,126 @@ onUnmounted(() => {
   top: -8px;
   right: -10px;
   pointer-events: none;
+}
+
+/* 账号触发器：头像 + 姓名（窄屏隐藏姓名，见底部媒体查询） */
+.shell__account {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  color: var(--text-body);
+  font-size: var(--fs-ui);
+}
+.shell__account:hover { background: var(--surface-hover-solid); }
+/* 账号下拉面板（自绘：Tab 遍历按钮，不用 menu 语义） */
+.shell__account-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: var(--space-1);
+}
+.shell__account-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-body);
+  font-size: var(--fs-ui);
+  text-align: left;
+}
+.shell__account-item:hover { background: var(--surface-hover); }
+.shell__account-item--danger { color: var(--color-error-text); }
+
+/* 个性化抽屉：深浅三选一 + 主色网格（默认 + 13 预设，色块上名称下）。
+   写口：切换即时生效（html 属性 + 本地防闪）+ persistPreference 写服务端。 */
+.apref {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.apref__label {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-secondary);
+}
+.apref__modes {
+  display: flex;
+  gap: var(--space-2);
+}
+.apref__mode {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  height: var(--control-h-sm);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.apref__mode[aria-pressed="true"] {
+  background: var(--surface-tint-2);
+  color: var(--text-on-tint);
+  border-color: transparent;
+}
+.apref__swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+.apref__swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.apref__swatch:hover { background: var(--surface-hover); }
+.apref__chip {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+}
+.apref__swatch[aria-pressed="true"] .apref__chip {
+  outline: 2px solid var(--action-primary);
+  outline-offset: 1px; /* 外环与色块间 1px 间距（维护者拍板形态） */
+}
+.apref__swatch[aria-pressed="true"] .apref__name {
+  color: var(--text-heading);
+  font-weight: var(--fw-medium);
+}
+.apref__name {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.apref__chip--default {
+  /* 交付默认主色固定值（来源 src/styles/theme.config.json primary）。
+     不用 var(--action-primary)——那会随 data-brand 联动，默认格
+     就跟当前预置同色了（2026-12-29 维护者指认）。换交付主色时
+     同步改这里。 */
+  background: #41b5c2;
 }
 .shell__content {
   flex: 1;
@@ -622,6 +867,11 @@ onUnmounted(() => {
 
   .shell__searchbox-text,
   .shell__searchbox .shell__search-kbd {
+    display: none;
+  }
+
+  /* 账号触发器窄屏只留头像（姓名挤占顶栏） */
+  .shell__account-name {
     display: none;
   }
 }

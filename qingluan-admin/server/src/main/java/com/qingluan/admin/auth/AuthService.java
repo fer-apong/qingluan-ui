@@ -101,6 +101,7 @@ public class AuthService {
         me.put("position", user.getPosition());
         me.put("roles", roles);
         me.put("permissions", rolePermissionMapper.selectByUser(user.getId()));
+        me.put("avatarFileId", user.getAvatarFileId());
         me.put("preference", preference);
         me.put("mustChangePassword", Boolean.TRUE.equals(user.getMustChangePassword()));
         return me;

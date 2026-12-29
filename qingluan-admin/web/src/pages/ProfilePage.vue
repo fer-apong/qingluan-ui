@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import {
-  UiAvatar, UiBrandPicker, UiDarkModeToggle, UiInput, useToast,
-} from "ui-standards";
-import { THEME_PRESETS, BRAND_ATTRIBUTE } from "ui-standards";
+import { UiAvatar, UiInput, useToast } from "ui-standards";
 import { api, ApiError } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 
 /**
- * 个人中心（表单型）：资料 / 头像 / 界面偏好 / 改密，四块按 Payload
+ * 账号与安全（表单型）：资料 / 头像 / 改密，三块按 Payload
  * 分区块语言排（组内紧凑、组间留白 + 细线、小标题次要色）。
- * 偏好存用户账号（服务端真源）；改密成功全会话作废（含当前）→
+ * 界面偏好已迁顶栏个性化抽屉（2026-12-29 裁定，本页不再承担）。
+ * 改密成功全会话作废（含当前）→
  * 401 统一出口带回登录页。
  */
 const auth = useAuthStore();
@@ -51,7 +49,8 @@ async function saveProfile() {
   savingProfile.value = true;
   try {
     await api.put("/profile", { displayName: displayName.value, position: position.value });
-    await auth.ensureMe();
+    /* 顶栏姓名触发器即时更新（ensureMe 有 checked 早退，直写 store） */
+    if (auth.me) auth.me.displayName = displayName.value;
     /* 装配约定「反馈一律 toast」 */
     toast.success("资料已更新");
   } catch (e) {
@@ -73,6 +72,8 @@ async function onAvatarPicked(event: Event) {
     const ref0 = await api.postForm<{ id: string }>("/files", form);
     await api.put("/profile/avatar", { fileId: ref0.id });
     avatarFileId.value = ref0.id;
+    /* 顶栏头像触发器即时更新（auth.me 直写——ensureMe 有 checked 早退） */
+    if (auth.me) auth.me.avatarFileId = ref0.id;
     avatarVersion.value += 1;
     /* 装配约定「反馈一律 toast」 */
     toast.success("头像已更新");
@@ -81,37 +82,6 @@ async function onAvatarPicked(event: Event) {
   } finally {
     uploadingAvatar.value = false;
     input.value = "";
-  }
-}
-
-/* ---------- 界面偏好 ---------- */
-/* 运行时两控件写 html 属性（data-theme / data-brand，框架零改动）；
-   保存偏好把当前 html 状态折回 Preference 形状存服务端真源。 */
-function colorModeNow(): "light" | "dark" | "system" {
-  const theme = document.documentElement.getAttribute("data-theme");
-  return theme === "dark" ? "dark" : theme === "light" ? "light" : "system";
-}
-
-function primaryNow() {
-  const brand = document.documentElement.getAttribute(BRAND_ATTRIBUTE);
-  if (!brand) return { kind: "default" as const };
-  const preset = THEME_PRESETS.find((p) => p.id === brand);
-  return preset ? { kind: "preset" as const, presetId: brand } : { kind: "custom" as const, custom: brand };
-}
-
-const savingPref = ref(false);
-
-async function savePreference() {
-  savingPref.value = true;
-  try {
-    await api.put("/profile/preference", {
-      colorMode: colorModeNow(),
-      primary: primaryNow(),
-    });
-    /* 装配约定「反馈一律 toast」：操作成功走 toast */
-    toast.success("偏好已保存，下次登录自动应用");
-  } finally {
-    savingPref.value = false;
   }
 }
 
@@ -186,31 +156,7 @@ onMounted(async () => {
       </div>
     </section>
 
-    <!-- 块二：界面偏好 -->
-    <section class="profile__block">
-      <div class="profile__block-title">界面偏好</div>
-      <p class="profile__hint">深浅色与主色即点即生效；点「保存偏好」写入账号，下次登录自动应用。</p>
-      <div class="profile__prefs">
-        <div class="profile__pref-item">
-          <span class="profile__pref-label">深浅色</span>
-          <UiDarkModeToggle show-value />
-        </div>
-        <div class="profile__pref-item">
-          <span class="profile__pref-label">主色</span>
-          <UiBrandPicker show-value />
-        </div>
-      </div>
-      <div class="profile__actions">
-        <button
-          class="btn btn--outline btn--sm"
-          type="button"
-          :disabled="savingPref"
-          @click="savePreference"
-        >{{ savingPref ? "保存中…" : "保存偏好" }}</button>
-      </div>
-    </section>
-
-    <!-- 块三：修改密码 -->
+    <!-- 块二：修改密码 -->
     <section class="profile__block">
       <div class="profile__block-title">修改密码</div>
       <p class="profile__hint">复杂度按系统参数校验；成功后本人全部会话作废（含当前），需重新登录。</p>
