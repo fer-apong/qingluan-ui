@@ -11,6 +11,14 @@ import type { Me } from "@/stores/auth";
  */
 export function applyPreference(preference: Me["preference"] | null | undefined): void {
   try {
+    /* 未登录（登出后路由守卫重探 /auth/me 会 401）：什么都不动——
+       登录页要延续上一用户的外观（本地缓存即为此设）；覆写成默认
+       会让登录页退回交付色，用户的颜色选择看起来「没存住」
+       （2026-12-29 维护者指认）。下次有人登录时 login() 会以该用户
+       的服务端真源重新应用，个人绑定不受影响。 */
+    if (preference === null || preference === undefined) {
+      return;
+    }
     const colorMode = preference?.colorMode;
     if (colorMode === "light" || colorMode === "dark") {
       document.documentElement.setAttribute(THEME_ATTRIBUTE, colorMode);

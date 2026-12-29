@@ -76,7 +76,7 @@ const accountOpen = ref(false);
 const { mode: themeMode, setMode: setThemeMode } = useTheme();
 
 const themeOptions: { value: ThemeMode; label: string; icon: string }[] = [
-  { value: "system", label: "跟随系统", icon: "monitor" },
+  { value: "system", label: "跟随系统", icon: "device-desktop" },
   { value: "light", label: "浅色", icon: "sun" },
   { value: "dark", label: "深色", icon: "moon" },
 ];
@@ -157,7 +157,7 @@ const paletteGroups = computed<CommandPaletteGroup[]>(() => {
     items: [
       { id: "theme-light", label: "浅色主题", icon: "sun" },
       { id: "theme-dark", label: "深色主题", icon: "moon" },
-      { id: "theme-system", label: "跟随系统", icon: "monitor" },
+      { id: "theme-system", label: "跟随系统", icon: "device-desktop" },
     ],
   });
   return out;
@@ -736,8 +736,8 @@ onUnmounted(() => {
 }
 .apref__swatch:hover { background: var(--surface-hover); }
 .apref__chip {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: 1px solid var(--border-subtle);
 }
