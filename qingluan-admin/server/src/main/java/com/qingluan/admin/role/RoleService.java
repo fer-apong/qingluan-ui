@@ -43,6 +43,13 @@ public class RoleService {
     private final JdbcTemplate jdbc;
     private final AuditService auditService;
 
+    /** 操作者登录名（审计快照用）：JdbcTemplate 实时反查；账号已删返回 null。 */
+    public String actorUsername(String userId) {
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                "SELECT username FROM users WHERE id = ? AND deleted_at IS NULL", userId);
+        return rows.isEmpty() ? null : rows.get(0).get("username").toString();
+    }
+
     public RoleService(RoleMapper roleMapper, RolePermissionMapper rolePermissionMapper,
                        UserRoleMapper userRoleMapper, JdbcTemplate jdbc, AuditService auditService) {
         this.roleMapper = roleMapper;
@@ -74,7 +81,7 @@ public class RoleService {
 
     @Transactional
     public Map<String, Object> create(String name, String description, List<String> permissions,
-                                      String actorId, String actorName) {
+                                      String actorId, String actorUsername, String actorName, String ip) {
         requireName(name);
         requirePermissions(permissions);
         ensureNameFree(name, null);
@@ -85,7 +92,7 @@ public class RoleService {
         for (String permission : permissions) {
             rolePermissionMapper.insert(id, permission);
         }
-        auditService.auditChange(actorId, actorName, "新增角色", name,
+        auditService.auditChange(actorId, actorUsername, actorName, ip, "新增角色", name,
                 "权限点 " + permissions.size() + " 个");
         return detail(id);
     }
@@ -93,7 +100,7 @@ public class RoleService {
     @Transactional
     public Map<String, Object> update(String id, String name, String description,
                                       List<String> permissions,
-                                      String actorId, String actorName) {
+                                      String actorId, String actorUsername, String actorName, String ip) {
         var role = roleMapper.selectById(id);
         if (role == null) {
             throw ApiException.notFound("角色不存在或已被删除");
@@ -137,13 +144,13 @@ public class RoleService {
             }
         }
         String finalName = name != null ? name : role.getName();
-        auditService.auditChange(actorId, actorName, "更新角色", finalName,
+        auditService.auditChange(actorId, actorUsername, actorName, ip, "更新角色", finalName,
                 permissions != null ? "权限点 " + permissions.size() + " 个" : "仅基础信息");
         return detail(id);
     }
 
     @Transactional
-    public void delete(String id, String actorId, String actorName) {
+    public void delete(String id, String actorId, String actorUsername, String actorName, String ip) {
         var role = roleMapper.selectById(id);
         if (role == null) {
             throw ApiException.notFound("角色不存在或已被删除");
@@ -155,7 +162,7 @@ public class RoleService {
         userRoleMapper.deleteByRole(id);
         rolePermissionMapper.deleteByRole(id);
         roleMapper.deleteById(id);
-        auditService.auditChange(actorId, actorName, "删除角色", role.getName(), null);
+        auditService.auditChange(actorId, actorUsername, actorName, ip, "删除角色", role.getName(), null);
     }
 
     public Map<String, Object> detail(String id) {

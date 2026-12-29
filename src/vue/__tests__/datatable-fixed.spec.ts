@@ -168,6 +168,27 @@ describe("UiDataTable 固定列", () => {
     expect(block).toContain("min-width: max(100%, var(--table-min-w");
   });
 
+  it("悬停同步合同：钉列 hover 底色用不透明 hover-solid（sticky 不许透底）", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    /* 半透明 --surface-hover 刷上 sticky 格会把滚过去的列文字透出来
+       （2026-12-29 admin 真机实锚）。同步规则必须指向 --surface-hover-solid，
+       且不得在钉列同步规则里引用半透明版。 */
+    const css = readFileSync(resolve("src/styles/components.css"), "utf8");
+    const rule = css.match(
+      /\.table--fixed tbody tr:hover \.table__cell--fixed-left[^}]*}/,
+    );
+    expect(rule).not.toBeNull();
+    expect(rule![0]).toContain("var(--surface-hover-solid)");
+    expect(rule![0]).not.toContain("var(--surface-hover)");
+    /* hl 同步同族：不透明 tint-2，色带在钉列处不断开 */
+    const hlRule = css.match(
+      /\.table--fixed tbody tr\.hl \.table__cell--fixed-left[^}]*}/,
+    );
+    expect(hlRule).not.toBeNull();
+    expect(hlRule![0]).toContain("var(--surface-tint-2)");
+  });
+
   /* ---- 窄容器钉列降级（pin）----
      pad 形态（参考站 shadcn-admin users 页实锚）：只钉勾选+姓名，
      序号/操作跟随滚动——双端钉会把中间滚动窗挤得只剩一条缝。

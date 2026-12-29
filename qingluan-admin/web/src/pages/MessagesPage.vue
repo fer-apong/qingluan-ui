@@ -4,7 +4,7 @@ import {
   UiCountBadge, UiDataTable, UiDrawer, UiEmpty, UiIconButton, UiIcon, UiInput, UiModal, UiPagination, UiSegmented, UiSkeleton, UiTextarea, UiTree, useToast,
 } from "ui-standards";
 import type { TreeItem } from "ui-standards";
-import { api } from "@/api/client";
+import { api, ApiError } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 
 /**
@@ -240,14 +240,23 @@ async function loadBox() {
       receiptText: `${row.readCount ?? 0} / ${row.recipientCount ?? 0}`,
     }));
     total.value = body.total;
+  } catch (e) {
+    /* 加载失败必须提示——静默会把失败渲染成「真没有」空态（users 页同款兜底） */
+    toast.error(e instanceof ApiError ? e.message : "站内信加载失败");
   } finally {
     loading.value = false;
   }
 }
 
 async function loadUnread() {
-  const result = await api.get<{ count: number }>("/messages/unread-count");
-  unread.value = result.count;
+  /* 未读数是次级指标：与 loadBox 同根因的失败不双弹提示（列表失败已提示），
+     单独失败静默保留旧值——徽标短暂偏旧可接受，不当成数据丢失 */
+  try {
+    const result = await api.get<{ count: number }>("/messages/unread-count");
+    unread.value = result.count;
+  } catch {
+    /* 保留旧值 */
+  }
 }
 
 async function openRead(row: MessageRow) {
@@ -302,6 +311,8 @@ async function loadDirectory() {
   try {
     const body = await api.get<{ depts: DirectoryDept[] }>("/messages/directory");
     depts.value = body.depts;
+  } catch (e) {
+    toast.error(e instanceof ApiError ? e.message : "通讯录加载失败");
   } finally {
     directoryLoading.value = false;
   }

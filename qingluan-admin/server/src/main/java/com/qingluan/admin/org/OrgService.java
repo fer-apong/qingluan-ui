@@ -141,11 +141,17 @@ public class OrgService {
         return user == null ? "未知用户" : user.getDisplayName();
     }
 
+    /** 操作者登录名（审计快照用）：与 actorName 同口径实时反查；账号已删返回 null。 */
+    public String actorUsername(String userId) {
+        User user = userMapper.selectById(userId);
+        return user == null ? null : user.getUsername();
+    }
+
     /* ---------- 增 / 改 / 删 ---------- */
 
     @Transactional
     public Map<String, Object> create(String name, String parentId, Integer sortOrder,
-                                      String actorId, String actorName) {
+                                      String actorId, String actorUsername, String actorName, String ip) {
         if (name == null || name.isBlank()) {
             throw badRequest("VALIDATION_FAILED", "请填写部门名称");
         }
@@ -173,14 +179,14 @@ public class OrgService {
         dept.setName(name);
         dept.setSortOrder(sortOrder == null ? 0 : sortOrder);
         deptMapper.insert(dept);
-        auditService.auditChange(actorId, actorName, "新增部门",
+        auditService.auditChange(actorId, actorUsername, actorName, ip, "新增部门",
                 name, parentId == null ? "一级单位" : "上级：" + requireDept(parentId).getName());
         return view(dept, 0);
     }
 
     @Transactional
     public Map<String, Object> update(String id, String name, String parentId,
-                                      Integer sortOrder, String actorId, String actorName) {
+                                      Integer sortOrder, String actorId, String actorUsername, String actorName, String ip) {
         Dept dept = requireDept(id);
         Map<String, Dept> depts = allDepts();
 
@@ -211,7 +217,7 @@ public class OrgService {
             dept.setSortOrder(sortOrder);
         }
         deptMapper.updateById(dept);
-        auditService.auditChange(actorId, actorName, "编辑部门", dept.getName(), null);
+        auditService.auditChange(actorId, actorUsername, actorName, ip, "编辑部门", dept.getName(), null);
         return view(dept, 0);
     }
 
@@ -229,7 +235,7 @@ public class OrgService {
     }
 
     @Transactional
-    public void delete(String id, String actorId, String actorName) {
+    public void delete(String id, String actorId, String actorUsername, String actorName, String ip) {
         Dept dept = requireDept(id);
         Long children = deptMapper.selectCount(new LambdaQueryWrapper<Dept>()
                 .eq(Dept::getParentId, id));
@@ -242,7 +248,7 @@ public class OrgService {
             throw badRequest("ORG_DELETE_HAS_USERS", "该部门下还有 " + users + " 名用户，请先转移他们");
         }
         deptMapper.deleteById(id);
-        auditService.auditChange(actorId, actorName, "删除部门", dept.getName(), null);
+        auditService.auditChange(actorId, actorUsername, actorName, ip, "删除部门", dept.getName(), null);
     }
 
     /* ---------- 视图 ---------- */

@@ -230,7 +230,7 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setMustChangePassword(false);
         userMapper.updateById(user);
-        auditService.auditChange(userId, user.getDisplayName(), "修改密码",
+        auditService.auditChange(userId, user.getUsername(), user.getDisplayName(), null, "修改密码",
                 user.getUsername() + "（" + user.getDisplayName() + "）", null);
         // 改密作废本人全部会话（含当前——契约与裁定：改完需重新登录）
         sessionStore.revokeAllForUser(userId);

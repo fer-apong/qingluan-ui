@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,12 +43,12 @@ public class RoleController {
 
     @PostMapping
     @PreAuthorize("hasAuthority('role:add')")
-    public ResponseEntity<Map<String, Object>> create(@RequestBody CreateRequest body) {
+    public ResponseEntity<Map<String, Object>> create(@RequestBody CreateRequest body, HttpServletRequest request) {
         if (body == null || body.name() == null) {
             throw ApiException.badRequest("VALIDATION_FAILED", "请填写角色名");
         }
         Map<String, Object> role = roleService.create(body.name(), body.description(),
-                body.permissions(), currentUserId(), actorName());
+                body.permissions(), currentUserId(), actorUsername(), actorName(), clientIp(request));
         return ResponseEntity.status(HttpStatus.CREATED).body(role);
     }
 
@@ -59,18 +60,18 @@ public class RoleController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('role:edit')")
-    public Map<String, Object> update(@PathVariable String id, @RequestBody UpdateRequest body) {
+    public Map<String, Object> update(@PathVariable String id, @RequestBody UpdateRequest body, HttpServletRequest request) {
         if (body == null) {
             throw ApiException.badRequest("VALIDATION_FAILED", "请填写要修改的内容");
         }
         return roleService.update(id, body.name(), body.description(),
-                body.permissions(), currentUserId(), actorName());
+                body.permissions(), currentUserId(), actorUsername(), actorName(), clientIp(request));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('role:delete')")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
-        roleService.delete(id, currentUserId(), actorName());
+    public ResponseEntity<Void> delete(@PathVariable String id, HttpServletRequest request) {
+        roleService.delete(id, currentUserId(), actorUsername(), actorName(), clientIp(request));
         return ResponseEntity.noContent().build();
     }
 
@@ -86,6 +87,16 @@ public class RoleController {
     private String actorName() {
         return userService.actorName(currentUserId());
     }
+
+    private String actorUsername() {
+        return userService.actorUsername(currentUserId());
+    }
+
+    private String clientIp(HttpServletRequest request) {
+        return request.getRemoteAddr();
+    }
+
+
 
     public record CreateRequest(String name, String description, List<String> permissions) {
     }

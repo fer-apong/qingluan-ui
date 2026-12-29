@@ -2907,6 +2907,13 @@
           "file": "components.css"
         },
         {
+          "name": "hl",
+          "selector": ".table--fixed tbody tr.hl .table__cell--fixed-left, .table--fixed tbody tr.hl .t",
+          "kind": "组件",
+          "note": "行高亮（tr.hl）固定格同步：tint-2 不透明，遮盖与色带同时成立。不同步时基础固定格规则（特异性更高）让钉列保持页面色，色带在钉列处断开——与悬停同步同族的理由。",
+          "file": "components.css"
+        },
+        {
           "name": "table-skel",
           "selector": ".table-skel",
           "kind": "组件",
@@ -2995,13 +3002,6 @@
           "selector": ".datatable__selectall",
           "kind": "组件",
           "note": "卡片模式的全选工具条在 .tablewrap 内部，显隐并入下方卡片化的同一条容器查询与闸门 —— 两件事共用同一个容器、同一套判定。宽屏表格形态下 display: none：表头全选框本来就在，不能双入口。",
-          "file": "components.css"
-        },
-        {
-          "name": "hl",
-          "selector": "tr.hl td",
-          "kind": "组件",
-          "note": "行高亮 —— 用 tint-2 而不是 tint。⚠️ tint（primary-50）与表头（neutral-100）的明度几乎相同，两者摆在同一张表里，高亮行看起来就成了第二行表头（实测踩到过）。tint-2 是深一档的 primary-100，白底上能明确区分：#bae5e2 vs #f4f4f4。文字用 --text-on-tint，压这一档 ≥4.5:1。",
           "file": "components.css"
         },
         {

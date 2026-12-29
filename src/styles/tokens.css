@@ -112,8 +112,14 @@
   /* 行悬停的软化档：旧悬停（--surface-subtle）打半透明 = 「轻一档」
      的本意（2026-12-15 裁定）。引用 --surface-subtle（而非中性原阶）
      让深色跟随生成器覆盖自动成立——中性原阶（neutral-100）不随
-     深浅翻转，深色下会混出半透明白洗，悬停反而变亮（首版教训）。 */
-  --surface-hover:   color-mix(in srgb, var(--surface-subtle) 50%, transparent);
+     深浅翻转，深色下会混出半透明白洗，悬停反而变亮（首版教训）。
+     hover-solid 是它的不透明孪生：同一配方、以页面色收底（渲染色
+     与半透明版压在页面上完全一致）。存在理由：固定列（sticky）的
+     悬停同步必须不透明——sticky 格骑在滚过去的列上，半透明底会把
+     底下列文字透出来（2026-12-29 admin 真机实锚）。配比单一来源：
+     半透明版从 solid 混透明派生，改 ratio 只动 solid 一行。 */
+  --surface-hover-solid: color-mix(in srgb, var(--surface-subtle) 50%, var(--surface-page));
+  --surface-hover:   color-mix(in srgb, var(--surface-hover-solid), transparent);
   /* 两档高亮底，职责不同：
        tint    大面积提示块（.note、引用）—— 浅、低饱和，铺开不刺眼
        tint-2  小面积高亮与全站选中态（tr.hl、基准档；2026-12-18 起

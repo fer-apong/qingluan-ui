@@ -41,6 +41,10 @@ public class UserController {
         return userId;
     }
 
+    private String actorUsername() {
+        return userService.actorUsername(currentUserId());
+    }
+
     private String actorName() {
         return userService.actorName(currentUserId());
     }
@@ -80,13 +84,13 @@ public class UserController {
 
     @PostMapping
     @PreAuthorize("hasAuthority('user:add')")
-    public ResponseEntity<Map<String, Object>> create(@RequestBody CreateRequest body) {
+    public ResponseEntity<Map<String, Object>> create(@RequestBody CreateRequest body, jakarta.servlet.http.HttpServletRequest request) {
         if (body == null) {
             throw ApiException.badRequest("VALIDATION_FAILED", "请填写用户信息");
         }
         UserService.CreateResult result = userService.create(body.username(), body.displayName(),
                 body.deptId(), body.position(), body.roleIds(),
-                currentUserId(), actorName());
+                currentUserId(), actorUsername(), actorName(), clientIp(request));
         Map<String, Object> responseBody = new LinkedHashMap<>();
         responseBody.put("user", result.user());
         responseBody.put("initialPassword", result.initialPassword());
@@ -95,52 +99,56 @@ public class UserController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('user:edit')")
-    public Map<String, Object> update(@PathVariable String id, @RequestBody UpdateRequest body) {
+    public Map<String, Object> update(@PathVariable String id, @RequestBody UpdateRequest body, jakarta.servlet.http.HttpServletRequest request) {
         if (body == null) {
             throw ApiException.badRequest("VALIDATION_FAILED", "请填写要修改的内容");
         }
         return userService.update(id, body.displayName(), body.deptId(), body.position(),
-                currentUserId(), actorName());
+                currentUserId(), actorUsername(), actorName(), clientIp(request));
     }
 
     @PutMapping("/{id}/status")
     @PreAuthorize("hasAuthority('user:toggle')")
-    public Map<String, Object> setStatus(@PathVariable String id, @RequestBody StatusRequest body) {
+    public Map<String, Object> setStatus(@PathVariable String id, @RequestBody StatusRequest body, jakarta.servlet.http.HttpServletRequest request) {
         if (body == null || body.status() == null) {
             throw ApiException.badRequest("VALIDATION_FAILED", "请指定目标状态");
         }
-        return userService.setStatus(id, body.status(), currentUserId(), actorName());
+        return userService.setStatus(id, body.status(), currentUserId(), actorUsername(), actorName(), clientIp(request));
     }
 
     @PutMapping("/{id}/password-reset")
     @PreAuthorize("hasAuthority('user:resetPwd')")
-    public Map<String, Object> resetPassword(@PathVariable String id) {
-        String initialPassword = userService.resetPassword(id, currentUserId(), actorName());
+    public Map<String, Object> resetPassword(@PathVariable String id, jakarta.servlet.http.HttpServletRequest request) {
+        String initialPassword = userService.resetPassword(id, currentUserId(), actorUsername(), actorName(), clientIp(request));
         return Map.of("initialPassword", initialPassword);
     }
 
     @PostMapping("/batch-status")
     @PreAuthorize("hasAuthority('user:toggle')")
-    public Map<String, Object> batchStatus(@RequestBody BatchStatusRequest body) {
+    public Map<String, Object> batchStatus(@RequestBody BatchStatusRequest body, jakarta.servlet.http.HttpServletRequest request) {
         if (body == null || body.ids() == null) {
             throw ApiException.badRequest("VALIDATION_FAILED", "请指定要变更的用户");
         }
-        return userService.batchStatus(body.ids(), body.status(), currentUserId(), actorName());
+        return userService.batchStatus(body.ids(), body.status(), currentUserId(), actorUsername(), actorName(), clientIp(request));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('user:delete')")
-    public ResponseEntity<Void> deleteUser(@PathVariable String id) {
-        userService.delete(id, currentUserId(), actorName());
+    public ResponseEntity<Void> deleteUser(@PathVariable String id, jakarta.servlet.http.HttpServletRequest request) {
+        userService.delete(id, currentUserId(), actorUsername(), actorName(), clientIp(request));
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}/roles")
     @PreAuthorize("hasAuthority('user:assignRole')")
-    public Map<String, Object> assignRoles(@PathVariable String id, @RequestBody RolesRequest body) {
+    public Map<String, Object> assignRoles(@PathVariable String id, @RequestBody RolesRequest body, jakarta.servlet.http.HttpServletRequest request) {
         if (body == null) {
             throw ApiException.badRequest("VALIDATION_FAILED", "请指定角色列表");
         }
-        return userService.assignRoles(id, body.roleIds(), currentUserId(), actorName());
+        return userService.assignRoles(id, body.roleIds(), currentUserId(), actorUsername(), actorName(), clientIp(request));
+    }
+
+    private String clientIp(jakarta.servlet.http.HttpServletRequest request) {
+        return request.getRemoteAddr();
     }
 }

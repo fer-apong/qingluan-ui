@@ -2213,10 +2213,22 @@ tbody tr:hover {
   background-color: var(--surface-page);
 }
 
-/* 行悬停时固定格底色同步（否则悬停色只在非固定格生效，撕成两截） */
+/* 行悬停时固定格底色同步（否则悬停色只在非固定格生效，撕成两截）。
+   必须用不透明的 hover-solid：sticky 格骑在滚过去的列上，半透明底
+   （--surface-hover）会把底下列文字透出来（2026-12-29 admin 真机
+   实锚——悬停行钉列透出「重置密码」）。渲染色与半透明版压在页面上
+   一致，观感不变、遮盖闭合。 */
 .table--fixed tbody tr:hover .table__cell--fixed-left,
 .table--fixed tbody tr:hover .table__cell--fixed-right {
-  background-color: var(--surface-hover);
+  background-color: var(--surface-hover-solid);
+}
+
+/* 行高亮（tr.hl）固定格同步：tint-2 不透明，遮盖与色带同时成立。
+   不同步时基础固定格规则（特异性更高）让钉列保持页面色，
+   色带在钉列处断开——与悬停同步同族的理由。 */
+.table--fixed tbody tr.hl .table__cell--fixed-left,
+.table--fixed tbody tr.hl .table__cell--fixed-right {
+  background-color: var(--surface-tint-2);
 }
 
 /* 加载骨架行（UiDataTable loading）：块占满格高，宽 70% 留呼吸。

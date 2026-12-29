@@ -122,6 +122,13 @@ public class UserService {
         return user == null ? "未知用户" : user.getDisplayName();
     }
 
+    /** 操作者登录名（审计快照用）：与 actorName 同口径实时反查。
+        账号已删（幽灵化）时返回 null——审计落 null 展示「—」。 */
+    public String actorUsername(String userId) {
+        User user = userMapper.selectById(userId);
+        return user == null ? null : user.getUsername();
+    }
+
     /* ---------- 列表 / 详情 ---------- */
 
     public Map<String, Object> page(String keyword, String deptId, String status,
@@ -206,7 +213,7 @@ public class UserService {
     @Transactional
     public CreateResult create(String username, String displayName, String deptId,
                                String position, List<String> roleIds,
-                               String actorId, String actorName) {
+                               String actorId, String actorUsername, String actorName, String ip) {
         if (username == null || username.isBlank()) {
             throw badRequest("VALIDATION_FAILED", "请填写登录名");
         }
@@ -240,7 +247,7 @@ public class UserService {
             userRoleMapper.insert(user.getId(), roleId);
         }
 
-        auditService.auditChange(actorId, actorName, "新增用户",
+        auditService.auditChange(actorId, actorUsername, actorName, ip, "新增用户",
                 username + "（" + displayName + "）", "部门：" + deptPath(deptId, allDepts()));
         return new CreateResult(toView(userMapper.selectById(user.getId()), allDepts()),
                 initialPassword);
@@ -248,7 +255,7 @@ public class UserService {
 
     @Transactional
     public Map<String, Object> update(String id, String displayName, String deptId,
-                                      String position, String actorId, String actorName) {
+                                      String position, String actorId, String actorUsername, String actorName, String ip) {
         User user = requireLive(id);
         if (deptId != null && deptMapper.selectById(deptId) == null) {
             throw badRequest("VALIDATION_FAILED", "所属部门不存在");
@@ -263,7 +270,7 @@ public class UserService {
             user.setPosition(position);
         }
         userMapper.updateById(user);
-        auditService.auditChange(actorId, actorName, "编辑用户",
+        auditService.auditChange(actorId, actorUsername, actorName, ip, "编辑用户",
                 user.getUsername() + "（" + user.getDisplayName() + "）", null);
         return toView(user, allDepts());
     }
@@ -307,7 +314,7 @@ public class UserService {
 
     @Transactional
     public Map<String, Object> setStatus(String id, String status,
-                                         String actorId, String actorName) {
+                                         String actorId, String actorUsername, String actorName, String ip) {
         User user = requireLive(id);
         if (!"enabled".equals(status) && !"disabled".equals(status)) {
             throw badRequest("VALIDATION_FAILED", "状态取值不合法");
@@ -329,28 +336,28 @@ public class UserService {
             // 停用即作废该用户全部会话（裁定三规则之二）
             sessionStore.revokeAllForUser(id);
         }
-        auditService.auditChange(actorId, actorName,
+        auditService.auditChange(actorId, actorUsername, actorName, ip,
                 "disabled".equals(status) ? "停用账号" : "启用账号",
                 user.getUsername() + "（" + user.getDisplayName() + "）", null);
         return toView(user, allDepts());
     }
 
     @Transactional
-    public String resetPassword(String id, String actorId, String actorName) {
+    public String resetPassword(String id, String actorId, String actorUsername, String actorName, String ip) {
         User user = requireLive(id);
         String newPassword = RandomPasswords.generate();
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setMustChangePassword(true);
         userMapper.updateById(user);
         sessionStore.revokeAllForUser(id);
-        auditService.auditChange(actorId, actorName, "重置密码",
+        auditService.auditChange(actorId, actorUsername, actorName, ip, "重置密码",
                 user.getUsername() + "（" + user.getDisplayName() + "）", null);
         return newPassword;
     }
 
     @Transactional
     public Map<String, Object> assignRoles(String id, List<String> roleIds,
-                                           String actorId, String actorName) {
+                                           String actorId, String actorUsername, String actorName, String ip) {
         User user = requireLive(id);
         if (id.equals(actorId)) {
             throw badRequest("USER_SELF_OPERATION", "不能修改自己的角色（防止权限自锁或越权）");
@@ -374,7 +381,7 @@ public class UserService {
             userRoleMapper.insert(id, roleId);
         }
         sessionStore.revokeAllForUser(id);
-        auditService.auditChange(actorId, actorName, "授予角色",
+        auditService.auditChange(actorId, actorUsername, actorName, ip, "授予角色",
                 user.getUsername() + "（" + user.getDisplayName() + "）",
                 "角色：" + String.join("、", assignedNames));
         return toView(user, allDepts());
@@ -397,7 +404,7 @@ public class UserService {
 
     @Transactional
     public Map<String, Object> batchStatus(List<String> ids, String status,
-                                           String actorId, String actorName) {
+                                           String actorId, String actorUsername, String actorName, String ip) {
         if (ids == null || ids.isEmpty()) {
             throw badRequest("VALIDATION_FAILED", "请指定要变更的用户");
         }
@@ -431,7 +438,7 @@ public class UserService {
             if ("disabled".equals(status)) {
                 sessionStore.revokeAllForUser(user.getId());
             }
-            auditService.auditChange(actorId, actorName,
+            auditService.auditChange(actorId, actorUsername, actorName, ip,
                     "disabled".equals(status) ? "停用账号" : "启用账号",
                     user.getUsername() + "（" + user.getDisplayName() + "）", "批量操作");
             updated++;
@@ -445,7 +452,7 @@ public class UserService {
         历史引用的显示名统一「已删除的系统账号」。业务用户无物理删除的
         裁定不变——走到这里的目标一定是 isSystem。 */
     @Transactional
-    public void delete(String id, String actorId, String actorName) {
+    public void delete(String id, String actorId, String actorUsername, String actorName, String ip) {
         User user = requireLive(id);
         if (!Boolean.TRUE.equals(user.getIsSystem())) {
             throw ApiException.conflict("USER_DELETE_FORBIDDEN", "业务用户不支持删除，请使用停用");
@@ -465,7 +472,7 @@ public class UserService {
         userMapper.update(null, clear);
         userRoleMapper.deleteByUser(id);
         sessionStore.revokeAllForUser(id);
-        auditService.auditChange(actorId, actorName, "删除系统账号",
+        auditService.auditChange(actorId, actorUsername, actorName, ip, "删除系统账号",
                 user.getUsername() + "（已删除的系统账号）", "管理员交棒：登录名已释放，历史引用保留");
     }
 }
