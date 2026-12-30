@@ -15,9 +15,16 @@ import java.util.Map;
 /**
  * 演示附件实体化：V900 种子里的附件消息只种元数据行——字节实体
  * 迁移写不了（文件系统不走 Flyway），附件下载会 500。本启动器在
- * 启动时补齐：file 表有行而 data/uploads 缺实体文件时，写入一份
- * 最小合法 PDF（纯 ASCII，xref 偏移精确计算），附件下载开盒即可用。
- * 正式档不受影响：真实上传的文件盘上必然存在，存在即跳过。
+ * 启动时补齐：**仅种子自带的附件行（f-01 巡检报告）**缺实体文件时，
+ * 写入一份最小合法 PDF（纯 ASCII，xref 偏移精确计算），附件下载
+ * 开盒即可用。正式档不受影响：真实上传的文件盘上必然存在，存在
+ * 即跳过。
+ *
+ * ⚠️ 白名单限定（2026-12-30 实锚）：曾经「对所有缺实体行补 PDF」，
+ * 恢复初始数据/重灌后 file 表被清、残留引用（如 users.avatar_file_id）
+ * 指向的行也被无差别补了 PDF——头像行 content-type=image/jpeg 而实体
+ * 是 PDF，img 解码失败回退首字球，用户看到「头像没了」。占位只服务
+ * 种子附件，用户上传内容的丢失是重置的预期行为，不伪造实体。
  */
 @Component
 @Order(30)
@@ -31,7 +38,8 @@ public class DemoAttachmentBootstrap implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        for (Map<String, Object> row : jdbc.queryForList("SELECT id, stored_name FROM file")) {
+        for (Map<String, Object> row : jdbc.queryForList(
+                "SELECT id, stored_name FROM file WHERE id = 'f-01'")) {
             String storedName = (String) row.get("stored_name");
             String fileId = (String) row.get("id");
             Path target = Path.of("data", "uploads", storedName);

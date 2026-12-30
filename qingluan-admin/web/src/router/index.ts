@@ -8,6 +8,7 @@ import ShellLayout from "@/layouts/ShellLayout.vue";
 import LoginPage from "@/pages/LoginPage.vue";
 import DashboardPage from "@/pages/DashboardPage.vue";
 import UsersPage from "@/pages/UsersPage.vue";
+import OrgPage from "@/pages/OrgPage.vue";
 import RolesPage from "@/pages/RolesPage.vue";
 import RolePermissionsPage from "@/pages/RolePermissionsPage.vue";
 import AuditPage from "@/pages/AuditPage.vue";
@@ -27,6 +28,7 @@ import PagePlaceholder from "@/pages/PagePlaceholder.vue";
 const PAGE_COMPONENTS: Record<string, Component> = {
   "/dashboard": DashboardPage,
   "/users": UsersPage,
+  "/org": OrgPage,
   "/roles": RolesPage,
   "/messages": MessagesPage,
   "/audit": AuditPage,

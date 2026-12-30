@@ -78,7 +78,10 @@ function asRow(row: Record<string, unknown>): RoleRow {
 /* 行操作菜单：内置角色不可删（菜单项禁用而不是隐藏——位置稳定） */
 function rowMenu(row: RoleRow) {
   return [
-    { key: "permissions", label: "权限配置", icon: "shield" },
+    /* 内置角色：权限配置与删除均禁用（位置稳定，菜单项禁用而不是隐藏） */
+    row.builtin
+      ? { key: "permissions", label: "权限配置（内置全量锁定）", icon: "shield", disabled: true }
+      : { key: "permissions", label: "权限配置", icon: "shield" },
     { key: "edit", label: "编辑信息", icon: "edit" },
     row.builtin
       ? { key: "delete", label: "删除（内置不可删）", icon: "trash", danger: true, disabled: true }
@@ -186,7 +189,14 @@ onMounted(async () => {
       <template #cell-actions="{ row }">
         <!-- 大屏直出动作按钮；中屏收敛 ⋮（断点口径见 useViewport，与用户管理同款） -->
         <span v-if="isWide" class="roles__row-actions">
-          <UiIconButton icon="shield" label="权限配置" size="sm" @click="onRowAction(asRow(row), 'permissions')" />
+          <UiIconButton
+            icon="shield"
+            label="权限配置"
+            size="sm"
+            :disabled="asRow(row).builtin"
+            :title="asRow(row).builtin ? '内置角色权限为全量锁定' : '权限配置'"
+            @click="onRowAction(asRow(row), 'permissions')"
+          />
           <UiIconButton icon="edit" label="编辑信息" size="sm" @click="onRowAction(asRow(row), 'edit')" />
           <UiIconButton
             icon="trash"

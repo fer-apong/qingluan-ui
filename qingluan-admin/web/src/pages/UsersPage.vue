@@ -6,8 +6,11 @@ import {
   UiMultiSelect, UiPagination, UiPopover, UiSegmented, UiSkeleton, UiTree, useToast,
 } from "ui-standards";
 import type { DataTableColumn, MultiSelectOption, PopoverEntry, TreeItem, TreeKey } from "ui-standards";
+import type { DeptNode } from "@/types/org";
 import { api, ApiError } from "@/api/client";
+import { copyText } from "@/composables/clipboard";
 import { useAuthStore } from "@/stores/auth";
+import DeptTreeSelect from "@/components/DeptTreeSelect.vue";
 import { useViewport } from "@/composables/useViewport";
 
 /**
@@ -24,14 +27,6 @@ import { useViewport } from "@/composables/useViewport";
  * query，不再各自调 loadUsers；批量 / 增删改后的刷新仍直呼 loadUsers
  * （那是数据变化，不是筛选变化）。
  */
-interface DeptNode {
-  id: string;
-  parentId: string | null;
-  name: string;
-  children: DeptNode[];
-  /** 契约 DirectoryDept：本部门直接隶属用户（树节点人数的来源） */
-  users?: { id: string; displayName: string; username: string }[];
-}
 
 interface Role {
   id: string;
@@ -112,6 +107,22 @@ const selectedDept = computed(() => rawParam("dept") ?? ALL_SCOPE);
    它们不是「状态」，是数据。 */
 const rawTree = ref<DeptNode[]>([]);
 const expandedIds = ref<TreeKey[]>([]);
+/* 抽屉部门选择器（DeptTreeSelect）：树形 items 供选择，id→路径供回显。
+   与过滤器树同源同数据，各算各的形态 */
+const pickerItems = computed<TreeItem[]>(() => buildTree(rawTree.value));
+function deptPathOf(id: string): string {
+  const node = depts.value.get(id);
+  if (!node) return "";
+  /* 上溯拼路径（树端点不带 path 时逐级回退，管理页已带 path 则直取） */
+  const names: string[] = [];
+  let cursor: string | null = id;
+  let guard = 0;
+  while (cursor && depts.value.has(cursor) && guard++ < 4) {
+    names.unshift(depts.value.get(cursor)!.name);
+    cursor = depts.value.get(cursor)!.parentId;
+  }
+  return node.path ?? names.join(" / ");
+}
 const rows = ref<UserRow[]>([]);
 const total = ref(0);
 const loading = ref(false);
@@ -412,6 +423,8 @@ function openCreate() {
   form.value = {
     username: "",
     displayName: "",
+    /* 树过滤器选中作默认值：顺手保留继承，但抽屉里显式可见可改
+       （不再是隐式副作用）；必填由保存校验 + 后端兜底（契约 required） */
     deptId: selectedDept.value && String(selectedDept.value) !== ALL_SCOPE
       ? String(selectedDept.value)
       : "",
@@ -434,12 +447,18 @@ function openEdit(user: UserRow) {
 }
 
 async function save() {
+  /* 部门必填（契约 UserCreate/UserUpdate required）：无部门用户在组织
+     树与站内信选人里不可见——不再产生 */
+  if (!form.value.deptId) {
+    toast.error("请选择部门");
+    return;
+  }
   saving.value = true;
   try {
     if (editingId.value) {
       await api.put(`/users/${editingId.value}`, {
         displayName: form.value.displayName,
-        deptId: form.value.deptId || null,
+        deptId: form.value.deptId,
         position: form.value.position,
       });
       toast.success("已保存");
@@ -447,11 +466,12 @@ async function save() {
       const result = await api.post<{ user: UserRow; initialPassword: string }>("/users", {
         username: form.value.username,
         displayName: form.value.displayName,
-        deptId: form.value.deptId || null,
+        deptId: form.value.deptId,
         position: form.value.position,
         roleIds: form.value.roleIds,
       });
-      message.value = `已创建。初始口令（仅显示一次）：${result.initialPassword}`;
+      initialPassword.value = result.initialPassword;
+      message.value = `已创建。初始口令（仅显示一次）见右侧按钮：${result.initialPassword}`;
     }
     drawerOpen.value = false;
     await Promise.all([loadUsers(), loadTree()]);
@@ -472,6 +492,22 @@ async function toggleStatus(user: UserRow) {
   } catch (e) {
     toast.error(e instanceof ApiError ? e.message : "操作失败");
   }
+}
+
+/* 复制初始口令：两处（重置弹窗 / 新增消息条）共用一个「已复制」闪烁态 */
+const copiedKey = ref("");
+const initialPassword = ref("");
+let copiedTimer = 0;
+
+async function copyInitialPassword(key: string, text: string): Promise<void> {
+  const ok = await copyText(text);
+  copiedKey.value = ok ? key : "";
+  if (!ok) {
+    toast.error("复制失败，请手动选择口令复制");
+    return;
+  }
+  window.clearTimeout(copiedTimer);
+  copiedTimer = window.setTimeout(() => (copiedKey.value = ""), 1500);
 }
 
 function askReset(user: UserRow) {
@@ -645,7 +681,15 @@ onMounted(async () => {
           <button class="users__batch-clear" type="button" @click="selectedKeys = []">取消选择</button>
         </div>
 
-        <p v-if="message" class="users__message">{{ message }}</p>
+        <p v-if="message" class="users__message">
+          {{ message }}
+          <button
+            v-if="initialPassword"
+            type="button"
+            class="btn btn--primary btn--sm users__copy-btn"
+            @click="copyInitialPassword('add', initialPassword)"
+          ><UiIcon name="copy" :size="16" class="btn__icon" />{{ copiedKey === 'add' ? "已复制" : "复制口令" }}</button>
+        </p>
 
         
           <template #cell-displayName="{ row }">
@@ -773,6 +817,16 @@ onMounted(async () => {
       <div class="users__form">
         <UiInput v-model="form.username" label="登录名" :disabled="!!editingId" />
         <UiInput v-model="form.displayName" label="姓名" />
+        <!-- 部门必填（组织维护独立成页后三处同源：过滤器树 / 选人树 /
+             本选择器都吃 /org/tree）。岗位名片仍是名片字段（§8.2，
+             2026-12-30 拍板维持自由文本） -->
+        <label class="users__field-label">部门</label>
+        <DeptTreeSelect
+          v-model="form.deptId"
+          :items="pickerItems"
+          :path-of="deptPathOf"
+          placeholder="请选择部门"
+        />
         <UiInput v-model="form.position" label="岗位名片" />
         <label class="users__field-label">角色</label>
         <div v-if="allRoles.length" class="users__roles">
@@ -805,6 +859,11 @@ onMounted(async () => {
       </p>
       <p v-else-if="resetPassword" class="users__reset-password">
         新口令（仅显示一次）：<code>{{ resetPassword }}</code>
+        <button
+          type="button"
+          class="btn btn--primary btn--sm users__copy-btn"
+          @click="copyInitialPassword('reset', resetPassword)"
+        ><UiIcon name="copy" :size="16" class="btn__icon" />{{ copiedKey === 'reset' ? "已复制" : "复制口令" }}</button>
         <br />该用户全部会话已作废，下次登录需使用新口令并会要求修改。
       </p>
       <p v-else>正在生成新口令…</p>
@@ -945,6 +1004,9 @@ onMounted(async () => {
   border-radius: var(--radius-md);
   padding: var(--space-2) var(--space-3);
   font-size: var(--fs-ui);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }
 .users__form {
   display: grid;
@@ -967,12 +1029,22 @@ onMounted(async () => {
   color: var(--text-muted);
   margin: 0;
 }
+.users__reset-password {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
 .users__reset-password code {
-  /* 重置口令是关键信息：界面级顶档 + 等宽字形强化可复制性 */
+  /* 重置口令是关键信息：界面级顶档 + 等宽字形强化可复制性。
+     高度与复制按钮（btn--sm=32）对齐——外接盒同档同高。 */
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-h-sm);
   font-size: var(--fs-body);
   font-family: var(--font-mono);
   background: var(--surface-subtle);
-  padding: 2px 6px;
-  border-radius: 6px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
 }
 </style>

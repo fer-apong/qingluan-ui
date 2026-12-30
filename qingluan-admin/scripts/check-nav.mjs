@@ -76,6 +76,12 @@ if (!whitelist) {
 }
 
 /* ---- 4) 契约 x-permission ---- */
+/* 路由级权限例外（只拦路由、后端无端点挂它的权限点）：page:org。
+   依据：/org/tree 故意「登录即可」——站内信选人组件要给没有 page:org
+   的发信人用（§8.4，郑海峰 = 普通员工 + message:send）。给 tree 挂
+   x-permission 就是谎报后端行为，所以这里显式豁免契约对账；
+   白名单对账（第 3 节）不豁免——page:org 必须在白名单里。 */
+const ROUTE_ONLY_PERMS = new Set(["page:org"]);
 const contractDir = join(root, "contract", "paths");
 const contractPerms = new Set();
 for (const file of readdirSync(contractDir)) {
@@ -86,6 +92,7 @@ for (const file of readdirSync(contractDir)) {
   }
 }
 for (const perm of manifestPerms) {
+  if (ROUTE_ONLY_PERMS.has(perm)) continue;
   if (!contractPerms.has(perm)) problems.push(`契约缺 x-permission: ${perm}（清单有，契约没写）`);
 }
 for (const perm of contractPerms) {

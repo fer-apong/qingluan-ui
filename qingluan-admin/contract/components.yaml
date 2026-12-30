@@ -102,9 +102,12 @@ components:
 
     UserUpdate:
       type: object
+      required: [deptId]
       properties:
         displayName: { type: string }
-        deptId: { type: string }
+        deptId:
+          type: string
+          description: 必填——编辑抽屉的部门选择器保证；无部门用户不再产生
         position: { type: string }
         roleIds:
           type: array
@@ -128,22 +131,33 @@ components:
 
     Dept:
       type: object
-      required: [id, name, path]
+      required: [id, name, path, parentId, sortOrder]
       properties:
         id: { type: string }
-        parentId: { type: [string, "null"] }
+        parentId:
+          type: [string, "null"]
+          description: 上级 id；null = 一级单位
         name: { type: string }
         path:
           type: string
           description: 完整路径，如 技术中心 / 软件开发部 / 二组
         sortOrder: { type: integer }
-        userCount: { type: integer }
+      description: 计数不在此对象——树端点带 users 数组，前端取 users.length。
 
     DeptNode:
       allOf:
         - $ref: "#/components/schemas/Dept"
         - type: object
           properties:
+            users:
+              type: array
+              description: 直接隶属用户（选人组件消费；ghost 账号不入列）
+              items:
+                type: object
+                properties:
+                  id: { type: string }
+                  displayName: { type: string }
+                  username: { type: string }
             children:
               type: array
               items: { $ref: "#/components/schemas/DeptNode" }

@@ -20,7 +20,7 @@ depts:
     tags: [org]
     operationId: createDept
     summary: 新增部门
-    description: 按钮权限 org:add。层级 = 一级单位—部门—小组；超三层或父级不存在拒绝（中文报错）。
+    description: 按钮权限 org:add。层级 = 一级单位—部门—小组；超三层或父级不存在拒绝（中文报错）。同级重名拒绝（ORG_NAME_DUPLICATE）。sortOrder 缺省 = 追加到同级末尾（次序微调用挪动端点）。
     security: [{ sessionCookie: [] }]
     x-permission: org:add
     requestBody:
@@ -48,7 +48,8 @@ dept:
   put:
     tags: [org]
     operationId: updateDept
-    summary: 编辑部门（改名 / 排序 / 挪父级）
+    summary: 编辑部门（改名）
+    description: 按钮权限 org:edit。同级重名拒绝（ORG_NAME_DUPLICATE）。挪上级与排序走专用 move 端点（一次挪动一条审计）。
     security: [{ sessionCookie: [] }]
     x-permission: org:edit
     parameters:
@@ -61,8 +62,6 @@ dept:
             type: object
             properties:
               name: { type: string }
-              parentId: { type: [string, "null"] }
-              sortOrder: { type: integer }
     responses:
       "200":
         description: 已更新
@@ -71,6 +70,38 @@ dept:
             schema: { $ref: "../components.yaml#/components/schemas/Dept" }
       "400":
         $ref: "../components.yaml#/components/responses/BadRequest"
+  move:
+    put:
+      tags: [org]
+      operationId: moveDept
+      summary: 挪动部门（挪上级 / 同级排序共用）
+      description: |
+        按钮权限 org:edit。parentId 语义（写死防写错静默）：缺省或 null = 保持原上级（同级内排序）；
+        空串 = 挪为一级单位；其他值 = 目标上级 id。
+        index = 挪入后在该同级序列中的位次（0 起）；缺省或越界由服务端收敛到末尾。
+        服务端防成环、防自挂、防超层（子树整体深度不得超三层），并把受影响的同级序列重排为 1..n。
+        一次挪动一条审计（调整组织结构）。
+      security: [{ sessionCookie: [] }]
+      x-permission: org:edit
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                parentId: { type: [string, "null"] }
+                index: { type: integer }
+      responses:
+        "200":
+          description: 挪动后的部门
+          content:
+            application/json:
+              schema: { $ref: "../components.yaml#/components/schemas/Dept" }
+        "400":
+          $ref: "../components.yaml#/components/responses/BadRequest"
   delete:
     tags: [org]
     operationId: deleteDept

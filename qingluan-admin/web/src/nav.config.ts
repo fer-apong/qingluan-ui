@@ -63,6 +63,19 @@ export const NAV_PAGES: PageDecl[] = [
       { permission: "user:toggle", label: "启用/停用" },
       { permission: "user:resetPwd", label: "重置口令" },
       { permission: "user:assignRole", label: "分配角色" },
+      { permission: "user:delete", label: "删除用户" },
+    ],
+  },
+  {
+    // 组织维护从用户页独立成页（2026-12-30 裁定）：page:org 是 V901 清退
+    // 幻影权限时预留的点位（V901 注释「拆独立组织页时随清单声明加回」），
+    // 本声明即兑现——白名单早有、授予随 V905 种子补齐。
+    path: "/org",
+    title: "组织架构",
+    icon: "building",
+    group: "manage",
+    permission: "page:org",
+    actions: [
       { permission: "org:add", label: "新增部门" },
       { permission: "org:edit", label: "编辑部门" },
       { permission: "org:delete", label: "删除部门" },

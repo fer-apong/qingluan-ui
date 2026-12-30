@@ -224,7 +224,11 @@ public class UserService {
                 .eq(User::getUsername, username)) > 0) {
             throw badRequest("USER_USERNAME_TAKEN", "登录名已被占用，请换一个（同名可在末尾加数字）");
         }
-        if (deptId != null && deptMapper.selectById(deptId) == null) {
+        /* deptId 必填（契约 UserCreate required；无部门用户在组织树与站内信选人里不可见） */
+        if (deptId == null || deptId.isBlank()) {
+            throw badRequest("VALIDATION_FAILED", "请选择部门");
+        }
+        if (deptMapper.selectById(deptId) == null) {
             throw badRequest("VALIDATION_FAILED", "所属部门不存在");
         }
         String initialPassword = RandomPasswords.generate();
@@ -257,15 +261,17 @@ public class UserService {
     public Map<String, Object> update(String id, String displayName, String deptId,
                                       String position, String actorId, String actorUsername, String actorName, String ip) {
         User user = requireLive(id);
-        if (deptId != null && deptMapper.selectById(deptId) == null) {
+        /* deptId 必填（契约 UserUpdate required）：编辑不得把用户改成无部门 */
+        if (deptId == null || deptId.isBlank()) {
+            throw badRequest("VALIDATION_FAILED", "请选择部门");
+        }
+        if (deptMapper.selectById(deptId) == null) {
             throw badRequest("VALIDATION_FAILED", "所属部门不存在");
         }
         if (displayName != null && !displayName.isBlank()) {
             user.setDisplayName(displayName);
         }
-        if (deptId != null) {
-            user.setDeptId(deptId);
-        }
+        user.setDeptId(deptId);
         if (position != null) {
             user.setPosition(position);
         }

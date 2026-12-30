@@ -121,6 +121,8 @@ for (const group of GROUPS) {
 
 /* ---- 状态与加载 ---- */
 const role = ref<RoleDetail | null>(null);
+/** 内置角色：权限只读（后端「只许追加」守卫兜底） */
+const isBuiltin = computed(() => role.value?.builtin === true);
 const loading = ref(true);
 const notFound = ref(false);
 const saving = ref(false);
@@ -366,13 +368,19 @@ async function doSave(): Promise<void> {
         <button class="btn btn--outline btn--sm" type="button" @click="router.push('/roles')">
           <UiIcon name="chevron-left" :size="16" class="btn__icon" />返回列表
         </button>
+        <!-- 内置角色权限只读：保存钮不渲染（§8.2 锁定语义；名称/说明
+             走「编辑信息」入口，不在此页） -->
         <button
+          v-if="!isBuiltin"
           class="btn btn--primary btn--sm"
           type="button"
           :disabled="saving || loading"
           @click="onSaveClick"
         >{{ saving ? "保存中…" : "保存" }}</button>
       </div>
+      <p v-if="isBuiltin" class="roleperm__message">
+        内置角色的权限为全量锁定（不可增减），成员的增减在用户管理页维护。
+      </p>
       <!-- 保存结果/拦截提示：独占一行（出现在页头与分割区之间） -->
       <p v-if="message" class="roleperm__message">{{ message }}</p>
 
@@ -383,11 +391,14 @@ async function doSave(): Promise<void> {
             <UiInput v-model="keyword" placeholder="搜索页面 / 权限点" />
           </div>
           <div class="roleperm__tree-scroll">
+            <!-- 内置角色：权限只读（后端「只许追加」守卫兜底，UI 消除
+                 可编辑假象——取消勾选保存会静默失败，0.5.30 实锚） -->
             <UiTree
               :items="treeItems"
               label="权限树"
               :label-visible="false"
               checkable
+              :disabled="isBuiltin"
               :checked="[...leafSelected]"
               :selected="selectedId"
               :filter="treeFilter"
@@ -439,6 +450,7 @@ async function doSave(): Promise<void> {
                 <input
                   class="choice__input"
                   type="checkbox"
+                  :disabled="isBuiltin"
                   :checked="checkStateOf(leavesOfNode.get(page.path) ?? []) === 'on'"
                   :indeterminate="checkStateOf(leavesOfNode.get(page.path) ?? []) === 'some'"
                   @change="toggleScope(leavesOfNode.get(page.path) ?? [])"
@@ -461,6 +473,7 @@ async function doSave(): Promise<void> {
                 <input
                   class="choice__input"
                   type="checkbox"
+                  :disabled="isBuiltin"
                   :checked="leafSelected.has(page.permission)"
                   @change="toggleScope([page.permission])"
                 />
@@ -478,6 +491,7 @@ async function doSave(): Promise<void> {
                   <input
                     class="choice__input"
                     type="checkbox"
+                    :disabled="isBuiltin"
                     :checked="leafSelected.has(action.permission)"
                     @change="toggleScope([action.permission])"
                   />

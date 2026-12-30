@@ -308,10 +308,65 @@ class UserOrgIntegrationTest {
         MvcResult deleted = deleteJson("/api/org/depts/" + newDeptId, adminToken);
         assertEquals(204, deleted.getResponse().getStatus());
 
-        MvcResult cycle = putJson("/api/org/depts/" + deptId("一分厂"), adminToken,
+        /* 成环挪动 → move 端点拒绝（挪上级与排序共用，一次挪动一条审计） */
+        MvcResult cycle = putJson("/api/org/depts/" + deptId("一分厂") + "/move", adminToken,
                 "{\"parentId\":\"" + deptId("综合组") + "\"}");
         assertEquals(400, cycle.getResponse().getStatus());
         assertTrue(cycle.getResponse().getContentAsString().contains("ORG_MOVE_CYCLES"));
+
+        /* 同级重名 → create 拒绝（ORG_NAME_DUPLICATE） */
+        MvcResult duplicate = postJson("/api/org/depts", adminToken,
+                "{\"name\":\"综合组\",\"parentId\":\"" + deptId("行政部") + "\"}");
+        assertEquals(400, duplicate.getResponse().getStatus());
+        assertTrue(duplicate.getResponse().getContentAsString().contains("ORG_NAME_DUPLICATE"));
+
+        /* 跨父同名允许：技术中心下再建一个「综合组」放行 */
+        MvcResult crossParent = postJson("/api/org/depts", adminToken,
+                "{\"name\":\"综合组2\",\"parentId\":\"" + deptId("行政部") + "\"}");
+        assertEquals(201, crossParent.getResponse().getStatus());
+        String dupId = crossParent.getResponse().getContentAsString()
+                .replaceAll(".*\"id\":\"([^\"]+)\".*", "$1");
+
+        /* 树端点带完整路径（契约 Dept.path）与 users 数组（计数=users.length） */
+        mockMvc.perform(get("/api/org/tree").cookie(new jakarta.servlet.http.Cookie(COOKIE, adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].path").value("一分厂"))
+                .andExpect(jsonPath("$[0].users").isArray());
+
+        /* 改名接口收窄为 name：同级重名拒绝（行政部下已有「综合组」；
+           「人事组」在人事部名下，跨父同名不拦） */
+        MvcResult renameDup = putJson("/api/org/depts/" + dupId, adminToken,
+                "{\"name\":\"综合组\"}");
+        assertEquals(400, renameDup.getResponse().getStatus());
+        assertTrue(renameDup.getResponse().getContentAsString().contains("ORG_NAME_DUPLICATE"));
+
+        /* 挪动闭环（撞号回归）：综合组2 在行政部 sortOrder=2，挪到技术中心
+           index=1 → 目标位次=2 与旧值撞号——挪动节点本身必写，否则
+           parentId 变更被静默丢掉（真机走查实锚的回归位） */
+        MvcResult moved = putJson("/api/org/depts/" + dupId + "/move", adminToken,
+                "{\"parentId\":\"" + deptId("技术中心") + "\",\"index\":1}");
+        assertEquals(200, moved.getResponse().getStatus());
+        assertTrue(moved.getResponse().getContentAsString()
+                .contains("技术中心 / 综合组2"), "撞号挪动后 parentId 应真实落库（path 更新）");
+        mockMvc.perform(get("/api/org/tree").cookie(new jakarta.servlet.http.Cookie(COOKIE, adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id=='d-jishuzhongxin')].children[?(@.name=='综合组2')].name")
+                        .value("综合组2"));
+
+        /* 挪为一级单位回归：parentId 空串 = 显式选根——setParentId(null)
+           在 updateById 默认 NOT_NULL 策略下会被忽略（真机实锚第二例），
+           显式 set 必须真落库。综合组2 从技术中心（二层）挪为根级 */
+        MvcResult toRoot = putJson("/api/org/depts/" + dupId + "/move", adminToken,
+                "{\"parentId\":\"\"}");
+        assertEquals(200, toRoot.getResponse().getStatus());
+        assertTrue(toRoot.getResponse().getContentAsString()
+                .contains("\"parentId\":null"), "挪为一级单位后 parentId 应为 null");
+        MvcResult rootRow = putJson("/api/org/depts/" + dupId + "/move", adminToken,
+                "{\"index\":2}");
+        assertEquals(200, rootRow.getResponse().getStatus());
+
+        MvcResult cleaned = deleteJson("/api/org/depts/" + dupId, adminToken);
+        assertEquals(204, cleaned.getResponse().getStatus());
     }
 
     /* ⑨ 编辑用户（挪部门后 deptPath 更新） */
@@ -324,5 +379,17 @@ class UserOrgIntegrationTest {
         assertEquals(200, result.getResponse().getStatus());
         assertTrue(result.getResponse().getContentAsString()
                 .contains("技术中心 / 软件开发部 / 二组"), "部门路径应更新");
+
+        /* deptId 必填（契约 UserCreate/UserUpdate required）：无部门用户
+           在组织树与站内信选人里不可见——不再产生 */
+        MvcResult noDept = postJson("/api/users", adminToken,
+                "{\"username\":\"ceshi02\",\"displayName\":\"无部门\",\"roleIds\":[]}");
+        assertEquals(400, noDept.getResponse().getStatus());
+        assertTrue(noDept.getResponse().getContentAsString().contains("请选择部门"));
+
+        MvcResult noDeptUpdate = putJson("/api/users/" + userId("wutong"), adminToken,
+                "{\"displayName\":\"吴桐\"}");
+        assertEquals(400, noDeptUpdate.getResponse().getStatus());
+        assertTrue(noDeptUpdate.getResponse().getContentAsString().contains("请选择部门"));
     }
 }

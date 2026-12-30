@@ -51,7 +51,10 @@ public class OrgController {
     public record CreateRequest(String name, String parentId, Integer sortOrder) {
     }
 
-    public record UpdateRequest(String name, String parentId, Integer sortOrder) {
+    public record UpdateRequest(String name) {
+    }
+
+    public record MoveRequest(String parentId, Integer index) {
     }
 
     @GetMapping("/tree")
@@ -72,11 +75,21 @@ public class OrgController {
 
     @PutMapping("/depts/{id}")
     @PreAuthorize("hasAuthority('org:edit')")
-    public Map<String, Object> update(@PathVariable String id, @RequestBody UpdateRequest body, HttpServletRequest request) {
+    public Map<String, Object> rename(@PathVariable String id, @RequestBody UpdateRequest body, HttpServletRequest request) {
         if (body == null) {
             throw ApiException.badRequest("VALIDATION_FAILED", "请填写要修改的内容");
         }
-        return orgService.update(id, body.name(), body.parentId(), body.sortOrder(),
+        return orgService.rename(id, body.name(),
+                currentUserId(), actorUsername(), actorName(), clientIp(request));
+    }
+
+    @PutMapping("/depts/{id}/move")
+    @PreAuthorize("hasAuthority('org:edit')")
+    public Map<String, Object> move(@PathVariable String id, @RequestBody MoveRequest body, HttpServletRequest request) {
+        if (body == null) {
+            throw ApiException.badRequest("VALIDATION_FAILED", "请填写挪动信息");
+        }
+        return orgService.move(id, body.parentId(), body.index(),
                 currentUserId(), actorUsername(), actorName(), clientIp(request));
     }
 
