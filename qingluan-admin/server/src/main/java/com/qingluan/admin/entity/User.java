@@ -17,6 +17,9 @@ public class User {
     private Boolean mustChangePassword;
     private String deptId;
     private String position;
+    /** 联系方式（均可空；纯展示/触达，不带权限语义，不唯一） */
+    private String email;
+    private String phone;
     /** enabled / disabled */
     private String status;
     private String avatarFileId;
@@ -45,6 +48,10 @@ public class User {
     public void setDeptId(String deptId) { this.deptId = deptId; }
     public String getPosition() { return position; }
     public void setPosition(String position) { this.position = position; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public Boolean getIsSystem() { return isSystem; }

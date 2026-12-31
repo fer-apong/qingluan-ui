@@ -30,7 +30,7 @@ public class ProfileController {
         return userId;
     }
 
-    public record UpdateRequest(String displayName, String position) {
+    public record UpdateRequest(String displayName, String position, String email, String phone) {
     }
 
     public record AvatarRequest(String fileId) {
@@ -51,6 +51,8 @@ public class ProfileController {
         body.put("displayName", user.getDisplayName());
         body.put("deptPath", profileService.deptPathOf(user.getDeptId()));
         body.put("position", user.getPosition());
+        body.put("email", user.getEmail());
+        body.put("phone", user.getPhone());
         body.put("avatarFileId", user.getAvatarFileId());
         body.put("mustChangePassword", profile.mustChangePassword());
         body.put("preference", Map.of(
@@ -67,7 +69,8 @@ public class ProfileController {
         if (body == null) {
             throw ApiException.badRequest("VALIDATION_FAILED", "请填写要修改的内容");
         }
-        profileService.updateProfile(currentUserId(), body.displayName(), body.position());
+        profileService.updateProfile(currentUserId(), body.displayName(), body.position(),
+                body.email(), body.phone());
         return profile();
     }
 

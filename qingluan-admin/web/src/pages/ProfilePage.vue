@@ -19,6 +19,8 @@ const router = useRouter();
 /* ---------- 资料 ---------- */
 const displayName = ref("");
 const position = ref("");
+const email = ref("");
+const phone = ref("");
 const avatarFileId = ref<string | null>(null);
 const avatarVersion = ref(0);
 const savingProfile = ref(false);
@@ -38,17 +40,26 @@ async function loadProfile() {
     displayName: string;
     deptPath: string;
     position: string;
+    email?: string | null;
+    phone?: string | null;
     avatarFileId?: string | null;
   }>("/profile");
   displayName.value = me.displayName;
   position.value = me.position ?? "";
+  email.value = me.email ?? "";
+  phone.value = me.phone ?? "";
   avatarFileId.value = me.avatarFileId ?? null;
 }
 
 async function saveProfile() {
   savingProfile.value = true;
   try {
-    await api.put("/profile", { displayName: displayName.value, position: position.value });
+    await api.put("/profile", {
+      displayName: displayName.value,
+      position: position.value,
+      email: email.value,
+      phone: phone.value,
+    });
     /* 顶栏姓名触发器即时更新（ensureMe 有 checked 早退，直写 store） */
     if (auth.me) auth.me.displayName = displayName.value;
     /* 装配约定「反馈一律 toast」 */
@@ -145,6 +156,8 @@ onMounted(async () => {
       <div class="profile__fields">
         <UiInput v-model="displayName" label="姓名" />
         <UiInput v-model="position" label="岗位名片" />
+        <UiInput v-model="email" label="邮箱" placeholder="name@example.com" />
+        <UiInput v-model="phone" label="电话" placeholder="如 13800000000" />
       </div>
       <div class="profile__actions">
         <button

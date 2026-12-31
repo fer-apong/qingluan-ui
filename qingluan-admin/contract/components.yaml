@@ -73,6 +73,12 @@ components:
         position:
           type: string
           description: 岗位名片（纯显示字段，不带任何权限）
+        email:
+          type: string
+          description: 邮箱（可选；格式校验前后端各一道，不唯一）
+        phone:
+          type: string
+          description: 电话（可选；纯展示字段，不做唯一约束）
         status:
           type: string
           enum: [enabled, disabled]
@@ -93,6 +99,12 @@ components:
         displayName: { type: string }
         deptId: { type: string }
         position: { type: string }
+        email:
+          type: string
+          description: 邮箱（可选）
+        phone:
+          type: string
+          description: 电话（可选）
         roleIds:
           type: array
           items: { type: string }
@@ -109,6 +121,12 @@ components:
           type: string
           description: 必填——编辑抽屉的部门选择器保证；无部门用户不再产生
         position: { type: string }
+        email:
+          type: string
+          description: 邮箱（可选）
+        phone:
+          type: string
+          description: 电话（可选）
         roleIds:
           type: array
           items: { type: string }

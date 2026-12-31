@@ -50,10 +50,12 @@ public class UserController {
     }
 
     public record CreateRequest(String username, String displayName, String deptId,
-                                String position, java.util.List<String> roleIds) {
+                                String position, String email, String phone,
+                                java.util.List<String> roleIds) {
     }
 
-    public record UpdateRequest(String displayName, String deptId, String position) {
+    public record UpdateRequest(String displayName, String deptId, String position,
+                                String email, String phone) {
     }
 
     public record StatusRequest(String status) {
@@ -89,7 +91,7 @@ public class UserController {
             throw ApiException.badRequest("VALIDATION_FAILED", "请填写用户信息");
         }
         UserService.CreateResult result = userService.create(body.username(), body.displayName(),
-                body.deptId(), body.position(), body.roleIds(),
+                body.deptId(), body.position(), body.email(), body.phone(), body.roleIds(),
                 currentUserId(), actorUsername(), actorName(), clientIp(request));
         Map<String, Object> responseBody = new LinkedHashMap<>();
         responseBody.put("user", result.user());
@@ -104,6 +106,7 @@ public class UserController {
             throw ApiException.badRequest("VALIDATION_FAILED", "请填写要修改的内容");
         }
         return userService.update(id, body.displayName(), body.deptId(), body.position(),
+                body.email(), body.phone(),
                 currentUserId(), actorUsername(), actorName(), clientIp(request));
     }
 

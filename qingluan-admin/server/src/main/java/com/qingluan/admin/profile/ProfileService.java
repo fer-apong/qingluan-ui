@@ -38,15 +38,35 @@ public class ProfileService {
     }
 
     @Transactional
-    public void updateProfile(String userId, String displayName, String position) {
+    public void updateProfile(String userId, String displayName, String position,
+                              String email, String phone) {
         User user = requireUser(userId);
+        requireValidContact(email, phone);
         if (displayName != null && !displayName.isBlank()) {
             user.setDisplayName(displayName);
         }
         if (position != null) {
             user.setPosition(position);
         }
+        if (email != null) {
+            user.setEmail(email.isBlank() ? null : email.trim());
+        }
+        if (phone != null) {
+            user.setPhone(phone.isBlank() ? null : phone.trim());
+        }
         userMapper.updateById(user);
+    }
+
+    /** 联系方式格式校验（均可选；填了才校验）——与 UserService 同口径。 */
+    private static void requireValidContact(String email, String phone) {
+        String e = email == null ? null : email.trim();
+        if (e != null && !e.isEmpty() && !e.matches("^[^@\\s]+@[^\\s]+\\.[^\\s]+$")) {
+            throw badRequest("VALIDATION_FAILED", "邮箱格式不正确");
+        }
+        String ph = phone == null ? null : phone.trim();
+        if (ph != null && !ph.isEmpty() && !ph.matches("^[0-9+\\-()\\s]{5,32}$")) {
+            throw badRequest("VALIDATION_FAILED", "电话格式不正确");
+        }
     }
 
     @Transactional

@@ -28,6 +28,8 @@ interface UserRow {
   displayName: string;
   deptPath: string;
   position: string | null;
+  email: string | null;
+  phone: string | null;
   status: "enabled" | "disabled";
   roles: { id: string; name: string }[];
   createdAt: string;
@@ -57,6 +59,8 @@ const basicItems = computed<DescItem[]>(() => {
     { label: "登录名", value: user.value.username },
     { label: "部门", value: user.value.deptPath || "—" },
     { label: "岗位名片", value: user.value.position || "—" },
+    { label: "邮箱", value: user.value.email || "—" },
+    { label: "电话", value: user.value.phone || "—" },
     { label: "创建时间", value: fmt(user.value.createdAt) },
     { label: "末次登录", value: fmt(user.value.lastLoginAt) },
   ];

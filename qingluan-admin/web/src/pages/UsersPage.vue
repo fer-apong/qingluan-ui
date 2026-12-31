@@ -42,6 +42,8 @@ interface UserRow {
   deptId: string | null;
   deptPath: string | null;
   position: string | null;
+  email: string | null;
+  phone: string | null;
   status: "enabled" | "disabled";
   isSystem: boolean;
   roles: { id: string; name: string }[];
@@ -173,7 +175,7 @@ watch(
 /* 编辑抽屉状态 */
 const drawerOpen = ref(false);
 const editingId = ref<string | null>(null);
-const form = ref({ username: "", displayName: "", deptId: "", position: "", roleIds: [] as string[] });
+const form = ref({ username: "", displayName: "", email: "", phone: "", deptId: "", position: "", roleIds: [] as string[] });
 const saving = ref(false);
 
 /* 重置密码弹窗：同一弹窗两段走——先确认（生成新口令会作废该用户全部
@@ -423,6 +425,8 @@ function openCreate() {
   form.value = {
     username: "",
     displayName: "",
+    email: "",
+    phone: "",
     /* 树过滤器选中作默认值：顺手保留继承，但抽屉里显式可见可改
        （不再是隐式副作用）；必填由保存校验 + 后端兜底（契约 required） */
     deptId: selectedDept.value && String(selectedDept.value) !== ALL_SCOPE
@@ -439,6 +443,8 @@ function openEdit(user: UserRow) {
   form.value = {
     username: user.username,
     displayName: user.displayName,
+    email: user.email ?? "",
+    phone: user.phone ?? "",
     deptId: user.deptId ?? "",
     position: user.position ?? "",
     roleIds: user.roles.map((role) => role.id),
@@ -460,6 +466,8 @@ async function save() {
         displayName: form.value.displayName,
         deptId: form.value.deptId,
         position: form.value.position,
+        email: form.value.email,
+        phone: form.value.phone,
       });
       toast.success("已保存");
     } else {
@@ -468,6 +476,8 @@ async function save() {
         displayName: form.value.displayName,
         deptId: form.value.deptId,
         position: form.value.position,
+        email: form.value.email,
+        phone: form.value.phone,
         roleIds: form.value.roleIds,
       });
       initialPassword.value = result.initialPassword;
@@ -817,6 +827,9 @@ onMounted(async () => {
       <div class="users__form">
         <UiInput v-model="form.username" label="登录名" :disabled="!!editingId" />
         <UiInput v-model="form.displayName" label="姓名" />
+        <!-- 联系方式（均可选；格式校验前后端各一道，不唯一不绑权限） -->
+        <UiInput v-model="form.email" label="邮箱" placeholder="name@example.com" />
+        <UiInput v-model="form.phone" label="电话" placeholder="如 13800000000" />
         <!-- 部门必填（组织维护独立成页后三处同源：过滤器树 / 选人树 /
              本选择器都吃 /org/tree）。岗位名片仍是名片字段（§8.2，
              2026-12-30 拍板维持自由文本） -->

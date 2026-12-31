@@ -72,6 +72,23 @@ public class UserService {
         return map;
     }
 
+    /** 空串归一为 null（可选字段：不填即无）。 */
+    private static String blankToNull(String v) {
+        return v == null || v.isBlank() ? null : v.trim();
+    }
+
+    /** 联系方式格式校验（均可选；填了才校验）。纯展示/触达字段，不唯一。 */
+    private static void requireValidContact(String email, String phone) {
+        String e = blankToNull(email);
+        if (e != null && !e.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            throw badRequest("VALIDATION_FAILED", "邮箱格式不正确");
+        }
+        String ph = blankToNull(phone);
+        if (ph != null && !ph.matches("^[0-9+\\-()\\s]{5,32}$")) {
+            throw badRequest("VALIDATION_FAILED", "电话格式不正确");
+        }
+    }
+
     private String deptPath(String deptId, Map<String, Dept> depts) {
         if (deptId == null || !depts.containsKey(deptId)) {
             return null;
@@ -106,6 +123,8 @@ public class UserService {
         view.put("deptId", user.getDeptId());
         view.put("deptPath", deptPath(user.getDeptId(), depts));
         view.put("position", user.getPosition());
+        view.put("email", user.getEmail());
+        view.put("phone", user.getPhone());
         view.put("status", user.getStatus());
         view.put("isSystem", Boolean.TRUE.equals(user.getIsSystem()));
         view.put("roles", roleMaps(user.getId()));
@@ -212,7 +231,7 @@ public class UserService {
 
     @Transactional
     public CreateResult create(String username, String displayName, String deptId,
-                               String position, List<String> roleIds,
+                               String position, String email, String phone, List<String> roleIds,
                                String actorId, String actorUsername, String actorName, String ip) {
         if (username == null || username.isBlank()) {
             throw badRequest("VALIDATION_FAILED", "请填写登录名");
@@ -231,6 +250,7 @@ public class UserService {
         if (deptMapper.selectById(deptId) == null) {
             throw badRequest("VALIDATION_FAILED", "所属部门不存在");
         }
+        requireValidContact(email, phone);
         String initialPassword = RandomPasswords.generate();
 
         User user = new User();
@@ -241,6 +261,8 @@ public class UserService {
         user.setMustChangePassword(true);
         user.setDeptId(deptId);
         user.setPosition(position);
+        user.setEmail(blankToNull(email));
+        user.setPhone(blankToNull(phone));
         user.setStatus("enabled");
         user.setPrefColorMode("system");
         user.setPrefPrimaryKind("default");
@@ -259,7 +281,8 @@ public class UserService {
 
     @Transactional
     public Map<String, Object> update(String id, String displayName, String deptId,
-                                      String position, String actorId, String actorUsername, String actorName, String ip) {
+                                      String position, String email, String phone,
+                                      String actorId, String actorUsername, String actorName, String ip) {
         User user = requireLive(id);
         /* deptId 必填（契约 UserUpdate required）：编辑不得把用户改成无部门 */
         if (deptId == null || deptId.isBlank()) {
@@ -268,10 +291,13 @@ public class UserService {
         if (deptMapper.selectById(deptId) == null) {
             throw badRequest("VALIDATION_FAILED", "所属部门不存在");
         }
+        requireValidContact(email, phone);
         if (displayName != null && !displayName.isBlank()) {
             user.setDisplayName(displayName);
         }
         user.setDeptId(deptId);
+        user.setEmail(blankToNull(email));
+        user.setPhone(blankToNull(phone));
         if (position != null) {
             user.setPosition(position);
         }
