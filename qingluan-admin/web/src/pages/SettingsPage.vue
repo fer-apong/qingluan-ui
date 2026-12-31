@@ -49,6 +49,7 @@ const dirtyCount = computed(() => Object.keys(changes.value).length);
 /* 语义归堆（Payload 分区块）：块 = 前端展示概念，参数仍平铺存取。
    块内顺序按这里的声明走，不跟 API 返回序。 */
 const GROUP_DEFS: { id: string; title: string; keys: string[] }[] = [
+  { id: "settings-org", title: "组织信息", keys: ["org_name"] },
   { id: "settings-login", title: "登录与会话", keys: ["captcha_enabled", "session_idle_minutes"] },
   { id: "settings-account", title: "账号与口令", keys: ["registration_enabled", "password_max_days"] },
   { id: "settings-upload", title: "上传", keys: ["upload_max_mb"] },
@@ -157,6 +158,7 @@ function scrollTo(id: string): void {
                   :model-value="row.text"
                   :label="row.item.label"
                   :hint="row.item.description ?? undefined"
+                  :maxlength="row.key === 'org_name' ? 60 : undefined"
                   @update:model-value="markText(row.key, String($event))"
                 />
               </template>

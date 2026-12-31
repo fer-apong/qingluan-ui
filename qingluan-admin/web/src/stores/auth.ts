@@ -12,6 +12,8 @@ export interface Me {
   roles: { id: string; name: string }[];
   permissions: string[];
   avatarFileId?: string | null;
+  /** 单位名称（settings org_name；null/空 = 未设置，消费方回退默认标题） */
+  orgName?: string | null;
   preference: {
     colorMode: "light" | "dark" | "system";
     primary: { kind: "default" | "preset" | "custom"; presetId?: string; custom?: string };

@@ -22,27 +22,33 @@
 
     <!-- 左树右详情（select-then-edit）：树行不放行内按钮（触摸档命中
          目标过小），操作收进右侧面板，键盘可达性由 UiTree 自带。
-         页面起手与 users/roles 同构：树顶工具行（无大标题头——面包屑
-         末节即页名，全站列表/管理型不用 UiPageHead，§8.9） -->
-    <div v-else class="org__split">
+         单位名标题行（title + 新增钮同行）在 split 之外：树与右面板
+         顶缘平齐（维护者走查拍板）。标题 = settings 单位名称（org_name，
+         me 载荷下发；未设置回退「组织架构」）——它代表最高层级，是
+         展示标签不是树节点。树格内滚（主从形态必需，roleperm 先例）：
+         格内滚动让右侧详情始终在视口，不受树深影响 -->
+    <template v-else>
+    <div class="org__tree-head">
+      <h2 class="org__tree-title">{{ orgName }}</h2>
+      <button
+        v-if="can.add.value"
+        class="btn btn--outline btn--sm"
+        type="button"
+        @click="openCreate(null)"
+      ><UiIcon name="plus" :size="16" class="btn__icon" />新增一级单位</button>
+    </div>
+    <div class="org__split">
       <aside class="org__tree">
-        <div class="org__toolbar">
-          <span class="org__tree-title">组织架构</span>
-          <button
-            v-if="can.add.value"
-            class="btn btn--primary btn--sm org__toolbar-main"
-            type="button"
-            @click="openCreate(null)"
-          ><UiIcon name="plus" :size="16" class="btn__icon" />新增一级单位</button>
+        <div class="org__tree-scroll">
+          <UiTree
+            :items="treeItems"
+            :selected="selectedId"
+            v-model:expanded="expandedIds"
+            label="组织架构"
+            :label-visible="false"
+            @update:selected="onSelect"
+          />
         </div>
-        <UiTree
-          :items="treeItems"
-          :selected="selectedId"
-          v-model:expanded="expandedIds"
-          label="组织架构"
-          :label-visible="false"
-          @update:selected="onSelect"
-        />
       </aside>
 
       <section v-if="selected" class="org__panel">
@@ -81,7 +87,7 @@
           <div class="org__ops">
             <button
               v-if="can.add.value"
-              class="btn btn--outline btn--sm"
+              class="btn btn--primary btn--sm"
               type="button"
               :disabled="!canHaveChildren"
               :title="canHaveChildren ? undefined : '已到三层上限（一级单位—部门—小组），不能再往下建'"
@@ -132,6 +138,7 @@
         />
       </section>
     </div>
+    </template>
 
     <!-- 新增（根级 / 下级共用一个弹窗，target = null 即根级） -->
     <UiModal
@@ -242,7 +249,7 @@
  * 选中态进 URL（?id=，users 页 URL 即状态同款口径）：刷新不丢、可分享。
  * 挪上级与上移/下移共用 move 端点（一次挪动一条审计）。
  */
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { UiEmpty, UiIcon, UiInput, UiModal, UiSkeleton, UiTree, useToast } from "ui-standards";
 import type { TreeItem, TreeKey } from "ui-standards";
@@ -256,6 +263,9 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const toast = useToast();
+
+/** 单位名称（me.orgName；未设置回退「组织架构」）——树顶标题展示用 */
+const orgName = computed(() => auth.me?.orgName || "组织架构");
 
 const can = {
   add: computed(() => auth.hasPermission("org:add")),
@@ -361,6 +371,10 @@ onMounted(async () => {
     await loadTree();
     if (wanted && depts.value.has(wanted)) {
       selectedId.value = wanted;
+      /* 深链选中滚动入视野：格内滚后深层节点可能看不见 */
+      await nextTick();
+      document.querySelector('.org__tree-scroll [role="treeitem"][aria-selected="true"]')
+        ?.scrollIntoView({ block: "nearest" });
     }
   } catch (e) {
     toast.error(e instanceof ApiError ? e.message : "组织架构加载失败");
@@ -550,22 +564,32 @@ function goMembers(): void {
   padding-right: var(--space-4);
   min-width: 0;
 }
-.org__toolbar {
+/* 单位名标题行（split 之外，树与右面板顶缘平齐）：标题 + 新增钮同行；
+   代表最高层级的展示标签，非树节点；长名换行显示（60 字上限），
+   按钮随换行下移、不与长名同排挤压 */
+.org__tree-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  /* spacing-allow: 工具行→树行的近距（行附属关系），树与主区节律归 .org gap space-4 */
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  /* spacing-allow: 标题行→split 的近距（行附属关系） */
   margin-bottom: var(--space-2);
 }
 .org__tree-title {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  color: var(--text-secondary);
-  letter-spacing: 0.04em;
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  color: var(--text-body);
+  line-height: 1.4;
+  word-break: break-all;
 }
-.org__toolbar-main {
-  flex: none;
+/* 树格内滚（主从形态必需，roleperm 先例）：max-height 锚定视口
+   （扣除壳顶区 + 单位名标题行），短树收缩不空占；选中行滚入视野
+   由脚本 scrollIntoView 配合 */
+.org__tree-scroll {
+  max-height: calc(100vh - 300px);
+  overflow-y: auto;
+  min-width: 0;
 }
 .org__panel {
   padding-left: var(--space-4);

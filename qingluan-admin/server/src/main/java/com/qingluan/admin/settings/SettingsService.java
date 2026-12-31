@@ -48,6 +48,13 @@ public class SettingsService {
             if (exists == null || exists == 0) {
                 throw badRequest("SETTING_UNKNOWN", "参数 " + entry.getKey() + " 不存在，请刷新页面");
             }
+            if ("org_name".equals(entry.getKey())) {
+                String v = entry.getValue() == null ? "" : entry.getValue().trim();
+                if (v.length() > 60) {
+                    throw badRequest("VALIDATION_FAILED", "单位名称最长 60 字");
+                }
+                entry.setValue(v);
+            }
             jdbc.update("UPDATE settings SET setting_value = ?, updated_at = NOW(), "
                     + "updated_by = ? WHERE setting_key = ?",
                     entry.getValue(), actorId, entry.getKey());

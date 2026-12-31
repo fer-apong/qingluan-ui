@@ -97,7 +97,8 @@ INSERT INTO settings (setting_key, setting_value, label, description, updated_at
   ('session_idle_minutes', '30',    '会话空闲超时（分钟）', '超时自动退出登录',           DATEADD(HOUR, -300, NOW()), 'u-admin'),
   ('upload_max_mb',        '20',    '上传大小上限（MB）',   '对所有上传口生效',           DATEADD(HOUR, -300, NOW()), 'u-admin'),
   ('registration_enabled', 'false', '自注册开关',           '关闭时仅管理员创建账号',     DATEADD(HOUR, -300, NOW()), 'u-admin'),
-  ('password_max_days',    '90',    '口令定期更换（天）',   '超期登录时提示修改',         DATEADD(HOUR, -300, NOW()), 'u-admin');
+  ('password_max_days',    '90',    '口令定期更换（天）',   '超期登录时提示修改',         DATEADD(HOUR, -300, NOW()), 'u-admin'),
+  ('org_name',             '青鸾集团', '单位名称',          '组织页树顶标题等处展示的单位名', DATEADD(HOUR, -300, NOW()), 'u-admin');
 
 -- 审计种子：每账号登录成功一条 + 陈晓一条失败（限流演示）+ 授权变更一条
 INSERT INTO audit_login (id, username, display_name, user_id, ip, success, reason, at) VALUES

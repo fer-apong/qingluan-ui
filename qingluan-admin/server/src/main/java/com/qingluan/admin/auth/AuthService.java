@@ -46,12 +46,14 @@ public class AuthService {
     private final LoginRateLimiter rateLimiter;
     private final CaptchaService captchaService;
     private final AuditService auditService;
+    private final com.qingluan.admin.settings.SettingsService settingsService;
 
     public AuthService(UserMapper userMapper, RoleMapper roleMapper,
                        RolePermissionMapper rolePermissionMapper, JdbcTemplate jdbc,
                        PasswordEncoder passwordEncoder, SessionStore sessionStore,
                        LoginRateLimiter rateLimiter, CaptchaService captchaService,
-                       AuditService auditService) {
+                       AuditService auditService,
+                       com.qingluan.admin.settings.SettingsService settingsService) {
         this.userMapper = userMapper;
         this.roleMapper = roleMapper;
         this.rolePermissionMapper = rolePermissionMapper;
@@ -61,6 +63,7 @@ public class AuthService {
         this.rateLimiter = rateLimiter;
         this.captchaService = captchaService;
         this.auditService = auditService;
+        this.settingsService = settingsService;
     }
 
     private User findUserByUsername(String username) {
@@ -102,9 +105,22 @@ public class AuthService {
         me.put("roles", roles);
         me.put("permissions", rolePermissionMapper.selectByUser(user.getId()));
         me.put("avatarFileId", user.getAvatarFileId());
+        me.put("orgName", orgNameOrNull());
         me.put("preference", preference);
         me.put("mustChangePassword", Boolean.TRUE.equals(user.getMustChangePassword()));
         return me;
+    }
+
+    /** 单位名称（settings org_name）：缺键/空值返回 null，前端回退默认标题。 */
+    private String orgNameOrNull() {
+        try {
+            String v = jdbc.queryForObject(
+                    "SELECT setting_value FROM settings WHERE setting_key = 'org_name'",
+                    String.class, (Object[]) null);
+            return v == null || v.isBlank() ? null : v;
+        } catch (org.springframework.dao.EmptyResultDataAccessException absent) {
+            return null;
+        }
     }
 
     private String deptPath(String deptId) {

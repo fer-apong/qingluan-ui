@@ -312,6 +312,9 @@ components:
         avatarFileId:
           type: [string, "null"]
           description: 头像文件 id；null = 未上传（前端显示占位图标）
+        orgName:
+          type: [string, "null"]
+          description: 单位名称（settings org_name；null/空 = 未设置，前端回退默认标题）。登录级非敏感数据，全登录态可读
         preference:
           $ref: "#/components/schemas/Preference"
         mustChangePassword:
